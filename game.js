@@ -45,7 +45,9 @@ $('prog').textContent = 'Préparation des textures…';
 
 // ---------- rendu ----------
 const canvas = $('cv');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
+catch (e) { $('prog').textContent = "Ce navigateur n'a pas la 3D (WebGL) activée. Essaie Chrome à jour, avec l'accélération matérielle activée."; throw e; }
 const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 1.25) : Math.min(devicePixelRatio, 2));
 renderer.xr.enabled = true;
