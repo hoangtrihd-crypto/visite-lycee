@@ -286,7 +286,7 @@ function stepSlideMove(dt) {
 }
 
 const keys = new Set();
-const vr = { on: false, walk: false, yaw: 0 };
+const vr = { on: false, cb: false, walk: false, yaw: 0 };
 const touch = { mx: 0, my: 0 };
 function wish() {
   const k = c => keys.has(c);
@@ -512,6 +512,7 @@ addEventListener('blur', () => keys.clear());
 {
   const act = new Map();
   canvas.addEventListener('pointerdown', e => {
+    if (vr.cb) { vr.walk = !vr.walk; return; }   // casque téléphone : un appui (bouton du casque) = marcher / s'arrêter
     if (e.pointerType !== 'touch') return;
     act.set(e.pointerId, { x: e.clientX, y: e.clientY, left: e.clientX < innerWidth / 2 });
   });
@@ -600,6 +601,64 @@ async function startVR() {
   }).catch(() => {});
 }
 
+// ---------- casque téléphone sans WebXR : écran partagé + gyroscope ----------
+const cb = { q: new THREE.Quaternion(), got: false, orient: 0 };
+{
+  const eul = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), zee = new THREE.Vector3(0, 0, 1);
+  addEventListener('deviceorientation', e => {
+    if (e.alpha == null) return;
+    const d = Math.PI / 180;
+    eul.set(e.beta * d, e.alpha * d, -e.gamma * d, 'YXZ');
+    cb.q.setFromEuler(eul).multiply(q1).multiply(q0.setFromAxisAngle(zee, -cb.orient * d));
+    cb.got = true;
+  });
+  const upd = () => { cb.orient = screen.orientation?.angle ?? window.orientation ?? 0; };
+  addEventListener('orientationchange', upd); screen.orientation?.addEventListener?.('change', upd); upd();
+}
+function yawOf(q) { const v = new THREE.Vector3(0, 0, -1).applyQuaternion(q); return Math.atan2(-v.x, -v.z) * 180 / Math.PI; }
+async function startCardboard() {
+  try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
+  try { await screen.orientation?.lock?.('landscape'); } catch {}
+  try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
+  const y0 = P.yaw;
+  vr.on = true; vr.cb = true; vr.walk = false;
+  document.body.classList.add('cb');
+  ov.style.display = 'none'; playing = true;
+  setTimeout(() => { vr.yaw = y0 - 90 - (cb.got ? yawOf(cb.q) : 0); if (!cb.got) { alert("Le gyroscope ne répond pas : ce mode a besoin d'un téléphone avec capteur d'orientation."); stopCardboard(); } }, 600);
+  vr.yaw = y0 - 90 - (cb.got ? yawOf(cb.q) : 0);
+}
+function stopCardboard() {
+  if (!vr.cb) return;
+  vr.on = false; vr.cb = false; vr.walk = false; vrPanel.hide(); P.pitch = 0;
+  document.body.classList.remove('cb');
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  playing = false; ov.style.display = 'grid'; go.textContent = 'Reprendre';
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) stopCardboard(); });
+addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') stopCardboard(); });
+{
+  const b = $('btnCB');
+  if (matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent)) { b.style.display = ''; $('cbhelp').style.display = ''; }
+  b.addEventListener('click', () => startCardboard());
+}
+const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
+function renderStereo() {
+  const w = innerWidth, h = innerHeight, half = Math.floor(w / 2);
+  camera.aspect = half / h; camera.fov = 80; camera.updateProjectionMatrix();
+  const base = camera.position.clone();
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  renderer.setScissorTest(true);
+  for (const [i, s] of [[0, -1], [1, 1]]) {
+    camera.position.copy(base).addScaledVector(right, s * 1.3);   // demi-écart des yeux ≈ 3,2 cm
+    camera.updateMatrixWorld(true);
+    renderer.setViewport(i * half, 0, half, h); renderer.setScissor(i * half, 0, half, h);
+    renderer.render(scene, camera);
+  }
+  camera.position.copy(base); camera.fov = 75; renderer.setScissorTest(false);
+}
+
 // heure du jour
 {
   let h0 = 10; try { h0 = +(localStorage.getItem('lycee-heure') || 10); } catch {}
@@ -616,7 +675,12 @@ let last = performance.now();
 const tmpDir = new THREE.Vector3();
 function syncCamera() {
   rig.position.copy(H2T(P.pos[0], P.pos[1], P.eyeZ + EYE));
-  if (vr.on) {
+  if (vr.cb) {
+    rig.rotation.set(0, vr.yaw * Math.PI / 180, 0); camera.position.set(0, 0, 0); camera.quaternion.copy(cb.q);
+    camera.updateMatrixWorld(true);
+    camera.getWorldDirection(tmpDir);
+    P.yaw = Math.atan2(-tmpDir.z, tmpDir.x) * 180 / Math.PI;
+  } else if (vr.on) {
     rig.rotation.set(0, vr.yaw * Math.PI / 180, 0);
     camera.updateMatrixWorld(true);
     camera.getWorldDirection(tmpDir);              // le regard décide de la direction de marche
@@ -638,10 +702,10 @@ function frame(now) {
   $('coords').textContent = `x ${P.pos[0].toFixed(0)}  y ${P.pos[1].toFixed(0)}  z ${(P.pos[2] - EXT[2]).toFixed(0)}`;
   dispatchEvent(frameEv);
   vrPanelFollow();
-  renderer.render(scene, camera);
+  if (vr.cb) renderStereo(); else renderer.render(scene, camera);
   if (window.__noLoop) renderer.setAnimationLoop(null);
 }
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { vr, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
+window.__game = { vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
