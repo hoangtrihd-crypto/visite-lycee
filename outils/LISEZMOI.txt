@@ -1,0 +1,10 @@
+Chaîne de conversion (réutilisable pour les versions suivantes)
+  python3 -I outils/build.py source/A1234NT_V2_V7_TexOptim_jeuxweb.rmf web source/face2.wad source/batiment_principal.wad source/batiments_4faces.wad
+rmf.py : lecture du .rmf (Hammer 2.2) ; wad.py : lecture des WAD3 ; build.py : produit web/map.json, web/map.txt (géométrie + collisions en base64), web/tex/*.
+web/points.json : points d'intérêt (x, y, z en unités Hammer, rayon, titre, texte, image optionnelle).
+web/game.js : jeu Three.js (déplacement façon CS, collisions par brosses, marches de 18 unités).
+
+v2 : modèles .mdl + ciel (option --cstrike source/cstrike), soleil selon l'heure, souvenirs.
+  python3 -I outils/build.py source/A1234NT_V2_V7_TexOptim_jeuxweb.rmf web source/*.wad --cstrike source/cstrike
+Version hors ligne (un seul .html) : esbuild web/game.js --bundle --format=esm --minify > bundle.js (three@0.170.0 installé via npm)
+  python3 -I outils/offline.py web bundle.js hors-ligne/Visite_lycee_hors_ligne.html

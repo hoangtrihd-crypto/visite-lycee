@@ -1,0 +1,16 @@
+# Visite du lycée en 3D
+
+Visite à la première personne du lycée Nguyễn Trãi (Hải Dương), dans le navigateur, à partir de la map Counter-Strike 1.6.
+
+**Jouer :** https://hoangtrihd-crypto.github.io/visite-lycee/
+
+- Déplacement ZQSD / WASD / flèches, souris pour regarder, Espace pour sauter, Maj pour courir.
+- Curseur d'heure : soleil, ombres et couleur du ciel selon l'heure.
+- Points d'intérêt (`points.json`) et souvenirs des visiteurs (texte + liens).
+- Mode VR sur Android avec un casque (bouton « Mode VR »).
+
+## Fichiers
+- `index.html`, `game.js` : le jeu (Three.js, dans `lib/`).
+- `map.json`, `map.txt`, `tex/` : la map convertie (géométrie, collisions, textures, modèles).
+- `points.json` : les points d'intérêt (x, y, z en unités Hammer, rayon, titre, texte).
+- `outils/` : la chaîne de conversion (.rmf + .wad + .mdl → web), voir `outils/LISEZMOI.txt`.
