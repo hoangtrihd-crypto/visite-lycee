@@ -490,6 +490,7 @@ function checkSouv() {
 
 // ---------- contrôles ----------
 let playing = false;
+const fxOpen = () => $('fxp').style.display === 'block';
 const ov = $('ov'), go = $('go');
 go.disabled = false; go.textContent = "Entrer dans l'école"; $('load').style.display = 'none';
 go.addEventListener('click', () => {
@@ -498,7 +499,7 @@ go.addEventListener('click', () => {
 });
 canvas.addEventListener('click', () => { if (playing && !modal && document.pointerLockElement !== canvas && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); });
 document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement !== canvas && playing && !modal && !matchMedia('(pointer:coarse)').matches) { playing = false; ov.style.display = 'grid'; go.textContent = 'Reprendre'; }
+  if (document.pointerLockElement !== canvas && playing && !modal && !fxOpen() && !matchMedia('(pointer:coarse)').matches) { playing = false; ov.style.display = 'grid'; go.textContent = 'Reprendre'; }
 });
 addEventListener('mousemove', e => {
   if (vr.on) { vr.yaw -= e.movementX * 0.12; return; }   // souris sans fil en VR : tourner le corps
@@ -725,7 +726,12 @@ function applyFX() {
     inp.addEventListener('change', () => inp.blur());
   }
   $('fx-reset').addEventListener('click', () => { Object.assign(FX, FX_DEF); for (const k in FX_DEF) { $('fx-' + k).value = FX[k]; $('fxv-' + k).textContent = '100 %'; } applyFX(); });
-  const toggle = () => { box.style.display = box.style.display === 'block' ? 'none' : 'block'; if (box.style.display === 'block' && document.pointerLockElement) document.exitPointerLock(); };
+  // le jeu reste affiché normalement pendant les réglages (pas de fenêtre de pause) ; on récupère la souris en fermant
+  const toggle = () => {
+    const open = box.style.display !== 'block'; box.style.display = open ? 'block' : 'none';
+    if (open && document.pointerLockElement) document.exitPointerLock();
+    if (!open && playing && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
+  };
   $('btnFx').addEventListener('click', toggle); $('fx-close').addEventListener('click', toggle);
   addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal) toggle(); });
 }
