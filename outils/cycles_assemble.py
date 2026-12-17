@@ -20,12 +20,23 @@ lit = ok & (g > 0.5 * top)
 m2 = json.load(open(web2 + '/map.json')); k2 = min(m2['lightmap']['keys'], key=lambda k: abs(k['h'] - hour))
 d2 = np.asarray(Image.open(web2 + '/' + k2['direct'])).astype(np.float32) / 255
 i2 = srgb2lin(np.asarray(Image.open(web2 + '/' + k2['indirect'])).astype(np.float32)) * 2
-SUN_TOP, IND_REL = 2.2, 0.8
+SUN_TOP, IND_REL, FLOOR = 2.0, 1.15, 0.03
 wm = ok.copy(); wm[vy:] = False                       # faces de la map seulement
 Ks = SUN_TOP / top
 Ki = IND_REL * np.median(i2[wm].max(1)) / np.median(ind[wm].max(1))
 sunc = sun[wm & (g > 0.9 * top)].mean(0); sunc = sunc / sunc.max() * SUN_TOP
 d = np.clip(g / top, 0, 1); ind = ind * Ki
+# lissage du grain de l'indirecte, à l'intérieur de chaque face (les bords d'ombre du soleil restent nets)
+cid = np.load(src + '/cid.npy').reshape(H, W); okc = cid >= 0
+for _ in range(4):
+    acc = ind * okc[..., None]; ws = okc.astype(np.float32)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx == 0 and dy == 0: continue
+            same = (np.roll(np.roll(cid, dy, 0), dx, 1) == cid) & okc
+            acc += np.roll(np.roll(ind, dy, 0), dx, 1) * same[..., None]; ws += same
+    ind = np.where(okc[..., None], acc / np.maximum(ws, 1)[..., None], ind)
+ind = ind + FLOOR
 # modèles (.mdl) : le calcul par sommet de Cycles échoue sur les feuillages (coins transparents) ;
 # pour cet essai on garde leur lumière de la v2, remise au même niveau
 d[vy:] = d2[vy:] ** 2; ind[vy:] = i2[vy:] * IND_REL
