@@ -573,12 +573,16 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF' && playing) newSouvenir();
   if (e.code === 'KeyE' && playing && nearSouv) showSouvenir(nearSouv.s);
   if (vr.menu && /^Arrow/.test(e.code)) {          // menu de réglages dans le casque
-    if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') setSpeed(speedMul + (e.code === 'ArrowRight' ? 0.25 : -0.25));
-    else setHourUI(hour + (e.code === 'ArrowUp' ? 0.25 : -0.25));
+    const items = vrMenuItems();
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') vrMenuSel = (vrMenuSel + (e.code === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+    else items[vrMenuSel].step(e.code === 'ArrowRight' ? 1 : -1);
     showVrMenu(); e.preventDefault(); keys.delete(e.code); return;
   }
   if (e.code === 'KeyM' && vr.on) { vr.menu = !vr.menu; vr.menu ? showVrMenu() : vrPanel.hide(); }
   if (e.code === 'KeyH' && !e.repeat) { if (vr.cb) stopCardboard(); else if (!vr.on) startCardboard(); }
+  if (keys.has('KeyD') && vr.cb && (e.key === '+' || e.key === '=' || e.key === '-')) {   // D maintenu + ou - : écart des deux images du casque
+    setCB('sep', CBS.sep + (e.key === '-' ? -1 : 1), 30, 70); if (vr.menu) showVrMenu(); else vrPanel.show('Écart des images', 'D + ou - : régler · M : tous les réglages', `${CBS.sep} % de la largeur de l'écran`, '#7fb3ff'); return;
+  }
   if ((e.key === '+' || e.key === '=') && !vr.menu) setSpeed(speedMul + 0.25);
   if (e.key === '-' && !vr.menu) { setSpeed(speedMul - 0.25); return; }   // AZERTY : « - » est sur la touche 6
   if (e.code === 'KeyV') { P.fly = !P.fly; P.vel = [0, 0, 0]; }
@@ -731,16 +735,25 @@ addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') stopCardboa
   b.addEventListener('click', () => startCardboard());
 }
 const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
+// réglages du casque téléphone : écart des deux images (% de la largeur de l'écran), taille des images, angle de vue
+const CBS = { sep: 50, size: 100, fov: 80 };
+try { Object.assign(CBS, JSON.parse(localStorage.getItem('lycee-casque') || '{}')); } catch {}
+function setCB(k, v, lo, hi) { CBS[k] = Math.round(Math.min(hi, Math.max(lo, v))); try { localStorage.setItem('lycee-casque', JSON.stringify(CBS)); } catch {} }
 function renderStereo() {
   const w = innerWidth, h = innerHeight, half = Math.floor(w / 2);
-  camera.aspect = half / h; camera.fov = 80; camera.updateProjectionMatrix();
+  const vw = Math.round(half * CBS.size / 100), vh = Math.round(h * CBS.size / 100), y0 = Math.round((h - vh) / 2);
+  camera.aspect = vw / vh; camera.fov = CBS.fov; camera.updateProjectionMatrix();
   const base = camera.position.clone();
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
   renderer.setScissorTest(true);
+  if (CBS.size < 100 || CBS.sep !== 50) { renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear(); }
   for (const [i, s] of [[0, -1], [1, 1]]) {
+    // centre de l'image de chaque œil à l'écart réglé (sous la lentille) ; l'image est découpée à sa moitié d'écran
+    const cx = w / 2 + s * w * CBS.sep / 200, x0 = Math.round(cx - vw / 2);
+    const sx = Math.max(x0, i * half), sx1 = Math.min(x0 + vw, i * half + half);
     camera.position.copy(base).addScaledVector(right, s * 1.3);   // demi-écart des yeux ≈ 3,2 cm
     camera.updateMatrixWorld(true);
-    renderer.setViewport(i * half, 0, half, h); renderer.setScissor(i * half, 0, half, h);
+    renderer.setViewport(x0, y0, vw, vh); renderer.setScissor(sx, y0, Math.max(0, sx1 - sx), vh);
     renderer.render(scene, camera);
   }
   camera.position.copy(base); camera.fov = FX.fov; renderer.setScissorTest(false);
@@ -757,8 +770,18 @@ function setHourUI(h) {
   h = Math.min(20, Math.max(5, h)); $('hour').value = h; setHour(h);
   try { localStorage.setItem('lycee-heure', h); } catch {}
 }
+const VR_MENU = [
+  { lbl: () => `Vitesse ×${speedMul.toString().replace('.', ',')}`, step: d => setSpeed(speedMul + d * 0.25) },
+  { lbl: () => `Heure ${$('hourLbl').textContent}`, step: d => setHourUI(hour + d * 0.25) },
+  { lbl: () => `Écart des images ${CBS.sep} %`, step: d => setCB('sep', CBS.sep + d, 30, 70), cb: true },
+  { lbl: () => `Taille des images ${CBS.size} %`, step: d => setCB('size', CBS.size + d * 5, 50, 100), cb: true },
+  { lbl: () => `Angle de vue ${CBS.fov}°`, step: d => setCB('fov', CBS.fov + d * 5, 50, 110), cb: true },
+];
+let vrMenuSel = 0;
+function vrMenuItems() { return VR_MENU.filter(m => !m.cb || vr.cb); }
 function showVrMenu() {
-  vrPanel.show('Réglages', 'M : fermer le menu', `Vitesse ×${speedMul.toString().replace('.', ',')} (flèches ← →) · Heure ${$('hourLbl').textContent} (flèches ↑ ↓)`, '#7fb3ff');
+  const items = vrMenuItems(); if (vrMenuSel >= items.length) vrMenuSel = 0;
+  vrPanel.show('Réglages', 'M : fermer · ↑ ↓ : choisir · ← → : modifier', items.map((m, i) => (i === vrMenuSel ? '▶ ' : '◦ ') + m.lbl()).join('     '), '#7fb3ff');
 }
 $('speed').addEventListener('input', e => setSpeed(+e.target.value));
 $('speed').addEventListener('change', () => $('speed').blur());
@@ -860,4 +883,4 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
+window.__game = { CBS, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
