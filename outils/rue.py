@@ -305,7 +305,7 @@ def street():
         prism([(1696, a), (sa - 16, a), (sb - 16, b), (1696, b)], 0, 32, 'MILGROUND002', 'MILGROUND002')
         # quai en pierre et garde-corps
         prism([(sa - 16, a), (sa, a), (sb, b), (sb - 16, b)], Z_WATER - 40, 40, 'R4_STONE', 'R4_STONE')
-        prism([(sa, a), (sa + 2, a), (sb + 2, b), (sb, b)], 40, 88, '{R4_LRAIL', lambda i: '{R4_LRAIL' if i in (0, 2) else 'NULL')
+        prism([(sa, a), (sa + 2, a), (sb + 2, b), (sb, b)], 40, 88, 'NULL', lambda i: '{R4_LRAIL' if i in (1, 3) else 'NULL')
         # eau du lac (jusqu'à 60 m de la rive ; au-delà, le ciel montre déjà le lac)
         prism([(sa, a), (sa + 2400, a), (sb + 2400, b), (sb, b)], Z_WATER - 32, Z_WATER, 'R4_WATER', 'NULL', top_scale=4.0)
     # barrière de fin de tronçon (rouge et blanche) + mur invisible

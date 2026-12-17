@@ -241,6 +241,95 @@ function lmMaterial(map, perVertex) {
   return m;
 }
 
+// ---------- eau du lac : vagues animées + reflet (miroir plan recalculé à chaque image) ----------
+const WATER = { t: { value: 0 } };
+addEventListener('frame', () => { WATER.t.value = performance.now() / 1000; });
+function makeWater(geo, main) {
+  geo.computeBoundingBox();
+  const h = geo.boundingBox.max.y;                                   // niveau de l'eau (repère Three.js, y en haut)
+  const q = MOBILE ? 0.35 : 0.5;
+  const rt = main ? main.userData.rt : new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType });
+  const vcam = new THREE.PerspectiveCamera(), texM = main ? main.userData.texM : new THREE.Matrix4();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { tRefl: { value: rt.texture }, texM: { value: texM }, uT: WATER.t,
+      uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color(1, 1, 1) },
+      uDeep: { value: new THREE.Color(0x24453f) }, uSky: { value: new THREE.Color(0x9db8d6) }, uFogC: { value: scene.fog.color }, uFogN: { value: scene.fog.near }, uFogF: { value: scene.fog.far }, ...POST },
+    vertexShader: `uniform mat4 texM; varying vec4 vR; varying vec3 vW;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = texM * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `#include <common>
+      uniform sampler2D tRefl; uniform float uT, uCon, uSat, uFogN, uFogF; uniform vec3 uSun, uSunC, uDeep, uSky, uFogC; varying vec4 vR; varying vec3 vW;
+      float hgt(vec2 p) {
+        float a = 0.0, f = .008, amp = .5, t = uT;
+        for (int i = 0; i < 6; i++) {
+          float an = float(i) * 2.399; vec2 d = vec2(cos(an), sin(an));
+          a += sin(dot(p, d) * f + t * (0.8 + float(i) * .45)) * amp;
+          f *= 1.65; amp *= .62;
+        }
+        return a; }
+      void main() {
+        vec2 p = vW.xz; float e = 3.0;
+        float dx = hgt(p + vec2(e, 0.0)) - hgt(p - vec2(e, 0.0)), dz = hgt(p + vec2(0.0, e)) - hgt(p - vec2(0.0, e));
+        float dist = length(cameraPosition - vW), k = 1.3 * mix(1.0, .25, smoothstep(500.0, 5000.0, dist));
+        vec3 n = normalize(vec3(-dx * k, 1.0, -dz * k));
+        vec3 v = normalize(cameraPosition - vW);
+        float fr = 0.06 + 0.94 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
+        vec4 uv = vR; uv.xy += n.xz * 0.05 * uv.w;
+        vec3 refl = texture2DProj(tRefl, uv).rgb;
+        vec3 col = mix(uDeep * (0.55 + 0.45 * uSky), refl, fr);
+        float sp = pow(max(dot(reflect(-v, n), uSun), 0.0), 220.0);
+        col += uSunC * sp * 4.0 * smoothstep(0.0, 0.08, uSun.y);
+        col = mix(col, uFogC, smoothstep(uFogN, uFogF, dist));
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        { vec3 c = (gl_FragColor.rgb - 0.5) * uCon + 0.5; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor.rgb = clamp(mix(vec3(l), c, uSat), 0.0, 1.0); }
+      }`
+  });
+  mat.toneMapped = true;
+  const mesh = new THREE.Mesh(geo, mat); mesh.userData = { rt, texM };
+  if (main) { mesh.onBeforeRender = () => { mat.uniforms.uSun.value.copy(main.material.uniforms.uSun.value); mat.uniforms.uSunC.value.copy(main.material.uniforms.uSunC.value); mat.uniforms.uSky.value.copy(main.material.uniforms.uSky.value); }; return mesh; }
+  const N = new THREE.Vector3(0, 1, 0), P0 = new THREE.Vector3(), cp = new THREE.Vector3(), rot = new THREE.Matrix4();
+  const look = new THREE.Vector3(), tgt = new THREE.Vector3(), plane = new THREE.Plane(), clip = new THREE.Vector4(), qv = new THREE.Vector4();
+  const sz = new THREE.Vector2();
+  let busy = false;
+  mesh.onBeforeRender = (r, sc, cam) => {
+    if (busy) return;
+    cp.setFromMatrixPosition(cam.matrixWorld); P0.set(cp.x, h, cp.z);
+    if (cp.y <= h) return;
+    // caméra miroir sous le plan de l'eau
+    const view = P0.clone().sub(cp).reflect(N).negate().add(P0);
+    rot.extractRotation(cam.matrixWorld);
+    look.set(0, 0, -1).applyMatrix4(rot).add(cp);
+    tgt.subVectors(P0, look).reflect(N).negate().add(P0);
+    vcam.position.copy(view); vcam.up.set(0, 1, 0).applyMatrix4(rot).reflect(N); vcam.lookAt(tgt);
+    vcam.far = cam.far; vcam.updateMatrixWorld(); vcam.projectionMatrix.copy(cam.projectionMatrix);
+    texM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse).multiply(mesh.matrixWorld);
+    // plan de coupe oblique : rien sous l'eau dans le reflet
+    plane.setFromNormalAndCoplanarPoint(N, P0).applyMatrix4(vcam.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const pm = vcam.projectionMatrix.elements;
+    qv.set((Math.sign(clip.x) + pm[8]) / pm[0], (Math.sign(clip.y) + pm[9]) / pm[5], -1, (1 + pm[10]) / pm[14]);
+    clip.multiplyScalar(2 / clip.dot(qv));
+    pm[2] = clip.x; pm[6] = clip.y; pm[10] = clip.z + 1 - 0.003; pm[14] = clip.w;
+    r.getDrawingBufferSize(sz);
+    const w = Math.max(64, Math.round(sz.x * q)), hh = Math.max(64, Math.round(sz.y * q));
+    if (rt.width !== w || rt.height !== hh) rt.setSize(w, hh);
+    // soleil et couleur du ciel du moment
+    mat.uniforms.uSun.value.copy(H2T(sunDir[0], sunDir[1], sunDir[2])).normalize();
+    mat.uniforms.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1, sun.intensity / 3));
+    mat.uniforms.uSky.value.copy(scene.fog.color);
+    busy = true; mesh.visible = false;
+    const prevT = r.getRenderTarget(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate;
+    r.xr.enabled = false; r.shadowMap.autoUpdate = false;
+    r.setRenderTarget(rt); r.state.buffers.depth.setMask(true); if (r.autoClear === false) r.clear();
+    r.render(sc, vcam);
+    r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; r.setRenderTarget(prevT);
+    mesh.visible = true; busy = false;
+  };
+  return mesh;
+}
+
 // géométrie : un maillage par texture (map + modèles .mdl déjà placés)
 const world = new THREE.Group(); scene.add(world);
 for (const g of meta.groups) {
@@ -251,11 +340,20 @@ for (const g of meta.groups) {
   geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(mapBuf, o + 20 * n, n * 4), 4), 3, 0, true));
   geo.setAttribute('lmuv', new THREE.BufferAttribute(new Float32Array(mapBuf, o + 24 * n, n * 2), 2));
   geo.computeBoundingSphere();
+  if (g.tex === 'R4_WATER') {
+    const wm = makeWater(geo); world.add(wm); wm.renderOrder = -0.5; wm.frustumCulled = false;
+    // le lac continue jusqu'à l'horizon (au-delà de la bande d'eau de la map), fondu dans la brume
+    geo.computeBoundingBox(); const wy = geo.boundingBox.max.y;
+    const R = (x0, y0, x1, y1) => [H2T(x0, y0, 0), H2T(x1, y0, 0), H2T(x1, y1, 0), H2T(x0, y0, 0), H2T(x1, y1, 0), H2T(x0, y1, 0)];
+    const far = new THREE.BufferGeometry().setFromPoints([...R(3700, -5300, 30000, 7600), ...R(2240, -896, 3700, 2624)]);
+    far.translate(0, wy, 0); world.add(makeWater(far, wm));
+    continue;
+  }
   const ti = meta.textures[g.tex];
   const mat = lmMaterial(texCache[g.tex], g.model);
   if (ti.alpha) { mat.alphaTest = 0.5; mat.side = THREE.DoubleSide; }
   if (g.model) mat.side = THREE.DoubleSide;
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = g.tex;
   if (g.additive) { mat.transparent = true; mat.blending = THREE.AdditiveBlending; mat.depthWrite = false; }
   if (g.opacity < 1) { mat.transparent = true; mat.opacity = g.opacity; mat.depthWrite = false; mat.side = THREE.DoubleSide; }
   
@@ -862,4 +960,4 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
+window.__game = { THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };

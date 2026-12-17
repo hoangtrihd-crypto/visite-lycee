@@ -1187,6 +1187,50 @@ def s_battery(f):          # sp : immeuble gris à vitrages verts, enseigne bleu
     f.op('slab', 0, W, f.H, .3, .2, 0, 'R6_GREY')
 
 
+def s_beige(f):            # sq : maison crème à liserés orange, balcons à allège pleine, toit-terrasse vert
+    W = f.W; o = (226, 140, 60)
+    f.rect(0, 0, W, G, (236, 232, 220))
+    f.glass(.3, .1, W * .5, 2.7, (210, 210, 206), (80, 84, 86), 2); f.recess(.3, .1, W * .5, 2.7, .3)
+    f.iron(W * .55, .05, W - .3, 2.7, (120, 110, 90), (70, 66, 60)); f.recess(W * .55, .05, W - .3, 2.7, .3)
+    for i in range(3):
+        z = G + i * U
+        f.louvres(W * .15, z + .3, W * .45, z + 2.5, (120, 80, 60), n=2); f.louvres(W * .55, z + .3, W * .85, z + 2.5, (120, 80, 60), n=2)
+        f.rect(0, z - .1, .12, z + U, o); f.rect(W - .12, z - .1, W, z + U, o)
+        if i < 2:
+            f.op('box', 0, W, z, z + 1.0, 0, 1.0, solid(f.name + 'B', (240, 230, 200)))
+            f.op('box', 0, W, z + 1.0, z + 1.1, -.05, 1.05, solid(f.name + 'O', o))
+            f.op('rail', .1, W - .1, z + 1.1, 1.0, 'steel', 0, .3)
+    z = G + 3 * U
+    f.rect(0, z, W, f.H, (240, 232, 206)); f.rect(0, z, W, z + .15, o)
+    for k in range(5): f.rect(.4 + k * (W - .8) / 5, z + .4, .4 + k * (W - .8) / 5 + .45, z + .85, (60, 60, 60))
+    f.op('slab', -.1, W + .1, f.H + .1, .5, .15, 0, 'R6_GTILE')
+    f.op('box', .2, W - .2, f.H, f.H + 2.2, -4, -.5, solid(f.name + 'T', (90, 120, 100)))
+
+
+def s_hotpot(f):           # sr : restaurant de fondue, RDC en pierre sombre, enseigne rouge à l'étage, balcons noirs
+    W = f.W
+    for y in np.arange(0, G, .4):
+        f.rect(0, y, W, y + .4, (92, 84, 80) if int(y / .4) % 2 else (110, 100, 94))
+    f.glass(.5, .1, W - .5, 2.6, (40, 40, 42), (64, 80, 84), 2); f.recess(.5, .1, W - .5, 2.6, .3)
+    f.op('sign', 0, 2.75, W, 3.6, 'QUÁN LẨU', (150, 40, 36), (250, 250, 250), .15, None, 'Lẩu - Nướng')
+    for i in range(3):
+        z = G + i * U
+        f.rect(0, z, W, z + U, (70, 70, 72))
+        f.glass(.4, z + .2, W - .4, z + U - .4, (36, 36, 38), (60, 72, 80), 3)
+        f.op('slab', 0, W, z + .05, .8, .2, 0, 'R6_GREY')
+        if i == 0: f.op('sign', 0, z + .1, W, z + .9, 'LẨU NƯỚNG', (200, 30, 36), (255, 255, 255), .85)
+        else: f.op('rail', 0, W, z + .05, .8, 'steel')
+    f.op('slab', 0, W, f.H, .8, .2, 0, 'R6_GREY'); f.op('rail', 0, W, f.H, .8, 'steel')
+
+
+def s_fence(f):            # ss : long mur de clôture crème devant une parcelle vide
+    W = f.W
+    for x in np.arange(0, W, 2.0): f.rect(x, 0, x + .3, f.H, (226, 214, 180))
+    f.rect(0, f.H - .15, W, f.H, (210, 196, 160))
+    for k in range(40):
+        x = RNG.uniform(0, W); z = RNG.uniform(0, .6); f.d.ellipse(f.B(x - .08, z - .06, x + .08, z + .06), fill=(170, 150, 120))
+
+
 # du sud au nord : segment entre la barrière et la rue transversale, puis entre la rue transversale et la map d'origine
 HOUSES_S = [
     # ---- au-delà de la barrière (décor)
@@ -1211,10 +1255,14 @@ HOUSES_S = [
     ('sb', s_pho, 5.0, G + 2 * U, (238, 232, 214)),
     ('sc', s_ramen, 6.6, G + U, (86, 80, 72)),
     ('sa', s_blue, 4.6, G + 2 * U, (240, 240, 238)),
+    # ---- à la place du panneau photo de la map d'origine (y -768 → -128)
+    ('sq', s_beige, 5.0, G + 3 * U + 1.0, (240, 232, 206)),
+    ('sr', s_hotpot, 4.6, G + 3 * U, (70, 70, 72)),
+    ('ss', s_fence, 6.6, 2.8, (226, 214, 180)),
 ]
-SEG_S = [(YSV, YS, 0, 3), (YS, SIDE[0], 3, 11), (SIDE[1], -768, 11, len(HOUSES_S))]
+SEG_S = [(YSV, YS, 0, 3), (YS, SIDE[0], 3, 11), (SIDE[1], -128, 11, len(HOUSES_S))]
 TREES_S = [('cay_bang', 'sh', .15), ('cay_bang', 'sg', .1), ('cay_bang', 'sd', .45), ('cay_bang', 'sj', .3), ('cay_bang', 'sm', .1),
-           ('bang_lang', 'si', .5), ('cay_bang', 'so', .5), ('cay_bang', 'sx2', .5)]
+           ('bang_lang', 'si', .5), ('cay_bang', 'so', .5), ('cay_bang', 'sx2', .5), ('cay_bang', 'ss', .5), ('bang_lang', 'ss', .85)]
 
 
 def south_tex():
@@ -1257,7 +1305,7 @@ def south_street():
         prism([(1696, a), (sa - 16, a), (sb - 16, b), (1696, b)], 0, 32, 'MILGROUND002', 'MILGROUND002')
         prism([(sa - 16, a), (sa, a), (sb, b), (sb - 16, b)], R.Z_WATER - 40, 40, 'R4_STONE', 'R4_STONE')
         if max(sa, sb) < 3590:
-            prism([(sa, a), (sa + 2, a), (sb + 2, b), (sb, b)], 40, 88, '{R4_LRAIL', lambda i: '{R4_LRAIL' if i in (0, 2) else 'NULL')
+            prism([(sa, a), (sa + 2, a), (sb + 2, b), (sb, b)], 40, 88, 'NULL', lambda i: '{R4_LRAIL' if i in (1, 3) else 'NULL')
             prism([(sa, a), (X1S, a), (X1S, b), (sb, b)], R.Z_WATER - 32, R.Z_WATER, 'R4_WATER', 'NULL', top_scale=4.0)
         prism([(sa, a), (sa + 32, a), (sb + 32, b), (sb, b)], 0, 1000, 'CLIP', 'CLIP')
     # raccord avec la map d'origine (bande y -896..-768 à l'est du mur du parc)
@@ -1296,7 +1344,7 @@ def houses_south():
         tops = [Z0 + f.H * M for f in seg]
         for n, f in enumerate(seg):
             left = tops[n - 1] if n > 0 else 0
-            right = tops[n + 1] if n + 1 < len(seg) else (640 if f.b == -768 else 0)
+            right = tops[n + 1] if n + 1 < len(seg) else 0
             build(f, R.XB, left, right, 'R4_SIDE%d' % (n % 4))
             byname[HOUSES_S[f.k - 50][0]] = f
     for mdl, hn, t in TREES_S:
@@ -1318,4 +1366,5 @@ def trees_south(ents):
             R.NEWENT.append(dict(classname='cycler_sprite', flags=0, kv={'model': 'models/rue/cot_dien.mdl', 'angles': '0 0 0'}, origin=(1176, y, 32)))
 
 
-DROP_S = ((1088, -832, -64, 2048, -768, 136), (-3526, -960, -64, 2240, -896, 1088))
+DROP_S = ((1088, -832, -64, 2048, -768, 136), (-3526, -960, -64, 2240, -896, 1088),
+          (192, -768, 32, 1088, -128, 640))      # panneau photo flou des maisons voisines (remplacé par sq, sr, ss)
