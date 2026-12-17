@@ -773,7 +773,7 @@ const VR_MENU = [
   { lbl: () => `Heure ${$('hourLbl').textContent}`, step: d => setHourUI(hour + d * 0.25) },
   { lbl: () => `Écart des images ${CBS.sep} %`, step: d => setCB('sep', CBS.sep + d, 30, 70), cb: true },
   { lbl: () => `Taille des images ${CBS.size} %`, step: d => setCB('size', CBS.size + d * 5, 50, 100), cb: true },
-  { lbl: () => `Angle de vue ${CBS.fov}°`, step: d => setCB('fov', CBS.fov + d * 5, 50, 110), cb: true },
+  { lbl: () => `Angle de vue ${CBS.fov}°`, step: d => setCB('fov', CBS.fov + d * 5, 50, 110) },
 ];
 let vrMenuSel = 0;
 function vrMenuItems() { return VR_MENU.filter(m => !m.cb || vr.cb); }
@@ -874,7 +874,15 @@ function frame(now) {
   $('coords').textContent = `x ${P.pos[0].toFixed(0)}  y ${P.pos[1].toFixed(0)}  z ${(P.pos[2] - EXT[2]).toFixed(0)}`;
   dispatchEvent(frameEv);
   vrPanelFollow();
-  if (vr.cb) renderStereo(); else renderer.render(scene, camera);
+  if (vr.cb) renderStereo();
+  else {
+    if (renderer.xr.isPresenting) {   // casque WebXR : l'angle de vue réglé agit comme un zoom autour du centre de chaque œil
+      renderer.xr.cameraAutoUpdate = false; renderer.xr.updateCamera(camera);
+      const z = Math.tan(40 * Math.PI / 180) / Math.tan(CBS.fov / 2 * Math.PI / 180);
+      if (Math.abs(z - 1) > 1e-3) { const xc = renderer.xr.getCamera(); for (const c of [xc, ...xc.cameras]) { const e = c.projectionMatrix.elements; e[0] *= z; e[5] *= z; e[8] *= z; e[9] *= z; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } }
+    } else renderer.xr.cameraAutoUpdate = true;
+    renderer.render(scene, camera);
+  }
   if (window.__noLoop) renderer.setAnimationLoop(null);
 }
 renderer.setAnimationLoop(frame);
