@@ -9,6 +9,7 @@ const $ = id => document.getElementById(id);
 const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1, fov: 75 };
 const FX = { ...FX_DEF };
 try { Object.assign(FX, JSON.parse(localStorage.getItem('lycee-fx') || '{}')); } catch {}
+FX.fov = Math.min(100, Math.max(40, +FX.fov || FX_DEF.fov));
 const POST = { uCon: { value: FX.contrast }, uSat: { value: FX.sat } };
 // contraste et saturation : ajoutés à la fin de chaque shader
 function postPatch(sh) {
@@ -578,8 +579,12 @@ addEventListener('keydown', e => {
   }
   if (e.code === 'KeyM' && vr.on) { vr.menu = !vr.menu; vr.menu ? showVrMenu() : vrPanel.hide(); }
   if (e.code === 'KeyH' && !e.repeat) { if (vr.cb) stopCardboard(); else if (!vr.on) startCardboard(); }
-  if (keys.has('KeyD') && vr.cb && (e.key === '+' || e.key === '=' || e.key === '-')) {   // D maintenu + ou - : écart des deux images du casque
-    setCB('sep', CBS.sep + (e.key === '-' ? -1 : 1), 30, 70); if (vr.menu) showVrMenu(); else vrPanel.show('Écart des images', 'D + ou - : régler · M : tous les réglages', `${CBS.sep} % de la largeur de l'écran`, '#7fb3ff'); return;
+  const plus = e.key === '+' || e.code === 'NumpadAdd' || e.code === 'Equal', minus = e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract' || e.code === 'Minus' || (e.shiftKey && e.code === 'Digit6');
+  if ((plus || minus) && vr.on && (e.ctrlKey || e.shiftKey || keys.has('KeyD'))) {   // dans le casque : Ctrl (ou D) + − = écart des deux images, Maj + − = angle de vue (zoom)
+    e.preventDefault(); const d = plus ? 1 : -1;
+    if (e.shiftKey && !e.ctrlKey) { setFov(FX.fov + d * 5); vrInfo('Angle de vue', `${Math.round(FX.fov)}°`); }
+    else { setCB('sep', CBS.sep + d, 30, 70); vrInfo('Écart des images', `${CBS.sep} % de la largeur de l'écran`); }
+    return;
   }
   if ((e.key === '+' || e.key === '=') && !vr.menu) setSpeed(speedMul + 0.25);
   if (e.key === '-' && !vr.menu) { setSpeed(speedMul - 0.25); return; }   // AZERTY : « - » est sur la touche 6
@@ -734,13 +739,15 @@ addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') stopCardboa
 }
 const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
 // réglages du casque téléphone : écart des deux images (% de la largeur de l'écran), taille des images, angle de vue
-const CBS = { sep: 50, size: 100, fov: 80 };
+const CBS = { sep: 50, size: 100 };
 try { Object.assign(CBS, JSON.parse(localStorage.getItem('lycee-casque') || '{}')); } catch {}
 function setCB(k, v, lo, hi) { CBS[k] = Math.round(Math.min(hi, Math.max(lo, v))); try { localStorage.setItem('lycee-casque', JSON.stringify(CBS)); } catch {} }
+function setFov(v) { FX.fov = Math.round(Math.min(100, Math.max(40, v))); const i = $('fx-fov'); if (i) { i.value = FX.fov; i.dispatchEvent(new Event('input')); } else applyFX(); }
+function vrInfo(title, body) { if (vr.menu) showVrMenu(); else vrPanel.show(title, 'Ctrl + − : écart des images · Maj + − : angle de vue · M : réglages', body, '#7fb3ff'); }
 function renderStereo() {
   const w = innerWidth, h = innerHeight, half = Math.floor(w / 2);
   const vw = Math.round(half * CBS.size / 100), vh = Math.round(h * CBS.size / 100), y0 = Math.round((h - vh) / 2);
-  camera.aspect = vw / vh; camera.fov = CBS.fov; camera.updateProjectionMatrix();
+  camera.aspect = vw / vh; camera.fov = FX.fov; camera.updateProjectionMatrix();
   const base = camera.position.clone();
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
   renderer.setScissorTest(true);
@@ -771,9 +778,9 @@ function setHourUI(h) {
 const VR_MENU = [
   { lbl: () => `Vitesse ×${speedMul.toString().replace('.', ',')}`, step: d => setSpeed(speedMul + d * 0.25) },
   { lbl: () => `Heure ${$('hourLbl').textContent}`, step: d => setHourUI(hour + d * 0.25) },
-  { lbl: () => `Écart des images ${CBS.sep} %`, step: d => setCB('sep', CBS.sep + d, 30, 70), cb: true },
+  { lbl: () => `Écart des images ${CBS.sep} %`, step: d => setCB('sep', CBS.sep + d, 30, 70) },
   { lbl: () => `Taille des images ${CBS.size} %`, step: d => setCB('size', CBS.size + d * 5, 50, 100), cb: true },
-  { lbl: () => `Angle de vue ${CBS.fov}°`, step: d => setCB('fov', CBS.fov + d * 5, 50, 110) },
+  { lbl: () => `Angle de vue ${Math.round(FX.fov)}°`, step: d => setFov(FX.fov + d * 5) },
 ];
 let vrMenuSel = 0;
 function vrMenuItems() { return VR_MENU.filter(m => !m.cb || vr.cb); }
@@ -816,7 +823,7 @@ function applyFX() {
     if (!open && playing && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
   };
   $('btnFx').addEventListener('click', toggle); $('fx-close').addEventListener('click', toggle);
-  addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal) toggle(); });
+  addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal && !vr.on) toggle(); });
 }
 applyFX();
 // barre du bas masquable + plein écran
@@ -878,8 +885,14 @@ function frame(now) {
   else {
     if (renderer.xr.isPresenting) {   // casque WebXR : l'angle de vue réglé agit comme un zoom autour du centre de chaque œil
       renderer.xr.cameraAutoUpdate = false; renderer.xr.updateCamera(camera);
-      const z = Math.tan(40 * Math.PI / 180) / Math.tan(CBS.fov / 2 * Math.PI / 180);
-      if (Math.abs(z - 1) > 1e-3) { const xc = renderer.xr.getCamera(); for (const c of [xc, ...xc.cameras]) { const e = c.projectionMatrix.elements; e[0] *= z; e[5] *= z; e[8] *= z; e[9] *= z; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } }
+      const z = Math.tan(FX_DEF.fov / 2 * Math.PI / 180) / Math.tan(FX.fov / 2 * Math.PI / 180), sh = (CBS.sep - 50) / 50;   // écart : même sens qu'en casque téléphone
+      const xc = renderer.xr.getCamera(), cams = [xc, ...xc.cameras];
+      for (let i = 0; i < cams.length; i++) {
+        const e = cams[i].projectionMatrix.elements;
+        e[0] *= z; e[5] *= z; e[8] *= z; e[9] *= z;
+        if (i > 0 && xc.cameras.length === 2) e[8] += (i === 1 ? 1 : -1) * sh;   // œil gauche : image vers la gauche, œil droit : vers la droite
+        cams[i].projectionMatrixInverse.copy(cams[i].projectionMatrix).invert();
+      }
     } else renderer.xr.cameraAutoUpdate = true;
     renderer.render(scene, camera);
   }

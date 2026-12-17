@@ -124,7 +124,7 @@ body.nobar #bar2{display:none}body.nobar #btnShow{display:block}body.cb #btnShow
   <label for="fx-indirect"><span>Lumière indirecte (ciel, rebonds)</span><input id="fx-indirect" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-indirect">100 %</output></label>
   <label for="fx-bright"><span>Luminosité</span><input id="fx-bright" type="range" min="0.3" max="2.5" step="0.05" value="1"><output id="fxv-bright">100 %</output></label>
   <label for="fx-contrast"><span>Contraste</span><input id="fx-contrast" type="range" min="0.5" max="1.6" step="0.05" value="1"><output id="fxv-contrast">100 %</output></label>
-  <label for="fx-fov"><span>Angle de vue</span><input id="fx-fov" type="range" min="50" max="110" step="1" value="75"><output id="fxv-fov">75°</output></label>
+  <label for="fx-fov"><span>Angle de vue</span><input id="fx-fov" type="range" min="40" max="100" step="1" value="75"><output id="fxv-fov">75°</output></label>
   <label for="fx-sat"><span>Saturation</span><input id="fx-sat" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-sat">100 %</output></label>
   <div class="row"><button type="button" class="ghost" id="fx-reset">Réinitialiser</button><button type="button" id="fx-close">Fermer</button></div>
 </div>
@@ -170,7 +170,7 @@ body.nobar #bar2{display:none}body.nobar #btnShow{display:block}body.cb #btnShow
     <p class="touchhelp"><b>Sur téléphone :</b> glisse le doigt à gauche de l'écran pour marcher, à droite pour regarder. Bouton « Saut » pour sauter.</p>
     <div id="load"><div class="bar"><i id="bar"></i></div><div id="prog">Chargement…</div></div>
     <div class="row"><button id="go" disabled>Entrer dans l'école</button><button id="btnVR" type="button" class="ghost" style="display:none">Mode VR (casque)</button><button id="btnCB" type="button" class="ghost" style="display:none">Casque téléphone</button></div>
-    <p id="cbhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Casque téléphone : l'écran se coupe en deux, mets le téléphone dans le casque et tourne la tête pour regarder. Bouton du casque (ou un appui sur l'écran, ou Entrée sur le clavier) : marcher / s'arrêter. Clavier : M ouvre les réglages (↑ ↓ choisir, ← → modifier : vitesse, heure, écart des deux images, taille des images, angle de vue), D maintenu + ou − règle directement l'écart des images. En mode VR (WebXR), le menu M règle la vitesse, l'heure et l'angle de vue (zoom) ; l'écart des images vient du profil du casque (code QR Cardboard), H ou la touche retour du téléphone pour sortir. Pour y revenir : bouton « Casque téléphone » ou touche H.</p>
+    <p id="cbhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Casque téléphone : l'écran se coupe en deux, mets le téléphone dans le casque et tourne la tête pour regarder. Bouton du casque (ou un appui sur l'écran, ou Entrée sur le clavier) : marcher / s'arrêter. Clavier : M ouvre les réglages (↑ ↓ choisir, ← → modifier : vitesse, heure, écart des deux images, taille des images, angle de vue). Au clavier, dans les deux modes casque : Ctrl + ou − règle l'écart des deux images, Maj + ou − l'angle de vue (zoom, 40 à 100°), H ou la touche retour du téléphone pour sortir. Pour y revenir : bouton « Casque téléphone » ou touche H.</p>
     <p id="vrhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">En VR : tourne la tête pour regarder. Bouton du casque ou touche Entrée : marcher / s'arrêter. Clavier sans fil : ZQSD avance vers le regard, flèches ← → pour pivoter.</p>
   </div>
 </div>
