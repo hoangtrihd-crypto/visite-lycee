@@ -363,6 +363,11 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
         np.savez(DUMP + '/scene.npz', **arr)
         json.dump(dict(groups=gl, W=ATLAS_W, H=H, vy=vy, nv=nv, nl=nl), open(DUMP + '/scene.json', 'w'))
         np.save(DUMP + '/amap.npy', amap)
+        cidd = np.full(ATLAS_W * H, -1, np.int32)
+        for i, c in enumerate(charts):
+            jj, ii = np.meshgrid(np.arange(c['h']), np.arange(c['w']), indexing='ij')
+            cidd[(c['y'] + jj.ravel()) * ATLAS_W + c['x'] + ii.ravel()] = i
+        np.save(DUMP + '/cid.npy', cidd)
         print('scène Blender enregistrée', DUMP); return
     # occulteurs
     tri = []; kind = []; uvs = []; tfid = []; texn = []
