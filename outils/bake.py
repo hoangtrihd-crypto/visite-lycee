@@ -13,6 +13,7 @@ from PIL import Image
 NOOCC = {'CLIP', 'AAATRIGGER', 'ORIGIN', 'SKIP', 'HINT', 'SOLIDHINT', 'BEVEL'}
 PAD = 2                        # luxels de marge autour de chaque face (filtrage + JPEG)
 ATLAS_W = 2048
+SIZES = None                    # taille de luxel par face (--sizes), sinon --luxel partout
 LAT, LON = 20.941625, 106.336191
 DOY = 258                       # 15 septembre (choix de LE)
 HOURS = [5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 18.5]
@@ -115,6 +116,7 @@ def make_charts(faces, S0):
     charts = []
     for fi, f in enumerate(faces):
         v, n = f['v'], f['n']
+        if SIZES is not None: S0 = float(SIZES[fi])
         best = None
         for i in range(len(v)):
             e = v[(i + 1) % len(v)] - v[i]; l = np.linalg.norm(e)
@@ -124,7 +126,7 @@ def make_charts(faces, S0):
             a = (pu.max() - pu.min()) * (pv.max() - pv.min())
             if best is None or a < best[0] - 1e-6: best = (a, eu, ev, pu.min(), pu.max(), pv.min(), pv.max())
         _, eu, ev, u0, u1, v0, v1 = best
-        S = max(S0, (u1 - u0) / 900, (v1 - v0) / 900)
+        S = max(S0, (u1 - u0) / 1900, (v1 - v0) / 1900)
         nu = max(1, math.ceil((u1 - u0) / S - 1e-6)); nv = max(1, math.ceil((v1 - v0) / S - 1e-6))
         if nv > nu: eu, ev, u0, v0, u1, v1, nu, nv = ev, eu, v0, u0, v1, u1, nv, nu   # couché : rangement plus serré
         charts.append(dict(eu=eu, ev=ev, u0=u0, v0=v0, S=S, w=nu + 2 * PAD, h=nv + 2 * PAD))
@@ -374,6 +376,17 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
     direct = np.zeros((N, len(HOURS)), np.float32)
     for a, d in run_jobs(job_direct, N, 20000, 'soleil'): direct[a:a + len(d)] = d
     G['direct'] = direct
+    if SCORE:
+        # bords d'ombre par face : écart max de lumière directe entre luxels d'une même face, sur toutes les heures
+        sc = np.zeros(len(faces)); sun = np.zeros(len(faces))
+        for i, c in enumerate(charts):
+            jj, ii = np.meshgrid(np.arange(c['h']), np.arange(c['w']), indexing='ij')
+            si = amap[(c['y'] + jj.ravel()) * ATLAS_W + c['x'] + ii.ravel()]
+            d = direct[si[si >= 0]]
+            if len(d): sc[i] = (d.max(0) - d.min(0)).max(); sun[i] = d.max()
+        area = np.array([np.linalg.norm(np.cross(f['v'][1:-1] - f['v'][0], f['v'][2:] - f['v'][0]), axis=1).sum() / 2 for f in faces])
+        np.savez(SCORE, score=sc, sun=sun, area=area)
+        print('scores enregistrés', SCORE); return
     sky = np.zeros(N, np.float32); skyb = np.zeros((N, 3), np.float32); bnc = np.zeros((N, len(HOURS), 3), np.float32)
     for a, s, sb, bb in run_jobs(job_gather, N, 10000, 'ciel+rebond'):
         sky[a:a + len(s)] = s; skyb[a:a + len(s)] = sb; bnc[a:a + len(s)] = bb
@@ -455,7 +468,10 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; cs = None; S0 = 8.0; nr = 64
+    a = sys.argv[1:]; cs = None; S0 = 8.0; nr = 64; SCORE = None
+    if '--score' in a: i = a.index('--score'); SCORE = a[i + 1]; del a[i:i + 2]
+    if '--sizes' in a: i = a.index('--sizes'); SIZES = np.load(a[i + 1]); del a[i:i + 2]
+    if '--width' in a: i = a.index('--width'); ATLAS_W = int(a[i + 1]); del a[i:i + 2]
     if '--cstrike' in a: i = a.index('--cstrike'); cs = a[i + 1]; del a[i:i + 2]
     if '--luxel' in a: i = a.index('--luxel'); S0 = float(a[i + 1]); del a[i:i + 2]
     if '--rays' in a: i = a.index('--rays'); nr = int(a[i + 1]); del a[i:i + 2]

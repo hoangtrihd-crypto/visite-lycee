@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const $ = id => document.getElementById(id);
 const EXT = [16, 16, 36];          // demi-taille du joueur (boîte CS 1.6 : 32×32×72)
 const EYE = 28;                    // hauteur des yeux au-dessus du centre (64 au-dessus des pieds)
-const STEP = 18, GRAV = 800, JUMP = 268, WALK = 250, RUN = 420, FLY = 600, EPS = 0.03125;
+const STEP = 18, GRAV = 800, JUMP = 268, WALK = 125, RUN = 210, FLY = 300, EPS = 0.03125;
 
 // ---------- chargement avec progression ----------
 async function fetchBin(url, onp) {
@@ -96,8 +96,8 @@ const skyMats = [];
 const hemi = new THREE.HemisphereLight(0xdcecff, 0x8a7a66, 1.2); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2dc, 2.5);
 sun.castShadow = true;
-sun.shadow.mapSize.set(MOBILE ? 1024 : 4096, MOBILE ? 1024 : 4096);
-{ const r = MOBILE ? 900 : 1800; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 10, far: 8000 }); }
+sun.shadow.mapSize.set(MOBILE ? 2048 : 4096, MOBILE ? 2048 : 4096);
+{ const r = MOBILE ? 700 : 1500; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 10, far: 8000 }); }
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
 scene.add(sun, sun.target);
 
@@ -137,12 +137,13 @@ function setHour(h) {
 const sunDisc = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,250,235,1)'); gr.addColorStop(0.2, 'rgba(255,230,180,.55)');
-  gr.addColorStop(0.5, 'rgba(255,210,150,.12)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
+  // halo discret : un grand halo additif rendait le ciel éblouissant quand le soleil sortait de derrière un bâtiment
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.16, 'rgba(255,250,235,.95)'); gr.addColorStop(0.24, 'rgba(255,230,180,.22)');
+  gr.addColorStop(0.5, 'rgba(255,210,150,.05)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, transparent: true }));
-  sp.scale.set(2600, 2600, 1); sp.renderOrder = 1; scene.add(sp); return sp;
+  sp.scale.set(1500, 1500, 1); sp.renderOrder = 1; scene.add(sp); return sp;
 })();
 addEventListener('frame', () => {
   sunDisc.position.copy(camPos).add(H2T(sunDir[0], sunDir[1], sunDir[2]).normalize().multiplyScalar(9000));
@@ -289,7 +290,7 @@ const keys = new Set();
 const vr = { on: false, cb: false, walk: false, menu: false, yaw: 0 };
 const touch = { mx: 0, my: 0 };
 let speedMul = 1;
-try { speedMul = +(localStorage.getItem('lycee-vitesse') || 1) || 1; } catch {}
+try { speedMul = +(localStorage.getItem('lycee-vitesse2') || 1) || 1; } catch {}
 function wish() {
   if (vr.menu) return [vr.walk ? 1 : 0, 0];
   const k = c => keys.has(c) && !(keys.has('KeyT') && c.startsWith('Arrow'));   // T + flèches = heure, pas déplacement
@@ -673,9 +674,9 @@ function renderStereo() {
 
 // ---------- réglages : vitesse de marche, heure ----------
 function setSpeed(v) {
-  speedMul = Math.round(Math.min(3, Math.max(0.5, v)) * 4) / 4;
+  speedMul = Math.round(Math.min(4, Math.max(0.25, v)) * 4) / 4;
   $('speed').value = speedMul; $('speedLbl').textContent = '×' + speedMul.toString().replace('.', ',');
-  try { localStorage.setItem('lycee-vitesse', speedMul); } catch {}
+  try { localStorage.setItem('lycee-vitesse2', speedMul); } catch {}
   if (!vr.on) { const h = $('hint'); h.textContent = 'Vitesse de marche ×' + speedMul.toString().replace('.', ','); h.style.display = 'block'; clearTimeout(setSpeed.t); setSpeed.t = setTimeout(() => { h.style.display = 'none'; }, 1200); }
 }
 function setHourUI(h) {
