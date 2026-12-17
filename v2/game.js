@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 const $ = id => document.getElementById(id);
 // réglages d'image (panneau Réglages), gardés d'une visite à l'autre
-const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1 };
+const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1, fov: 75 };
 const FX = { ...FX_DEF };
 try { Object.assign(FX, JSON.parse(localStorage.getItem('lycee-fx') || '{}')); } catch {}
 const POST = { uCon: { value: FX.contrast }, uSat: { value: FX.sat } };
@@ -741,7 +741,7 @@ function renderStereo() {
     renderer.setViewport(i * half, 0, half, h); renderer.setScissor(i * half, 0, half, h);
     renderer.render(scene, camera);
   }
-  camera.position.copy(base); camera.fov = 75; renderer.setScissorTest(false);
+  camera.position.copy(base); camera.fov = FX.fov; renderer.setScissorTest(false);
 }
 
 // ---------- réglages : vitesse de marche, heure ----------
@@ -771,6 +771,7 @@ addEventListener('frame', () => {
 // panneau Réglages : lumière directe / indirecte, luminosité, contraste, saturation
 function applyFX() {
   POST.uCon.value = FX.contrast; POST.uSat.value = FX.sat;
+  if (!vr.on) { camera.fov = FX.fov; camera.updateProjectionMatrix(); }
   if (typeof LM !== 'undefined') { LM.kD.value = FX.direct; LM.kI.value = FX.indirect; }
   setHour(hour);
   try { localStorage.setItem('lycee-fx', JSON.stringify(FX)); } catch {}
@@ -779,12 +780,12 @@ function applyFX() {
   const box = $('fxp');
   for (const k of Object.keys(FX_DEF)) {
     const inp = $('fx-' + k), lbl = $('fxv-' + k);
-    const show = () => { lbl.textContent = Math.round(FX[k] * 100) + ' %'; };
+    const show = () => { lbl.textContent = k === 'fov' ? Math.round(FX[k]) + '°' : Math.round(FX[k] * 100) + ' %'; };
     inp.value = FX[k]; show();
     inp.addEventListener('input', () => { FX[k] = +inp.value; show(); applyFX(); });
     inp.addEventListener('change', () => inp.blur());
   }
-  $('fx-reset').addEventListener('click', () => { Object.assign(FX, FX_DEF); for (const k in FX_DEF) { $('fx-' + k).value = FX[k]; $('fxv-' + k).textContent = '100 %'; } applyFX(); });
+  $('fx-reset').addEventListener('click', () => { Object.assign(FX, FX_DEF); for (const k in FX_DEF) { $('fx-' + k).value = FX[k]; $('fx-' + k).dispatchEvent(new Event('input')); } });
   // le jeu reste affiché normalement pendant les réglages (pas de fenêtre de pause) ; on récupère la souris en fermant
   const toggle = () => {
     const open = box.style.display !== 'block'; box.style.display = open ? 'block' : 'none';
@@ -795,6 +796,17 @@ function applyFX() {
   addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal) toggle(); });
 }
 applyFX();
+// barre du bas masquable + plein écran
+{
+  const setBar = hide => { document.body.classList.toggle('nobar', hide); try { localStorage.setItem('lycee-nobar', hide ? '1' : ''); } catch {} };
+  $('btnHide').addEventListener('click', () => { setBar(true); $('fxp').style.display = 'none'; });
+  $('btnShow').addEventListener('click', () => setBar(false));
+  try { if (localStorage.getItem('lycee-nobar')) setBar(true); } catch {}
+  const fs = $('btnFs');
+  if (!document.documentElement.requestFullscreen) fs.style.display = 'none';
+  fs.addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); });
+  document.addEventListener('fullscreenchange', () => { fs.textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
+}
 
 // heure du jour
 {
