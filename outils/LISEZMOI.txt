@@ -8,3 +8,9 @@ v2 : modèles .mdl + ciel (option --cstrike source/cstrike), soleil selon l'heur
   python3 -I outils/build.py source/A1234NT_V2_V7_TexOptim_jeuxweb.rmf web source/*.wad --cstrike source/cstrike
 Version hors ligne (un seul .html) : esbuild web/game.js --bundle --format=esm --minify > bundle.js (three@0.170.0 installé via npm)
   python3 -I outils/offline.py web bundle.js hors-ligne/Visite_lycee_hors_ligne.html
+
+v4 : rue Thanh Niên (100 m au nord du carrefour Canh Nông, plan d'après OpenStreetMap), lumière précalculée pour 7 h seulement.
+  python3 -I outils/rue.py build source/A1234NT_V2_V7_TexOptim_jeuxweb.rmf web4 source/*.wad --cstrike source/cstrike
+  python3 -I outils/rue.py bake  source/A1234NT_V2_V7_TexOptim_jeuxweb.rmf web4 v4 source/*.wad --cstrike source/cstrike --width 4096 --hours 7 --sizes outils/luxels.npy
+  (rue.py ajoute les brosses de la rue à la map lue dans le .rmf, puis appelle build.py / bake.py sans les modifier ; ~2 min)
+  v4/game.js = v2/game.js + heure fixe quand une seule heure est précalculée.
