@@ -77,7 +77,7 @@ def collect(rmf, wads, cstrike):
             fid = len(faces) if rendered else -1
             # occultation de la lumière
             if t == 'SKY': kind = 1
-            elif t in NOOCC or opacity < 1: kind = None
+            elif t in NOOCC or opacity < 1 or (not rendered and 'SKY' in texs): kind = None   # dos des brosses de ciel : ne bloque pas
             else: kind = 0
             if kind is not None:
                 for i in range(1, len(vs) - 1):
@@ -339,6 +339,31 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
         amap[(vy + i // ATLAS_W) * ATLAS_W + i % ATLAS_W] = nl + i
     G['amap'] = amap
     print('échantillons', nl, '+', nv, f'{time.time() - t0:.0f}s')
+    if DUMP:
+        # scène pour Blender Cycles (cycles_bake.py) : groupes avec uv de lightmap, textures en PNG, bloqueurs invisibles
+        os.makedirs(DUMP + '/tex', exist_ok=True)
+        gl = []; arr = {}
+        for gi, (key, g) in enumerate(sorted(groups.items())):
+            pos = np.array(g['pos'], np.float32); hp = np.stack([pos[:, 0], -pos[:, 2], pos[:, 1]], 1)
+            nr = np.array(g['nrm'], np.float32); hn = np.stack([nr[:, 0], -nr[:, 2], nr[:, 1]], 1)
+            if g.get('model'):
+                vi = np.array(g['lm']); lm = np.stack([(vi % ATLAS_W + .5) / ATLAS_W, (vy + vi // ATLAS_W + .5) / H], 1)
+                arr['vid%d' % gi] = vi
+            else:
+                fid = np.array(g['lm'])
+                eu = np.array([charts[f]['eu'] for f in fid]); ev = np.array([charts[f]['ev'] for f in fid])
+                cc = np.array([[charts[f][k] for k in ('x', 'y', 'u0', 'v0', 'S')] for f in fid])
+                lm = np.stack([(cc[:, 0] + PAD + ((hp * eu).sum(1) - cc[:, 2]) / cc[:, 4]) / ATLAS_W, (cc[:, 1] + PAD + ((hp * ev).sum(1) - cc[:, 3]) / cc[:, 4]) / H], 1)
+            arr['pos%d' % gi] = hp; arr['nrm%d' % gi] = hn; arr['uv%d' % gi] = np.array(g['uv'], np.float32); arr['lm%d' % gi] = lm.astype(np.float32)
+            tf = 'tex/t%d.png' % gi
+            Image.fromarray(tex_rgba(g['tex'], T, MT)).save(DUMP + '/' + tf)
+            gl.append(dict(key=key, tex=tf, opacity=g['opacity'], model=bool(g.get('model')), additive=bool(g.get('additive')),
+                           masked=bool((tex_rgba(g['tex'], T, MT)[..., 3] < 128).any())))
+        arr['block'] = np.array([t for t, k, tx, uv, fid in occ if k == 0 and tx is None], np.float32).reshape(-1, 3, 3)
+        np.savez(DUMP + '/scene.npz', **arr)
+        json.dump(dict(groups=gl, W=ATLAS_W, H=H, vy=vy, nv=nv, nl=nl), open(DUMP + '/scene.json', 'w'))
+        np.save(DUMP + '/amap.npy', amap)
+        print('scène Blender enregistrée', DUMP); return
     # occulteurs
     tri = []; kind = []; uvs = []; tfid = []; texn = []
     for t, k, tx, uv, fid in occ:
@@ -473,7 +498,8 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; cs = None; S0 = 8.0; nr = 64; SCORE = None
+    a = sys.argv[1:]; cs = None; S0 = 8.0; nr = 64; SCORE = None; DUMP = None
+    if '--dump' in a: i = a.index('--dump'); DUMP = a[i + 1]; del a[i:i + 2]
     if '--score' in a: i = a.index('--score'); SCORE = a[i + 1]; del a[i:i + 2]
     if '--sizes' in a: i = a.index('--sizes'); SIZES = np.load(a[i + 1]); del a[i:i + 2]
     if '--width' in a: i = a.index('--width'); ATLAS_W = int(a[i + 1]); del a[i:i + 2]
