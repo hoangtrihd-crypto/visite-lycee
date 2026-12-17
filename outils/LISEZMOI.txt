@@ -19,3 +19,7 @@ v5 : rue Thanh Niên, maisons refaites une par une d'après Street View (outils/
   python3 -I outils/rue.py build <rmf> /tmp/v5w1 <wads...> --cstrike <dir> --v5
   python3 -I outils/rue.py bake  <rmf> /tmp/v5w1 /tmp/v5out <wads...> --cstrike <dir> --width 4096 --hours 7 --sizes outils/luxels.npy --v5
   puis copier /tmp/v5out/* dans v5/ (game.js, index.html, points.json viennent de v4).
+
+v5, mise à jour (façades détaillées + tronçon sud de 100 m) : mêmes commandes avec --v5.
+outils/maisons_tn.py contient aussi le tronçon sud (HOUSES_S, south_street, rue transversale, enveloppe de ciel) ;
+rue.py retire alors en plus le mur sud de la rue et le mur de ciel sud (DROP_S).

@@ -428,7 +428,7 @@ def patched_parse(path):
         vs = [v for f in b['faces'] for v in f['verts']]
         mn = [min(v[k] for v in vs) for k in range(3)]; mx = [max(v[k] for v in vs) for k in range(3)]
         if tuple(round(x) for x in mn + mx) in DROP: drop.append(i)
-    assert len(drop) == 3, drop
+    assert len(drop) == len(DROP), drop
     if STATE['old_sizes'] is not None:
         # tailles de luxel : celles de la v2 pour les faces d'origine, 6 pour la rue, 12 pour toits, eau, parc
         T0 = {}
@@ -445,7 +445,7 @@ def patched_parse(path):
             for f in b['faces']:
                 t = f['tex'].upper()
                 if len(f['verts']) < 3 or t in NODRAW or t not in Tall: continue
-                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R5_TILE', 'R5_SITE', 'R5_ROOFG', 'R5_CONC') or t.startswith(('R4_TON', 'R4_SIDE'))
+                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R6_TILE', 'R6_SITE', 'R6_CONC', 'R6_GREY', 'R6_GTILE', 'R6_BACKDROP') or t.startswith(('R4_TON', 'R4_SIDE'))
                 sizes.append(12.0 if big else 6.0)
         import bake
         bake.SIZES = np.array(sizes)
@@ -470,7 +470,9 @@ if __name__ == '__main__':
         import maisons_tn
         maisons_tn.R = sys.modules[__name__]
         houses = maisons_tn.houses
+        trees_and_poles = maisons_tn.trees_and_poles
         ALLEY = maisons_tn.ALLEY
+        DROP = DROP + maisons_tn.DROP_S      # tronçon sud : on ouvre le mur sud de la rue et le mur de ciel sud
     import build, bake
     build.parse = bake.parse = patched_parse
     build.read_wad = bake.read_wad = read_wad
