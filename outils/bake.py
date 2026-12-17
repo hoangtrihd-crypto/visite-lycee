@@ -14,7 +14,7 @@ NOOCC = {'CLIP', 'AAATRIGGER', 'ORIGIN', 'SKIP', 'HINT', 'SOLIDHINT', 'BEVEL'}
 PAD = 2                        # luxels de marge autour de chaque face (filtrage + JPEG)
 ATLAS_W = 2048
 LAT, LON = 20.941625, 106.336191
-DOY = 79                        # 20 mars (équinoxe) : trajet moyen du soleil sur l'année
+DOY = 258                       # 15 septembre (choix de LE)
 HOURS = [5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 18.5]
 NJIT = 4                        # rayons vers le soleil par luxel (ombres adoucies)
 

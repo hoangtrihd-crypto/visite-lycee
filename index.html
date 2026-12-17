@@ -42,6 +42,7 @@ button:disabled{opacity:.5;cursor:wait}
 #bar2 label{display:flex;gap:8px;align-items:center;font-weight:600}
 #hour{width:min(220px,40vw);accent-color:var(--yel);height:32px}
 #hourLbl{min-width:4.2em;color:var(--yel)}
+#speed{width:min(120px,25vw);accent-color:var(--yel);height:32px}#speedLbl{min-width:2.4em;color:var(--yel)}
 #btnSouv{font-size:15px;padding:8px 14px;min-height:40px;background:#c2416f}
 #hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:3;background:rgba(20,16,14,.85);padding:8px 14px;border-radius:8px;display:none;font-weight:600}
 .mod{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(20,16,14,.6);padding:16px}
@@ -102,6 +103,7 @@ small.note{opacity:.7;font-weight:400}
 <div id="hint"></div>
 <div id="bar2">
   <label for="hour">Heure <input id="hour" type="range" min="5" max="20" step="0.25" value="10"> <span id="hourLbl">10 h 00</span></label>
+  <label for="speed">Vitesse <input id="speed" type="range" min="0.5" max="3" step="0.25" value="1"> <span id="speedLbl">×1</span></label>
   <button id="btnSouv" type="button">+ Souvenir ici</button>
 </div>
 <div class="mod" id="sfm"><div class="card">
@@ -132,7 +134,10 @@ small.note{opacity:.7;font-weight:400}
       <span><kbd>Maj</kbd></span><span>courir</span>
       <span><kbd>F</kbd></span><span>laisser un souvenir à l'endroit où tu es</span>
       <span><kbd>E</kbd></span><span>ouvrir un souvenir proche</span>
-      <span><kbd>T</kbd> + <kbd>←</kbd> <kbd>→</kbd></span><span>changer l'heure (curseur en bas)</span>
+      <span><kbd>T</kbd> + <kbd>←</kbd> <kbd>→</kbd></span><span>changer l'heure (garder T et la flèche enfoncés)</span>
+      <span><kbd>+</kbd> <kbd>−</kbd></span><span>vitesse de marche (curseur en bas)</span>
+      <span><kbd>H</kbd></span><span>entrer / sortir du mode casque téléphone</span>
+      <span><kbd>M</kbd></span><span>dans le casque : menu de réglages (flèches pour régler)</span>
       <span><kbd>V</kbd></span><span>mode vol (traverser les murs)</span>
       <span><kbd>1</kbd> à <kbd>6</kbd></span><span>aller directement à un point d'intérêt</span>
       <span><kbd>R</kbd></span><span>revenir au départ</span>
@@ -142,7 +147,7 @@ small.note{opacity:.7;font-weight:400}
     <p class="touchhelp"><b>Sur téléphone :</b> glisse le doigt à gauche de l'écran pour marcher, à droite pour regarder. Bouton « Saut » pour sauter.</p>
     <div id="load"><div class="bar"><i id="bar"></i></div><div id="prog">Chargement…</div></div>
     <div class="row"><button id="go" disabled>Entrer dans l'école</button><button id="btnVR" type="button" class="ghost" style="display:none">Mode VR (casque)</button><button id="btnCB" type="button" class="ghost" style="display:none">Casque téléphone</button></div>
-    <p id="cbhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Casque téléphone : l'écran se coupe en deux, mets le téléphone dans le casque et tourne la tête pour regarder. Bouton du casque (ou un appui sur l'écran, ou Entrée sur le clavier) : marcher / s'arrêter. Touche retour du téléphone : sortir.</p>
+    <p id="cbhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Casque téléphone : l'écran se coupe en deux, mets le téléphone dans le casque et tourne la tête pour regarder. Bouton du casque (ou un appui sur l'écran, ou Entrée sur le clavier) : marcher / s'arrêter. Clavier : M ouvre les réglages (vitesse ← →, heure ↑ ↓), H ou la touche retour du téléphone pour sortir. Pour y revenir : bouton « Casque téléphone » ou touche H.</p>
     <p id="vrhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">En VR : tourne la tête pour regarder. Bouton du casque ou touche Entrée : marcher / s'arrêter. Clavier sans fil : ZQSD avance vers le regard, flèches ← → pour pivoter.</p>
   </div>
 </div>

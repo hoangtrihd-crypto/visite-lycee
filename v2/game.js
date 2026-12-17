@@ -54,7 +54,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
 catch (e) { $('prog').textContent = "Ce navigateur n'a pas la 3D (WebGL) activée. Essaie Chrome à jour, avec l'accélération matérielle activée."; throw e; }
 const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
-renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 1.25) : Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 2));
 renderer.xr.enabled = true;
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -336,10 +336,13 @@ function stepSlideMove(dt) {
 }
 
 const keys = new Set();
-const vr = { on: false, cb: false, walk: false, yaw: 0 };
+const vr = { on: false, cb: false, walk: false, menu: false, yaw: 0 };
 const touch = { mx: 0, my: 0 };
+let speedMul = 1;
+try { speedMul = +(localStorage.getItem('lycee-vitesse') || 1) || 1; } catch {}
 function wish() {
-  const k = c => keys.has(c);
+  if (vr.menu) return [vr.walk ? 1 : 0, 0];
+  const k = c => keys.has(c) && !(keys.has('KeyT') && c.startsWith('Arrow'));   // T + flèches = heure, pas déplacement
   let f = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0) + touch.my + (vr.walk ? 1 : 0);
   let r = (k('KeyD') || (!vr.on && k('ArrowRight')) ? 1 : 0) - (k('KeyA') || (!vr.on && k('ArrowLeft')) ? 1 : 0) + touch.mx;
   return [f, r];
@@ -351,13 +354,13 @@ function update(dt) {
   const fwd = [Math.cos(y), Math.sin(y)], right = [Math.sin(y), -Math.cos(y)];
   const len = Math.hypot(f, r) || 1, fn = f / Math.max(1, len), rn = r / Math.max(1, len);
   if (P.fly) {
-    const sp = keys.has('ShiftLeft') || keys.has('ShiftRight') ? FLY * 2 : FLY;
+    const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? FLY * 2 : FLY) * speedMul;
     P.pos[0] += (fwd[0] * Math.cos(pi) * fn + right[0] * rn) * sp * dt;
     P.pos[1] += (fwd[1] * Math.cos(pi) * fn + right[1] * rn) * sp * dt;
     P.pos[2] += (Math.sin(pi) * fn + (keys.has('Space') ? 1 : 0) - (keys.has('ControlLeft') || keys.has('KeyC') ? 1 : 0)) * sp * dt;
     P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; return;
   }
-  const sp = keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK;
+  const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * speedMul;
   const wx = (fwd[0] * fn + right[0] * rn) * sp, wy = (fwd[1] * fn + right[1] * rn) * sp;
   const acc = P.ground ? 12 : 2, k = 1 - Math.exp(-acc * dt);
   P.vel[0] += (wx - P.vel[0]) * k; P.vel[1] += (wy - P.vel[1]) * k;
@@ -544,10 +547,19 @@ addEventListener('keydown', e => {
   keys.add(e.code);
   if (e.code === 'KeyF' && playing) newSouvenir();
   if (e.code === 'KeyE' && playing && nearSouv) showSouvenir(nearSouv.s);
-  if (e.code === 'KeyT') $('hour').focus();
+  if (vr.menu && /^Arrow/.test(e.code)) {          // menu de réglages dans le casque
+    if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') setSpeed(speedMul + (e.code === 'ArrowRight' ? 0.25 : -0.25));
+    else setHourUI(hour + (e.code === 'ArrowUp' ? 0.25 : -0.25));
+    showVrMenu(); e.preventDefault(); keys.delete(e.code); return;
+  }
+  if (e.code === 'KeyM' && vr.on) { vr.menu = !vr.menu; vr.menu ? showVrMenu() : vrPanel.hide(); }
+  if (e.code === 'KeyH' && !e.repeat) { if (vr.cb) stopCardboard(); else if (!vr.on) startCardboard(); }
+  if ((e.key === '+' || e.key === '=') && !vr.menu) setSpeed(speedMul + 0.25);
+  if (e.key === '-' && !vr.menu) { setSpeed(speedMul - 0.25); return; }   // AZERTY : « - » est sur la touche 6
   if (e.code === 'KeyV') { P.fly = !P.fly; P.vel = [0, 0, 0]; }
   if (e.code === 'KeyP') $('coords').style.display = $('coords').style.display === 'block' ? 'none' : 'block';
   if (e.code === 'KeyR') respawn();
+  if (keys.has('KeyT') && /^Arrow/.test(e.code)) { e.preventDefault(); return; }
   if (vr.on && e.code === 'ArrowLeft') vr.yaw += 30;
   if (vr.on && e.code === 'ArrowRight') vr.yaw -= 30;
   if (vr.on && e.code === 'Enter') vr.walk = !vr.walk;
@@ -637,7 +649,7 @@ async function startVR() {
   // bouton du casque (ou appui sur l'écran) : marcher / s'arrêter
   session.addEventListener('select', () => { vr.walk = !vr.walk; });
   session.addEventListener('end', () => {
-    vr.on = false; vr.walk = false; vrPanel.hide();
+    vr.on = false; vr.walk = false; vr.menu = false; vrPanel.hide();
     rig.scale.setScalar(1); camera.near = 2; camera.far = 20000; camera.updateProjectionMatrix();
     P.pitch = 0;
   });
@@ -679,7 +691,7 @@ async function startCardboard() {
 }
 function stopCardboard() {
   if (!vr.cb) return;
-  vr.on = false; vr.cb = false; vr.walk = false; vrPanel.hide(); P.pitch = 0;
+  vr.on = false; vr.cb = false; vr.walk = false; vr.menu = false; vrPanel.hide(); P.pitch = 0;
   document.body.classList.remove('cb');
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -709,6 +721,30 @@ function renderStereo() {
   camera.position.copy(base); camera.fov = 75; renderer.setScissorTest(false);
 }
 
+// ---------- réglages : vitesse de marche, heure ----------
+function setSpeed(v) {
+  speedMul = Math.round(Math.min(3, Math.max(0.5, v)) * 4) / 4;
+  $('speed').value = speedMul; $('speedLbl').textContent = '×' + speedMul.toString().replace('.', ',');
+  try { localStorage.setItem('lycee-vitesse', speedMul); } catch {}
+  if (!vr.on) { const h = $('hint'); h.textContent = 'Vitesse de marche ×' + speedMul.toString().replace('.', ','); h.style.display = 'block'; clearTimeout(setSpeed.t); setSpeed.t = setTimeout(() => { h.style.display = 'none'; }, 1200); }
+}
+function setHourUI(h) {
+  h = Math.min(20, Math.max(5, h)); $('hour').value = h; setHour(h);
+  try { localStorage.setItem('lycee-heure', h); } catch {}
+}
+function showVrMenu() {
+  vrPanel.show('Réglages', 'M : fermer le menu', `Vitesse ×${speedMul.toString().replace('.', ',')} (flèches ← →) · Heure ${$('hourLbl').textContent} (flèches ↑ ↓)`, '#7fb3ff');
+}
+$('speed').addEventListener('input', e => setSpeed(+e.target.value));
+$('speed').addEventListener('change', () => $('speed').blur());
+setSpeed(speedMul); $('hint').style.display = 'none';
+// T maintenu + flèches : l'heure défile en continu
+addEventListener('frame', () => {
+  if (!keys.has('KeyT')) return;
+  const d = (keys.has('ArrowRight') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('ArrowDown') ? 1 : 0);
+  if (d) setHourUI(hour + d * 1.5 * frameDt);   // 1 h 30 par seconde
+});
+
 // heure du jour
 {
   let h0 = 10; try { h0 = +(localStorage.getItem('lycee-heure') || 10); } catch {}
@@ -721,7 +757,7 @@ function renderStereo() {
 // position de départ sûre : si on démarre dans un mur, on remonte
 for (let i = 0; i < 20 && trace(P.pos, P.pos).start; i++) P.pos[2] += 16;
 const frameEv = new Event('frame');
-let last = performance.now();
+let last = performance.now(), frameDt = 0;
 const tmpDir = new THREE.Vector3();
 function syncCamera() {
   rig.position.copy(H2T(P.pos[0], P.pos[1], P.eyeZ + EYE));
@@ -743,7 +779,7 @@ function syncCamera() {
 }
 function frame(now) {
   now = now || performance.now();
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frameDt = dt;
   if ((playing || vr.on) && !modal) { for (let s = 0; s < 2; s++) update(dt / 2); checkPoi(); checkSouv(); }
   const t = now / 1000;
   for (const o of souvenirs) o.orb.position.y = 58 + Math.sin(t * 1.7 + o.s.x) * 4;
