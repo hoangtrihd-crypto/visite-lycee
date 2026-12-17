@@ -1,0 +1,65 @@
+[
+ {
+  "id": "entree",
+  "titre": "L'entrée du lycée",
+  "texte": "Texte à venir : l'histoire du portail, les horaires, un souvenir de la rentrée…",
+  "x": 1180,
+  "y": 640,
+  "z": 54,
+  "rayon": 120
+ },
+ {
+  "id": "hall",
+  "titre": "Le hall d'accueil",
+  "texte": "Texte à venir : l'enseigne Nguyễn Trãi, le grand escalier, qui accueille les élèves…",
+  "x": 716,
+  "y": 705,
+  "z": 60,
+  "rayon": 130
+ },
+ {
+  "id": "cour",
+  "titre": "La cour centrale",
+  "texte": "Texte à venir : ce qui se passe ici à la récréation, les rassemblements…",
+  "x": 165,
+  "y": 966,
+  "z": 100,
+  "rayon": 150
+ },
+ {
+  "id": "escalier",
+  "titre": "L'escalier du bâtiment sud",
+  "texte": "Texte à venir : où mène cet escalier, quelles salles sont à l'étage…",
+  "x": -281,
+  "y": 350,
+  "z": 110,
+  "rayon": 110
+ },
+ {
+  "id": "angle",
+  "titre": "Le bâtiment en angle",
+  "texte": "Texte à venir : à quoi sert ce bâtiment, qui y travaille…",
+  "x": -1234,
+  "y": 840,
+  "z": 64,
+  "rayon": 140
+ },
+ {
+  "id": "rue",
+  "titre": "La rue du quartier",
+  "texte": "Texte à venir : les maisons-tubes, les boutiques, la vie de la rue…",
+  "x": -2895,
+  "y": 1033,
+  "z": 54,
+  "rayon": 160
+ },
+ {
+  "id": "thanhnien",
+  "titre": "La rue Thanh Niên",
+  "texte": "Tronçon d'essai de 100 m au nord du carrefour Canh Nông, le long du lac Bạch Đằng. Le tracé de la rue et la rive du lac viennent d'OpenStreetMap ; les 25 façades du côté ouest ont été redessinées une à une d'après Street View (juin 2025) : nombre d'étages, couleurs, rideaux, portails, balcons, enseignes, chantier et ruelle.",
+  "x": 1360,
+  "y": 3900,
+  "z": 54,
+  "rayon": 160
+ }
+]

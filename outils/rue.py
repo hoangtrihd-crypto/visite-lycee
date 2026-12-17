@@ -445,7 +445,7 @@ def patched_parse(path):
             for f in b['faces']:
                 t = f['tex'].upper()
                 if len(f['verts']) < 3 or t in NODRAW or t not in Tall: continue
-                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK') or t.startswith(('R4_TON', 'R4_SIDE'))
+                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R5_TILE', 'R5_SITE', 'R5_ROOFG', 'R5_CONC') or t.startswith(('R4_TON', 'R4_SIDE'))
                 sizes.append(12.0 if big else 6.0)
         import bake
         bake.SIZES = np.array(sizes)
@@ -465,6 +465,12 @@ def read_wad(p):
 
 if __name__ == '__main__':
     mode, *a = sys.argv[1:]
+    if '--v5' in a:      # v5 : maisons refaites d'après Street View (outils/maisons_tn.py)
+        a.remove('--v5')
+        import maisons_tn
+        maisons_tn.R = sys.modules[__name__]
+        houses = maisons_tn.houses
+        ALLEY = maisons_tn.ALLEY
     import build, bake
     build.parse = bake.parse = patched_parse
     build.read_wad = bake.read_wad = read_wad
@@ -480,6 +486,7 @@ if __name__ == '__main__':
         nr = int(opt('--rays') or 64)
         sz = opt('--sizes')
         bake.SCORE = None
+        bake.DUMP = None
         STATE['wads'] = a[3:]
         if sz: STATE['old_sizes'] = np.load(sz)
         bake.main(a[0], a[1], a[2], a[3:], cs, 8.0, nr)

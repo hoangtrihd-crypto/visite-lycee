@@ -14,3 +14,8 @@ v4 : rue Thanh Niên (100 m au nord du carrefour Canh Nông, plan d'après OpenS
   python3 -I outils/rue.py bake  source/A1234NT_V2_V7_TexOptim_jeuxweb.rmf web4 v4 source/*.wad --cstrike source/cstrike --width 4096 --hours 7 --sizes outils/luxels.npy
   (rue.py ajoute les brosses de la rue à la map lue dans le .rmf, puis appelle build.py / bake.py sans les modifier ; ~2 min)
   v4/game.js = v2/game.js + heure fixe quand une seule heure est précalculée.
+
+v5 : rue Thanh Niên, maisons refaites une par une d'après Street View (outils/maisons_tn.py, option --v5 de rue.py)
+  python3 -I outils/rue.py build <rmf> /tmp/v5w1 <wads...> --cstrike <dir> --v5
+  python3 -I outils/rue.py bake  <rmf> /tmp/v5w1 /tmp/v5out <wads...> --cstrike <dir> --width 4096 --hours 7 --sizes outils/luxels.npy --v5
+  puis copier /tmp/v5out/* dans v5/ (game.js, index.html, points.json viennent de v4).
