@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visite du lycée en 3D — v6</title>
+<meta name="claude:search" content="Jeu d'exploration 3D à la première personne dans le navigateur : on se promène dans la maquette d'un lycée et de sa rue, et on découvre des points d'intérêt qui affichent un texte. Rendu en Three.js à partir d'une map de jeu vidéo avec ses textures, contrôles clavier et souris ou tactiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3261e;--yel:#f2c94c;--ink:#fff8ec;--bg:#14100e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+canvas{display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,16,14,.72);z-index:5;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov .card{margin:auto}
+.touchhelp{display:none}
+@media (pointer:coarse){.ov .keys{display:none}.touchhelp{display:block}.card{padding:20px}h1{font-size:30px}}
+body.cb #hud,body.cb #bar2,body.cb #cross,body.cb #touch,body.cb #poi,body.cb #hint,body.cb #coords{display:none!important}
+.card{max-width:560px;width:100%;background:var(--bg);border-top:6px solid var(--red);padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h1 b{color:var(--yel);font-weight:800}
+p{margin:0 0 12px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0 20px;font-size:15px}
+kbd{font:600 13px "Be Vietnam Pro",sans-serif;background:#2a221e;border:1px solid #4a3c35;border-bottom-width:3px;border-radius:5px;padding:1px 7px;white-space:nowrap}
+button{font:600 17px "Be Vietnam Pro",sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;padding:12px 22px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+.bar{height:8px;background:#2a221e;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
+#prog{font-size:13px;opacity:.8}
+#hud{position:fixed;left:16px;top:14px;z-index:3;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+#hud span{color:var(--yel)}
+#coords{position:fixed;right:16px;top:14px;z-index:3;font:13px monospace;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:6px;display:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000;z-index:3;pointer-events:none}
+#poi{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:rgba(20,16,14,.92);border-left:6px solid var(--yel);padding:16px 20px;z-index:4;display:none}
+#poi h2{margin:0 0 6px;font-size:22px;line-height:1.15}
+#poi img{max-width:100%;border-radius:6px;margin-top:8px}
+#poi small{opacity:.7}
+#bar2{position:fixed;left:16px;bottom:16px;z-index:4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(20,16,14,.75);padding:8px 12px;border-radius:10px}
+#bar2 label{display:flex;gap:8px;align-items:center;font-weight:600}
+#hour{width:min(220px,40vw);accent-color:var(--yel);height:32px}
+#hourLbl{min-width:4.2em;color:var(--yel)}
+#speed{width:min(120px,25vw);accent-color:var(--yel);height:32px}#speedLbl{min-width:2.4em;color:var(--yel)}
+#btnSouv{font-size:15px;padding:8px 14px;min-height:40px;background:#c2416f}
+#hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:3;background:rgba(20,16,14,.85);padding:8px 14px;border-radius:8px;display:none;font-weight:600}
+.mod{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(20,16,14,.6);padding:16px}
+.mod .card{max-height:calc(100vh - 32px);overflow:auto;border-top-color:#c2416f;max-width:640px}
+.mod h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+form{display:grid;gap:12px}
+form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{font:16px "Be Vietnam Pro",sans-serif;background:#2a221e;color:var(--ink);border:1px solid #4a3c35;border-radius:6px;padding:10px}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{background:#3a2f2a}
+#sv-a{opacity:.75;font-size:14px;margin-bottom:10px}
+#sv-x{white-space:pre-wrap;margin-bottom:12px}
+#sv-m{display:grid;gap:12px}
+#sv-m iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#sv-m iframe.audio{aspect-ratio:auto;height:160px}
+#sv-m img,#sv-m video{max-width:100%;border-radius:8px}
+#sv-m audio{width:100%}
+.lien{color:var(--yel)}
+small.note{opacity:.7;font-weight:400}
+#touch{position:fixed;right:20px;bottom:150px;z-index:4;display:none;gap:10px;flex-direction:column}
+#touch button{width:64px;height:64px;border-radius:50%;padding:0;background:rgba(179,38,30,.8)}
+@media (pointer:coarse){#bar2{position:fixed;left:16px;bottom:16px;z-index:4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(20,16,14,.75);padding:8px 12px;border-radius:10px}
+#bar2 label{display:flex;gap:8px;align-items:center;font-weight:600}
+#hour{width:min(220px,40vw);accent-color:var(--yel);height:32px}
+#hourLbl{min-width:4.2em;color:var(--yel)}
+#btnSouv{font-size:15px;padding:8px 14px;min-height:40px;background:#c2416f}
+#hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:3;background:rgba(20,16,14,.85);padding:8px 14px;border-radius:8px;display:none;font-weight:600}
+.mod{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(20,16,14,.6);padding:16px}
+.mod .card{max-height:calc(100vh - 32px);overflow:auto;border-top-color:#c2416f;max-width:640px}
+.mod h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+form{display:grid;gap:12px}
+form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{font:16px "Be Vietnam Pro",sans-serif;background:#2a221e;color:var(--ink);border:1px solid #4a3c35;border-radius:6px;padding:10px}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{background:#3a2f2a}
+#sv-a{opacity:.75;font-size:14px;margin-bottom:10px}
+#sv-x{white-space:pre-wrap;margin-bottom:12px}
+#sv-m{display:grid;gap:12px}
+#sv-m iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#sv-m iframe.audio{aspect-ratio:auto;height:160px}
+#sv-m img,#sv-m video{max-width:100%;border-radius:8px}
+#sv-m audio{width:100%}
+.lien{color:var(--yel)}
+small.note{opacity:.7;font-weight:400}
+#touch{display:flex}}
+#fxp{position:fixed;right:16px;bottom:84px;z-index:7;width:min(360px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid var(--yel);border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
+#fxp h3{margin:0 0 8px;font-size:18px}
+#fxp label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:8px;font-size:14px;font-weight:600}
+#fxp input{grid-column:1/3;width:100%;accent-color:var(--yel);height:28px}
+#fxp output{color:var(--yel);grid-row:1;grid-column:2}
+#btnFx{font-size:15px;padding:8px 14px;min-height:40px;background:#3a2f2a}
+.mini{font-size:15px;padding:8px 14px;min-height:40px;background:#3a2f2a}
+#btnShow{position:fixed;left:12px;bottom:12px;z-index:4;display:none;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(20,16,14,.55);font-size:20px}
+body.nobar #bar2{display:none}body.nobar #btnShow{display:block}body.cb #btnShow{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">Découverts : <span id="cnt">0</span> / <span id="tot">0</span></div>
+<div id="coords"></div>
+<div id="cross"></div>
+<div id="poi"><h2 id="pt"></h2><div id="px"></div><small>Éloigne-toi pour fermer</small></div>
+<div id="hint"></div>
+<div id="bar2">
+  <label for="hour">Heure <input id="hour" type="range" min="5" max="20" step="0.25" value="10"> <span id="hourLbl">10 h 00</span></label>
+  <label for="speed">Vitesse <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1"> <span id="speedLbl">×1</span></label>
+  <button id="btnFx" type="button" aria-controls="fxp">Réglages</button>
+  <button id="btnSouv" type="button">+ Souvenir ici</button>
+  <button id="btnFs" type="button" class="mini">Plein écran</button>
+  <button id="btnHide" type="button" class="mini">Masquer</button>
+</div>
+<button id="btnShow" type="button" aria-label="Afficher la barre de réglages">☰</button>
+<div id="fxp" role="dialog" aria-label="Réglages de l'image"><h3>Réglages de l'image</h3>
+  <label for="fx-direct"><span>Lumière directe (soleil)</span><input id="fx-direct" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-direct">100 %</output></label>
+  <label for="fx-indirect"><span>Lumière indirecte (ciel, rebonds)</span><input id="fx-indirect" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-indirect">100 %</output></label>
+  <label for="fx-bright"><span>Luminosité</span><input id="fx-bright" type="range" min="0.3" max="2.5" step="0.05" value="1"><output id="fxv-bright">100 %</output></label>
+  <label for="fx-contrast"><span>Contraste</span><input id="fx-contrast" type="range" min="0.5" max="1.6" step="0.05" value="1"><output id="fxv-contrast">100 %</output></label>
+  <label for="fx-fov"><span>Angle de vue</span><input id="fx-fov" type="range" min="50" max="110" step="1" value="75"><output id="fxv-fov">75°</output></label>
+  <label for="fx-sat"><span>Saturation</span><input id="fx-sat" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-sat">100 %</output></label>
+  <div class="row"><button type="button" class="ghost" id="fx-reset">Réinitialiser</button><button type="button" id="fx-close">Fermer</button></div>
+</div>
+<div class="mod" id="sfm"><div class="card">
+  <h2>Laisser un souvenir ici</h2>
+  <p><small class="note">Il apparaîtra à cet endroit sous forme de boule colorée. Pour les photos, vidéos et musiques, colle des liens (YouTube, Google Drive, Spotify, SoundCloud, image…).</small></p>
+  <form id="sf">
+    <label>Titre <input id="sf-t" maxlength="80" placeholder="La rentrée 2015"></label>
+    <label>Ton prénom <input id="sf-a" maxlength="40" autocomplete="given-name"></label>
+    <label>Ton souvenir <textarea id="sf-x" maxlength="4000" placeholder="Raconte…"></textarea></label>
+    <label>Liens vers les médias <small class="note">un par ligne</small><textarea id="sf-l" placeholder="https://youtu.be/…&#10;https://drive.google.com/file/d/…"></textarea></label>
+    <label class="row">Couleur <input id="sf-c" type="color" value="#e05a8a" style="width:60px;height:40px;padding:2px"></label>
+    <div class="row"><button type="submit">Enregistrer</button><button type="button" class="ghost" data-close="sfm">Annuler</button></div>
+  </form>
+</div></div>
+<div class="mod" id="sv"><div class="card">
+  <h2 id="sv-t"></h2><div id="sv-a"></div><div id="sv-x"></div><div id="sv-m"></div>
+  <div class="row" style="margin-top:16px"><button type="button" data-close="sv">Fermer</button><button type="button" class="ghost" id="sv-del">Supprimer</button></div>
+</div></div>
+<div id="touch"><button id="tj" aria-label="Sauter">Saut</button></div>
+<div class="ov" id="ov">
+  <div class="card">
+    <h1>Visite du <b>lycée</b> en 3D <small style="font-size:.4em;opacity:.7">v6 · les rues autour du lycée d’après Street View · lumière de 7 h</small></h1>
+    <p>Promène-toi dans l'école, trouve les points d'intérêt (losanges jaunes) et laisse tes souvenirs. Nouveau : sors par le portail et prends à gauche (vers le nord) pour 100 m de la rue Thanh Niên le long du lac, ou appuie sur 7.</p>
+    <p><small class="note">Plan de la rue d'après © les contributeurs OpenStreetMap (ODbL). Façades redessinées à la main d'après une promenade dans Street View (aucune photo copiée) ; enseignes avec des mots génériques.</small></p>
+    <div class="keys">
+      <span><kbd>Z Q S D</kbd> <kbd>W A S D</kbd> <kbd>flèches</kbd></span><span>se déplacer</span>
+      <span><kbd>souris</kbd></span><span>regarder</span>
+      <span><kbd>Espace</kbd></span><span>sauter</span>
+      <span><kbd>Maj</kbd></span><span>courir</span>
+      <span><kbd>F</kbd></span><span>laisser un souvenir à l'endroit où tu es</span>
+      <span><kbd>E</kbd></span><span>ouvrir un souvenir proche</span>
+      <span><kbd>T</kbd> + <kbd>←</kbd> <kbd>→</kbd></span><span>changer l'heure (garder T et la flèche enfoncés)</span>
+      <span><kbd>+</kbd> <kbd>−</kbd></span><span>vitesse de marche (curseur en bas)</span>
+      <span><kbd>L</kbd></span><span>réglages de l'image (lumière, luminosité, contraste)</span>
+      <span><kbd>H</kbd></span><span>entrer / sortir du mode casque téléphone</span>
+      <span><kbd>M</kbd></span><span>dans le casque : menu de réglages (flèches pour régler)</span>
+      <span><kbd>V</kbd></span><span>mode vol (traverser les murs)</span>
+      <span><kbd>1</kbd> à <kbd>6</kbd></span><span>aller directement à un point d'intérêt</span>
+      <span><kbd>R</kbd></span><span>revenir au départ</span>
+      <span><kbd>P</kbd></span><span>afficher les coordonnées</span>
+      <span><kbd>Échap</kbd></span><span>pause</span>
+    </div>
+    <p class="touchhelp"><b>Sur téléphone :</b> glisse le doigt à gauche de l'écran pour marcher, à droite pour regarder. Bouton « Saut » pour sauter.</p>
+    <div id="load"><div class="bar"><i id="bar"></i></div><div id="prog">Chargement…</div></div>
+    <div class="row"><button id="go" disabled>Entrer dans l'école</button><button id="btnVR" type="button" class="ghost" style="display:none">Mode VR (casque)</button><button id="btnCB" type="button" class="ghost" style="display:none">Casque téléphone</button></div>
+    <p id="cbhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Casque téléphone : l'écran se coupe en deux, mets le téléphone dans le casque et tourne la tête pour regarder. Bouton du casque (ou un appui sur l'écran, ou Entrée sur le clavier) : marcher / s'arrêter. Clavier : M ouvre les réglages (vitesse ← →, heure ↑ ↓), H ou la touche retour du téléphone pour sortir. Pour y revenir : bouton « Casque téléphone » ou touche H.</p>
+    <p id="vrhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">En VR : tourne la tête pour regarder. Bouton du casque ou touche Entrée : marcher / s'arrêter. Clavier sans fil : ZQSD avance vers le regard, flèches ← → pour pivoter.</p>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

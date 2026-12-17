@@ -413,6 +413,7 @@ def sky_envelope():
 
 
 DROP = ((1024, 2624, -64, 2048, 2688, 136), (2176, -896, -64, 2240, 3392, 1088), (-3526, 3392, -64, 2240, 3456, 1088))
+DROP_PRED = None     # v6 : prédicat (mn, mx) -> True pour d'autres brosses à enlever
 STATE = dict(T={}, wads=[], old_sizes=None)
 
 
@@ -423,12 +424,14 @@ def patched_parse(path):
     RNG.seed(4); TEX.clear(); BR.clear(); NEWENT.clear()
     tex_simple(); street(); houses(); trees_and_poles(m['entities']); sky_envelope()
     STATE['T'] = {k: to_wad(v, k) for k, v in TEX.items()}
-    drop = []
+    drop = []; hit = 0
     for i, b in enumerate(m['brushes']):
         vs = [v for f in b['faces'] for v in f['verts']]
         mn = [min(v[k] for v in vs) for k in range(3)]; mx = [max(v[k] for v in vs) for k in range(3)]
-        if tuple(round(x) for x in mn + mx) in DROP: drop.append(i)
-    assert len(drop) == len(DROP), drop
+        if tuple(round(x) for x in mn + mx) in DROP: drop.append(i); hit += 1
+        elif DROP_PRED and DROP_PRED(mn, mx): drop.append(i)
+    assert hit == len(DROP), (hit, len(DROP))
+    drop = set(drop)
     if STATE['old_sizes'] is not None:
         # tailles de luxel : celles de la v2 pour les faces d'origine, 6 pour la rue, 12 pour toits, eau, parc
         T0 = {}
@@ -445,7 +448,7 @@ def patched_parse(path):
             for f in b['faces']:
                 t = f['tex'].upper()
                 if len(f['verts']) < 3 or t in NODRAW or t not in Tall: continue
-                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R6_TILE', 'R6_SITE', 'R6_CONC', 'R6_GREY', 'R6_GTILE', 'R6_BACKDROP') or t.startswith(('R4_TON', 'R4_SIDE'))
+                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R6_TILE', 'R6_SITE', 'R6_CONC', 'R6_GREY', 'R6_GTILE', 'R6_BACKDROP', 'R7_GRASS', 'R7_BACKDROP', 'R7_BRICK') or t.startswith(('R4_TON', 'R4_SIDE'))
                 sizes.append(12.0 if big else 6.0)
         import bake
         bake.SIZES = np.array(sizes)
@@ -465,6 +468,15 @@ def read_wad(p):
 
 if __name__ == '__main__':
     mode, *a = sys.argv[1:]
+    if '--v6' in a:      # v6 : v5 + les rues à l'ouest du lycée (outils/rues_ouest.py)
+        a.remove('--v6')
+        import maisons_tn, rues_ouest
+        maisons_tn.R = rues_ouest.R = sys.modules[__name__]; rues_ouest.T = maisons_tn
+        def houses(): maisons_tn.houses(); rues_ouest.houses_west()
+        trees_and_poles = maisons_tn.trees_and_poles
+        ALLEY = maisons_tn.ALLEY
+        DROP = DROP + maisons_tn.DROP_S + rues_ouest.DROP_W
+        DROP_PRED = rues_ouest.drop_pred
     if '--v5' in a:      # v5 : maisons refaites d'après Street View (outils/maisons_tn.py)
         a.remove('--v5')
         import maisons_tn

@@ -23,3 +23,13 @@ v5 : rue Thanh Niên, maisons refaites une par une d'après Street View (outils/
 v5, mise à jour (façades détaillées + tronçon sud de 100 m) : mêmes commandes avec --v5.
 outils/maisons_tn.py contient aussi le tronçon sud (HOUSES_S, south_street, rue transversale, enveloppe de ciel) ;
 rue.py retire alors en plus le mur sud de la rue et le mur de ciel sud (DROP_S).
+
+== v6 : les rues à l'ouest (Canh Nông → Quang Trung, Nguyễn Văn Tố, bout de Quang Trung) ==
+Même chaîne que la v5 avec l'option --v6 à la place de --v5 (outils/rues_ouest.py, qui s'appuie sur maisons_tn.py) :
+  python3 -I outils/rue.py build  <rmf> v6w <wads…> --cstrike <cstrike> --v6
+  python3 -I outils/rue.py bake   <rmf> v6w v6out <wads…> --cstrike <cstrike> --width 4096 --hours 7 --sizes outils/luxels.npy --v6
+  puis copier v6out/tex, map.json, map.txt dans v6/ (index.html, game.js, points.json viennent de la v5).
+Relevé Street View (identifiants des vues, notes par maison) : outils/releve_street_view.md.
+Les rangées de maisons sont construites dans le repère de maisons_tn puis tournées en place (frame()) ; Quang Trung est
+inclinée de 11,5°, les maisons d'angle sont découpées par le plan de façade de l'autre rue (clip_brushes).
+La maison d'angle « ta » à l'ouest de Hai Bà Trưng (dans l'axe de la Canh Nông prolongée) est retirée et remplacée.
