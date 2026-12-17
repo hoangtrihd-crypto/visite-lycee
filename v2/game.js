@@ -5,6 +5,18 @@
 import * as THREE from 'three';
 
 const $ = id => document.getElementById(id);
+// réglages d'image (panneau Réglages), gardés d'une visite à l'autre
+const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1 };
+const FX = { ...FX_DEF };
+try { Object.assign(FX, JSON.parse(localStorage.getItem('lycee-fx') || '{}')); } catch {}
+const POST = { uCon: { value: FX.contrast }, uSat: { value: FX.sat } };
+// contraste et saturation : ajoutés à la fin de chaque shader
+function postPatch(sh) {
+  Object.assign(sh.uniforms, POST);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCon, uSat;')
+    .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n{ vec3 c = (gl_FragColor.rgb - 0.5) * uCon + 0.5; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor.rgb = clamp(mix(vec3(l), c, uSat), 0.0, 1.0); }');
+}
+function patchPost(m) { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); postPatch(sh); }; return m; }
 const EXT = [16, 16, 36];          // demi-taille du joueur (boîte CS 1.6 : 32×32×72)
 const EYE = 28;                    // hauteur des yeux au-dessus du centre (64 au-dessus des pieds)
 const STEP = 18, GRAV = 800, JUMP = 268, WALK = 125, RUN = 210, FLY = 300, EPS = 0.03125;
@@ -22,7 +34,7 @@ async function fetchBin(url, onp) {
 
 const prog = { map: 0, tex: 0, lm: 0 };
 function showProg() {
-  const f = Math.min(1, (prog.map + prog.tex + prog.lm) / 43e6);
+  const f = Math.min(1, (prog.map + prog.tex + prog.lm) / 50e6);
   $('prog').textContent = `Chargement de la carte… ${Math.round(f * 100)} %`;
   $('bar').style.width = (f * 100).toFixed(1) + '%';
 }
@@ -32,7 +44,7 @@ const sheetFiles = [...new Set(Object.values(meta.textures).map(t => t.file))];
 const sheetGot = {};
 // cartes de lumière (une image JPEG par heure clé), téléchargées d'avance, décodées à la demande
 const lmGot = {};
-const lmJobs = Promise.all(meta.lightmap.keys.map(k => fetchBin(k.file, g => { lmGot[k.file] = g; prog.lm = Object.values(lmGot).reduce((a, b) => a + b, 0); showProg(); })));
+const lmJobs = Promise.all(meta.lightmap.keys.flatMap(k => [k.direct, k.indirect]).map(f => fetchBin(f, g => { lmGot[f] = g; prog.lm = Object.values(lmGot).reduce((a, b) => a + b, 0); showProg(); })));
 const sheetJobs = sheetFiles.map(async f => {
   const buf = await fetchBin(f, g => { sheetGot[f] = g; prog.tex = Object.values(sheetGot).reduce((a, b) => a + b, 0); showProg(); });
   return [f, await createImageBitmap(new Blob([buf]))];
@@ -90,7 +102,7 @@ const skyMats = [];
     const tx = new THREE.TextureLoader().load(faces[k]); tx.colorSpace = THREE.SRGBColorSpace;
     tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping;
     const m = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false });
-    skyMats.push(m);
+    skyMats.push(patchPost(m));
     const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = -1; sky.add(mesh);
   }
   scene.add(sky);
@@ -135,7 +147,7 @@ function setHour(h) {
   const tint = cNight.clone().lerp(new THREE.Color(0xffb27a), smooth(-8, 2, deg)).lerp(new THREE.Color(0xffffff), smooth(2, 25, deg));
   for (const m of skyMats) m.color.copy(tint);
   scene.fog.color.set(0x9db8d6).multiply(tint);
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = FX.bright;
   setLightmapHour(h);
   const lbl = $('hourLbl'); if (lbl) lbl.textContent = `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 }
@@ -174,16 +186,20 @@ for (const name in bitmaps) {
 }
 
 // ---------- lumière précalculée ----------
-// Chaque heure clé a sa carte de lumière (atlas). On mélange les deux heures qui encadrent l'heure choisie.
+// Pour chaque heure clé : une carte de lumière directe (soleil, niveaux de gris) et une indirecte (ciel + rebonds, couleur).
+// On mélange les deux heures qui encadrent l'heure choisie ; directe et indirecte se règlent séparément (panneau Réglages).
 // Faces de la map : lecture par pixel ; modèles .mdl : une valeur par sommet (lue dans le vertex shader).
-const LM = { lmA: { value: null }, lmB: { value: null }, lmT: { value: 0 }, lmK: { value: meta.lightmap.scale } };
+const LM = { dA: { value: null }, dB: { value: null }, iA: { value: null }, iB: { value: null }, lmT: { value: 0 },
+  sunC: { value: new THREE.Color(0, 0, 0) }, kD: { value: 1 }, kI: { value: 1 }, lmK: { value: 1 } };
 const lmKeys = meta.lightmap.keys, lmTex = new Map();
-async function lmTexture(i) {
+function lmTexture(i) {
   if (lmTex.has(i)) return lmTex.get(i);
-  const p = createImageBitmap(new Blob([lmBufs[i]], { type: 'image/jpeg' })).then(bm => {
-    const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
+  const mk = (buf, direct) => createImageBitmap(new Blob([buf], { type: 'image/jpeg' })).then(bm => {
+    const t = new THREE.Texture(bm); t.flipY = false;
+    if (direct) { t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; } else t.colorSpace = THREE.SRGBColorSpace;
     t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
   });
+  const p = Promise.all([mk(lmBufs[2 * i], true), mk(lmBufs[2 * i + 1], false)]);
   lmTex.set(i, p); return p;
 }
 let lmWant = 0;
@@ -196,9 +212,11 @@ function setLightmapHour(h) {
   const want = ++lmWant;
   Promise.all([lmTexture(i), lmTexture(i + 1)]).then(([a, b]) => {
     if (want !== lmWant) return;
-    LM.lmA.value = a; LM.lmB.value = b; LM.lmT.value = t; LM.lmK.value = meta.lightmap.scale * night;
+    LM.dA.value = a[0]; LM.iA.value = a[1]; LM.dB.value = b[0]; LM.iB.value = b[1]; LM.lmT.value = t; LM.lmK.value = night;
+    const ca = lmKeys[i].sunColor, cb_ = lmKeys[i + 1].sunColor;
+    LM.sunC.value.setRGB(ca[0] + (cb_[0] - ca[0]) * t, ca[1] + (cb_[1] - ca[1]) * t, ca[2] + (cb_[2] - ca[2]) * t);
     // libérer les cartes éloignées (mémoire du téléphone)
-    for (const [k, p] of lmTex) if (Math.abs(k - i) > 2) { p.then(x => x.dispose()); lmTex.delete(k); }
+    for (const [k, p] of lmTex) if (Math.abs(k - i) > 2) { p.then(x => x.forEach(tx => tx.dispose())); lmTex.delete(k); }
   });
 }
 function lmMaterial(map, perVertex) {
@@ -206,12 +224,15 @@ function lmMaterial(map, perVertex) {
   if (perVertex) m.defines = { LMVERT: '' };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, LM);
-    const dec = 'uniform sampler2D lmA, lmB; uniform float lmT, lmK; varying vec2 vLmUv;\n#ifdef LMVERT\nvarying vec3 vLm;\n#endif\n';
+    const dec = 'uniform sampler2D dA, dB, iA, iB; uniform float lmT, kD, kI, lmK; uniform vec3 sunC; varying vec2 vLmUv;\n#ifdef LMVERT\nvarying vec3 vLm;\n#endif\n'
+      + 'vec3 lmLight(vec2 uv) { float d = mix(texture2D(dA, uv).r, texture2D(dB, uv).r, lmT); vec3 ind = mix(texture2D(iA, uv).rgb, texture2D(iB, uv).rgb, lmT);\n'
+      + '  return (d * d * sunC * kD + ind * 2.0 * kI) * lmK; }\n';
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lmuv;\n' + dec)
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvLmUv = lmuv;\n#ifdef LMVERT\nvLm = mix(texture2D(lmA, lmuv).rgb, texture2D(lmB, lmuv).rgb, lmT);\n#endif');
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvLmUv = lmuv;\n#ifdef LMVERT\nvLm = lmLight(lmuv);\n#endif');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + dec)
       .replace('reflectedLight.indirectDiffuse *= diffuseColor.rgb;',
-        '#ifdef LMVERT\nvec3 lmc = vLm;\n#else\nvec3 lmc = mix(texture2D(lmA, vLmUv).rgb, texture2D(lmB, vLmUv).rgb, lmT);\n#endif\nreflectedLight.indirectDiffuse *= diffuseColor.rgb * lmc * lmK;');
+        '#ifdef LMVERT\nvec3 lmc = vLm;\n#else\nvec3 lmc = lmLight(vLmUv);\n#endif\nreflectedLight.indirectDiffuse *= diffuseColor.rgb * lmc;');
+    postPatch(sh);
   };
   return m;
 }
@@ -745,6 +766,29 @@ addEventListener('frame', () => {
   const d = (keys.has('ArrowRight') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('ArrowDown') ? 1 : 0);
   if (d) setHourUI(hour + d * 1.5 * frameDt);   // 1 h 30 par seconde
 });
+
+// panneau Réglages : lumière directe / indirecte, luminosité, contraste, saturation
+function applyFX() {
+  POST.uCon.value = FX.contrast; POST.uSat.value = FX.sat;
+  if (typeof LM !== 'undefined') { LM.kD.value = FX.direct; LM.kI.value = FX.indirect; }
+  setHour(hour);
+  try { localStorage.setItem('lycee-fx', JSON.stringify(FX)); } catch {}
+}
+{
+  const box = $('fxp');
+  for (const k of Object.keys(FX_DEF)) {
+    const inp = $('fx-' + k), lbl = $('fxv-' + k);
+    const show = () => { lbl.textContent = Math.round(FX[k] * 100) + ' %'; };
+    inp.value = FX[k]; show();
+    inp.addEventListener('input', () => { FX[k] = +inp.value; show(); applyFX(); });
+    inp.addEventListener('change', () => inp.blur());
+  }
+  $('fx-reset').addEventListener('click', () => { Object.assign(FX, FX_DEF); for (const k in FX_DEF) { $('fx-' + k).value = FX[k]; $('fxv-' + k).textContent = '100 %'; } applyFX(); });
+  const toggle = () => { box.style.display = box.style.display === 'block' ? 'none' : 'block'; if (box.style.display === 'block' && document.pointerLockElement) document.exitPointerLock(); };
+  $('btnFx').addEventListener('click', toggle); $('fx-close').addEventListener('click', toggle);
+  addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal) toggle(); });
+}
+applyFX();
 
 // heure du jour
 {

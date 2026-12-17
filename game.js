@@ -4,6 +4,18 @@
 import * as THREE from 'three';
 
 const $ = id => document.getElementById(id);
+// réglages d'image (panneau Réglages), gardés d'une visite à l'autre
+const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1 };
+const FX = { ...FX_DEF };
+try { Object.assign(FX, JSON.parse(localStorage.getItem('lycee-fx') || '{}')); } catch {}
+const POST = { uCon: { value: FX.contrast }, uSat: { value: FX.sat } };
+// contraste et saturation : ajoutés à la fin de chaque shader
+function postPatch(sh) {
+  Object.assign(sh.uniforms, POST);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCon, uSat;')
+    .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n{ vec3 c = (gl_FragColor.rgb - 0.5) * uCon + 0.5; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor.rgb = clamp(mix(vec3(l), c, uSat), 0.0, 1.0); }');
+}
+function patchPost(m) { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); postPatch(sh); }; return m; }
 const EXT = [16, 16, 36];          // demi-taille du joueur (boîte CS 1.6 : 32×32×72)
 const EYE = 28;                    // hauteur des yeux au-dessus du centre (64 au-dessus des pieds)
 const STEP = 18, GRAV = 800, JUMP = 268, WALK = 125, RUN = 210, FLY = 300, EPS = 0.03125;
@@ -85,7 +97,7 @@ const skyMats = [];
     const tx = new THREE.TextureLoader().load(faces[k]); tx.colorSpace = THREE.SRGBColorSpace;
     tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping;
     const m = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false });
-    skyMats.push(m);
+    skyMats.push(patchPost(m));
     const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = -1; sky.add(mesh);
   }
   scene.add(sky);
@@ -123,14 +135,14 @@ function setHour(h) {
   hour = h;
   const [x, y, z, el] = sunAt(h); sunDir[0] = x; sunDir[1] = y; sunDir[2] = z;
   const deg = el * 180 / Math.PI, day = smooth(-4, 8, deg), high = smooth(2, 35, deg);
-  sun.intensity = 3.0 * day;
+  sun.intensity = 3.0 * day * FX.direct;
   sun.color.copy(cLow).lerp(cNoon, high);
-  hemi.intensity = 0.55 + 0.85 * smooth(-8, 20, deg);
+  hemi.intensity = (0.55 + 0.85 * smooth(-8, 20, deg)) * FX.indirect;
   hemi.color.set(0x34466e).lerp(new THREE.Color(0xdcecff), smooth(-8, 15, deg));
   const tint = cNight.clone().lerp(new THREE.Color(0xffb27a), smooth(-8, 2, deg)).lerp(new THREE.Color(0xffffff), smooth(2, 25, deg));
   for (const m of skyMats) m.color.copy(tint);
   scene.fog.color.set(0x9db8d6).multiply(tint);
-  renderer.toneMappingExposure = 1.0 + 0.2 * day;
+  renderer.toneMappingExposure = (1.0 + 0.2 * day) * FX.bright;
   const lbl = $('hourLbl'); if (lbl) lbl.textContent = `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 }
 // disque du soleil visible dans le ciel (masqué par les bâtiments)
@@ -177,7 +189,7 @@ for (const g of meta.groups) {
   geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(mapBuf, o + 20 * n, n * 4), 4), 3, 0, true));
   geo.computeBoundingSphere();
   const ti = meta.textures[g.tex];
-  const mat = new THREE.MeshLambertMaterial({ map: texCache[g.tex] });
+  const mat = patchPost(new THREE.MeshLambertMaterial({ map: texCache[g.tex] }));
   if (ti.alpha) { mat.alphaTest = 0.5; mat.side = THREE.DoubleSide; }
   if (g.model) mat.side = THREE.DoubleSide;
   const mesh = new THREE.Mesh(geo, mat);
@@ -695,6 +707,29 @@ addEventListener('frame', () => {
   const d = (keys.has('ArrowRight') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('ArrowDown') ? 1 : 0);
   if (d) setHourUI(hour + d * 1.5 * frameDt);   // 1 h 30 par seconde
 });
+
+// panneau Réglages : lumière directe / indirecte, luminosité, contraste, saturation
+function applyFX() {
+  POST.uCon.value = FX.contrast; POST.uSat.value = FX.sat;
+  if (typeof LM !== 'undefined') { LM.kD.value = FX.direct; LM.kI.value = FX.indirect; }
+  setHour(hour);
+  try { localStorage.setItem('lycee-fx', JSON.stringify(FX)); } catch {}
+}
+{
+  const box = $('fxp');
+  for (const k of Object.keys(FX_DEF)) {
+    const inp = $('fx-' + k), lbl = $('fxv-' + k);
+    const show = () => { lbl.textContent = Math.round(FX[k] * 100) + ' %'; };
+    inp.value = FX[k]; show();
+    inp.addEventListener('input', () => { FX[k] = +inp.value; show(); applyFX(); });
+    inp.addEventListener('change', () => inp.blur());
+  }
+  $('fx-reset').addEventListener('click', () => { Object.assign(FX, FX_DEF); for (const k in FX_DEF) { $('fx-' + k).value = FX[k]; $('fxv-' + k).textContent = '100 %'; } applyFX(); });
+  const toggle = () => { box.style.display = box.style.display === 'block' ? 'none' : 'block'; if (box.style.display === 'block' && document.pointerLockElement) document.exitPointerLock(); };
+  $('btnFx').addEventListener('click', toggle); $('fx-close').addEventListener('click', toggle);
+  addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal) toggle(); });
+}
+applyFX();
 
 // heure du jour
 {

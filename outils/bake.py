@@ -416,20 +416,25 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
     bnc = blur(bnc.reshape(N, -1)).reshape(N, len(HOURS), 3)
     # composition par heure -> JPEG (valeur / 2, sRGB)
     os.makedirs(out + '/tex', exist_ok=True)
+    for f in os.listdir(out + '/tex'):
+        if f.startswith('lm_'): os.remove(out + '/tex/' + f)
     keys = []
     for k, h in enumerate(HOURS):
         L, el = G['suns'][k]; deg = math.degrees(el)
         high = smooth(2, 35, deg)
         sunc = (np.array([1.0, .62, .36]) * (1 - high) + np.array([1.0, .95, .88]) * high) * 1.35 * smooth(-1, 8, deg)
         skyc = (np.array([.50, .44, .55]) * (1 - smooth(0, 20, deg)) + np.array([.50, .54, .62]) * smooth(0, 20, deg)) * (0.22 + 0.78 * smooth(-6, 15, deg))
-        col = sunc * direct[:, k:k + 1] + sunc * bnc[:, k] + skyc * sky[:, None] + skyc * skyb + 0.025
-        img = np.zeros((H * ATLAS_W, 3), np.float32); ok = amap >= 0
-        img[ok] = col[amap[ok]]
-        im8 = (lin2srgb(img / 2) * 255 + .5).astype(np.uint8).reshape(H, ATLAS_W, 3)
-        fn = 'tex/lm_%02d.jpg' % k
-        Image.fromarray(im8).save(out + '/' + fn, quality=90, subsampling=0)
-        keys.append(dict(h=h, file=fn, sun=[float(x) for x in L], el=deg))
-        print(fn, h, f'{os.path.getsize(out + "/" + fn) / 1e6:.2f} Mo', flush=True)
+        # deux images par heure : directe (soleil, niveaux de gris, codée en racine) et indirecte (ciel + rebonds, couleur)
+        # -> le jeu peut doser chacune séparément ; la couleur du soleil est appliquée dans le jeu
+        ind = sunc * bnc[:, k] + skyc * sky[:, None] + skyc * skyb + 0.025
+        ok = amap >= 0
+        dimg = np.zeros(H * ATLAS_W, np.float32); dimg[ok] = direct[amap[ok], k]
+        iimg = np.zeros((H * ATLAS_W, 3), np.float32); iimg[ok] = ind[amap[ok]]
+        fd = 'tex/lm_d%02d.jpg' % k; fi = 'tex/lm_i%02d.jpg' % k
+        Image.fromarray((np.sqrt(np.clip(dimg, 0, 1)) * 255 + .5).astype(np.uint8).reshape(H, ATLAS_W), 'L').save(out + '/' + fd, quality=90)
+        Image.fromarray((lin2srgb(iimg / 2) * 255 + .5).astype(np.uint8).reshape(H, ATLAS_W, 3)).save(out + '/' + fi, quality=88, subsampling=0)
+        keys.append(dict(h=h, direct=fd, indirect=fi, sunColor=[float(x) for x in sunc], sun=[float(x) for x in L], el=deg))
+        print(h, f'{os.path.getsize(out + "/" + fd) / 1e6:.2f} + {os.path.getsize(out + "/" + fi) / 1e6:.2f} Mo', flush=True)
     # coordonnées de lightmap par sommet
     lmuv = {}
     for key, g in groups.items():
