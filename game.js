@@ -729,7 +729,7 @@ function applyFX() {
   // le jeu reste affiché normalement pendant les réglages (pas de fenêtre de pause) ; on récupère la souris en fermant
   const toggle = () => {
     const open = box.style.display !== 'block'; box.style.display = open ? 'block' : 'none';
-    if (open && document.pointerLockElement) document.exitPointerLock();
+    if (open) { if (document.pointerLockElement) document.exitPointerLock(); if (!vr.on) { ov.style.display = 'none'; playing = true; } }   // même depuis la pause : on cache la fenêtre centrale
     if (!open && playing && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
   };
   $('btnFx').addEventListener('click', toggle); $('fx-close').addEventListener('click', toggle);
