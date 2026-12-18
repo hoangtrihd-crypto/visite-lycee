@@ -323,29 +323,36 @@ for name, m, mat in (('ecorce', bark, 0), ('feuilles', leaves, 1)):
         ax2 = wd.copy()                                                 # balancement latéral
         times = np.arange(0, TBOUCLE + 1e-6, 0.2, dtype=np.float32)
         ta = acc(times, 'SCALAR', 5126, None); accs[ta]['min'] = [0.0]; accs[ta]['max'] = [float(TBOUCLE)]
-        chans, samps = [], []
         def quat(ax, a):
             return np.concatenate([ax * math.sin(a / 2), [math.cos(a / 2)]])
         def qmul(a, b):
             x1, y1, z1, w1 = a; x2, y2, z2, w2 = b
             return np.array([w1*x2 + x1*w2 + y1*z2 - z1*y2, w1*y2 - x1*z2 + y1*w2 + z1*x2,
                              w1*z2 + x1*y2 - y1*x2 + z1*w2, w1*w2 - x1*x2 - y1*y2 - z1*z2])
+        par = []
         for j, pv in enumerate(piv):
             nodes.append({'name': f'cum_{j+1:02d}', 'translation': [float(v) for v in pv]})
-            A1 = math.radians(R.uniform(2.0, 3.5)); A2 = math.radians(R.uniform(0.8, 1.8)); A3 = math.radians(R.uniform(0.8, 1.6))
-            n1, n2, n3 = (int(R.integers(2, 4)), int(R.integers(3, 6)), int(R.integers(2, 5)))
-            f1, f2, f3 = R.uniform(0, 2 * math.pi, 3)
-            Q = []
-            for t in times:
-                u = 2 * math.pi * t / TBOUCLE
-                raf = 0.75 + 0.25 * math.sin(u + 0.6 * j / NCUM)
-                a1 = raf * (A1 * (0.5 + 0.5 * math.sin(n1 * u + f1)) + A2 * math.sin(n2 * u + f2))
-                a2 = A3 * math.sin(n3 * u + f3)
-                Q.append(qmul(quat(ax1, a1), quat(ax2, a2)))
-            qa = acc(np.array(Q, np.float32), 'VEC4', 5126, None)
-            samps.append({'input': ta, 'output': qa, 'interpolation': 'LINEAR'})
-            chans.append({'sampler': j, 'target': {'node': jroot + 1 + j, 'path': 'rotation'}})
-        anims.append({'name': 'vent', 'channels': chans, 'samplers': samps})
+            par.append(dict(A1=math.radians(R.uniform(2.0, 3.5)), A2=math.radians(R.uniform(0.8, 1.8)),
+                            A3=math.radians(R.uniform(0.8, 1.6)), A4=math.radians(R.uniform(0.6, 1.0)),
+                            n=(int(R.integers(2, 4)), int(R.integers(3, 6)), int(R.integers(2, 5)), int(R.integers(9, 14))),
+                            f=R.uniform(0, 2 * math.pi, 4)))
+        # deux clips sur le même squelette : « gio_nhe » (vent léger, à jouer en continu)
+        # et « gio_manh » (coup de vent plus fort mais pas une tempête : ~2× l'amplitude)
+        for nom, k, flutter in (('gio_nhe', 1.0, 0.0), ('gio_manh', 2.1, 1.0)):
+            chans, samps = [], []
+            for j, P_ in enumerate(par):
+                n1, n2, n3, n4 = P_['n']; f1, f2, f3, f4 = P_['f']
+                Q = []
+                for t in times:
+                    u = 2 * math.pi * t / TBOUCLE
+                    raf = 0.75 + 0.25 * math.sin(u + 0.6 * j / NCUM)
+                    a1 = k * raf * (P_['A1'] * (0.5 + 0.5 * math.sin(n1 * u + f1)) + P_['A2'] * math.sin(n2 * u + f2))
+                    a2 = k * 0.8 * P_['A3'] * math.sin(n3 * u + f3) + flutter * P_['A4'] * math.sin(n4 * u + f4)
+                    Q.append(qmul(quat(ax1, a1), quat(ax2, a2)))
+                qa = acc(np.array(Q, np.float32), 'VEC4', 5126, None)
+                samps.append({'input': ta, 'output': qa, 'interpolation': 'LINEAR'})
+                chans.append({'sampler': j, 'target': {'node': jroot + 1 + j, 'path': 'rotation'}})
+            anims.append({'name': nom, 'channels': chans, 'samplers': samps})
     else:
         nodes[0]['children'].append(len(nodes)); nodes.append(node)
     meshes.append({'name': name, 'primitives': [{'attributes': attr, 'indices': acc(I, 'SCALAR', 5125, 34963), 'material': mat}]})
