@@ -19,3 +19,10 @@ Visite à la première personne du lycée Nguyễn Trãi (Hải Dương), dans l
 ## Version 2 : lumière précalculée
 
 Dans `v2/` : même jeu, mais la lumière (soleil, ciel, rebonds, ombres) est calculée à l'avance pour 15 heures clés à l'équinoxe (`outils/bake.py`, Embree). Le jeu mélange les deux heures qui encadrent l'heure choisie : pas d'ombres en temps réel, donc plus léger pour le téléphone.
+
+## Version 7 : mon personnage (essai)
+
+Dans `v7/` : la v6 (elle charge la map de `v6/`) + un personnage pour chaque joueur.
+- `v7/personnage.html` : éditeur (silhouette, taille, tête, haut, bas, chaussures, couleurs, photo du visage). Enregistré dans le navigateur (`localStorage`, clé `lycee-perso`) ; la photo ne quitte pas l'appareil.
+- Dans la visite : touche B ou bouton « Vue » pour se voir de dos (3e personne), molette pour la distance.
+- `v7/perso/` : 3 personnages Tripo riggés sur le même squelette, découpés en pièces (`*.labels.json`), animations marche / repos. Fabrication : `outils/personnages/LISEZMOI.txt`.

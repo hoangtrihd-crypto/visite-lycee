@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><body>
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from '../../lib/addons/GLTFLoader.js';
+import {MeshoptDecoder} from '../../lib/addons/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const ld=u=>new Promise((a,b)=>L.load(u,a,undefined,b));
+const [rig,seg]=await Promise.all([ld(q.get('rig')),ld(q.get('seg'))]);
+rig.scene.updateMatrixWorld(true);seg.scene.updateMatrixWorld(true);
+// seg parts -> category
+const parts=[];seg.scene.traverse(m=>{if(m.isMesh)parts.push(m)});
+const info=[];const SP=[];
+parts.forEach((m,k)=>{const b=new THREE.Box3().setFromObject(m);const p=m.geometry.attributes.position;const v=new THREE.Vector3();
+  let cat;const zx=Math.max(Math.abs(b.min.z),Math.abs(b.max.z));
+  if(b.max.y>0.45&&b.min.y>0.05) cat=0;              // tete
+  else if(b.min.z>0.05||b.max.z<-0.05) cat=1;         // manche -> haut
+  else if(b.max.y<-0.38) cat=3;                       // chaussure
+  else if(b.min.y<-0.3) cat=2;                        // bas
+  else cat=1;                                         // torse
+  info.push({k,cat,min:b.min.toArray().map(x=>+x.toFixed(2)),max:b.max.toArray().map(x=>+x.toFixed(2))});
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);SP.push(v.x,v.y+0.5,v.z,cat);}});
+let sk;rig.scene.traverse(m=>{if(m.isSkinnedMesh)sk=m});sk.skeleton.update();
+const P=sk.geometry.attributes.position,n=P.count,lab=new Uint8Array(n),v=new THREE.Vector3();
+// grid for NN
+const G=0.02,grid=new Map();const key=(x,y,z)=>x+','+y+','+z;
+for(let i=0;i<SP.length;i+=4){const k=key(Math.floor(SP[i]/G),Math.floor(SP[i+1]/G),Math.floor(SP[i+2]/G));(grid.get(k)||grid.set(k,[]).get(k)).push(i);}
+const J=sk.geometry.attributes.skinIndex,W=sk.geometry.attributes.skinWeight,names=sk.skeleton.bones.map(b=>b.name);
+let far=0;
+for(let i=0;i<n;i++){sk.getVertexPosition(i,v);v.applyMatrix4(sk.matrixWorld);
+  const gx=Math.floor(v.x/G),gy=Math.floor(v.y/G),gz=Math.floor(v.z/G);let best=1e9,bc=1;
+  for(let r=1;r<6&&best>1e8;r++){for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-r;c<=r;c++){const l=grid.get(key(gx+a,gy+b,gz+c));if(!l)continue;for(const j of l){const d=(SP[j]-v.x)**2+(SP[j+1]-v.y)**2+(SP[j+2]-v.z)**2;if(d<best){best=d;bc=SP[j+3];}}}}
+  if(best>1e8)far++;
+  // chaussures : poids dominant sur pied/orteils, en bas
+  let fw=0;for(let c=0;c<4;c++){const nm=names[J.getComponent(i,c)];if(/Foot|ToeBase/.test(nm))fw+=W.getComponent(i,c);}
+  if(fw>0.5&&v.y<0.09) bc=3; else if(bc===3&&fw<0.2) bc=2;
+  lab[i]=bc;}
+const cnt=[0,0,0,0];lab.forEach(c=>cnt[c]++);
+let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(lab[i]);
+window.out={n,cnt,far,info,labels:btoa(s)};document.title='done';
+</script></body></html>

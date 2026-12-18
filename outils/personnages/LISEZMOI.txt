@@ -1,0 +1,19 @@
+Personnages des joueurs (v7) — comment les pièces ont été fabriquées
+=====================================================================
+
+1. Trois personnages Tripo en pose T, riggés avec le squelette « tripo » (mêmes noms d'os) :
+   garcon  = garçon chemise blanche   (modèle Tripo 01a289e4-03c0 → rig 01a28a08-6c49)
+   garcon2 = garçon chemisette + jean (modèle 01a289bc-a242 → rig 01a28a68-2818)
+   fille   = fille en áo dài          (modèle 01a289c8-d525 → rig 01a289c9-8671)
+2. Découpage : outil « segment » de Tripo (granularité simple) sur chaque modèle non riggé
+   → tête / torse / 2 manches / bas / chaussures.
+3. alleger.mjs (gltf-transform) : retire les textures PBR (normales, rugosité), garde la couleur,
+   compresse en meshopt.   node alleger.mjs rig.glb v7/perso/garcon.glb
+4. labels.html + labels.js : pour chaque sommet du modèle riggé, la pièce du modèle découpé la plus
+   proche → v7/perso/<nom>.labels.json (0 tête, 1 haut, 2 bas, 3 chaussures ; les pieds viennent
+   des os des pieds). Lancer un serveur à la racine du dépôt (python3 -m http.server 8765), puis :
+   node labels.js <rig.glb> <segment.glb> <sortie.labels.json>   (chemins relatifs à la racine)
+5. Animations : « walk » et « idle » de Tripo, appliquées (retarget) au garçon → v7/perso/marche.glb,
+   repos.glb. v7/perso.js les transfère sur les autres corps (rotation de chaque os en repère monde).
+6. v7/perso.js assemble un personnage : les pièces d'un autre modèle suivent les os du corps choisi
+   (décalées de l'écart entre articulations), couleur au choix, photo du visage projetée de face.

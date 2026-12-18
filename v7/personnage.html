@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon personnage — Visite du lycée</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d2430;color:#eef2f7;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+#app{display:flex;height:100%}
+#vue{flex:1;position:relative;min-width:0}
+#vue canvas{display:block;width:100%;height:100%}
+#panneau{width:360px;max-width:100%;overflow-y:auto;background:#252e3c;padding:14px 16px 24px;border-left:1px solid #364256}
+h1{font-size:19px;margin:0 0 4px}
+.sous{color:#9fb0c6;font-size:13px;margin:0 0 12px}
+fieldset{border:1px solid #3a475c;border-radius:10px;margin:0 0 12px;padding:8px 10px 10px}
+legend{padding:0 6px;font-weight:600;color:#ffd277}
+.choix{display:flex;flex-wrap:wrap;gap:6px}
+.choix button{flex:1 1 30%;background:#323e52;color:#eef2f7;border:1px solid #4a5870;border-radius:8px;padding:7px 4px;font:inherit;font-size:13px;cursor:pointer;min-width:90px}
+.choix button.on{background:#ffd277;color:#1d2430;border-color:#ffd277;font-weight:600}
+.couleurs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.couleurs button{width:26px;height:26px;border-radius:50%;border:2px solid #fff3;cursor:pointer;padding:0}
+.couleurs button.on{border-color:#fff;box-shadow:0 0 0 2px #ffd277}
+.couleurs .orig{width:auto;border-radius:13px;padding:0 9px;background:#323e52;color:#eef2f7;font-size:12px}
+.couleurs input[type=color]{width:30px;height:28px;border:0;background:none;padding:0;cursor:pointer}
+label.ligne{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+label.ligne input[type=range]{flex:1}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn{background:#3b6fd8;color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.gris{background:#3a475c}
+.btn.vert{background:#2f9d62}
+#recadre{display:none;margin-top:8px}
+#recadre canvas{width:200px;height:250px;background:#111;border-radius:10px;touch-action:none;cursor:grab;display:block;margin:0 auto}
+.note{font-size:12px;color:#9fb0c6;margin:6px 0 0}
+#msg{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#000a;padding:7px 14px;border-radius:18px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#charge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#cdd8e6}
+#haut{position:absolute;left:12px;top:12px;display:flex;gap:8px}
+#haut a,#haut button{background:#000a;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+@media (max-width:760px){#app{flex-direction:column}#vue{flex:0 0 46vh}#panneau{width:100%;border-left:0;border-top:1px solid #364256}}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+</head><body>
+<div id="app">
+  <div id="vue"><div id="charge">Chargement des personnages… <span id="pc"></span></div>
+    <div id="haut"><a href="./">← Retour à la visite</a><button id="anim">⏸ Arrêter la marche</button></div>
+    <div id="msg"></div></div>
+  <div id="panneau">
+    <h1>Mon personnage</h1>
+    <p class="sous">Choisis chaque pièce, sa couleur, et si tu veux ta photo pour le visage. Fais tourner le personnage avec la souris ou le doigt.</p>
+    <fieldset><legend>Silhouette</legend>
+      <div class="choix" data-k="corps"></div>
+      <label class="ligne">Taille <input type="range" id="taille" min="1.40" max="1.95" step="0.01"> <span id="tailleV"></span></label>
+    </fieldset>
+    <fieldset><legend>Tête</legend><div class="choix" data-k="tete"></div>
+      <div class="btns"><button class="btn gris" id="photoBtn">📷 Mettre ma photo</button><button class="btn gris" id="photoSuppr" style="display:none">Retirer la photo</button></div>
+      <input type="file" id="photo" accept="image/*" hidden>
+      <div id="recadre">
+        <canvas id="rc" width="200" height="250"></canvas>
+        <p class="note">Fais glisser la photo pour mettre tes yeux et ta bouche sur les deux lignes ; molette ou curseur pour zoomer.</p>
+        <label class="ligne">Zoom photo <input type="range" id="rcZoom" min="0.3" max="4" step="0.01"></label>
+        <label class="ligne">Taille sur la tête <input type="range" id="faceS" min="0.7" max="1.4" step="0.01"></label>
+        <label class="ligne">Hauteur sur la tête <input type="range" id="faceY" min="-1.5" max="1.5" step="0.05"></label>
+      </div>
+      <p class="note">La photo reste sur cet appareil (elle n'est envoyée nulle part). Utilise seulement ta propre photo, ou celle d'une personne d'accord.</p>
+    </fieldset>
+    <fieldset><legend>Haut</legend><div class="choix" data-k="haut"></div><div class="couleurs" data-c="haut"></div></fieldset>
+    <fieldset><legend>Bas</legend><div class="choix" data-k="bas"></div><div class="couleurs" data-c="bas"></div></fieldset>
+    <fieldset><legend>Chaussures</legend><div class="choix" data-k="chaussures"></div><div class="couleurs" data-c="chaussures"></div></fieldset>
+    <div class="btns"><button class="btn vert" id="enreg">✔ Enregistrer</button><button class="btn gris" id="hasard">🎲 Au hasard</button><button class="btn gris" id="reinit">Remettre à zéro</button></div>
+    <p class="note">Le personnage est enregistré dans ce navigateur. Dans la visite, touche B pour te voir de dos (vue à la 3e personne).</p>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from '../lib/addons/OrbitControls.js';
+import { MODELES, NOMS_PIECES, DEFAUT, chargerBiblio, construire, lireConfig, ecrireConfig } from './perso.js';
+const $ = id => document.getElementById(id);
+const vue = $('vue');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+vue.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3546);
+scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x5a5048, 1.6));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.8); sun.position.set(2, 4, 3); scene.add(sun);
+const sol = new THREE.Mesh(new THREE.CircleGeometry(0.9, 48), new THREE.MeshLambertMaterial({ color: 0x3d4a5e }));
+sol.rotation.x = -Math.PI / 2; scene.add(sol);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 50);
+camera.position.set(2.6, 1.25, 3.4);
+const ctl = new OrbitControls(camera, renderer.domElement);
+ctl.target.set(0, 0.92, 0); ctl.enableDamping = true; ctl.minDistance = 0.8; ctl.maxDistance = 7; ctl.maxPolarAngle = Math.PI * 0.55; ctl.update();
+function taille() { const w = vue.clientWidth, h = vue.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', taille); taille();
+function msg(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(msg.t); msg.t = setTimeout(() => m.style.opacity = 0, 2200); }
+
+let cfg = lireConfig(), lib = null, perso = null, marche = true;
+const PALETTE = ['#f4f4f0', '#1d1f24', '#2d3f66', '#5b86c5', '#9c2b2b', '#e0703a', '#e8c547', '#3f7d4a', '#7a5a3a', '#c9b38f', '#d980a8', '#6b4aa0'];
+
+function remplir() {
+  document.querySelectorAll('.choix').forEach(div => {
+    const k = div.dataset.k; div.innerHTML = '';
+    for (const id of Object.keys(MODELES)) {
+      const b = document.createElement('button');
+      b.textContent = k === 'corps' ? MODELES[id].nom : NOMS_PIECES[k][id];
+      b.className = cfg[k] === id ? 'on' : '';
+      b.onclick = () => { cfg[k] = id; remplir(); refaire(); };
+      div.appendChild(b);
+    }
+  });
+  document.querySelectorAll('.couleurs').forEach(div => {
+    const k = div.dataset.c; div.innerHTML = '';
+    const o = document.createElement('button'); o.className = 'orig' + (cfg.couleurs[k] ? '' : ' on'); o.textContent = "D'origine";
+    o.onclick = () => { cfg.couleurs[k] = null; remplir(); refaire(); }; div.appendChild(o);
+    for (const c of PALETTE) {
+      const b = document.createElement('button'); b.style.background = c; b.title = c;
+      if (cfg.couleurs[k] === c) b.className = 'on';
+      b.onclick = () => { cfg.couleurs[k] = c; remplir(); refaire(); }; div.appendChild(b);
+    }
+    const inp = document.createElement('input'); inp.type = 'color'; inp.value = cfg.couleurs[k] || '#888888'; inp.title = 'Autre couleur';
+    inp.oninput = () => { cfg.couleurs[k] = inp.value; refaire(); }; inp.onchange = () => remplir(); div.appendChild(inp);
+  });
+  $('taille').value = cfg.taille; $('tailleV').textContent = (+cfg.taille).toFixed(2) + ' m';
+  $('photoSuppr').style.display = cfg.visage ? '' : 'none';
+  $('recadre').style.display = cfg.visage ? 'block' : 'none';
+  if (cfg.visage) { $('faceS').value = cfg.visage.s || 1; $('faceY').value = cfg.visage.y || 0; }
+}
+function refaire() {
+  if (!lib) return;
+  if (perso) { scene.remove(perso.objet); perso.libere(); }
+  perso = construire(lib, cfg); perso.objet.rotation.y = -0.9;
+  scene.add(perso.objet); window.__perso = perso;
+}
+$('taille').oninput = e => { cfg.taille = +e.target.value; $('tailleV').textContent = cfg.taille.toFixed(2) + ' m'; if (perso) perso.objet.scale.setScalar(cfg.taille); };
+$('anim').onclick = () => { marche = !marche; $('anim').textContent = marche ? '⏸ Arrêter la marche' : '▶ Faire marcher'; };
+$('enreg').onclick = () => { msg(ecrireConfig(cfg) ? 'Personnage enregistré ✔' : "Impossible d'enregistrer (photo trop lourde ?)"); };
+$('reinit').onclick = () => { cfg = structuredClone(DEFAUT); remplir(); refaire(); };
+$('hasard').onclick = () => {
+  const ids = Object.keys(MODELES), r = a => a[Math.floor(Math.random() * a.length)];
+  for (const k of ['corps', 'tete', 'haut', 'bas', 'chaussures']) cfg[k] = r(ids);
+  for (const k of ['haut', 'bas', 'chaussures']) cfg.couleurs[k] = Math.random() < 0.4 ? null : r(PALETTE);
+  remplir(); refaire();
+};
+
+// ---------- photo du visage : recadrage dans un ovale ----------
+const rc = $('rc'), g = rc.getContext('2d');
+let photo = null, px = 0, py = 0, pz = 1;
+const OV = { x: 100, y: 125, rx: 78, ry: 100 };
+function dessineRecadre() {
+  g.clearRect(0, 0, 200, 250);
+  if (!photo) return;
+  g.drawImage(photo, px - photo.width * pz / 2 + 100, py - photo.height * pz / 2 + 125, photo.width * pz, photo.height * pz);
+  g.save(); g.fillStyle = '#000a'; g.beginPath(); g.rect(0, 0, 200, 250); g.ellipse(OV.x, OV.y, OV.rx, OV.ry, 0, 0, Math.PI * 2); g.fill('evenodd');
+  g.strokeStyle = '#ffd277'; g.lineWidth = 2; g.beginPath(); g.ellipse(OV.x, OV.y, OV.rx, OV.ry, 0, 0, Math.PI * 2); g.stroke();
+  // repères : ligne des yeux et de la bouche
+  g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeStyle = '#ffd277aa';
+  for (const [y, t] of [[OV.y - 8, 'yeux'], [OV.y + 52, 'bouche']]) { g.beginPath(); g.moveTo(OV.x - OV.rx + 8, y); g.lineTo(OV.x + OV.rx - 8, y); g.stroke(); g.fillStyle = '#ffd277'; g.font = '10px sans-serif'; g.fillText(t, 4, y + 3); }
+  g.restore();
+}
+// image finale : ce qui est dans l'ovale, bord adouci, 160 × 205 px
+function exporteVisage() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 205; const x = c.getContext('2d');
+  const k = 160 / (OV.rx * 2);
+  x.scale(k, k); x.translate(-(OV.x - OV.rx), -(OV.y - OV.ry));
+  x.drawImage(photo, px - photo.width * pz / 2 + 100, py - photo.height * pz / 2 + 125, photo.width * pz, photo.height * pz);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const m = document.createElement('canvas'); m.width = 160; m.height = 205; const mg = m.getContext('2d');
+  mg.translate(80, 102.5); mg.scale(1, 205 / 160);
+  const grad = mg.createRadialGradient(0, 0, 0, 0, 0, 80); grad.addColorStop(0.78, '#000'); grad.addColorStop(1, '#0000');
+  mg.fillStyle = grad; mg.beginPath(); mg.arc(0, 0, 80, 0, Math.PI * 2); mg.fill();
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0);
+  return c.toDataURL('image/png');
+}
+let tVis = 0;
+function majVisage() {
+  if (!photo) return;
+  dessineRecadre();
+  clearTimeout(tVis);
+  tVis = setTimeout(() => { cfg.visage = { ...(cfg.visage || {}), img: exporteVisage(), s: +$('faceS').value, y: +$('faceY').value, src: photoSrc, px, py, pz }; refaire(); }, 120);
+}
+let photoSrc = null;
+function chargePhoto(src, pos) {
+  const im = new Image(); im.onload = () => {
+    photo = im; photoSrc = src;
+    if (pos) ({ px, py, pz } = pos); else { px = 0; py = 0; pz = Math.max(200 / im.width, 250 / im.height) * 1.1; }
+    $('rcZoom').value = pz; $('recadre').style.display = 'block'; majVisage(); remplir();
+  }; im.src = src;
+}
+$('photoBtn').onclick = () => $('photo').click();
+$('photo').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => {
+    // on réduit la photo (max 600 px) pour qu'elle tienne dans le navigateur
+    const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      cfg.visage = { s: 1, y: 0 }; chargePhoto(c.toDataURL('image/jpeg', 0.85));
+    }; im.src = r.result;
+  }; r.readAsDataURL(f); e.target.value = '';
+};
+$('photoSuppr').onclick = () => { cfg.visage = null; photo = null; remplir(); refaire(); };
+$('rcZoom').oninput = e => { pz = +e.target.value; majVisage(); };
+$('faceS').oninput = $('faceY').oninput = () => majVisage();
+let drag = null;
+rc.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px, py }; rc.setPointerCapture(e.pointerId); });
+rc.addEventListener('pointermove', e => { if (!drag) return; const k = 200 / rc.clientWidth; px = drag.px + (e.clientX - drag.x) * k; py = drag.py + (e.clientY - drag.y) * k; majVisage(); });
+rc.addEventListener('pointerup', () => drag = null);
+rc.addEventListener('wheel', e => { e.preventDefault(); pz = Math.min(4, Math.max(0.3, pz * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); $('rcZoom').value = pz; majVisage(); }, { passive: false });
+
+remplir();
+lib = await chargerBiblio('perso/', p => $('pc').textContent = Math.round(p * 100) + ' %');
+$('charge').remove();
+if (cfg.visage?.src) chargePhoto(cfg.visage.src, cfg.visage);
+refaire();
+window.__pret = true;
+const horl = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, horl.getDelta());
+  ctl.update();
+  if (perso) perso.maj(window.__dt ?? dt, marche ? 0.75 : 0);
+  renderer.render(scene, camera);
+});
+window.__cfg = () => cfg; window.__cam = (p, t) => { camera.position.set(...p); ctl.target.set(...t); ctl.update(); }; window.__set = c => { cfg = { ...cfg, ...c }; remplir(); refaire(); };
+</script>
+</body></html>
