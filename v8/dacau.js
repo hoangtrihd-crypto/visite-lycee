@@ -13,8 +13,8 @@ if (mobile) document.body.classList.add('mobile');
 // ---------------- réglages ----------------
 const NIVEAUX = {
   facile:    { R: 0.40, aide: 0.65, vitesse: 0.75, iaErr: 0.012, apex: 0.5, note: 'Chơi chậm, vùng đá rộng, nhân vật tự chạy vào dưới quả cầu.' },
-  normal:    { R: 0.31, aide: 0.45, vitesse: 0.88, iaErr: 0.018, apex: 0.2, note: 'Hơi chậm một chút, phải đứng đúng chỗ và đá đúng lúc.' },
-  difficile: { R: 0.23, aide: 0.22, vitesse: 1.0,  iaErr: 0.026, apex: 0,   note: 'Tốc độ thật, vùng đá hẹp, các bạn khác đôi khi cũng đá hỏng.' },
+  normal:    { R: 0.33, aide: 0.5,  vitesse: 0.88, iaErr: 0.018, apex: 0.2, note: 'Hơi chậm một chút, phải đứng đúng chỗ và đá đúng lúc.' },
+  difficile: { R: 0.28, aide: 0.35, vitesse: 0.95, iaErr: 0.022, apex: 0.1,   note: 'Tốc độ thật, vùng đá hẹp, các bạn khác đôi khi cũng đá hỏng.' },
 };
 const choix = { nb: +(localStorage.getItem('dacau-nb') ?? 3), niveau: localStorage.getItem('dacau-niveau') || 'normal' };
 document.querySelectorAll('.choix').forEach(div => {
@@ -596,7 +596,8 @@ function maj(dtReel) {
   ombreCau.position.set(cau.p.x, 0.006, cau.p.z); ombreCau.material.opacity = 0.35 * Math.max(0.2, 1 - cau.p.y / 6);
   const pourMoi = etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && cau.v.y < 4.5;
   const x = pourMoi && croisement(cau.p, cau.v, 0.55);
-  anneauChute.visible = !!x && etat.niveau !== NIVEAUX.difficile;
+  anneauChute.visible = !!x;
+  barreTiming(x);
   if (x) { anneauChute.position.x = x.p.x; anneauChute.position.z = x.p.z; }
   const cib = etat.cible;
   anneauCible.visible = !!cib && joueurs.length > 1;
@@ -611,6 +612,33 @@ function maj(dtReel) {
   camera.position.set(pivot.x + Math.cos(yaw) * cam.dist, cam.haut + 0.4 + (cam.dist - 5) * 0.25, pivot.z + Math.sin(yaw) * cam.dist);
   const regard = pivot.clone(); regard.y = 1.0 + Math.max(0, cau.p.y - 2.5) * 0.25;
   camera.lookAt(regard);
+}
+
+// thanh căn thời điểm (kiểu golf) : le curseur avance vers la zone verte ; quand il y est, c'est le moment de frapper
+const barre = $('barre'), zone = $('bzone'), curseur = $('bcur'), btxt = $('btxt');
+const SPAN = 1.1;   // secondes représentées par une demi-barre
+function barreTiming(x) {
+  const actif = moi && etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && !moi.geste && etat.horloge - etat.tDernierCoup > 0.15;
+  if (!actif || !x) { barre.style.opacity = actif ? 0.35 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
+  const c = moi.contacts['maTrong1'][1], R = etat.niveau.R * 0.9, tc = GESTES.maTrong.tc;
+  // instants où le cầu entre puis sort de la bande de frappe (en descendant)
+  _pp.copy(cau.p); _pv.copy(cau.v); let tA = null, tB = null; const dt = 1 / 120;
+  for (let t = 0; t < 4; t += dt) { pas(_pp, _pv, dt); if (_pv.y < 0) { if (tA === null && _pp.y <= c + R) tA = t; if (_pp.y <= c - R) { tB = t; break; } } }
+  if (tA === null) { barre.style.opacity = 0; barre.classList.remove('ok'); return; }
+  if (tB === null) tB = tA + 0.1;
+  // la frappe a lieu entre tc + FENETRE[0] et tc + FENETRE[1] après l'appui (temps du jeu)
+  const t1 = tA - tc - FENETRE[1], t2 = tB - tc - FENETRE[0];
+  const mid = (t1 + t2) / 2, demi = Math.max(0.02, (t2 - t1) / 2);
+  barre.style.opacity = 1;
+  const w = Math.min(0.45, demi / SPAN / etat.vitesse * 0.5) * 100;   // en temps réel
+  zone.style.left = (50 - w) + '%'; zone.style.width = (2 * w) + '%';
+  const pos = THREE.MathUtils.clamp(50 - mid / etat.vitesse / SPAN * 50, 0, 100);
+  curseur.style.left = pos + '%';
+  const dedans = mid - demi <= 0 && mid + demi >= 0;
+  // trop loin du cầu : même au bon moment, l'aide au placement ne suffira pas
+  const cp = contactPrevu(moi, 'maTrong', 1), loin = Math.hypot(x.p.x - cp.x, x.p.z - cp.z) > etat.niveau.aide + R * 0.8;
+  barre.classList.toggle('ok', dedans && !loin);
+  btxt.textContent = loin ? 'Chạy lại vòng vàng!' : dedans ? 'ĐÁ!' : (mid + demi < 0 ? 'Muộn rồi' : '');
 }
 
 function tombe() {
