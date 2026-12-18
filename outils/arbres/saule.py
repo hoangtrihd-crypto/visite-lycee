@@ -19,6 +19,11 @@ BERGE = 2.5
 # --ronde : grand saule isolé (photo de LE du 18/12) : tronc droit et haut, couronne
 # large et arrondie, feuillage plus dense et plus clair, rideaux qui s'arrêtent haut au centre
 RONDE = '--ronde' in sys.argv
+# --vent : animation « vent léger » : baguettes réparties en 10 cụm (k-moyennes sur
+# leur point d'accroche), un os par cụm, chaque cụm oscille différemment ; boucle de 12 s
+VENT = '--vent' in sys.argv
+NCUM, TBOUCLE = 10, 12.0
+VA, VW = [], []      # par sommet des feuilles : point d'accroche, poids (0 = fixe)
 SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
 R = np.random.default_rng(seed)
 
@@ -209,7 +214,9 @@ def baguette(p, out, width, bas=None, th0=None):
             o = np.array([c[0], 1.5, c[2]]); o /= np.linalg.norm(o)
             if np.dot(nn, o) < 0: nn = -nn
             nn = 0.5 * nn + 0.5 * o; nn /= np.linalg.norm(nn)
+            wv = min(1.0, max(0.0, (p[1] - c[1]) / 3.0)) ** 1.1   # suit le vent sous l'accroche
             for sg in (-1, 1):
+                VA.append(p); VW.append(wv)
                 P.append(c + ax * w * 0.5 * sg); N.append(nn)
                 UV.append(((sg + 1) / 2, seg[k] / REP))
         for k in range(len(pts) - 1):
@@ -270,21 +277,84 @@ def acc(arr, typ, ctype, target):
     if typ == 'VEC3': a['min'] = arr.min(0).tolist(); a['max'] = arr.max(0).tolist()
     accs.append(a); return len(accs) - 1
 
-prims = []; stats = {}
+meshes = []; nodes = [{'name': 'saule', 'children': []}]; stats = {}
+skins, anims = [], []
+def cumuls(A, k, it=25):
+    """k-moyennes simples sur les points d'accroche (hauteur moins pondérée)."""
+    X = A * [1, 0.5, 1]
+    C = X[R.choice(len(X), k, replace=False)]
+    for _ in range(it):
+        lab = np.argmin(((X[:, None, :] - C[None]) ** 2).sum(-1), 1)
+        C = np.array([X[lab == j].mean(0) if np.any(lab == j) else C[j] for j in range(k)])
+    return lab
 for name, m, mat in (('ecorce', bark, 0), ('feuilles', leaves, 1)):
     if not m.p: continue
     P, N, UV, I = m.arrays()
     N = N / np.linalg.norm(N, axis=1, keepdims=True)
-    prims.append({'attributes': {'POSITION': acc(P, 'VEC3', 5126, 34962), 'NORMAL': acc(N.astype(np.float32), 'VEC3', 5126, 34962),
-                                 'TEXCOORD_0': acc(UV, 'VEC2', 5126, 34962)},
-                  'indices': acc(I, 'SCALAR', 5125, 34963), 'material': mat})
+    attr = {'POSITION': acc(P, 'VEC3', 5126, 34962), 'NORMAL': acc(N.astype(np.float32), 'VEC3', 5126, 34962),
+            'TEXCOORD_0': acc(UV, 'VEC2', 5126, 34962)}
+    node = {'name': name, 'mesh': len(meshes)}
+    if VENT and name == 'feuilles':
+        A = np.array(VA); W = np.array(VW, np.float32)
+        # un cụm par baguette : étiquettes sur les accroches uniques
+        uniq, inv = np.unique(A.round(4), axis=0, return_inverse=True)
+        lab = cumuls(uniq, NCUM)[inv.ravel()]
+        J = np.zeros((len(P), 4), np.uint8); J[:, 1] = lab + 1
+        w8 = np.round(W * 255).astype(np.uint8)
+        WT = np.zeros((len(P), 4), np.uint8); WT[:, 0] = 255 - w8; WT[:, 1] = w8   # somme = 255
+        attr['JOINTS_0'] = acc(J, 'VEC4', 5121, 34962); attr['WEIGHTS_0'] = acc(WT, 'VEC4', 5121, 34962)
+        accs[attr['WEIGHTS_0']]['normalized'] = True
+        # os : racine + 1 par cụm, pivot = centre des accroches du cụm
+        jroot = len(nodes) + 1
+        piv = [A[lab == j].mean(0) for j in range(NCUM)]
+        node['skin'] = 0
+        joints = [jroot] + [jroot + 1 + j for j in range(NCUM)]
+        ibm = [np.eye(4, dtype=np.float32)]
+        for pv in piv:
+            M = np.eye(4, dtype=np.float32); M[:3, 3] = -pv; ibm.append(M)
+        ibm = np.array([M.T.ravel() for M in ibm], np.float32)   # colonne d'abord
+        skins.append({'joints': joints, 'skeleton': jroot, 'inverseBindMatrices': acc(ibm, 'MAT4', 5126, None)})
+        nodes[0]['children'].append(len(nodes)); nodes.append(node)
+        nodes[0]['children'].append(jroot)
+        nodes.append({'name': 'os_racine', 'children': joints[1:]})
+        # animation : vent dominant vers +X, rafale commune lente, chaque cụm sa phase/fréquence
+        wd = np.array([1.0, 0, 0.3]); wd /= np.linalg.norm(wd)
+        ax1 = np.cross([0, 1.0, 0], wd); ax1 /= np.linalg.norm(ax1)    # penche vers wd
+        ax2 = wd.copy()                                                 # balancement latéral
+        times = np.arange(0, TBOUCLE + 1e-6, 0.2, dtype=np.float32)
+        ta = acc(times, 'SCALAR', 5126, None); accs[ta]['min'] = [0.0]; accs[ta]['max'] = [float(TBOUCLE)]
+        chans, samps = [], []
+        def quat(ax, a):
+            return np.concatenate([ax * math.sin(a / 2), [math.cos(a / 2)]])
+        def qmul(a, b):
+            x1, y1, z1, w1 = a; x2, y2, z2, w2 = b
+            return np.array([w1*x2 + x1*w2 + y1*z2 - z1*y2, w1*y2 - x1*z2 + y1*w2 + z1*x2,
+                             w1*z2 + x1*y2 - y1*x2 + z1*w2, w1*w2 - x1*x2 - y1*y2 - z1*z2])
+        for j, pv in enumerate(piv):
+            nodes.append({'name': f'cum_{j+1:02d}', 'translation': [float(v) for v in pv]})
+            A1 = math.radians(R.uniform(2.0, 3.5)); A2 = math.radians(R.uniform(0.8, 1.8)); A3 = math.radians(R.uniform(0.8, 1.6))
+            n1, n2, n3 = (int(R.integers(2, 4)), int(R.integers(3, 6)), int(R.integers(2, 5)))
+            f1, f2, f3 = R.uniform(0, 2 * math.pi, 3)
+            Q = []
+            for t in times:
+                u = 2 * math.pi * t / TBOUCLE
+                raf = 0.75 + 0.25 * math.sin(u + 0.6 * j / NCUM)
+                a1 = raf * (A1 * (0.5 + 0.5 * math.sin(n1 * u + f1)) + A2 * math.sin(n2 * u + f2))
+                a2 = A3 * math.sin(n3 * u + f3)
+                Q.append(qmul(quat(ax1, a1), quat(ax2, a2)))
+            qa = acc(np.array(Q, np.float32), 'VEC4', 5126, None)
+            samps.append({'input': ta, 'output': qa, 'interpolation': 'LINEAR'})
+            chans.append({'sampler': j, 'target': {'node': jroot + 1 + j, 'path': 'rotation'}})
+        anims.append({'name': 'vent', 'channels': chans, 'samplers': samps})
+    else:
+        nodes[0]['children'].append(len(nodes)); nodes.append(node)
+    meshes.append({'name': name, 'primitives': [{'attributes': attr, 'indices': acc(I, 'SCALAR', 5125, 34963), 'material': mat}]})
     stats[name] = len(I) // 3
 img_b = view(jpg(tex_ecorce())); img_f = view(png(tex_feuilles()))
 P_all = np.concatenate([m.arrays()[0] for m in (bark, leaves) if m.p])
 gl = {
     'asset': {'version': '2.0', 'generator': 'saule.py (visite-lycee)'},
-    'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'saule', 'mesh': 0}],
-    'meshes': [{'name': 'saule', 'primitives': prims}],
+    'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes, 'meshes': meshes,
     'materials': [
         {'name': 'ecorce', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 1}},
         {'name': 'feuilles_saule', 'alphaMode': 'MASK', 'alphaCutoff': 0.45, 'doubleSided': True,
@@ -295,6 +365,8 @@ gl = {
     'textures': [{'sampler': 0, 'source': 0}, {'sampler': 1, 'source': 1}],
     'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}],
 }
+if skins: gl['skins'] = skins
+if anims: gl['animations'] = anims
 while len(bin_) % 4: bin_.append(0)
 gl['buffers'][0]['byteLength'] = len(bin_)
 js = json.dumps(gl, separators=(',', ':')).encode()
