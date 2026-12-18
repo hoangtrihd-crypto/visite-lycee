@@ -12,44 +12,38 @@ seed = int(sys.argv[2]) if len(sys.argv) > 2 else 7
 R = np.random.default_rng(seed)
 
 # ---------------- textures ----------------
-def tex_feuilles(w=256, h=1024):
-    """Une 'mèche' de saule : brindille centrale + feuilles lancéolées tombantes."""
+def tex_feuilles(w=128, h=1024):
+    """Une baguette de saule (1 px ~ 2 mm, 1024 px = 2 m, se répète en hauteur) :
+    brindille centrale fine + feuilles étroites espacées, tombantes."""
     rng = np.random.default_rng(3)
-    im = Image.new('RGBA', (w, h), (70, 100, 40, 0))
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for brin in range(3):
-        x0 = w * (0.5 + (brin - 1) * 0.22)
-        sway = rng.uniform(-12, 12)
-        pts = [(x0 + sway * math.sin(t / h * 3.0), t) for t in range(0, h, 8)]
-        d.line(pts, fill=(95, 85, 45, 255), width=2)
-        y = 6
-        while y < h - 10:
-            cx = x0 + sway * math.sin(y / h * 3.0)
-            side = rng.choice([-1, 1])
-            L = rng.uniform(34, 58) * (0.6 + 0.4 * (1 - y / h))
-            ang = math.radians(rng.uniform(15, 40)) * side   # feuilles inclinées vers le bas
-            lw = L * 0.13
-            g = rng.uniform(0.75, 1.15)
-            col = (int(rng.uniform(105, 150) * g), int(rng.uniform(155, 200) * g), int(rng.uniform(45, 80) * g), 255)
-            dx, dy = math.sin(ang), math.cos(ang)
-            nx, ny = dy, -dx
+    x0 = w / 2
+    d.line([(x0, 0), (x0, h)], fill=(110, 100, 60, 255), width=2)
+    y = 0.0
+    while y < h:
+        side = 1 if int(y / 7) % 2 else -1
+        side = side if rng.random() < 0.8 else -side
+        L = rng.uniform(38, 58)
+        ang = math.radians(rng.uniform(18, 35)) * side
+        lw = rng.uniform(3.0, 4.5)
+        g = rng.uniform(0.85, 1.1)
+        col = (int(rng.uniform(110, 145) * g), int(rng.uniform(150, 185) * g), int(rng.uniform(55, 85) * g), 255)
+        dx, dy = math.sin(ang), math.cos(ang)
+        nx, ny = dy, -dx
+        for off in (0, -h, h):            # dessin répété -> texture raccordable
+            yy = y + off
             poly = []
-            for k in range(9):
+            for k in list(range(9)) + list(range(8, -1, -1)):
                 t = k / 8
-                r = lw * math.sin(math.pi * t) ** 0.8
-                poly.append((cx + dx * L * t + nx * r, y + dy * L * t + ny * r))
-            for k in range(8, -1, -1):
-                t = k / 8
-                r = lw * math.sin(math.pi * t) ** 0.8
-                poly.append((cx + dx * L * t - nx * r, y + dy * L * t - ny * r))
+                r = lw * math.sin(math.pi * t) ** 0.7
+                sg = 1 if len(poly) < 9 else -1
+                poly.append((x0 + dx * L * t + sg * nx * r, yy + dy * L * t + sg * ny * r))
             d.polygon(poly, fill=col)
-            d.line([(cx, y), (cx + dx * L * 0.9, y + dy * L * 0.9)], fill=(min(255, col[0] + 30), min(255, col[1] + 25), col[2], 255), width=1)
-            y += rng.uniform(5, 11)
-    # bord des pixels transparents : couleur moyenne (évite les liserés au mipmap)
+        y += rng.uniform(9, 16)
     a = np.array(im)
     m = a[..., 3] > 0
-    mean = a[m][:, :3].mean(0)
-    a[~m, :3] = mean
+    a[~m, :3] = a[m][:, :3].mean(0)
     return Image.fromarray(a)
 
 def tex_ecorce(w=256, h=512):
@@ -108,7 +102,7 @@ def branche(p0, d, L, r0, lvl):
     nseg = 7 if lvl < 2 else 5
     pts, rad = [p0.copy()], [r0]
     p = p0.copy(); dd = d / np.linalg.norm(d)
-    droop = [0.0, 0.03, 0.10, 0.22][lvl]
+    droop = [0.0, 0.0, 0.04, 0.10][lvl]
     for k in range(1, nseg + 1):
         dd = dd + np.array([0, -droop, 0]) + R.normal(0, 0.08, 3)
         dd /= np.linalg.norm(dd)
@@ -131,7 +125,7 @@ def branche(p0, d, L, r0, lvl):
         az = R.uniform(-0.9, 0.9)
         c, s = math.cos(az), math.sin(az)
         hor = np.array([hor[0] * c - hor[2] * s, 0, hor[0] * s + hor[2] * c])
-        up = [0.9, 0.55, 0.25][lvl]
+        up = [0.9, 0.9, 0.6][lvl]
         nd = hor + np.array([0, up, 0]) + R.normal(0, 0.15, 3)
         branche(q, nd, L * R.uniform(0.55, 0.75), rad[k] * 0.7, lvl + 1)
 
@@ -147,47 +141,65 @@ tube(trunk_pts, trunk_r, 12)
 top = trunk_pts[-1]
 for m in range(5):
     az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
-    d = np.array([math.cos(az) * 0.5, 1.0, math.sin(az) * 0.5])
-    branche(top - lean * R.uniform(0, 0.6), d, R.uniform(3.6, 4.6), 0.17, 1)
+    d = np.array([math.cos(az) * 0.42, 1.0, math.sin(az) * 0.42])
+    branche(top - lean * R.uniform(0, 0.6), d, R.uniform(4.2, 5.4), 0.19, 1)
 
-# ---------------- rideaux de feuilles ----------------
-GROUND_MIN = 0.9   # bas des rideaux au-dessus du sol (m)
-def rideau(p, width, yaw):
-    top_y = p[1]
-    L = min(R.uniform(2.5, 5.5), top_y - GROUND_MIN - R.uniform(0, 1.2))
-    if L < 0.8: return
-    nseg = 8
-    sway = R.normal(0, 0.25, 2)
-    out_dir = np.array([p[0], 0, p[2]]); out_dir /= max(np.linalg.norm(out_dir), 1e-3)
-    for rot in (0, math.pi / 2):
-        a = yaw + rot
-        ax = np.array([math.cos(a), 0, math.sin(a)])
-        nrm = np.array([-ax[2], 0, ax[0]])
+# ---------------- baguettes retombantes ----------------
+# Chaque rameau fin monte d'abord (60-80°), s'arque, puis pend presque verticalement.
+GROUND_MIN = 0.9      # bas des baguettes au-dessus du sol (m)
+REP = 2.0             # mètres de baguette par répétition de la texture
+def baguette(p, out, width):
+    th = math.radians(R.uniform(50, 82))          # angle de départ au-dessus de l'horizontale
+    kappa = R.uniform(0.9, 1.6)                   # courbure (rad/m) jusqu'à la verticale
+    ds = 0.22
+    side = np.array([-out[2], 0, out[0]])
+    q = p.copy(); pts = [q.copy()]; tang = []
+    total = 0
+    bottom = GROUND_MIN + R.uniform(0, 2.2)
+    sway = R.normal(0, 0.05, 2)
+    while total < 12:
+        d = math.cos(th) * out + np.array([0, math.sin(th), 0])
+        q = q + d * ds + np.array([sway[0], 0, sway[1]]) * ds * (th < -1.2)
+        pts.append(q.copy()); total += ds
+        th = max(th - kappa * ds, -math.pi / 2 + 0.06)
+        if th < -1.2 and q[1] < bottom: break
+        if th < -1.0: ds = 0.45
+    if len(pts) < 4: return
+    pts = np.array(pts)
+    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    Ltot = seg[-1]
+    for mode in (0, 1):
         P, N, UV, I = [], [], [], []
-        for k in range(nseg + 1):
-            t = (k / nseg) ** 1.5          # segments plus serrés en haut (arc lisse)
-            arc = out_dir * 0.45 * (1 - (1 - min(1, t * 2.5)) ** 2)
-            c = p + arc + np.array([sway[0] * t * t, -L * t, sway[1] * t * t])
-            w = width * (0.25 + 0.85 * min(1, t * 4)) * (1 - 0.25 * t)
-            for s in (-1, 1):
-                P.append(c + ax * w * 0.5 * s)
-                # normale tournée vers l'extérieur de l'arbre (éclairage doux)
-                o = np.array([c[0], 0.3 * L, c[2]]); o /= max(np.linalg.norm(o), 1e-3)
-                N.append(o)
-                UV.append(((s + 1) / 2, t))
-        for k in range(nseg):
-            q = 2 * k
-            I += [q, q + 2, q + 1, q + 1, q + 2, q + 3]
+        for k, c in enumerate(pts):
+            t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]; t /= np.linalg.norm(t)
+            ax = side if mode == 0 else np.cross(t, side)
+            ax = ax / max(np.linalg.norm(ax), 1e-6)
+            f = seg[k] / Ltot
+            w = width * (0.35 + 0.65 * min(1, f * 3)) * (1 - 0.3 * f)
+            nn = np.cross(t, ax); nn /= max(np.linalg.norm(nn), 1e-6)
+            o = np.array([c[0], 1.5, c[2]]); o /= np.linalg.norm(o)
+            if np.dot(nn, o) < 0: nn = -nn
+            nn = 0.5 * nn + 0.5 * o; nn /= np.linalg.norm(nn)
+            for sg in (-1, 1):
+                P.append(c + ax * w * 0.5 * sg); N.append(nn)
+                UV.append(((sg + 1) / 2, seg[k] / REP))
+        for k in range(len(pts) - 1):
+            q2 = 2 * k
+            I += [q2, q2 + 2, q2 + 1, q2 + 1, q2 + 2, q2 + 3]
         leaves.add(P, N, UV, I)
+
+def dehors(q):
+    o = np.array([q[0], 0, q[2]]) + R.normal(0, 0.6, 3) * [1, 0, 1]
+    n = np.linalg.norm(o)
+    if n < 1e-3: o = np.array([1., 0, 0]); n = 1
+    return o / n
 
 for p, d in tips:
     for _ in range(3):
-        rideau(p + R.normal(0, 0.15, 3), R.uniform(0.35, 0.55), R.uniform(0, math.pi))
-ytop = max(q[1] for q in attach)
+        baguette(p + R.normal(0, 0.1, 3), dehors(p), R.uniform(0.22, 0.30))
 for q in attach:
-    n = 1 + (q[1] > ytop - 1.8) + (R.random() < 0.3)   # couronne plus dense en haut
-    for _ in range(n):
-        rideau(q + R.normal(0, 0.15, 3), R.uniform(0.35, 0.55), R.uniform(0, math.pi))
+    if R.random() < 0.7:
+        baguette(q + R.normal(0, 0.1, 3), dehors(q), R.uniform(0.22, 0.30))
 
 # ---------------- écriture GLB ----------------
 def png(im):
@@ -224,10 +236,10 @@ gl = {
     'meshes': [{'name': 'saule', 'primitives': prims}],
     'materials': [
         {'name': 'ecorce', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 1}},
-        {'name': 'feuilles_saule', 'alphaMode': 'MASK', 'alphaCutoff': 0.4, 'doubleSided': True,
+        {'name': 'feuilles_saule', 'alphaMode': 'MASK', 'alphaCutoff': 0.45, 'doubleSided': True,
          'pbrMetallicRoughness': {'baseColorTexture': {'index': 1}, 'metallicFactor': 0, 'roughnessFactor': 0.85}}],
     'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497},
-                 {'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}],
+                 {'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 10497}],
     'images': [{'bufferView': img_b, 'mimeType': 'image/jpeg'}, {'bufferView': img_f, 'mimeType': 'image/png'}],
     'textures': [{'sampler': 0, 'source': 0}, {'sampler': 1, 'source': 1}],
     'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}],
