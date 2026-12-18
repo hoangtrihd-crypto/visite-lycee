@@ -12,6 +12,10 @@ out = args[0] if args else 'saule.glb'
 seed = int(args[1]) if len(args) > 1 else 7
 # --support=points.json : seulement les baguettes, accrochées aux points donnés
 # (ex. sommets d'un tronc + charpente faits par Tripo, mis à l'échelle en mètres)
+# --lac=-1 : arbre de berge, penché vers +X (le lac) ; côté lac, les baguettes
+# descendent jusqu'à l'eau (niveau en m par rapport au sol) ; la berge est à x = BERGE
+LAC = next((float(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--lac=')), None)
+BERGE = 2.5
 SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
 R = np.random.default_rng(seed)
 
@@ -141,7 +145,7 @@ if SUPPORT:
 else:
  # tronc : court, épais, un peu penché vers le lac (+X)
  trunk_pts, trunk_r = [], []
- lean = np.array([0.18, 1, 0.05]); lean /= np.linalg.norm(lean)
+ lean = np.array([0.55 if LAC is not None else 0.18, 1, 0.05]); lean /= np.linalg.norm(lean)
  for k in range(9):
      t = k / 8
      trunk_pts.append(np.array([0, 0, 0.]) + lean * 3.0 * t + np.array([0.12 * math.sin(t * 3), 0, 0]))
@@ -151,8 +155,9 @@ else:
  top = trunk_pts[-1]
  for m in range(5):
      az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
+     if LAC is not None: az = R.uniform(-1.3, 1.3) if m < 4 else R.uniform(2.2, 4.0)   # surtout vers le lac
      d = np.array([math.cos(az) * 0.42, 1.0, math.sin(az) * 0.42])
-     branche(top - lean * R.uniform(0, 0.6), d, R.uniform(4.2, 5.4), 0.19, 1)
+     branche(top - lean * R.uniform(0, 0.6), d, R.uniform(4.2, 5.4) * (0.85 if LAC is not None else 1), 0.19, 1)
 
 # ---------------- baguettes retombantes ----------------
 # Chaque rameau fin monte d'abord (60-80°), s'arque, puis pend presque verticalement.
@@ -166,8 +171,10 @@ def baguette(p, out, width):
     q = p.copy(); pts = [q.copy()]; tang = []
     total = 0
     bottom = GROUND_MIN + R.uniform(0, 2.2)
+    if LAC is not None and p[0] > BERGE - 0.5 and out[0] > 0.2:
+        bottom = LAC + R.uniform(0.0, 0.8)          # rideau qui touche presque l'eau
     sway = R.normal(0, 0.05, 2)
-    while total < 12:
+    while total < 14:
         d = math.cos(th) * out + np.array([0, math.sin(th), 0])
         q = q + d * ds + np.array([sway[0], 0, sway[1]]) * ds * (th < -1.2)
         pts.append(q.copy()); total += ds
@@ -208,7 +215,7 @@ for p, d in tips:
     for _ in range(3):
         baguette(p + R.normal(0, 0.1, 3), dehors(p), R.uniform(0.22, 0.30))
 for q in attach:
-    if R.random() < 0.7:
+    if R.random() < (0.5 if LAC is not None else 0.7):
         baguette(q + R.normal(0, 0.1, 3), dehors(q), R.uniform(0.22, 0.30))
 
 # ---------------- écriture GLB ----------------
