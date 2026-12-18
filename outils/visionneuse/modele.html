@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xem GLB</title>
+<style>
+:root { --fond: #1e2228; --panneau: #262b33cc; --bord: #3a414c; --texte: #e6e9ee; --doux: #9aa3b0; --accent: #f0a23b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #30353d; color: var(--texte); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+#vue { position: fixed; inset: 0 340px 0 0; }
+body.sansPanneau #vue { right: 0; }
+body.sansPanneau #panneau { display: none; }
+#panneau { position: fixed; top: 0; right: 0; bottom: 0; width: 340px; background: var(--fond); border-left: 1px solid var(--bord); overflow-y: auto; padding: 12px 14px 20px; }
+h1 { font-size: 16px; margin: 0 0 8px; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); margin: 18px 0 6px; font-weight: 600; }
+#nomFichier { color: var(--accent); font-weight: 600; word-break: break-all; min-height: 1.4em; }
+button, select { background: #353c47; color: var(--texte); border: 1px solid var(--bord); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+button:hover { background: #414a57; }
+button.principal { background: var(--accent); color: #1b1b1b; border-color: var(--accent); font-weight: 600; }
+.rangee { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+#listeAnims { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 6px; }
+#listeAnims li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #2f353e; }
+#listeAnims li:last-child { border-bottom: 0; }
+#listeAnims li:hover { background: #2d333c; }
+#listeAnims li.actif { background: #4a3a22; }
+#listeAnims .nom { font-weight: 600; word-break: break-all; }
+#listeAnims .duree { grid-column: 2; color: var(--doux); font-size: 12px; }
+#aucuneAnim { color: var(--doux); font-style: italic; }
+.lecteur { display: flex; gap: 4px; align-items: center; margin-top: 8px; }
+.lecteur button { width: 38px; padding: 5px 0; }
+#lecture { width: 48px; font-size: 16px; }
+#affTemps { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--doux); font-size: 12px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.curseur { display: grid; grid-template-columns: 90px 1fr 46px; gap: 6px; align-items: center; margin: 4px 0; }
+.curseur span:last-child { text-align: right; color: var(--doux); font-variant-numeric: tabular-nums; }
+#morphs .curseur { grid-template-columns: 110px 1fr; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.cases label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td { padding: 2px 0; vertical-align: top; }
+td:first-child { color: var(--doux); width: 110px; }
+td:last-child { word-break: break-word; }
+.aide { color: var(--doux); font-size: 12px; }
+.aide kbd { background: #353c47; border: 1px solid var(--bord); border-radius: 4px; padding: 0 4px; font: 11px monospace; color: var(--texte); }
+#accueil { position: fixed; inset: 0 340px 0 0; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+#accueil div { border: 2px dashed #6b7480; border-radius: 16px; padding: 40px 50px; color: #c4cad3; background: #262b3399; }
+#accueil b { display: block; font-size: 20px; margin-bottom: 6px; color: var(--texte); }
+body.survol::after { content: "Thả file vào đây (giữ Shift khi thả = chỉ thêm animation)"; position: fixed; inset: 10px; border: 3px dashed var(--accent); border-radius: 14px; background: #f0a23b22; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; pointer-events: none; }
+#message { display: none; position: fixed; left: 12px; bottom: 12px; max-width: calc(100% - 370px); background: #262b33ee; border: 1px solid var(--bord); padding: 8px 12px; border-radius: 8px; }
+#message.erreur { border-color: #c0504d; color: #ffb4b0; }
+#basculer { position: fixed; top: 10px; right: 350px; z-index: 2; }
+body.sansPanneau #basculer { right: 10px; }
+@media (max-width: 700px) {
+  #vue, #accueil { inset: 0 0 45% 0; }
+  #panneau { top: 55%; width: 100%; border-left: 0; border-top: 1px solid var(--bord); }
+  #basculer { right: 10px; }
+  #message { max-width: calc(100% - 24px); bottom: 46%; }
+}
+</style>
+</head>
+<body>
+<div id="vue"></div>
+<div id="accueil"><div><b>Bấm để mở file .glb / .gltf</b>hoặc kéo thả file vào cửa sổ này<br><small>(file .gltf: thả cùng lúc với file .bin và các ảnh texture)</small></div></div>
+<button id="basculer" title="Ẩn / hiện bảng điều khiển (H)" onclick="document.body.classList.toggle('sansPanneau')">☰</button>
+<div id="message"></div>
+
+<aside id="panneau">
+  <h1>Xem GLB</h1>
+  <div id="nomFichier"></div>
+  <div class="rangee" style="margin-top:8px">
+    <button class="principal" id="ouvrir">Mở file…</button>
+    <button id="ajoutAnim" title="Lấy animation từ một file GLB khác (cùng bộ xương) và thêm vào mô hình đang xem">+ Animation từ file khác</button>
+  </div>
+  <input type="file" id="choix" accept=".glb,.gltf,.vrm,.bin,.png,.jpg,.jpeg,.webp,.ktx2" multiple hidden>
+  <input type="file" id="choixAnim" accept=".glb,.gltf,.bin" multiple hidden>
+
+  <h2>Animation</h2>
+  <div id="aucuneAnim">Không có animation.</div>
+  <ul id="listeAnims"></ul>
+  <div class="lecteur">
+    <button id="arriere" title="Lùi 1 khung hình (←)">⏮</button>
+    <button id="lecture" title="Chạy / dừng (Space)">▶</button>
+    <button id="avant" title="Tiến 1 khung hình (→)">⏭</button>
+    <button id="arret" title="Dừng hẳn, về tư thế gốc">⏹</button>
+    <span id="affTemps">— / —</span>
+  </div>
+  <input type="range" id="temps" min="0" max="1000" step="1" value="0" disabled>
+  <label class="curseur"><span>Tốc độ</span><input type="range" id="vitesse" min="0.05" max="3" step="0.05" value="1"><span id="affVitesse" title="Bấm đúp để về ×1">×1.00</span></label>
+  <div class="rangee">
+    <select id="boucle">
+      <option value="repeat">Lặp lại</option>
+      <option value="once">Chạy một lần</option>
+      <option value="pingpong">Tới rồi lui</option>
+    </select>
+    <button id="tout" title="Chạy tất cả animation cùng lúc">Chạy tất cả</button>
+  </div>
+
+  <div id="blocMorphs" style="display:none">
+    <h2>Morph (biểu cảm)</h2>
+    <div id="morphs"></div>
+  </div>
+
+  <h2>Hiển thị</h2>
+  <div class="cases">
+    <label><input type="checkbox" id="optGrille" checked> Lưới sàn</label>
+    <label><input type="checkbox" id="optOmbre" checked> Bóng đổ</label>
+    <label><input type="checkbox" id="optSquelette"> Bộ xương</label>
+    <label><input type="checkbox" id="optFil"> Khung dây</label>
+    <label><input type="checkbox" id="optAxes"> Trục XYZ</label>
+    <label><input type="checkbox" id="optEnv" checked> Ánh sáng môi trường</label>
+    <label><input type="checkbox" id="optRotation"> Tự xoay</label>
+  </div>
+  <label class="curseur"><span>Độ sáng</span><input type="range" id="lumiere" min="0.2" max="3" step="0.05" value="1"><span id="affLumiere">1.00</span></label>
+  <label class="curseur"><span>Màu nền</span><input type="color" id="fond" value="#30353d"><span></span></label>
+  <div class="rangee" style="margin-top:6px">
+    <button id="cadrer" title="Đưa camera về vừa mô hình (F)">Vừa khung</button>
+    <button id="vFace">Trước</button>
+    <button id="vDos">Sau</button>
+    <button id="vCote">Cạnh</button>
+    <button id="vDessus">Trên</button>
+    <button id="capture" title="Lưu ảnh PNG của khung nhìn">📷 Chụp</button>
+  </div>
+
+  <h2>Thông tin</h2>
+  <table id="infos"></table>
+
+  <h2>Cách dùng</h2>
+  <div class="aide">
+    Chuột trái: xoay · chuột phải: dời · lăn: zoom<br>
+    <kbd>Space</kbd> chạy/dừng · <kbd>←</kbd><kbd>→</kbd> từng khung hình · <kbd>↑</kbd><kbd>↓</kbd> đổi animation<br>
+    <kbd>F</kbd> vừa khung · <kbd>G</kbd> lưới · <kbd>K</kbd> xương · <kbd>W</kbd> khung dây · <kbd>O</kbd> mở file · <kbd>H</kbd> ẩn bảng<br>
+    Bấm vào tên animation để chạy riêng nó; đánh dấu ô vuông để chạy chồng nhiều animation.<br>
+    Giữ <kbd>Shift</kbd> khi thả file = chỉ thêm animation của file đó vào mô hình đang xem.
+  </div>
+</aside>
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>
