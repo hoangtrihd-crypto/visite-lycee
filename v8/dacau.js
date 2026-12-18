@@ -5,7 +5,7 @@ import { chargerBiblio, construire, lireConfig, DEFAUT } from './perso.js';
 
 const $ = id => document.getElementById(id);
 function erreur(t) { const e = $('charge'); if (e) { e.style.color = '#ff9b8a'; e.textContent = 'Lỗi: ' + t + ' (hãy chụp màn hình gửi lại)'; } }
-addEventListener('error', e => erreur(e.message || 'không rõ'));
+addEventListener('error', e => { if (!/WebGL$/.test(e.message || '')) erreur(e.message || 'không rõ'); });
 addEventListener('unhandledrejection', e => erreur(e.reason?.message || String(e.reason)));
 const mobile = matchMedia('(pointer: coarse)').matches;
 if (mobile) document.body.classList.add('mobile');
@@ -25,7 +25,21 @@ document.querySelectorAll('.choix').forEach(div => {
 });
 
 // ---------------- scène ----------------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// certains PC refusent un contexte WebGL avec anticrénelage (ou après un plantage du GPU) : on réessaie plus simplement
+function creerRendu() {
+  for (const o of [{ antialias: true }, { antialias: false }, { antialias: false, powerPreference: 'low-power', precision: 'mediump' }]) {
+    try { return new THREE.WebGLRenderer(o); } catch (e) { console.warn('WebGL', o, e); }
+  }
+  const box = document.querySelector('#ecran .boite');
+  box.innerHTML = `<h1>Không mở được đồ họa 3D</h1><p class="sous">Trình duyệt đang không cho dùng WebGL. Hãy thử:</p>
+    <ol style="line-height:1.7"><li>Đóng các tab 3D khác (các bản tham quan trường), rồi tải lại trang này.</li>
+    <li>Tắt hẳn trình duyệt rồi mở lại (sau khi card đồ họa bị lỗi, Chrome / Edge khóa 3D cho đến khi mở lại).</li>
+    <li>Trong Chrome / Edge: Cài đặt → Hệ thống → bật « Sử dụng tăng tốc đồ họa khi có sẵn », rồi mở lại.</li>
+    <li>Thử bằng trình duyệt khác (Chrome, Edge hoặc Firefox).</li></ol>
+    <p class="note">Kiểm tra nhanh: mở trang <b>get.webgl.org</b>, nếu thấy khối lập phương quay là máy dùng được 3D.</p>`;
+  throw new Error('WebGL');
+}
+const renderer = creerRendu();
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
