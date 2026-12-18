@@ -4,14 +4,17 @@ import * as THREE from 'three';
 import { chargerBiblio, construire, lireConfig, DEFAUT } from './perso.js';
 
 const $ = id => document.getElementById(id);
+function erreur(t) { const e = $('charge'); if (e) { e.style.color = '#ff9b8a'; e.textContent = 'Lỗi: ' + t + ' (hãy chụp màn hình gửi lại)'; } }
+addEventListener('error', e => erreur(e.message || 'không rõ'));
+addEventListener('unhandledrejection', e => erreur(e.reason?.message || String(e.reason)));
 const mobile = matchMedia('(pointer: coarse)').matches;
 if (mobile) document.body.classList.add('mobile');
 
 // ---------------- réglages ----------------
 const NIVEAUX = {
-  facile:    { R: 0.40, aide: 0.65, vitesse: 0.75, iaErr: 0.012, apex: 0.5, note: 'Jeu ralenti, grande zone de frappe, ton personnage se place tout seul sous le cầu.' },
-  normal:    { R: 0.31, aide: 0.45, vitesse: 0.88, iaErr: 0.018, apex: 0.2, note: 'Un peu ralenti, il faut bien se placer et frapper au bon moment.' },
-  difficile: { R: 0.23, aide: 0.22, vitesse: 1.0,  iaErr: 0.026, apex: 0,   note: 'Vitesse réelle, petite zone de frappe, les autres joueurs ratent parfois.' },
+  facile:    { R: 0.40, aide: 0.65, vitesse: 0.75, iaErr: 0.012, apex: 0.5, note: 'Chơi chậm, vùng đá rộng, nhân vật tự chạy vào dưới quả cầu.' },
+  normal:    { R: 0.31, aide: 0.45, vitesse: 0.88, iaErr: 0.018, apex: 0.2, note: 'Hơi chậm một chút, phải đứng đúng chỗ và đá đúng lúc.' },
+  difficile: { R: 0.23, aide: 0.22, vitesse: 1.0,  iaErr: 0.026, apex: 0,   note: 'Tốc độ thật, vùng đá hẹp, các bạn khác đôi khi cũng đá hỏng.' },
 };
 const choix = { nb: +(localStorage.getItem('dacau-nb') ?? 3), niveau: localStorage.getItem('dacau-niveau') || 'normal' };
 document.querySelectorAll('.choix').forEach(div => {
@@ -358,8 +361,8 @@ function servir(j) {
   etat.phase = 'service'; etat.serveur = j; etat.tServe = j.humain ? 0 : 1.3; etat.chaine = 0; etat.dernier = null; etat.destinataire = j;
   cau.libre = false; cau.auSol = false; afficherChaine();
   joueurs.forEach(x => { x.touches = 0; x.plan = null; });
-  if (j.humain) message('À toi de servir', mobile ? 'Touche Tâng pour lancer le cầu, puis frappe-le' : 'Appuie sur F ou Espace pour lancer le cầu, puis frappe-le', 4);
-  else message(`${j.nom} sert`, '', 1.5);
+  if (j.humain) message('Đến lượt bạn phát cầu', mobile ? 'Bấm Tâng để tung cầu lên, rồi đá' : 'Bấm F hoặc Space để tung cầu lên, rồi đá', 4);
+  else message(`${j.nom} phát cầu`, '', 1.5);
 }
 function lancer(j) {   // phát cầu : petit lancer devant soi
   const { f } = repere(j);
@@ -431,7 +434,7 @@ function frappeReussie(j, qualite) {
   arrivee.x += Math.cos(a) * r; arrivee.z += Math.sin(a) * r;
   cau.v.copy(viser(cau.p, arrivee, sommet));
   etat.destinataire = cible;
-  if (j.humain) pop(qualite > 0.72 ? 'Parfait !' : qualite > 0.4 ? 'Bien' : 'Juste…');
+  if (j.humain) pop(qualite > 0.72 ? 'Tuyệt vời!' : qualite > 0.4 ? 'Đẹp' : 'Suýt hỏng…');
   afficherChaine();
 }
 function choisirCible(j) {
@@ -493,9 +496,9 @@ const joy = { x: 0, y: 0, id: null };
   bouton('bTang', () => frapper(moi, 'tang'));
   bouton('bCible', changerCible);
 }
-function basculerPause() { etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Pause', 'P ou ⏸ pour reprendre', 1e9); else tMsg = 0; }
+function basculerPause() { etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Tạm dừng', 'Bấm P hoặc ⏸ để chơi tiếp', 1e9); else tMsg = 0; }
 $('bPause').onclick = basculerPause;
-$('bAide').onclick = () => { etat.enJeu = false; $('ecran').style.display = 'flex'; $('go').textContent = 'Reprendre'; };
+$('bAide').onclick = () => { etat.enJeu = false; $('ecran').style.display = 'flex'; $('go').textContent = 'Chơi tiếp'; };
 
 // ---------------- boucle ----------------
 const horloge = new THREE.Clock();
@@ -609,8 +612,8 @@ function tombe() {
   }
   if (ch > record) { record = ch; localStorage.setItem(cleRecord(), record); son('record'); }
   const nouveau = ch >= record && ch > 0;
-  const qui = fautif === moi ? 'Tu as laissé tomber le cầu' : (fautif === etat.dernier && fautif !== etat.destinataire ? `Passe ratée de ${fautif.nom}` : `${fautif.nom} a laissé tomber le cầu`);
-  message(nouveau ? `Nouveau record : ${ch} !` : `Chuỗi de ${ch}`, qui, 2.6);
+  const qui = fautif === moi ? 'Bạn để rơi cầu' : (fautif === etat.dernier && fautif !== etat.destinataire ? `${fautif.nom} chuyền hỏng` : `${fautif.nom} để rơi cầu`);
+  message(nouveau ? `Kỷ lục mới: ${ch}!` : `Chuỗi ${ch} lần`, qui, 2.6);
   etat.phase = 'tombe'; etat.tSol = 2.4; etat.prochain = fautif;
   afficherChaine();
 }
@@ -657,7 +660,7 @@ function boucle() {
 // ---------------- démarrage ----------------
 function nouvellePartie() {
   joueurs.forEach(j => { scene.remove(j.objet, j.etiquette); j.perso.libere(); });
-  moi = creerJoueur('Moi', lireConfig(), true);
+  moi = creerJoueur('Bạn', lireConfig(), true);
   joueurs = [moi, ...PNJ.slice(0, choix.nb).map(p => creerJoueur(p.nom, structuredClone(p.cfg), false))];
   etat.niveau = NIVEAUX[choix.niveau]; etat.vitesse = etat.niveau.vitesse;
   etat.cible = joueurs.find(j => !j.humain) || null;
@@ -673,11 +676,11 @@ $('go').onclick = () => {
 };
 (async () => {
   try {
-    lib = await chargerBiblio('../v7/perso/', p => { $('charge').textContent = `Personnages : ${Math.round(p * 100)} %`; });
-    $('charge').textContent = ''; $('go').disabled = false; $('go').textContent = 'Jouer';
+    lib = await chargerBiblio('perso/', p => { $('charge').textContent = `Đang tải nhân vật: ${Math.round(p * 100)}%`; });
+    $('charge').textContent = ''; $('go').disabled = false; $('go').textContent = 'Chơi';
     // décor visible derrière l'écran d'accueil
     camera.position.set(0, 3, 8); camera.lookAt(0, 1, 0);
-  } catch (e) { $('charge').textContent = 'Erreur de chargement : ' + e.message; console.error(e); }
+  } catch (e) { $('charge').textContent = 'Lỗi khi tải: ' + e.message; console.error(e); }
   boucle();
 })();
 window.__dacau = { etat, joueurs: () => joueurs, cau, avancer, frapper, moi: () => moi, rendre: () => renderer.render(scene, camera), camera, cam, croisement };

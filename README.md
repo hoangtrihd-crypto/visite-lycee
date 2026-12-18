@@ -26,3 +26,4 @@ Dans `v7/` : la v6 (elle charge la map de `v6/`) + un personnage pour chaque jou
 - `v7/personnage.html` : éditeur (silhouette, taille, tête, haut, bas, chaussures, couleurs, photo du visage). Enregistré dans le navigateur (`localStorage`, clé `lycee-perso`) ; la photo ne quitte pas l'appareil.
 - Dans la visite : touche B ou bouton « Vue » pour se voir de dos (3e personne), molette pour la distance.
 - `v7/perso/` : 3 personnages Tripo riggés sur le même squelette, découpés en pièces (`*.labels.json`), animations marche / repos. Fabrication : `outils/personnages/LISEZMOI.txt`.
+- Interface en vietnamien (demande de LE : les joueurs sont vietnamiens). three.js minifié : `lib/three.module.min.js` (même r170).
