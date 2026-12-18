@@ -124,7 +124,7 @@ def branche(p0, d, L, r0, lvl):
     if lvl >= 2:
         for q in pts[2:]: attach.append(q)
     elif lvl == 1:
-        for q in pts[4:]: attach.append(q)
+        for q in pts[(2 if RONDE else 4):]: attach.append(q)
     if lvl == 3:
         tips.append((p, dd)); return
     nb = [5, 4, 4][lvl]
@@ -171,8 +171,8 @@ else:
 # Chaque rameau fin monte d'abord (60-80°), s'arque, puis pend presque verticalement.
 GROUND_MIN = 0.9      # bas des baguettes au-dessus du sol (m)
 REP = 2.0             # mètres de baguette par répétition de la texture
-def baguette(p, out, width):
-    th = math.radians(R.uniform(50, 82))          # angle de départ au-dessus de l'horizontale
+def baguette(p, out, width, bas=None, th0=None):
+    th = math.radians(th0 if th0 is not None else R.uniform(50, 82))   # angle de départ au-dessus de l'horizontale
     kappa = R.uniform(0.9, 1.6)                   # courbure (rad/m) jusqu'à la verticale
     ds = 0.22
     side = np.array([-out[2], 0, out[0]])
@@ -184,8 +184,9 @@ def baguette(p, out, width):
         bottom = max(2.0, 6.8 - 0.75 * rr) + R.uniform(-0.6, 1.0)
     if LAC is not None and p[0] > BERGE - 0.5 and out[0] > 0.2:
         bottom = LAC + R.uniform(0.0, 0.8)          # rideau qui touche presque l'eau
+    if bas is not None: bottom = bas
     sway = R.normal(0, 0.05, 2)
-    while total < 14:
+    while total < (10 if RONDE else 14):
         d = math.cos(th) * out + np.array([0, math.sin(th), 0])
         q = q + d * ds + np.array([sway[0], 0, sway[1]]) * ds * (th < -1.2)
         pts.append(q.copy()); total += ds
@@ -222,6 +223,27 @@ def dehors(q):
     if n < 1e-3: o = np.array([1., 0, 0]); n = 1
     return o / n
 
+def buisson(q, n):
+    """Búi : n baguettes du même point, longueurs voisines ; d'un búi à l'autre,
+    l'ourlet varie beaucoup (búi courts qui s'arrêtent haut, búi longs qui descendent)."""
+    rr = math.hypot(q[0], q[2])
+    base = max(2.0, 6.8 - 0.75 * rr)
+    bas = float(np.clip(base + R.uniform(-1.2, 3.2), 1.4, q[1] - 0.8))
+    o = dehors(q); th0 = R.uniform(50, 82)
+    for _ in range(n):
+        baguette(q + R.normal(0, 0.10, 3), o + R.normal(0, 0.18, 3) * [1, 0, 1], R.uniform(0.22, 0.30),
+                 bas + R.uniform(-0.35, 0.35), th0 + R.uniform(-10, 10))
+
+if RONDE:
+    for p, d in tips: buisson(p, int(R.integers(2, 5)))
+    for q in attach:
+        if R.random() < 0.34: buisson(q, int(R.integers(3, 7)))
+    # cime : búi autour du sommet du tronc et des départs de charpentières
+    ytop = max(q[1] for q in attach)
+    for _ in range(22):
+        c = top + np.array([R.normal(0, 1.2), R.uniform(0.5, 3.0), R.normal(0, 1.2)])
+        buisson(c, int(R.integers(2, 5)))
+    tips, attach = [], []
 for p, d in tips:
     for _ in range(3):
         baguette(p + R.normal(0, 0.1, 3), dehors(p), R.uniform(0.22, 0.30))
