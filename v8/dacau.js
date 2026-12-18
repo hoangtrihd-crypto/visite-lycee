@@ -219,18 +219,50 @@ function viser(depart, arrivee, sommet) {
 }
 
 // ---------------- sons ----------------
-let actx = null;
-function son(type) {
+// tiếng cầu : bruit filtré (claquement des rondelles sur le pied) + petit choc grave, souffle des plumes
+let actx = null, bruit = null, muet = localStorage.getItem('dacau-muet') === '1';
+function audio() {
+  if (!actx) {
+    actx = new AudioContext();
+    bruit = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return actx;
+}
+function souffle(t, duree, f0, f1, vol, type = 'bandpass', q = 1.2) {
+  const src = actx.createBufferSource(); src.buffer = bruit; src.playbackRate.value = 0.8 + Math.random() * 0.4;
+  const f = actx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + duree);
+  const g = actx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.01, duree / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t, Math.random() * 0.5); src.stop(t + duree + 0.02);
+}
+function ton(t, duree, f0, f1, vol, type = 'sine') {
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + duree);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + duree + 0.02);
+}
+function son(type, force = 1) {
+  if (muet) return;
   try {
-    actx = actx || new AudioContext();
-    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-    o.connect(g); g.connect(actx.destination);
-    if (type === 'tap') { o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.07); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.start(t); o.stop(t + 0.11); }
-    else if (type === 'sol') { o.type = 'sine'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.2); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.start(t); o.stop(t + 0.26); }
-    else if (type === 'record') { o.type = 'square'; [660, 880, 1100].forEach((f, i) => o.frequency.setValueAtTime(f, t + i * 0.09)); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.start(t); o.stop(t + 0.36); }
+    audio(); const t = actx.currentTime, k = THREE.MathUtils.clamp(force, 0.4, 1.6);
+    if (type === 'tap') {          // « bộp » : le pied frappe les rondelles de caoutchouc
+      souffle(t, 0.035, 1500 + Math.random() * 900, 700, 0.55 * k);
+      ton(t, 0.07, 210 + Math.random() * 40, 95, 0.45 * k);
+      souffle(t + 0.02, 0.38, 500, 1600, 0.05 * k, 'bandpass', 0.8);   // souffle des plumes qui partent
+    } else if (type === 'dui') {   // amorti sur la cuisse
+      souffle(t, 0.05, 700, 300, 0.4, 'lowpass', 0.7); ton(t, 0.08, 150, 80, 0.35);
+    } else if (type === 'dau') {
+      souffle(t, 0.04, 1100, 500, 0.45); ton(t, 0.09, 260, 120, 0.4);
+    } else if (type === 'vent') {  // geste raté : le pied fend l'air
+      souffle(t, 0.22, 400, 1400, 0.08, 'bandpass', 0.9);
+    } else if (type === 'sol') {   // le cầu tombe sur les carreaux
+      souffle(t, 0.03, 2500, 1200, 0.35); ton(t, 0.05, 320, 160, 0.2, 'triangle');
+      souffle(t + 0.09, 0.02, 2500, 1500, 0.12); ton(t + 0.09, 0.03, 300, 180, 0.07, 'triangle');
+    } else if (type === 'record') {
+      [660, 880, 1100].forEach((f, i) => ton(t + i * 0.09, 0.12, f, f, 0.12, 'square'));
+    }
   } catch {}
 }
-
 // ---------------- gestes ----------------
 // Repère du corps : x = devant, y = haut, z = côté de la jambe qui frappe (s = ±1). Mètres pour 1,65 m.
 // cheville : cible de la cheville ; genou : direction vers laquelle plie le genou ; tc : instant du contact.
@@ -238,7 +270,6 @@ function son(type) {
 const GESTES = {
   maTrong: { nom: 'má trong',      cheville: [0.24, 0.50, 0.07], genou: [0.35, 0.15, 1], tc: 0.16, pref: 0 },
   mu:      { nom: 'mu bàn chân',   cheville: [0.38, 0.24, 0.11], genou: [1, 0.3, 0.15], tc: 0.15, pref: 0.12 },
-  cao:     { nom: 'má trong cao',  cheville: [0.30, 0.95, 0.03], genou: [0.3, 0.7, 1], tc: 0.18, pref: 0.25, penche: [0, 0.12] },
   ngang:   { nom: 'đá ngang',      cheville: [0.10, 0.34, 0.62], genou: [0.2, 1, 0.5], tc: 0.17, pref: 0.3, abaisse: 0.07, penche: [0.32, 0] },
   xa:      { nom: 'đá vươn',       cheville: [0.64, 0.22, 0.12], genou: [1, 0.6, 0.1], tc: 0.17, pref: 0.3, abaisse: 0.07, penche: [0, 0.2] },
   dui:     { nom: 'đỡ đùi',        cheville: [0.30, 0.38, 0.12], genou: [1, 1.5, 0.1], tc: 0.15, pref: 0.3 },
@@ -297,7 +328,7 @@ function poserGeste(j, geste, s, w) {
     const genou = H.clone().addScaledVector(n, a).addScaledVector(p, h);
     orienter(os[jambe + 'Thigh'], os[jambe + 'Calf'], genou, w);
     orienter(os[jambe + 'Calf'], os[jambe + 'Foot'], H.clone().addScaledVector(n, d), w);
-    if ((geste === 'maTrong' || geste === 'cao') && os[jambe + 'Foot']) tourner(os[jambe + 'Foot'], f, -0.7 * s * w);   // plante du pied tournée vers le haut
+    if (geste === 'maTrong' && os[jambe + 'Foot']) tourner(os[jambe + 'Foot'], f, -0.7 * s * w);   // plante du pied tournée vers le haut
   }
   // bras écartés pour l'équilibre
   for (const [b, sg] of [['L_Upperarm', 1], ['R_Upperarm', -1]]) if (os[b]) tourner(os[b], f, sg * j.signeBras * 0.55 * w);
@@ -309,7 +340,7 @@ function pointContact(j, geste, s) {
   if (geste === 'dui') return os[jambe + 'Calf'].getWorldPosition(new THREE.Vector3()).addScaledVector(UP, 0.07 * k).addScaledVector(f, -0.06 * k);
   const A = os[jambe + 'Foot'].getWorldPosition(new THREE.Vector3()), T = os[jambe + 'ToeBase'].getWorldPosition(new THREE.Vector3());
   const c = A.lerp(T, 0.45);
-  if (geste === 'maTrong' || geste === 'cao') c.addScaledVector(repere(j).r, -0.04 * s * k).addScaledVector(UP, 0.03 * k);
+  if (geste === 'maTrong') c.addScaledVector(repere(j).r, -0.04 * s * k).addScaledVector(UP, 0.03 * k);
   else c.addScaledVector(UP, 0.03 * k);
   return c;
 }
@@ -434,6 +465,7 @@ function frapper(j, intention) {
     geste.force = Math.abs(T.mid) <= T.demi && !T.loin ? 'ok' : 'rate';
   }
   j.geste = geste;
+  if (geste.force === 'rate') son('vent');
   if (j.humain && geste.force === 'rate') pop(T.loin ? 'Xa quá!' : T.mid > 0 ? 'Sớm quá!' : 'Muộn quá!');
 }
 
@@ -443,7 +475,7 @@ function frappeReussie(j, qualite, e = null) {
   if (etat.dernier !== j) joueurs.forEach(x => { if (x !== j) x.touches = 0; });
   j.touches++; etat.dernier = j;
   joueurs.forEach(x => { x.plan = null; });
-  son('tap');
+  son(geste.g === 'dui' ? 'dui' : geste.g === 'dau' ? 'dau' : 'tap', e === null ? 1 : 1 + 0.5 * e);
   const lvl = etat.niveau;
   // où va le cầu ?
   let cible = null, sommet, arrivee;
@@ -549,6 +581,9 @@ const joy = { x: 0, y: 0, id: null };
 }
 function basculerPause() { etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Tạm dừng', 'Bấm P hoặc ⏸ để chơi tiếp', 1e9); else tMsg = 0; }
 $('bPause').onclick = basculerPause;
+const majSon = () => { $('bSon').textContent = muet ? '🔇' : '🔊'; };
+$('bSon').onclick = () => { muet = !muet; localStorage.setItem('dacau-muet', muet ? '1' : '0'); majSon(); if (!muet) son('tap'); };
+majSon();
 $('bAide').onclick = () => { etat.enJeu = false; $('ecran').style.display = 'flex'; $('go').textContent = 'Chơi tiếp'; };
 
 // ---------------- boucle ----------------
@@ -659,19 +694,56 @@ const barre = $('barre'), zone = $('bzone'), curseur = $('bcur'), btxt = $('btxt
 const SPAN = 1.1;   // secondes représentées par une demi-barre
 let hauteurBarre = +(localStorage.getItem('dacau-hbarre') || 1.1);
 const _sc = new THREE.Vector3();
+// position : « perso » = suit mon personnage (hauteur + décalage choisi en le faisant glisser),
+// « ecran » = fixe sur l'écran, là où on l'a posée
+const BARRE0 = { mode: 'perso', dx: 0, dy: 0, x: 0.5, y: 0.8 };
+let posBarre = { ...BARRE0 };
+try { posBarre = { ...BARRE0, ...JSON.parse(localStorage.getItem('dacau-barre') || '{}') }; } catch {}
+const sauverBarre = () => localStorage.setItem('dacau-barre', JSON.stringify(posBarre));
 function placerBarre() {
-  // à côté de mon personnage, à la hauteur choisie (mètres au-dessus du sol)
-  const rc = new THREE.Vector3(); camera.getWorldDirection(rc); rc.crossVectors(rc, UP).normalize();
-  _sc.copy(moi.pos).addScaledVector(UP, hauteurBarre).addScaledVector(rc, 0.95).project(camera);
-  const x = THREE.MathUtils.clamp((_sc.x + 1) / 2 * innerWidth, 130, innerWidth - 130), y = THREE.MathUtils.clamp((1 - _sc.y) / 2 * innerHeight, 70, innerHeight - 40);
-  barre.style.left = x + 'px'; barre.style.top = y + 'px';
+  let x, y;
+  if (posBarre.mode === 'ecran') { x = posBarre.x * innerWidth; y = posBarre.y * innerHeight; }
+  else {
+    const rc = new THREE.Vector3(); camera.getWorldDirection(rc); rc.crossVectors(rc, UP).normalize();
+    _sc.copy(moi.pos).addScaledVector(UP, hauteurBarre).addScaledVector(rc, 0.95).project(camera);
+    x = (_sc.x + 1) / 2 * innerWidth + posBarre.dx; y = (1 - _sc.y) / 2 * innerHeight + posBarre.dy;
+  }
+  const demiL = barre.offsetWidth / 2;
+  barre.style.left = THREE.MathUtils.clamp(x, demiL + 4, innerWidth - demiL - 4) + 'px';
+  barre.style.top = THREE.MathUtils.clamp(y, 40, innerHeight - 20) + 'px';
 }
+{   // faire glisser la barre avec la souris ou le doigt
+  let g = null;
+  barre.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); barre.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY }; barre.classList.add('glisse'); });
+  barre.addEventListener('pointermove', e => {
+    if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
+    if (posBarre.mode === 'ecran') { posBarre.x = THREE.MathUtils.clamp(posBarre.x + dx / innerWidth, 0, 1); posBarre.y = THREE.MathUtils.clamp(posBarre.y + dy / innerHeight, 0, 1); }
+    else { posBarre.dx += dx; posBarre.dy += dy; }
+    if (moi) placerBarre();
+  });
+  const fin = () => { if (g) { g = null; barre.classList.remove('glisse'); sauverBarre(); } };
+  barre.addEventListener('pointerup', fin); barre.addEventListener('pointercancel', fin);
+}
+function choisirModeBarre(m) {
+  if (m === posBarre.mode) return;
+  // garder la barre au même endroit de l'écran en changeant de mode
+  const r = barre.getBoundingClientRect();
+  if (m === 'ecran' && r.width) { posBarre.x = (r.left + r.width / 2) / innerWidth; posBarre.y = (r.top + r.height / 2) / innerHeight; }
+  posBarre.mode = m; sauverBarre(); majMenuBarre();
+}
+function majMenuBarre() {
+  document.querySelectorAll('#modeBarre button').forEach(b => b.classList.toggle('on', b.dataset.v === posBarre.mode));
+  $('hBarreL').style.display = posBarre.mode === 'perso' ? 'flex' : 'none';
+}
+document.querySelectorAll('#modeBarre button').forEach(b => b.onclick = () => choisirModeBarre(b.dataset.v));
+$('resetBarre').onclick = () => { posBarre = { ...BARRE0 }; sauverBarre(); reglerBarre(1.1); majMenuBarre(); };
+majMenuBarre();
 function reglerBarre(h) { hauteurBarre = THREE.MathUtils.clamp(Math.round(h * 20) / 20, 0.2, 2.4); localStorage.setItem('dacau-hbarre', hauteurBarre); $('hBarre').value = hauteurBarre; $('hBarreV').textContent = hauteurBarre.toFixed(2) + ' m'; }
 reglerBarre(hauteurBarre); $('hBarre').oninput = e => reglerBarre(+e.target.value);
 function barreTiming(x) {
   const actif = moi && etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && !moi.geste && etat.horloge - etat.tDernierCoup > 0.15;
   if (moi) placerBarre();
-  if (!actif || !x) { etat.timing = null; barre.style.opacity = actif ? 0.35 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
+  if (!actif || !x) { etat.timing = null; barre.style.opacity = etat.enJeu ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
   const choix = choisirGeste(moi, etat.niveau.aide, etat.timing?.choix);
   if (!choix) { etat.timing = null; barre.style.opacity = 0; return; }
   const c = moi.contacts[choix.g + choix.s][1], R = etat.niveau.R * 0.9, tc = GESTES[choix.g].tc;
@@ -723,7 +795,7 @@ function iaJoueur(j, dt) {
     if (!j.plan) {
       const tang = j.touches === 0 && joueurs.length > 1 ? Math.random() < 0.35 : j.touches === 0 && joueurs.length === 1;
       const tirage = Math.random();   // l'ordinateur varie ses gestes
-      const g = tirage < 0.5 ? 'maTrong' : tirage < 0.6 ? 'mu' : tirage < 0.7 ? 'cao' : tirage < 0.8 ? 'ngang' : tirage < 0.9 ? 'xa' : (j.touches === 0 ? 'dui' : 'maTrong');
+      const g = tirage < 0.5 ? 'maTrong' : tirage < 0.65 ? 'mu' : tirage < 0.8 ? 'ngang' : tirage < 0.9 ? 'xa' : (j.touches === 0 ? 'dui' : 'maTrong');
       j.plan = { g, err: (Math.random() + Math.random() + Math.random() - 1.5) * etat.niveau.iaErr * 2, intention: tang ? 'tang' : 'passe', s: Math.random() < 0.5 ? 1 : -1 };
       if (j.plan.g === 'dui') j.plan.intention = 'tang';
     }
@@ -773,7 +845,7 @@ $('go').onclick = () => {
   $('ecran').style.display = 'none'; etat.enJeu = true; horloge.getDelta();
   const cfg = JSON.stringify(choix);
   if (cfg !== config) { config = cfg; nouvellePartie(); }
-  try { actx = actx || new AudioContext(); actx.resume(); } catch {}
+  try { audio().resume(); } catch {}
 };
 (async () => {
   try {

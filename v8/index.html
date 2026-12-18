@@ -33,7 +33,8 @@ table.t td:first-child{white-space:nowrap;color:#ffd277}
 kbd{background:#e8edf4;color:#1d2430;border-radius:4px;padding:0 5px;font:600 12px/1.6 monospace}
 .note{font-size:13px;color:#9fb0c6}
 a{color:#ffd277}
-#barre{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(240px,46vw);height:22px;border-radius:11px;background:#000a;border:2px solid #fff8;opacity:0;transition:opacity .15s;pointer-events:none}
+#barre{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(240px,46vw);height:22px;border-radius:11px;background:#000a;border:2px solid #fff8;opacity:0;transition:opacity .15s;cursor:move;touch-action:none}
+#barre.glisse{opacity:1!important;outline:2px dashed #ffd277;outline-offset:6px}
 #bzone{position:absolute;top:2px;bottom:2px;background:#3fcf7a;border-radius:7px}
 #bmilieu{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:#fff;margin-left:-1px}
 #bcur{position:absolute;top:-7px;width:8px;height:32px;margin-left:-4px;background:#ffd277;border-radius:4px;box-shadow:0 0 6px #000}
@@ -42,6 +43,7 @@ a{color:#ffd277}
 #barre.ok #btxt{color:#7dffb0}
 @media (max-width:600px){#hautD a,#hautD button{padding:6px 9px;font-size:12px}#hud .pill{padding:5px 10px}}
 #tactile{display:none}
+.btn-mini{background:#3a475c;color:#eef2f7;border:0;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
 .mobile #tactile{display:block}
 #joy{position:fixed;left:18px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#0004;border:2px solid #fff5;touch-action:none}
 #joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#fffa}
@@ -55,7 +57,7 @@ a{color:#ffd277}
 <script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
 </head><body>
 <div id="hud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
-<div id="hautD"><button id="bAide">?</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
+<div id="hautD"><button id="bAide">?</button><button id="bSon">🔊</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
 <div id="msg"></div>
 <div id="pop"></div>
 <div id="barre"><div id="bzone"></div><div id="bmilieu"></div><div id="bcur"></div><div id="btxt"></div></div>
@@ -78,8 +80,9 @@ a{color:#ffd277}
     <p class="note" id="niveauNote"></p>
   </fieldset>
   <fieldset><legend>Thanh thời điểm</legend>
-    <label style="display:flex;gap:10px;align-items:center">Độ cao <input type="range" id="hBarre" min="0.2" max="2.4" step="0.05" style="flex:1"> <span id="hBarreV"></span></label>
-    <p class="note">Thanh nằm cạnh nhân vật của bạn, ở độ cao này so với mặt sân (trong lúc chơi: phím <kbd>PgUp</kbd> / <kbd>PgDn</kbd>).</p>
+    <div class="choix" id="modeBarre"><button data-v="perso">Đi theo nhân vật</button><button data-v="ecran">Cố định trên màn hình</button></div>
+    <label id="hBarreL" style="display:flex;gap:10px;align-items:center;margin-top:8px">Độ cao <input type="range" id="hBarre" min="0.2" max="2.4" step="0.05" style="flex:1"> <span id="hBarreV"></span></label>
+    <p class="note">Trong lúc chơi, <b>kéo thanh</b> bằng chuột hoặc ngón tay để đặt nó ở chỗ bạn muốn. Chỗ đó được nhớ cho lần sau. Phím <kbd>PgUp</kbd> / <kbd>PgDn</kbd>: nâng / hạ thanh. <button class="btn-mini" id="resetBarre">Đặt lại chỗ cũ</button></p>
   </fieldset>
   <fieldset><legend>Cách chơi</legend>
     <table class="t">
@@ -87,7 +90,7 @@ a{color:#ffd277}
       <tr><td><kbd>F</kbd></td><td><b>Tâng</b>: tâng cầu cho chính mình (cầu bay lên trước mặt).</td></tr>
       <tr><td><kbd>W A S D</kbd>, mũi tên</td><td>Chạy đến dưới quả cầu. Vòng vàng trên sân cho biết cầu sẽ rơi ở đâu.</td></tr>
       <tr><td><kbd>Tab</kbd>, bấm chuột</td><td>Chọn người nhận cầu. Kéo chuột: xoay góc nhìn, con lăn: phóng to / thu nhỏ.</td></tr>
-      <tr><td>Đá đúng lúc</td><td>Nhìn thanh thời điểm cạnh nhân vật: vạch vàng chạy vào vùng xanh (chữ <b>ĐÁ!</b>) thì bấm. Đúng giữa: cầu tới đúng chỗ bạn kia. Muộn: đá mạnh, cầu bay xa và lệch. Sớm: đá nhẹ, cầu rơi ngắn và lệch. Ngoài vùng xanh: trượt, cầu rơi. Bấm khi cầu rơi đến tầm chân. Động tác tự chọn theo chỗ cầu tới: <i>má trong</i>, <i>mu bàn chân</i>, <i>má trong cao</i>, <i>đá ngang</i> (cầu ở bên), <i>đá vươn</i> (cầu ở xa phía trước), <i>đỡ đùi</i>, <i>đánh đầu</i>.</td></tr>
+      <tr><td>Đá đúng lúc</td><td>Nhìn thanh thời điểm cạnh nhân vật: vạch vàng chạy vào vùng xanh (chữ <b>ĐÁ!</b>) thì bấm. Đúng giữa: cầu tới đúng chỗ bạn kia. Muộn: đá mạnh, cầu bay xa và lệch. Sớm: đá nhẹ, cầu rơi ngắn và lệch. Ngoài vùng xanh: trượt, cầu rơi. Bấm khi cầu rơi đến tầm chân. Động tác tự chọn theo chỗ cầu tới: <i>má trong</i>, <i>mu bàn chân</i>, <i>đá ngang</i> (cầu ở bên), <i>đá vươn</i> (cầu ở xa phía trước), <i>đỡ đùi</i>, <i>đánh đầu</i>.</td></tr>
       <tr><td>Điện thoại</td><td>Cần điều khiển bên trái, nút <b>Chuyền</b> và <b>Tâng</b> bên phải, chạm vào một bạn để chọn người nhận.</td></tr>
     </table>
     <p class="note">Nhân vật của bạn là nhân vật đã tạo ở trang <a href="../v7/personnage.html">Nhân vật của tôi</a> (v7) trên cùng máy này.</p>
