@@ -47,7 +47,12 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 300);
-function cadrer() { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.8 ? 78 : camera.aspect < 1.2 ? 66 : 55; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
+// réglages de vue et d'aide, gardés dans le navigateur
+const REG = { fov: null, suivi: 0.3, auto: false };
+try { Object.assign(REG, JSON.parse(localStorage.getItem('dacau-reglages') || '{}')); } catch {}
+const sauverReg = () => localStorage.setItem('dacau-reglages', JSON.stringify(REG));
+const fovAuto = () => innerWidth / innerHeight < 0.8 ? 78 : innerWidth / innerHeight < 1.2 ? 66 : 55;
+function cadrer() { camera.aspect = innerWidth / innerHeight; camera.fov = REG.fov || fovAuto(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
 cadrer(); addEventListener('resize', cadrer);
 
 function toile(w, h, dessin) { const c = document.createElement('canvas'); c.width = w; c.height = h; dessin(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -531,7 +536,7 @@ function choisirCible(j) {
 const touches = new Set();
 // góc nhìn : mắt (première personne), gần, vừa, xa ; cam.dist = zoom molette, cam.haut = glisser vertical
 const VUES = { mat: { nom: 'Nhìn bằng mắt' }, gan: { nom: 'Gần', dist: 2.6, haut: -0.2 }, vua: { nom: 'Vừa', dist: 5, haut: 0.4 }, xa: { nom: 'Xa', dist: 9, haut: 2.2 } };
-const cam = { dyaw: 0, dist: 5, haut: 2.1, recul: 0, mode: VUES[localStorage.getItem('dacau-vue')] ? localStorage.getItem('dacau-vue') : 'vua', regard: new THREE.Vector3(0, 1.2, 0) };
+const cam = { dyaw: 0, dist: 5, haut: 2.1, recul: 0, mode: VUES[localStorage.getItem('dacau-vue')] ? localStorage.getItem('dacau-vue') : 'vua', regard: new THREE.Vector3(0, 0, -1) };
 let fantome = localStorage.getItem('dacau-fantome') === '1';
 function choisirVue(m) {
   cam.mode = m; cam.dist = 5; cam.haut = 2.1; cam.dyaw = 0; localStorage.setItem('dacau-vue', m);
@@ -552,6 +557,7 @@ addEventListener('keydown', e => {
   else if (['1', '2', '3'].includes(k)) { const a = joueurs.filter(x => !x.humain)[+k - 1]; if (a) etat.cible = a; }
   else if (k === 'p' || e.key === 'Escape') basculerPause();
   else if (k === 'v') changerVue();
+  else if (k === 'r') basculerAuto();
   else if (k === 'g') { fantome = !fantome; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); }
   else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); reglerBarre(hauteurBarre + (e.key === 'PageUp' ? 0.1 : -0.1)); }
   touches.add(e.code);
@@ -598,6 +604,20 @@ const joy = { x: 0, y: 0, id: null };
 function basculerPause() { etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Tạm dừng', 'Bấm P hoặc ⏸ để chơi tiếp', 1e9); else tMsg = 0; }
 $('bPause').onclick = basculerPause;
 $('bVue').onclick = changerVue;
+// réglages : tự chạy, nhìn theo cầu, độ rộng góc nhìn
+function majReg() {
+  $('auto').checked = REG.auto; $('bAuto').classList.toggle('on', REG.auto);
+  $('suivi').value = REG.suivi; $('suiviV').textContent = Math.round(REG.suivi * 100) + '%';
+  $('fov').value = REG.fov || fovAuto(); $('fovV').textContent = REG.fov ? REG.fov + '°' : 'tự động (' + fovAuto() + '°)';
+  cadrer(); sauverReg();
+}
+const basculerAuto = () => { REG.auto = !REG.auto; majReg(); pop(REG.auto ? 'Tự chạy: bật' : 'Tự chạy: tắt'); };
+$('bAuto').onclick = basculerAuto;
+$('auto').onchange = e => { REG.auto = e.target.checked; majReg(); };
+$('suivi').oninput = e => { REG.suivi = +e.target.value; majReg(); };
+$('fov').oninput = e => { REG.fov = +e.target.value; majReg(); };
+$('fovAuto').onclick = () => { REG.fov = null; majReg(); };
+majReg();
 $('bFantome').onclick = () => { fantome = !fantome; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); };
 $('fantome').onchange = e => { fantome = e.target.checked; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); };
 document.querySelectorAll('#choixVue button').forEach(b => b.onclick = () => choisirVue(b.dataset.v));
@@ -637,6 +657,17 @@ function maj(dtReel) {
       const rc = new THREE.Vector3().crossVectors(fc, UP);
       const dir = fc.multiplyScalar(av).addScaledVector(rc, lat);
       if (dir.length() > 1) dir.normalize();
+      if (REG.auto && dir.lengthSq() < 0.01) {   // tự chạy : aller tout seul là où le cầu arrivera
+        const T = etat.timing;
+        if (T && !j.geste) {
+          const ch = T.choix, cp = contactPrevu(j, ch.g, ch.s, j.pos, ch.yaw);
+          const d = new THREE.Vector3(ch.x.p.x - cp.x, 0, ch.x.p.z - cp.z), l = d.length();
+          dir.copy(l > 0.05 ? d.normalize().multiplyScalar(Math.min(1, l * 2.5)) : d.set(0, 0, 0));
+        } else if (etat.destinataire !== j || etat.phase !== 'jeu') {
+          const d = new THREE.Vector3(j.maison.x - j.pos.x, 0, j.maison.z - j.pos.z), l = d.length();
+          dir.copy(l > 0.1 ? d.normalize().multiplyScalar(Math.min(0.45, l)) : d.set(0, 0, 0));
+        }
+      }
       j.vel.lerp(dir.multiplyScalar(3.4), Math.min(1, dt * 10));
     } else iaJoueur(j, dt);
     if (!j.geste) j.pos.addScaledVector(j.vel, dt);
@@ -703,12 +734,14 @@ function maj(dtReel) {
   moi.objet.visible = cam.mode !== 'mat';
   if (cam.mode === 'mat') {   // nhìn bằng mắt : caméra dans la tête, regard qui suit le cầu
     const oeil = moi.pos.clone().addScaledVector(UP, moi.taille * 0.93);
-    const c = joueurs.length > 1 ? new THREE.Vector3(0, 1.2, 0) : oeil.clone().add(new THREE.Vector3(0, -0.3, -2));
-    const vise = (cau.libre || etat.phase === 'service') && cau.p.distanceTo(oeil) > 0.35 ? cau.p : c;
-    cam.regard.lerp(vise, Math.min(1, dtReel * 6));
+    const c = joueurs.length > 1 ? new THREE.Vector3(0, 1.0, 0) : oeil.clone().add(new THREE.Vector3(0, -0.4, -2));
+    // direction de base : le centre du cercle ; on la tourne vers le cầu selon le réglage « nhìn theo cầu »
+    const dir = c.sub(oeil).normalize();
+    if ((cau.libre || etat.phase === 'service') && cau.p.distanceTo(oeil) > 0.35 && REG.suivi > 0)
+      dir.lerp(cau.p.clone().sub(oeil).normalize(), REG.suivi).normalize();
+    cam.regard.lerp(dir, Math.min(1, dtReel * (1.2 + REG.suivi * 3))).normalize();   // mouvement adouci
     camera.position.copy(oeil);
-    // tourner la vue à la souris : décalage horizontal autour de l'œil
-    const d = cam.regard.clone().sub(oeil); d.applyAxisAngle(UP, cam.dyaw);
+    const d = cam.regard.clone(); d.applyAxisAngle(UP, cam.dyaw);   // souris : tourner autour de l'œil
     camera.lookAt(oeil.clone().add(d));
     return;
   }

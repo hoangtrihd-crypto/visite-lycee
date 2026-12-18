@@ -58,7 +58,7 @@ a{color:#ffd277}
 <script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
 </head><body>
 <div id="hud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
-<div id="hautD"><button id="bAide">?</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
+<div id="hautD"><button id="bAide">?</button><button id="bAuto" title="Tự chạy (R)">🏃</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
 <div id="msg"></div>
 <div id="pop"></div>
 <div id="barre"><div id="bzone"></div><div id="bmilieu"></div><div id="bcur"></div><div id="btxt"></div></div>
@@ -76,6 +76,10 @@ a{color:#ffd277}
   <fieldset><legend>Số người chơi</legend>
     <div class="choix" data-k="nb"><button data-v="0">Một mình (tâng)</button><button data-v="1">2 người</button><button data-v="2">3 người</button><button data-v="3">4 người</button></div>
   </fieldset>
+  <fieldset><legend>Hỗ trợ</legend>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto"> Tự chạy: nhân vật tự chạy tới chỗ cầu rơi, chỉ cần bấm đá đúng lúc</label>
+    <p class="note">Trong lúc chơi: phím <kbd>R</kbd> hoặc nút 🏃. Bạn vẫn có thể tự di chuyển, máy chỉ chạy giúp khi bạn không bấm phím di chuyển.</p>
+  </fieldset>
   <fieldset><legend>Mức độ</legend>
     <div class="choix" data-k="niveau"><button data-v="facile">Dễ</button><button data-v="normal">Vừa</button><button data-v="difficile">Khó</button></div>
     <p class="note" id="niveauNote"></p>
@@ -83,6 +87,8 @@ a{color:#ffd277}
   <fieldset><legend>Góc nhìn</legend>
     <div class="choix" id="choixVue"><button data-v="mat">Nhìn bằng mắt</button><button data-v="gan">Gần</button><button data-v="vua">Vừa</button><button data-v="xa">Xa</button></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fantome"> Nhân vật của tôi trong suốt (để nhìn thấy quả cầu phía sau)</label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:8px">Nhìn bằng mắt — nhìn theo cầu <input type="range" id="suivi" min="0" max="1" step="0.05" style="flex:1"> <span id="suiviV"></span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Độ rộng góc nhìn <input type="range" id="fov" min="40" max="110" step="1" style="flex:1"> <span id="fovV"></span> <button class="btn-mini" id="fovAuto">Tự động</button></label>
     <p class="note">Trong lúc chơi: phím <kbd>V</kbd> hoặc nút 🎥 đổi góc nhìn, phím <kbd>G</kbd> hoặc nút 👻 bật / tắt trong suốt, con lăn chuột: gần / xa hơn.</p>
   </fieldset>
   <fieldset><legend>Thanh thời điểm</legend>
