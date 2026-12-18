@@ -555,7 +555,7 @@ addEventListener('keydown', e => {
   else if (k === 'f' || k === 'j') { if (!e.repeat) frapper(moi, 'tang'); }
   else if (e.key === 'Tab') { e.preventDefault(); changerCible(); }
   else if (['1', '2', '3'].includes(k)) { const a = joueurs.filter(x => !x.humain)[+k - 1]; if (a) etat.cible = a; }
-  else if (k === 'p' || e.key === 'Escape') basculerPause();
+  else if (k === 'p' || (e.key === 'Escape' && !vr.on)) basculerPause();
   else if (k === 'v') changerVue();
   else if (k === 'r') basculerAuto();
   else if (k === 'g') { fantome = !fantome; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); }
@@ -730,8 +730,10 @@ function maj(dtReel) {
   anneauCible.visible = !!cib && joueurs.length > 1;
   if (cib) { anneauCible.position.x = cib.pos.x; anneauCible.position.z = cib.pos.z; }
 
+  if (vr.on) { cameraVR(dtReel); return; }
   const vue = VUES[cam.mode];
   moi.objet.visible = cam.mode !== 'mat';
+  moi.perso.meshes.forEach(m => { m.visible = true; });
   if (cam.mode === 'mat') {   // nhìn bằng mắt : caméra dans la tête, regard qui suit le cầu
     const oeil = moi.pos.clone().addScaledVector(UP, moi.taille * 0.93);
     const c = joueurs.length > 1 ? new THREE.Vector3(0, 1.0, 0) : oeil.clone().add(new THREE.Vector3(0, -0.4, -2));
@@ -824,7 +826,7 @@ reglerBarre(hauteurBarre); $('hBarre').oninput = e => reglerBarre(+e.target.valu
 function barreTiming(x) {
   const actif = moi && etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && !moi.geste && etat.horloge - etat.tDernierCoup > 0.15;
   if (moi) placerBarre();
-  if (!actif || !x) { etat.timing = null; barre.style.opacity = etat.enJeu ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
+  if (!actif || !x) { etat.barre = null; etat.timing = null; barre.style.opacity = etat.enJeu ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
   const choix = choisirGeste(moi, etat.niveau.aide, etat.timing?.choix);
   if (!choix) { etat.timing = null; barre.style.opacity = 0; return; }
   const c = moi.contacts[choix.g + choix.s][1], R = etat.niveau.R * 0.9, tc = GESTES[choix.g].tc;
@@ -847,6 +849,7 @@ function barreTiming(x) {
   const loin = choix.ecart > etat.niveau.aide + R * 0.8;
   etat.timing = { choix, mid, demi, loin };
   barre.classList.toggle('ok', dedans && !loin);
+  etat.barre = { w, pos, ok: dedans && !loin, txt: loin ? 'Chạy lại vòng vàng!' : dedans ? GESTES[choix.g].nom + ' — ĐÁ!' : (mid + demi < 0 ? 'Muộn rồi' : GESTES[choix.g].nom) };
   btxt.textContent = loin ? 'Chạy lại vòng vàng!' : dedans ? GESTES[choix.g].nom + ' — ĐÁ!' : (mid + demi < 0 ? 'Muộn rồi' : GESTES[choix.g].nom);
 }
 
@@ -903,13 +906,144 @@ function avancer(dt) {
   if (etat.phase === 'tombe' && (etat.tSol -= dt) <= 0) { placerCercle(); servir(etat.prochain && joueurs.includes(etat.prochain) ? etat.prochain : moi); }
 }
 function boucle() {
-  requestAnimationFrame(boucle);
   if (window.__dacau?.manuel) return;
   const dt = Math.min(0.05, horloge.getDelta());
   if (joueurs.length && !etat.pause && etat.enJeu) {
     avancer(dt);
   }
-  renderer.render(scene, camera);
+  if (vr.on) barre3D();
+  if (vr.cb) renderStereo();
+  else renderer.render(scene, camera);
+}
+
+// ---------------- kính VR ----------------
+// Deux façons : « kính điện thoại » (écran partagé + gyroscope, comme la v7) et WebXR (navigateur compatible).
+// En VR : vue à la première personne, tự chạy forcé, frapper avec Space / F, le clic, le bouton du casque ou un appui sur l'écran.
+renderer.xr.enabled = true;
+const rig = new THREE.Group(); scene.add(rig); rig.add(camera);
+const vr = { on: false, cb: false, xr: false, yaw: 0, autoAvant: false };
+const CBS = { sep: 50, size: 100 };
+try { Object.assign(CBS, JSON.parse(localStorage.getItem('dacau-casque') || '{}')); } catch {}
+const gyro = { q: new THREE.Quaternion(), ok: false, orient: 0 };
+{
+  const eul = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), zee = new THREE.Vector3(0, 0, 1);
+  addEventListener('deviceorientation', e => {
+    if (e.alpha == null) return;
+    const d = Math.PI / 180;
+    eul.set(e.beta * d, e.alpha * d, -e.gamma * d, 'YXZ');
+    gyro.q.setFromEuler(eul).multiply(q1).multiply(q0.setFromAxisAngle(zee, -gyro.orient * d));
+    gyro.ok = true;
+  });
+  const upd = () => { gyro.orient = screen.orientation?.angle ?? window.orientation ?? 0; };
+  addEventListener('orientationchange', upd); screen.orientation?.addEventListener?.('change', upd); upd();
+}
+const lacet = q => { const v = new THREE.Vector3(0, 0, -1).applyQuaternion(q); return Math.atan2(-v.x, -v.z); };
+const oeilVR = () => moi.pos.clone().addScaledVector(UP, moi.taille * 0.93);
+function lacetVersCentre() { const o = oeilVR(); return joueurs.length > 1 ? Math.atan2(o.x, o.z) : 0; }   // regarder le centre du cercle
+function debutVR() {
+  vr.on = true; vr.autoAvant = REG.auto; REG.auto = true;
+  document.body.classList.add('cb');
+  if (!etat.enJeu) $('go').click();
+}
+function finVR() {
+  vr.on = false; vr.cb = false; vr.xr = false; REG.auto = vr.autoAvant;
+  document.body.classList.remove('cb'); b3d.visible = false;
+  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.near = 0.05; cadrer();
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+}
+async function entrerCasque() {
+  try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
+  try { await screen.orientation?.lock?.('landscape'); } catch {}
+  try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
+  debutVR(); vr.cb = true;
+  const cale = () => { vr.yaw = lacetVersCentre() - (gyro.ok ? lacet(gyro.q) : 0); };
+  cale(); setTimeout(() => { if (!gyro.ok) { alert('Điện thoại không có cảm biến xoay (gyroscope): không dùng được kính.'); sortirCasque(); } else cale(); }, 700);
+}
+function sortirCasque() {
+  if (!vr.cb) return;
+  finVR();
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) sortirCasque(); });
+async function entrerXR() {
+  const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+  renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  debutVR(); vr.xr = true; camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
+  session.addEventListener('select', () => frapper(moi, 'passe'));
+  session.addEventListener('end', finVR);
+}
+function cameraVR(dt) {
+  // cacher seulement ma tête : en baissant les yeux on voit ses jambes frapper
+  moi.objet.visible = true; moi.perso.meshes.forEach(m => { m.visible = m.name !== 'tete'; });
+  const o = oeilVR();
+  if (vr.xr) { rig.position.copy(o); rig.rotation.set(0, lacetVersCentre(), 0); return; }
+  camera.position.copy(o);
+  camera.quaternion.setFromAxisAngle(UP, vr.yaw).multiply(gyro.q);
+  // l'œil un peu devant le visage
+  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); f.y = 0;
+  if (f.lengthSq() > 1e-4) camera.position.addScaledVector(f.normalize(), 0.1);
+}
+function renderStereo() {
+  const w = innerWidth, h = innerHeight, half = Math.floor(w / 2);
+  const vw = Math.round(half * CBS.size / 100), vh = Math.round(h * CBS.size / 100), y0 = Math.round((h - vh) / 2);
+  camera.aspect = vw / vh; camera.fov = REG.fov || 80; camera.updateProjectionMatrix();
+  const base = camera.position.clone(), droite = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  renderer.setScissorTest(true);
+  renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear();
+  for (const [i, sg] of [[0, -1], [1, 1]]) {
+    const cx = w / 2 + sg * w * CBS.sep / 200, x0 = Math.round(cx - vw / 2);
+    const sx = Math.max(x0, i * half), sx1 = Math.min(x0 + vw, i * half + half);
+    camera.position.copy(base).addScaledVector(droite, sg * 0.032);   // demi-écart des yeux
+    camera.updateMatrixWorld(true);
+    renderer.setViewport(x0, y0, vw, vh); renderer.setScissor(sx, y0, Math.max(0, sx1 - sx), vh);
+    renderer.render(scene, camera);
+  }
+  camera.position.copy(base); renderer.setScissorTest(false);
+}
+// thanh thời điểm + chuỗi + messages, dessinés sur un panneau flottant devant les yeux (le HTML est invisible en VR)
+const b3dCan = document.createElement('canvas'); b3dCan.width = 1024; b3dCan.height = 300;
+const b3dTex = new THREE.CanvasTexture(b3dCan); b3dTex.colorSpace = THREE.SRGBColorSpace;
+const b3d = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.322), new THREE.MeshBasicMaterial({ map: b3dTex, transparent: true, depthTest: false }));
+b3d.renderOrder = 30; b3d.visible = false; scene.add(b3d);
+function barre3D() {
+  const g = b3dCan.getContext('2d'), W = 1024;
+  g.clearRect(0, 0, W, 300); g.textAlign = 'center';
+  g.font = 'bold 40px system-ui'; g.fillStyle = '#ffd277'; g.fillText('Chuỗi ' + etat.chaine + '   ·   Kỷ lục ' + record, W / 2, 46);
+  const m = $('msg').style.opacity === '1' ? $('msg').firstChild?.textContent : ($('pop').style.opacity === '1' ? $('pop').textContent : '');
+  if (m) { g.font = 'bold 44px system-ui'; g.fillStyle = '#fff'; g.fillText(m, W / 2, 104); }
+  const B = etat.barre;
+  if (B) {
+    const x0 = 112, L = 800, y = 190, H = 54;
+    g.fillStyle = 'rgba(0,0,0,0.6)'; g.beginPath(); g.roundRect(x0, y, L, H, 27); g.fill();
+    g.lineWidth = 5; g.strokeStyle = B.ok ? '#3fcf7a' : 'rgba(255,255,255,0.7)'; g.stroke();
+    g.fillStyle = '#3fcf7a'; g.beginPath(); g.roundRect(x0 + L * (50 - B.w) / 100, y + 6, L * 2 * B.w / 100, H - 12, 18); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(x0 + L / 2 - 2, y - 10, 4, H + 20);
+    g.fillStyle = '#ffd277'; g.fillRect(x0 + L * B.pos / 100 - 9, y - 14, 18, H + 28);
+    g.font = 'bold 40px system-ui'; g.fillStyle = B.ok ? '#7dffb0' : '#fff'; g.fillText(B.txt, W / 2, y - 22);
+  }
+  b3dTex.needsUpdate = true;
+  // devant les yeux, un peu en bas
+  const cp = new THREE.Vector3(), cq = new THREE.Quaternion();
+  camera.getWorldPosition(cp); camera.getWorldQuaternion(cq);
+  const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cq), hb = new THREE.Vector3(0, 1, 0).applyQuaternion(cq);
+  b3d.position.copy(cp).addScaledVector(f, 1.15).addScaledVector(hb, -0.3);
+  b3d.quaternion.copy(cq); b3d.visible = true;
+}
+{
+  const bc = $('bCasque'), bx = $('bXR');
+  if (mobile || /Android|iPhone|iPad/.test(navigator.userAgent)) bc.style.display = '';
+  bc.onclick = () => entrerCasque();
+  navigator.xr?.isSessionSupported?.('immersive-vr').then(ok => { if (ok) { bx.style.display = ''; bx.onclick = () => entrerXR().catch(e => { bx.textContent = 'VR không dùng được'; console.warn(e); }); } }).catch(() => {});
+  $('cbSep').value = CBS.sep; $('cbTaille').value = CBS.size;
+  const majCB = () => { $('cbSepV').textContent = CBS.sep + '%'; $('cbTailleV').textContent = CBS.size + '%'; localStorage.setItem('dacau-casque', JSON.stringify(CBS)); };
+  $('cbSep').oninput = e => { CBS.sep = +e.target.value; majCB(); };
+  $('cbTaille').oninput = e => { CBS.size = +e.target.value; majCB(); };
+  majCB();
+  // casque téléphone : appui sur l'écran (bouton du casque) = chuyền ; Échap = sortir
+  renderer.domElement.addEventListener('pointerdown', () => { if (vr.cb) frapper(moi, 'passe'); });
+  addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') sortirCasque(); });
+  addEventListener('contextmenu', e => { if (vr.on) { e.preventDefault(); frapper(moi, 'tang'); } });
 }
 
 // ---------------- démarrage ----------------
@@ -936,6 +1070,6 @@ $('go').onclick = () => {
     // décor visible derrière l'écran d'accueil
     camera.position.set(0, 3, 8); camera.lookAt(0, 1, 0);
   } catch (e) { $('charge').textContent = 'Lỗi khi tải: ' + e.message; console.error(e); }
-  boucle();
+  renderer.setAnimationLoop(boucle);
 })();
-window.__dacau = { etat, joueurs: () => joueurs, cau, avancer, frapper, moi: () => moi, rendre: () => renderer.render(scene, camera), viser, camera, cam, croisement };
+window.__dacau = { etat, joueurs: () => joueurs, cau, avancer, frapper, moi: () => moi, rendre: () => { if (vr.on) barre3D(); vr.cb ? renderStereo() : renderer.render(scene, camera); }, viser, vr, gyro, entrerCasque, camera, cam, croisement };
