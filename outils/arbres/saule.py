@@ -16,6 +16,9 @@ seed = int(args[1]) if len(args) > 1 else 7
 # descendent jusqu'à l'eau (niveau en m par rapport au sol) ; la berge est à x = BERGE
 LAC = next((float(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--lac=')), None)
 BERGE = 2.5
+# --ronde : grand saule isolé (photo de LE du 18/12) : tronc droit et haut, couronne
+# large et arrondie, feuillage plus dense et plus clair, rideaux qui s'arrêtent haut au centre
+RONDE = '--ronde' in sys.argv
 SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
 R = np.random.default_rng(seed)
 
@@ -37,6 +40,7 @@ def tex_feuilles(w=128, h=1024):
         lw = rng.uniform(3.0, 4.5)
         g = rng.uniform(0.85, 1.1)
         col = (int(rng.uniform(110, 145) * g), int(rng.uniform(150, 185) * g), int(rng.uniform(55, 85) * g), 255)
+        if RONDE: col = (int(rng.uniform(115, 150) * g), int(rng.uniform(165, 200) * g), int(rng.uniform(55, 80) * g), 255)
         dx, dy = math.sin(ang), math.cos(ang)
         nx, ny = dy, -dx
         for off in (0, -h, h):            # dessin répété -> texture raccordable
@@ -145,19 +149,23 @@ if SUPPORT:
 else:
  # tronc : court, épais, un peu penché vers le lac (+X)
  trunk_pts, trunk_r = [], []
- lean = np.array([0.55 if LAC is not None else 0.18, 1, 0.05]); lean /= np.linalg.norm(lean)
+ lean = np.array([0.55 if LAC is not None else (0.03 if RONDE else 0.18), 1, 0.05]); lean /= np.linalg.norm(lean)
+ H_TR = 4.2 if RONDE else 3.0
  for k in range(9):
      t = k / 8
-     trunk_pts.append(np.array([0, 0, 0.]) + lean * 3.0 * t + np.array([0.12 * math.sin(t * 3), 0, 0]))
-     trunk_r.append(0.30 * (1 - 0.35 * t) + (0.12 if k == 0 else 0))
+     trunk_pts.append(np.array([0, 0, 0.]) + lean * H_TR * t + np.array([(0.04 if RONDE else 0.12) * math.sin(t * 3), 0, 0]))
+     trunk_r.append((0.24 if RONDE else 0.30) * (1 - 0.35 * t) + (0.12 if k == 0 else 0))
  trunk_pts.insert(0, np.array([0, -0.4, 0.])); trunk_r.insert(0, 0.42)
  tube(trunk_pts, trunk_r, 12)
  top = trunk_pts[-1]
- for m in range(5):
+ for m in range(6 if RONDE else 5):
      az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
      if LAC is not None: az = R.uniform(-1.3, 1.3) if m < 4 else R.uniform(2.2, 4.0)   # surtout vers le lac
-     d = np.array([math.cos(az) * 0.42, 1.0, math.sin(az) * 0.42])
-     branche(top - lean * R.uniform(0, 0.6), d, R.uniform(4.2, 5.4) * (0.85 if LAC is not None else 1), 0.19, 1)
+     if RONDE: az = 2 * math.pi * m / 6 + R.uniform(-0.4, 0.4)
+     ouv = R.uniform(0.3, 0.6) if RONDE else 0.42
+     d = np.array([math.cos(az) * ouv, 1.0, math.sin(az) * ouv])
+     Lb = R.uniform(4.6, 5.6) if RONDE else R.uniform(4.2, 5.4) * (0.85 if LAC is not None else 1)
+     branche(top - lean * R.uniform(0, 1.2 if RONDE else 0.6), d, Lb, 0.16 if RONDE else 0.19, 1)
 
 # ---------------- baguettes retombantes ----------------
 # Chaque rameau fin monte d'abord (60-80°), s'arque, puis pend presque verticalement.
@@ -171,6 +179,9 @@ def baguette(p, out, width):
     q = p.copy(); pts = [q.copy()]; tang = []
     total = 0
     bottom = GROUND_MIN + R.uniform(0, 2.2)
+    if RONDE:   # ourlet haut au centre (~5 m), plus bas au bord (~1,5 m)
+        rr = math.hypot(p[0], p[2])
+        bottom = max(2.0, 6.8 - 0.75 * rr) + R.uniform(-0.6, 1.0)
     if LAC is not None and p[0] > BERGE - 0.5 and out[0] > 0.2:
         bottom = LAC + R.uniform(0.0, 0.8)          # rideau qui touche presque l'eau
     sway = R.normal(0, 0.05, 2)
@@ -215,7 +226,7 @@ for p, d in tips:
     for _ in range(3):
         baguette(p + R.normal(0, 0.1, 3), dehors(p), R.uniform(0.22, 0.30))
 for q in attach:
-    if R.random() < (0.5 if LAC is not None else 0.7):
+    if R.random() < (0.5 if LAC is not None else (1.0 if RONDE else 0.7)):
         baguette(q + R.normal(0, 0.1, 3), dehors(q), R.uniform(0.22, 0.30))
 
 # ---------------- écriture GLB ----------------
