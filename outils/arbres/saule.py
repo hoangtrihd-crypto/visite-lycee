@@ -7,8 +7,12 @@ import sys, io, json, struct, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-out = sys.argv[1] if len(sys.argv) > 1 else 'saule.glb'
-seed = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+out = args[0] if args else 'saule.glb'
+seed = int(args[1]) if len(args) > 1 else 7
+# --support=points.json : seulement les baguettes, accrochées aux points donnés
+# (ex. sommets d'un tronc + charpente faits par Tripo, mis à l'échelle en mètres)
+SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
 R = np.random.default_rng(seed)
 
 # ---------------- textures ----------------
@@ -129,20 +133,26 @@ def branche(p0, d, L, r0, lvl):
         nd = hor + np.array([0, up, 0]) + R.normal(0, 0.15, 3)
         branche(q, nd, L * R.uniform(0.55, 0.75), rad[k] * 0.7, lvl + 1)
 
-# tronc : court, épais, un peu penché vers le lac (+X)
-trunk_pts, trunk_r = [], []
-lean = np.array([0.18, 1, 0.05]); lean /= np.linalg.norm(lean)
-for k in range(9):
-    t = k / 8
-    trunk_pts.append(np.array([0, 0, 0.]) + lean * 3.0 * t + np.array([0.12 * math.sin(t * 3), 0, 0]))
-    trunk_r.append(0.30 * (1 - 0.35 * t) + (0.12 if k == 0 else 0))
-trunk_pts.insert(0, np.array([0, -0.4, 0.])); trunk_r.insert(0, 0.42)
-tube(trunk_pts, trunk_r, 12)
-top = trunk_pts[-1]
-for m in range(5):
-    az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
-    d = np.array([math.cos(az) * 0.42, 1.0, math.sin(az) * 0.42])
-    branche(top - lean * R.uniform(0, 0.6), d, R.uniform(4.2, 5.4), 0.19, 1)
+if SUPPORT:
+  pts_s = np.array(json.load(open(SUPPORT)), float)
+  rr = np.hypot(pts_s[:, 0], pts_s[:, 2])
+  cand = pts_s[(pts_s[:, 1] > 0.5 * pts_s[:, 1].max()) & (rr > 1.0)]
+  attach.extend(cand[R.choice(len(cand), min(450, len(cand)), replace=False)])
+else:
+ # tronc : court, épais, un peu penché vers le lac (+X)
+ trunk_pts, trunk_r = [], []
+ lean = np.array([0.18, 1, 0.05]); lean /= np.linalg.norm(lean)
+ for k in range(9):
+     t = k / 8
+     trunk_pts.append(np.array([0, 0, 0.]) + lean * 3.0 * t + np.array([0.12 * math.sin(t * 3), 0, 0]))
+     trunk_r.append(0.30 * (1 - 0.35 * t) + (0.12 if k == 0 else 0))
+ trunk_pts.insert(0, np.array([0, -0.4, 0.])); trunk_r.insert(0, 0.42)
+ tube(trunk_pts, trunk_r, 12)
+ top = trunk_pts[-1]
+ for m in range(5):
+     az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
+     d = np.array([math.cos(az) * 0.42, 1.0, math.sin(az) * 0.42])
+     branche(top - lean * R.uniform(0, 0.6), d, R.uniform(4.2, 5.4), 0.19, 1)
 
 # ---------------- baguettes retombantes ----------------
 # Chaque rameau fin monte d'abord (60-80°), s'arque, puis pend presque verticalement.
@@ -222,6 +232,7 @@ def acc(arr, typ, ctype, target):
 
 prims = []; stats = {}
 for name, m, mat in (('ecorce', bark, 0), ('feuilles', leaves, 1)):
+    if not m.p: continue
     P, N, UV, I = m.arrays()
     N = N / np.linalg.norm(N, axis=1, keepdims=True)
     prims.append({'attributes': {'POSITION': acc(P, 'VEC3', 5126, 34962), 'NORMAL': acc(N.astype(np.float32), 'VEC3', 5126, 34962),
@@ -229,7 +240,7 @@ for name, m, mat in (('ecorce', bark, 0), ('feuilles', leaves, 1)):
                   'indices': acc(I, 'SCALAR', 5125, 34963), 'material': mat})
     stats[name] = len(I) // 3
 img_b = view(jpg(tex_ecorce())); img_f = view(png(tex_feuilles()))
-P_all = np.concatenate([bark.arrays()[0], leaves.arrays()[0]])
+P_all = np.concatenate([m.arrays()[0] for m in (bark, leaves) if m.p])
 gl = {
     'asset': {'version': '2.0', 'generator': 'saule.py (visite-lycee)'},
     'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'saule', 'mesh': 0}],
