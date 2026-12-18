@@ -134,6 +134,10 @@ body.sansPanneau #basculer { right: 10px; }
     Giữ <kbd>Shift</kbd> khi thả file = chỉ thêm animation của file đó vào mô hình đang xem.
   </div>
 </aside>
+<script>
+window.addEventListener('error', function (e) { var m = document.getElementById('message'); if (m) { m.style.display = 'block'; m.className = 'erreur'; m.textContent = 'Lỗi: ' + (e.message || e.error) + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')'; } });
+window.addEventListener('unhandledrejection', function (e) { var m = document.getElementById('message'); if (m) { m.style.display = 'block'; m.className = 'erreur'; m.textContent = 'Lỗi: ' + (e.reason && e.reason.message || e.reason); } });
+</script>
 <script>/*__SCRIPT__*/</script>
 </body>
 </html>

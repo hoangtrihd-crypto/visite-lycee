@@ -11,7 +11,9 @@ import dracoWasm from 'three/examples/jsm/libs/draco/draco_decoder.wasm';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Scène ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); }
+catch (e) { throw new Error('Trình duyệt không bật được WebGL (đồ họa 3D). Hãy mở file bằng Chrome hoặc Edge. Chi tiết: ' + e.message); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
