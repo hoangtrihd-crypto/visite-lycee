@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Đá cầu — Visite du lycée (v8)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc4e8;color:#f4f7fb;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;left:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.pill{background:#0009;border-radius:18px;padding:6px 14px;font-weight:600}
+#chaine b{font-size:22px;color:#ffd277}
+#hautD{position:fixed;right:10px;top:10px;display:flex;gap:6px}
+#hautD button,#hautD a{background:#0009;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;font-size:26px;font-weight:700;text-shadow:0 2px 8px #000a;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#msg small{display:block;font-size:15px;font-weight:500}
+#pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:30px;font-weight:800;color:#ffe27a;text-shadow:0 2px 10px #000b;pointer-events:none;opacity:0;transition:opacity .2s}
+#aideBas{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#0008;border-radius:16px;padding:6px 14px;font-size:13px;pointer-events:none;text-align:center;max-width:94vw}
+#ecran{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a3a52ee,#141b26f4);display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:18px}
+#ecran .boite{max-width:620px;width:100%}
+h1{margin:0 0 4px;font-size:34px}
+h1 span{color:#ffd277}
+.sous{color:#b9c7da;margin:0 0 14px}
+fieldset{border:1px solid #3e4c63;border-radius:12px;margin:0 0 12px;padding:8px 12px 12px}
+legend{color:#ffd277;font-weight:600;padding:0 6px}
+.choix{display:flex;gap:6px;flex-wrap:wrap}
+.choix button{flex:1;min-width:90px;background:#2f3a4d;color:#eef2f7;border:1px solid #4a5870;border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;cursor:pointer}
+.choix button.on{background:#ffd277;color:#1d2430;border-color:#ffd277;font-weight:700}
+.go{display:block;width:100%;background:#2f9d62;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:6px}
+.go:disabled{background:#4a5870;cursor:wait}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t td{padding:3px 6px;vertical-align:top}
+table.t td:first-child{white-space:nowrap;color:#ffd277}
+kbd{background:#e8edf4;color:#1d2430;border-radius:4px;padding:0 5px;font:600 12px/1.6 monospace}
+.note{font-size:13px;color:#9fb0c6}
+a{color:#ffd277}
+#tactile{display:none}
+.mobile #tactile{display:block}
+#joy{position:fixed;left:18px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#0004;border:2px solid #fff5;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#fffa}
+.bt{position:fixed;border-radius:50%;border:0;color:#1d2430;font:700 15px system-ui;touch-action:none;box-shadow:0 3px 10px #0006}
+#bPasse{right:20px;bottom:26px;width:98px;height:98px;background:#ffd277}
+#bTang{right:128px;bottom:20px;width:72px;height:72px;background:#9fe0b8}
+#bCible{right:30px;bottom:136px;width:60px;height:60px;background:#b9d4ff;font-size:12px}
+.mobile #aideBas{display:none}
+#charge{margin-top:10px;color:#b9c7da;font-size:14px}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+</head><body>
+<div id="hud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
+<div id="hautD"><button id="bAide">? Aide</button><button id="bPause">⏸</button><a href="../v7/">Visite</a></div>
+<div id="msg"></div>
+<div id="pop"></div>
+<div id="aideBas"><kbd>Espace</kbd> chuyền (passer) · <kbd>F</kbd> tâng (jongler) · <kbd>Z Q S D</kbd> / flèches bouger · <kbd>Tab</kbd> ou clic : choisir à qui passer · souris : tourner la vue</div>
+<div id="tactile">
+  <div id="joy"><i></i></div>
+  <button class="bt" id="bTang">Tâng</button>
+  <button class="bt" id="bPasse">Chuyền</button>
+  <button class="bt" id="bCible">À qui ?</button>
+</div>
+
+<div id="ecran"><div class="boite">
+  <h1><span>Đá cầu</span> dans la cour du lycée</h1>
+  <p class="sous">Les joueurs se passent le cầu en cercle. Le but : qu'il ne touche jamais le sol. Chaque touche allonge la chaîne (chuỗi).</p>
+  <fieldset><legend>Joueurs</legend>
+    <div class="choix" data-k="nb"><button data-v="0">Seul (tâng)</button><button data-v="1">À 2</button><button data-v="2">À 3</button><button data-v="3">À 4</button></div>
+  </fieldset>
+  <fieldset><legend>Niveau</legend>
+    <div class="choix" data-k="niveau"><button data-v="facile">Facile</button><button data-v="normal">Normal</button><button data-v="difficile">Difficile</button></div>
+    <p class="note" id="niveauNote"></p>
+  </fieldset>
+  <fieldset><legend>Comment jouer</legend>
+    <table class="t">
+      <tr><td><kbd>Espace</kbd></td><td><b>Chuyền</b> : frappe le cầu vers le joueur choisi (anneau bleu).</td></tr>
+      <tr><td><kbd>F</kbd></td><td><b>Tâng</b> : jongle pour toi-même (le cầu remonte devant toi).</td></tr>
+      <tr><td><kbd>Z Q S D</kbd>, flèches</td><td>Se placer sous le cầu. L'anneau jaune au sol montre où il va tomber.</td></tr>
+      <tr><td><kbd>Tab</kbd>, clic</td><td>Choisir à qui passer. Souris (glisser) : tourner la vue, molette : zoom.</td></tr>
+      <tr><td>Le bon moment</td><td>Appuie quand le cầu arrive à la hauteur du coup. Le geste se choisit seul selon la hauteur : <i>mu bàn chân</i> (cou-de-pied, très bas), <i>má trong</i> (intérieur du pied), <i>đùi</i> (cuisse), <i>đầu</i> (tête).</td></tr>
+      <tr><td>Téléphone</td><td>Joystick à gauche, boutons <b>Chuyền</b> et <b>Tâng</b> à droite, touche un joueur pour lui passer.</td></tr>
+    </table>
+    <p class="note">Ton personnage est celui de <a href="../v7/personnage.html">Mon personnage</a> (v7), s'il a été créé sur cet appareil.</p>
+  </fieldset>
+  <button class="go" id="go" disabled>Chargement…</button>
+  <div id="charge"></div>
+</div></div>
+
+<script type="module" src="dacau.js"></script>
+</body></html>
