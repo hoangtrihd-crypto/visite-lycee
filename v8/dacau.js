@@ -121,6 +121,7 @@ batiment(22, 7, 8, 19, -2, -Math.PI / 2, 2);
 // arbres (bàng), bancs, mât du drapeau
 const matTronc = new THREE.MeshLambertMaterial({ color: 0x6b4f37 });
 const matFeuilles = [0x3f7d3a, 0x4d8c3f, 0x5e9a46].map(c => new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
+const arbres = [];
 function arbre(x, z, s = 1) {
   const g = new THREE.Group();
   const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 3.2 * s, 8), matTronc); t.position.y = 1.6 * s; t.castShadow = true; g.add(t);
@@ -131,7 +132,7 @@ function arbre(x, z, s = 1) {
       f.scale.y = 0.45; f.position.set(Math.cos(a) * r, (3.0 + k * 0.9) * s, Math.sin(a) * r); f.castShadow = true; g.add(f);
     }
   }
-  g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; scene.add(g);
+  g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; scene.add(g); arbres.push(g);
 }
 [[-9, -9], [9, -10], [-11, 7], [10, 9], [0, 12], [-4, -13], [5, -13]].forEach(([x, z], i) => arbre(x, z, 0.9 + (i % 3) * 0.12));
 function banc(x, z, rot) {
@@ -530,7 +531,7 @@ function choisirCible(j) {
 const touches = new Set();
 // góc nhìn : mắt (première personne), gần, vừa, xa ; cam.dist = zoom molette, cam.haut = glisser vertical
 const VUES = { mat: { nom: 'Nhìn bằng mắt' }, gan: { nom: 'Gần', dist: 2.6, haut: -0.2 }, vua: { nom: 'Vừa', dist: 5, haut: 0.4 }, xa: { nom: 'Xa', dist: 9, haut: 2.2 } };
-const cam = { dyaw: 0, dist: 5, haut: 2.1, mode: VUES[localStorage.getItem('dacau-vue')] ? localStorage.getItem('dacau-vue') : 'vua', regard: new THREE.Vector3(0, 1.2, 0) };
+const cam = { dyaw: 0, dist: 5, haut: 2.1, recul: 0, mode: VUES[localStorage.getItem('dacau-vue')] ? localStorage.getItem('dacau-vue') : 'vua', regard: new THREE.Vector3(0, 1.2, 0) };
 let fantome = localStorage.getItem('dacau-fantome') === '1';
 function choisirVue(m) {
   cam.mode = m; cam.dist = 5; cam.haut = 2.1; cam.dyaw = 0; localStorage.setItem('dacau-vue', m);
@@ -717,9 +718,21 @@ function maj(dtReel) {
   if (joueurs.length === 1) base = Math.PI / 2;
   const yaw = base + cam.dyaw;
   const pivot = moi.pos.clone().lerp(centre, 0.3); pivot.y = 1.0;
-  const dist = cam.dist * vue.dist / 5 * (innerWidth < innerHeight ? 1.2 : 1);
-  camera.position.set(pivot.x + Math.cos(yaw) * dist, cam.haut + vue.haut + (dist - 5) * 0.25, pivot.z + Math.sin(yaw) * dist);
+  // cầu qui part derrière moi : la caméra recule (et monte) pour qu'on voie où il va tomber
+  let recul = 0;
+  const chute = etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && (etat.timing?.choix.x || croisement(cau.p, cau.v, 0.55));
+  if (chute) {
+    const arriere = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));   // de moi vers la caméra
+    const derriere = (chute.p.x - moi.pos.x) * arriere.x + (chute.p.z - moi.pos.z) * arriere.z;   // > 0 : derrière moi
+    recul = THREE.MathUtils.clamp(derriere + 0.2, 0, 7);
+  }
+  cam.recul += (recul - cam.recul) * Math.min(1, dtReel * 3);
+  const dist = cam.dist * vue.dist / 5 * (innerWidth < innerHeight ? 1.2 : 1) + cam.recul * 0.7;
+  camera.position.set(pivot.x + Math.cos(yaw) * dist, cam.haut + vue.haut + (dist - 5) * 0.25 + cam.recul * 0.8, pivot.z + Math.sin(yaw) * dist);
   const regard = pivot.clone(); regard.y = 1.0 + Math.max(0, cau.p.y - 2.5) * 0.25;
+  if (chute && cam.recul > 0.05) regard.lerp(new THREE.Vector3(chute.p.x, 0.6, chute.p.z), Math.min(0.5, cam.recul / 5));
+  // un arbre entre la caméra et moi : on le cache
+  for (const a of arbres) a.visible = Math.hypot(a.position.x - camera.position.x, a.position.z - camera.position.z) > 2.6;
   camera.lookAt(regard);
 }
 
@@ -892,4 +905,4 @@ $('go').onclick = () => {
   } catch (e) { $('charge').textContent = 'Lỗi khi tải: ' + e.message; console.error(e); }
   boucle();
 })();
-window.__dacau = { etat, joueurs: () => joueurs, cau, avancer, frapper, moi: () => moi, rendre: () => renderer.render(scene, camera), camera, cam, croisement };
+window.__dacau = { etat, joueurs: () => joueurs, cau, avancer, frapper, moi: () => moi, rendre: () => renderer.render(scene, camera), viser, camera, cam, croisement };
