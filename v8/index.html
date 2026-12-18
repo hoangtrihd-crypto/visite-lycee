@@ -10,6 +10,7 @@ canvas{display:block;touch-action:none}
 .pill{background:#0009;border-radius:18px;padding:6px 14px;font-weight:600}
 #chaine b{font-size:22px;color:#ffd277}
 #hautD{position:fixed;right:10px;top:10px;display:flex;gap:6px}
+#hautD button.on{background:#ffd277;color:#1d2430}
 #hautD button,#hautD a{background:#0009;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
 #msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;font-size:26px;font-weight:700;text-shadow:0 2px 8px #000a;pointer-events:none;transition:opacity .25s;white-space:nowrap}
 #msg small{display:block;font-size:15px;font-weight:500}
@@ -57,7 +58,7 @@ a{color:#ffd277}
 <script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
 </head><body>
 <div id="hud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
-<div id="hautD"><button id="bAide">?</button><button id="bSon">🔊</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
+<div id="hautD"><button id="bAide">?</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
 <div id="msg"></div>
 <div id="pop"></div>
 <div id="barre"><div id="bzone"></div><div id="bmilieu"></div><div id="bcur"></div><div id="btxt"></div></div>
@@ -78,6 +79,11 @@ a{color:#ffd277}
   <fieldset><legend>Mức độ</legend>
     <div class="choix" data-k="niveau"><button data-v="facile">Dễ</button><button data-v="normal">Vừa</button><button data-v="difficile">Khó</button></div>
     <p class="note" id="niveauNote"></p>
+  </fieldset>
+  <fieldset><legend>Góc nhìn</legend>
+    <div class="choix" id="choixVue"><button data-v="mat">Nhìn bằng mắt</button><button data-v="gan">Gần</button><button data-v="vua">Vừa</button><button data-v="xa">Xa</button></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fantome"> Nhân vật của tôi trong suốt (để nhìn thấy quả cầu phía sau)</label>
+    <p class="note">Trong lúc chơi: phím <kbd>V</kbd> hoặc nút 🎥 đổi góc nhìn, phím <kbd>G</kbd> hoặc nút 👻 bật / tắt trong suốt, con lăn chuột: gần / xa hơn.</p>
   </fieldset>
   <fieldset><legend>Thanh thời điểm</legend>
     <div class="choix" id="modeBarre"><button data-v="perso">Đi theo nhân vật</button><button data-v="ecran">Cố định trên màn hình</button></div>

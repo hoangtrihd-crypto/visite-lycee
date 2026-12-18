@@ -528,7 +528,20 @@ function choisirCible(j) {
 
 // ---------------- contrôles ----------------
 const touches = new Set();
-const cam = { dyaw: 0, dist: innerWidth < innerHeight ? 6.2 : 5.0, haut: 2.1 };
+// góc nhìn : mắt (première personne), gần, vừa, xa ; cam.dist = zoom molette, cam.haut = glisser vertical
+const VUES = { mat: { nom: 'Nhìn bằng mắt' }, gan: { nom: 'Gần', dist: 2.6, haut: -0.2 }, vua: { nom: 'Vừa', dist: 5, haut: 0.4 }, xa: { nom: 'Xa', dist: 9, haut: 2.2 } };
+const cam = { dyaw: 0, dist: 5, haut: 2.1, mode: VUES[localStorage.getItem('dacau-vue')] ? localStorage.getItem('dacau-vue') : 'vua', regard: new THREE.Vector3(0, 1.2, 0) };
+let fantome = localStorage.getItem('dacau-fantome') === '1';
+function choisirVue(m) {
+  cam.mode = m; cam.dist = 5; cam.haut = 2.1; cam.dyaw = 0; localStorage.setItem('dacau-vue', m);
+  $('bVue').textContent = '🎥 ' + VUES[m].nom;
+  document.querySelectorAll('#choixVue button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+}
+function changerVue() { const k = Object.keys(VUES); choisirVue(k[(k.indexOf(cam.mode) + 1) % k.length]); }
+function majFantome() {   // người trong suốt : mon personnage à demi transparent pour voir le cầu à travers
+  $('bFantome').classList.toggle('on', fantome); $('fantome').checked = fantome;
+  moi?.objet.traverse(o => { if (o.isMesh) { o.material.transparent = fantome; o.material.opacity = fantome ? 0.3 : 1; o.material.depthWrite = !fantome; o.renderOrder = fantome ? 5 : 0; o.material.needsUpdate = true; } });
+}
 addEventListener('keydown', e => {
   if (!etat.enJeu) return;
   const k = e.key.toLowerCase();
@@ -537,6 +550,8 @@ addEventListener('keydown', e => {
   else if (e.key === 'Tab') { e.preventDefault(); changerCible(); }
   else if (['1', '2', '3'].includes(k)) { const a = joueurs.filter(x => !x.humain)[+k - 1]; if (a) etat.cible = a; }
   else if (k === 'p' || e.key === 'Escape') basculerPause();
+  else if (k === 'v') changerVue();
+  else if (k === 'g') { fantome = !fantome; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); }
   else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); reglerBarre(hauteurBarre + (e.key === 'PageUp' ? 0.1 : -0.1)); }
   touches.add(e.code);
 });
@@ -581,6 +596,11 @@ const joy = { x: 0, y: 0, id: null };
 }
 function basculerPause() { etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Tạm dừng', 'Bấm P hoặc ⏸ để chơi tiếp', 1e9); else tMsg = 0; }
 $('bPause').onclick = basculerPause;
+$('bVue').onclick = changerVue;
+$('bFantome').onclick = () => { fantome = !fantome; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); };
+$('fantome').onchange = e => { fantome = e.target.checked; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); };
+document.querySelectorAll('#choixVue button').forEach(b => b.onclick = () => choisirVue(b.dataset.v));
+choisirVue(cam.mode); majFantome();
 const majSon = () => { $('bSon').textContent = muet ? '🔇' : '🔊'; };
 $('bSon').onclick = () => { muet = !muet; localStorage.setItem('dacau-muet', muet ? '1' : '0'); majSon(); if (!muet) son('tap'); };
 majSon();
@@ -678,13 +698,27 @@ function maj(dtReel) {
   anneauCible.visible = !!cib && joueurs.length > 1;
   if (cib) { anneauCible.position.x = cib.pos.x; anneauCible.position.z = cib.pos.z; }
 
+  const vue = VUES[cam.mode];
+  moi.objet.visible = cam.mode !== 'mat';
+  if (cam.mode === 'mat') {   // nhìn bằng mắt : caméra dans la tête, regard qui suit le cầu
+    const oeil = moi.pos.clone().addScaledVector(UP, moi.taille * 0.93);
+    const c = joueurs.length > 1 ? new THREE.Vector3(0, 1.2, 0) : oeil.clone().add(new THREE.Vector3(0, -0.3, -2));
+    const vise = (cau.libre || etat.phase === 'service') && cau.p.distanceTo(oeil) > 0.35 ? cau.p : c;
+    cam.regard.lerp(vise, Math.min(1, dtReel * 6));
+    camera.position.copy(oeil);
+    // tourner la vue à la souris : décalage horizontal autour de l'œil
+    const d = cam.regard.clone().sub(oeil); d.applyAxisAngle(UP, cam.dyaw);
+    camera.lookAt(oeil.clone().add(d));
+    return;
+  }
   // caméra derrière moi, tournée vers le centre du cercle
   const centre = joueurs.length > 1 ? new THREE.Vector3() : moi.pos.clone().add(new THREE.Vector3(0, 0, -1));
   let base = Math.atan2(moi.pos.z - centre.z, moi.pos.x - centre.x);
   if (joueurs.length === 1) base = Math.PI / 2;
   const yaw = base + cam.dyaw;
   const pivot = moi.pos.clone().lerp(centre, 0.3); pivot.y = 1.0;
-  camera.position.set(pivot.x + Math.cos(yaw) * cam.dist, cam.haut + 0.4 + (cam.dist - 5) * 0.25, pivot.z + Math.sin(yaw) * cam.dist);
+  const dist = cam.dist * vue.dist / 5 * (innerWidth < innerHeight ? 1.2 : 1);
+  camera.position.set(pivot.x + Math.cos(yaw) * dist, cam.haut + vue.haut + (dist - 5) * 0.25, pivot.z + Math.sin(yaw) * dist);
   const regard = pivot.clone(); regard.y = 1.0 + Math.max(0, cau.p.y - 2.5) * 0.25;
   camera.lookAt(regard);
 }
@@ -703,6 +737,7 @@ const sauverBarre = () => localStorage.setItem('dacau-barre', JSON.stringify(pos
 function placerBarre() {
   let x, y;
   if (posBarre.mode === 'ecran') { x = posBarre.x * innerWidth; y = posBarre.y * innerHeight; }
+  else if (cam.mode === 'mat') { x = innerWidth / 2 + posBarre.dx; y = innerHeight * 0.72 + posBarre.dy; }
   else {
     const rc = new THREE.Vector3(); camera.getWorldDirection(rc); rc.crossVectors(rc, UP).normalize();
     _sc.copy(moi.pos).addScaledVector(UP, hauteurBarre).addScaledVector(rc, 0.95).project(camera);
@@ -839,7 +874,7 @@ function nouvellePartie() {
   etat.niveau = NIVEAUX[choix.niveau]; etat.vitesse = etat.niveau.vitesse;
   etat.cible = joueurs.find(j => !j.humain) || null;
   record = +(localStorage.getItem(cleRecord()) || 0);
-  placerCercle(); servir(moi);
+  placerCercle(); servir(moi); majFantome();
 }
 let config = null;
 $('go').onclick = () => {
