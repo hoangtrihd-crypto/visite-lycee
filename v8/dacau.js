@@ -12,9 +12,9 @@ if (mobile) document.body.classList.add('mobile');
 
 // ---------------- réglages ----------------
 const NIVEAUX = {
-  facile:    { R: 0.40, aide: 0.65, vitesse: 0.75, iaErr: 0.012, apex: 0.5, note: 'Chơi chậm, vùng đá rộng, nhân vật tự chạy vào dưới quả cầu.' },
-  normal:    { R: 0.33, aide: 0.5,  vitesse: 0.88, iaErr: 0.018, apex: 0.2, note: 'Hơi chậm một chút, phải đứng đúng chỗ và đá đúng lúc.' },
-  difficile: { R: 0.28, aide: 0.35, vitesse: 0.95, iaErr: 0.022, apex: 0.1,   note: 'Tốc độ thật, vùng đá hẹp, các bạn khác đôi khi cũng đá hỏng.' },
+  facile:    { R: 0.40, aide: 0.65, vitesse: 0.75, iaErr: 0.012, iaE: 0.15, apex: 0.5, note: 'Chơi chậm, vùng đá rộng, nhân vật tự chạy vào dưới quả cầu.' },
+  normal:    { R: 0.33, aide: 0.5,  vitesse: 0.88, iaErr: 0.018, iaE: 0.3, apex: 0.2, note: 'Hơi chậm một chút, phải đứng đúng chỗ và đá đúng lúc.' },
+  difficile: { R: 0.28, aide: 0.35, vitesse: 0.95, iaErr: 0.022, iaE: 0.45, apex: 0.1,   note: 'Tốc độ thật, vùng đá hẹp, các bạn khác đôi khi cũng đá hỏng.' },
 };
 const choix = { nb: +(localStorage.getItem('dacau-nb') ?? 3), niveau: localStorage.getItem('dacau-niveau') || 'normal' };
 document.querySelectorAll('.choix').forEach(div => {
@@ -234,11 +234,15 @@ function son(type) {
 // ---------------- gestes ----------------
 // Repère du corps : x = devant, y = haut, z = côté de la jambe qui frappe (s = ±1). Mètres pour 1,65 m.
 // cheville : cible de la cheville ; genou : direction vers laquelle plie le genou ; tc : instant du contact.
+// pref : coût de base (les gestes simples d'abord) ; abaisse : le corps descend (fente) ; penche : inclinaison du buste
 const GESTES = {
-  mu:      { nom: 'mu bàn chân', cheville: [0.38, 0.24, 0.11], genou: [1, 0.3, 0.15], tc: 0.15 },
-  maTrong: { nom: 'má trong',    cheville: [0.24, 0.50, 0.07], genou: [0.35, 0.15, 1], tc: 0.16 },
-  dui:     { nom: 'đùi',         cheville: [0.30, 0.38, 0.12], genou: [1, 1.5, 0.1], tc: 0.15 },
-  dau:     { nom: 'đầu',         tc: 0.2 },
+  maTrong: { nom: 'má trong',      cheville: [0.24, 0.50, 0.07], genou: [0.35, 0.15, 1], tc: 0.16, pref: 0 },
+  mu:      { nom: 'mu bàn chân',   cheville: [0.38, 0.24, 0.11], genou: [1, 0.3, 0.15], tc: 0.15, pref: 0.12 },
+  cao:     { nom: 'má trong cao',  cheville: [0.30, 0.95, 0.03], genou: [0.3, 0.7, 1], tc: 0.18, pref: 0.25, penche: [0, 0.12] },
+  ngang:   { nom: 'đá ngang',      cheville: [0.10, 0.34, 0.62], genou: [0.2, 1, 0.5], tc: 0.17, pref: 0.3, abaisse: 0.07, penche: [0.32, 0] },
+  xa:      { nom: 'đá vươn',       cheville: [0.64, 0.22, 0.12], genou: [1, 0.6, 0.1], tc: 0.17, pref: 0.3, abaisse: 0.07, penche: [0, 0.2] },
+  dui:     { nom: 'đỡ đùi',        cheville: [0.30, 0.38, 0.12], genou: [1, 1.5, 0.1], tc: 0.15, pref: 0.3 },
+  dau:     { nom: 'đánh đầu',      tc: 0.2, pref: 0.35 },
 };
 const FENETRE = [-0.06, 0.07], DUREE = 0.5;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -278,7 +282,11 @@ function poserGeste(j, geste, s, w) {
     j.objet.updateMatrixWorld(true);
     if (os.Head) tourner(os.Head, r, -0.45 * w);
   } else {
-    const g = GESTES[geste];
+    const g = GESTES[geste], k = j.taille / 1.65;
+    if (g.abaisse) { j.objet.position.y -= g.abaisse * k * w; j.objet.updateMatrixWorld(true); }
+    // buste : penche[0] = vers le côté opposé à la jambe qui frappe, penche[1] = en arrière
+    const tronc = os.Spine01 || os.Waist;
+    if (g.penche && tronc) { if (g.penche[0]) tourner(tronc, f, -s * g.penche[0] * w); if (g.penche[1]) tourner(tronc, r, g.penche[1] * w); }
     const H = os[jambe + 'Thigh'].getWorldPosition(new THREE.Vector3()), Kn = os[jambe + 'Calf'].getWorldPosition(new THREE.Vector3()), A = os[jambe + 'Foot'].getWorldPosition(new THREE.Vector3());
     const T = corpsVersMonde(j, ...g.cheville, s);
     const pole = new THREE.Vector3().addScaledVector(f, g.genou[0]).addScaledVector(UP, g.genou[1]).addScaledVector(r, g.genou[2] * s).normalize();
@@ -289,7 +297,7 @@ function poserGeste(j, geste, s, w) {
     const genou = H.clone().addScaledVector(n, a).addScaledVector(p, h);
     orienter(os[jambe + 'Thigh'], os[jambe + 'Calf'], genou, w);
     orienter(os[jambe + 'Calf'], os[jambe + 'Foot'], H.clone().addScaledVector(n, d), w);
-    if (geste === 'maTrong' && os[jambe + 'Foot']) tourner(os[jambe + 'Foot'], f, -0.7 * s * w);   // plante du pied tournée vers le haut
+    if ((geste === 'maTrong' || geste === 'cao') && os[jambe + 'Foot']) tourner(os[jambe + 'Foot'], f, -0.7 * s * w);   // plante du pied tournée vers le haut
   }
   // bras écartés pour l'équilibre
   for (const [b, sg] of [['L_Upperarm', 1], ['R_Upperarm', -1]]) if (os[b]) tourner(os[b], f, sg * j.signeBras * 0.55 * w);
@@ -301,7 +309,7 @@ function pointContact(j, geste, s) {
   if (geste === 'dui') return os[jambe + 'Calf'].getWorldPosition(new THREE.Vector3()).addScaledVector(UP, 0.07 * k).addScaledVector(f, -0.06 * k);
   const A = os[jambe + 'Foot'].getWorldPosition(new THREE.Vector3()), T = os[jambe + 'ToeBase'].getWorldPosition(new THREE.Vector3());
   const c = A.lerp(T, 0.45);
-  if (geste === 'maTrong') c.addScaledVector(repere(j).r, -0.04 * s * k).addScaledVector(UP, 0.03 * k);
+  if (geste === 'maTrong' || geste === 'cao') c.addScaledVector(repere(j).r, -0.04 * s * k).addScaledVector(UP, 0.03 * k);
   else c.addScaledVector(UP, 0.03 * k);
   return c;
 }
@@ -385,34 +393,51 @@ function lancer(j) {   // phát cầu : petit lancer devant soi
   cau.libre = true; etat.phase = 'jeu'; etat.destinataire = j; j.plan = null;
 }
 
-// démarre un geste ; la jambe et le geste dépendent de la position prévue du cầu
+// Choisit le geste qui atteint le cầu avec le moins de déplacement : chaque geste a sa hauteur de contact,
+// on regarde où le cầu passera à cette hauteur et l'écart avec le point de contact du joueur.
+function yawVers(j, p) { const dx = p.x - j.pos.x, dz = p.z - j.pos.z; return Math.hypot(dx, dz) > 0.25 ? Math.atan2(-dz, dx) : j.yaw; }
+function choisirGeste(j, aide, garder, bonus = 0.15) {
+  let best = null;
+  for (const g of Object.keys(GESTES)) for (const s of g === 'dau' ? [1] : [1, -1]) {
+    const c = j.contacts[g + s];
+    const x = croisement(cau.p, cau.v, c[1]);
+    if (!x) continue;
+    const yaw = g === 'ngang' ? j.yaw : yawVers(j, x.p);   // le coup de côté se fait sans se tourner
+    const cp = contactPrevu(j, g, s, j.pos, yaw);
+    const ecart = Math.hypot(x.p.x - cp.x, x.p.z - cp.z);
+    let cout = GESTES[g].pref + 0.45 * ecart + Math.max(0, ecart - aide) * 4;
+    if (garder && garder.g === g && garder.s === s) cout -= bonus;   // pas de changement à chaque image
+    if (!best || cout < best.cout) best = { g, s, x, ecart, cout, yaw };
+  }
+  return best;
+}
+// démarre un geste ; pour moi, le geste et le moment viennent de la thanh thời điểm
 function frapper(j, intention) {
   if (j.geste) return;
   if (etat.phase === 'service' && etat.serveur === j) { lancer(j); return; }
   if (etat.phase !== 'jeu') return;
-  let meilleur = null;
-  for (const g of Object.keys(GESTES)) {
-    const tc = GESTES[g].tc / 1;
-    const p = positionDans(cau.p, cau.v, tc);
-    const loc = mondeVersCorps(j, p);
-    const s = g === 'dau' ? 1 : (loc[2] >= 0 ? 1 : -1);
-    const c = j.contacts[g + s];
-    let e = Math.abs(c[1] - loc[1]);
-    if (g === 'dau' && loc[1] < c[1] - 0.25) e += 1;   // la tête seulement si le cầu est vraiment haut
-    if (!meilleur || e < meilleur.e) meilleur = { g, s, e, p };
-  }
-  const { g, s, p } = meilleur;
-  // se tourner vers le cầu, puis se laisser glisser vers le bon endroit (aide au placement)
-  const dx = p.x - j.pos.x, dz = p.z - j.pos.z;
-  if (Math.hypot(dx, dz) > 0.25) j.yaw = Math.atan2(-dz, dx);
+  const aide = j.humain ? etat.niveau.aide : 0.9;
+  const T = j.humain && etat.timing;
+  const ch = T ? T.choix : choisirGeste(j, aide, j.plan, j.humain ? 0.15 : 0.5);
+  if (!ch) { j.geste = { g: 'maTrong', s: 1, t: 0, intention, glisse: new THREE.Vector3(), frappe: false, force: 'rate' }; return; }
+  const { g, s } = ch;
+  // point où sera le cầu au moment du contact
+  const p = positionDans(cau.p, cau.v, GESTES[g].tc);
+  if (g !== 'ngang') j.yaw = yawVers(j, p);
   const c = contactPrevu(j, g, s);
   const dep = new THREE.Vector3(p.x - c.x, 0, p.z - c.z);
-  const aide = j.humain ? etat.niveau.aide : 0.9;
-  if (dep.length() > aide) dep.setLength(aide);
-  j.geste = { g, s, t: 0, intention, glisse: dep, frappe: false };
+  const lim = aide + (T ? etat.niveau.R : 0);
+  if (dep.length() > lim) dep.setLength(lim);
+  const geste = { g, s, t: 0, intention, glisse: dep, frappe: false };
+  if (T) {   // dans la zone verte : frappe sûre, sa précision dépend de l'écart au centre ; dehors : raté
+    geste.e = THREE.MathUtils.clamp(-T.mid / T.demi, -1, 1);
+    geste.force = Math.abs(T.mid) <= T.demi && !T.loin ? 'ok' : 'rate';
+  }
+  j.geste = geste;
+  if (j.humain && geste.force === 'rate') pop(T.loin ? 'Xa quá!' : T.mid > 0 ? 'Sớm quá!' : 'Muộn quá!');
 }
 
-function frappeReussie(j, qualite) {
+function frappeReussie(j, qualite, e = null) {
   const geste = j.geste;
   etat.chaine++; etat.tDernierCoup = etat.horloge;
   if (etat.dernier !== j) joueurs.forEach(x => { if (x !== j) x.touches = 0; });
@@ -442,13 +467,24 @@ function frappeReussie(j, qualite) {
     sommet = cau.p.y + (geste.g === 'dui' ? 0.75 : 1.25 + lvl.apex * 0.6) + Math.random() * 0.3;
     if (!autres.length) sommet += 0.2;
   }
-  // imprécision selon la qualité du contact
-  const err = (j.humain ? Math.pow(1 - qualite, 1.6) * 1.4 : (1 - qualite) * 0.5) + 0.06;
-  const a = Math.random() * Math.PI * 2, r = Math.random() * err;
-  arrivee.x += Math.cos(a) * r; arrivee.z += Math.sin(a) * r;
+  // erreur de timing e (−1 = trop tôt … 0 = parfait … +1 = trop tard) : trop tard = frappe plus forte (trop long),
+  // trop tôt = plus faible (trop court) ; dans les deux cas la direction dévie d'autant
+  if (e === null) {   // ordinateur : erreur au hasard selon le niveau ; ancien mode : selon la qualité du contact
+    const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+    e = THREE.MathUtils.clamp(j.humain ? Math.sign(g) * (1 - qualite) : g * lvl.iaE, -1, 1);
+  }
+  const ex = Math.abs(e) < 0.12 ? 0 : e;
+  if (intention === 'passe') {
+    const D = new THREE.Vector3(arrivee.x - j.pos.x, 0, arrivee.z - j.pos.z);
+    D.applyAxisAngle(UP, -0.33 * ex + (Math.random() - 0.5) * 0.03).multiplyScalar(1 + 0.5 * ex);
+    arrivee.x = j.pos.x + D.x; arrivee.z = j.pos.z + D.z;
+  } else {
+    const { f, r } = repere(j);
+    arrivee.addScaledVector(f, 0.55 * ex).addScaledVector(r, 0.35 * ex);
+  }
   cau.v.copy(viser(cau.p, arrivee, sommet));
   etat.destinataire = cible;
-  if (j.humain) pop(qualite > 0.72 ? 'Tuyệt vời!' : qualite > 0.4 ? 'Đẹp' : 'Suýt hỏng…');
+  if (j.humain) pop(!ex ? 'Tuyệt vời!' : ex > 0 ? (ex > 0.5 ? 'Muộn – đá quá mạnh' : 'Hơi muộn') : (ex < -0.5 ? 'Sớm – đá quá nhẹ' : 'Hơi sớm'));
   afficherChaine();
 }
 function choisirCible(j) {
@@ -469,6 +505,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'Tab') { e.preventDefault(); changerCible(); }
   else if (['1', '2', '3'].includes(k)) { const a = joueurs.filter(x => !x.humain)[+k - 1]; if (a) etat.cible = a; }
   else if (k === 'p' || e.key === 'Escape') basculerPause();
+  else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); reglerBarre(hauteurBarre + (e.key === 'PageUp' ? 0.1 : -0.1)); }
   touches.add(e.code);
 });
 addEventListener('keyup', e => touches.delete(e.code));
@@ -549,7 +586,7 @@ function maj(dtReel) {
     if (!j.geste) j.pos.addScaledVector(j.vel, dt);
     j.pos.x = THREE.MathUtils.clamp(j.pos.x, -9, 9); j.pos.z = THREE.MathUtils.clamp(j.pos.z, -9, 9);
     // regarder le cầu (ou le centre)
-    if (!j.geste) {
+    if (!j.geste && !(j.plan && j.plan.g === 'ngang' && etat.destinataire === j)) {
       const cx = etat.phase === 'service' && etat.serveur === j ? -j.maison.x : cau.p.x, cz = etat.phase === 'service' && etat.serveur === j ? -j.maison.z : cau.p.z;
       const tx = etat.phase === 'service' && etat.serveur === j ? j.pos.x + cx : cx, tz = etat.phase === 'service' && etat.serveur === j ? j.pos.z + cz : cz;
       if (Math.hypot(tx - j.pos.x, tz - j.pos.z) > 0.3) {
@@ -577,7 +614,9 @@ function maj(dtReel) {
       j.objet.position.copy(j.pos); j.objet.updateMatrixWorld(true);
       G0.t += dt;
       const c = poserGeste(j, G0.g, G0.s, poids(G0.t, tc));
-      if (!G0.frappe && cau.libre && G0.t >= tc + FENETRE[0] && G0.t <= tc + FENETRE[1] && etat.horloge - etat.tDernierCoup > 0.2) {
+      if (G0.force === 'ok' && !G0.frappe && cau.libre && G0.t >= tc) {
+        G0.frappe = true; cau.p.copy(c).addScaledVector(UP, 0.02); frappeReussie(j, 1 - Math.abs(G0.e), G0.e);
+      } else if (!G0.force && !G0.frappe && cau.libre && G0.t >= tc + FENETRE[0] && G0.t <= tc + FENETRE[1] && etat.horloge - etat.tDernierCoup > 0.2) {
         const R = (j.humain ? etat.niveau.R : 0.34) * (G0.g === 'dau' ? 0.85 : 1);
         const d = c.distanceTo(cau.p);
         if (d < R) { G0.frappe = true; cau.p.copy(c).addScaledVector(UP, 0.02); frappeReussie(j, 1 - d / R); }
@@ -595,9 +634,10 @@ function maj(dtReel) {
   else if (cau.v.lengthSq() > 0.05) { _q.setFromUnitVectors(UP, cau.v.clone().normalize().negate()); _q2.setFromAxisAngle(UP, cau.spin); cau.objet.quaternion.slerp(_q.multiply(_q2), Math.min(1, dt * 14)); }
   ombreCau.position.set(cau.p.x, 0.006, cau.p.z); ombreCau.material.opacity = 0.35 * Math.max(0.2, 1 - cau.p.y / 6);
   const pourMoi = etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && cau.v.y < 4.5;
-  const x = pourMoi && croisement(cau.p, cau.v, 0.55);
-  anneauChute.visible = !!x;
+  let x = pourMoi && croisement(cau.p, cau.v, 0.55);
   barreTiming(x);
+  if (x && etat.timing) x = etat.timing.choix.x;
+  anneauChute.visible = !!x;
   if (x) { anneauChute.position.x = x.p.x; anneauChute.position.z = x.p.z; }
   const cib = etat.cible;
   anneauCible.visible = !!cib && joueurs.length > 1;
@@ -617,14 +657,29 @@ function maj(dtReel) {
 // thanh căn thời điểm (kiểu golf) : le curseur avance vers la zone verte ; quand il y est, c'est le moment de frapper
 const barre = $('barre'), zone = $('bzone'), curseur = $('bcur'), btxt = $('btxt');
 const SPAN = 1.1;   // secondes représentées par une demi-barre
+let hauteurBarre = +(localStorage.getItem('dacau-hbarre') || 1.1);
+const _sc = new THREE.Vector3();
+function placerBarre() {
+  // à côté de mon personnage, à la hauteur choisie (mètres au-dessus du sol)
+  const rc = new THREE.Vector3(); camera.getWorldDirection(rc); rc.crossVectors(rc, UP).normalize();
+  _sc.copy(moi.pos).addScaledVector(UP, hauteurBarre).addScaledVector(rc, 0.95).project(camera);
+  const x = THREE.MathUtils.clamp((_sc.x + 1) / 2 * innerWidth, 130, innerWidth - 130), y = THREE.MathUtils.clamp((1 - _sc.y) / 2 * innerHeight, 70, innerHeight - 40);
+  barre.style.left = x + 'px'; barre.style.top = y + 'px';
+}
+function reglerBarre(h) { hauteurBarre = THREE.MathUtils.clamp(Math.round(h * 20) / 20, 0.2, 2.4); localStorage.setItem('dacau-hbarre', hauteurBarre); $('hBarre').value = hauteurBarre; $('hBarreV').textContent = hauteurBarre.toFixed(2) + ' m'; }
+reglerBarre(hauteurBarre); $('hBarre').oninput = e => reglerBarre(+e.target.value);
 function barreTiming(x) {
   const actif = moi && etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && !moi.geste && etat.horloge - etat.tDernierCoup > 0.15;
-  if (!actif || !x) { barre.style.opacity = actif ? 0.35 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
-  const c = moi.contacts['maTrong1'][1], R = etat.niveau.R * 0.9, tc = GESTES.maTrong.tc;
+  if (moi) placerBarre();
+  if (!actif || !x) { etat.timing = null; barre.style.opacity = actif ? 0.35 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
+  const choix = choisirGeste(moi, etat.niveau.aide, etat.timing?.choix);
+  if (!choix) { etat.timing = null; barre.style.opacity = 0; return; }
+  const c = moi.contacts[choix.g + choix.s][1], R = etat.niveau.R * 0.9, tc = GESTES[choix.g].tc;
+  x = choix.x;
   // instants où le cầu entre puis sort de la bande de frappe (en descendant)
   _pp.copy(cau.p); _pv.copy(cau.v); let tA = null, tB = null; const dt = 1 / 120;
   for (let t = 0; t < 4; t += dt) { pas(_pp, _pv, dt); if (_pv.y < 0) { if (tA === null && _pp.y <= c + R) tA = t; if (_pp.y <= c - R) { tB = t; break; } } }
-  if (tA === null) { barre.style.opacity = 0; barre.classList.remove('ok'); return; }
+  if (tA === null) { etat.timing = null; barre.style.opacity = 0; barre.classList.remove('ok'); return; }
   if (tB === null) tB = tA + 0.1;
   // la frappe a lieu entre tc + FENETRE[0] et tc + FENETRE[1] après l'appui (temps du jeu)
   const t1 = tA - tc - FENETRE[1], t2 = tB - tc - FENETRE[0];
@@ -636,9 +691,10 @@ function barreTiming(x) {
   curseur.style.left = pos + '%';
   const dedans = mid - demi <= 0 && mid + demi >= 0;
   // trop loin du cầu : même au bon moment, l'aide au placement ne suffira pas
-  const cp = contactPrevu(moi, 'maTrong', 1), loin = Math.hypot(x.p.x - cp.x, x.p.z - cp.z) > etat.niveau.aide + R * 0.8;
+  const loin = choix.ecart > etat.niveau.aide + R * 0.8;
+  etat.timing = { choix, mid, demi, loin };
   barre.classList.toggle('ok', dedans && !loin);
-  btxt.textContent = loin ? 'Chạy lại vòng vàng!' : dedans ? 'ĐÁ!' : (mid + demi < 0 ? 'Muộn rồi' : '');
+  btxt.textContent = loin ? 'Chạy lại vòng vàng!' : dedans ? GESTES[choix.g].nom + ' — ĐÁ!' : (mid + demi < 0 ? 'Muộn rồi' : GESTES[choix.g].nom);
 }
 
 function tombe() {
@@ -666,7 +722,9 @@ function iaJoueur(j, dt) {
   if (etat.phase === 'jeu' && cau.libre && etat.destinataire === j && !j.geste && etat.horloge - etat.tDernierCoup > 0.05) {
     if (!j.plan) {
       const tang = j.touches === 0 && joueurs.length > 1 ? Math.random() < 0.35 : j.touches === 0 && joueurs.length === 1;
-      j.plan = { g: Math.random() < 0.12 && j.touches === 0 ? 'dui' : 'maTrong', err: (Math.random() + Math.random() + Math.random() - 1.5) * etat.niveau.iaErr * 2, intention: tang ? 'tang' : 'passe', s: Math.random() < 0.5 ? 1 : -1 };
+      const tirage = Math.random();   // l'ordinateur varie ses gestes
+      const g = tirage < 0.5 ? 'maTrong' : tirage < 0.6 ? 'mu' : tirage < 0.7 ? 'cao' : tirage < 0.8 ? 'ngang' : tirage < 0.9 ? 'xa' : (j.touches === 0 ? 'dui' : 'maTrong');
+      j.plan = { g, err: (Math.random() + Math.random() + Math.random() - 1.5) * etat.niveau.iaErr * 2, intention: tang ? 'tang' : 'passe', s: Math.random() < 0.5 ? 1 : -1 };
       if (j.plan.g === 'dui') j.plan.intention = 'tang';
     }
     const P = j.plan, c = j.contacts[P.g + P.s];
@@ -675,6 +733,7 @@ function iaJoueur(j, dt) {
       // se placer pour que le point de contact soit sous le cầu, face à son arrivée
       const vh = new THREE.Vector3(cau.v.x, 0, cau.v.z);
       const yaw = vh.lengthSq() > 0.04 ? Math.atan2(vh.z, -vh.x) : j.yaw;
+      if (P.g === 'ngang') j.yaw = yaw;   // le coup de côté se fait sans se tourner vers le cầu
       const f = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), r = new THREE.Vector3().crossVectors(f, UP);
       const pied = x.p.clone().addScaledVector(f, -c[0]).addScaledVector(r, -c[2]);
       vers2(pied.x, pied.z, 3.6);

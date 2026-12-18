@@ -33,14 +33,13 @@ table.t td:first-child{white-space:nowrap;color:#ffd277}
 kbd{background:#e8edf4;color:#1d2430;border-radius:4px;padding:0 5px;font:600 12px/1.6 monospace}
 .note{font-size:13px;color:#9fb0c6}
 a{color:#ffd277}
-#barre{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(420px,70vw);height:22px;border-radius:11px;background:#000a;border:2px solid #fff8;opacity:0;transition:opacity .15s;pointer-events:none}
+#barre{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(240px,46vw);height:22px;border-radius:11px;background:#000a;border:2px solid #fff8;opacity:0;transition:opacity .15s;pointer-events:none}
 #bzone{position:absolute;top:2px;bottom:2px;background:#3fcf7a;border-radius:7px}
 #bmilieu{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:#fff;margin-left:-1px}
 #bcur{position:absolute;top:-7px;width:8px;height:32px;margin-left:-4px;background:#ffd277;border-radius:4px;box-shadow:0 0 6px #000}
 #barre.ok{border-color:#3fcf7a;box-shadow:0 0 14px #3fcf7a}
-#btxt{position:absolute;left:0;right:0;top:-30px;text-align:center;font-weight:800;font-size:18px;text-shadow:0 2px 6px #000}
+#btxt{position:absolute;left:-60px;right:-60px;top:-28px;text-align:center;font-weight:800;font-size:16px;white-space:nowrap;text-shadow:0 2px 6px #000}
 #barre.ok #btxt{color:#7dffb0}
-.mobile #barre{bottom:auto;top:132px}
 @media (max-width:600px){#hautD a,#hautD button{padding:6px 9px;font-size:12px}#hud .pill{padding:5px 10px}}
 #tactile{display:none}
 .mobile #tactile{display:block}
@@ -78,13 +77,17 @@ a{color:#ffd277}
     <div class="choix" data-k="niveau"><button data-v="facile">Dễ</button><button data-v="normal">Vừa</button><button data-v="difficile">Khó</button></div>
     <p class="note" id="niveauNote"></p>
   </fieldset>
+  <fieldset><legend>Thanh thời điểm</legend>
+    <label style="display:flex;gap:10px;align-items:center">Độ cao <input type="range" id="hBarre" min="0.2" max="2.4" step="0.05" style="flex:1"> <span id="hBarreV"></span></label>
+    <p class="note">Thanh nằm cạnh nhân vật của bạn, ở độ cao này so với mặt sân (trong lúc chơi: phím <kbd>PgUp</kbd> / <kbd>PgDn</kbd>).</p>
+  </fieldset>
   <fieldset><legend>Cách chơi</legend>
     <table class="t">
       <tr><td><kbd>Space</kbd></td><td><b>Chuyền</b>: đá cầu sang bạn đang được chọn (vòng xanh dưới chân).</td></tr>
       <tr><td><kbd>F</kbd></td><td><b>Tâng</b>: tâng cầu cho chính mình (cầu bay lên trước mặt).</td></tr>
       <tr><td><kbd>W A S D</kbd>, mũi tên</td><td>Chạy đến dưới quả cầu. Vòng vàng trên sân cho biết cầu sẽ rơi ở đâu.</td></tr>
       <tr><td><kbd>Tab</kbd>, bấm chuột</td><td>Chọn người nhận cầu. Kéo chuột: xoay góc nhìn, con lăn: phóng to / thu nhỏ.</td></tr>
-      <tr><td>Đá đúng lúc</td><td>Nhìn thanh thời điểm: vạch vàng chạy vào vùng xanh (chữ <b>ĐÁ!</b>) thì bấm. Bấm khi cầu rơi đến tầm chân. Động tác tự chọn theo độ cao của cầu: <i>mu bàn chân</i> (cầu thấp), <i>má trong</i>, <i>đùi</i>, <i>đánh đầu</i> (cầu cao).</td></tr>
+      <tr><td>Đá đúng lúc</td><td>Nhìn thanh thời điểm cạnh nhân vật: vạch vàng chạy vào vùng xanh (chữ <b>ĐÁ!</b>) thì bấm. Đúng giữa: cầu tới đúng chỗ bạn kia. Muộn: đá mạnh, cầu bay xa và lệch. Sớm: đá nhẹ, cầu rơi ngắn và lệch. Ngoài vùng xanh: trượt, cầu rơi. Bấm khi cầu rơi đến tầm chân. Động tác tự chọn theo chỗ cầu tới: <i>má trong</i>, <i>mu bàn chân</i>, <i>má trong cao</i>, <i>đá ngang</i> (cầu ở bên), <i>đá vươn</i> (cầu ở xa phía trước), <i>đỡ đùi</i>, <i>đánh đầu</i>.</td></tr>
       <tr><td>Điện thoại</td><td>Cần điều khiển bên trái, nút <b>Chuyền</b> và <b>Tâng</b> bên phải, chạm vào một bạn để chọn người nhận.</td></tr>
     </table>
     <p class="note">Nhân vật của bạn là nhân vật đã tạo ở trang <a href="../v7/personnage.html">Nhân vật của tôi</a> (v7) trên cùng máy này.</p>
