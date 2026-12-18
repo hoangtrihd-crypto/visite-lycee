@@ -484,11 +484,10 @@ function frappeReussie(j, qualite, e = null) {
   if (!autres.length || geste.g === 'dui') intention = 'tang';
   if (intention === 'passe') {
     cible = j.humain ? (etat.cible || autres[0]) : choisirCible(j);
-    const { f } = repere(cible);
-    const vise = cible.pos.clone();
-    if (cible.humain) vise.copy(cible.maison);   // vers ma place, pas vers moi s'il court
-    arrivee = vise.addScaledVector(new THREE.Vector3(-cible.maison.x, 0, -cible.maison.z).normalize(), autres.length ? 0.35 : 0);
-    if (!isFinite(arrivee.x)) arrivee = cible.pos.clone().addScaledVector(f, 0.35);
+    // vers l'endroit où se trouve le joueur visé (pas sa place dans le cercle), juste devant lui, côté passeur
+    const versPasseur = new THREE.Vector3(j.pos.x - cible.pos.x, 0, j.pos.z - cible.pos.z);
+    arrivee = cible.pos.clone();
+    if (versPasseur.lengthSq() > 1e-4) arrivee.addScaledVector(versPasseur.normalize(), 0.3 * cible.taille / 1.65);
     arrivee.y = 0.55;
     const d = arrivee.distanceTo(j.pos);
     sommet = 2.4 + d * 0.18 + lvl.apex + (Math.random() - 0.5) * 0.5;
@@ -499,6 +498,7 @@ function frappeReussie(j, qualite, e = null) {
     sommet = cau.p.y + (geste.g === 'dui' ? 0.75 : 1.25 + lvl.apex * 0.6) + Math.random() * 0.3;
     if (!autres.length) sommet += 0.2;
   }
+  etat.vise = arrivee.clone();   // point idéal, pour savoir qui est fautif si le cầu tombe
   // erreur de timing e (−1 = trop tôt … 0 = parfait … +1 = trop tard) : trop tard = frappe plus forte (trop long),
   // trop tôt = plus faible (trop court) ; dans les deux cas la direction dévie d'autant
   if (e === null) {   // ordinateur : erreur au hasard selon le niveau ; ancien mode : selon la qualité du contact
@@ -776,7 +776,8 @@ function tombe() {
   // fautif : le destinataire, sauf si le cầu est tombé loin de lui (passe ratée)
   let fautif = etat.destinataire || etat.dernier || moi;
   if (etat.dernier && etat.destinataire && etat.destinataire !== etat.dernier) {
-    const d = Math.hypot(cau.p.x - etat.destinataire.maison.x, cau.p.z - etat.destinataire.maison.z);
+    const ref = etat.vise || etat.destinataire.pos;
+    const d = Math.hypot(cau.p.x - ref.x, cau.p.z - ref.z);
     if (d > 2.6 && !etat.destinataire.humain) fautif = etat.dernier;
     if (d > 3.4) fautif = etat.dernier;
   }
