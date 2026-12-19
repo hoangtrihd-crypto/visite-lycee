@@ -208,6 +208,7 @@ function remplirFichiers() {
   const ul = $('listeFichiers');
   ul.innerHTML = '';
   $('blocFichiers').style.display = fichiersOuverts.length ? '' : 'none';
+  $('aucunFichier').style.display = fichiersOuverts.length ? 'none' : '';
   $('nbFichiers').textContent = fichiersOuverts.length > 1 ? ' (' + fichiersOuverts.length + ')' : '';
   for (const e of fichiersOuverts) {
     const li = document.createElement('li');
@@ -548,7 +549,7 @@ $('capture').onclick = () => {
 };
 
 // ---------- Fichiers ----------
-$('ouvrir').onclick = () => $('choix').click();
+$('ouvrir').onclick = $('ouvrir2').onclick = () => $('choix').click();
 $('choix').onchange = () => { if ($('choix').files.length) ouvrirFichiers($('choix').files, false); $('choix').value = ''; };
 $('ajoutAnim').onclick = () => $('choixAnim').click();
 $('choixAnim').onchange = () => { if ($('choixAnim').files.length) ouvrirFichiers($('choixAnim').files, true); $('choixAnim').value = ''; };
