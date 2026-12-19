@@ -19,13 +19,18 @@ button, select { background: #353c47; color: var(--texte); border: 1px solid var
 button:hover { background: #414a57; }
 button.principal { background: var(--accent); color: #1b1b1b; border-color: var(--accent); font-weight: 600; }
 .rangee { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-#listeAnims { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 6px; }
-#listeAnims li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #2f353e; }
-#listeAnims li:last-child { border-bottom: 0; }
-#listeAnims li:hover { background: #2d333c; }
-#listeAnims li.actif { background: #4a3a22; }
-#listeAnims .nom { font-weight: 600; word-break: break-all; }
-#listeAnims .duree { grid-column: 2; color: var(--doux); font-size: 12px; }
+#listeFichiers .actif { background: #23415a; }
+#listeFichiers li { grid-template-columns: 1fr auto; }
+#listeFichiers .duree { grid-column: 1; }
+.fermer { padding: 0 7px; line-height: 1.3; background: transparent; border-color: transparent; color: var(--doux); }
+.fermer:hover { color: #fff; background: #c0504d; }
+.liste { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 6px; }
+.liste li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #2f353e; }
+.liste li:last-child { border-bottom: 0; }
+.liste li:hover { background: #2d333c; }
+.liste li.actif { background: #4a3a22; }
+.liste .nom { font-weight: 600; word-break: break-all; }
+.liste .duree { grid-column: 2; color: var(--doux); font-size: 12px; }
 #aucuneAnim { color: var(--doux); font-style: italic; }
 .lecteur { display: flex; gap: 4px; align-items: center; margin-top: 8px; }
 .lecteur button { width: 38px; padding: 5px 0; }
@@ -61,7 +66,7 @@ body.sansPanneau #basculer { right: 10px; }
 </head>
 <body>
 <div id="vue"></div>
-<div id="accueil"><div><b>Bấm để mở file .glb / .gltf</b>hoặc kéo thả file vào cửa sổ này<br><small>(file .gltf: thả cùng lúc với file .bin và các ảnh texture)</small></div></div>
+<div id="accueil"><div><b>Bấm để mở file .glb / .gltf</b>chọn được nhiều file cùng lúc (giữ Ctrl), hoặc kéo thả file vào cửa sổ này<br><small>(file .gltf: thả cùng lúc với file .bin và các ảnh texture)</small></div></div>
 <button id="basculer" title="Ẩn / hiện bảng điều khiển (H)" onclick="document.body.classList.toggle('sansPanneau')">☰</button>
 <div id="message"></div>
 
@@ -72,12 +77,16 @@ body.sansPanneau #basculer { right: 10px; }
     <button class="principal" id="ouvrir">Mở file…</button>
     <button id="ajoutAnim" title="Lấy animation từ một file GLB khác (cùng bộ xương) và thêm vào mô hình đang xem">+ Animation từ file khác</button>
   </div>
+  <div id="blocFichiers" style="display:none">
+    <h2>File đã mở<span id="nbFichiers"></span></h2>
+    <ul id="listeFichiers" class="liste"></ul>
+  </div>
   <input type="file" id="choix" accept=".glb,.gltf,.vrm,.bin,.png,.jpg,.jpeg,.webp,.ktx2" multiple hidden>
   <input type="file" id="choixAnim" accept=".glb,.gltf,.bin" multiple hidden>
 
   <h2>Animation</h2>
   <div id="aucuneAnim">Không có animation.</div>
-  <ul id="listeAnims"></ul>
+  <ul id="listeAnims" class="liste"></ul>
   <div class="lecteur">
     <button id="arriere" title="Lùi 1 khung hình (←)">⏮</button>
     <button id="lecture" title="Chạy / dừng (Space)">▶</button>
@@ -129,7 +138,7 @@ body.sansPanneau #basculer { right: 10px; }
   <div class="aide">
     Chuột trái: xoay · chuột phải: dời · lăn: zoom<br>
     <kbd>Space</kbd> chạy/dừng · <kbd>←</kbd><kbd>→</kbd> từng khung hình · <kbd>↑</kbd><kbd>↓</kbd> đổi animation<br>
-    <kbd>F</kbd> vừa khung · <kbd>G</kbd> lưới · <kbd>K</kbd> xương · <kbd>W</kbd> khung dây · <kbd>O</kbd> mở file · <kbd>H</kbd> ẩn bảng<br>
+    <kbd>F</kbd> vừa khung · <kbd>G</kbd> lưới · <kbd>K</kbd> xương · <kbd>W</kbd> khung dây · <kbd>O</kbd> mở file · <kbd>Tab</kbd> / <kbd>PageDown</kbd> file kế tiếp · <kbd>H</kbd> ẩn bảng<br>
     Bấm vào tên animation để chạy riêng nó; đánh dấu ô vuông để chạy chồng nhiều animation.<br>
     Giữ <kbd>Shift</kbd> khi thả file = chỉ thêm animation của file đó vào mô hình đang xem.
   </div>

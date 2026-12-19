@@ -92,23 +92,34 @@ function message(txt, erreur) {
   m.classList.toggle('erreur', !!erreur);
 }
 
+let fichiersOuverts = [];   // {nom, octets, gltf, modele, mixer, squelette, clips, actif, enPause, poseInitiale}
+let courant = null;
+
 async function ouvrirFichiers(liste, ajouterAnims) {
   const fichiers = [...liste];
-  const principal = fichiers.find((f) => /\.(glb|gltf|vrm)$/i.test(f.name));
-  if (!principal) { message('Không thấy file .glb hoặc .gltf trong các file đã chọn.', true); return; }
-  const octets = fichiers.reduce((s, f) => s + (/\.(glb|gltf|vrm)$/i.test(f.name) || /\.bin$/i.test(f.name) ? f.size : 0), 0);
-  message('Đang mở ' + principal.name + ' …');
-  try {
-    const loader = nouveauLoader(fichiers);
-    const buf = await principal.arrayBuffer();
-    const gltf = await new Promise((ok, ko) => loader.parse(buf, '', ok, ko));
-    if (ajouterAnims) ajouterAnimations(gltf.animations, principal.name);
-    else afficher(gltf, principal.name, octets || principal.size);
-    message('');
-  } catch (e) {
-    console.error(e);
-    message('Lỗi khi mở file: ' + (e.message || e), true);
+  const principaux = fichiers.filter((f) => /\.(glb|gltf|vrm)$/i.test(f.name));
+  if (!principaux.length) { message('Không thấy file .glb hoặc .gltf trong các file đã chọn.', true); return; }
+  const loader = nouveauLoader(fichiers);
+  let premier = null, erreurs = [];
+  for (let i = 0; i < principaux.length; i++) {
+    const f = principaux[i];
+    message('Đang mở ' + f.name + (principaux.length > 1 ? ` (${i + 1}/${principaux.length})` : '') + ' …');
+    try {
+      const buf = await f.arrayBuffer();
+      const gltf = await new Promise((ok, ko) => loader.parse(buf, '', ok, ko));
+      if (ajouterAnims) { ajouterAnimations(gltf.animations, f.name); continue; }
+      let octets = f.size;
+      if (/\.gltf$/i.test(f.name)) octets += fichiers.filter((x) => /\.bin$/i.test(x.name)).reduce((s, x) => s + x.size, 0);
+      const e = creerEntree(gltf, f.name, octets);
+      premier = premier || e;
+    } catch (err) {
+      console.error(err);
+      erreurs.push(f.name + ': ' + (err.message || err));
+    }
   }
+  if (premier) activer(premier);
+  remplirFichiers();
+  message(erreurs.length ? 'Lỗi khi mở file — ' + erreurs.join(' ; ') : '', erreurs.length > 0);
 }
 
 async function ouvrirURL(url) {
@@ -119,54 +130,110 @@ async function ouvrirURL(url) {
     const buf = await r.arrayBuffer();
     const base = url.substring(0, url.lastIndexOf('/') + 1);
     const gltf = await new Promise((ok, ko) => nouveauLoader().parse(buf, base, ok, ko));
-    afficher(gltf, decodeURIComponent(url.split('/').pop()), buf.byteLength);
+    activer(creerEntree(gltf, decodeURIComponent(url.split('/').pop()), buf.byteLength));
+    remplirFichiers();
     message('');
   } catch (e) {
     message('Không tải được: ' + (e.message || e), true);
   }
 }
 
-function vider() {
-  if (!modele) return;
-  mixer?.stopAllAction();
-  scene.remove(modele);
-  if (squelette) { scene.remove(squelette); squelette.dispose(); squelette = null; }
-  modele.traverse((o) => {
-    o.geometry?.dispose();
-    const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
-    for (const m of ms) {
-      for (const k in m) if (m[k]?.isTexture) m[k].dispose();
-      m.dispose();
-    }
-  });
-  modele = null; mixer = null; clips = []; actif = [];
+function creerEntree(gltf, nom, octets) {
+  const m = gltf.scene || gltf.scenes[0];
+  m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const pose = [];
+  m.traverse((o) => pose.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]));
+  const mx = new THREE.AnimationMixer(m);
+  mx.addEventListener('finished', () => majBoutons());
+  const e = { nom, octets, gltf, modele: m, mixer: mx, squelette: new THREE.SkeletonHelper(m),
+    clips: gltf.animations.map((clip) => ({ clip, action: mx.clipAction(clip), source: null })),
+    actif: [], enPause: false, poseInitiale: pose, vu: false };
+  fichiersOuverts.push(e);
+  return e;
 }
 
-function afficher(gltf, nom, octets) {
-  vider();
-  modele = gltf.scene || gltf.scenes[0];
-  scene.add(modele);
-  modele.traverse((o) => {
-    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
-  });
-  poseInitiale = [];
-  modele.traverse((o) => poseInitiale.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]));
-  mixer = new THREE.AnimationMixer(modele);
-  mixer.addEventListener('finished', () => majBoutons());
-  squelette = new THREE.SkeletonHelper(modele);
+function ranger() {
+  if (!courant) return;
+  courant.actif = actif; courant.enPause = enPause;
+  courant.camera = [camera.position.clone(), controls.target.clone()];
+  scene.remove(courant.modele, courant.squelette);
+}
+
+function activer(e) {
+  if (e === courant) return;
+  ranger();
+  courant = e;
+  modele = e.modele; mixer = e.mixer; squelette = e.squelette; clips = e.clips;
+  actif = e.actif; enPause = e.enPause; poseInitiale = e.poseInitiale;
+  scene.add(modele, squelette);
   squelette.visible = $('optSquelette').checked;
-  scene.add(squelette);
-  $('nomFichier').textContent = nom;
-  document.title = nom + ' — Xem GLB';
+  mixer.timeScale = +$('vitesse').value;
+  $('nomFichier').textContent = e.nom;
+  document.title = e.nom + ' — Xem GLB';
   appliquerFilDeFer();
   cadrer(true);
-  remplirInfos(gltf, octets);
-  clips = [];
-  ajouterAnimations(gltf.animations, null);
+  if (e.camera) { camera.position.copy(e.camera[0]); controls.target.copy(e.camera[1]); controls.update(); }
+  remplirInfos(e.gltf, e.octets);
+  remplirListe();
   remplirMorphs();
   $('accueil').style.display = 'none';
-  if (clips.length) jouerSeul(0);
+  if (!e.vu) { e.vu = true; if (clips.length) jouerSeul(0); }
   majBoutons();
+  remplirFichiers();
+}
+
+function fermer(e) {
+  const i = fichiersOuverts.indexOf(e);
+  if (i < 0) return;
+  if (e === courant) { ranger(); courant = null; modele = null; mixer = null; squelette = null; clips = []; actif = []; }
+  fichiersOuverts.splice(i, 1);
+  e.mixer.stopAllAction();
+  e.squelette.dispose();
+  e.modele.traverse((o) => {
+    o.geometry?.dispose();
+    for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); }
+  });
+  if (!courant) {
+    const suivant = fichiersOuverts[Math.min(i, fichiersOuverts.length - 1)];
+    if (suivant) activer(suivant);
+    else {
+      $('nomFichier').textContent = ''; document.title = 'Xem GLB'; $('infos').innerHTML = '';
+      remplirListe(); remplirMorphs(); majBoutons(); $('accueil').style.display = '';
+    }
+  }
+  remplirFichiers();
+}
+
+function remplirFichiers() {
+  const ul = $('listeFichiers');
+  ul.innerHTML = '';
+  $('blocFichiers').style.display = fichiersOuverts.length ? '' : 'none';
+  $('nbFichiers').textContent = fichiersOuverts.length > 1 ? ' (' + fichiersOuverts.length + ')' : '';
+  for (const e of fichiersOuverts) {
+    const li = document.createElement('li');
+    li.classList.toggle('actif', e === courant);
+    const nom = document.createElement('span');
+    nom.className = 'nom';
+    nom.textContent = e.nom;
+    const d = document.createElement('span');
+    d.className = 'duree';
+    d.textContent = fmtOctets(e.octets) + ' · ' + (e.clips.length ? e.clips.length + ' animation' : 'không animation');
+    const x = document.createElement('button');
+    x.className = 'fermer';
+    x.textContent = '×';
+    x.title = 'Đóng file này';
+    x.onclick = (ev) => { ev.stopPropagation(); fermer(e); };
+    li.append(nom, x, d);
+    li.onclick = () => activer(e);
+    ul.appendChild(li);
+  }
+  ul.querySelector('.actif')?.scrollIntoView({ block: 'nearest' });
+}
+
+function changerFichier(sens) {
+  if (fichiersOuverts.length < 2) return;
+  const i = fichiersOuverts.indexOf(courant);
+  activer(fichiersOuverts[(i + sens + fichiersOuverts.length) % fichiersOuverts.length]);
 }
 
 function ajouterAnimations(anims, source) {
@@ -176,6 +243,7 @@ function ajouterAnimations(anims, source) {
     clips.push({ clip, action, source });
   }
   remplirListe();
+  if (source) remplirFichiers();
   if (source && anims?.length) {
     jouerSeul(clips.length - anims.length);
     // Vérifie que les pistes trouvent des os
@@ -512,6 +580,8 @@ addEventListener('keydown', (e) => {
     const i = clips.findIndex((c) => c.action === principale());
     jouerSeul(((i < 0 ? 0 : i) + (k === 'arrowdown' ? 1 : -1) + clips.length) % clips.length);
   }
+  else if (k === 'pagedown' || k === 'tab') { e.preventDefault(); changerFichier(e.shiftKey ? -1 : 1); }
+  else if (k === 'pageup') { e.preventDefault(); changerFichier(-1); }
   else if (k === 'f') cadrer(false);
   else if (k === 'g') { $('optGrille').click(); }
   else if (k === 'k') { $('optSquelette').click(); }
