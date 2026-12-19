@@ -119,7 +119,7 @@ export function initMulti(ctx) {
       const cible = H2T(d.x, d.y, d.z);
       if (a.pos.distanceTo(cible) > 400) a.pos.copy(cible); else a.pos.lerp(cible, Math.min(1, dt * 8));
       let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
-      const visible = !d.co;   // assis à une table : on le voit à la table (s'il joue avec moi)
+      const visible = !d.co && !ctx.DC?.actif;   // assis à une table : on le voit à la table ; pendant le đá cầu : seulement les joueurs du sân
       if (a.p) {
         a.p.objet.visible = visible;
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0); }
@@ -212,6 +212,7 @@ export function initMulti(ctx) {
     if (inv.type === 'moi') montrerInvitation(de, inv);
     else if (inv.type === 'reponse') {
       clearTimeout(attente.get(de)); attente.delete(de);
+      R.remove(`invitations/${moiUid}/${de}`);   // réponse lue : on l'efface
       if (inv.ok && inv.partie) { if (inv.jeu === 'dacau') rejoindreDaCau(inv.partie); else if (tablesData.has(inv.partie)) asseoir(inv.partie); else asseoirApres = inv.partie; }
       else ctx.indice(`${inv.nom} không nhận lời lúc này.`, 3000);
     }
@@ -363,7 +364,8 @@ export function initMulti(ctx) {
 
   // ---------- đá cầu à plusieurs (dacau/{id}) ----------
   function creerDaCau(de, inv) {
-    const a = autres.get(de); if (!a) return;
+    const a = autres.get(de);
+    if (!a) { ctx.indice('Không thấy người mời nữa (có thể bạn ấy vừa thoát).', 3500); return; }
     const moiP = H2T(P.pos[0], P.pos[1], P.pos[2] - EXT[2]), luiP = H2T(a.d.x, a.d.y, a.d.z);
     const centre = moiP.clone().lerp(luiP, 0.5);
     if (moiP.distanceTo(luiP) > 8 * UNITE) centre.copy(luiP);   // trop loin : le sân autour de l'inviteur
@@ -372,46 +374,127 @@ export function initMulti(ctx) {
     if (!t.start) hc[2] = t.end[2] - EXT[2];
     const c3 = H2T(hc[0], hc[1], hc[2]);
     let a0 = Math.atan2(luiP.z - c3.z, luiP.x - c3.x); if (!isFinite(a0)) a0 = 0;
+    const Rs = +inv.R;
+    // en ligne : seulement les deux personnes, pas de bạn máy (anh LE : « 1 bạn trước mặt »)
     const id = R.push('dacau', {
       type: 'dacau', joueurs: { [de]: 'hote', [moiUid]: 'invite' },
-      ordre: [{ id: de, nom: a.d.nom, cfg: a.d.cfg || {} }, { id: moiUid, nom, cfg: cfgPublic() }],
-      centre: hc.map(v => Math.round(v * 10) / 10), a0, R: inv.R || 2.8, nb: inv.nb ?? 1, niveau: inv.niveau || 'normal', t: R.heure(),
+      ordre: [{ id: de, nom: a.d.nom || '?', cfg: a.d.cfg || {} }, { id: moiUid, nom, cfg: cfgPublic() }],
+      centre: hc.map(v => Math.round(v * 10) / 10), a0, R: isFinite(Rs) && Rs > 0 ? Rs : 2.8, nb: 0, niveau: inv.niveau || 'normal', t: R.heure(),
     });
     R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, jeu: 'dacau', partie: id, nom, t: R.heure() });
     rejoindreDaCau(id);
   }
   function rejoindreDaCau(id) {
-    let entre = false;
-    const stop = R.ecouter('dacau/' + id, { valeur: p => { if (!p || entre) return; entre = true; stop(); demarrerDaCau(id, p); } });
+    // attention : Firebase peut appeler « valeur » tout de suite (donnée déjà en cache chez celui qui vient de l'écrire) :
+    // on ne doit pas utiliser « stop » avant qu'il existe (c'était le bug : celui qui acceptait ne voyait rien)
+    let entre = false, stop = null;
+    const minut = setTimeout(() => { if (!entre) { stop?.(); ctx.indice('Không vào được sân đá cầu (mạng chậm hoặc lỗi). Thử mời lại nhé.', 5000); } }, 15000);
+    stop = R.ecouter('dacau/' + id, { valeur: p => {
+      if (!p || entre) return; entre = true; clearTimeout(minut);
+      queueMicrotask(() => { stop?.(); try { demarrerDaCau(id, p); } catch (e) { console.error('đá cầu :', e); ctx.indice('Lỗi khi vào sân đá cầu: ' + e.message, 5000); } });
+    } });
   }
   function demarrerDaCau(id, p) {
     const role = p.joueurs?.[moiUid]; if (!role) return;
+    if (partie?.jeu === 'dacau') quitterDaCau();   // ancienne partie encore ouverte : on la ferme proprement
     if (ctx.CT.actif) ctx.CT.sortir();
-    const stops = [], debut = R.heure() - 2000;
-    partie = { id, adv: Object.keys(p.joueurs).find(u => u !== moiUid), stops, jeu: 'dacau' };
+    const stops = [], debut = R.heure() - 2000, hote = role === 'hote';
+    const adv = Object.keys(p.joueurs).find(u => u !== moiUid);
+    const lien = canalDirect(id, adv, hote);
+    partie = { id, adv, stops, jeu: 'dacau', hote, lien };
+    if (hote) R.supprimerAuDepart('dacau/' + id);   // l'hôte ferme l'onglet : la partie disparaît de la base
     const c = p.centre;
+    let tEtatFb = 0;
     const ok = ctx.batDauDaCauEnLigne({
-      centre: H2T(c[0], c[1], c[2]), a0: p.a0, R: p.R, nb: p.nb, niveau: p.niveau, ordre: p.ordre, moiId: moiUid, hote: role === 'hote',
-      envoyer: e => R.push(`dacau/${id}/evts`, { ...e, t: R.heure() }),
-      publier: d => R.set(`dacau/${id}/etats/${moiUid}`, { ...d, t: R.heure() }),
+      centre: H2T(c[0], c[1], c[2]), a0: p.a0, R: p.R, nb: 0, niveau: p.niveau, ordre: p.ordre, moiId: moiUid, hote,
+      envoyer: e => { const m = { ...e, t: R.heure() }; if (!lien.envoyer({ k: 'e', m })) R.push(`dacau/${id}/evts`, m); },
+      publier: d => {
+        const m = { ...d, t: R.heure() };
+        if (lien.envoyer({ k: 's', m })) { if (performance.now() - tEtatFb < 2000) return; tEtatFb = performance.now(); }   // nối thẳng : Firebase seulement de temps en temps
+        R.set(`dacau/${id}/etats/${moiUid}`, m);
+      },
       quitter: () => quitterDaCau(),
     });
-    if (!ok) { ctx.indice('Đang tải nhân vật, thử lại sau một chút.'); partie = null; return; }
+    if (!ok) { ctx.indice('Đang tải nhân vật, thử lại sau một chút.'); lien.fermer(); partie = null; return; }
+    lien.recevoir = (k, m) => {
+      if (k === 'e') ctx.DC.recevoirEvt(m, lien.rtt / 2000);
+      else if (k === 's') ctx.DC.recevoirEtats({ [adv]: m }, 0);
+    };
     stops.push(R.ecouter(`dacau/${id}/evts`, { ajout: (k, e) => { if (e && e.t >= debut) ctx.DC.recevoirEvt(e, (R.heure() - e.t) / 1000); } }));
-    stops.push(R.ecouter(`dacau/${id}/etats`, { valeur: v => ctx.DC.recevoirEtats(v, R.heure()) }));
-    stops.push(R.ecouter(`dacau/${id}/parti`, { ajout: uid => {
-      if (uid === moiUid) return;
-      if (p.joueurs[uid] === 'hote') { ctx.indice('Chủ sân đã rời sân: ván đá cầu kết thúc.', 4000); setTimeout(() => { if (ctx.DC.actif) ctx.DC.sortir(); }, 1500); }
-      else ctx.DC.joueurParti(uid);
-    } }));
+    stops.push(R.ecouter(`dacau/${id}/etats`, { valeur: v => { if (!lien.ouvert) ctx.DC.recevoirEtats(v, R.heure()); } }));
+    stops.push(R.ecouter(`dacau/${id}/parti`, { ajout: uid => { if (uid !== moiUid) finParAutre(uid); } }));
+    stops.push(R.ecouter(`dacau/${id}/joueurs`, { valeur: v => { if (!v && partie?.id === id) finParAutre(adv); } }));   // partie effacée par l'autre
     publier(true);
   }
+  function finParAutre(uid) {   // l'autre personne est partie : à deux, la partie s'arrête pour moi aussi
+    if (!partie || partie.jeu !== 'dacau') return;
+    const n = autres.get(uid)?.d?.nom || 'Bạn kia';
+    ctx.indice(`${n} đã thoát: ván đá cầu kết thúc.`, 4000);
+    ctx.DC.joueurParti(uid);
+    setTimeout(() => { if (ctx.DC.actif) ctx.DC.sortir(); else quitterDaCau(); }, 1500);
+  }
   function quitterDaCau() {
-    if (!partie) return;
+    if (!partie || partie.jeu !== 'dacau') return;
     const p = partie; partie = null;
-    R.set(`dacau/${p.id}/parti/${moiUid}`, true);
     p.stops.forEach(f => f());
+    p.lien?.fermer();
+    // on efface tout ce qui reste de la partie : plus personne ne revoit les joueurs d'avant
+    Promise.resolve(R.set(`dacau/${p.id}/parti/${moiUid}`, true)).catch(() => {}).then(() => R.remove(`dacau/${p.id}`)).catch(() => {});
+    R.remove(`invitations/${moiUid}/${p.adv}`); R.remove(`signal/${moiUid}/${p.adv}`);
     publier(true);
+  }
+
+  // ---------- nối thẳng hai máy (WebRTC), Firebase sert seulement à se présenter ----------
+  // signal/{lui}/{moi} = { partie, type: 'offre' | 'reponse', sdp, t } ; l'hôte fait l'offre.
+  function canalDirect(id, adv, hote) {
+    const L = { ouvert: false, rtt: 0, recevoir: null, envoyer: () => false, fermer: () => {} };
+    if (!window.RTCPeerConnection || params.get('direct') === '0') return L;
+    let pc, dc = null, fini = false, stopSig = null, ping = null, dejaRecu = false;
+    try { pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); } catch { return L; }
+    const rassembler = () => new Promise(ok => {   // attendre les adresses (sans échange au fil de l'eau)
+      if (pc.iceGatheringState === 'complete') return ok();
+      const t = setTimeout(ok, 2500);
+      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } });
+    });
+    const envoyerSig = async type => { await rassembler(); if (!fini) R.set(`signal/${adv}/${moiUid}`, { partie: id, type, sdp: pc.localDescription.sdp, t: R.heure() }); };
+    const brancher = c => {
+      dc = c;
+      c.onopen = () => {
+        L.ouvert = true; console.log('đá cầu : nối thẳng hai máy');
+        ctx.indice('Đã nối thẳng hai máy: cầu đi nhanh hơn.', 2500);
+        ping = setInterval(() => { try { c.send(JSON.stringify({ k: 'ping', t: performance.now() })); } catch {} }, 1000);
+      };
+      c.onclose = () => { L.ouvert = false; clearInterval(ping); };
+      c.onmessage = ev => {
+        let x; try { x = JSON.parse(ev.data); } catch { return; }
+        if (x.k === 'ping') { try { c.send(JSON.stringify({ k: 'pong', t: x.t })); } catch {} return; }
+        if (x.k === 'pong') { const r = performance.now() - x.t; L.rtt = L.rtt ? L.rtt * 0.7 + r * 0.3 : r; return; }
+        L.recevoir?.(x.k, x.m);
+      };
+    };
+    L.envoyer = x => { if (!L.ouvert || dc?.readyState !== 'open') return false; try { dc.send(JSON.stringify(x)); return true; } catch { return false; } };
+    L.fermer = () => { fini = true; L.ouvert = false; clearInterval(ping); stopSig?.(); try { dc?.close(); pc.close(); } catch {} };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { L.ouvert = false; console.warn('đá cầu : pas de lien direct, on reste sur Firebase'); } };
+    const recu = async (de, s) => {
+      if (fini || de !== adv || !s || s.partie !== id || dejaRecu) return;
+      if ((hote && s.type !== 'reponse') || (!hote && s.type !== 'offre')) return;
+      dejaRecu = true;
+      try {
+        if (hote) await pc.setRemoteDescription({ type: 'answer', sdp: s.sdp });
+        else {
+          await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp });
+          await pc.setLocalDescription(await pc.createAnswer());
+          envoyerSig('reponse');
+        }
+      } catch (e) { console.warn('đá cầu : signal', e); }
+    };
+    stopSig = R.ecouter('signal/' + moiUid, { ajout: recu, change: recu });
+    if (hote) {
+      brancher(pc.createDataChannel('dacau', { ordered: true }));
+      pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => envoyerSig('offre')).catch(e => console.warn('đá cầu : offre', e));
+    } else pc.ondatachannel = ev => brancher(ev.channel);
+    window.__rtc = { pc, etat: () => ({ ouvert: L.ouvert, rtt: Math.round(L.rtt), pc: pc.connectionState, ice: pc.iceGatheringState, sig: pc.signalingState }) };
+    return L;
   }
 
   // ---------- se rapprocher d'un joueur ----------

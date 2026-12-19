@@ -1050,11 +1050,18 @@ function entrer(centre, yawRegard, bibli) {
 }
 function sortir() {   // retour à la visite, là où se trouve mon personnage
   const p = moi ? versMonde(moi.pos) : san.position.clone();
-  if (reseau) { const r = reseau; reseau = null; r.quitter?.(); config = null; document.body.classList.remove('dcLigne'); }
+  const yawFin = moi ? moi.yaw : 0;
+  if (reseau) {
+    const r = reseau; reseau = null; r.quitter?.(); config = null; document.body.classList.remove('dcLigne');
+    // partie en ligne finie : on enlève tous ses joueurs (la prochaine partie repart de zéro)
+    joueurs.forEach(j => { san.remove(j.objet, j.etiquette); j.perso.libere(); });
+    joueurs = []; moi = null; etat.cible = null; etat.serveur = null; etat.destinataire = null; etat.dernier = null; etat.seq = 0;
+    cau.libre = false; cau.auSol = true;
+  }
   finVR();
   actif = false; etat.enJeu = false; san.visible = false;
   $('ecran').style.display = 'none'; document.body.classList.remove('dc', 'cbmenu');
-  ctx.retour(p, moi ? moi.yaw : 0);
+  ctx.retour(p, yawFin);
 }
 $('dcGo').onclick = () => {
   $('ecran').style.display = 'none'; document.body.classList.remove('cbmenu');
