@@ -79,7 +79,15 @@ function connecterLocal() {
     if (op === 'update') for (const [k, x] of Object.entries(v)) ecrire(c + '/' + k, x);
     else ecrire(c, op === 'remove' ? null : v);
   }
-  function faire(op, c, v) { appliquer(op, c, v); canal.postMessage({ op, c, v }); queueMicrotask(notifier); return Promise.resolve(); }
+  // test : ?lag=130&gigue=400 retarde ce qu'on envoie aux autres onglets (comme un réseau lent), dans l'ordre
+  const qs = new URLSearchParams(location.search), LAG = +(qs.get('lag') || 0), GIGUE = +(qs.get('gigue') || 0);
+  let tFile = 0;
+  const poster = m => {
+    if (!LAG && !GIGUE) { canal.postMessage(m); return; }
+    const t = Math.max(tFile, performance.now() + LAG + Math.random() * GIGUE); tFile = t;
+    setTimeout(() => canal.postMessage(m), t - performance.now());
+  };
+  function faire(op, c, v) { appliquer(op, c, v); poster({ op, c, v }); queueMicrotask(notifier); return Promise.resolve(); }
   canal.onmessage = e => {
     const d = e.data;
     if (d.op === 'bonjour') { canal.postMessage({ op: 'etat', v: arbre }); return; }

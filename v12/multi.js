@@ -393,12 +393,12 @@ export function initMulti(ctx) {
     const ok = ctx.batDauDaCauEnLigne({
       centre: H2T(c[0], c[1], c[2]), a0: p.a0, R: p.R, nb: p.nb, niveau: p.niveau, ordre: p.ordre, moiId: moiUid, hote: role === 'hote',
       envoyer: e => R.push(`dacau/${id}/evts`, { ...e, t: R.heure() }),
-      publier: d => R.set(`dacau/${id}/etats/${moiUid}`, d),
+      publier: d => R.set(`dacau/${id}/etats/${moiUid}`, { ...d, t: R.heure() }),
       quitter: () => quitterDaCau(),
     });
     if (!ok) { ctx.indice('Đang tải nhân vật, thử lại sau một chút.'); partie = null; return; }
     stops.push(R.ecouter(`dacau/${id}/evts`, { ajout: (k, e) => { if (e && e.t >= debut) ctx.DC.recevoirEvt(e, (R.heure() - e.t) / 1000); } }));
-    stops.push(R.ecouter(`dacau/${id}/etats`, { valeur: v => ctx.DC.recevoirEtats(v) }));
+    stops.push(R.ecouter(`dacau/${id}/etats`, { valeur: v => ctx.DC.recevoirEtats(v, R.heure()) }));
     stops.push(R.ecouter(`dacau/${id}/parti`, { ajout: uid => {
       if (uid === moiUid) return;
       if (p.joueurs[uid] === 'hote') { ctx.indice('Chủ sân đã rời sân: ván đá cầu kết thúc.', 4000); setTimeout(() => { if (ctx.DC.actif) ctx.DC.sortir(); }, 1500); }
