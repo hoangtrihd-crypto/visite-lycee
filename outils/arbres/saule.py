@@ -208,6 +208,8 @@ def baguette(p, out, width, bas=None, th0=None):
     if bas is not None: bottom = bas
     sway = R.normal(0, 0.05, 2)
     v0 = RV.uniform(0, 1) if GROS else 0.0      # chaque baguette commence ailleurs dans la texture
+    # --3k : ruban face à l'extérieur, chaque section tournée au hasard de -30° à +30° (demande de LE)
+    rot = RV.uniform(-math.pi / 6, math.pi / 6, 64)
     while total < (10 if RONDE else 14):
         d = math.cos(th) * out + np.array([0, math.sin(th), 0])
         q = q + d * ds + np.array([sway[0], 0, sway[1]]) * ds * (th < -1.2)
@@ -225,6 +227,10 @@ def baguette(p, out, width, bas=None, th0=None):
             t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]; t /= np.linalg.norm(t)
             ax = side if mode == 0 else np.cross(t, side)
             ax = ax / max(np.linalg.norm(ax), 1e-6)
+            if T3K:   # un seul ruban : on le tord le long de la baguette (jamais vu entièrement de chant)
+                a0 = ax - t * np.dot(ax, t); a0 /= max(np.linalg.norm(a0), 1e-6)
+                ang = rot[k]
+                ax = math.cos(ang) * a0 + math.sin(ang) * np.cross(t, a0)
             f = seg[k] / Ltot
             w = width * (0.35 + 0.65 * min(1, f * 3)) * (1 - 0.3 * f)
             nn = np.cross(t, ax); nn /= max(np.linalg.norm(nn), 1e-6)
