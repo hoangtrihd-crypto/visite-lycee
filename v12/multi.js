@@ -33,7 +33,7 @@ export function initMulti(ctx) {
     R.ecouter('chat', { ajout: (k, m) => afficherChat(m), dernier: 30 });
     R.ecouter('parties', { ajout: majTable, change: majTable, retrait: id => majTable(id, null), depuis: { cle: 't', val: R.heure() - 24 * 3600000 } });
     publier(true);
-    setInterval(() => publier(true), 4000);
+    setInterval(() => { publier(true); for (const [u, a] of autres) if (a.d?.t && R.heure() - a.d.t > 30000) retirerAutre(u); }, 4000);
     majEtat();
   }).catch(e => {
     console.warn('réseau :', e);
@@ -87,6 +87,7 @@ export function initMulti(ctx) {
   }
   function majAutre(uid, d) {
     if (uid === moiUid || !d) return;
+    if (R && d.t && R.heure() - d.t > 30000) { retirerAutre(uid); return; }   // fantôme : onglet fermé sans onDisconnect
     let a = autres.get(uid);
     if (!a) { a = { d: null, p: null, etiq: null, pos: H2T(d.x, d.y, d.z), yaw: d.yaw, cfgJ: '' }; autres.set(uid, a); majEtat(); }
     const cfgJ = JSON.stringify(d.cfg || {});
