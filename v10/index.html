@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cờ tướng vỉa hè 3D (v10)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc4e8;color:#f4f7fb;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;left:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap;max-width:60vw}
+.pill{background:#0009;border-radius:18px;padding:6px 14px;font-weight:600}
+#tour i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid #fff8}
+#tour.do i{background:#d21d24}#tour.den i{background:#1d1a17}
+#pense{display:none}#pense.on{display:block}
+#hautD{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#hautD button,#hautD a{background:#0009;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+#hautD button:disabled{opacity:.4;cursor:default}
+#hautD button.on{background:#ffd277;color:#1d2430}
+#msg{position:fixed;left:50%;top:18%;transform:translateX(-50%);text-align:center;font-size:30px;font-weight:800;text-shadow:0 2px 10px #000b;pointer-events:none;transition:opacity .3s;opacity:0;white-space:nowrap;color:#ffe27a}
+#msg small{display:block;font-size:16px;font-weight:500;color:#fff}
+#info{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#0008;border-radius:16px;padding:6px 14px;font-size:13px;pointer-events:none;text-align:center;max-width:94vw}
+#bienban{position:fixed;right:10px;top:56px;width:210px;max-height:55vh;overflow-y:auto;background:#000a;border-radius:12px;padding:8px 10px;font-size:13px;display:none}
+#bienban.on{display:block}
+#bienban h3{margin:0 0 6px;font-size:14px;color:#ffd277}
+#bienban ol{margin:0;padding-left:26px}
+#bienban li span{display:inline-block;min-width:84px}
+#bienban .do{color:#ff8f8f}
+#ecran{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a3a52ee,#141b26f4);display:flex;overflow-y:auto;padding:18px;z-index:5}
+#ecran.cache{display:none}
+#ecran .boite{max-width:620px;width:100%;margin:auto}
+h1{margin:0 0 4px;font-size:34px}
+h1 span{color:#ffd277}
+.sous{color:#b9c7da;margin:0 0 14px}
+fieldset{border:1px solid #3e4c63;border-radius:12px;margin:0 0 12px;padding:8px 12px 12px}
+legend{color:#ffd277;font-weight:600;padding:0 6px}
+.choix{display:flex;gap:6px;flex-wrap:wrap}
+.choix button{flex:1;min-width:90px;background:#2f3a4d;color:#eef2f7;border:1px solid #4a5870;border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;cursor:pointer}
+.choix button.on{background:#ffd277;color:#1d2430;border-color:#ffd277;font-weight:700}
+.go{display:block;width:100%;background:#2f9d62;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:6px}
+.go.b2{background:#3a5f9a}
+.go:disabled{background:#4a5870;cursor:wait}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t td{padding:3px 6px;vertical-align:top}
+table.t td:first-child{white-space:nowrap;color:#ffd277}
+.han{font:22px/1 "ChuCo",serif;display:inline-block;width:34px;height:34px;line-height:30px;text-align:center;border-radius:50%;background:#efd39f;border:2px solid currentColor;margin-right:2px}
+.han.r{color:#b3131a}.han.n{color:#1d1a17}
+kbd{background:#e8edf4;color:#1d2430;border-radius:4px;padding:0 5px;font:600 12px/1.6 monospace}
+.note{font-size:13px;color:#9fb0c6}
+a{color:#ffd277}
+#nomPiece{position:fixed;pointer-events:none;background:#000c;border-radius:8px;padding:2px 8px;font-size:13px;display:none;z-index:3}
+@media (max-width:600px){#hautD a,#hautD button{padding:6px 9px;font-size:12px}#hud .pill{padding:5px 10px;font-size:13px}#msg{font-size:24px}#bienban{width:170px;top:auto;bottom:50px}}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
+</head><body>
+<div id="hud"><div class="pill do" id="tour"><i></i><span>Đỏ đi</span></div><div class="pill" id="pense">Máy đang nghĩ…</div></div>
+<div id="hautD">
+  <button id="bAnnuler" title="Đi lại nước vừa rồi (Ctrl+Z)">↶ Đi lại</button>
+  <button id="bConseil" title="Máy gợi ý nước đi (G)">💡 Gợi ý</button>
+  <button id="bVue" title="Đổi góc nhìn (V)">🎥 Ngồi ghế</button>
+  <button id="bBienban" title="Biên bản ván cờ (B)">📜</button>
+  <button id="bSon" title="Âm thanh">🔊</button>
+  <button id="bMenu">☰ Menu</button>
+</div>
+<div id="msg"></div>
+<div id="bienban"><h3>Biên bản</h3><ol id="liste"></ol></div>
+<div id="info">Bấm vào quân của mình rồi bấm vào chỗ muốn đi · kéo chuột: xoay · con lăn: gần / xa</div>
+<div id="nomPiece"></div>
+
+<div id="ecran"><div class="boite">
+  <h1><span>Cờ tướng</span> vỉa hè</h1>
+  <p class="sous">Ghế nhựa đỏ, bàn nhựa xanh, cốc trà đá… ngồi xuống đánh một ván.</p>
+  <fieldset><legend>Chơi với ai</legend>
+    <div class="choix" data-k="mode"><button data-v="ia">Với máy</button><button data-v="2">Hai người (cùng máy)</button></div>
+  </fieldset>
+  <fieldset id="fsCote"><legend>Bạn cầm quân</legend>
+    <div class="choix" data-k="cote"><button data-v="r">Đỏ (đi trước)</button><button data-v="b">Đen (đi sau)</button></div>
+  </fieldset>
+  <fieldset id="fsNiveau"><legend>Máy chơi</legend>
+    <div class="choix" data-k="niveau"><button data-v="de">Dễ</button><button data-v="vua">Vừa</button><button data-v="kho">Khó</button></div>
+    <p class="note" id="niveauNote"></p>
+  </fieldset>
+  <fieldset id="fs2"><legend>Hai người</legend>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tourner"> Tự đổi ghế theo lượt (góc nhìn sang phía người đang đi)</label>
+  </fieldset>
+  <fieldset><legend>Cách chơi</legend>
+    <table class="t">
+      <tr><td>Đi quân</td><td>Bấm (chạm) vào quân của mình: các chỗ đi được hiện chấm xanh, chỗ ăn được có vòng đỏ. Bấm vào chỗ đó để đi.</td></tr>
+      <tr><td>Góc nhìn</td><td>Kéo chuột / một ngón: xoay quanh bàn · con lăn / hai ngón: gần, xa · nút 🎥 hoặc <kbd>V</kbd>: ngồi ghế ↔ nhìn từ trên.</td></tr>
+      <tr><td>Nút</td><td>↶ <b>Đi lại</b> (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) · 💡 <b>Gợi ý</b> (<kbd>G</kbd>) · 📜 <b>Biên bản</b> (<kbd>B</kbd>). Ván đang chơi được nhớ trên máy này.</td></tr>
+      <tr><td>Thắng</td><td>Chiếu bí tướng đối phương, hoặc đối phương hết nước đi. Hai tướng không được đối mặt trên một cột trống.</td></tr>
+    </table>
+    <p class="note" style="margin:10px 0 4px">Tên các quân:</p>
+    <table class="t" id="tabNoms"></table>
+  </fieldset>
+  <button class="go" id="go" disabled>Đang tải…</button>
+  <button class="go b2" id="reprendre" style="display:none">Chơi tiếp ván đang dở</button>
+  <p class="note" style="margin-top:10px">Chữ trên quân: phông LXGW WenKai (SIL Open Font License). <a href="../v9/">← Về trường em (v9)</a></p>
+</div></div>
+
+<script type="module" src="cotuong.js"></script>
+</body></html>

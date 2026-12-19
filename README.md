@@ -36,3 +36,14 @@ touche **K** ou bouton « ⚽ Đá cầu ở đây » → le sân est un cercle 
 alerte si un mur est trop près). Le jeu travaille en mètres dans un groupe `san` (×39,37 vers les unités Hammer) ;
 pendant la partie, le rig de la caméra prend la place et l'échelle du sân. Réglages communs : angle de vue (FX.fov),
 écart / taille des images du kính (lycee-casque). En kính điện thoại : boutons « ✕ Thoát kính » et « ☰ Menu ».
+
+## v10 — Cờ tướng vỉa hè (interface en vietnamien)
+
+`v10/` : jeu de cờ tướng (échecs chinois) en 3D sur un trottoir vietnamien : tabourets en plastique rouges, table basse en plastique bleue, bàn cờ en bois, ấm trà et trà đá.
+- `decor.js` : décor et objets (tout est modélisé en code, textures dessinées sur canvas). `moteur.js` : règles complètes (perft 44 / 1920 / 79666) + moteur alpha-bêta ; `ia.js` : le moteur dans un Worker.
+- `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
+- `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
+
+## v11 — cờ tướng dans la map
+
+`v11/` = la v9 (visite + đá cầu) + cờ tướng n'importe où : touche **C** ou « ♟ Đánh cờ ở đây » → table, deux tabourets et bàn cờ (décor et règles de `v10/`) posés devant soi (refus si moins de ~2 m libres). Mon personnage et l'adversaire (ordinateur ou 2e joueur sur la même machine) sont assis (pose par orientation des os, bras qui va jouer la pièce). « Đứng dậy » : la table et les deux joueurs restent en place, la partie est gardée (`localStorage` `cotuong-v11-ban`) ; revenir près et appuyer sur C pour se rasseoir. Code : `v11/cotuong_map.js`.
