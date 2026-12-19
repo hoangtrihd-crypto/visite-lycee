@@ -97,7 +97,7 @@ export function initCoTuong(ctx) {
     ban.add(objet);
     const os = {}; objet.traverse(o => { if (o.isBone) os[o.name] = o; });
     objet.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    return { perso, objet, cote, s, os, taille: cfg.taille || 1.65, bras: null, t: Math.random() * 10 };
+    return { perso, objet, cote, s, os, taille: cfg.taille || 1.65, bras: null, t: Math.random() * 10, nu: cfg.corps === 'fille' };   // nu : nhân vật nữ
   }
   // pose assise sur le tabouret bas : cuisses vers l'avant un peu relevées, mollets vers le bas, coudes sur les genoux
   function poser(j, dt) {
@@ -109,25 +109,32 @@ export function initCoTuong(ctx) {
     const av = new THREE.Vector3(0, 0, -s);      // vers la table (repère de la table)
     const gauche = new THREE.Vector3(-s, 0, 0);   // côté gauche du personnage (il regarde vers −s·z)
     const D = (f, h, l) => av.clone().multiplyScalar(f).addScaledVector(gauche, l).add(new THREE.Vector3(0, h, 0));
-    // dáng ngồi đàn ông : buste penché, đầu gối dạng rộng, cẳng tay tì lên đùi ; lúc chờ thì chống cằm
-    if (os.Waist) tourner(os.Waist, gauche, 0.32);
-    if (os.Spine01) tourner(os.Spine01, gauche, 0.2);
-    if (os.Head) tourner(os.Head, gauche, 0.3 + Math.sin(j.t * 0.7) * 0.05);
+    // deux postures : nam = gối dạng rộng, cúi người, cẳng tay tì đùi ; nữ = khép gối, chân nghiêng một bên, lưng thẳng, tay đặt trên đùi
+    const nu = j.nu;
+    if (os.Waist) tourner(os.Waist, gauche, nu ? 0.14 : 0.32);
+    if (os.Spine01) tourner(os.Spine01, gauche, nu ? 0.08 : 0.2);
+    if (os.Head) tourner(os.Head, gauche, (nu ? 0.38 : 0.3) + Math.sin(j.t * 0.7) * 0.05);
     for (const [c, sg] of [['L', 1], ['R', -1]]) {
       const cuisse = os[c + '_Thigh'], mollet = os[c + '_Calf'], pied = os[c + '_Foot'], orteil = os[c + '_ToeBase'];
       if (!cuisse || !mollet || !pied) continue;
-      orienter(cuisse, mollet, D(1, 0.1, 0.8 * sg));
-      orienter(mollet, pied, D(0.12, -1, 0.3 * sg));
-      if (orteil) orienter(pied, orteil, D(1, -0.15, 0.55 * sg));
+      if (nu) {
+        orienter(cuisse, mollet, D(1, 0.12, 0.04 * sg + 0.06));     // gối sát nhau, hơi lệch sang trái
+        orienter(mollet, pied, D(0.05, -1, 0.28));                    // hai cẳng chân song song, nghiêng một bên
+        if (orteil) orienter(pied, orteil, D(1, -0.25, 0.3));
+      } else {
+        orienter(cuisse, mollet, D(1, 0.1, 0.8 * sg));
+        orienter(mollet, pied, D(0.12, -1, 0.3 * sg));
+        if (orteil) orienter(pied, orteil, D(1, -0.15, 0.55 * sg));
+      }
     }
     for (const [c, sg] of [['L', 1], ['R', -1]]) {
       const epaule = os[c + '_Upperarm'], avant = os[c + '_Forearm'], main = os[c + '_Hand'];
       if (!epaule || !avant || !main) continue;
-      orienter(epaule, avant, D(0.3, -1, 0.3 * sg));
-      orienter(avant, main, D(0.75, -0.25, -0.6 * sg));
+      if (nu) { orienter(epaule, avant, D(0.25, -1, 0.04 * sg)); orienter(avant, main, D(1, -0.3, -0.5 * sg)); }
+      else { orienter(epaule, avant, D(0.3, -1, 0.3 * sg)); orienter(avant, main, D(0.75, -0.25, -0.6 * sg)); }
     }
     // chống cằm : coude droit sur le genou, main sous le menton, quand ce n'est pas son tour
-    const attend = !fini && ((j.cote === 'r') !== rougeJoue) && !j.bras;
+    const attend = !nu && !fini && ((j.cote === 'r') !== rougeJoue) && !j.bras;
     j.menton = (j.menton || 0) + ((attend ? 1 : 0) - (j.menton || 0)) * Math.min(1, dt * 2.5);
     if (j.menton > 0.01 && os.R_Upperarm && os.R_Forearm && os.R_Hand) {
       orienter(os.R_Upperarm, os.R_Forearm, D(0.45, -1, -0.35), j.menton);
@@ -245,7 +252,7 @@ export function initCoTuong(ctx) {
     const t = B.t, os = j.os;
     // bouche : devant la tête
     ban.worldToLocal((os.FacialBone || os.Head).getWorldPosition(_m));
-    const bouche = _m.clone().add(new THREE.Vector3(0, -0.1, -j.s * 0.1));   // poignet sous la bouche, le ly arrive aux lèvres
+    const bouche = _m.clone().add(new THREE.Vector3(0, -0.13, -j.s * 0.12));   // poignet sous la bouche, le ly arrive aux lèvres
     const prise = base.clone().add(new THREE.Vector3(0, 0.06, 0));
     const lerp = (a, c, k) => a.clone().lerp(c, k * k * (3 - 2 * k));
     let cible, tient = false;
