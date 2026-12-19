@@ -7,7 +7,7 @@ import { MeshoptDecoder } from '/lib/addons/meshopt_decoder.module.js';
 const LD=new GLTFLoader(); LD.setMeshoptDecoder(MeshoptDecoder);
 const load=u=>new Promise((r,e)=>LD.load(u,r,undefined,e));
 // tronc Tripo : hauteur H, couronne tournée vers +X (le lac), pied en (0,0,0)
-window.tronc=async(f,H)=>{
+window.tronc=async(f,H,pas=3)=>{
   const g=(await load('/'+f)).scene; let b=new THREE.Box3().setFromObject(g);
   g.scale.setScalar(H/(b.max.y-b.min.y)); g.updateMatrixWorld(true);
   // pied = centre des sommets du bas ; couronne = centre des sommets du haut
@@ -21,7 +21,7 @@ window.tronc=async(f,H)=>{
   const root=new THREE.Group(); const piv=new THREE.Group(); root.add(piv); piv.add(g);
   g.position.set(-pied.x,-b.min.y,-pied.z); piv.rotation.y=ang; root.updateMatrixWorld(true);
   window.__root=root;
-  const out=[]; g.traverse(o=>{if(o.isMesh){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i+=3){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);out.push([+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]);}}});
+  const out=[]; g.traverse(o=>{if(o.isMesh){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i+=pas){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);out.push([+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]);}}});
   return out;
 };
 window.fusion=async(f2)=>{

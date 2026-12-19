@@ -32,6 +32,10 @@ GROS = '--gros' in sys.argv
 # un seul ruban par baguette (face vers l'extérieur), moins de baguettes, charpente réduite
 T3K = '--3k' in sys.argv
 PROBA_A = float(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--proba=')), 0.34))
+BUIS = int(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--buis=')), 4))   # búi de 1 à BUIS-1 baguettes (--gros/--3k)
+NB = next((list(map(int, a.split('=',1)[1].split(','))) for a in sys.argv if a.startswith('--nb=')), None)   # ramification par niveau
+NPTE = int(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--pointe=')), 3))   # baguettes par pointe (hors --ronde)
+PATT = float(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--att=')), -1))   # proba baguette par point d'accroche (défaut : 0,5 lac / 1 ronde / 0,7)
 NCIME = int(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--cime=')), 8))
 if T3K: GROS = True
 RV = np.random.default_rng(1234)   # décalages de texture (n'influence pas la forme)
@@ -148,7 +152,7 @@ def branche(p0, d, L, r0, lvl):
         for q in pts[(2 if RONDE else 4):]: attach.append(q)
     if lvl == 3:
         tips.append((p, dd)); return
-    nb = ([5, 3, 2] if T3K else [5, 4, 4])[lvl]
+    nb = (NB or ([5, 3, 2] if T3K else [5, 4, 4]))[lvl]
     for b in range(nb):
         k = int(R.integers(2 if lvl == 0 else 1, nseg + 1))
         q = pts[k]
@@ -267,7 +271,7 @@ def buisson(q, n):
 if RONDE:
     for p, d in tips: buisson(p, 1 if LEGER else (int(R.integers(1, 3)) if GROS else int(R.integers(2, 5))))
     for q in attach:
-        if R.random() < (0.27 if LEGER else PROBA_A): buisson(q, 1 if LEGER else (int(R.integers(1, 4)) if GROS else int(R.integers(3, 7))))
+        if R.random() < (0.27 if LEGER else PROBA_A): buisson(q, 1 if LEGER else (int(R.integers(1, BUIS)) if GROS else int(R.integers(3, 7))))
     # cime : búi autour du sommet du tronc et des départs de charpentières
     ytop = max(q[1] for q in attach)
     for _ in range(10 if LEGER else (NCIME if T3K else 14 if GROS else 22)):
@@ -275,10 +279,10 @@ if RONDE:
         buisson(c, int(R.integers(2, 5)))
     tips, attach = [], []
 for p, d in tips:
-    for _ in range(3):
+    for _ in range(NPTE):
         baguette(p + R.normal(0, 0.1, 3), dehors(p), R.uniform(0.22, 0.30))
 for q in attach:
-    if R.random() < (0.5 if LAC is not None else (1.0 if RONDE else 0.7)):
+    if R.random() < (PATT if PATT >= 0 else 0.5 if LAC is not None else (1.0 if RONDE else 0.7)):
         baguette(q + R.normal(0, 0.1, 3), dehors(q), R.uniform(0.22, 0.30))
 
 # ---------------- écriture GLB ----------------
