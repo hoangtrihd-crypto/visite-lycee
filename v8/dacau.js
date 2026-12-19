@@ -742,14 +742,14 @@ function maj(dtReel) {
     const dir = c.sub(oeil).normalize();
     // près de moi, le cầu passe vite de haut en bas : on le suit de moins en moins (plus du tout à moins de 0,9 m)
     const dc = cau.p.distanceTo(oeil), proche = THREE.MathUtils.smoothstep(dc, 0.9, 3.5);
-    // on suit surtout le cầu qui vient vers moi ; parti vers un autre, ou en train de monter, on le suit très peu
-    const vientVersMoi = etat.destinataire === moi && etat.phase === 'jeu';
-    const voulu = (vientVersMoi ? 1 : 0.15) * (cau.v.y > 0.5 ? 0.35 : 1);
+    // le cầu qui vient vers moi : suivi complet ; celui que je viens d'envoyer (vers un autre, ou qui monte après ma frappe) : très peu
+    const vientVersMoi = etat.destinataire === moi && etat.phase === 'jeu' && !(etat.dernier === moi && cau.v.y > 0);
+    const voulu = vientVersMoi || etat.phase === 'service' ? 1 : 0.15;
     cam.wSuivi = (cam.wSuivi ?? 0) + (voulu - (cam.wSuivi ?? 0)) * Math.min(1, dtReel * 2);   // transition douce
     if ((cau.libre || etat.phase === 'service') && REG.suivi > 0 && proche > 0)
       dir.lerp(cau.p.clone().sub(oeil).normalize(), REG.suivi * proche * cam.wSuivi).normalize();
     // regard borné : ni trop vers les pieds, ni trop vers le ciel
-    { const h = Math.hypot(dir.x, dir.z) || 1, y = THREE.MathUtils.clamp(dir.y, -0.4, 0.4); dir.x *= Math.sqrt(1 - y * y) / h; dir.z *= Math.sqrt(1 - y * y) / h; dir.y = y; }
+    { const h = Math.hypot(dir.x, dir.z) || 1, y = THREE.MathUtils.clamp(dir.y, -0.4, 0.65); dir.x *= Math.sqrt(1 - y * y) / h; dir.z *= Math.sqrt(1 - y * y) / h; dir.y = y; }
     cam.regard.lerp(dir, Math.min(1, dtReel * (1.0 + REG.suivi * 1.5))).normalize();   // mouvement adouci
     camera.position.copy(oeil);
     const d = cam.regard.clone(); d.applyAxisAngle(UP, cam.dyaw);   // souris : tourner autour de l'œil
