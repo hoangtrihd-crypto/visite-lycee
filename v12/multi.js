@@ -119,7 +119,7 @@ export function initMulti(ctx) {
       const cible = H2T(d.x, d.y, d.z);
       if (a.pos.distanceTo(cible) > 400) a.pos.copy(cible); else a.pos.lerp(cible, Math.min(1, dt * 8));
       let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
-      const visible = !d.co && !ctx.DC?.actif;   // assis à une table : on le voit à la table ; pendant le đá cầu : seulement les joueurs du sân
+      const visible = !d.co;   // assis à une table ou sur un sân : on le voit là-bas ; les autres visiteurs restent visibles pendant le jeu
       if (a.p) {
         a.p.objet.visible = visible;
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0); }
