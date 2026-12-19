@@ -536,7 +536,7 @@ function choisirCible(j) {
 // ---------------- contrôles ----------------
 const touches = new Set();
 // góc nhìn : mắt (première personne), gần, vừa, xa ; cam.dist = zoom molette, cam.haut = glisser vertical
-const VUES = { mat: { nom: 'Nhìn bằng mắt' }, gan: { nom: 'Gần', dist: 2.6, haut: -0.2 }, vua: { nom: 'Vừa', dist: 5, haut: 0.4 }, xa: { nom: 'Xa', dist: 9, haut: 2.2 } };
+const VUES = { mat: { nom: 'Nhìn bằng mắt' }, gan: { nom: 'Gần', dist: 2.6, haut: -0.2 }, vua: { nom: 'Vừa', dist: 5, haut: 0.4 } };
 const cam = { dyaw: 0, dist: 5, haut: 2.1, recul: 0, mode: VUES[localStorage.getItem('dacau-vue')] ? localStorage.getItem('dacau-vue') : 'vua', regard: new THREE.Vector3(0, 0, -1) };
 let fantome = localStorage.getItem('dacau-fantome') === '1';
 function choisirVue(m) {
