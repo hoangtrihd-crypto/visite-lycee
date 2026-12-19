@@ -1050,6 +1050,19 @@ function batDauDaCau() {
   // centre du sân = mes pieds, posés sur le sol
   const t = trace(P.pos, [P.pos[0], P.pos[1], P.pos[2] - 300]);
   const centre = H2T(P.pos[0], P.pos[1], t.end[2] - EXT[2]);
+  prepDaCau();
+  DC.entrer(centre, P.yaw * Math.PI / 180, AV.lib);
+}
+// v12 : đá cầu en ligne (o : voir dacau.js entrerEnLigne)
+function batDauDaCauEnLigne(o) {
+  if (!AV.lib) return false;
+  if (CT?.actif) CT.sortir();
+  if (DC.actif) DC.sortir();
+  prepDaCau();
+  DC.entrerEnLigne(o, AV.lib);
+  return true;
+}
+function prepDaCau() {
   playing = false; P.fly = false; keys.clear(); touch.mx = touch.my = 0;
   if (document.pointerLockElement) document.exitPointerLock();
   ov.style.display = 'none'; $('fxp').style.display = 'none'; $('poi').style.display = 'none'; $('hint').style.display = 'none';
@@ -1057,7 +1070,6 @@ function batDauDaCau() {
   camera.near = 0.05; camera.far = 20000 / UNITE; camera.updateProjectionMatrix();
   scene.fog.near = FOG0.near / UNITE; scene.fog.far = FOG0.far / UNITE;
   renderer.shadowMap.enabled = true;
-  DC.entrer(centre, P.yaw * Math.PI / 180, AV.lib);
 }
 for (const id of ['btnDaCau', 'btnDaCau2']) $(id)?.addEventListener('click', batDauDaCau);
 
@@ -1081,6 +1093,7 @@ if (AV.lib) CT.restaurer(AV.lib);
 // ---------- v12 : chơi nhiều người (multi.js) ----------
 MU = initMulti({
   THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig, AV, CT, DC, trace, versHammer,
+  batDauDaCauEnLigne,
   indice: (t, ms) => indice(t, ms),
   ouvrirModal: openModal, fermerModal: closeModal,
   viderTouches: () => keys.clear(),

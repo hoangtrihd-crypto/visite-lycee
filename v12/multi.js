@@ -123,7 +123,7 @@ export function initMulti(ctx) {
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0); }
       }
       if (a.etiq) {
-        a.etiq.visible = !ctx.CT.actif;
+        a.etiq.visible = !ctx.CT.actif && !ctx.DC?.actif && !d.co;
         a.etiq.position.copy(a.pos); a.etiq.position.y += ((d.cfg?.taille) || 1.65) * UNITE + 9;
         if (d.co && a.etiq.visible) a.etiq.position.y -= 20;
       }
@@ -182,15 +182,20 @@ export function initMulti(ctx) {
     if (a) ouvrirChat('@' + a.d.nom + ' ', menuUid);
   });
   $('muMoiCo').addEventListener('click', () => { ctx.fermerModal('muMenu'); inviter(menuUid, 'cotuong'); });
+  $('muMoiDc').addEventListener('click', () => { ctx.fermerModal('muMenu'); inviter(menuUid, 'dacau'); });
   $('muDen').addEventListener('click', () => { ctx.fermerModal('muMenu'); allerVers(menuUid); });
 
   // ---------- invitations ----------
   const attente = new Map();   // uid invité → minuterie
   function inviter(uid, jeu) {
     const a = autres.get(uid); if (!a || !R) return;
-    if (a.d.co) { ctx.indice(`${a.d.nom} đang đánh cờ với người khác.`); return; }
-    R.set(`invitations/${uid}/${moiUid}`, { type: 'moi', jeu, nom, t: R.heure() });
-    ctx.indice(`Đã mời ${a.d.nom} đánh cờ. Chờ bạn ấy trả lời…`, 4000);
+    if (a.d.co) { ctx.indice(`${a.d.nom} đang chơi với người khác.`); return; }
+    const inv = { type: 'moi', jeu, nom, t: R.heure() };
+    if (jeu === 'dacau') Object.assign(inv, {   // mes réglages de đá cầu : nombre de bạn máy, niveau, rayon du sân
+      nb: Math.min(3, Math.max(0, +(localStorage.getItem('dacau-nb') ?? 1))), niveau: localStorage.getItem('dacau-niveau') || 'normal',
+      R: +(localStorage.getItem('dacau-rayon') || 2.8) });
+    R.set(`invitations/${uid}/${moiUid}`, inv);
+    ctx.indice(`Đã mời ${a.d.nom} ${jeu === 'dacau' ? 'đá cầu' : 'đánh cờ'}. Chờ bạn ấy trả lời…`, 4000);
     clearTimeout(attente.get(uid));
     attente.set(uid, setTimeout(() => { attente.delete(uid); ctx.indice(`${a.d.nom} chưa trả lời lời mời.`, 3000); }, 60000));
   }
@@ -210,7 +215,8 @@ export function initMulti(ctx) {
   let invCourante = null;
   function montrerInvitation(de, inv) {
     invCourante = { de, inv };
-    $('muInvTxt').innerHTML = `<b>${esc(inv.nom)}</b> mời bạn đánh cờ tướng`;
+    $('muInvTxt').innerHTML = `<b>${esc(inv.nom)}</b> mời bạn ${inv.jeu === 'dacau' ? 'đá cầu' : 'đánh cờ tướng'}`;
+    $('muInv').querySelector('small').textContent = inv.jeu === 'dacau' ? 'Nhận lời: sân đá cầu hiện ra quanh hai người' : 'Nhận lời: bàn cờ hiện ra giữa hai người';
     $('muInv').classList.add('on');
     clearTimeout(montrerInvitation.t);
     montrerInvitation.t = setTimeout(() => { if (invCourante?.de === de) repondre(false); }, 45000);
@@ -220,8 +226,9 @@ export function initMulti(ctx) {
     invCourante = null; $('muInv').classList.remove('on');
     R.remove(`invitations/${moiUid}/${c.de}`);
     if (!ok) { R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
-    if (ctx.DC?.actif) { ctx.indice('Đang đá cầu: thoát đá cầu trước rồi nhận lời.'); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
-    creerPartie(c.de);
+    if (ctx.DC?.actif && partie) { ctx.indice('Đang chơi với người khác: thoát ra trước rồi nhận lời.'); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
+    if (ctx.DC?.actif) ctx.DC.sortir();
+    if (c.inv.jeu === 'dacau') creerDaCau(c.de, c.inv); else creerPartie(c.de);
   }
   $('muOui').addEventListener('click', () => repondre(true));
   $('muNon').addEventListener('click', () => repondre(false));
@@ -258,6 +265,7 @@ export function initMulti(ctx) {
     let entre = false;
     stops.push(R.ecouter('parties/' + id, { valeur: p => {
       if (!p) return;
+      if (p.type === 'dacau') { if (!entre) { entre = true; stops.forEach(f => f()); rejoindreDaCau(id, p); } return; }
       if (!entre) {
         entre = true;
         const cote = p.joueurs?.[moiUid]; if (!cote) return;
@@ -276,6 +284,46 @@ export function initMulti(ctx) {
       ctx.CT.coupsDistants(p.coups || []);
       if (p.parti && Object.keys(p.parti).some(u => u !== moiUid)) ctx.CT.adversaireParti();
     } }));
+  }
+  // ---------- đá cầu à plusieurs ----------
+  function creerDaCau(de, inv) {
+    const a = autres.get(de); if (!a) return;
+    const moiP = H2T(P.pos[0], P.pos[1], P.pos[2] - EXT[2]), luiP = H2T(a.d.x, a.d.y, a.d.z);
+    const centre = moiP.clone().lerp(luiP, 0.5);
+    if (moiP.distanceTo(luiP) > 8 * UNITE) centre.copy(luiP);   // trop loin : le sân autour de l'inviteur
+    const hc = ctx.versHammer(centre);
+    const t = ctx.trace([hc[0], hc[1], hc[2] + EXT[2] + 4], [hc[0], hc[1], hc[2] - 300]);
+    if (!t.start) hc[2] = t.end[2] - EXT[2];
+    const c3 = H2T(hc[0], hc[1], hc[2]);
+    let a0 = Math.atan2(luiP.z - c3.z, luiP.x - c3.x); if (!isFinite(a0)) a0 = 0;
+    const id = R.push('parties', {
+      type: 'dacau', joueurs: { [de]: 'hote', [moiUid]: 'invite' },
+      ordre: [{ id: de, nom: a.d.nom, cfg: a.d.cfg || {} }, { id: moiUid, nom, cfg: cfgPublic() }],
+      centre: hc.map(v => Math.round(v * 10) / 10), a0, R: inv.R || 2.8, nb: inv.nb ?? 1, niveau: inv.niveau || 'normal', t: R.heure(),
+    });
+    R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, partie: id, nom, t: R.heure() });
+    rejoindre(id);
+  }
+  function rejoindreDaCau(id, p) {
+    const role = p.joueurs?.[moiUid]; if (!role) return;
+    const stops = [], debut = R.heure() - 2000;
+    partie = { id, adv: Object.keys(p.joueurs).find(u => u !== moiUid), stops, jeu: 'dacau' };
+    const c = p.centre;
+    const ok = ctx.batDauDaCauEnLigne({
+      centre: H2T(c[0], c[1], c[2]), a0: p.a0, R: p.R, nb: p.nb, niveau: p.niveau, ordre: p.ordre, moiId: moiUid, hote: role === 'hote',
+      envoyer: e => R.push(`parties/${id}/evts`, { ...e, t: R.heure() }),
+      publier: d => R.set(`parties/${id}/etats/${moiUid}`, d),
+      quitter: () => quitterPartie(),
+    });
+    if (!ok) { ctx.indice('Đang tải nhân vật, thử lại sau một chút.'); partie = null; return; }
+    stops.push(R.ecouter(`parties/${id}/evts`, { ajout: (k, e) => { if (e && e.t >= debut) ctx.DC.recevoirEvt(e, (R.heure() - e.t) / 1000); } }));
+    stops.push(R.ecouter(`parties/${id}/etats`, { valeur: v => ctx.DC.recevoirEtats(v) }));
+    stops.push(R.ecouter(`parties/${id}/parti`, { ajout: uid => {
+      if (uid === moiUid) return;
+      if (p.joueurs[uid] === 'hote') { ctx.indice('Chủ sân đã rời sân: ván đá cầu kết thúc.', 4000); setTimeout(() => { if (ctx.DC.actif) ctx.DC.sortir(); }, 1500); }
+      else ctx.DC.joueurParti(uid);
+    } }));
+    publier(true);
   }
   function quitterPartie() {
     if (!partie) return;
@@ -341,7 +389,8 @@ export function initMulti(ctx) {
       li.innerHTML = `<span>${esc(a.d?.nom)}${a.d?.co ? ' <i>· đang đánh cờ</i>' : ''}</span>`;
       const b1 = document.createElement('button'); b1.textContent = 'Đến chỗ bạn ấy'; b1.onclick = () => { ctx.fermerModal('muListeBox'); allerVers(uid); };
       const b2 = document.createElement('button'); b2.textContent = '♟ Mời'; b2.disabled = !!a.d?.co; b2.onclick = () => { ctx.fermerModal('muListeBox'); inviter(uid, 'cotuong'); };
-      li.append(b1, b2); ul.appendChild(li);
+      const b3 = document.createElement('button'); b3.textContent = '⚽ Mời'; b3.disabled = !!a.d?.co; b3.onclick = () => { ctx.fermerModal('muListeBox'); inviter(uid, 'dacau'); };
+      li.append(b1, b2, b3); ul.appendChild(li);
     }
     $('muNomIn').value = nom; $('muLien').value = lienMoi();
     ctx.ouvrirModal('muListeBox');

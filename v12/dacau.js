@@ -1,4 +1,4 @@
-// Đá cầu dans la map du lycée (v9) : même jeu que la v8, mais le sân est posé là où se trouve le joueur.
+// Đá cầu dans la map du lycée (v9 ; v12 : aussi en ligne à plusieurs, voir « en ligne » plus bas) : même jeu que la v8, mais le sân est posé là où se trouve le joueur.
 // Unités du jeu : mètres, y vers le haut, dans le groupe « san » (origine = centre du sân, échelle ×39,37 vers les unités Hammer).
 // La caméra est celle de la visite : son « rig » prend la place et l'échelle du sân pendant la partie.
 import * as THREE from 'three';
@@ -247,7 +247,7 @@ function creerJoueur(nom, cfg, humain) {
   const p = construire(lib, cfg);
   p.objet.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const os = {}; p.objet.traverse(o => { if (o.isBone) os[o.name] = o; });
-  const j = { nom, humain, perso: p, objet: new THREE.Group(), os, taille: cfg.taille || 1.65, pos: new THREE.Vector3(), yaw: 0, vel: new THREE.Vector3(), maison: new THREE.Vector3(),
+  const j = { id: null, distant: false, reel: humain, gesteN: 0, nom, humain, perso: p, objet: new THREE.Group(), os, taille: cfg.taille || 1.65, pos: new THREE.Vector3(), yaw: 0, vel: new THREE.Vector3(), maison: new THREE.Vector3(),
     geste: null, touches: 0, plan: null, etiquette: etiquette(nom) };
   j.objet.add(p.objet); san.add(j.objet); san.add(j.etiquette);
   // côté de chaque jambe et sens des bras, mesurés sur le modèle (regard +X, droite = +Z)
@@ -276,8 +276,15 @@ function contactPrevu(j, g, s, pos = j.pos, yaw = j.yaw) {
   return pos.clone().addScaledVector(f, c[0]).addScaledVector(UP, c[1]).addScaledVector(r, c[2]);
 }
 
+// ---------------- en ligne (v12) ----------------
+// reseau = { hote, envoyer(evt), publier(etat) } ; l'hôte joue les PNJ et décide des chutes et des services,
+// chaque joueur décide de ses propres frappes. Les joueurs « distant » sont animés d'après le réseau.
+let reseau = null;
+const autorite = j => !reseau || j === moi || (reseau.hote && !j.distant);
+const parId = id => joueurs.find(x => x.id === id) || null;
+const estHumain = j => j && (j.humain || j.reel);
 // ---------------- état du jeu ----------------
-const etat = { phase: 'attente', serveur: null, tServe: 0, chaine: 0, cible: null, destinataire: null, dernier: null, tSol: 0, pause: false, vitesse: 0.88, niveau: NIVEAUX.normal, enJeu: false, tDernierCoup: -1, horloge: 0 };
+const etat = { seq: 0, phase: 'attente', serveur: null, tServe: 0, chaine: 0, cible: null, destinataire: null, dernier: null, tSol: 0, pause: false, vitesse: 0.88, niveau: NIVEAUX.normal, enJeu: false, tDernierCoup: -1, horloge: 0 };
 const cleRecord = () => 'dacau-record-' + choix.niveau + '-' + choix.nb;
 let record = 0;
 function afficherChaine() { $('chaine').innerHTML = `Chuỗi <b>${etat.chaine}</b>`; $('record').textContent = `Kỷ lục ${record}`; }
@@ -298,17 +305,19 @@ function placerCercle() {
 function vers(j, x, z) { return Math.atan2(-(z - j.pos.z), x - j.pos.x); }
 
 function servir(j) {
-  etat.phase = 'service'; etat.serveur = j; etat.tServe = j.humain ? 0 : 1.3; etat.chaine = 0; etat.dernier = null; etat.destinataire = j;
+  etat.phase = 'service'; etat.serveur = j; etat.tServe = j.humain || j.distant ? 0 : 1.3; etat.chaine = 0; etat.dernier = null; etat.destinataire = j;
   cau.libre = false; cau.auSol = false; afficherChaine();
   joueurs.forEach(x => { x.touches = 0; x.plan = null; });
   if (j.humain) message('Đến lượt bạn phát cầu', mobile ? 'Bấm Tâng để tung cầu lên, rồi đá' : 'Bấm F hoặc Space để tung cầu lên, rồi đá', 4);
   else message(`${j.nom} phát cầu`, '', 1.5);
+  if (reseau?.hote) envoyerEvt({ type: 'servir', serveur: j.id });
 }
 function lancer(j) {   // phát cầu : petit lancer devant soi
   const { f } = repere(j);
   cau.p.copy(j.pos).addScaledVector(f, 0.3).addScaledVector(UP, 1.0 * j.taille / 1.65);
   cau.v.copy(f).multiplyScalar(0.05).addScaledVector(UP, 3.3);
   cau.libre = true; etat.phase = 'jeu'; etat.destinataire = j; j.plan = null;
+  if (reseau && autorite(j)) envoyerEvt({ type: 'lancer', qui: j.id, dest: j.id });
 }
 
 // Choisit le geste qui atteint le cầu avec le moins de déplacement : chaque geste a sa hauteur de contact,
@@ -337,7 +346,7 @@ function frapper(j, intention) {
   const aide = j.humain ? etat.niveau.aide : 0.9;
   const T = j.humain && etat.timing;
   const ch = T ? T.choix : choisirGeste(j, aide, j.plan, j.humain ? 0.15 : 0.5);
-  if (!ch) { j.geste = { g: 'maTrong', s: 1, t: 0, intention, glisse: new THREE.Vector3(), frappe: false, force: 'rate' }; return; }
+  if (!ch) { j.geste = { g: 'maTrong', s: 1, t: 0, intention, glisse: new THREE.Vector3(), frappe: false, force: 'rate' }; j.gesteN++; return; }
   const { g, s } = ch;
   // point où sera le cầu au moment du contact
   const p = positionDans(cau.p, cau.v, GESTES[g].tc);
@@ -351,7 +360,7 @@ function frapper(j, intention) {
     geste.e = THREE.MathUtils.clamp(-T.mid / T.demi, -1, 1);
     geste.force = Math.abs(T.mid) <= T.demi && !T.loin ? 'ok' : 'rate';
   }
-  j.geste = geste;
+  j.geste = geste; j.gesteN++;
   if (geste.force === 'rate') son('vent');
   if (j.humain && geste.force === 'rate') pop(T.loin ? 'Xa quá!' : T.mid > 0 ? 'Sớm quá!' : 'Muộn quá!');
 }
@@ -405,11 +414,13 @@ function frappeReussie(j, qualite, e = null) {
   etat.destinataire = cible;
   if (j.humain) pop(!ex ? 'Tuyệt vời!' : ex > 0 ? (ex > 0.5 ? 'Muộn – đá quá mạnh' : 'Hơi muộn') : (ex < -0.5 ? 'Sớm – đá quá nhẹ' : 'Hơi sớm'));
   afficherChaine();
+  if (reseau && autorite(j)) envoyerEvt({ type: 'frappe', qui: j.id, dest: cible.id });
 }
 function choisirCible(j) {
   const autres = joueurs.filter(x => x !== j);
-  if (moi !== j && Math.random() < (autres.length > 1 ? 0.5 : 1)) return moi;
-  const pnj = autres.filter(x => !x.humain);
+  const gens = autres.filter(estHumain);   // les vrais joueurs reçoivent plus souvent
+  if (gens.length && Math.random() < (autres.length > gens.length ? 0.55 : 1)) return gens[Math.floor(Math.random() * gens.length)];
+  const pnj = autres.filter(x => !estHumain(x));
   return pnj[Math.floor(Math.random() * pnj.length)] || autres[0];
 }
 
@@ -485,7 +496,7 @@ const joy = { x: 0, y: 0, id: null };
   bouton('bTang', () => frapper(moi, 'tang'));
   bouton('bCible', changerCible);
 }
-function basculerPause() { etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Tạm dừng', 'Bấm P hoặc ⏸ để chơi tiếp', 1e9); else tMsg = 0; }
+function basculerPause() { if (reseau) { pop('Đang chơi với bạn: không tạm dừng được'); return; } etat.pause = !etat.pause; $('bPause').textContent = etat.pause ? '▶' : '⏸'; if (etat.pause) message('Tạm dừng', 'Bấm P hoặc ⏸ để chơi tiếp', 1e9); else tMsg = 0; }
 $('bPause').onclick = basculerPause;
 $('bVue').onclick = changerVue;
 // réglages : tự chạy, nhìn theo cầu, độ rộng góc nhìn
@@ -521,10 +532,10 @@ function maj(dtReel) {
     const j = etat.serveur, { f } = repere(j), { r } = repere(j);
     cau.p.copy(j.pos).addScaledVector(f, 0.28).addScaledVector(r, 0.18).addScaledVector(UP, 0.95 * j.taille / 1.65);
     cau.v.set(0, -1, 0);
-    if (!j.humain && (etat.tServe -= dt) <= 0) lancer(j);
+    if (!j.humain && autorite(j) && (etat.tServe -= dt) <= 0) lancer(j);
   } else if (cau.libre) {
     const n = 4; for (let i = 0; i < n; i++) pas(cau.p, cau.v, dt / n);
-    if (cau.p.y <= 0.02) tombe();
+    if (cau.p.y <= 0.02) { if (!reseau) tombe(); else posee(); }
   }
   cau.spin += dt * Math.min(12, cau.v.length() * 2);
 
@@ -550,11 +561,11 @@ function maj(dtReel) {
         }
       }
       j.vel.lerp(dir.multiplyScalar(3.4), Math.min(1, dt * 10));
-    } else iaJoueur(j, dt);
+    } else if (j.distant) majDistant(j, dt); else iaJoueur(j, dt);
     if (!j.geste) j.pos.addScaledVector(j.vel, dt);
     { const l = Math.hypot(j.pos.x, j.pos.z), lim = SAN.R + 1.5; if (l > lim) { j.pos.x *= lim / l; j.pos.z *= lim / l; } }
     // regarder le cầu (ou le centre)
-    if (!j.geste && !(j.plan && j.plan.g === 'ngang' && etat.destinataire === j)) {
+    if (!j.geste && !j.distant && !(j.plan && j.plan.g === 'ngang' && etat.destinataire === j)) {
       const cx = etat.phase === 'service' && etat.serveur === j ? -j.maison.x : cau.p.x, cz = etat.phase === 'service' && etat.serveur === j ? -j.maison.z : cau.p.z;
       const tx = etat.phase === 'service' && etat.serveur === j ? j.pos.x + cx : cx, tz = etat.phase === 'service' && etat.serveur === j ? j.pos.z + cz : cz;
       if (Math.hypot(tx - j.pos.x, tz - j.pos.z) > 0.3) {
@@ -735,15 +746,16 @@ function tombe() {
   if (etat.dernier && etat.destinataire && etat.destinataire !== etat.dernier) {
     const ref = etat.vise || etat.destinataire.pos;
     const d = Math.hypot(cau.p.x - ref.x, cau.p.z - ref.z);
-    if (d > 2.6 && !etat.destinataire.humain) fautif = etat.dernier;
+    if (d > 2.6 && !estHumain(etat.destinataire)) fautif = etat.dernier;
     if (d > 3.4) fautif = etat.dernier;
   }
-  if (ch > record) { record = ch; localStorage.setItem(cleRecord(), record); son('record'); }
+  if (ch > record && !reseau) { record = ch; localStorage.setItem(cleRecord(), record); son('record'); }
   const nouveau = ch >= record && ch > 0;
   const qui = fautif === moi ? 'Bạn để rơi cầu' : (fautif === etat.dernier && fautif !== etat.destinataire ? `${fautif.nom} chuyền hỏng` : `${fautif.nom} để rơi cầu`);
   message(nouveau ? `Kỷ lục mới: ${ch}!` : `Chuỗi ${ch} lần`, qui, 2.6);
   etat.phase = 'tombe'; etat.tSol = 2.4; etat.prochain = fautif;
   afficherChaine();
+  if (reseau?.hote) envoyerEvt({ type: 'tombe', fautif: fautif.id, chaine: ch });
 }
 
 // IA : aller sous le cầu, frapper au bon moment (avec une petite erreur), puis jongler ou passer
@@ -776,7 +788,9 @@ function iaJoueur(j, dt) {
 
 function avancer(dt) {
   maj(dt);
-  if (etat.phase === 'tombe' && (etat.tSol -= dt) <= 0) { placerCercle(); servir(etat.prochain && joueurs.includes(etat.prochain) ? etat.prochain : moi); }
+  if (reseau) publierMoi(dt);
+  if (etat.phase === 'posee' && reseau?.hote && (etat.tSol -= dt) <= 0) tombe();   // l'hôte attend un peu : une frappe peut encore arriver
+  if (etat.phase === 'tombe' && (!reseau || reseau.hote) && (etat.tSol -= dt) <= 0) { placerCercle(); servir(etat.prochain && joueurs.includes(etat.prochain) ? etat.prochain : moi); }
 }
 // ---------------- kính VR (les modes casque sont ceux de la visite : vr.cb = kính điện thoại, vr.on = VR) ----------------
 const lacet = q => { const v = new THREE.Vector3(0, 0, -1).applyQuaternion(q); return Math.atan2(-v.x, -v.z); };
@@ -865,6 +879,109 @@ function majSan() {
 }
 $('rayon').oninput = e => { SAN.R = +e.target.value; localStorage.setItem('dacau-rayon', SAN.R); majSan(); };
 
+// ---------------- en ligne : entrer, envoyer, recevoir ----------------
+// o = { centre (three, Hammer), a0, R, nb, niveau, ordre: [{ id, nom, cfg }], moiId, hote, envoyer, publier, quitter }
+function entrerEnLigne(o, bibli) {
+  lib = bibli; actif = true; config = 'enLigne';
+  reseau = { hote: o.hote, envoyer: o.envoyer, publier: o.publier, quitter: o.quitter };
+  san.position.copy(o.centre); san.visible = true; san.updateMatrixWorld(true);
+  SAN.a0 = o.a0; SAN.R = o.R || SAN.R; mesurerPlace(); majSan();
+  document.body.classList.add('dc', 'dcLigne');
+  cam.dyaw = 0; cam.recul = 0;
+  joueurs.forEach(j => { san.remove(j.objet, j.etiquette); j.perso.libere(); });
+  joueurs = []; moi = null;
+  for (const p of o.ordre) {
+    const m = p.id === o.moiId;
+    const j = creerJoueur(m ? 'Bạn' : p.nom, m ? lireConfig() : { ...DEFAUT, ...(p.cfg || {}) }, m);
+    j.id = p.id; j.reel = true; j.distant = !m; j.net = null;
+    joueurs.push(j); if (m) moi = j;
+  }
+  PNJ.slice(0, o.nb || 0).forEach((p, i) => { const j = creerJoueur(p.nom, structuredClone(p.cfg), false); j.id = 'pnj' + i; j.distant = !o.hote; j.reel = false; joueurs.push(j); });
+  etat.niveau = NIVEAUX[o.niveau] || NIVEAUX.normal; etat.vitesse = etat.niveau.vitesse;
+  etat.cible = joueurs.find(j => !j.humain) || null; etat.seq = 0;
+  record = 0; placerCercle(); majFantome();
+  $('ecran').style.display = 'none';
+  etat.enJeu = true; etat.pause = false;
+  if (o.hote) servir(moi); else { etat.phase = 'attente'; message('Chờ chủ sân phát cầu…', '', 2); }
+  try { audio().resume(); } catch {}
+  if (vr.on) debutVR();
+}
+function envoyerEvt(e) {
+  if (!reseau) return;
+  etat.seq++;
+  reseau.envoyer({ ...e, seq: etat.seq, de: moi.id, p: cau.p.toArray().map(x => +x.toFixed(4)), v: cau.v.toArray().map(x => +x.toFixed(4)), chaine: e.chaine ?? etat.chaine });
+}
+function recevoirEvt(e, latence = 0) {
+  if (!reseau || !e || e.de === moi?.id) return;
+  if (e.seq <= etat.seq && e.type !== 'servir' && e.type !== 'tombe') return;   // ancienne nouvelle
+  etat.seq = Math.max(etat.seq, e.seq);
+  if (e.type === 'servir') { placerCercle(); const j = parId(e.serveur) || moi; etat.phase = 'service'; servirLocal(j); return; }
+  if (e.type === 'tombe') {
+    cau.p.fromArray(e.p); cau.v.set(0, 0, 0); cau.libre = false; cau.auSol = true;
+    etat.chaine = e.chaine; const f = parId(e.fautif);
+    son('sol');
+    message(`Chuỗi ${e.chaine} lần`, f === moi ? 'Bạn để rơi cầu' : `${f?.nom || '?'} để rơi cầu`, 2.6);
+    etat.phase = 'tombe'; etat.tSol = 2.4; afficherChaine(); return;
+  }
+  // frappe ou lancer d'un autre : nouvelle trajectoire du cầu
+  const qui = parId(e.qui), dest = parId(e.dest);
+  cau.p.fromArray(e.p); cau.v.fromArray(e.v); cau.libre = true; cau.auSol = false;
+  for (let t = Math.min(0.5, Math.max(0, latence)) * etat.vitesse, h = 1 / 120; t > 0; t -= h) pas(cau.p, cau.v, Math.min(h, t));
+  etat.phase = 'jeu'; etat.dernier = e.type === 'frappe' ? qui : null; etat.destinataire = dest || qui;
+  etat.chaine = e.chaine; etat.tDernierCoup = etat.horloge;
+  joueurs.forEach(x => { x.plan = null; });
+  if (e.type === 'frappe') son('tap');
+  afficherChaine();
+}
+function servirLocal(j) {   // service décidé par l'hôte
+  etat.serveur = j; etat.tServe = 1.3; etat.chaine = 0; etat.dernier = null; etat.destinataire = j;
+  cau.libre = false; cau.auSol = false; afficherChaine();
+  joueurs.forEach(x => { x.touches = 0; x.plan = null; });
+  if (j === moi) message('Đến lượt bạn phát cầu', mobile ? 'Bấm Tâng để tung cầu lên, rồi đá' : 'Bấm F hoặc Space để tung cầu lên, rồi đá', 4);
+  else message(`${j.nom} phát cầu`, '', 1.5);
+}
+function posee() {   // en ligne : le cầu touche le sol chez moi ; l'hôte décide (après un court délai)
+  cau.p.y = 0.02; cau.v.set(0, 0, 0); cau.libre = false; cau.auSol = true;
+  if (reseau.hote) { etat.phase = 'posee'; etat.tSol = 0.3; }
+}
+// état des joueurs : le mien (et les PNJ si je suis l'hôte), ~12 fois par seconde
+let tPub = 0;
+function publierMoi(dt) {
+  if ((tPub += dt) < 0.08) return; tPub = 0;
+  const e = j => ({ x: +j.pos.x.toFixed(3), z: +j.pos.z.toFixed(3), y: +j.yaw.toFixed(3), vx: +j.vel.x.toFixed(2), vz: +j.vel.z.toFixed(2), n: j.gesteN, g: j.geste ? j.geste.g : (j.dernierG?.g || null), s: j.geste ? j.geste.s : (j.dernierG?.s || 1) });
+  const d = { moi: e(moi) };
+  if (reseau.hote) d.pnj = Object.fromEntries(joueurs.filter(j => j.id?.startsWith('pnj')).map(j => [j.id, e(j)]));
+  reseau.publier(d);
+}
+function recevoirEtats(tous) {   // { uid: { moi: {...}, pnj: {...} } }
+  if (!reseau || !tous) return;
+  for (const [uid, d] of Object.entries(tous)) {
+    if (uid === moi?.id || !d) continue;
+    const j = parId(uid); if (j && d.moi) j.net = d.moi;
+    if (d.pnj) for (const [id, x] of Object.entries(d.pnj)) { const p = parId(id); if (p && p.distant) p.net = x; }
+  }
+}
+function majDistant(j, dt) {
+  const n = j.net; if (!n) { j.vel.set(0, 0, 0); return; }
+  // position : on suit la position reçue (avec sa vitesse), sans à-coups
+  const cible = new THREE.Vector3(n.x, 0, n.z);
+  const ecart = cible.clone().sub(j.pos); ecart.y = 0;
+  if (ecart.length() > 2) { j.pos.copy(cible); j.vel.set(0, 0, 0); }
+  else j.vel.set(n.vx, 0, n.vz).addScaledVector(ecart, 4);
+  let d = n.y - j.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); j.yaw += d * Math.min(1, dt * 10);
+  if (n.n !== j.gesteN && n.g) {   // il vient de lancer un geste : on le joue (sans frappe : c'est lui qui décide)
+    j.gesteN = n.n; j.geste = { g: n.g, s: n.s, t: 0, glisse: new THREE.Vector3(), frappe: true, force: 'distant' };
+  }
+}
+function joueurParti(id) {
+  const j = parId(id); if (!j || j === moi) return;
+  message(`${j.nom} đã rời sân`, '', 3);
+  san.remove(j.objet, j.etiquette); j.perso.libere();
+  joueurs = joueurs.filter(x => x !== j);
+  if (etat.destinataire === j || etat.serveur === j) { if (reseau?.hote) { placerCercle(); servir(moi); } }
+  if (etat.cible === j) etat.cible = joueurs.find(x => !x.humain) || null;
+}
+
 // ---------------- entrer / sortir ----------------
 let actif = false, config = null;
 function nouvellePartie() {
@@ -900,6 +1017,7 @@ function entrer(centre, yawRegard, bibli) {
 }
 function sortir() {   // retour à la visite, là où se trouve mon personnage
   const p = moi ? versMonde(moi.pos) : san.position.clone();
+  if (reseau) { const r = reseau; reseau = null; r.quitter?.(); config = null; document.body.classList.remove('dcLigne'); }
   finVR();
   actif = false; etat.enJeu = false; san.visible = false;
   $('ecran').style.display = 'none'; document.body.classList.remove('dc', 'cbmenu');
@@ -950,6 +1068,7 @@ function majAnims() {
 const api = {
   get actif() { return actif; }, get enJeu() { return etat.enJeu; }, entrer, sortir, image, soleil, ouvrirMenu, debutVR, finVR,
   recaler: () => { if (enVR && moi) yawCB = lacetVersCentre() - (ctx.cb.got ? lacet(ctx.cb.q) : 0); },
+  entrerEnLigne, recevoirEvt, recevoirEtats, joueurParti,
   passe: () => { if (etat.enJeu) frapper(moi, 'passe'); }, tang: () => { if (etat.enJeu) frapper(moi, 'tang'); },
   majReglages: () => majReg(),
 };
