@@ -44,6 +44,13 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
 - `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
 
+## v12 — chơi nhiều người (multijoueur)
+
+`/v12/` : v11 + plusieurs joueurs dans la map (Firebase, projet `nths-50520`, Realtime Database asia-southeast1, connexion anonyme).
+On voit les autres marcher (leur personnage, nom au-dessus), chat (Entrée), viser quelqu'un + clic → menu (nhắn riêng, mời đánh cờ),
+invitation acceptée → la table de cờ tướng apparaît entre les deux et les coups passent par le réseau. Touche O : liste des joueurs, nom, lien d'invitation (`?gap=<uid>`).
+Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même navigateur via BroadcastChannel, pour tester), `v12/multi.js`, `v12/config_firebase.js`, `lib/firebase.js` (SDK 11.10 empaqueté avec esbuild). Règles de la base : `outils/firebase/rules.json`.
+
 ## v11 — cờ tướng dans la map
 
 `v11/` = la v9 (visite + đá cầu) + cờ tướng n'importe où : touche **C** ou « ♟ Đánh cờ ở đây » → table, deux tabourets et bàn cờ (décor et règles de `v10/`) posés devant soi (refus si moins de ~2 m libres). Mon personnage et l'adversaire (ordinateur ou 2e joueur sur la même machine) sont assis (pose par orientation des os, bras qui va jouer la pièce). « Đứng dậy » : la table et les deux joueurs restent en place, la partie est gardée (`localStorage` `cotuong-v11-ban`) ; revenir près et appuyer sur C pour se rasseoir. Code : `v11/cotuong_map.js`.

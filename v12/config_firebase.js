@@ -2,7 +2,7 @@
 export const firebaseConfig = {
   apiKey: "AIzaSyBdxgsZaRidvTdy3PPw0P8aL9veMNLOpSc",
   authDomain: "nths-50520.firebaseapp.com",
-  databaseURL: "https://nths-50520-default-rtdb.europe-west1.firebasedatabase.app",
+  databaseURL: "https://nths-50520-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "nths-50520",
   storageBucket: "nths-50520.firebasestorage.app",
   messagingSenderId: "576590118218",
