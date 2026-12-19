@@ -1,0 +1,4 @@
+Visionneuse hors ligne des cây liễu (Xem_cay_lieu.html, un seul fichier, three.js r170 intégré).
+Construire : npm i three@0.170.0 esbuild ; npx esbuild viewer.js --bundle --minify --format=iife --outfile=bundle.js
+puis remplacer /*JS*/ dans modele.html par bundle.js (</script échappé).
+Clips attendus dans les GLB : gio_nhe (continu) et gio_manh (rafale) ; mode Tự động = nhẹ + rafale de 5-8 s toutes les 12-25 s.
