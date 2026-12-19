@@ -680,9 +680,9 @@ function placerBarre() {
   let x, y;
   if (posBarre.mode === 'ecran') { x = posBarre.x * innerWidth; y = posBarre.y * innerHeight; }
   else if (posBarre.mode === 'cau') {   // juste au-dessus du cầu (décalage choisi en la faisant glisser)
-    _sc.copy(versMonde(cau.p.clone().addScaledVector(UP, 0.35))).project(camera);
+    _sc.copy(versMonde(cau.p.clone().addScaledVector(UP, 0.12))).project(camera);
     if (_sc.z > 1) { x = innerWidth / 2; y = innerHeight * 0.3; }   // cầu derrière la caméra
-    else { x = (_sc.x + 1) / 2 * innerWidth + posBarre.dx; y = (1 - _sc.y) / 2 * innerHeight + posBarre.dy - 30; }
+    else { x = (_sc.x + 1) / 2 * innerWidth + (posBarre.cdx || 0); y = (1 - _sc.y) / 2 * innerHeight + (posBarre.cdy || 0) - 26; }   // décalage propre à ce mode (pas celui de « đi theo nhân vật »)
   }
   else if (cam.mode === 'mat') { x = innerWidth / 2 + posBarre.dx; y = innerHeight * 0.72 + posBarre.dy; }
   else {
@@ -700,6 +700,7 @@ function placerBarre() {
   barre.addEventListener('pointermove', e => {
     if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
     if (posBarre.mode === 'ecran') { posBarre.x = THREE.MathUtils.clamp(posBarre.x + dx / innerWidth, 0, 1); posBarre.y = THREE.MathUtils.clamp(posBarre.y + dy / innerHeight, 0, 1); }
+    else if (posBarre.mode === 'cau') { posBarre.cdx = (posBarre.cdx || 0) + dx; posBarre.cdy = (posBarre.cdy || 0) + dy; }
     else { posBarre.dx += dx; posBarre.dy += dy; }
     if (moi) placerBarre();
   });
