@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Xem cây liễu</title>
+<style>body{margin:0;overflow:hidden;font:14px system-ui,sans-serif}#vue{position:fixed;inset:0}
+#barre{position:fixed;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fffd;padding:8px 10px;border-radius:8px}
+#gio button{padding:5px 10px;border:1px solid #888;border-radius:6px;background:#fff;cursor:pointer}#gio button.actif{background:#2e6b3a;color:#fff;border-color:#2e6b3a}
+#info{position:fixed;left:10px;bottom:10px;background:#fffd;padding:6px 10px;border-radius:6px}#etat{font-weight:bold;color:#2e6b3a}
+#aide{position:fixed;right:10px;top:64px;background:#fffd;padding:6px 10px;border-radius:6px;color:#444}</style></head><body>
+<div id="vue"></div>
+<div id="barre"><label>📂 <input type="file" id="ouvrir" accept=".glb" multiple></label>
+<select id="liste"></select>
+<span id="gio">Gió: <button id="nhe">Nhẹ</button> <button id="manh">Mạnh</button> <button id="auto" class="actif">Tự động</button> <button id="tat">Dừng</button></span>
+<span id="etat"></span></div>
+<div id="info">Chọn một hoặc nhiều file .glb (hoặc kéo thả vào đây).</div>
+<div id="aide">Chuột trái: xoay · chuột phải: dời · lăn: phóng to/nhỏ · hồ ở phía bên phải (+X), mặt nước −1 m · cột xanh cao 1,65 m</div>
+<script>/*JS*/</script></body></html>
