@@ -1,0 +1,364 @@
+// v12 : chơi nhiều người trong map.
+// - thấy người chơi khác đi lại (nhân vật của họ, tên trên đầu) ;
+// - chat chữ (Enter) ;
+// - nhìn vào một người rồi bấm chuột (hoặc chạm) → menu : nhắn tin / mời đánh cờ ;
+// - người kia nhận lời → bàn cờ hiện giữa hai người, hai bên đánh với nhau ;
+// - link mời : mở link là xuất hiện cạnh người gửi.
+// Dữ liệu (xem rules.json) : joueurs/{uid}, chat/{id}, invitations/{uid}/{de}, parties/{id}.
+import { connecter } from './reseau.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function initMulti(ctx) {
+  const { THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig } = ctx;
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('reseau') === 'local' ? 'local' : 'firebase';
+  let R = null, moiUid = null;
+  let nom = params.get('nom') || localStorage.getItem('lycee-nom') || '';
+  if (!nom) { nom = 'Khách ' + (100 + Math.floor(Math.random() * 900)); localStorage.setItem('lycee-nom', nom); }
+  const autres = new Map();     // uid → { d (données), p (personnage), etiq, pos, yaw }
+  let partie = null;            // { id, adv, stop }
+  const gap = params.get('gap');
+  let gapFait = false;
+
+  // ---------- connexion ----------
+  const etat = (t, cls = '') => { const e = $('muEtat'); e.className = cls; e.querySelector('span').textContent = t; };
+  etat('Đang kết nối…');
+  connecter(mode).then(r => {
+    R = r; moiUid = r.uid;
+    R.supprimerAuDepart('joueurs/' + moiUid);
+    R.ecouter('joueurs', { ajout: majAutre, change: majAutre, retrait: retirerAutre });
+    R.ecouter('invitations/' + moiUid, { ajout: recevoir, change: recevoir });
+    R.ecouter('chat', { ajout: (k, m) => afficherChat(m), dernier: 30 });
+    publier(true);
+    setInterval(() => publier(true), 4000);
+    majEtat();
+  }).catch(e => {
+    console.warn('réseau :', e);
+    etat('Không kết nối được mạng chơi chung', 'ko');
+  });
+  function majEtat() {
+    if (!R) return;
+    const n = [...autres.values()].length;
+    etat(n ? `Trực tuyến · ${n + 1} người trong trường` : 'Trực tuyến · chỉ có bạn', 'ok');
+  }
+
+  // ---------- ma présence ----------
+  let dernier = '', tPub = 0;
+  function cfgPublic() {
+    const c = structuredClone(lireConfig());
+    for (const k of Object.keys(c)) if (typeof c[k] === 'string' && c[k].length > 300) delete c[k];   // pas de photo dans le réseau
+    if (c.visage) delete c.visage;
+    return c;
+  }
+  function publier(force = false) {
+    if (!R) return;
+    const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
+    const d = {
+      nom, cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
+      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, co: partie?.id || null,
+    };
+    const j = JSON.stringify(d);
+    if (!force && j === dernier) return;
+    dernier = j; d.t = R.heure();
+    Promise.resolve(R.set('joueurs/' + moiUid, d)).then(() => { if (loiKo) { loiKo = false; majEtat(); } }).catch(e => {
+      console.warn('réseau :', e); loiKo = true; etat('Máy chủ chưa cho ghi dữ liệu (luật Firebase)', 'ko');
+    });
+  }
+  let loiKo = false;
+  function changerNom(n) {
+    n = String(n || '').trim().slice(0, 24); if (!n) return;
+    nom = n; localStorage.setItem('lycee-nom', nom); publier(true);
+  }
+
+  // ---------- les autres joueurs ----------
+  function etiquette(texte) {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+    const g = cv.getContext('2d');
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(4, 8, 248, 48, 22); g.fill();
+    g.font = '600 30px system-ui,sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(texte.length > 16 ? texte.slice(0, 15) + '…' : texte, 128, 33);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthWrite: false, transparent: true }));
+    sp.scale.set(30, 7.5, 1); sp.renderOrder = 5;
+    return sp;
+  }
+  function majAutre(uid, d) {
+    if (uid === moiUid || !d) return;
+    let a = autres.get(uid);
+    if (!a) { a = { d: null, p: null, etiq: null, pos: H2T(d.x, d.y, d.z), yaw: d.yaw, cfgJ: '' }; autres.set(uid, a); majEtat(); }
+    const cfgJ = JSON.stringify(d.cfg || {});
+    if (ctx.AV.lib && cfgJ !== a.cfgJ) {
+      if (a.p) { scene.remove(a.p.objet); a.p.libere(); }
+      a.p = construire(ctx.AV.lib, d.cfg || {}, { unite: UNITE }); a.cfgJ = cfgJ;
+      a.p.objet.traverse(o => { if (o.isMesh) o.userData.joueur = uid; });
+      scene.add(a.p.objet);
+    }
+    if (!a.etiq || a.d?.nom !== d.nom) { if (a.etiq) scene.remove(a.etiq); a.etiq = etiquette(d.nom || '?'); scene.add(a.etiq); }
+    a.d = d;
+    if (!gapFait && gap === uid) { gapFait = true; allerVers(uid); ctx.indice(`Bạn đang ở cạnh ${d.nom}. Nhìn vào bạn ấy rồi bấm chuột để mời chơi.`, 5000); }
+  }
+  function retirerAutre(uid) {
+    const a = autres.get(uid); if (!a) return;
+    if (a.p) { scene.remove(a.p.objet); a.p.libere(); }
+    if (a.etiq) scene.remove(a.etiq);
+    autres.delete(uid); majEtat();
+    if (partie?.adv === uid) ctx.CT.adversaireParti();
+  }
+  // quand la bibliothèque des personnages arrive après les premiers joueurs
+  function refaire() { for (const [uid, a] of autres) { a.cfgJ = ''; majAutre(uid, a.d); } }
+
+  const _v = new THREE.Vector3();
+  function image(dt) {
+    if (R && !ctx.CT.actif && !ctx.DC?.actif) { tPub += dt; if (tPub > 0.12) { tPub = 0; publier(); } }
+    for (const [, a] of autres) {
+      const d = a.d; if (!d) continue;
+      const cible = H2T(d.x, d.y, d.z);
+      if (a.pos.distanceTo(cible) > 400) a.pos.copy(cible); else a.pos.lerp(cible, Math.min(1, dt * 8));
+      let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
+      const visible = !d.co;   // assis à une table : on le voit à la table (s'il joue avec moi)
+      if (a.p) {
+        a.p.objet.visible = visible;
+        if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0); }
+      }
+      if (a.etiq) {
+        a.etiq.visible = !ctx.CT.actif;
+        a.etiq.position.copy(a.pos); a.etiq.position.y += ((d.cfg?.taille) || 1.65) * UNITE + 9;
+        if (d.co && a.etiq.visible) a.etiq.position.y -= 20;
+      }
+    }
+    viser();
+  }
+
+  // ---------- viser / cliquer sur quelqu'un ----------
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let vise = null;
+  function chercher(x, y) {   // x, y : coordonnées écran normalisées
+    ndc.set(x, y); camera.updateMatrixWorld(true); ray.setFromCamera(ndc, camera);
+    let best = null, bd = 260;   // ~6,5 m
+    for (const [uid, a] of autres) {
+      if (!a.d || a.d.co) continue;
+      const h = ((a.d.cfg?.taille) || 1.65) * UNITE;
+      // distance du rayon au segment pieds → tête
+      for (let k = 0.15; k <= 0.95; k += 0.2) {
+        _v.copy(a.pos); _v.y += h * k;
+        const t = _v.clone().sub(ray.ray.origin).dot(ray.ray.direction);
+        if (t < 0 || t > bd) continue;
+        const dist = ray.ray.distanceToPoint(_v);
+        if (dist < 14 && t < bd) { bd = t; best = uid; }
+      }
+    }
+    return best;
+  }
+  function viser() {
+    const n = $('muVise');
+    if (!R || ctx.CT.actif || ctx.DC?.actif || document.pointerLockElement !== canvas) { vise = null; n.style.display = 'none'; return; }
+    vise = chercher(0, 0);
+    if (vise) { n.innerHTML = `<b>${esc(autres.get(vise).d.nom)}</b> · bấm chuột: nói chuyện, mời chơi`; n.style.display = 'block'; }
+    else n.style.display = 'none';
+  }
+  canvas.addEventListener('mousedown', e => {
+    if (e.button !== 0 || document.pointerLockElement !== canvas || !vise) return;
+    ouvrirMenu(vise);
+  });
+  canvas.addEventListener('pointerup', e => {   // téléphone : toucher quelqu'un
+    if (e.pointerType === 'mouse' || ctx.CT.actif || ctx.DC?.actif) return;
+    const r = canvas.getBoundingClientRect();
+    const uid = chercher(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    if (uid) ouvrirMenu(uid);
+  });
+
+  // ---------- menu sur une personne ----------
+  let menuUid = null;
+  function ouvrirMenu(uid) {
+    const a = autres.get(uid); if (!a) return;
+    menuUid = uid;
+    $('muNomMenu').textContent = a.d.nom;
+    ctx.ouvrirModal('muMenu');
+  }
+  $('muNhan').addEventListener('click', () => {
+    const a = autres.get(menuUid); ctx.fermerModal('muMenu');
+    if (a) ouvrirChat('@' + a.d.nom + ' ', menuUid);
+  });
+  $('muMoiCo').addEventListener('click', () => { ctx.fermerModal('muMenu'); inviter(menuUid, 'cotuong'); });
+  $('muDen').addEventListener('click', () => { ctx.fermerModal('muMenu'); allerVers(menuUid); });
+
+  // ---------- invitations ----------
+  const attente = new Map();   // uid invité → minuterie
+  function inviter(uid, jeu) {
+    const a = autres.get(uid); if (!a || !R) return;
+    if (a.d.co) { ctx.indice(`${a.d.nom} đang đánh cờ với người khác.`); return; }
+    R.set(`invitations/${uid}/${moiUid}`, { type: 'moi', jeu, nom, t: R.heure() });
+    ctx.indice(`Đã mời ${a.d.nom} đánh cờ. Chờ bạn ấy trả lời…`, 4000);
+    clearTimeout(attente.get(uid));
+    attente.set(uid, setTimeout(() => { attente.delete(uid); ctx.indice(`${a.d.nom} chưa trả lời lời mời.`, 3000); }, 60000));
+  }
+  let invitationsVues = new Set();
+  function recevoir(de, inv) {
+    if (!inv || de === moiUid) return;
+    const cle = de + ':' + inv.t;
+    if (invitationsVues.has(cle)) return; invitationsVues.add(cle);
+    if (R.heure() - inv.t > 90000) return;   // trop vieille
+    if (inv.type === 'moi') montrerInvitation(de, inv);
+    else if (inv.type === 'reponse') {
+      clearTimeout(attente.get(de)); attente.delete(de);
+      if (inv.ok && inv.partie) rejoindre(inv.partie);
+      else ctx.indice(`${inv.nom} không nhận lời lúc này.`, 3000);
+    }
+  }
+  let invCourante = null;
+  function montrerInvitation(de, inv) {
+    invCourante = { de, inv };
+    $('muInvTxt').innerHTML = `<b>${esc(inv.nom)}</b> mời bạn đánh cờ tướng`;
+    $('muInv').classList.add('on');
+    clearTimeout(montrerInvitation.t);
+    montrerInvitation.t = setTimeout(() => { if (invCourante?.de === de) repondre(false); }, 45000);
+  }
+  function repondre(ok) {
+    const c = invCourante; if (!c) return;
+    invCourante = null; $('muInv').classList.remove('on');
+    R.remove(`invitations/${moiUid}/${c.de}`);
+    if (!ok) { R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
+    if (ctx.DC?.actif) { ctx.indice('Đang đá cầu: thoát đá cầu trước rồi nhận lời.'); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
+    creerPartie(c.de);
+  }
+  $('muOui').addEventListener('click', () => repondre(true));
+  $('muNon').addEventListener('click', () => repondre(false));
+  addEventListener('keydown', e => {
+    if (!invCourante || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.code === 'KeyY') { e.preventDefault(); repondre(true); }
+    else if (e.code === 'KeyN') { e.preventDefault(); repondre(false); }
+  }, true);
+
+  // la table entre les deux joueurs : l'inviteur (Đỏ, +z de la table) d'un côté, moi de l'autre
+  function creerPartie(de) {
+    const a = autres.get(de); if (!a) return;
+    const moiP = H2T(P.pos[0], P.pos[1], P.pos[2] - EXT[2]), luiP = H2T(a.d.x, a.d.y, a.d.z);
+    let dir = luiP.clone().sub(moiP); dir.y = 0;
+    if (dir.length() < 1) dir.set(Math.cos(P.yaw * Math.PI / 180), 0, -Math.sin(P.yaw * Math.PI / 180));
+    dir.normalize();
+    const centre = moiP.clone().lerp(luiP, 0.5); centre.y = Math.max(moiP.y, luiP.y);
+    if (moiP.distanceTo(luiP) > 2.5 * UNITE) centre.copy(moiP).addScaledVector(dir, 0.7 * UNITE);   // trop loin : la table devant moi
+    // sol sous le centre (même traçage que pour poser la table seul)
+    const hc = ctx.versHammer(centre);
+    const t = ctx.trace([hc[0], hc[1], hc[2] + EXT[2] + 4], [hc[0], hc[1], hc[2] - 300]);
+    if (!t.start) hc[2] = t.end[2] - EXT[2];
+    const rot = Math.atan2(dir.x, dir.z);
+    const id = R.push('parties', {
+      joueurs: { [de]: 'r', [moiUid]: 'b' }, noms: { [de]: a.d.nom, [moiUid]: nom },
+      cfgs: { [de]: a.d.cfg || {}, [moiUid]: cfgPublic() },
+      centre: hc.map(v => Math.round(v * 10) / 10), rot, coups: [], t: R.heure(),
+    });
+    R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, partie: id, nom, t: R.heure() });
+    rejoindre(id);
+  }
+  function rejoindre(id) {
+    const stops = [];
+    let entre = false;
+    stops.push(R.ecouter('parties/' + id, { valeur: p => {
+      if (!p) return;
+      if (!entre) {
+        entre = true;
+        const cote = p.joueurs?.[moiUid]; if (!cote) return;
+        const adv = Object.keys(p.joueurs).find(u => u !== moiUid);
+        if (ctx.CT.actif) ctx.CT.sortir();
+        partie = { id, adv, stops };
+        const c = p.centre || [P.pos[0], P.pos[1], P.pos[2] - EXT[2]];
+        ctx.CT.entrerEnLigne({
+          lib: ctx.AV.lib, cote, cfgAdv: p.cfgs?.[adv], nomAdv: p.noms?.[adv] || 'Bạn',
+          centre: H2T(c[0], c[1], c[2]), rot: p.rot || 0, coups: p.coups || [],
+          envoyer: coups => R.set(`parties/${id}/coups`, coups),
+          quitter: () => quitterPartie(),
+        });
+        publier(true);
+      }
+      ctx.CT.coupsDistants(p.coups || []);
+      if (p.parti && Object.keys(p.parti).some(u => u !== moiUid)) ctx.CT.adversaireParti();
+    } }));
+  }
+  function quitterPartie() {
+    if (!partie) return;
+    const p = partie; partie = null;
+    R.set(`parties/${p.id}/parti/${moiUid}`, true);
+    p.stops.forEach(f => f());
+    publier(true);
+  }
+
+  // ---------- se rapprocher d'un joueur ----------
+  function allerVers(uid) {
+    const a = autres.get(uid); if (!a?.d) return;
+    const yaw = a.d.yaw * Math.PI / 180;
+    const x = a.d.x + Math.cos(yaw) * 70, y = a.d.y + Math.sin(yaw) * 70;   // devant lui, ~1,8 m
+    const ok = !ctx.trace([x, y, a.d.z + EXT[2] + 2], [x, y, a.d.z + EXT[2] + 2]).start;
+    const [px, py] = ok ? [x, y] : [a.d.x, a.d.y];
+    ctx.teleporter([px, py, a.d.z + EXT[2] + 2], Math.atan2(a.d.y - py, a.d.x - px) * 180 / Math.PI);
+  }
+
+  // ---------- chat ----------
+  let chatA = null;
+  function afficherChat(m) {
+    if (!m || typeof m.texte !== 'string') return;
+    if (m.a && m.a !== moiUid && m.uid !== moiUid) return;   // message riêng pour quelqu'un d'autre
+    if (R && R.heure() - (m.t || 0) > 6 * 3600 * 1000) return;
+    const li = document.createElement('div'); li.className = 'm' + (m.a ? ' rieng' : '');
+    li.innerHTML = `<b>${esc(m.nom)}</b>${m.a ? ' <i>(riêng)</i>' : ''}: ${esc(m.texte)}`;
+    const box = $('muChatListe'); box.appendChild(li);
+    while (box.children.length > 40) box.firstChild.remove();
+    box.scrollTop = 1e6;
+    $('muChat').classList.add('actif'); clearTimeout(afficherChat.t);
+    afficherChat.t = setTimeout(() => $('muChat').classList.remove('actif'), 12000);
+  }
+  function ouvrirChat(prefixe = '', a = null) {
+    chatA = a;
+    const i = $('muChatIn'); i.style.display = 'block'; i.value = prefixe; i.placeholder = a ? 'Nhắn riêng… (Enter: gửi, Esc: thôi)' : 'Nói với mọi người… (Enter: gửi, Esc: thôi)';
+    ctx.viderTouches(); $('muChat').classList.add('actif', 'ecrit'); i.focus(); setTimeout(() => i.focus(), 0);
+  }
+  function fermerChat() { const i = $('muChatIn'); i.blur(); i.style.display = 'none'; $('muChat').classList.remove('ecrit'); chatA = null; }
+  $('muChatIn').addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { fermerChat(); return; }
+    if (e.key !== 'Enter') return;
+    let t = $('muChatIn').value.trim();
+    if (chatA) { const a = autres.get(chatA); if (a && t.startsWith('@' + a.d.nom)) t = t.slice(a.d.nom.length + 1).trim(); }
+    if (t && R) R.push('chat', { uid: moiUid, nom, texte: t.slice(0, 300), t: R.heure(), ...(chatA ? { a: chatA } : {}) });
+    fermerChat();
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !R) return;
+    if ($('muMenu').style.display === 'grid' || ctx.ovOuvert()) return;
+    e.preventDefault(); ouvrirChat();
+  });
+  $('muChatBtn').addEventListener('click', () => ouvrirChat());
+
+  // ---------- liste des joueurs (O) et lien d'invitation ----------
+  function lienMoi() { return location.origin + location.pathname + '?gap=' + encodeURIComponent(moiUid || '') + (mode === 'local' ? '&reseau=local' : ''); }
+  function ouvrirListe() {
+    const ul = $('muListe'); ul.innerHTML = '';
+    if (!autres.size) ul.innerHTML = '<li class="vide">Chưa có ai khác trong trường. Gửi link mời cho bạn bè nhé.</li>';
+    for (const [uid, a] of autres) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${esc(a.d?.nom)}${a.d?.co ? ' <i>· đang đánh cờ</i>' : ''}</span>`;
+      const b1 = document.createElement('button'); b1.textContent = 'Đến chỗ bạn ấy'; b1.onclick = () => { ctx.fermerModal('muListeBox'); allerVers(uid); };
+      const b2 = document.createElement('button'); b2.textContent = '♟ Mời'; b2.disabled = !!a.d?.co; b2.onclick = () => { ctx.fermerModal('muListeBox'); inviter(uid, 'cotuong'); };
+      li.append(b1, b2); ul.appendChild(li);
+    }
+    $('muNomIn').value = nom; $('muLien').value = lienMoi();
+    ctx.ouvrirModal('muListeBox');
+  }
+  $('muNomIn').addEventListener('change', e => changerNom(e.target.value));
+  $('muNomIn').addEventListener('keydown', e => e.stopPropagation());
+  $('muCopier').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(lienMoi()); $('muCopier').textContent = 'Đã chép ✓'; } catch { $('muLien').select(); document.execCommand?.('copy'); $('muCopier').textContent = 'Đã chép ✓'; }
+    setTimeout(() => { $('muCopier').textContent = 'Chép link'; }, 2000);
+  });
+  addEventListener('keydown', e => {
+    if (e.code !== 'KeyO' || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || ctx.CT.actif || ctx.DC?.actif) return;
+    if ($('muListeBox').style.display === 'grid') ctx.fermerModal('muListeBox'); else ouvrirListe();
+  });
+  $('muEtat').addEventListener('click', ouvrirListe);
+  $('muListeBtn')?.addEventListener('click', ouvrirListe);
+
+  window.__multi = { get R() { return R; }, autres, inviter, repondre, ouvrirMenu, allerVers, get partie() { return partie; }, changerNom, publier };
+  return { image, refaire, get uid() { return moiUid; } };
+}
