@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from '/lib/addons/GLTFLoader.js';
 import { GLTFExporter } from '/lib/addons/GLTFExporter.js';
 import { MeshoptDecoder } from '/lib/addons/meshopt_decoder.module.js';
+import { SimplifyModifier } from '/lib/addons/SimplifyModifier.js';
+import { mergeVertices } from '/lib/addons/BufferGeometryUtils.js';
 const LD=new GLTFLoader(); LD.setMeshoptDecoder(MeshoptDecoder);
 const load=u=>new Promise((r,e)=>LD.load(u,r,undefined,e));
 // tronc Tripo : hauteur H, couronne tournée vers +X (le lac), pied en (0,0,0)
@@ -34,7 +36,8 @@ window.fusion=async(f2)=>{
 // leve = m dont on rallonge le fût (tout ce qui est au-dessus du pied ou loin de l'axe
 // monte de leve : les étages bas ne traînent plus par terre)
 // etire : facteur d'élargissement horizontal de la couronne (le fût garde son diamètre)
-window.troncDroit=async(f,H,leve,etire=1)=>{
+// garde : fraction des triangles du tronc gardés (SimplifyModifier), 1 = tout
+window.troncDroit=async(f,H,leve,etire=1,garde=1)=>{
   const g=(await load('/'+f)).scene; let b=new THREE.Box3().setFromObject(g);
   const k=H/(b.max.y-b.min.y); g.updateMatrixWorld(true);
   const root=new THREE.Group(); const meshes=[]; g.traverse(o=>{if(o.isMesh)meshes.push(o);});
@@ -53,8 +56,11 @@ window.troncDroit=async(f,H,leve,etire=1)=>{
       a.setXYZ(i,x,y,z);
       if(i%3==0) out.push([+x.toFixed(3),+y.toFixed(3),+z.toFixed(3)]);
     }
-    a.needsUpdate=true; geo.computeVertexNormals();
-    const m=new THREE.Mesh(geo,o.material); m.name='than_tripo'; root.add(m);
+    a.needsUpdate=true; let g2=geo;
+    if(garde<1){ g2=mergeVertices(geo.deleteAttribute('normal')||geo, 1e-4); const n=g2.index.count/3;
+      g2=new SimplifyModifier().modify(g2, Math.floor(g2.attributes.position.count*(1-garde))); }
+    g2.computeVertexNormals();
+    const m=new THREE.Mesh(g2,o.material); m.name='than_tripo'; root.add(m);
   }
   root.updateMatrixWorld(true); window.__root=root; return out;
 };

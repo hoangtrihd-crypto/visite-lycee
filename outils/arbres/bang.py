@@ -22,6 +22,12 @@ args = [a for a in sys.argv[1:] if not a.startswith('--')]
 out = args[0] if args else 'bang.glb'
 seed = int(args[1]) if len(args) > 1 else 3
 VENT = '--vent' in sys.argv
+# --lato=1.2 : feuilles agrandies (×) ; --roul=20 : torsion de chaque feuille autour de sa nervure, ±degrés
+LATO = next((float(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--lato=')), 1.0)
+ROUL = next((float(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--roul=')), 14.3)
+# --phang : feuille = 1 quad plat (2 triangles au lieu de 4) ; --pas=0.45 : espacement des rosettes (--support)
+PHANG = '--phang' in sys.argv
+PAS = next((float(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--pas=')), 0.36)
 SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
 R = np.random.default_rng(seed)
 TBOUCLE = 12.0
@@ -152,7 +158,7 @@ def rosette(p, d, os_, n=None):
         az = a0 + i * math.radians(137.5) + R.normal(0, 0.15)
         # les feuilles tournées vers l'avant du rameau sont plus longues et plus basses
         av = 0.5 + 0.5 * math.cos(az - az0)
-        L = R.uniform(0.28, 0.38) * (0.85 + 0.3 * av)
+        L = R.uniform(0.28, 0.38) * (0.85 + 0.3 * av) * LATO
         el = math.radians(R.uniform(18, 48) - 14 * av)
         h = np.array([math.cos(az), 0, math.sin(az)])
         cote = np.array([-h[2], 0, h[0]])
@@ -162,7 +168,7 @@ def rosette(p, d, os_, n=None):
         e2 = h * math.cos(el2) + np.array([0, math.sin(el2), 0])
         mil = base + e1 * L * 0.5; bout = mil + e2 * L * 0.5
         lw = L * 0.29           # demi-largeur du quad (la texture fait la forme)
-        roul = R.uniform(-0.25, 0.25)        # légère torsion autour de la nervure
+        roul = math.radians(R.uniform(-ROUL, ROUL))        # légère torsion autour de la nervure
         cs = cote * math.cos(roul) + np.array([0, math.sin(roul), 0])
         cell = int(R.choice(len(TEINTES), p=PROBA))
         c, r = cell % NCOL, cell // NCOL
@@ -175,13 +181,17 @@ def rosette(p, d, os_, n=None):
         nn = 0.55 * nf + 0.45 * o; nn /= np.linalg.norm(nn)
         UV = [(u0, vb), (u1, vb), (u0, vm), (u1, vm), (u0, vt), (u1, vt)]
         I = [0, 2, 1, 1, 2, 3, 2, 4, 3, 3, 4, 5]
+        if PHANG:   # un seul quad base -> bout (droit), 2 triangles
+            P = [None, None, P[4], P[5]]
+            P[0] = base - cs * lw * 0.6; P[1] = base + cs * lw * 0.6
+            UV = [UV[0], UV[1], UV[4], UV[5]]; I = [0, 2, 1, 1, 2, 3]
         # frémissement : deux cibles ; chaque feuille tourne autour de son pétiole,
         # dans un sens et une amplitude au hasard (0 à la base, max au bout)
-        f = np.array([0, 0, 0.5, 0.5, 1, 1])[:, None]
-        M = np.zeros((6, 2, 3), np.float32)
+        f = (np.array([0, 0, 1, 1]) if PHANG else np.array([0, 0, 0.5, 0.5, 1, 1]))[:, None]
+        M = np.zeros((len(P), 2, 3), np.float32)
         for k in range(2):
             M[:, k] = f * nf * R.uniform(-1, 1) * L * 0.35
-        leaves.add(P, [nn] * 6, UV, I, os_, poids(P, os_), M)
+        leaves.add(P, [nn] * len(P), UV, I, os_, poids(P, os_), M)
 
 def rameau(p0, d, L, r0, prof, os_):
     """Unité sympodiale : un segment presque horizontal qui se relève au bout,
@@ -225,7 +235,7 @@ if SUPPORT:
     choisis = []
     grille = {}
     for q in cand:          # éclaircissage : une rosette tous les ~0,36 m au plus
-        key = tuple((q // 0.36).astype(int))
+        key = tuple((q // PAS).astype(int))
         if key in grille: continue
         grille[key] = 1; choisis.append(q)
     choisis = np.array(choisis[:1300])
@@ -417,5 +427,5 @@ with open(out, 'wb') as f:
     f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
     f.write(struct.pack('<II', len(bin_), 0x004E4942)); f.write(bin_)
 ext = P_all.max(0) - P_all.min(0)
-nros = sum(len(x) for x in leaves.p) // 6
+nros = len(leaves.p)
 print(f'{out}: {stats} triangles, {nros} feuilles, {NB} os, taille {ext.round(1)} m, {(12+8+len(js)+8+len(bin_))//1024} Ko')
