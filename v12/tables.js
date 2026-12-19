@@ -67,7 +67,10 @@ export function initTables(ctx) {
   function image(dt) {
     tPres += dt; if (tPres > 1) { tPres = 0; refaire(); }
     for (const v of vues.values()) {
-      v.ban.visible = v.id !== cache;
+      // table abandonnée (aucun de ses joueurs n'est là, ou laissée vide plus de 5 min) : on ne la montre plus
+      const d0 = v.data, humains = Object.keys(d0?.joueurs || {}).filter(u => u !== 'ia');
+      const vivante = humains.some(u => ctx.present(u)) && !(d0?.vide && Date.now() - d0.vide > 5 * 60000);
+      v.ban.visible = v.id !== cache && vivante;
       if (!v.ban.visible) continue;
       v.t += dt;
       const rouge = v.rouge ?? true;

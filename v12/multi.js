@@ -10,6 +10,8 @@ import { jeu as jeuDe } from './jeux/jeux.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// version du code : deux machines avec des versions différentes (cache du navigateur) ne jouent pas bien ensemble
+const VERSION = '2026-12-19b';
 export function initMulti(ctx) {
   const { THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig } = ctx;
   const $ = id => document.getElementById(id);
@@ -59,7 +61,7 @@ export function initMulti(ctx) {
     const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
     const d = {
       nom, cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
-      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null,
+      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, ver: VERSION, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null,
     };
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
@@ -100,6 +102,7 @@ export function initMulti(ctx) {
     }
     if (!a.etiq || a.d?.nom !== d.nom) { if (a.etiq) scene.remove(a.etiq); a.etiq = etiquette(d.nom || '?'); scene.add(a.etiq); }
     a.d = d;
+    if (d.ver !== VERSION && !a.verDit) { a.verDit = true; ctx.indice(`${d.nom || 'Một người'} đang dùng bản game khác bản của bạn. Hai bên bấm Ctrl+F5 để tải bản mới nhất.`, 6000); }
     if (!gapFait && gap === uid) { gapFait = true; allerVers(uid); ctx.indice(`Bạn đang ở cạnh ${d.nom}. Nhìn vào bạn ấy rồi bấm chuột để mời chơi.`, 5000); }
   }
   function retirerAutre(uid) {
@@ -571,21 +574,32 @@ export function initMulti(ctx) {
       }
     }
     if (tVus === 0) majXin();
-    for (const s of vus.values()) s.rendu?.image(dt);
+    for (const s of vus.values()) {
+      if (!s.rendu) continue;
+      // sân dont plus personne n'envoie rien depuis 15 s (onglet fermé, partie abandonnée) : caché
+      let t = 0; for (const d of Object.values(s.live || {})) if (d?.t > t) t = d.t;
+      const g = s.rendu.info.groupe; g.visible = !!R && R.heure() - t < 15000;
+      if (g.visible) s.rendu.image(dt);
+    }
   }
 
   // ---------- ma table contre la machine, visible par les passants (parties/{id}, solo: true) ----------
-  let tableSolo = null, cleTable = '', tTable = 0;
+  let tableSolo = null, cleTable = '', tTable = 0, deboutDepuis = 0;
+  const BAN_VIDE = 5 * 60000;   // table contre la machine laissée 5 min sans personne : rangée
   function publierTableSolo(dt) {
-    const now = performance.now(); if (!R || now - tTable < 700) return; tTable = now;   // en temps réel (un onglet caché a peu d'images)
+    const now = performance.now(); if (!R || (dt !== undefined && now - tTable < 700)) return; tTable = now;   // en temps réel (un onglet caché a peu d'images)
     if (ctx.CT.enLigne) return;
     const i = ctx.CT.infoTable?.();
+    if (i && !i.assis) {
+      if (!deboutDepuis) deboutDepuis = R.heure();
+      else if (R.heure() - deboutDepuis > BAN_VIDE && ctx.CT.ranger()) { ctx.indice('Bàn cờ bạn bỏ trống 5 phút nên đã được dọn đi.', 4000); deboutDepuis = 0; return publierTableSolo(); }
+    } else deboutDepuis = 0;
     if (!i) { if (tableSolo) { R.remove('parties/' + tableSolo); tableSolo = null; cleTable = ''; } return; }
     const adv = i.coteMoi === 'r' ? 'b' : 'r';
     const d = {
       type: 'cotuong', jeu: i.jeu || 'cotuong', solo: true, joueurs: { [moiUid]: i.coteMoi, ia: adv }, noms: { [moiUid]: nom, ia: i.nomAdv },
       cfgs: { [moiUid]: cfgPublic(), ia: nettoyerCfg(i.cfgAdv || {}) }, assis: { [moiUid]: !!i.assis, ia: true },
-      centre: ctx.versHammer(i.centre).map(v => Math.round(v * 10) / 10), rot: i.rot, coups: i.coups,
+      centre: ctx.versHammer(i.centre).map(v => Math.round(v * 10) / 10), rot: i.rot, coups: i.coups, vide: deboutDepuis || null,
     };
     const cle = JSON.stringify(d); if (cle === cleTable) return; cleTable = cle;
     d.t = R.heure();

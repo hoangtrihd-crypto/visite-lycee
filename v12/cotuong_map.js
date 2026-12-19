@@ -666,5 +666,13 @@ export function initCoTuong(ctx) {
     infoTable: () => (posee && !enLigne ? { jeu: A.id, centre: ban.position.clone(), rot: ban.rotation.y, coups: historique.map(h => h.m),
       coteMoi: moi?.cote || 'r', cfgAdv: cfgAdvCourant, nomAdv: reg.mode === 'ia' ? 'Máy' : 'Bạn', assis: actif } : null),
     entrer, sortir, entrerEnLigne, coupsDistants, adversaireParti, majAssisAdv, image, soleil, restaurer, distance, ouvrirMenu,
+    // v12 : table laissée vide trop longtemps : on la range (elle disparaît, la partie est oubliée)
+    ranger: () => {
+      if (!posee || actif || enLigne) return false;
+      posee = false; ban.visible = false;
+      for (const j of [moi, adv]) if (j) { ban.remove(j.objet); j.perso.libere(); }
+      moi = adv = null; localStorage.removeItem(CLE + '-ban');
+      return true;
+    },
   };
 }
