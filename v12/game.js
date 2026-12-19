@@ -11,9 +11,10 @@ import { chargerBiblio, construire, lireConfig } from './perso.js';
 import { initDaCau } from './dacau.js';
 import { initCoTuong } from './cotuong_map.js';
 import { initMulti } from './multi.js';
+import { initTables } from './tables.js';
 
 const $ = id => document.getElementById(id);
-let DC = null, CT = null, MU = null;   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
+let DC = null, CT = null, MU = null, TB = null;   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
 // v7 : la map, ses textures et ses cartes de lumière sont celles de la v6 (pas de copie)
 const D = '../v6/';
 // réglages d'image (panneau Réglages), gardés d'une visite à l'autre
@@ -987,7 +988,7 @@ const tmpDir = new THREE.Vector3();
 const AV = { lib: null, p: null, vue3: false, dist: 0, cible: 110 };
 const UNITE = 1 / 0.0254;   // mètres → unités Hammer
 try { AV.vue3 = localStorage.getItem('lycee-vue3') === '1'; } catch {}
-chargerBiblio('../v9/perso/').then(lib => { AV.lib = lib; refaireAvatar(); CT?.restaurer(lib); MU?.refaire(); }).catch(e => console.warn('personnage :', e));
+chargerBiblio('../v9/perso/').then(lib => { AV.lib = lib; refaireAvatar(); CT?.restaurer(lib); MU?.refaire(); TB?.refaire(); }).catch(e => console.warn('personnage :', e));
 function refaireAvatar() {
   if (!AV.lib) return;
   if (AV.p) { scene.remove(AV.p.objet); AV.p.libere(); }
@@ -1087,12 +1088,14 @@ CT = initCoTuong({
   sunVec: () => H2T(sunDir[0], sunDir[1], Math.max(0.05, sunDir[2])).normalize(),
   camMetres: passerEnMetres,
   retour: (p, yaw) => { retourVisite(p, yaw); document.body.classList.remove('ct'); },
+  ouvrirBans: () => MU?.ouvrirListe(),
 });
 if (AV.lib) CT.restaurer(AV.lib);
 
 // ---------- v12 : chơi nhiều người (multi.js) ----------
+TB = initTables({ scene, UNITE, H2T, lib: () => AV.lib, present: uid => MU?.present(uid) ?? true });
 MU = initMulti({
-  THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig, AV, CT, DC, trace, versHammer,
+  THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig, AV, CT, DC, trace, versHammer, TB,
   batDauDaCauEnLigne,
   indice: (t, ms) => indice(t, ms),
   ouvrirModal: openModal, fermerModal: closeModal,
@@ -1147,7 +1150,7 @@ function frame(now) {
   for (const o of souvenirs) o.orb.position.y = 58 + Math.sin(t * 1.7 + o.s.x) * 4;
   for (const m of markers) { m.gem.rotation.y = t * 1.5; m.gem.position.y = 60 + Math.sin(t * 2 + m.p.x) * 6; }
   CT?.image(dt);
-  MU?.image(dt);
+  MU?.image(dt); TB?.image(dt);
   if (DC?.actif) { DC.image(dt); rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
   else if (CT?.actif) { rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
   else syncCamera();
@@ -1182,4 +1185,4 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { DC, CT, MU, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
+window.__game = { DC, CT, MU, TB, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };

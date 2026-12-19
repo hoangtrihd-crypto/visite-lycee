@@ -233,6 +233,17 @@ body.ct #muChat{bottom:50px}body.ct #muChatBtn{bottom:12px;left:auto;right:12px}
 #muListe button{min-height:0;padding:5px 10px;font-size:13px}
 #muListe .vide{color:#9fb0c6;font-size:14px}
 #muLien{width:100%;font-size:12px}
+#muListe,#muBans{list-style:none;padding:0;margin:8px 0}#muBans{max-height:30vh;overflow-y:auto}
+#muBans li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #fff2}
+#muBans li span{flex:1 1 100%;font-size:14px}#muBans li i{color:#ffd277}
+#muBans button{min-height:0;padding:5px 10px;font-size:13px}
+#muBansBtn{position:fixed;left:16px;top:72px;z-index:3;background:#7a2a1ee6;color:#fff;border:0;border-radius:14px;padding:5px 12px;font:600 13px system-ui,sans-serif;min-height:0;cursor:pointer}
+body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44px;left:auto;right:12px}
+#muAvert{display:none;position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:7;background:#3a1d1df2;color:#fff;border:2px solid #ff8a6b;border-radius:16px;padding:14px 18px;font:16px system-ui,sans-serif;text-align:center;max-width:90vw;box-shadow:0 6px 30px #000a}
+#muAvert.on{display:block}
+#muAvert button{margin:10px 6px 0;border:0;border-radius:10px;padding:8px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:0}
+#muAvertOui{background:#2f9d62;color:#fff}#muAvertNon{background:#4a5568;color:#fff}
+#ctBans,#ctDung{display:none}body.ctLigne #ctBans,body.ctLigne #ctDung{display:inline-block}
 </style>
 </head>
 <body>
@@ -246,6 +257,8 @@ body.ct #muChat{bottom:50px}body.ct #muChatBtn{bottom:12px;left:auto;right:12px}
 <div id="muVise"></div>
 <div id="muChat"><div id="muChatListe"></div><input id="muChatIn" maxlength="300" autocomplete="off"></div>
 <button id="muChatBtn" type="button" title="Enter">💬 Chat (Enter)</button>
+<button id="muBansBtn" type="button" style="display:none" title="Phím O">♟ Ván cờ của tôi</button>
+<div id="muAvert"><div id="muAvertTxt"></div><button id="muAvertOui" type="button">Quay lại bàn</button><button id="muAvertNon" type="button">Để bàn bị dọn</button></div>
 <div id="muInv"><div id="muInvTxt"></div><button id="muOui" type="button">Nhận lời (Y)</button><button id="muNon" type="button">Để sau (N)</button><small>Nhận lời: bàn cờ hiện ra giữa hai người</small></div>
 <div id="ctProche">♟ Bấm <b>C</b> (hoặc nút ♟ Đánh cờ ở đây) để ngồi vào bàn cờ</div>
 <div id="ct">
@@ -257,7 +270,7 @@ body.ct #muChat{bottom:50px}body.ct #muChatBtn{bottom:12px;left:auto;right:12px}
     <button id="ctBienban" title="Biên bản (B)">📜</button>
     <button id="ctSon">🔊</button>
     <button id="ctBMenu">☰ Menu</button>
-    <button id="ctLever" title="Đứng dậy, đi dạo (C)">🚶 Đứng dậy</button>
+    <button id="ctBans" title="Các bàn cờ của bạn">⇄ Các bàn</button><button id="ctDung" title="Dừng ván, dọn bàn">⏹ Dừng ván</button><button id="ctLever" title="Đứng dậy, đi dạo (C)">🚶 Đứng dậy</button>
   </div>
   <div id="ctMsg"></div>
   <div id="ctBB"><h3>Biên bản</h3><ol id="ctListe"></ol></div>
@@ -332,6 +345,8 @@ body.ct #muChat{bottom:50px}body.ct #muChatBtn{bottom:12px;left:auto;right:12px}
   </div>
 </div></div>
 <div class="mod" id="muListeBox"><div class="card">
+  <h2 id="muBansH">Ván cờ của tôi (tối đa 3)</h2>
+  <ul id="muBans"></ul>
   <h2>Những người trong trường</h2>
   <label>Tên của bạn (người khác nhìn thấy) <input id="muNomIn" maxlength="24"></label>
   <ul id="muListe"></ul>

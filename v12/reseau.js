@@ -31,10 +31,11 @@ async function connecterFirebase() {
     push: (c, v) => { const r = F.push(R(c)); F.set(r, v); return r.key; },
     ecouter(c, h) {
       const stops = [];
-      const q = h.dernier ? F.query(R(c), F.limitToLast(h.dernier)) : R(c);
+      const q = h.dernier ? F.query(R(c), F.limitToLast(h.dernier))
+        : h.depuis ? F.query(R(c), F.orderByChild(h.depuis.cle), F.startAt(h.depuis.val)) : R(c);
       if (h.ajout) stops.push(F.onChildAdded(q, s => h.ajout(s.key, s.val())));
-      if (h.change) stops.push(F.onChildChanged(R(c), s => h.change(s.key, s.val())));
-      if (h.retrait) stops.push(F.onChildRemoved(R(c), s => h.retrait(s.key)));
+      if (h.change) stops.push(F.onChildChanged(q, s => h.change(s.key, s.val())));
+      if (h.retrait) stops.push(F.onChildRemoved(q, s => h.retrait(s.key)));
       if (h.valeur) stops.push(F.onValue(R(c), s => h.valeur(s.val())));
       return () => stops.forEach(f => f());
     },

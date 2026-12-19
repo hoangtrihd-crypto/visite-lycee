@@ -31,6 +31,7 @@ export function initMulti(ctx) {
     R.ecouter('joueurs', { ajout: majAutre, change: majAutre, retrait: retirerAutre });
     R.ecouter('invitations/' + moiUid, { ajout: recevoir, change: recevoir });
     R.ecouter('chat', { ajout: (k, m) => afficherChat(m), dernier: 30 });
+    R.ecouter('parties', { ajout: majTable, change: majTable, retrait: id => majTable(id, null), depuis: { cle: 't', val: R.heure() - 24 * 3600000 } });
     publier(true);
     setInterval(() => publier(true), 4000);
     majEtat();
@@ -57,7 +58,7 @@ export function initMulti(ctx) {
     const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
     const d = {
       nom, cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
-      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, co: partie?.id || null,
+      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, co: assisA || partie?.id || null,
     };
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
@@ -104,7 +105,7 @@ export function initMulti(ctx) {
     if (a.p) { scene.remove(a.p.objet); a.p.libere(); }
     if (a.etiq) scene.remove(a.etiq);
     autres.delete(uid); majEtat();
-    if (partie?.adv === uid) ctx.CT.adversaireParti();
+    if (assisA && tablesData.get(assisA)?.joueurs?.[uid]) ctx.CT.majAssisAdv(false);
   }
   // quand la bibliothèque des personnages arrive après les premiers joueurs
   function refaire() { for (const [uid, a] of autres) { a.cfgJ = ''; majAutre(uid, a.d); } }
@@ -189,7 +190,9 @@ export function initMulti(ctx) {
   const attente = new Map();   // uid invité → minuterie
   function inviter(uid, jeu) {
     const a = autres.get(uid); if (!a || !R) return;
-    if (a.d.co) { ctx.indice(`${a.d.nom} đang chơi với người khác.`); return; }
+    if (jeu === 'dacau' && a.d.co) { ctx.indice(`${a.d.nom} đang chơi với người khác.`); return; }
+    if (jeu === 'cotuong' && mesTables().length >= MAX_VAN) { ctx.indice(`Bạn đang có ${MAX_VAN} ván cờ: dừng bớt một ván (phím O) rồi mời tiếp.`, 4000); return; }
+    if (jeu === 'cotuong' && mesTables(uid).length >= MAX_VAN) { ctx.indice(`${a.d.nom} đang có ${MAX_VAN} ván cờ rồi.`, 3500); return; }
     const inv = { type: 'moi', jeu, nom, t: R.heure() };
     if (jeu === 'dacau') Object.assign(inv, {   // mes réglages de đá cầu : nombre de bạn máy, niveau, rayon du sân
       nb: Math.min(3, Math.max(0, +(localStorage.getItem('dacau-nb') ?? 1))), niveau: localStorage.getItem('dacau-niveau') || 'normal',
@@ -208,7 +211,7 @@ export function initMulti(ctx) {
     if (inv.type === 'moi') montrerInvitation(de, inv);
     else if (inv.type === 'reponse') {
       clearTimeout(attente.get(de)); attente.delete(de);
-      if (inv.ok && inv.partie) rejoindre(inv.partie);
+      if (inv.ok && inv.partie) { if (inv.jeu === 'dacau') rejoindreDaCau(inv.partie); else if (tablesData.has(inv.partie)) asseoir(inv.partie); else asseoirApres = inv.partie; }
       else ctx.indice(`${inv.nom} không nhận lời lúc này.`, 3000);
     }
   }
@@ -226,8 +229,9 @@ export function initMulti(ctx) {
     invCourante = null; $('muInv').classList.remove('on');
     R.remove(`invitations/${moiUid}/${c.de}`);
     if (!ok) { R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
-    if (ctx.DC?.actif && partie) { ctx.indice('Đang chơi với người khác: thoát ra trước rồi nhận lời.'); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
+    if (ctx.DC?.actif && partie && c.inv.jeu === 'dacau') { ctx.indice('Đang chơi với người khác: thoát ra trước rồi nhận lời.'); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
     if (ctx.DC?.actif) ctx.DC.sortir();
+    if (c.inv.jeu !== 'dacau' && mesTables().length >= MAX_VAN) { ctx.indice(`Bạn đang có ${MAX_VAN} ván cờ: không nhận thêm được.`, 3500); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
     if (c.inv.jeu === 'dacau') creerDaCau(c.de, c.inv); else creerPartie(c.de);
   }
   $('muOui').addEventListener('click', () => repondre(true));
@@ -238,7 +242,35 @@ export function initMulti(ctx) {
     else if (e.code === 'KeyN') { e.preventDefault(); repondre(false); }
   }, true);
 
-  // la table entre les deux joueurs : l'inviteur (Đỏ, +z de la table) d'un côté, moi de l'autre
+  // ---------- cờ tướng : les tables en ligne (parties/{id}) ----------
+  // { type:'cotuong', joueurs:{uid:'r'|'b'}, noms, cfgs, centre, rot, coups, assis:{uid:bool}, vide:heure|null, t }
+  // Chacun voit toutes les tables (tables.js) ; on peut avoir 3 ván en même temps et passer de l'une à l'autre.
+  const MAX_VAN = 3, VIDE_AVERTIR = 5 * 60000, VIDE_FIN = 6 * 60000;
+  const tablesData = new Map();
+  let assisA = null, asseoirApres = null;
+  const avertis = new Set(), dernierLen = new Map();
+  const expiree = d => d.vide && R && R.heure() - d.vide > VIDE_FIN;
+  const mesTables = (uid = moiUid) => [...tablesData.entries()].filter(([, d]) => d.joueurs?.[uid]);
+  const advDe = d => Object.keys(d.joueurs || {}).find(u => u !== moiUid);
+  function majTable(id, d) {
+    if (!d || d.type !== 'cotuong' || d.fin || expiree(d)) {
+      tablesData.delete(id); ctx.TB.maj(id, null);
+      if ($('muAvert').dataset.id === id) $('muAvert').classList.remove('on');
+      if (assisA === id) { assisA = null; ctx.TB.cacher(null); if (ctx.CT.actif && ctx.CT.enLigne) { ctx.indice('Ván cờ đã dừng: bàn đã được dọn.', 3500); ctx.CT.sortir(); } }
+      majBoutonBans(); return;
+    }
+    tablesData.set(id, d); ctx.TB.maj(id, d);
+    if (assisA === id) { ctx.CT.coupsDistants(d.coups || []); ctx.CT.majAssisAdv(!!d.assis?.[advDe(d)]); }
+    if (asseoirApres === id && d.joueurs?.[moiUid]) { asseoirApres = null; asseoir(id); }
+    // l'adversaire a joué à une table où je ne suis pas assis : prévenir
+    const n = (d.coups || []).length, avant = dernierLen.get(id); dernierLen.set(id, n);
+    if (d.joueurs?.[moiUid] && assisA !== id && avant !== undefined && n > avant) {
+      const aMoi = (n % 2 === 0) === (d.joueurs[moiUid] === 'r');
+      if (aMoi) ctx.indice(`♟ ${d.noms?.[advDe(d)] || 'Bạn'} đã đi. Đến lượt bạn (phím O → Ngồi vào bàn).`, 4500);
+    }
+    if (d.vide == null) avertis.delete(id);
+    majBoutonBans();
+  }
   function creerPartie(de) {
     const a = autres.get(de); if (!a) return;
     const moiP = H2T(P.pos[0], P.pos[1], P.pos[2] - EXT[2]), luiP = H2T(a.d.x, a.d.y, a.d.z);
@@ -247,45 +279,88 @@ export function initMulti(ctx) {
     dir.normalize();
     const centre = moiP.clone().lerp(luiP, 0.5); centre.y = Math.max(moiP.y, luiP.y);
     if (moiP.distanceTo(luiP) > 2.5 * UNITE) centre.copy(moiP).addScaledVector(dir, 0.7 * UNITE);   // trop loin : la table devant moi
-    // sol sous le centre (même traçage que pour poser la table seul)
     const hc = ctx.versHammer(centre);
     const t = ctx.trace([hc[0], hc[1], hc[2] + EXT[2] + 4], [hc[0], hc[1], hc[2] - 300]);
     if (!t.start) hc[2] = t.end[2] - EXT[2];
     const rot = Math.atan2(dir.x, dir.z);
     const id = R.push('parties', {
-      joueurs: { [de]: 'r', [moiUid]: 'b' }, noms: { [de]: a.d.nom, [moiUid]: nom },
-      cfgs: { [de]: a.d.cfg || {}, [moiUid]: cfgPublic() },
+      type: 'cotuong', joueurs: { [de]: 'r', [moiUid]: 'b' }, noms: { [de]: a.d.nom, [moiUid]: nom },
+      cfgs: { [de]: a.d.cfg || {}, [moiUid]: cfgPublic() }, assis: { [de]: false, [moiUid]: false },
       centre: hc.map(v => Math.round(v * 10) / 10), rot, coups: [], t: R.heure(),
     });
-    R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, partie: id, nom, t: R.heure() });
-    rejoindre(id);
+    R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, jeu: 'cotuong', partie: id, nom, t: R.heure() });
+    if (tablesData.has(id)) asseoir(id); else asseoirApres = id;
   }
-  function rejoindre(id) {
-    const stops = [];
-    let entre = false;
-    stops.push(R.ecouter('parties/' + id, { valeur: p => {
-      if (!p) return;
-      if (p.type === 'dacau') { if (!entre) { entre = true; stops.forEach(f => f()); rejoindreDaCau(id, p); } return; }
-      if (!entre) {
-        entre = true;
-        const cote = p.joueurs?.[moiUid]; if (!cote) return;
-        const adv = Object.keys(p.joueurs).find(u => u !== moiUid);
-        if (ctx.CT.actif) ctx.CT.sortir();
-        partie = { id, adv, stops };
-        const c = p.centre || [P.pos[0], P.pos[1], P.pos[2] - EXT[2]];
-        ctx.CT.entrerEnLigne({
-          lib: ctx.AV.lib, cote, cfgAdv: p.cfgs?.[adv], nomAdv: p.noms?.[adv] || 'Bạn',
-          centre: H2T(c[0], c[1], c[2]), rot: p.rot || 0, coups: p.coups || [],
-          envoyer: coups => R.set(`parties/${id}/coups`, coups),
-          quitter: () => quitterPartie(),
-        });
-        publier(true);
-      }
-      ctx.CT.coupsDistants(p.coups || []);
-      if (p.parti && Object.keys(p.parti).some(u => u !== moiUid)) ctx.CT.adversaireParti();
-    } }));
+  // s'asseoir à une de mes tables (en se levant de celle où l'on était)
+  function asseoir(id) {
+    const d = tablesData.get(id); if (!d || !d.joueurs?.[moiUid]) return;
+    if (ctx.DC?.actif) ctx.DC.sortir();
+    if (ctx.CT.actif) ctx.CT.sortir();   // se lève de l'autre table (ou de la table contre la machine)
+    if (!ctx.AV.lib) { ctx.indice('Đang tải nhân vật, chờ một chút…'); return; }
+    assisA = id; ctx.TB.cacher(id);
+    if ($('muAvert').dataset.id === id) $('muAvert').classList.remove('on');
+    R.update('parties/' + id, { ['assis/' + moiUid]: true, vide: null });
+    const adv = advDe(d), c = d.centre || [0, 0, 0];
+    ctx.CT.entrerEnLigne({
+      lib: ctx.AV.lib, cote: d.joueurs[moiUid], cfgAdv: d.cfgs?.[adv], nomAdv: d.noms?.[adv] || 'Bạn', assisAdv: !!d.assis?.[adv],
+      centre: H2T(c[0], c[1], c[2]), rot: d.rot || 0, coups: d.coups || [],
+      envoyer: coups => R.set(`parties/${id}/coups`, coups),
+      quitter: () => lever(id),
+      arreter: () => arreter(id),
+    });
+    publier(true); majBoutonBans();
   }
-  // ---------- đá cầu à plusieurs ----------
+  function lever(id) {
+    if (assisA === id) { assisA = null; ctx.TB.cacher(null); }
+    const d = tablesData.get(id); if (!d) return;
+    const reste = Object.entries(d.assis || {}).some(([u, v]) => v && u !== moiUid && autres.has(u));
+    R.update('parties/' + id, { ['assis/' + moiUid]: false, vide: reste ? null : R.heure() });
+    publier(true);
+  }
+  function arreter(id) {
+    if (assisA === id) { assisA = null; ctx.TB.cacher(null); }
+    R.remove('parties/' + id);
+  }
+  // bàn trống : 5 phút → báo ; 6 phút → dọn bàn
+  setInterval(() => {
+    if (!R) return;
+    for (const [id, d] of mesTables()) {
+      const quelquun = Object.entries(d.assis || {}).some(([u, v]) => v && (u === moiUid || autres.has(u)));
+      if (!quelquun && !d.vide) { R.update('parties/' + id, { vide: R.heure() }); continue; }   // l'autre a fermé le jeu sans se lever
+      if (!d.vide) continue;
+      const e = R.heure() - d.vide;
+      if (e > VIDE_FIN) arreter(id);
+      else if (e > VIDE_AVERTIR && !avertis.has(id)) { avertis.add(id); avertir(id, d); }
+    }
+  }, 4000);
+  function avertir(id, d) {
+    const box = $('muAvert');
+    $('muAvertTxt').innerHTML = `Bàn cờ với <b>${esc(d.noms?.[advDe(d)] || 'bạn')}</b> không còn ai ngồi. Bàn sẽ bị dọn sau <b>1 phút</b> nếu không ai quay lại.`;
+    box.dataset.id = id; box.classList.add('on');
+    clearTimeout(avertir.t); avertir.t = setTimeout(() => box.classList.remove('on'), 60000);
+  }
+  $('muAvertOui').addEventListener('click', () => { const b = $('muAvert'); b.classList.remove('on'); asseoir(b.dataset.id); });
+  $('muAvertNon').addEventListener('click', () => $('muAvert').classList.remove('on'));
+  function majBoutonBans() {
+    const n = R ? mesTables().length : 0, b = $('muBansBtn');
+    b.style.display = n ? '' : 'none'; b.textContent = `♟ Ván cờ của tôi (${n})`;
+  }
+  $('muBansBtn').addEventListener('click', () => ouvrirListe());
+  function lignesBans(ul) {
+    for (const [id, d] of mesTables()) {
+      const adv = advDe(d), n = (d.coups || []).length, aMoi = (n % 2 === 0) === (d.joueurs[moiUid] === 'r');
+      const li = document.createElement('li');
+      const ici = assisA === id, lui = !!d.assis?.[adv];
+      li.innerHTML = `<span>♟ với <b>${esc(d.noms?.[adv] || '?')}</b> · ${aMoi ? '<i>đến lượt bạn</i>' : 'lượt bạn ấy'} · ${n} nước${lui ? ' · bạn ấy đang ngồi' : ''}${ici ? ' · <i>bạn đang ngồi</i>' : ''}</span>`;
+      const b1 = document.createElement('button'); b1.textContent = ici ? 'Đang ngồi' : 'Ngồi vào bàn'; b1.disabled = ici;
+      b1.onclick = () => { ctx.fermerModal('muListeBox'); asseoir(id); };
+      const b2 = document.createElement('button'); b2.textContent = '⏹ Dừng ván'; b2.className = 'ghost';
+      b2.onclick = () => { if (b2.dataset.ok) { ctx.fermerModal('muListeBox'); if (ctx.CT.actif && assisA === id) ctx.CT.sortir(); arreter(id); } else { b2.dataset.ok = 1; b2.textContent = 'Bấm lần nữa để dừng'; } };
+      li.append(b1, b2); ul.appendChild(li);
+    }
+  }
+
+  // ---------- đá cầu à plusieurs (dacau/{id}) ----------
   function creerDaCau(de, inv) {
     const a = autres.get(de); if (!a) return;
     const moiP = H2T(P.pos[0], P.pos[1], P.pos[2] - EXT[2]), luiP = H2T(a.d.x, a.d.y, a.d.z);
@@ -296,39 +371,44 @@ export function initMulti(ctx) {
     if (!t.start) hc[2] = t.end[2] - EXT[2];
     const c3 = H2T(hc[0], hc[1], hc[2]);
     let a0 = Math.atan2(luiP.z - c3.z, luiP.x - c3.x); if (!isFinite(a0)) a0 = 0;
-    const id = R.push('parties', {
+    const id = R.push('dacau', {
       type: 'dacau', joueurs: { [de]: 'hote', [moiUid]: 'invite' },
       ordre: [{ id: de, nom: a.d.nom, cfg: a.d.cfg || {} }, { id: moiUid, nom, cfg: cfgPublic() }],
       centre: hc.map(v => Math.round(v * 10) / 10), a0, R: inv.R || 2.8, nb: inv.nb ?? 1, niveau: inv.niveau || 'normal', t: R.heure(),
     });
-    R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, partie: id, nom, t: R.heure() });
-    rejoindre(id);
+    R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, jeu: 'dacau', partie: id, nom, t: R.heure() });
+    rejoindreDaCau(id);
   }
-  function rejoindreDaCau(id, p) {
+  function rejoindreDaCau(id) {
+    let entre = false;
+    const stop = R.ecouter('dacau/' + id, { valeur: p => { if (!p || entre) return; entre = true; stop(); demarrerDaCau(id, p); } });
+  }
+  function demarrerDaCau(id, p) {
     const role = p.joueurs?.[moiUid]; if (!role) return;
+    if (ctx.CT.actif) ctx.CT.sortir();
     const stops = [], debut = R.heure() - 2000;
     partie = { id, adv: Object.keys(p.joueurs).find(u => u !== moiUid), stops, jeu: 'dacau' };
     const c = p.centre;
     const ok = ctx.batDauDaCauEnLigne({
       centre: H2T(c[0], c[1], c[2]), a0: p.a0, R: p.R, nb: p.nb, niveau: p.niveau, ordre: p.ordre, moiId: moiUid, hote: role === 'hote',
-      envoyer: e => R.push(`parties/${id}/evts`, { ...e, t: R.heure() }),
-      publier: d => R.set(`parties/${id}/etats/${moiUid}`, d),
-      quitter: () => quitterPartie(),
+      envoyer: e => R.push(`dacau/${id}/evts`, { ...e, t: R.heure() }),
+      publier: d => R.set(`dacau/${id}/etats/${moiUid}`, d),
+      quitter: () => quitterDaCau(),
     });
     if (!ok) { ctx.indice('Đang tải nhân vật, thử lại sau một chút.'); partie = null; return; }
-    stops.push(R.ecouter(`parties/${id}/evts`, { ajout: (k, e) => { if (e && e.t >= debut) ctx.DC.recevoirEvt(e, (R.heure() - e.t) / 1000); } }));
-    stops.push(R.ecouter(`parties/${id}/etats`, { valeur: v => ctx.DC.recevoirEtats(v) }));
-    stops.push(R.ecouter(`parties/${id}/parti`, { ajout: uid => {
+    stops.push(R.ecouter(`dacau/${id}/evts`, { ajout: (k, e) => { if (e && e.t >= debut) ctx.DC.recevoirEvt(e, (R.heure() - e.t) / 1000); } }));
+    stops.push(R.ecouter(`dacau/${id}/etats`, { valeur: v => ctx.DC.recevoirEtats(v) }));
+    stops.push(R.ecouter(`dacau/${id}/parti`, { ajout: uid => {
       if (uid === moiUid) return;
       if (p.joueurs[uid] === 'hote') { ctx.indice('Chủ sân đã rời sân: ván đá cầu kết thúc.', 4000); setTimeout(() => { if (ctx.DC.actif) ctx.DC.sortir(); }, 1500); }
       else ctx.DC.joueurParti(uid);
     } }));
     publier(true);
   }
-  function quitterPartie() {
+  function quitterDaCau() {
     if (!partie) return;
     const p = partie; partie = null;
-    R.set(`parties/${p.id}/parti/${moiUid}`, true);
+    R.set(`dacau/${p.id}/parti/${moiUid}`, true);
     p.stops.forEach(f => f());
     publier(true);
   }
@@ -382,6 +462,8 @@ export function initMulti(ctx) {
   // ---------- liste des joueurs (O) et lien d'invitation ----------
   function lienMoi() { return location.origin + location.pathname + '?gap=' + encodeURIComponent(moiUid || '') + (mode === 'local' ? '&reseau=local' : ''); }
   function ouvrirListe() {
+    const ub = $('muBans'); ub.innerHTML = ''; lignesBans(ub);
+    $('muBansH').style.display = ub.children.length ? '' : 'none';
     const ul = $('muListe'); ul.innerHTML = '';
     if (!autres.size) ul.innerHTML = '<li class="vide">Chưa có ai khác trong trường. Gửi link mời cho bạn bè nhé.</li>';
     for (const [uid, a] of autres) {
@@ -408,6 +490,7 @@ export function initMulti(ctx) {
   $('muEtat').addEventListener('click', ouvrirListe);
   $('muListeBtn')?.addEventListener('click', ouvrirListe);
 
-  window.__multi = { get R() { return R; }, autres, inviter, repondre, ouvrirMenu, allerVers, get partie() { return partie; }, changerNom, publier };
-  return { image, refaire, get uid() { return moiUid; } };
+  window.__multi = { tablesData, asseoir, lever, arreter, get assisA() { return assisA; }, get R() { return R; }, autres, inviter, repondre, ouvrirMenu, allerVers, get partie() { return partie; }, changerNom, publier };
+  const present = uid => uid === moiUid || autres.has(uid);
+  return { image, refaire, ouvrirListe, present, get uid() { return moiUid; } };
 }
