@@ -14,7 +14,8 @@ const NIVEAUX = {
   vua: { tempsMs: 900, profMax: 64, alea: 0, note: 'Máy nghĩ khoảng 1 giây mỗi nước.' },
   kho: { tempsMs: 3000, profMax: 64, alea: 0, note: 'Máy nghĩ tới 3 giây mỗi nước, khó thắng hơn.' },
 };
-const SIEGE = 0.62;          // distance centre de la table → centre d'un tabouret
+const SIEGE = 0.62;          // distance centre de la table → centre d'un tabouret (nam : gối dạng ra hai bên mép bàn)
+const SIEGE_NU = 0.76;       // nữ ngồi khép gối : gối hướng về phía trước, phải lùi ghế để gối không chui vào bàn
 const H_GHE = 0.27;          // hauteur de l'assise
 
 export function initCoTuong(ctx) {
@@ -92,12 +93,14 @@ export function initCoTuong(ctx) {
     const perso = construire(lib, cfg, { unite: 1 });
     const objet = perso.objet;
     const s = cote === 'r' ? 1 : -1;
-    objet.position.set(0, 0, s * (SIEGE + 0.06));
+    const nu = cfg.corps === 'fille', dist = nu ? SIEGE_NU : SIEGE;
+    (s > 0 ? gheDo : gheDen).position.z = s * dist;
+    objet.position.set(0, 0, s * (dist + 0.06));
     objet.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2;   // le modèle regarde +X : vers la table
     ban.add(objet);
     const os = {}; objet.traverse(o => { if (o.isBone) os[o.name] = o; });
     objet.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    return { perso, objet, cote, s, os, taille: cfg.taille || 1.65, bras: null, t: Math.random() * 10, nu: cfg.corps === 'fille' };   // nu : nhân vật nữ
+    return { perso, objet, cote, s, os, taille: cfg.taille || 1.65, bras: null, t: Math.random() * 10, nu };   // nu : nhân vật nữ
   }
   // pose assise sur le tabouret bas : cuisses vers l'avant un peu relevées, mollets vers le bas, coudes sur les genoux
   function poser(j, dt) {
@@ -118,7 +121,7 @@ export function initCoTuong(ctx) {
       const cuisse = os[c + '_Thigh'], mollet = os[c + '_Calf'], pied = os[c + '_Foot'], orteil = os[c + '_ToeBase'];
       if (!cuisse || !mollet || !pied) continue;
       if (nu) {
-        orienter(cuisse, mollet, D(1, 0.12, 0.04 * sg + 0.06));     // gối sát nhau, hơi lệch sang trái
+        orienter(cuisse, mollet, D(1, 0.04, 0.04 * sg + 0.2));      // gối sát nhau, nghiêng sang trái, không cao quá mép dưới bàn
         orienter(mollet, pied, D(0.05, -1, 0.28));                    // hai cẳng chân song song, nghiêng một bên
         if (orteil) orienter(pied, orteil, D(1, -0.25, 0.3));
       } else {
@@ -131,7 +134,7 @@ export function initCoTuong(ctx) {
       const epaule = os[c + '_Upperarm'], avant = os[c + '_Forearm'], main = os[c + '_Hand'];
       if (!epaule || !avant || !main) continue;
       if (nu) { orienter(epaule, avant, D(0.25, -1, 0.04 * sg)); orienter(avant, main, D(1, -0.3, -0.5 * sg)); }
-      else { orienter(epaule, avant, D(0.3, -1, 0.3 * sg)); orienter(avant, main, D(0.75, -0.25, -0.6 * sg)); }
+      else { orienter(epaule, avant, D(0.3, -1, 0.3 * sg)); orienter(avant, main, D(0.6, -0.4, -0.6 * sg)); }
     }
     // chống cằm : coude droit sur le genou, main sous le menton, quand ce n'est pas son tour
     const attend = !nu && !fini && ((j.cote === 'r') !== rougeJoue) && !j.bras;
