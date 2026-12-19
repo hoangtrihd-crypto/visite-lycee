@@ -285,7 +285,20 @@ const parId = id => joueurs.find(x => x.id === id) || null;
 const estHumain = j => j && (j.humain || j.reel);
 // en ligne, chaque machine décide pour « ses » joueurs : moi, et les PNJ si je suis l'hôte
 const juge = j => !reseau || (j ? autorite(j) : reseau.hote);
-let latMoy = 0;   // retard moyen des nouvelles reçues (s), pour cầu plus haut si le réseau est lent
+let latMoy = 0;   // retard moyen (un sens) des nouvelles reçues, en s
+// Idée de LE : le cầu qui vient vers moi vole à vitesse normale (dès qu'il quitte le pied de l'autre) ;
+// celui qui part de chez moi vers une autre machine vole un peu au ralenti sur tout le trajet, le temps
+// que la nouvelle aille et revienne. Durée vue ici = F + L(frappeur→receveur) + L(receveur→moi) − L(frappeur→moi).
+const machine = j => !j ? null : j.reel ? j.id : joueurs.find(x => x.reel)?.id;   // PNJ = chez l'hôte (le 1er de l'ordre)
+function etirer(qui, dest) {
+  cau.etire = 1;
+  if (!reseau || !qui || !dest) return;
+  const L = latMoy || 0.15, mk = machine(qui), mr = machine(dest), mm = moi.id;
+  const extra = (mk === mr ? 0 : L) + (mr === mm ? 0 : L) - (mk === mm ? 0 : L);
+  if (extra <= 0.01) return;
+  const x = croisement(cau.p, cau.v, 0.85); if (!x) return;   // on frappe en général quand le cầu est vers 0,8–0,9 m (le pied va le chercher)
+  cau.etire = x.t / (x.t + extra * etat.vitesse);
+}
 // ---------------- état du jeu ----------------
 const etat = { seq: 0, phase: 'attente', serveur: null, tServe: 0, chaine: 0, cible: null, destinataire: null, dernier: null, tSol: 0, pause: false, vitesse: 0.88, niveau: NIVEAUX.normal, enJeu: false, tDernierCoup: -1, horloge: 0 };
 const cleRecord = () => 'dacau-record-' + choix.niveau + '-' + choix.nb;
@@ -319,7 +332,7 @@ function lancer(j) {   // phát cầu : petit lancer devant soi
   const { f } = repere(j);
   cau.p.copy(j.pos).addScaledVector(f, 0.3).addScaledVector(UP, 1.0 * j.taille / 1.65);
   cau.v.copy(f).multiplyScalar(0.05).addScaledVector(UP, 3.3);
-  cau.libre = true; etat.phase = 'jeu'; etat.destinataire = j; j.plan = null;
+  cau.libre = true; cau.etire = 1; etat.phase = 'jeu'; etat.destinataire = j; j.plan = null;
   if (reseau && autorite(j)) envoyerEvt({ type: 'lancer', qui: j.id, dest: j.id });
 }
 
@@ -390,7 +403,6 @@ function frappeReussie(j, qualite, e = null) {
     arrivee.y = 0.55;
     const d = arrivee.distanceTo(j.pos);
     sommet = 2.4 + d * 0.18 + lvl.apex + (Math.random() - 0.5) * 0.5;
-    if (reseau && latMoy > 0.25 && !juge(cible)) sommet += Math.min(0.6, (latMoy - 0.2) * 1.5);
   } else {
     cible = j;
     const { f } = repere(j);
@@ -419,6 +431,7 @@ function frappeReussie(j, qualite, e = null) {
   if (j.humain) pop(!ex ? 'Tuyệt vời!' : ex > 0 ? (ex > 0.5 ? 'Muộn – đá quá mạnh' : 'Hơi muộn') : (ex < -0.5 ? 'Sớm – đá quá nhẹ' : 'Hơi sớm'));
   afficherChaine();
   if (reseau && autorite(j)) envoyerEvt({ type: 'frappe', qui: j.id, dest: cible.id, g: geste.g, s: geste.s, n: j.gesteN });
+  etirer(j, cible);
 }
 function choisirCible(j) {
   const autres = joueurs.filter(x => x !== j);
@@ -539,7 +552,7 @@ function maj(dtReel) {
     if (!j.humain && autorite(j) && (etat.tServe -= dt) <= 0) lancer(j);
   } else if (cau.libre) {
     let dtc = dt;
-    if (cau.dette > 0) { const x = Math.min(cau.dette, dt * Math.max(0.3, cau.dette * 1.2)); cau.dette -= x; dtc += x; }   // en retard sur l'autre machine : un peu plus vite
+    if (cau.etire > 0 && cau.etire < 1) dtc *= cau.etire;   // cầu qui part de chez moi vers une autre machine : au ralenti
     if (reseau && !juge(etat.destinataire) && cau.v.y < 0 && cau.p.y < 0.8)   // c'est à l'autre de frapper : on attend sa nouvelle, le cầu ralentit au lieu de tomber
       dtc *= THREE.MathUtils.clamp((cau.p.y - 0.25) / 0.55, 0.06, 1);
     const n = 4; for (let i = 0; i < n; i++) pas(cau.p, cau.v, dtc / n);
@@ -926,7 +939,7 @@ function recevoirEvt(e, latence = 0) {
   if (e.type === 'servir') { placerCercle(); const j = parId(e.serveur) || moi; etat.phase = 'service'; servirLocal(j); return; }
   if (e.type === 'tombe') {
     cau.p.fromArray(e.p); cau.v.set(0, 0, 0); cau.libre = false; cau.auSol = true;
-    etat.chaine = e.chaine; const f = parId(e.fautif); etat.prochain = f; cau.dette = 0;
+    etat.chaine = e.chaine; const f = parId(e.fautif); etat.prochain = f; cau.etire = 1;
     son('sol');
     message(`Chuỗi ${e.chaine} lần`, f === moi ? 'Bạn để rơi cầu' : `${f?.nom || '?'} để rơi cầu`, 2.6);
     etat.phase = 'tombe'; etat.tSol = 2.4; afficherChaine(); return;
@@ -936,10 +949,8 @@ function recevoirEvt(e, latence = 0) {
   cau.p.fromArray(e.p); cau.v.fromArray(e.v); cau.libre = true; cau.auSol = false;
   const lat = Math.min(1, Math.max(0, latence));
   latMoy = latMoy ? latMoy * 0.8 + lat * 0.2 : lat;
-  // le cầu part du pied (pas de saut) et rattrape son retard pendant le vol ; au-delà de 0,6 s on saute le surplus
-  const saut = Math.max(0, lat - 0.6) * etat.vitesse;
-  for (let t = saut, h = 1 / 120; t > 0; t -= h) pas(cau.p, cau.v, Math.min(h, t));
-  cau.dette = Math.min(lat, 0.6) * etat.vitesse;
+  // le cầu part du pied de l'autre, à vitesse normale, dès que la nouvelle arrive (pas de saut)
+  etirer(qui, dest || qui);
   if (qui?.distant && e.g && GESTES[e.g]) {   // montrer son pied au moment du contact
     qui.gesteN = e.n ?? qui.gesteN; qui.geste = { g: e.g, s: e.s || 1, t: GESTES[e.g].tc, glisse: new THREE.Vector3(), frappe: true, force: 'distant' };
   }
@@ -958,7 +969,7 @@ function servirLocal(j) {   // service décidé par l'hôte
 }
 function posee() {   // en ligne : le cầu touche le sol chez moi ; l'hôte décide (après un court délai)
   cau.p.y = 0.02; cau.v.set(0, 0, 0); cau.libre = false; cau.auSol = true;
-  cau.dette = 0;
+  cau.etire = 1;
   if (juge(etat.destinataire)) { tombe(); return; }
   etat.phase = 'posee'; etat.tSol = 2.5;   // nouvelle de l'autre perdue (déconnecté ?) : l'hôte finit par trancher
 }
