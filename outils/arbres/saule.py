@@ -28,6 +28,12 @@ LEGER = '--leger' in sys.argv
 # --gros : autre version légère : chaque baguette reste seule (comme la version complète),
 # feuilles 2× plus grandes et 2× plus espacées, moins de baguettes, segments plus longs
 GROS = '--gros' in sys.argv
+# --3k : version très légère (~3000 triangles) : comme --gros mais feuilles plus longues,
+# un seul ruban par baguette (face vers l'extérieur), moins de baguettes, charpente réduite
+T3K = '--3k' in sys.argv
+PROBA_A = float(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--proba=')), 0.34))
+NCIME = int(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--cime=')), 8))
+if T3K: GROS = True
 RV = np.random.default_rng(1234)   # décalages de texture (n'influence pas la forme)
 NCUM, TBOUCLE = 10, 12.0
 VA, VW = [], []      # par sommet des feuilles : point d'accroche, poids (0 = fixe)
@@ -38,6 +44,7 @@ R = np.random.default_rng(seed)
 def tex_feuilles(w=None, h=1024):
     if w is None: w = 384 if LEGER else (256 if GROS else 128)
     kf = 2.0 if GROS else 1.0
+    kL = 1.6 if T3K else 1.0      # feuilles plus longues
     """Une baguette de saule (1 px ~ 2 mm, 1024 px = 2 m, se répète en hauteur) :
     brindille centrale fine + feuilles étroites espacées, tombantes."""
     rng = np.random.default_rng(3)
@@ -49,7 +56,7 @@ def tex_feuilles(w=None, h=1024):
       while y < h:
           side = 1 if int(y / 7) % 2 else -1
           side = side if rng.random() < 0.8 else -side
-          L = rng.uniform(38, 58) * kf
+          L = rng.uniform(38, 58) * kf * kL
           ang = math.radians(rng.uniform(18, 35)) * side
           lw = rng.uniform(3.0, 4.5) * kf
           g = rng.uniform(0.85, 1.1)
@@ -125,7 +132,7 @@ attach = []     # points le long des branches fines
 
 def branche(p0, d, L, r0, lvl):
     """Branche courbée : monte puis s'arque vers l'extérieur et le bas."""
-    nseg = (5 if lvl < 2 else 3) if (LEGER or GROS) else (7 if lvl < 2 else 5)
+    nseg = ((3 if lvl < 2 else 2) if T3K else (5 if lvl < 2 else 3)) if (LEGER or GROS) else (7 if lvl < 2 else 5)
     pts, rad = [p0.copy()], [r0]
     p = p0.copy(); dd = d / np.linalg.norm(d)
     droop = [0.0, 0.0, 0.04, 0.10][lvl]
@@ -134,14 +141,14 @@ def branche(p0, d, L, r0, lvl):
         dd /= np.linalg.norm(dd)
         p = p + dd * L / nseg
         pts.append(p.copy()); rad.append(r0 * (1 - 0.9 * k / nseg))
-    tube(pts, rad, ([6, 5, 3, 3] if (LEGER or GROS) else [10, 7, 5, 4])[lvl])
+    tube(pts, rad, ([5, 4, 3, 3] if T3K else [6, 5, 3, 3] if (LEGER or GROS) else [10, 7, 5, 4])[lvl])
     if lvl >= 2:
         for q in pts[2:]: attach.append(q)
     elif lvl == 1:
         for q in pts[(2 if RONDE else 4):]: attach.append(q)
     if lvl == 3:
         tips.append((p, dd)); return
-    nb = [5, 4, 4][lvl]
+    nb = ([5, 3, 2] if T3K else [5, 4, 4])[lvl]
     for b in range(nb):
         k = int(R.integers(2 if lvl == 0 else 1, nseg + 1))
         q = pts[k]
@@ -170,7 +177,7 @@ else:
      trunk_pts.append(np.array([0, 0, 0.]) + lean * H_TR * t + np.array([(0.04 if RONDE else 0.12) * math.sin(t * 3), 0, 0]))
      trunk_r.append((0.24 if RONDE else 0.30) * (1 - 0.35 * t) + (0.12 if k == 0 else 0))
  trunk_pts.insert(0, np.array([0, -0.4, 0.])); trunk_r.insert(0, 0.42)
- tube(trunk_pts, trunk_r, 8 if (LEGER or GROS) else 12)
+ tube(trunk_pts, trunk_r, 6 if T3K else 8 if (LEGER or GROS) else 12)
  top = trunk_pts[-1]
  for m in range(6 if RONDE else 5):
      az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
@@ -188,7 +195,7 @@ REP = 2.0             # mètres de baguette par répétition de la texture
 def baguette(p, out, width, bas=None, th0=None):
     th = math.radians(th0 if th0 is not None else R.uniform(50, 82))   # angle de départ au-dessus de l'horizontale
     kappa = R.uniform(0.9, 1.6)                   # courbure (rad/m) jusqu'à la verticale
-    ds = 0.45 if (LEGER or GROS) else 0.22
+    ds = 0.6 if T3K else 0.45 if (LEGER or GROS) else 0.22
     side = np.array([-out[2], 0, out[0]])
     q = p.copy(); pts = [q.copy()]; tang = []
     total = 0
@@ -207,12 +214,12 @@ def baguette(p, out, width, bas=None, th0=None):
         pts.append(q.copy()); total += ds
         th = max(th - kappa * ds, -math.pi / 2 + 0.06)
         if th < -1.2 and q[1] < bottom: break
-        if th < -1.0: ds = 1.1 if (LEGER or GROS) else 0.45
+        if th < -1.0: ds = 1.5 if T3K else 1.1 if (LEGER or GROS) else 0.45
     if len(pts) < 4: return
     pts = np.array(pts)
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     Ltot = seg[-1]
-    for mode in (0, 1):
+    for mode in ((0,) if T3K else (0, 1)):
         P, N, UV, I = [], [], [], []
         for k, c in enumerate(pts):
             t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]; t /= np.linalg.norm(t)
@@ -254,10 +261,10 @@ def buisson(q, n):
 if RONDE:
     for p, d in tips: buisson(p, 1 if LEGER else (int(R.integers(1, 3)) if GROS else int(R.integers(2, 5))))
     for q in attach:
-        if R.random() < (0.27 if LEGER else 0.34): buisson(q, 1 if LEGER else (int(R.integers(1, 4)) if GROS else int(R.integers(3, 7))))
+        if R.random() < (0.27 if LEGER else PROBA_A): buisson(q, 1 if LEGER else (int(R.integers(1, 4)) if GROS else int(R.integers(3, 7))))
     # cime : búi autour du sommet du tronc et des départs de charpentières
     ytop = max(q[1] for q in attach)
-    for _ in range(10 if LEGER else (14 if GROS else 22)):
+    for _ in range(10 if LEGER else (NCIME if T3K else 14 if GROS else 22)):
         c = top + np.array([R.normal(0, 1.2), R.uniform(0.5, 3.0), R.normal(0, 1.2)])
         buisson(c, int(R.integers(2, 5)))
     tips, attach = [], []
