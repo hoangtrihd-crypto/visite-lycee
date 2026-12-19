@@ -1,20 +1,19 @@
 // v12 : une table de cờ tướng (meubles + personnages assis), partagée par la table où l'on joue (cotuong_map.js)
 // et les tables des autres joueurs, vues en passant (tables.js). Repère : mètres, Đỏ vers +z local.
 import * as THREE from 'three';
-import { creerBan, creerGhe, creerBanCo, creerTheiere, creerChen, creerLyTraDa, BAN } from '../v10/decor.js';
+import { creerBan, creerGhe, creerTheiere, creerChen, creerLyTraDa, BAN } from '../v10/decor.js';
 import { construire } from './perso.js';
 
 export const SIEGE = 0.62;          // distance centre de la table → centre d'un tabouret (nam : gối dạng ra hai bên mép bàn)
 export const SIEGE_NU = 0.76;       // nữ ngồi khép gối : gối hướng về phía trước, phải lùi ghế để gối không chui vào bàn
 export const H_GHE = 0.27;          // hauteur de l'assise
 
-// meubles posés dans le groupe « ban » (table, deux tabourets, bàn cờ, ghế ấm trà, ly trà đá)
+// meubles posés dans le groupe « ban » (table, deux tabourets, ghế ấm trà, ly trà đá) ; le plateau du jeu est ajouté à part (jeux/jeux.js)
 export function creerMeubles(ban) {
   const meubles = new THREE.Group(); ban.add(meubles);
   meubles.add(creerBan());
   const gheDo = creerGhe(0xc8161d); gheDo.position.set(0, 0, SIEGE); meubles.add(gheDo);
   const gheDen = creerGhe(0xc8161d); gheDen.position.set(0, 0, -SIEGE); gheDen.rotation.y = 0.08; meubles.add(gheDen);
-  meubles.add(creerBanCo());
   // ghế để ấm trà, à côté de la table (côté gauche du joueur Đỏ), et un ly trà đá pour chacun au coin droit de la table
   const gheTra = creerGhe(0x1f63c4); gheTra.position.set(-0.66, 0, 0.05); gheTra.rotation.y = 0.25; meubles.add(gheTra);
   const am = creerTheiere(); am.position.set(-0.66, H_GHE, 0.02); am.rotation.y = -0.8; meubles.add(am);

@@ -174,7 +174,7 @@ body.ct #hud,body.ct #bar2,body.ct #cross,body.ct #touch,body.ct #poi,body.ct #h
 #ct .pill{background:#0009;border-radius:18px;padding:6px 14px;font-weight:600}
 #ctHud{position:fixed;left:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap;max-width:55vw;z-index:4}
 #ctTour i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid #fff8}
-#ctTour.do i{background:#d21d24}#ctTour.den i{background:#1d1a17}
+#ctTour.do i{background:#d21d24}#ctTour.den i{background:#1d1a17}#ctTour.trang i{background:#f3e7cc}#ctTour.cx i{background:#d0202a}#ctTour.co i{background:#1f5fd0}
 #ctPense{display:none}#ctPense.on{display:block}
 #ctBtns{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw;z-index:4}
 #ctBtns button{background:#0009;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:0}
@@ -281,19 +281,21 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
   <div id="ctInfo"></div>
   <div id="ctNom"></div>
   <div id="ctMenu" class="cache"><div class="boite">
-    <h1><span>Cờ tướng</span> ngay trong trường</h1>
+    <h1><span id="ctTitre">Cờ tướng</span> ngay trong trường</h1>
     <p class="note">Bàn nhựa, ghế nhựa đặt ngay chỗ bạn đứng. Đứng dậy đi dạo thì bàn cờ và hai người vẫn ngồi đó, quay lại bấm <b>C</b> để chơi tiếp. Muốn dọn bàn sang chỗ khác: đi xa hơn 2 m rồi bấm <b>C</b>.</p>
+    <fieldset><legend>Chơi gì</legend>
+      <div class="choix" data-k="jeu"><button data-v="cotuong">♟ Cờ tướng</button><button data-v="covua">♞ Cờ vua</button><button data-v="caro">⭕ Cờ caro</button></div></fieldset>
     <fieldset><legend>Chơi với ai</legend>
       <div class="choix" data-k="mode"><button data-v="ia">Với máy</button><button data-v="2">Hai người (cùng máy)</button></div></fieldset>
     <fieldset id="ctFsCote"><legend>Bạn cầm quân</legend>
-      <div class="choix" data-k="cote"><button data-v="r">Đỏ (đi trước)</button><button data-v="b">Đen (đi sau)</button></div></fieldset>
+      <div class="choix" data-k="cote"><button data-v="r" id="ctCoteR">Đỏ (đi trước)</button><button data-v="b" id="ctCoteB">Đen (đi sau)</button></div></fieldset>
     <fieldset id="ctFsNiveau"><legend>Máy chơi</legend>
       <div class="choix" data-k="niveau"><button data-v="de">Dễ</button><button data-v="vua">Vừa</button><button data-v="kho">Khó</button></div>
       <p class="note" id="ctNiveauNote"></p></fieldset>
     <fieldset id="ctFs2"><legend>Hai người</legend>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ctTourner"> Tự đổi ghế theo lượt</label></fieldset>
     <fieldset><legend>Cách chơi</legend>
-      <p class="note" style="margin:0">Bấm (chạm) quân của mình: chấm xanh là chỗ đi được, vòng đỏ là chỗ ăn được. Kéo chuột / một ngón: xoay nhìn quanh · con lăn / hai ngón: gần, xa · <kbd>V</kbd>: ngồi ghế → từ trên → đứng xem · <kbd>Ctrl</kbd>+<kbd>Z</kbd> đi lại · <kbd>G</kbd> gợi ý · <kbd>B</kbd> biên bản · <kbd>C</kbd> đứng dậy · <kbd>Esc</kbd> menu.</p></fieldset>
+      <p class="note" style="margin:0"><span id="ctAide"></span> Kéo chuột / một ngón: xoay nhìn quanh · con lăn / hai ngón: gần, xa · <kbd>V</kbd>: ngồi ghế → từ trên → đứng xem · <kbd>Ctrl</kbd>+<kbd>Z</kbd> đi lại · <kbd>G</kbd> gợi ý · <kbd>B</kbd> biên bản · <kbd>C</kbd> đứng dậy · <kbd>Esc</kbd> menu.</p></fieldset>
     <button class="go" id="ctGo">Chơi</button>
     <button class="go" id="ctNouveau" style="background:#3a5f9a">Ván mới</button>
     <button class="go" id="ctLever2" style="background:#3a475c">Đứng dậy, đi dạo</button>
@@ -343,6 +345,8 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
   <div class="btns">
     <button type="button" id="muNhan">💬 Nhắn tin riêng</button>
     <button type="button" id="muMoiCo">♟ Mời đánh cờ tướng</button>
+    <button type="button" id="muMoiVua">♞ Mời đánh cờ vua</button>
+    <button type="button" id="muMoiCaro">⭕ Mời đánh cờ caro</button>
     <button type="button" id="muMoiDc">⚽ Mời đá cầu</button>
     <button type="button" id="muDen" class="ghost">Đi tới cạnh bạn ấy</button>
     <button type="button" class="ghost" data-close="muMenu">Đóng</button>
@@ -364,6 +368,7 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
     <p>Đi dạo trong trường, tìm các điểm tham quan (hình thoi vàng) và để lại kỷ niệm. Ra cổng rẽ trái (về phía bắc) là 100 m phố Thanh Niên dọc hồ, hoặc bấm phím 7.</p>
     <p><b>Mới (v12): chơi cùng nhau qua mạng.</b> Mọi người mở trang này sẽ thấy nhau đi lại trong trường. Bấm <kbd>Enter</kbd> để chat. Nhìn vào một người (dấu + giữa màn hình) rồi bấm chuột: nhắn tin riêng, <b>mời đánh cờ</b> hoặc <b>mời đá cầu</b>. Người kia nhận lời là bàn cờ (hoặc sân đá cầu) hiện ra giữa hai người. Phím <kbd>O</kbd>: danh sách người trong trường, đổi tên, chép <b>link mời</b> gửi bạn bè.</p>
     <p><b>v11: cờ tướng.</b> Đứng ở chỗ bạn muốn rồi bấm <kbd>C</kbd> hoặc nút <b>♟ Đánh cờ ở đây</b>: bàn nhựa, hai ghế nhựa và bàn cờ hiện ra trước mặt, bạn và đối thủ ngồi xuống đánh. Đứng dậy đi dạo thì người đi qua vẫn thấy hai người đang ngồi đánh cờ.</p>
+    <p><b>Mới: cờ vua và cờ caro.</b> Ngồi vào bàn, trong menu chọn <b>Chơi gì</b>: cờ tướng, cờ vua hay cờ caro (5 quân liền nhau là thắng, bị chặn hai đầu vẫn thắng). Chơi với máy (3 mức), hai người cùng máy, hoặc bấm vào người khác để mời chơi qua mạng.</p>
     <p><b>v9: đá cầu ở bất kỳ chỗ nào.</b> Đứng ở chỗ bạn muốn (ví dụ giữa sân trường) rồi bấm <kbd>K</kbd> hoặc nút <b>⚽ Đá cầu ở đây</b>: sân là một vòng tròn quanh chỗ bạn đứng, bán kính chọn trong menu. Các bạn Lan, Minh, Hùng đứng vòng quanh. Nút <b>Tham quan</b> để quay lại đi dạo.</p>
     <p>Nhân vật của bạn tạo ở trang <a href="../v7/personnage.html" style="color:#ffd277">Nhân vật của tôi</a>; trong lúc tham quan bấm <kbd>B</kbd> để nhìn từ sau lưng.</p>
     <p><small class="note">Bản đồ phố theo © những người đóng góp OpenStreetMap (ODbL). Mặt tiền vẽ lại bằng tay theo Street View (không sao chép ảnh); biển hiệu dùng chữ chung chung.</small></p>

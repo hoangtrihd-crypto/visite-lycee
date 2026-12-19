@@ -21,7 +21,9 @@ const NIVEAUX = {
   difficile: { R: 0.28, aide: 0.35, vitesse: 0.95, iaErr: 0.022, iaE: 0.45, apex: 0.1,   note: 'Tốc độ thật, vùng đá hẹp, các bạn khác đôi khi cũng đá hỏng.' },
 };
 const choix = { nb: +(localStorage.getItem('dacau-nb') ?? 3), niveau: localStorage.getItem('dacau-niveau') || 'normal' };
+if (!NIVEAUX[choix.niveau]) choix.niveau = 'normal';   // un ancien bug écrivait ici le niveau du menu cờ
 document.querySelectorAll('.choix').forEach(div => {
+  if (div.closest('#ctMenu')) return;   // les choix du menu cờ sont gérés par cotuong_map.js
   const k = div.dataset.k;
   const maj = () => { div.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v == choix[k])); $('niveauNote').textContent = NIVEAUX[choix.niveau].note; };
   div.querySelectorAll('button').forEach(b => b.onclick = () => { choix[k] = k === 'nb' ? +b.dataset.v : b.dataset.v; localStorage.setItem('dacau-' + k, choix[k]); maj(); });
