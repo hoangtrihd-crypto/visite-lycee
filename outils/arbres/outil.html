@@ -60,7 +60,8 @@ window.troncDroit=async(f,H,leve,etire=1,garde=1)=>{
     if(garde<1){ g2=mergeVertices(geo.deleteAttribute('normal')||geo, 1e-4); const n=g2.index.count/3;
       g2=new SimplifyModifier().modify(g2, Math.floor(g2.attributes.position.count*(1-garde))); }
     g2.computeVertexNormals();
-    const m=new THREE.Mesh(g2,o.material); m.name='than_tripo'; root.add(m);
+    const mat=o.material.clone(); if(window.TEINTE) mat.color.setRGB(...window.TEINTE);   // ex. [0.55,0.36,0.24] = nâu sẫm
+    const m=new THREE.Mesh(g2,mat); m.name='than_tripo'; root.add(m);
   }
   root.updateMatrixWorld(true); window.__root=root; return out;
 };
