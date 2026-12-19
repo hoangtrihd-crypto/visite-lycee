@@ -338,7 +338,7 @@ function makeWater(geo, main) {
     const prevT = r.getRenderTarget(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate;
     r.xr.enabled = false; r.shadowMap.autoUpdate = false;
     r.setRenderTarget(rt); r.state.buffers.depth.setMask(true); if (r.autoClear === false) r.clear();
-    r.render(sc, vcam);
+    dispatchEvent(new Event('reflet-avant')); r.render(sc, vcam); dispatchEvent(new Event('reflet-apres'));   // thu_cay : arbres allégés dans le reflet
     r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; r.setRenderTarget(prevT);
     if (cam.viewport) r.state.viewport(cam.viewport);   // WebXR : le rendu imbriqué a remis la fenêtre entière, on rétablit celle de l'œil
     mesh.visible = true; busy = false;
