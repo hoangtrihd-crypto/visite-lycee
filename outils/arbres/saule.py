@@ -25,6 +25,10 @@ VENT = '--vent' in sys.argv
 # --leger : version légère (~10k triangles) : chaque ruban porte 3 baguettes côte à côte
 # (texture 3 brins), segments plus longs, moins de rubans, écorce plus simple
 LEGER = '--leger' in sys.argv
+# --gros : autre version légère : chaque baguette reste seule (comme la version complète),
+# feuilles 2× plus grandes et 2× plus espacées, moins de baguettes, segments plus longs
+GROS = '--gros' in sys.argv
+RV = np.random.default_rng(1234)   # décalages de texture (n'influence pas la forme)
 NCUM, TBOUCLE = 10, 12.0
 VA, VW = [], []      # par sommet des feuilles : point d'accroche, poids (0 = fixe)
 SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
@@ -32,21 +36,22 @@ R = np.random.default_rng(seed)
 
 # ---------------- textures ----------------
 def tex_feuilles(w=None, h=1024):
-    if w is None: w = 384 if LEGER else 128
+    if w is None: w = 384 if LEGER else (256 if GROS else 128)
+    kf = 2.0 if GROS else 1.0
     """Une baguette de saule (1 px ~ 2 mm, 1024 px = 2 m, se répète en hauteur) :
     brindille centrale fine + feuilles étroites espacées, tombantes."""
     rng = np.random.default_rng(3)
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for x0 in ((64.0, 192.0, 320.0) if LEGER else (w / 2,)):
-      d.line([(x0, 0), (x0, h)], fill=(110, 100, 60, 255), width=2)
+      d.line([(x0, 0), (x0, h)], fill=(110, 100, 60, 255), width=3 if GROS else 2)
       y = rng.uniform(0, 30)
       while y < h:
           side = 1 if int(y / 7) % 2 else -1
           side = side if rng.random() < 0.8 else -side
-          L = rng.uniform(38, 58)
+          L = rng.uniform(38, 58) * kf
           ang = math.radians(rng.uniform(18, 35)) * side
-          lw = rng.uniform(3.0, 4.5)
+          lw = rng.uniform(3.0, 4.5) * kf
           g = rng.uniform(0.85, 1.1)
           col = (int(rng.uniform(110, 145) * g), int(rng.uniform(150, 185) * g), int(rng.uniform(55, 85) * g), 255)
           if RONDE: col = (int(rng.uniform(115, 150) * g), int(rng.uniform(165, 200) * g), int(rng.uniform(55, 80) * g), 255)
@@ -61,7 +66,7 @@ def tex_feuilles(w=None, h=1024):
                   sg = 1 if len(poly) < 9 else -1
                   poly.append((x0 + dx * L * t + sg * nx * r, yy + dy * L * t + sg * ny * r))
               d.polygon(poly, fill=col)
-          y += rng.uniform(9, 16)
+          y += rng.uniform(9, 16) * kf
     a = np.array(im)
     m = a[..., 3] > 0
     a[~m, :3] = a[m][:, :3].mean(0)
@@ -120,7 +125,7 @@ attach = []     # points le long des branches fines
 
 def branche(p0, d, L, r0, lvl):
     """Branche courbée : monte puis s'arque vers l'extérieur et le bas."""
-    nseg = (5 if lvl < 2 else 3) if LEGER else (7 if lvl < 2 else 5)
+    nseg = (5 if lvl < 2 else 3) if (LEGER or GROS) else (7 if lvl < 2 else 5)
     pts, rad = [p0.copy()], [r0]
     p = p0.copy(); dd = d / np.linalg.norm(d)
     droop = [0.0, 0.0, 0.04, 0.10][lvl]
@@ -129,7 +134,7 @@ def branche(p0, d, L, r0, lvl):
         dd /= np.linalg.norm(dd)
         p = p + dd * L / nseg
         pts.append(p.copy()); rad.append(r0 * (1 - 0.9 * k / nseg))
-    tube(pts, rad, ([6, 5, 3, 3] if LEGER else [10, 7, 5, 4])[lvl])
+    tube(pts, rad, ([6, 5, 3, 3] if (LEGER or GROS) else [10, 7, 5, 4])[lvl])
     if lvl >= 2:
         for q in pts[2:]: attach.append(q)
     elif lvl == 1:
@@ -165,7 +170,7 @@ else:
      trunk_pts.append(np.array([0, 0, 0.]) + lean * H_TR * t + np.array([(0.04 if RONDE else 0.12) * math.sin(t * 3), 0, 0]))
      trunk_r.append((0.24 if RONDE else 0.30) * (1 - 0.35 * t) + (0.12 if k == 0 else 0))
  trunk_pts.insert(0, np.array([0, -0.4, 0.])); trunk_r.insert(0, 0.42)
- tube(trunk_pts, trunk_r, 8 if LEGER else 12)
+ tube(trunk_pts, trunk_r, 8 if (LEGER or GROS) else 12)
  top = trunk_pts[-1]
  for m in range(6 if RONDE else 5):
      az = 2 * math.pi * m / 5 + R.uniform(-0.3, 0.3)
@@ -183,7 +188,7 @@ REP = 2.0             # mètres de baguette par répétition de la texture
 def baguette(p, out, width, bas=None, th0=None):
     th = math.radians(th0 if th0 is not None else R.uniform(50, 82))   # angle de départ au-dessus de l'horizontale
     kappa = R.uniform(0.9, 1.6)                   # courbure (rad/m) jusqu'à la verticale
-    ds = 0.45 if LEGER else 0.22
+    ds = 0.45 if (LEGER or GROS) else 0.22
     side = np.array([-out[2], 0, out[0]])
     q = p.copy(); pts = [q.copy()]; tang = []
     total = 0
@@ -195,13 +200,14 @@ def baguette(p, out, width, bas=None, th0=None):
         bottom = LAC + R.uniform(0.0, 0.8)          # rideau qui touche presque l'eau
     if bas is not None: bottom = bas
     sway = R.normal(0, 0.05, 2)
+    v0 = RV.uniform(0, 1) if GROS else 0.0      # chaque baguette commence ailleurs dans la texture
     while total < (10 if RONDE else 14):
         d = math.cos(th) * out + np.array([0, math.sin(th), 0])
         q = q + d * ds + np.array([sway[0], 0, sway[1]]) * ds * (th < -1.2)
         pts.append(q.copy()); total += ds
         th = max(th - kappa * ds, -math.pi / 2 + 0.06)
         if th < -1.2 and q[1] < bottom: break
-        if th < -1.0: ds = 1.1 if LEGER else 0.45
+        if th < -1.0: ds = 1.1 if (LEGER or GROS) else 0.45
     if len(pts) < 4: return
     pts = np.array(pts)
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
@@ -222,7 +228,7 @@ def baguette(p, out, width, bas=None, th0=None):
             for sg in (-1, 1):
                 VA.append(p); VW.append(wv)
                 P.append(c + ax * w * 0.5 * sg); N.append(nn)
-                UV.append(((sg + 1) / 2, seg[k] / REP))
+                UV.append(((sg + 1) / 2, v0 + seg[k] / REP))
         for k in range(len(pts) - 1):
             q2 = 2 * k
             I += [q2, q2 + 2, q2 + 1, q2 + 1, q2 + 2, q2 + 3]
@@ -242,16 +248,16 @@ def buisson(q, n):
     bas = float(np.clip(base + R.uniform(-1.2, 3.2), 1.4, q[1] - 0.8))
     o = dehors(q); th0 = R.uniform(50, 82)
     for _ in range(n):
-        baguette(q + R.normal(0, 0.10, 3), o + R.normal(0, 0.18, 3) * [1, 0, 1], R.uniform(0.22, 0.30) * (2.8 if LEGER else 1),
+        baguette(q + R.normal(0, 0.10, 3), o + R.normal(0, 0.18, 3) * [1, 0, 1], R.uniform(0.22, 0.30) * (2.8 if LEGER else (2.0 if GROS else 1)),
                  bas + R.uniform(-0.35, 0.35), th0 + R.uniform(-10, 10))
 
 if RONDE:
-    for p, d in tips: buisson(p, 1 if LEGER else int(R.integers(2, 5)))
+    for p, d in tips: buisson(p, 1 if LEGER else (int(R.integers(1, 3)) if GROS else int(R.integers(2, 5))))
     for q in attach:
-        if R.random() < (0.27 if LEGER else 0.34): buisson(q, 1 if LEGER else int(R.integers(3, 7)))
+        if R.random() < (0.27 if LEGER else 0.34): buisson(q, 1 if LEGER else (int(R.integers(1, 4)) if GROS else int(R.integers(3, 7))))
     # cime : búi autour du sommet du tronc et des départs de charpentières
     ytop = max(q[1] for q in attach)
-    for _ in range(10 if LEGER else 22):
+    for _ in range(10 if LEGER else (14 if GROS else 22)):
         c = top + np.array([R.normal(0, 1.2), R.uniform(0.5, 3.0), R.normal(0, 1.2)])
         buisson(c, int(R.integers(2, 5)))
     tips, attach = [], []
