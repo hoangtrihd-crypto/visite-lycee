@@ -16,7 +16,7 @@ export const POLICE = '"ChuCo","KaiTi","STKaiti","Kaiti TC","Noto Serif CJK TC",
 
 export async function chargerPolice() {
   try {
-    const f = new FontFace('ChuCo', 'url(chu.woff2)');
+    const f = new FontFace('ChuCo', `url(${new URL('chu.woff2', import.meta.url)})`);
     await f.load(); document.fonts.add(f);
   } catch (e) { console.warn('police', e); }
 }
