@@ -11,7 +11,14 @@ import { jeu as jeuDe } from './jeux/jeux.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // version du code : deux machines avec des versions différentes (cache du navigateur) ne jouent pas bien ensemble
-const VERSION = '2026-12-19b';
+const VERSION = '2026-12-19c';
+const VANG = 15 * 60000;   // đứng yên 15 phút : cho ra khỏi trường (anh LE)
+const MAY = (() => {   // loại máy + trình duyệt, hiện trong danh sách (phím O)
+  const u = navigator.userAgent;
+  const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '?';
+  const nav = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+  return nav ? os + ' · ' + nav : os;
+})();
 export function initMulti(ctx) {
   const { THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig } = ctx;
   const $ = id => document.getElementById(id);
@@ -29,7 +36,7 @@ export function initMulti(ctx) {
   const etat = (t, cls = '') => { const e = $('muEtat'); e.className = cls; e.querySelector('span').textContent = t; };
   etat('Đang kết nối…');
   connecter(mode).then(r => {
-    R = r; moiUid = r.uid;
+    R = r; moiUid = r.uid; vaoA = R.heure();
     R.supprimerAuDepart('joueurs/' + moiUid);
     R.ecouter('joueurs', { ajout: majAutre, change: majAutre, retrait: retirerAutre });
     R.ecouter('invitations/' + moiUid, { ajout: recevoir, change: recevoir });
@@ -42,6 +49,42 @@ export function initMulti(ctx) {
     console.warn('réseau :', e);
     etat('Không kết nối được mạng chơi chung', 'ko');
   });
+  let vaoA = 0;
+  // ---------- départ : onglet ou navigateur fermé → on efface tout ce qui est à moi tout de suite ----------
+  // (Firebase le fait aussi tout seul avec onDisconnect, mais cela peut prendre jusqu'à une minute)
+  function partir() {
+    if (!R || !moiUid) return;
+    try {
+      if (partie?.jeu === 'dacau') quitterDaCau();
+      if (assisA) R.update('parties/' + assisA, { ['assis/' + moiUid]: false, vide: R.heure() });
+      if (tableSolo) { R.remove('parties/' + tableSolo); tableSolo = null; cleTable = ''; }
+      if (sanSolo) R.remove('dacau/' + sanSolo);
+      R.remove('joueurs/' + moiUid);
+    } catch (e) { console.warn(e); }
+  }
+  addEventListener('pagehide', partir);
+  addEventListener('beforeunload', partir);
+  // ---------- đứng yên quá 15 phút : je sors de la liste (je reviens dès que je bouge) ----------
+  let vang = false, tActif = Date.now(), dernierPosMoi = '';
+  const reveil = () => { tActif = Date.now(); if (vang) { vang = false; ctx.indice('Bạn đã vào lại trường.', 2500); publier(true); } };
+  for (const ev of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListener(ev, reveil, { passive: true, capture: true });
+  setInterval(() => {
+    if (!R || vang) return;
+    const k = Math.round(P.pos[0]) + ',' + Math.round(P.pos[1]) + ',' + Math.round(P.yaw);
+    if (k !== dernierPosMoi) { dernierPosMoi = k; tActif = Date.now(); }
+    if (ctx.CT.actif || ctx.DC?.actif) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
+    if (Date.now() - tActif > VANG) {
+      vang = true; partir();
+      ctx.indice('Bạn đứng yên 15 phút nên đã được cho ra khỏi trường. Đi lại hoặc bấm phím bất kỳ để vào lại.', 8000);
+    }
+  }, 5000);
+  // les autres : quelqu'un qui n'a pas bougé depuis 15 min (même avec un vieux code) n'est plus montré
+  const bouge = new Map();   // uid → { k, t }
+  function immobile(uid, d) {
+    const k = d.x + ',' + d.y + ',' + d.yaw, b = bouge.get(uid);
+    if (!b || b.k !== k) { bouge.set(uid, { k, t: Date.now() }); return false; }
+    return !d.co && !d.dc && !d.tb && Date.now() - b.t > VANG;
+  }
   function majEtat() {
     if (!R) return;
     const n = [...autres.values()].length;
@@ -57,11 +100,11 @@ export function initMulti(ctx) {
     return c;
   }
   function publier(force = false) {
-    if (!R) return;
+    if (!R || vang) return;
     const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
     const d = {
       nom, cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
-      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, ver: VERSION, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null,
+      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, ver: VERSION, may: MAY, vao: vaoA || null, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null,
     };
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
@@ -91,6 +134,7 @@ export function initMulti(ctx) {
   function majAutre(uid, d) {
     if (uid === moiUid || !d) return;
     if (R && d.t && R.heure() - d.t > 30000) { retirerAutre(uid); return; }   // fantôme : onglet fermé sans onDisconnect
+    if (immobile(uid, d)) { retirerAutre(uid); return; }   // đứng yên quá 15 phút : coi như đã ra
     let a = autres.get(uid);
     if (!a) { a = { d: null, p: null, etiq: null, pos: H2T(d.x, d.y, d.z), yaw: d.yaw, cfgJ: '' }; autres.set(uid, a); majEtat(); }
     const cfgJ = JSON.stringify(d.cfg || {});
@@ -710,7 +754,9 @@ export function initMulti(ctx) {
     if (!autres.size) ul.innerHTML = '<li class="vide">Chưa có ai khác trong trường. Gửi link mời cho bạn bè nhé.</li>';
     for (const [uid, a] of autres) {
       const li = document.createElement('li');
-      li.innerHTML = `<span>${esc(a.d?.nom)}${a.d?.co ? ' <i>· đang đánh cờ</i>' : ''}</span>`;
+      const vao = a.d?.vao ? new Date(a.d.vao).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+      const may = [a.d?.may || 'bản cũ', vao && 'vào lúc ' + vao].filter(Boolean).join(' · ');
+      li.innerHTML = `<span>${esc(a.d?.nom)}${a.d?.co ? ' <i>· đang chơi</i>' : ''}<small style="display:block;opacity:.7;font-size:11px">${esc(may)}</small></span>`;
       const b1 = document.createElement('button'); b1.textContent = 'Đến chỗ bạn ấy'; b1.onclick = () => { ctx.fermerModal('muListeBox'); allerVers(uid); };
       const b2 = document.createElement('button'); b2.textContent = '♟ Mời chơi cờ'; b2.disabled = !!a.d?.co; b2.onclick = () => { ctx.fermerModal('muListeBox'); ouvrirMenu(uid); };
       const b3 = document.createElement('button'); b3.textContent = '⚽ Mời'; b3.disabled = !!a.d?.co; b3.onclick = () => { ctx.fermerModal('muListeBox'); inviter(uid, 'dacau'); };
