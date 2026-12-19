@@ -13,7 +13,8 @@ export async function connecter(mode = 'firebase') {
 async function connecterFirebase() {
   const F = await import('../lib/firebase.js');
   const app = F.initializeApp(firebaseConfig);
-  const auth = F.getAuth(app);
+  // une identité par onglet : deux onglets = deux joueurs (et pas de conflit de présence)
+  const auth = F.initializeAuth(app, { persistence: F.browserSessionPersistence });
   const user = await new Promise((ok, ko) => {
     const stop = F.onAuthStateChanged(auth, u => { if (u) { stop(); ok(u); } });
     F.signInAnonymously(auth).catch(e => { stop(); ko(e); });
