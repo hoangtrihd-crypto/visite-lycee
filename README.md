@@ -28,3 +28,11 @@ Dans `v7/` : la v6 (elle charge la map de `v6/`) + un personnage pour chaque jou
 - `v7/perso/` : 3 personnages Tripo riggés sur le même squelette, découpés en pièces (`*.labels.json`), animations marche / repos. Fabrication : `outils/personnages/LISEZMOI.txt`.
 - Interface en vietnamien (demande de LE : les joueurs sont vietnamiens). three.js minifié : `lib/three.module.min.js` (même r170).
 - Kính VR : « Kính điện thoại » (écran partagé + gyroscope) et WebXR, vue à la première personne, tự chạy forcé, panneau 3D (chuỗi + thanh thời điểm) devant les yeux.
+
+## v9 — đá cầu dans la map (interface en vietnamien)
+
+`v9/` = la visite de la v7 (map de la v6, personnage) + le jeu de đá cầu de la v8, jouable n'importe où :
+touche **K** ou bouton « ⚽ Đá cầu ở đây » → le sân est un cercle autour de l'endroit où l'on se tient (rayon réglable,
+alerte si un mur est trop près). Le jeu travaille en mètres dans un groupe `san` (×39,37 vers les unités Hammer) ;
+pendant la partie, le rig de la caméra prend la place et l'échelle du sân. Réglages communs : angle de vue (FX.fov),
+écart / taille des images du kính (lycee-casque). En kính điện thoại : boutons « ✕ Thoát kính » et « ☰ Menu ».

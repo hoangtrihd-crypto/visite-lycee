@@ -170,11 +170,12 @@ const cau = (() => {
   const coul = ['#e53935', '#43a047', '#fdd835', '#1e88e5'];
   for (let i = 0; i < 4; i++) {
     const tex = toile(64, 128, (c, w, h) => {
-      c.clearRect(0, 0, w, h); c.fillStyle = coul[i]; c.beginPath(); c.moveTo(w / 2, h); c.quadraticCurveTo(0, h * 0.5, w * 0.18, 0); c.lineTo(w * 0.82, 0); c.quadraticCurveTo(w, h * 0.5, w / 2, h); c.fill();
+      // plume : tuyau étroit en bas (côté base), large et arrondie en haut
+      c.clearRect(0, 0, w, h); c.fillStyle = coul[i]; c.beginPath(); c.moveTo(w * 0.42, h); c.quadraticCurveTo(w * 0.02, h * 0.55, w * 0.06, h * 0.22); c.quadraticCurveTo(w * 0.16, 0, w / 2, 0); c.quadraticCurveTo(w * 0.84, 0, w * 0.94, h * 0.22); c.quadraticCurveTo(w * 0.98, h * 0.55, w * 0.58, h); c.fill();
       c.fillStyle = '#ffffffaa'; c.fillRect(w / 2 - 1, 0, 2, h);
     });
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.12), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
-    const piv = new THREE.Group(); piv.rotation.y = i * Math.PI / 2; p.position.set(0, 0.06, 0.012); p.rotation.x = -0.22; piv.position.y = 0.04; piv.add(p); g.add(piv);
+    const piv = new THREE.Group(); piv.rotation.y = i * Math.PI / 2; p.position.set(0, 0.058, 0.02); p.rotation.x = 0.3; /* plumes ouvertes vers l'extérieur */ piv.position.y = 0.04; piv.add(p); g.add(piv);
   }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.scale.setScalar(1.6);
@@ -947,7 +948,7 @@ function debutVR() {
 }
 function finVR() {
   vr.on = false; vr.cb = false; vr.xr = false; REG.auto = vr.autoAvant;
-  document.body.classList.remove('cb'); b3d.visible = false;
+  document.body.classList.remove('cb', 'cbmenu'); b3d.visible = false;
   rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.near = 0.05; cadrer();
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
 }
@@ -1046,6 +1047,9 @@ function barre3D() {
   // casque téléphone : appui sur l'écran (bouton du casque) = chuyền ; Échap = sortir
   renderer.domElement.addEventListener('pointerdown', () => { if (vr.cb) frapper(moi, 'passe'); });
   addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') sortirCasque(); });
+  // kính điện thoại : deux boutons par-dessus l'image (sortir du kính, ouvrir le menu sans en sortir)
+  $('cbThoat').addEventListener('click', e => { e.stopPropagation(); sortirCasque(); });
+  $('cbMenu').addEventListener('click', e => { e.stopPropagation(); etat.enJeu = false; document.body.classList.add('cbmenu'); $('ecran').style.display = 'flex'; $('go').textContent = 'Chơi tiếp'; });
   addEventListener('contextmenu', e => { if (vr.on) { e.preventDefault(); frapper(moi, 'tang'); } });
 }
 
@@ -1061,7 +1065,7 @@ function nouvellePartie() {
 }
 let config = null;
 $('go').onclick = () => {
-  $('ecran').style.display = 'none'; etat.enJeu = true; horloge.getDelta();
+  $('ecran').style.display = 'none'; document.body.classList.remove('cbmenu'); etat.enJeu = true; horloge.getDelta();
   const cfg = JSON.stringify(choix);
   if (cfg !== config) { config = cfg; nouvellePartie(); }
   try { audio().resume(); } catch {}

@@ -45,7 +45,11 @@ a{color:#ffd277}
 @media (max-width:600px){#hautD a,#hautD button{padding:6px 9px;font-size:12px}#hud .pill{padding:5px 10px}}
 #tactile{display:none}
 html:has(body.cb),body.cb{background:#000}
-.cb #hud,.cb #hautD,.cb #msg,.cb #pop,.cb #barre,.cb #aideBas,.cb #tactile,.cb #ecran{display:none!important}
+.cb #hud,.cb #hautD,.cb #msg,.cb #pop,.cb #barre,.cb #aideBas,.cb #tactile,.cb:not(.cbmenu) #ecran{display:none!important}
+#cbBtns{display:none;position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9;gap:10px}
+body.cb #cbBtns{display:flex}
+body.cb.cbmenu #cbBtns{display:none}
+#cbBtns button{padding:6px 14px;font:600 14px system-ui,sans-serif;border-radius:16px;background:#000a;color:#fff;border:1px solid #fff5;opacity:.75;cursor:pointer}
 .btn-mini{background:#3a475c;color:#eef2f7;border:0;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
 .mobile #tactile{display:block}
 #joy{position:fixed;left:18px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#0004;border:2px solid #fff5;touch-action:none}
@@ -61,6 +65,7 @@ html:has(body.cb),body.cb{background:#000}
 </head><body>
 <div id="hud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
 <div id="hautD"><button id="bAide">?</button><button id="bAuto" title="Tự chạy (R)">🏃</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bPause">⏸</button><a href="../v7/">Tham quan</a></div>
+<div id="cbBtns"><button id="cbThoat" type="button">✕ Thoát kính</button><button id="cbMenu" type="button">☰ Menu</button></div>
 <div id="msg"></div>
 <div id="pop"></div>
 <div id="barre"><div id="bzone"></div><div id="bmilieu"></div><div id="bcur"></div><div id="btxt"></div></div>
@@ -95,7 +100,7 @@ html:has(body.cb),body.cb{background:#000}
   </fieldset>
   <fieldset><legend>Kính VR</legend>
     <div class="choix"><button id="bCasque" style="display:none">🥽 Kính điện thoại</button><button id="bXR" style="display:none">🥽 Chế độ VR (WebXR)</button></div>
-    <p class="note">Đeo kính là nhìn bằng mắt nhân vật, quay đầu để nhìn, cúi xuống thấy chân mình đá. Nhân vật tự chạy tới chỗ cầu. Đá: <b>chạm màn hình</b> / nút của kính / <b>chuột trái</b> / <kbd>Space</kbd> = chuyền, <b>chuột phải</b> / <kbd>F</kbd> = tâng. Thoát: nút quay lại hoặc <kbd>Esc</kbd>. Nút « Kính điện thoại » chỉ hiện trên điện thoại.</p>
+    <p class="note">Đeo kính là nhìn bằng mắt nhân vật, quay đầu để nhìn, cúi xuống thấy chân mình đá. Nhân vật tự chạy tới chỗ cầu. Đá: <b>chạm màn hình</b> / nút của kính / <b>chuột trái</b> / <kbd>Space</kbd> = chuyền, <b>chuột phải</b> / <kbd>F</kbd> = tâng. Trên cùng màn hình có 2 nút nhỏ: <b>✕ Thoát kính</b> và <b>☰ Menu</b> (mở menu mà không cần thoát kính). Thoát: nút đó, nút quay lại hoặc <kbd>Esc</kbd>. Nút « Kính điện thoại » chỉ hiện trên điện thoại.</p>
     <label style="display:flex;gap:10px;align-items:center">Khoảng cách hai hình <input type="range" id="cbSep" min="30" max="70" step="1" style="flex:1"> <span id="cbSepV"></span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Cỡ hình <input type="range" id="cbTaille" min="50" max="100" step="5" style="flex:1"> <span id="cbTailleV"></span></label>
   </fieldset>
