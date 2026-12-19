@@ -4,7 +4,7 @@
 // échelle ×39,37 vers les unités Hammer). Le côté Đỏ est vers +z local.
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/addons/OrbitControls.js';
-import { creerBan, creerGhe, creerBanCo, creerPiece, chargerPolice, caseVersXZ, Y_PLATEAU, PIECE, S, PLATEAU, BAN, NOMS } from '../v10/decor.js';
+import { creerBan, creerGhe, creerBanCo, creerPiece, creerTheiere, creerChen, creerLyTraDa, chargerPolice, caseVersXZ, Y_PLATEAU, PIECE, S, PLATEAU, BAN, NOMS } from '../v10/decor.js';
 import * as M from '../v10/moteur.js';
 import { construire, lireConfig, DEFAUT } from './perso.js';
 
@@ -14,7 +14,7 @@ const NIVEAUX = {
   vua: { tempsMs: 900, profMax: 64, alea: 0, note: 'Máy nghĩ khoảng 1 giây mỗi nước.' },
   kho: { tempsMs: 3000, profMax: 64, alea: 0, note: 'Máy nghĩ tới 3 giây mỗi nước, khó thắng hơn.' },
 };
-const SIEGE = 0.56;          // distance centre de la table → centre d'un tabouret
+const SIEGE = 0.62;          // distance centre de la table → centre d'un tabouret
 const H_GHE = 0.27;          // hauteur de l'assise
 
 export function initCoTuong(ctx) {
@@ -31,6 +31,13 @@ export function initCoTuong(ctx) {
   const gheDo = creerGhe(0xc8161d); gheDo.position.set(0, 0, SIEGE); meubles.add(gheDo);
   const gheDen = creerGhe(0xc8161d); gheDen.position.set(0, 0, -SIEGE); gheDen.rotation.y = 0.08; meubles.add(gheDen);
   meubles.add(creerBanCo());
+  // ghế để ấm trà, à côté de la table (côté gauche du joueur Đỏ), et un ly trà đá pour chacun au coin droit de la table
+  const gheTra = creerGhe(0x1f63c4); gheTra.position.set(-0.66, 0, 0.05); gheTra.rotation.y = 0.25; meubles.add(gheTra);
+  const am = creerTheiere(); am.position.set(-0.66, H_GHE, 0.02); am.rotation.y = -0.8; meubles.add(am);
+  for (const [dx, dz] of [[0.07, 0.09], [-0.06, 0.1]]) { const c = creerChen(); c.position.set(-0.66 + dx, H_GHE, 0.02 + dz); meubles.add(c); }
+  const LY = { r: new THREE.Vector3(0.27, BAN.h, 0.27), b: new THREE.Vector3(-0.27, BAN.h, -0.27) };
+  const lys = { r: creerLyTraDa(), b: creerLyTraDa() };
+  for (const k of ['r', 'b']) { lys[k].position.copy(LY[k]); ban.add(lys[k]); }
   // ombre douce sous la table (le sol de la map a sa lumière précalculée, sans ombres en temps réel quand on se promène)
   {
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
@@ -100,25 +107,31 @@ export function initCoTuong(ctx) {
     const racine = j.objet.children[0];
     j.objet.updateMatrixWorld(true);
     const av = new THREE.Vector3(0, 0, -s);      // vers la table (repère de la table)
-    const gauche = new THREE.Vector3(s, 0, 0);   // côté gauche du personnage
+    const gauche = new THREE.Vector3(-s, 0, 0);   // côté gauche du personnage (il regarde vers −s·z)
     const D = (f, h, l) => av.clone().multiplyScalar(f).addScaledVector(gauche, l).add(new THREE.Vector3(0, h, 0));
-    // buste penché vers le bàn cờ, tête baissée
-    if (os.Waist) tourner(os.Waist, gauche.clone().negate(), 0.18);
-    if (os.Spine01) tourner(os.Spine01, gauche.clone().negate(), 0.12);
-    if (os.Head) tourner(os.Head, gauche.clone().negate(), 0.35 + Math.sin(j.t * 0.7) * 0.05);
+    // dáng ngồi đàn ông : buste penché, đầu gối dạng rộng, cẳng tay tì lên đùi ; lúc chờ thì chống cằm
+    if (os.Waist) tourner(os.Waist, gauche, 0.32);
+    if (os.Spine01) tourner(os.Spine01, gauche, 0.2);
+    if (os.Head) tourner(os.Head, gauche, 0.3 + Math.sin(j.t * 0.7) * 0.05);
     for (const [c, sg] of [['L', 1], ['R', -1]]) {
       const cuisse = os[c + '_Thigh'], mollet = os[c + '_Calf'], pied = os[c + '_Foot'], orteil = os[c + '_ToeBase'];
       if (!cuisse || !mollet || !pied) continue;
-      orienter(cuisse, mollet, D(1, 0.32, 0.2 * sg));
-      orienter(mollet, pied, D(0.12, -1, 0.04 * sg));
-      if (orteil) orienter(pied, orteil, D(1, -0.15, 0.1 * sg));
+      orienter(cuisse, mollet, D(1, 0.1, 0.8 * sg));
+      orienter(mollet, pied, D(0.12, -1, 0.3 * sg));
+      if (orteil) orienter(pied, orteil, D(1, -0.15, 0.55 * sg));
     }
-    // bras : coudes sur les genoux, mains jointes devant ; un bras peut aller jouer une pièce
     for (const [c, sg] of [['L', 1], ['R', -1]]) {
       const epaule = os[c + '_Upperarm'], avant = os[c + '_Forearm'], main = os[c + '_Hand'];
       if (!epaule || !avant || !main) continue;
-      orienter(epaule, avant, D(0.3, -1, 0.06 * sg));
-      orienter(avant, main, D(1, -0.05, -0.4 * sg));
+      orienter(epaule, avant, D(0.3, -1, 0.3 * sg));
+      orienter(avant, main, D(0.75, -0.25, -0.6 * sg));
+    }
+    // chống cằm : coude droit sur le genou, main sous le menton, quand ce n'est pas son tour
+    const attend = !fini && ((j.cote === 'r') !== rougeJoue) && !j.bras;
+    j.menton = (j.menton || 0) + ((attend ? 1 : 0) - (j.menton || 0)) * Math.min(1, dt * 2.5);
+    if (j.menton > 0.01 && os.R_Upperarm && os.R_Forearm && os.R_Hand) {
+      orienter(os.R_Upperarm, os.R_Forearm, D(0.45, -1, -0.35), j.menton);
+      orienter(os.R_Forearm, os.R_Hand, D(0.9, 0.85, 0.35), j.menton);
     }
     // abaisser le corps : les hanches sur l'assise
     racine.position.y = 0; j.objet.updateMatrixWorld(true);
@@ -211,9 +224,46 @@ export function initCoTuong(ctx) {
   // le bras du joueur va chercher la pièce, l'accompagne, puis revient
   async function geste(j, depart) {
     if (!j) return null;
+    if (j.boire) { j.boire = null; lys[j.cote].position.copy(LY[j.cote]); lys[j.cote].rotation.set(0, 0, 0); }
     j.bras = { cible: depart.clone().add(new THREE.Vector3(0, 0.02, 0)), w: 0, vise: 1 };
     await attendre(0.28);
     return j.bras;
+  }
+  // uống trà : de temps en temps, celui qui attend prend son ly, boit une gorgée et le repose
+  const _m = new THREE.Vector3();
+  function majBoire(j, dt) {
+    if (!j) return;
+    const ly = lys[j.cote], base = LY[j.cote];
+    if (!j.boire) {
+      j.prochaineGorgee = (j.prochaineGorgee ?? 6 + Math.random() * 10) - dt;
+      const attend = (fini || (j.cote === 'r') !== rougeJoue || !actif) && !j.bras;
+      if (j.prochaineGorgee <= 0 && attend) { j.boire = { t: 0 }; j.bras = { cible: base.clone(), w: 0, vise: 1, boire: true }; j.prochaineGorgee = 14 + Math.random() * 18; }
+      return;
+    }
+    if (!j.bras) { j.boire = null; return; }
+    const B = j.boire; B.t += dt;
+    const t = B.t, os = j.os;
+    // bouche : devant la tête
+    ban.worldToLocal((os.FacialBone || os.Head).getWorldPosition(_m));
+    const bouche = _m.clone().add(new THREE.Vector3(0, -0.1, -j.s * 0.1));   // poignet sous la bouche, le ly arrive aux lèvres
+    const prise = base.clone().add(new THREE.Vector3(0, 0.06, 0));
+    const lerp = (a, c, k) => a.clone().lerp(c, k * k * (3 - 2 * k));
+    let cible, tient = false;
+    if (t < 0.7) cible = prise;
+    else if (t < 1.5) { cible = lerp(prise, bouche, (t - 0.7) / 0.8); tient = true; }
+    else if (t < 2.8) { cible = bouche; tient = true; }
+    else if (t < 3.6) { cible = lerp(bouche, prise, (t - 2.8) / 0.8); tient = true; }
+    else { cible = prise; }
+    j.bras.cible.copy(cible);
+    if (t > 3.8) j.bras.vise = 0;
+    if (t > 4.6) { j.boire = null; }
+    // le ly suit la main tant qu'on le tient, penché quand il est à la bouche
+    if (tient) {
+      ban.worldToLocal(os.R_Hand.getWorldPosition(_m));
+      ly.position.copy(_m).add(new THREE.Vector3(0, -0.05, -j.s * 0.025));
+      const pench = t < 1.5 ? (t - 0.7) / 0.8 : t < 2.8 ? 1 : 1 - (t - 2.8) / 0.8;
+      ly.rotation.set(j.s * 0.9 * Math.max(0, pench), 0, 0);
+    } else { ly.position.copy(base); ly.rotation.set(0, 0, 0); }
   }
   function majBras(dt) {
     for (const j of [moi, adv]) if (j?.bras) { j.bras.w += (j.bras.vise - j.bras.w) * Math.min(1, dt * 9); if (j.bras.vise === 0 && j.bras.w < 0.01) j.bras = null; }
@@ -590,6 +640,7 @@ export function initCoTuong(ctx) {
     if (posee) {
       for (const j of [moi, adv]) if (j) poser(j, dt);
       // ma tête cacherait le bàn cờ en vue assise
+      majBoire(moi, dt); majBoire(adv, dt);
       if (moi) moi.objet.visible = !(actif && modeVue === 'siege' && !transition && camera.position.distanceTo(new THREE.Vector3(0, BAN.h + 0.5, moi.s * 0.62)) < 0.25);
     }
     if (actif) { majTransition(dt); rig.updateMatrixWorld(true); majCam(); }

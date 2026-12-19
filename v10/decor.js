@@ -268,7 +268,7 @@ export function creerPiece(type, rouge) {
 }
 
 // ---------- ấm trà, chén, ly trà đá ----------
-function creerTheiere() {
+export function creerTheiere() {
   const grp = new THREE.Group();
   const ceram = new THREE.MeshPhysicalMaterial({ color: 0xf2efe6, roughness: 0.2, clearcoat: 0.8 });
   const bleu = new THREE.MeshPhysicalMaterial({ color: 0x2b4f9e, roughness: 0.25, clearcoat: 0.8 });
@@ -283,7 +283,7 @@ function creerTheiere() {
   anse.position.set(-0.06, 0.055, 0); anse.rotation.z = Math.PI / 2 + 0.25; grp.add(anse);
   return grp;
 }
-function creerChen() {
+export function creerChen() {
   const ceram = new THREE.MeshPhysicalMaterial({ color: 0xf4f1e8, roughness: 0.2, clearcoat: 0.8, side: THREE.DoubleSide });
   const prof = [[0, 0], [0.012, 0], [0.013, 0.004], [0.02, 0.028], [0.021, 0.03]].map(([x, y]) => new THREE.Vector2(x, y));
   const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), ceram); m.castShadow = true;
@@ -291,13 +291,13 @@ function creerChen() {
   the.rotation.x = -Math.PI / 2; the.position.y = 0.022; m.add(the);
   return m;
 }
-function creerLyTraDa() {
+export function creerLyTraDa() {
   const grp = new THREE.Group();
-  const verre = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 0.003, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+  const verre = new THREE.MeshPhysicalMaterial({ color: 0xeef6f8, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
   const v = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.028, 0.11, 24, 1, true), verre); v.position.y = 0.055; grp.add(v);
   const fond = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.008, 24), verre); fond.position.y = 0.004; grp.add(fond);
   const the = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.0275, 0.08, 24), new THREE.MeshPhysicalMaterial({ color: 0xa8641a, roughness: 0.1, transparent: true, opacity: 0.8 }));
-  the.position.y = 0.046; grp.add(the);
+  the.position.y = 0.046; the.renderOrder = -1; grp.add(the);
   const glace = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, transparent: true, opacity: 0.55 });
   for (let i = 0; i < 4; i++) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.016, 0.018), glace);
