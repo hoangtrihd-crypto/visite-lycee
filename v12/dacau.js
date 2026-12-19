@@ -11,8 +11,9 @@ const mobile = matchMedia('(pointer: coarse)').matches;
 if (mobile) document.body.classList.add('mobile');
 const san = new THREE.Group(); san.scale.setScalar(UNITE); san.visible = false; scene.add(san);
 const versMonde = v => san.localToWorld(v.clone());
-const versSan = v => san.worldToLocal(v);
-const wp = o => san.worldToLocal(o.getWorldPosition(new THREE.Vector3()));   // position d'un os dans le repère du sân
+let cadre = san;   // repère des calculs de pose : le sân, ou le sân d'un autre groupe qu'on regarde jouer
+const versSan = v => cadre.worldToLocal(v);
+const wp = o => cadre.worldToLocal(o.getWorldPosition(new THREE.Vector3()));   // position d'un os dans le repère du sân
 // ---------------- réglages ----------------
 const NIVEAUX = {
   facile:    { R: 0.40, aide: 0.65, vitesse: 0.75, iaErr: 0.012, iaE: 0.15, apex: 0.5, note: 'Chơi chậm, vùng đá rộng, nhân vật tự chạy vào dưới quả cầu.' },
@@ -243,13 +244,13 @@ const etiquette = nom => {
   const tex = toile(256, 64, (g, w, h) => { g.font = 'bold 36px system-ui'; g.textAlign = 'center'; g.fillStyle = '#0008'; g.beginPath(); g.roundRect(w / 2 - g.measureText(nom).width / 2 - 14, 8, g.measureText(nom).width + 28, 48, 24); g.fill(); g.fillStyle = '#fff'; g.fillText(nom, w / 2, 45); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(0.8 / UNITE, 0.2 / UNITE, 1); s.renderOrder = 10; return s;   // sprite : taille en unités de vue (mètres, la caméra est dans un rig agrandi)
 };
-function creerJoueur(nom, cfg, humain) {
+function creerJoueur(nom, cfg, humain, parent = san) {
   const p = construire(lib, cfg);
   p.objet.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const os = {}; p.objet.traverse(o => { if (o.isBone) os[o.name] = o; });
   const j = { id: null, distant: false, reel: humain, gesteN: 0, nom, humain, perso: p, objet: new THREE.Group(), os, taille: cfg.taille || 1.65, pos: new THREE.Vector3(), yaw: 0, vel: new THREE.Vector3(), maison: new THREE.Vector3(),
     geste: null, touches: 0, plan: null, etiquette: etiquette(nom) };
-  j.objet.add(p.objet); san.add(j.objet); san.add(j.etiquette);
+  j.cfg = cfg; j.objet.add(p.objet); parent.add(j.objet); parent.add(j.etiquette);
   // côté de chaque jambe et sens des bras, mesurés sur le modèle (regard +X, droite = +Z)
   p.maj(0, 0); j.objet.updateMatrixWorld(true);
   const zL = wp(os.L_Thigh).z;
@@ -898,7 +899,7 @@ function majSan() {
   else n.innerHTML = `Chỗ này rộng khoảng <b>${SAN.libre >= 9 ? 'hơn 9' : SAN.libre.toFixed(1).replace('.', ',')} m</b> quanh tâm sân.`;
   if (joueurs.length && etat.phase !== 'jeu') placerCercle();
 }
-$('rayon').oninput = e => { SAN.R = +e.target.value; localStorage.setItem('dacau-rayon', SAN.R); majSan(); };
+$('rayon').oninput = e => { SAN.R = +e.target.value; localStorage.setItem('dacau-rayon', SAN.R); majSan(); annoncerVue(); };
 
 // ---------------- en ligne : entrer, envoyer, recevoir ----------------
 // o = { centre (three, Hammer), a0, R, nb, niveau, ordre: [{ id, nom, cfg }], moiId, hote, envoyer, publier, quitter }
@@ -923,6 +924,7 @@ function entrerEnLigne(o, bibli) {
   record = 0; placerCercle(); majFantome();
   $('ecran').style.display = 'none';
   etat.enJeu = true; etat.pause = false;
+  annoncerVue();
   if (o.hote) servir(moi); else { etat.phase = 'attente'; message('Chờ chủ sân phát cầu…', '', 2); }
   try { audio().resume(); } catch {}
   if (vr.on) debutVR();
@@ -1013,6 +1015,7 @@ function joueurParti(id) {
   joueurs = joueurs.filter(x => x !== j);
   if (etat.destinataire === j || etat.serveur === j) { if (reseau?.hote) { placerCercle(); servir(moi); } }
   if (etat.cible === j) etat.cible = joueurs.find(x => !x.humain) || null;
+  annoncerVue();
 }
 
 // ---------------- entrer / sortir ----------------
@@ -1024,7 +1027,7 @@ function nouvellePartie() {
   etat.niveau = NIVEAUX[choix.niveau]; etat.vitesse = etat.niveau.vitesse;
   etat.cible = joueurs.find(j => !j.humain) || null;
   record = +(localStorage.getItem(cleRecord()) || 0);
-  placerCercle(); servir(moi); majFantome();
+  placerCercle(); servir(moi); majFantome(); annoncerVue();
 }
 function preparer() {   // menu ouvert : joueurs en place autour du centre, visibles derrière le menu
   const cfg = JSON.stringify(choix);
@@ -1051,6 +1054,7 @@ function entrer(centre, yawRegard, bibli) {
 function sortir() {   // retour à la visite, là où se trouve mon personnage
   const p = moi ? versMonde(moi.pos) : san.position.clone();
   const yawFin = moi ? moi.yaw : 0;
+  crochets.vueSan?.(null);
   if (reseau) {
     const r = reseau; reseau = null; r.quitter?.(); config = null; document.body.classList.remove('dcLigne');
     // partie en ligne finie : on enlève tous ses joueurs (la prochaine partie repart de zéro)
@@ -1096,6 +1100,7 @@ function soleil() {
 // une image : appelée par la boucle de la visite
 function image(dtReel) {
   if (window.__dacau?.manuel) dtReel = 0;
+  if (moi && crochets.diffuser && (tDiff += dtReel) >= 0.2) { tDiff = 0; crochets.diffuser(etatPublic()); }
   if (joueurs.length && etat.enJeu && !etat.pause && dtReel > 0) avancer(dtReel);
   else if (moi && dtReel > 0) { majAnims(); cameraJeu(dtReel); }
   if (vr.on && moi) barre3D(); else b3d.visible = false;
@@ -1105,7 +1110,97 @@ function majAnims() {
   for (const j of joueurs) { j.objet.position.copy(j.pos); j.objet.rotation.y = j.yaw; j.objet.updateMatrixWorld(true); j.etiquette.position.copy(j.pos).addScaledVector(UP, j.taille + 0.28); j.etiquette.visible = !j.humain; }
   cau.objet.position.copy(cau.p);
 }
+// ---------------- les autres groupes voient ce sân (v12) ----------------
+// vue : qui joue (envoyée quand la composition change) ; état public : positions, gestes et cầu, 5 fois par seconde
+const crochets = {}; let tDiff = 0;
+const idPub = (j, i) => j.id || (j === moi ? 'moi' : 'b' + i);
+function vuePublique() {
+  return { centre: san.position.clone(), R: SAN.R, vit: etat.vitesse || 1,
+    ordre: joueurs.map((j, i) => ({ id: idPub(j, i), nom: j === moi ? null : j.nom, cfg: j === moi ? null : (j.cfg || {}) })) };
+}
+function annoncerVue() { if (actif && moi) crochets.vueSan?.(vuePublique()); }
+function etatPublic() {
+  const r = v => Math.round(v * 100) / 100, J = {};
+  joueurs.forEach((j, i) => {
+    if (reseau && !(j === moi || (reseau.hote && !j.distant))) return;   // chacun envoie ceux qu'il fait bouger
+    J[idPub(j, i)] = [r(j.pos.x), r(j.pos.z), r(j.yaw), r(j.vel.x), r(j.vel.z), j.gesteN, j.geste ? j.geste.g : '', j.geste ? j.geste.s : 1];
+  });
+  return { j: J, c: [...cau.p.toArray().map(r), ...cau.v.toArray().map(r), cau.auSol ? 2 : cau.libre ? 0 : 1], q: etat.seq | 0 };
+}
+// un sân d'autres joueurs, vu en passant : v = { centre (three), R, vit, ordre: [{ id, nom, cfg }] }
+function creerVue(v) {
+  const g = new THREE.Group(); g.scale.setScalar(UNITE); g.position.copy(v.centre); scene.add(g); g.updateMatrixWorld(true);
+  if (v.lib) lib = v.lib;   // bibliothèque des personnages (pas encore reçue si je n'ai jamais joué)
+  const js = new Map(), avant = cadre; cadre = g;
+  try {
+    for (const p of v.ordre || []) {
+      const j = creerJoueur(p.nom || '?', { ...DEFAUT, ...(p.cfg || {}) }, false, g);
+      j.etiquette.scale.set(1.2, 0.3, 1); j.etiquette.material.depthTest = true;
+      js.set(p.id, j);
+    }
+  } finally { cadre = avant; }
+  const balle = cau.objet.clone(); g.add(balle);
+  const ombre = ombreCau.clone(); g.add(ombre);
+  const rond = cercle.clone(); rond.scale.setScalar((v.R || 2.8) + 0.75); g.add(rond);
+  const b = { p: new THREE.Vector3(0, 1, 0), v: new THREE.Vector3(), mode: 1, q: -1, corr: new THREE.Vector3() };
+  const vit = v.vit || 1;
+  return {
+    recevoir(live) {   // { uid: { j: { id: [x, z, yaw, vx, vz, n, g, s] }, c: [p, v, mode], q, t } }
+      let m = null;
+      for (const d of Object.values(live || {})) {
+        if (!d) continue;
+        for (const [id, a] of Object.entries(d.j || {})) { const j = js.get(id); if (j && Array.isArray(a)) j.net = { x: a[0], z: a[1], y: a[2], vx: a[3], vz: a[4], n: a[5], g: a[6], s: a[7] || 1 }; }
+        if (Array.isArray(d.c) && (!m || d.q > m.q || (d.q === m.q && (d.t || 0) > (m.t || 0)))) m = d;
+      }
+      if (!m) return;
+      const c = m.c, p = new THREE.Vector3(c[0], c[1], c[2]);
+      b.v.set(c[3], c[4], c[5]); b.mode = c[6];
+      if (b.mode !== 0 || p.distanceTo(b.p) > 1.2) { b.p.copy(p); b.corr.set(0, 0, 0); }
+      else b.corr.copy(p).sub(b.p);   // petit écart : rattrapé en douceur
+    },
+    image(dtReel) {
+      const dt = dtReel * vit;
+      for (const j of js.values()) {
+        const n = j.net;
+        if (n) {
+          const cible = new THREE.Vector3(n.x, 0, n.z), e = cible.clone().sub(j.pos);
+          if (e.length() > 2) { j.pos.copy(cible); j.vel.set(0, 0, 0); } else j.vel.set(n.vx, 0, n.vz).addScaledVector(e, 4);
+          j.pos.addScaledVector(j.vel, dt);
+          let d = n.y - j.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); j.yaw += d * Math.min(1, dt * 10);
+          if (n.n !== j.gesteN) { j.gesteN = n.n; if (n.g && GESTES[n.g]) j.geste = { g: n.g, s: n.s, t: 0 }; }
+        }
+        j.sauve.forEach(([o, q]) => o.quaternion.copy(q));
+        j.objet.position.copy(j.pos); j.objet.rotation.y = j.yaw;
+        j.perso.maj(dt, j.geste ? 0 : Math.hypot(j.vel.x, j.vel.z) / j.taille);
+        j.objet.updateMatrixWorld(true);
+        if (j.geste) {
+          j.geste.t += dt; cadre = g;
+          try { poserGeste(j, j.geste.g, j.geste.s, poids(j.geste.t, GESTES[j.geste.g].tc)); } finally { cadre = san; }
+          if (j.geste.t >= DUREE) j.geste = null;
+        }
+        j.etiquette.position.copy(j.pos).addScaledVector(UP, j.taille + 0.28);
+      }
+      if (b.mode === 0) {
+        for (let i = 0; i < 4; i++) pas(b.p, b.v, dt / 4);
+        const k = Math.min(1, dtReel * 6); b.p.addScaledVector(b.corr, k); b.corr.multiplyScalar(1 - k);
+        if (b.p.y < 0.02) { b.p.y = 0.02; b.v.set(0, 0, 0); }
+      }
+      balle.position.copy(b.p);
+      if (b.mode === 2) balle.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), 1.2);
+      else if (b.mode === 1) balle.quaternion.identity();
+      else if (b.v.lengthSq() > 0.05) { _q.setFromUnitVectors(UP, b.v.clone().normalize().negate()); balle.quaternion.slerp(_q, Math.min(1, dt * 14)); }
+      ombre.position.set(b.p.x, 0.006, b.p.z);
+    },
+    detruire() { for (const j of js.values()) j.perso.libere(); scene.remove(g); },
+    get info() { return { n: js.size, cau: b.p.toArray().map(x => +x.toFixed(2)), mode: b.mode, groupe: g }; },
+  };
+}
+
 const api = {
+  brancher: h => Object.assign(crochets, h), creerVue,
+  // mon sân, pour en faire une partie en ligne quand quelqu'un demande à entrer
+  infoSan: () => ({ centre: san.position.clone(), a0: SAN.a0, R: SAN.R, nb: joueurs.filter(j => !j.reel && !j.humain).length,
+    niveau: Object.keys(NIVEAUX).find(k => NIVEAUX[k] === etat.niveau) || 'normal', enLigne: !!reseau }),
   get actif() { return actif; }, get enJeu() { return etat.enJeu; }, entrer, sortir, image, soleil, ouvrirMenu, debutVR, finVR,
   recaler: () => { if (enVR && moi) yawCB = lacetVersCentre() - (ctx.cb.got ? lacet(ctx.cb.q) : 0); },
   entrerEnLigne, recevoirEvt, recevoirEtats, joueurParti,
