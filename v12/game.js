@@ -1,0 +1,1172 @@
+// Visite du lycée — VERSION 12 (v11 + chơi nhiều người : thấy nhau, chat, mời đánh cờ qua mạng — multi.js)
+// Visite du lycée — VERSION 11 (v9 + cờ tướng dans la map : table posée où l'on veut, deux joueurs assis)
+// Visite du lycée — VERSION 9 (v7 + jeu de đá cầu n'importe où dans la map, interface en vietnamien)
+// Visite du lycée — VERSION 7 (v6 + personnage du joueur, vue à la 3e personne)
+// Visite du lycée — VERSION 2 (lumière précalculée : soleil, ciel et rebonds calculés à l'avance pour plusieurs heures)
+// Visite du lycée — moteur de déplacement et rendu (Three.js).
+// Coordonnées : la physique travaille en unités Hammer (Z vers le haut, 1 unité ≈ 2,5 cm),
+// le rendu Three.js utilise (x, z, -y).
+import * as THREE from 'three';
+import { chargerBiblio, construire, lireConfig } from './perso.js';
+import { initDaCau } from './dacau.js';
+import { initCoTuong } from './cotuong_map.js';
+import { initMulti } from './multi.js';
+
+const $ = id => document.getElementById(id);
+let DC = null, CT = null, MU = null;   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
+// v7 : la map, ses textures et ses cartes de lumière sont celles de la v6 (pas de copie)
+const D = '../v6/';
+// réglages d'image (panneau Réglages), gardés d'une visite à l'autre
+const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1, fov: 75 };
+const FX = { ...FX_DEF };
+try { Object.assign(FX, JSON.parse(localStorage.getItem('lycee-fx') || '{}')); } catch {}
+FX.fov = Math.min(100, Math.max(40, +FX.fov || FX_DEF.fov));
+const POST = { uCon: { value: FX.contrast }, uSat: { value: FX.sat } };
+// contraste et saturation : ajoutés à la fin de chaque shader
+function postPatch(sh) {
+  Object.assign(sh.uniforms, POST);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCon, uSat;')
+    .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n{ vec3 c = (gl_FragColor.rgb - 0.5) * uCon + 0.5; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor.rgb = clamp(mix(vec3(l), c, uSat), 0.0, 1.0); }');
+}
+function patchPost(m) { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); postPatch(sh); }; return m; }
+const EXT = [16, 16, 36];          // demi-taille du joueur (boîte CS 1.6 : 32×32×72)
+const EYE = 28;                    // hauteur des yeux au-dessus du centre (64 au-dessus des pieds)
+const STEP = 18, GRAV = 800, JUMP = 268, WALK = 125, RUN = 210, FLY = 300, EPS = 0.03125;
+
+// ---------- chargement avec progression ----------
+async function fetchBin(url, onp) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' : ' + r.status);
+  const total = +r.headers.get('content-length') || 0;
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp(got, total); }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out.buffer;
+}
+
+const prog = { map: 0, tex: 0, lm: 0 };
+function showProg() {
+  const f = Math.min(1, (prog.map + prog.tex + prog.lm) / 50e6);
+  $('prog').textContent = `Đang tải bản đồ… ${Math.round(f * 100)}%`;
+  $('bar').style.width = (f * 100).toFixed(1) + '%';
+}
+const [meta, points] = await Promise.all([fetch(D + 'map.json').then(r => r.json()), fetch('points.json').then(r => r.json())]);
+// planches de textures : chaque texture WAD est découpée dans sa planche
+const sheetFiles = [...new Set(Object.values(meta.textures).map(t => t.file))];
+const sheetGot = {};
+// cartes de lumière (une image JPEG par heure clé), téléchargées d'avance, décodées à la demande
+const lmGot = {};
+const lmJobs = Promise.all(meta.lightmap.keys.flatMap(k => [k.direct, k.indirect]).map(f => fetchBin(D + f, g => { lmGot[f] = g; prog.lm = Object.values(lmGot).reduce((a, b) => a + b, 0); showProg(); })));
+const sheetJobs = sheetFiles.map(async f => {
+  const buf = await fetchBin(D + f, g => { sheetGot[f] = g; prog.tex = Object.values(sheetGot).reduce((a, b) => a + b, 0); showProg(); });
+  return [f, await createImageBitmap(new Blob([buf]))];
+});
+const mapBuf = await fetchBin(D + 'map.txt', g => { prog.map = g; showProg(); }).then(b => {
+  const bin = atob(new TextDecoder().decode(b)), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u.buffer;
+});
+const sheets = Object.fromEntries(await Promise.all(sheetJobs));
+const texJobs = Object.entries(meta.textures).map(async ([name, t]) => [name, await createImageBitmap(sheets[t.file], t.x, t.y, t.w, t.h)]);
+const bitmaps = Object.fromEntries(await Promise.all(texJobs));
+const lmBufs = await lmJobs;
+$('prog').textContent = 'Đang chuẩn bị hình ảnh…';
+
+// ---------- rendu ----------
+const canvas = $('cv');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
+catch (e) { $('prog').textContent = 'Trình duyệt chưa bật đồ họa 3D (WebGL). Hãy dùng Chrome bản mới, bật « Sử dụng tăng tốc đồ họa », hoặc tắt hẳn trình duyệt rồi mở lại.'; throw e; }
+const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
+renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 2));
+renderer.xr.enabled = true;
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = false;   // v2 : ombres déjà calculées dans les cartes de lumière
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xa9cfee, 3000, 12000);
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 2, 20000);
+camera.rotation.order = 'YXZ';
+// le « rig » porte la caméra : en VR le casque bouge la caméra à l'intérieur du rig.
+// WebXR travaille en mètres, la map en unités Hammer (≈ 2,54 cm) : le rig est donc agrandi ×39,37.
+const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
+const camPos = new THREE.Vector3();
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+const H2T = (x, y, z) => new THREE.Vector3(x, z, -y);
+
+// ciel : la skybox de la map (photo 360°), teintée selon l'heure
+const skyMats = [];
+{
+  const sky = new THREE.Group(); sky.renderOrder = -1;
+  const S = 10000, faces = meta.sky ? meta.sky.faces : null;
+  // convention GoldSrc/Quake 2 : rt=+X (est), ft=-Y (sud), lf=-X (ouest), bk=+Y (nord) — unités Hammer, Z en haut
+  const defs = { ft: [[0, -1, 0], [-1, 0, 0]], lf: [[-1, 0, 0], [0, 1, 0]], bk: [[0, 1, 0], [1, 0, 0]], rt: [[1, 0, 0], [0, -1, 0]],
+    up: [[0, 0, 1], [-1, 0, 0], [0, 1, 0]], dn: [[0, 0, -1], [-1, 0, 0], [0, -1, 0]] };
+  for (const [k, d] of Object.entries(defs)) {
+    if (!faces) break;
+    const n = d[0], r = d[1], u = d[2] || [0, 0, 1];
+    const c = (a, b) => n.map((v, i) => (v + r[i] * a + u[i] * b) * S);
+    const pts = [c(-1, -1), c(1, -1), c(1, 1), c(-1, 1)].map(p => H2T(...p));
+    const geo = new THREE.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[0], pts[2], pts[3]]);
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
+    const tx = new THREE.TextureLoader().load(D + faces[k]); tx.colorSpace = THREE.SRGBColorSpace;
+    tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping;
+    const m = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false });
+    skyMats.push(patchPost(m));
+    const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = -1; sky.add(mesh);
+  }
+  scene.add(sky);
+  addEventListener('frame', () => sky.position.copy(camPos));
+}
+
+// lumières
+const hemi = new THREE.HemisphereLight(0xdcecff, 0x8a7a66, 1.2); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.5);
+sun.castShadow = false;
+sun.shadow.mapSize.set(MOBILE ? 1024 : 4096, MOBILE ? 1024 : 4096);
+{ const r = MOBILE ? 900 : 1800; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 10, far: 8000 }); }
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
+scene.add(sun, sun.target);
+
+// position du soleil selon l'heure (lycée à ~21° N ; on suppose +Y de la map = nord)
+const LAT = 20.941625 * Math.PI / 180, LON = 106.336191, NORTH_YAW = (meta.north || 0) * Math.PI / 180;
+const sunDir = [0, 0, 1];
+let hour = 10;
+function sunAt(h) {
+  const n = meta.lightmap.doy;   // date du précalcul (équinoxe de printemps)
+  const dec = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + n) / 365);
+  // heure solaire : fuseau UTC+7 (105° E), longitude du lycée et équation du temps
+  const B = 2 * Math.PI * (n - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  const H = (h + (4 * (LON - 105) + eot) / 60 - 12) * 15 * Math.PI / 180;
+  const el = Math.asin(Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(LAT) - Math.tan(dec) * Math.cos(LAT)); // depuis le sud, + vers l'ouest
+  let e = -Math.sin(az) * Math.cos(el), no = -Math.cos(az) * Math.cos(el);
+  const c = Math.cos(NORTH_YAW), s = Math.sin(NORTH_YAW);
+  return [e * c - no * s, e * s + no * c, Math.sin(el), el];
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const cNoon = new THREE.Color(0xfff4e6), cLow = new THREE.Color(0xffa060), cNight = new THREE.Color(0x203050);
+function setHour(h) {
+  if (FIXED_H !== null) h = FIXED_H;
+  hour = h;
+  const [x, y, z, el] = sunAt(h); sunDir[0] = x; sunDir[1] = y; sunDir[2] = z;
+  const deg = el * 180 / Math.PI, day = smooth(-4, 8, deg), high = smooth(2, 35, deg);
+  sun.intensity = 3.0 * day;
+  sun.color.copy(cLow).lerp(cNoon, high);
+  hemi.intensity = 0.55 + 0.85 * smooth(-8, 20, deg);
+  hemi.color.set(0x34466e).lerp(new THREE.Color(0xdcecff), smooth(-8, 15, deg));
+  const tint = cNight.clone().lerp(new THREE.Color(0xffb27a), smooth(-8, 2, deg)).lerp(new THREE.Color(0xffffff), smooth(2, 25, deg));
+  for (const m of skyMats) m.color.copy(tint);
+  scene.fog.color.set(0x9db8d6).multiply(tint);
+  renderer.toneMappingExposure = FX.bright;
+  setLightmapHour(h);
+  const lbl = $('hourLbl'); if (lbl) lbl.textContent = `${Math.floor(h)} giờ ${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+}
+// disque du soleil visible dans le ciel (masqué par les bâtiments)
+const sunDisc = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  // halo discret : un grand halo additif rendait le ciel éblouissant quand le soleil sortait de derrière un bâtiment
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.16, 'rgba(255,250,235,.95)'); gr.addColorStop(0.24, 'rgba(255,230,180,.22)');
+  gr.addColorStop(0.5, 'rgba(255,210,150,.05)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, transparent: true }));
+  sp.scale.set(1500, 1500, 1); sp.renderOrder = 1; scene.add(sp); return sp;
+})();
+addEventListener('frame', () => {
+  // un sprite garde sa taille en unités de vue : caméra dans un rig agrandi (VR, đá cầu) → on le réduit d'autant
+  sunDisc.scale.setScalar(1500 / rig.scale.x);
+  sunDisc.position.copy(camPos).add(H2T(sunDir[0], sunDir[1], sunDir[2]).normalize().multiplyScalar(9000));
+  sunDisc.visible = sunDir[2] > -0.03;
+  sunDisc.material.color.copy(sun.color);
+});
+addEventListener('frame', () => {
+  // l'ombre suit le joueur
+  const c = camPos;
+  sun.target.position.set(c.x, c.y - 100, c.z);
+  sun.position.copy(sun.target.position).add(H2T(sunDir[0], sunDir[1], Math.max(0.05, sunDir[2])).multiplyScalar(4000));
+});
+
+// textures (découpées dans les planches)
+const texCache = {};
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+for (const name in bitmaps) {
+  const tx = new THREE.Texture(bitmaps[name]);
+  tx.flipY = false; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = Math.min(8, maxAniso); tx.needsUpdate = true;
+  texCache[name] = tx;
+}
+
+// ---------- lumière précalculée ----------
+// Pour chaque heure clé : une carte de lumière directe (soleil, niveaux de gris) et une indirecte (ciel + rebonds, couleur).
+// On mélange les deux heures qui encadrent l'heure choisie ; directe et indirecte se règlent séparément (panneau Réglages).
+// Faces de la map : lecture par pixel ; modèles .mdl : une valeur par sommet (lue dans le vertex shader).
+const LM = { dA: { value: null }, dB: { value: null }, iA: { value: null }, iB: { value: null }, lmT: { value: 0 },
+  sunC: { value: new THREE.Color(0, 0, 0) }, kD: { value: 1 }, kI: { value: 1 }, lmK: { value: 1 } };
+// v4 : une seule heure précalculée (7 h) -> l'heure est fixe
+const FIXED_H = meta.lightmap.keys.length === 1 ? meta.lightmap.keys[0].h : null;
+const lmKeys = FIXED_H === null ? meta.lightmap.keys : [meta.lightmap.keys[0], { ...meta.lightmap.keys[0], h: FIXED_H + 1 }], lmTex = new Map();
+function lmTexture(i) {
+  if (lmTex.has(i)) return lmTex.get(i);
+  const mk = (buf, direct) => createImageBitmap(new Blob([buf], { type: 'image/jpeg' })).then(bm => {
+    const t = new THREE.Texture(bm); t.flipY = false;
+    if (direct) { t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; } else t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+  });
+  const ri = Math.min(i, meta.lightmap.keys.length - 1);
+  const p = Promise.all([mk(lmBufs[2 * ri], true), mk(lmBufs[2 * ri + 1], false)]);
+  lmTex.set(i, p); return p;
+}
+let lmWant = 0;
+function setLightmapHour(h) {
+  let i = 0;
+  while (i < lmKeys.length - 2 && h > lmKeys[i + 1].h) i++;
+  const t = Math.min(1, Math.max(0, (h - lmKeys[i].h) / (lmKeys[i + 1].h - lmKeys[i].h)));
+  // avant l'aube et après le crépuscule : on assombrit la dernière carte
+  const night = h < lmKeys[0].h ? 0.35 + 0.65 * smooth(4.5, lmKeys[0].h, h) : h > lmKeys.at(-1).h ? 0.25 + 0.75 * (1 - smooth(lmKeys.at(-1).h, 20, h)) : 1;
+  const want = ++lmWant;
+  Promise.all([lmTexture(i), lmTexture(i + 1)]).then(([a, b]) => {
+    if (want !== lmWant) return;
+    LM.dA.value = a[0]; LM.iA.value = a[1]; LM.dB.value = b[0]; LM.iB.value = b[1]; LM.lmT.value = t; LM.lmK.value = night;
+    const ca = lmKeys[i].sunColor, cb_ = lmKeys[i + 1].sunColor;
+    LM.sunC.value.setRGB(ca[0] + (cb_[0] - ca[0]) * t, ca[1] + (cb_[1] - ca[1]) * t, ca[2] + (cb_[2] - ca[2]) * t);
+    // libérer les cartes éloignées (mémoire du téléphone)
+    for (const [k, p] of lmTex) if (Math.abs(k - i) > 2) { p.then(x => x.forEach(tx => tx.dispose())); lmTex.delete(k); }
+  });
+}
+function lmMaterial(map, perVertex) {
+  const m = new THREE.MeshBasicMaterial({ map });
+  if (perVertex) m.defines = { LMVERT: '' };
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, LM);
+    const dec = 'uniform sampler2D dA, dB, iA, iB; uniform float lmT, kD, kI, lmK; uniform vec3 sunC; varying vec2 vLmUv;\n#ifdef LMVERT\nvarying vec3 vLm;\n#endif\n'
+      + 'vec3 lmLight(vec2 uv) { float d = mix(texture2D(dA, uv).r, texture2D(dB, uv).r, lmT); vec3 ind = mix(texture2D(iA, uv).rgb, texture2D(iB, uv).rgb, lmT);\n'
+      + '  return (d * d * sunC * kD + ind * 2.0 * kI) * lmK; }\n';
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lmuv;\n' + dec)
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvLmUv = lmuv;\n#ifdef LMVERT\nvLm = lmLight(lmuv);\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + dec)
+      .replace('reflectedLight.indirectDiffuse *= diffuseColor.rgb;',
+        '#ifdef LMVERT\nvec3 lmc = vLm;\n#else\nvec3 lmc = lmLight(vLmUv);\n#endif\nreflectedLight.indirectDiffuse *= diffuseColor.rgb * lmc;');
+    postPatch(sh);
+  };
+  return m;
+}
+
+// ---------- eau du lac : vagues animées + reflet (miroir plan recalculé à chaque image) ----------
+const WATER = { t: { value: 0 } };
+addEventListener('frame', () => { WATER.t.value = performance.now() / 1000; });
+function makeWater(geo, main) {
+  geo.computeBoundingBox();
+  const h = geo.boundingBox.max.y;                                   // niveau de l'eau (repère Three.js, y en haut)
+  const q = MOBILE ? 0.35 : 0.5;
+  const rt = main ? main.userData.rt : new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType });
+  const vcam = new THREE.PerspectiveCamera(), texM = main ? main.userData.texM : new THREE.Matrix4();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { tRefl: { value: rt.texture }, texM: { value: texM }, uT: WATER.t,
+      uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color(1, 1, 1) },
+      uDeep: { value: new THREE.Color(0x24453f) }, uSky: { value: new THREE.Color(0x9db8d6) }, uFogC: { value: scene.fog.color }, uFogN: { value: scene.fog.near }, uFogF: { value: scene.fog.far }, ...POST },
+    vertexShader: `uniform mat4 texM; varying vec4 vR; varying vec3 vW;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = texM * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `#include <common>
+      uniform sampler2D tRefl; uniform float uT, uCon, uSat, uFogN, uFogF; uniform vec3 uSun, uSunC, uDeep, uSky, uFogC; varying vec4 vR; varying vec3 vW;
+      float hgt(vec2 p) {
+        float a = 0.0, f = .008, amp = .5, t = uT;
+        for (int i = 0; i < 6; i++) {
+          float an = float(i) * 2.399; vec2 d = vec2(cos(an), sin(an));
+          a += sin(dot(p, d) * f + t * (0.8 + float(i) * .45)) * amp;
+          f *= 1.65; amp *= .62;
+        }
+        return a; }
+      void main() {
+        vec2 p = vW.xz; float e = 3.0;
+        float dx = hgt(p + vec2(e, 0.0)) - hgt(p - vec2(e, 0.0)), dz = hgt(p + vec2(0.0, e)) - hgt(p - vec2(0.0, e));
+        float dist = length(cameraPosition - vW), k = 1.3 * mix(1.0, .25, smoothstep(500.0, 5000.0, dist));
+        vec3 n = normalize(vec3(-dx * k, 1.0, -dz * k));
+        vec3 v = normalize(cameraPosition - vW);
+        float fr = 0.06 + 0.94 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
+        vec4 uv = vR; uv.xy += n.xz * 0.05 * uv.w;
+        vec3 refl = texture2DProj(tRefl, uv).rgb;
+        vec3 col = mix(uDeep * (0.55 + 0.45 * uSky), refl, fr);
+        float sp = pow(max(dot(reflect(-v, n), uSun), 0.0), 220.0);
+        col += uSunC * sp * 4.0 * smoothstep(0.0, 0.08, uSun.y);
+        col = mix(col, uFogC, smoothstep(uFogN, uFogF, dist));
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        { vec3 c = (gl_FragColor.rgb - 0.5) * uCon + 0.5; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor.rgb = clamp(mix(vec3(l), c, uSat), 0.0, 1.0); }
+      }`
+  });
+  mat.toneMapped = true;
+  const mesh = new THREE.Mesh(geo, mat); mesh.userData = { rt, texM };
+  if (main) { mesh.onBeforeRender = () => { mat.uniforms.uSun.value.copy(main.material.uniforms.uSun.value); mat.uniforms.uSunC.value.copy(main.material.uniforms.uSunC.value); mat.uniforms.uSky.value.copy(main.material.uniforms.uSky.value); }; return mesh; }
+  const N = new THREE.Vector3(0, 1, 0), P0 = new THREE.Vector3(), cp = new THREE.Vector3(), rot = new THREE.Matrix4();
+  const look = new THREE.Vector3(), tgt = new THREE.Vector3(), plane = new THREE.Plane(), clip = new THREE.Vector4(), qv = new THREE.Vector4();
+  const sz = new THREE.Vector2();
+  let busy = false;
+  mesh.onBeforeRender = (r, sc, cam) => {
+    if (busy) return;
+    cp.setFromMatrixPosition(cam.matrixWorld); P0.set(cp.x, h, cp.z);
+    if (cp.y <= h) return;
+    // caméra miroir sous le plan de l'eau
+    const view = P0.clone().sub(cp).reflect(N).negate().add(P0);
+    rot.extractRotation(cam.matrixWorld);
+    look.set(0, 0, -1).applyMatrix4(rot).add(cp);
+    tgt.subVectors(P0, look).reflect(N).negate().add(P0);
+    vcam.position.copy(view); vcam.up.set(0, 1, 0).applyMatrix4(rot).reflect(N); vcam.lookAt(tgt);
+    vcam.updateMatrixWorld(); vcam.projectionMatrix.copy(cam.projectionMatrix);
+    // caméra dans un rig agrandi (VR, đá cầu) : ses plans de coupe sont en mètres, le reflet travaille en unités de la map
+    const ech = cam.matrixWorld.getMaxScaleOnAxis(); vcam.far = cam.far * ech;
+    if (Math.abs(ech - 1) > 1e-3) vcam.projectionMatrix.elements[14] *= ech;
+    texM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse).multiply(mesh.matrixWorld);
+    // plan de coupe oblique : rien sous l'eau dans le reflet
+    plane.setFromNormalAndCoplanarPoint(N, P0).applyMatrix4(vcam.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const pm = vcam.projectionMatrix.elements;
+    qv.set((Math.sign(clip.x) + pm[8]) / pm[0], (Math.sign(clip.y) + pm[9]) / pm[5], -1, (1 + pm[10]) / pm[14]);
+    clip.multiplyScalar(2 / clip.dot(qv));
+    pm[2] = clip.x; pm[6] = clip.y; pm[10] = clip.z + 1 - 0.003; pm[14] = clip.w;
+    r.getDrawingBufferSize(sz);
+    const w = Math.max(64, Math.round(sz.x * q)), hh = Math.max(64, Math.round(sz.y * q));
+    if (rt.width !== w || rt.height !== hh) rt.setSize(w, hh);
+    // soleil et couleur du ciel du moment
+    mat.uniforms.uSun.value.copy(H2T(sunDir[0], sunDir[1], sunDir[2])).normalize();
+    mat.uniforms.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1, sun.intensity / 3));
+    mat.uniforms.uSky.value.copy(scene.fog.color);
+    busy = true; mesh.visible = false;
+    const prevT = r.getRenderTarget(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate;
+    r.xr.enabled = false; r.shadowMap.autoUpdate = false;
+    r.setRenderTarget(rt); r.state.buffers.depth.setMask(true); if (r.autoClear === false) r.clear();
+    r.render(sc, vcam);
+    r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; r.setRenderTarget(prevT);
+    if (cam.viewport) r.state.viewport(cam.viewport);   // WebXR : le rendu imbriqué a remis la fenêtre entière, on rétablit celle de l'œil
+    mesh.visible = true; busy = false;
+  };
+  return mesh;
+}
+
+// géométrie : un maillage par texture (map + modèles .mdl déjà placés)
+const world = new THREE.Group(); scene.add(world);
+for (const g of meta.groups) {
+  const n = g.count, o = g.offset;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(mapBuf, o, n * 3), 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(mapBuf, o + 12 * n, n * 2), 2));
+  geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(mapBuf, o + 20 * n, n * 4), 4), 3, 0, true));
+  geo.setAttribute('lmuv', new THREE.BufferAttribute(new Float32Array(mapBuf, o + 24 * n, n * 2), 2));
+  geo.computeBoundingSphere();
+  if (g.tex === 'R4_WATER') {
+    const wm = makeWater(geo); world.add(wm); wm.renderOrder = -0.5; wm.frustumCulled = false;
+    // le lac continue jusqu'à l'horizon (au-delà de la bande d'eau de la map), fondu dans la brume
+    geo.computeBoundingBox(); const wy = geo.boundingBox.max.y;
+    const R = (x0, y0, x1, y1) => [H2T(x0, y0, 0), H2T(x1, y0, 0), H2T(x1, y1, 0), H2T(x0, y0, 0), H2T(x1, y1, 0), H2T(x0, y1, 0)];
+    const far = new THREE.BufferGeometry().setFromPoints([...R(3700, -5300, 30000, 7600), ...R(2240, -896, 3700, 2624)]);
+    far.translate(0, wy, 0); world.add(makeWater(far, wm));
+    continue;
+  }
+  const ti = meta.textures[g.tex];
+  const mat = lmMaterial(texCache[g.tex], g.model);
+  if (ti.alpha) { mat.alphaTest = 0.5; mat.side = THREE.DoubleSide; }
+  if (g.model) mat.side = THREE.DoubleSide;
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = g.tex;
+  if (g.additive) { mat.transparent = true; mat.blending = THREE.AdditiveBlending; mat.depthWrite = false; }
+  if (g.opacity < 1) { mat.transparent = true; mat.opacity = g.opacity; mat.depthWrite = false; mat.side = THREE.DoubleSide; }
+  
+  world.add(mesh);
+}
+
+// ---------- collisions : brosses convexes (traçage de boîte façon Quake) ----------
+const C = meta.collision;
+const bInfo = new Float32Array(mapBuf, C.offset, C.count * 7);       // mins(3) maxs(3) nplanes(int)
+const bInfoI = new Int32Array(mapBuf, C.offset, C.count * 7);
+const planes = new Float32Array(mapBuf, C.planeOffset, C.planes * 4);
+const bStart = new Int32Array(C.count);
+for (let i = 0, p = 0; i < C.count; i++) { bStart[i] = p; p += bInfoI[i * 7 + 6]; }
+const CELL = 256, grid = new Map(), cellKey = (x, y) => x * 65536 + y;
+for (let i = 0; i < C.count; i++) {
+  const x0 = Math.floor(bInfo[i * 7] / CELL), y0 = Math.floor(bInfo[i * 7 + 1] / CELL);
+  const x1 = Math.floor(bInfo[i * 7 + 3] / CELL), y1 = Math.floor(bInfo[i * 7 + 4] / CELL);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const k = cellKey(x, y); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i);
+  }
+}
+const stamp = new Int32Array(C.count); let stampN = 0;
+
+// trace la boîte du joueur de s vers e ; renvoie fraction, normale, position finale
+function trace(s, e, ext = EXT) {   // ext : demi-taille de la boîte (v7 : petite boîte pour la caméra à la 3e personne)
+  const res = { frac: 1, n: null, start: false };
+  const lo = [0, 0, 0], hi = [0, 0, 0];
+  for (let k = 0; k < 3; k++) { lo[k] = Math.min(s[k], e[k]) - ext[k] - 1; hi[k] = Math.max(s[k], e[k]) + ext[k] + 1; }
+  stampN++;
+  const cx0 = Math.floor(lo[0] / CELL), cx1 = Math.floor(hi[0] / CELL), cy0 = Math.floor(lo[1] / CELL), cy1 = Math.floor(hi[1] / CELL);
+  for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+    const list = grid.get(cellKey(cx, cy)); if (!list) continue;
+    for (const b of list) {
+      if (stamp[b] === stampN) continue; stamp[b] = stampN;
+      const bi = b * 7;
+      if (bInfo[bi] > hi[0] || bInfo[bi + 3] < lo[0] || bInfo[bi + 1] > hi[1] || bInfo[bi + 4] < lo[1] || bInfo[bi + 2] > hi[2] || bInfo[bi + 5] < lo[2]) continue;
+      let enter = -1, leave = 1, hn = -1, startOut = false, out = false;
+      const np = bInfoI[bi + 6], p0 = bStart[b];
+      for (let j = 0; j < np; j++) {
+        const q = (p0 + j) * 4, nx = planes[q], ny = planes[q + 1], nz = planes[q + 2];
+        const dist = planes[q + 3] + Math.abs(nx) * ext[0] + Math.abs(ny) * ext[1] + Math.abs(nz) * ext[2];
+        const d1 = nx * s[0] + ny * s[1] + nz * s[2] - dist, d2 = nx * e[0] + ny * e[1] + nz * e[2] - dist;
+        if (d1 > 0) startOut = true;
+        if (d1 > 0 && (d2 >= EPS || d2 >= d1)) { out = true; break; }
+        if (d1 <= 0 && d2 <= 0) continue;
+        if (d1 > d2) { const f = (d1 - EPS) / (d1 - d2); if (f > enter) { enter = f; hn = q; } }
+        else { const f = (d1 + EPS) / (d1 - d2); if (f < leave) leave = f; }
+      }
+      if (out) continue;
+      if (!startOut) { res.start = true; continue; }       // déjà dedans : on laisse sortir
+      if (enter < leave && enter > -1 && hn >= 0) {
+        const f = Math.max(0, enter);
+        if (f < res.frac) { res.frac = f; res.n = [planes[hn], planes[hn + 1], planes[hn + 2]]; }
+      }
+    }
+  }
+  res.end = [s[0] + (e[0] - s[0]) * res.frac, s[1] + (e[1] - s[1]) * res.frac, s[2] + (e[2] - s[2]) * res.frac];
+  return res;
+}
+
+// ---------- joueur ----------
+const startEnt = meta.entities.find(e => e.classname === 'info_player_deathmatch') || meta.entities.find(e => e.classname === 'info_player_start');
+const P = { pos: [...(startEnt ? startEnt.origin : [0, 0, 100])], vel: [0, 0, 0], yaw: 180, pitch: 0, ground: false, fly: false, eyeZ: 0 };
+P.pos[2] += 4;
+const saved = window.claude?.hot?.data;
+if (saved?.pos) Object.assign(P, { pos: saved.pos, yaw: saved.yaw, pitch: saved.pitch });
+window.claude?.hot?.snapshot?.(() => ({ pos: P.pos, yaw: P.yaw, pitch: P.pitch, found: [...found] }));
+P.eyeZ = P.pos[2];
+
+function clipVel(v, n, over = 1.001) {
+  const b = (v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) * over;
+  return [v[0] - n[0] * b, v[1] - n[1] * b, v[2] - n[2] * b];
+}
+function slideMove(pos, vel, dt) {
+  let t = dt; const hit = []; let blocked = false;
+  for (let bump = 0; bump < 4 && t > 0; bump++) {
+    const end = [pos[0] + vel[0] * t, pos[1] + vel[1] * t, pos[2] + vel[2] * t];
+    const tr = trace(pos, end);
+    pos = tr.end;
+    if (tr.frac === 1) break;
+    blocked = true; t *= 1 - tr.frac; hit.push(tr.n);
+    vel = clipVel(vel, tr.n);
+    for (const n of hit) if (n !== tr.n && vel[0] * n[0] + vel[1] * n[1] + vel[2] * n[2] < 0) {
+      // coin : on glisse le long de l'arête
+      const d = [tr.n[1] * n[2] - tr.n[2] * n[1], tr.n[2] * n[0] - tr.n[0] * n[2], tr.n[0] * n[1] - tr.n[1] * n[0]];
+      const l = Math.hypot(...d) || 1, s = (vel[0] * d[0] + vel[1] * d[1] + vel[2] * d[2]) / (l * l);
+      vel = [d[0] * s, d[1] * s, d[2] * s];
+    }
+  }
+  return { pos, vel, blocked };
+}
+function stepSlideMove(dt) {
+  const a = slideMove(P.pos, P.vel, dt);
+  if (!a.blocked) return a;
+  // essai en montant une marche
+  const up = trace(P.pos, [P.pos[0], P.pos[1], P.pos[2] + STEP]);
+  const b = slideMove(up.end, P.vel, dt);
+  const stepUp = up.end[2] - P.pos[2];
+  const dn = trace(b.pos, [b.pos[0], b.pos[1], b.pos[2] - stepUp]);
+  if (dn.frac < 1 && dn.n[2] < 0.7) return a;
+  const da = Math.hypot(a.pos[0] - P.pos[0], a.pos[1] - P.pos[1]), db = Math.hypot(dn.end[0] - P.pos[0], dn.end[1] - P.pos[1]);
+  if (db > da + 0.1) return { pos: dn.end, vel: [b.vel[0], b.vel[1], a.vel[2]], blocked: true };
+  return a;
+}
+
+const keys = new Set();
+const vr = { on: false, cb: false, walk: false, menu: false, yaw: 0 };
+const touch = { mx: 0, my: 0 };
+let speedMul = 1;
+try { speedMul = +(localStorage.getItem('lycee-vitesse2') || 1) || 1; } catch {}
+function wish() {
+  if (vr.menu) return [vr.walk ? 1 : 0, 0];
+  const k = c => keys.has(c) && !(keys.has('KeyT') && c.startsWith('Arrow'));   // T + flèches = heure, pas déplacement
+  let f = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0) + touch.my + (vr.walk ? 1 : 0);
+  let r = (k('KeyD') || (!vr.on && k('ArrowRight')) ? 1 : 0) - (k('KeyA') || (!vr.on && k('ArrowLeft')) ? 1 : 0) + touch.mx;
+  return [f, r];
+}
+// note : KeyW/KeyA = position physique, donc Z/Q sur un clavier AZERTY fonctionnent aussi
+
+function update(dt) {
+  const [f, r] = wish(), y = P.yaw * Math.PI / 180, pi = P.pitch * Math.PI / 180;
+  const fwd = [Math.cos(y), Math.sin(y)], right = [Math.sin(y), -Math.cos(y)];
+  const len = Math.hypot(f, r) || 1, fn = f / Math.max(1, len), rn = r / Math.max(1, len);
+  if (P.fly) {
+    const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? FLY * 2 : FLY) * speedMul;
+    P.pos[0] += (fwd[0] * Math.cos(pi) * fn + right[0] * rn) * sp * dt;
+    P.pos[1] += (fwd[1] * Math.cos(pi) * fn + right[1] * rn) * sp * dt;
+    P.pos[2] += (Math.sin(pi) * fn + (keys.has('Space') ? 1 : 0) - (keys.has('ControlLeft') || keys.has('KeyC') ? 1 : 0)) * sp * dt;
+    P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; return;
+  }
+  const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * speedMul;
+  const wx = (fwd[0] * fn + right[0] * rn) * sp, wy = (fwd[1] * fn + right[1] * rn) * sp;
+  const acc = P.ground ? 12 : 2, k = 1 - Math.exp(-acc * dt);
+  P.vel[0] += (wx - P.vel[0]) * k; P.vel[1] += (wy - P.vel[1]) * k;
+  if (P.ground && (keys.has('Space') || touch.jump)) { P.vel[2] = JUMP; P.ground = false; touch.jump = false; }
+  if (!P.ground) P.vel[2] -= GRAV * dt;
+  const wasGround = P.ground;
+  const m = P.ground ? stepSlideMove(dt) : slideMove(P.pos, P.vel, dt);
+  P.pos = m.pos; P.vel = m.vel;
+  // contact avec le sol
+  const g = trace(P.pos, [P.pos[0], P.pos[1], P.pos[2] - (wasGround && P.vel[2] <= 0 ? STEP : 2)]);
+  if (g.frac < 1 && g.n[2] > 0.7 && P.vel[2] <= 1) { P.ground = true; P.pos = g.end; P.vel[2] = 0; }
+  else P.ground = false;
+  if (P.pos[2] < -2000) respawn();
+  // lissage vertical de la caméra dans les escaliers
+  P.eyeZ += (P.pos[2] - P.eyeZ) * Math.min(1, dt * 14);
+  if (Math.abs(P.pos[2] - P.eyeZ) > 40) P.eyeZ = P.pos[2];
+}
+function respawn() { P.pos = [...startEnt.origin]; P.pos[2] += 4; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; }
+
+// ---------- points d'intérêt ----------
+const found = new Set(saved?.found || []);
+try { for (const id of JSON.parse(localStorage.getItem('lycee-found') || '[]')) found.add(id); } catch {}
+$('tot').textContent = points.length;
+const markers = [];
+{
+  const geo = new THREE.OctahedronGeometry(14, 0);
+  const ringG = new THREE.TorusGeometry(26, 2.5, 8, 40);
+  for (const p of points) {
+    // pose le repère sur le sol sous la position donnée
+    const t = trace([p.x, p.y, p.z + 40], [p.x, p.y, p.z - 600]);
+    const gz = t.end[2] - EXT[2];
+    const grp = new THREE.Group(); grp.position.copy(H2T(p.x, p.y, gz));
+    const col = new THREE.Color(found.has(p.id) ? '#9ccf7a' : '#f2c94c');
+    const gem = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col })); gem.position.y = 60; gem.scale.y = 1.6;
+    const ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .7 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 2;
+    grp.add(gem, ring); scene.add(grp);
+    markers.push({ p, grp, gem, ring, gz });
+  }
+}
+function setCount() { $('cnt').textContent = [...found].filter(id => points.some(p => p.id === id)).length; }
+setCount();
+let openPoi = null;
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function checkPoi() {
+  let near = null;
+  for (const m of markers) {
+    const d = Math.hypot(P.pos[0] - m.p.x, P.pos[1] - m.p.y), dz = Math.abs(P.pos[2] - EXT[2] - m.gz);
+    if (d < m.p.rayon && dz < 120) near = m;
+  }
+  if (near !== openPoi) {
+    openPoi = near;
+    vrShowPoi(near ? near.p : null);
+    if (near) {
+      $('pt').textContent = near.p.titre;
+      $('px').innerHTML = esc(near.p.texte).replace(/\n/g, '<br>') + (near.p.image ? `<img src="${esc(near.p.image)}" alt="">` : '');
+      $('poi').style.display = 'block';
+      if (!found.has(near.p.id)) {
+        found.add(near.p.id); setCount();
+        near.gem.material.color.set('#9ccf7a'); near.ring.material.color.set('#9ccf7a');
+        try { localStorage.setItem('lycee-found', JSON.stringify([...found])); } catch {}
+      }
+    } else $('poi').style.display = 'none';
+  }
+}
+
+// ---------- souvenirs des visiteurs (texte + liens vers les médias) ----------
+// Stockage : localStorage (version de test hors ligne). Pour un site en ligne partagé,
+// remplacer `store` par une base (ex. Firestore) avec la même interface list/add/remove.
+const store = {
+  key: 'lycee-souvenirs',
+  async list() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch { return []; } },
+  async add(s) { const l = await this.list(); l.push(s); localStorage.setItem(this.key, JSON.stringify(l)); },
+  async remove(id) { const l = (await this.list()).filter(s => s.id !== id); localStorage.setItem(this.key, JSON.stringify(l)); },
+};
+const souvenirs = [];
+const souvGroup = new THREE.Group(); scene.add(souvGroup);
+const souvGeo = new THREE.SphereGeometry(10, 16, 12), stickGeo = new THREE.CylinderGeometry(1.2, 1.2, 50, 6);
+function addSouvMarker(s) {
+  const g = new THREE.Group(); g.position.copy(H2T(s.x, s.y, s.z));
+  const col = new THREE.Color(s.couleur || '#e05a8a');
+  const orb = new THREE.Mesh(souvGeo, new THREE.MeshBasicMaterial({ color: col })); orb.position.y = 58;
+  const stick = new THREE.Mesh(stickGeo, new THREE.MeshLambertMaterial({ color: 0xdddddd })); stick.position.y = 25;
+  g.add(orb, stick); souvGroup.add(g);
+  souvenirs.push({ s, g, orb });
+}
+for (const s of await store.list()) addSouvMarker(s);
+
+// reconnaît le type de lien pour l'afficher au mieux
+function mediaHTML(url) {
+  let u; try { u = new URL(url.trim()); } catch { return ''; }
+  if (!/^https?:$/.test(u.protocol)) return '';
+  const h = u.hostname.replace(/^www\.|^m\./, ''), e = esc(u.href);
+  let id;
+  if (h === 'youtu.be') id = u.pathname.slice(1);
+  if (h.endsWith('youtube.com')) id = u.searchParams.get('v') || (u.pathname.match(/\/(shorts|embed)\/([\w-]+)/) || [])[2];
+  if (id) return `<iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" allowfullscreen allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="lien" href="${e}" target="_blank" rel="noopener">Mở trên YouTube</a>`;
+  if (h === 'vimeo.com' && /^\/\d+/.test(u.pathname)) return `<iframe src="https://player.vimeo.com/video${esc(u.pathname)}" allowfullscreen></iframe>`;
+  const drive = u.href.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (drive) return `<iframe src="https://drive.google.com/file/d/${esc(drive[1])}/preview" allow="autoplay"></iframe>`;
+  if (h === 'open.spotify.com') return `<iframe class="audio" src="https://open.spotify.com/embed${esc(u.pathname)}" allow="encrypted-media"></iframe>`;
+  if (h === 'soundcloud.com') return `<iframe class="audio" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u.href)}"></iframe>`;
+  if (/\.(jpe?g|png|gif|webp|avif)$/i.test(u.pathname)) return `<a href="${e}" target="_blank" rel="noopener"><img src="${e}" alt=""></a>`;
+  if (/\.(mp3|ogg|wav|m4a)$/i.test(u.pathname)) return `<audio controls src="${e}"></audio>`;
+  if (/\.(mp4|webm)$/i.test(u.pathname)) return `<video controls src="${e}"></video>`;
+  return `<a class="lien" href="${e}" target="_blank" rel="noopener">${esc(h)} : mở đường dẫn</a>`;
+}
+
+// fenêtres (le jeu se met en pause, la souris est libérée)
+let modal = false;
+function openModal(id) {
+  modal = true; for (const k of keys) keys.delete(k);
+  document.exitPointerLock?.();
+  $(id).style.display = 'grid';
+}
+function closeModal(id) {
+  $(id).style.display = 'none'; modal = false;
+  if (playing && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
+}
+for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => closeModal(b.dataset.close));
+
+function showSouvenir(s) {
+  $('sv-t').textContent = s.titre || 'Kỷ niệm';
+  $('sv-a').textContent = [s.auteur, s.date && new Date(s.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ');
+  $('sv-x').textContent = s.texte || '';
+  $('sv-m').innerHTML = (s.liens || []).map(mediaHTML).join('');
+  $('sv-del').onclick = async () => {
+    await store.remove(s.id);
+    const i = souvenirs.findIndex(o => o.s.id === s.id);
+    if (i >= 0) { souvGroup.remove(souvenirs[i].g); souvenirs.splice(i, 1); }
+    closeModal('sv'); nearSouv = null;
+  };
+  openModal('sv');
+}
+$('sf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const s = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    titre: $('sf-t').value.trim(), auteur: $('sf-a').value.trim(), texte: $('sf-x').value.trim(),
+    liens: $('sf-l').value.split(/\s+/).filter(l => /^https?:\/\//.test(l)),
+    couleur: $('sf-c').value, date: new Date().toISOString(),
+    x: Math.round(P.pos[0] + Math.cos(P.yaw * Math.PI / 180) * 40), y: Math.round(P.pos[1] + Math.sin(P.yaw * Math.PI / 180) * 40), z: Math.round(P.pos[2] - EXT[2]),
+  };
+  if (!s.titre && !s.texte && !s.liens.length) return;
+  await store.add(s); addSouvMarker(s);
+  try { localStorage.setItem('lycee-auteur', s.auteur); } catch {}
+  $('sf').reset(); $('sf-a').value = s.auteur; closeModal('sfm');
+});
+try { $('sf-a').value = localStorage.getItem('lycee-auteur') || ''; } catch {}
+function newSouvenir() { openModal('sfm'); setTimeout(() => $('sf-t').focus(), 50); }
+$('btnSouv').addEventListener('click', newSouvenir);
+for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = '../v7/personnage.html'; });
+$('btnVue')?.addEventListener('click', () => setVue3(!AV.vue3));
+
+let nearSouv = null;
+function checkSouv() {
+  let best = null, bd = 90;
+  for (const o of souvenirs) {
+    const d = Math.hypot(P.pos[0] - o.s.x, P.pos[1] - o.s.y), dz = Math.abs(P.pos[2] - EXT[2] - o.s.z);
+    if (d < bd && dz < 100) { bd = d; best = o; }
+  }
+  if (best !== nearSouv) vrShowSouv(best ? best.s : null);
+  nearSouv = best;
+  $('hint').style.display = best ? 'block' : 'none';
+  if (best) $('hint').textContent = `« ${best.s.titre || 'Kỷ niệm'} » : bấm E để mở`;
+}
+
+// ---------- contrôles ----------
+let playing = false;
+const fxOpen = () => $('fxp').style.display === 'block';
+const ov = $('ov'), go = $('go');
+go.disabled = false; go.textContent = 'Vào trường'; $('load').style.display = 'none';
+go.addEventListener('click', () => {
+  ov.style.display = 'none'; playing = true;
+  if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
+});
+canvas.addEventListener('click', () => { if (playing && !modal && document.pointerLockElement !== canvas && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); });
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement !== canvas && playing && !modal && !fxOpen() && !matchMedia('(pointer:coarse)').matches) { playing = false; ov.style.display = 'grid'; go.textContent = 'Tiếp tục'; }
+});
+addEventListener('mousemove', e => {
+  if (vr.on) { vr.yaw -= e.movementX * 0.12; return; }   // souris sans fil en VR : tourner le corps
+  if (document.pointerLockElement !== canvas) return;
+  P.yaw -= e.movementX * 0.12; P.pitch = Math.max(-89, Math.min(89, P.pitch - e.movementY * 0.12));
+});
+addEventListener('keydown', e => {
+  if (modal || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const dc = DC?.actif || CT?.actif;   // pendant le đá cầu, seules les touches communes restent à la visite : H, M (et ses flèches), Ctrl/Shift + −, L
+  if (!dc) keys.add(e.code);
+  if (e.code === 'KeyK' && !e.repeat && !dc && (playing || vr.on || ov.style.display !== 'none')) { batDauDaCau(); return; }
+  if (e.code === 'KeyC' && !e.repeat && !dc && !P.fly && (playing || ov.style.display !== 'none')) { keys.delete('KeyC'); batDauCoTuong(); return; }
+  if (e.code === 'KeyF' && playing && !dc) newSouvenir();
+  if (e.code === 'KeyE' && playing && nearSouv && !dc) showSouvenir(nearSouv.s);
+  if (vr.menu && /^Arrow/.test(e.code)) {          // menu de réglages dans le casque
+    const items = vrMenuItems();
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') vrMenuSel = (vrMenuSel + (e.code === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+    else items[vrMenuSel].step(e.code === 'ArrowRight' ? 1 : -1);
+    showVrMenu(); e.preventDefault(); keys.delete(e.code); return;
+  }
+  if (e.code === 'KeyM' && vr.on) { vr.menu = !vr.menu; vr.menu ? showVrMenu() : vrPanel.hide(); }
+  if (e.code === 'KeyH' && !e.repeat) { if (vr.cb) stopCardboard(); else if (!vr.on) startCardboard(); }
+  const plus = e.key === '+' || e.code === 'NumpadAdd' || e.code === 'Equal', minus = e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract' || e.code === 'Minus' || (e.shiftKey && e.code === 'Digit6');
+  if ((plus || minus) && vr.on && (e.ctrlKey || e.shiftKey || keys.has('KeyD'))) {   // dans le casque : Ctrl (ou D) + − = écart des deux images, Maj + − = angle de vue (zoom)
+    e.preventDefault(); const d = plus ? 1 : -1;
+    if (e.shiftKey && !e.ctrlKey) { setFov(FX.fov + d * 5); vrInfo('Góc nhìn', `${Math.round(FX.fov)}°`); }
+    else { setCB('sep', CBS.sep + d, 30, 70); vrInfo('Khoảng cách hai hình', `${CBS.sep}% chiều rộng màn hình`); }
+    return;
+  }
+  if (dc) return;
+  if ((e.key === '+' || e.key === '=') && !vr.menu) setSpeed(speedMul + 0.25);
+  if (e.key === '-' && !vr.menu) { setSpeed(speedMul - 0.25); return; }   // AZERTY : « - » est sur la touche 6
+  if (e.code === 'KeyV') { P.fly = !P.fly; P.vel = [0, 0, 0]; }
+  if (e.code === 'KeyP') $('coords').style.display = $('coords').style.display === 'block' ? 'none' : 'block';
+  if (e.code === 'KeyR') respawn();
+  if (keys.has('KeyT') && /^Arrow/.test(e.code)) { e.preventDefault(); return; }
+  if (vr.on && e.code === 'ArrowLeft') vr.yaw += 30;
+  if (vr.on && e.code === 'ArrowRight') vr.yaw -= 30;
+  if (vr.on && e.code === 'Enter') vr.walk = !vr.walk;
+  const d = /^Digit([1-9])$/.exec(e.code);
+  if (d && points[d[1] - 1]) { const p = points[d[1] - 1]; P.pos = [p.x, p.y, p.z + 40]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; }
+  if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+// tactile : moitié gauche = déplacement, moitié droite = regard
+{
+  const act = new Map();
+  canvas.addEventListener('pointerdown', e => {
+    if (vr.cb) { if (DC?.actif) DC.passe(); else vr.walk = !vr.walk; return; }   // casque téléphone : un appui (bouton du casque) = marcher / s'arrêter (đá cầu : chuyền)
+    if (e.pointerType !== 'touch' || DC?.actif || CT?.actif) return;
+    act.set(e.pointerId, { x: e.clientX, y: e.clientY, left: e.clientX < innerWidth / 2 });
+  });
+  canvas.addEventListener('pointermove', e => {
+    const a = act.get(e.pointerId); if (!a) return;
+    if (a.left) { touch.mx = Math.max(-1, Math.min(1, (e.clientX - a.x) / 60)); touch.my = Math.max(-1, Math.min(1, -(e.clientY - a.y) / 60)); }
+    else { P.yaw -= (e.clientX - a.x) * 0.25; P.pitch = Math.max(-89, Math.min(89, P.pitch - (e.clientY - a.y) * 0.25)); a.x = e.clientX; a.y = e.clientY; }
+  });
+  const endT = e => { const a = act.get(e.pointerId); if (a?.left) touch.mx = touch.my = 0; act.delete(e.pointerId); };
+  canvas.addEventListener('pointerup', endT); canvas.addEventListener('pointercancel', endT);
+  $('tj').addEventListener('click', () => { touch.jump = true; });
+}
+
+// ---------- réalité virtuelle (WebXR : Android + casque) ----------
+// Panneau de texte flottant : remplace les fenêtres HTML, invisibles dans le casque.
+const vrPanel = (() => {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(64, 36), new THREE.MeshBasicMaterial({ map: tx, transparent: true, fog: false, toneMapped: false, depthTest: false }));
+  mesh.renderOrder = 10; mesh.visible = false; scene.add(mesh);
+  function wrap(g, text, x, y, maxW, lh, maxLines) {
+    const words = String(text).split(/\s+/); let line = '', n = 0;
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= maxLines - 1) { line += ' …'; break; } }
+      else line = t;
+    }
+    if (line) g.fillText(line, x, y);
+  }
+  return {
+    mesh,
+    show(title, sub, body, accent = '#f2c94c') {
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 1024, 576);
+      g.fillStyle = 'rgba(20,16,14,.9)'; g.beginPath(); g.roundRect(0, 0, 1024, 576, 28); g.fill();
+      g.fillStyle = accent; g.fillRect(0, 0, 14, 576);
+      g.fillStyle = '#fff8ec'; g.font = '800 54px "Be Vietnam Pro", system-ui, sans-serif';
+      wrap(g, title, 50, 90, 930, 60, 2);
+      g.font = '400 30px "Be Vietnam Pro", system-ui, sans-serif'; g.fillStyle = 'rgba(255,248,236,.7)';
+      if (sub) g.fillText(sub, 50, 190);
+      g.fillStyle = '#fff8ec'; g.font = '400 40px "Be Vietnam Pro", system-ui, sans-serif';
+      wrap(g, body, 50, 250, 930, 50, 6);
+      tx.needsUpdate = true;
+      // devant le regard, à hauteur des yeux
+      camera.getWorldDirection(tmpDir); tmpDir.y = 0; tmpDir.normalize();
+      mesh.position.copy(camPos).addScaledVector(tmpDir, 90); mesh.position.y -= 8;
+      mesh.lookAt(camPos.x, mesh.position.y, camPos.z);
+      mesh.visible = true;
+    },
+    hide() { mesh.visible = false; },
+  };
+})();
+function vrPanelFollow() {
+  // le panneau reste à sa place ; s'il est trop loin derrière, on le cache
+  if (vrPanel.mesh.visible && camPos.distanceTo(vrPanel.mesh.position) > 400) vrPanel.hide();
+}
+function vrShowPoi(p) { if (!vr.on) return; p ? vrPanel.show(p.titre, 'Điểm tham quan', p.texte) : vrPanel.hide(); }
+function vrShowSouv(s) {
+  if (!vr.on) return;
+  if (!s) return vrPanel.hide();
+  const n = (s.liens || []).length;
+  vrPanel.show(s.titre || 'Kỷ niệm', [s.auteur, n ? `${n} đường dẫn, xem khi bỏ kính ra` : ''].filter(Boolean).join(' · '), s.texte || '', s.couleur || '#e05a8a');
+}
+
+async function startVR() {
+  const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+  renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  vr.on = true; vr.walk = false; vr.yaw = P.yaw - 90; camera.rotation.set(0, 0, 0);
+  rig.scale.setScalar(39.37); camera.near = 0.05; camera.far = 600; camera.updateProjectionMatrix();
+  ov.style.display = 'none';
+  if (DC?.actif) DC.debutVR(); else playing = true;
+  // bouton du casque (ou appui sur l'écran) : marcher / s'arrêter ; en đá cầu : chuyền
+  session.addEventListener('select', () => { if (DC?.actif) DC.passe(); else vr.walk = !vr.walk; });
+  session.addEventListener('end', () => {
+    vr.on = false; vr.walk = false; vr.menu = false; vrPanel.hide();
+    if (DC?.actif) { DC.finVR(); camera.near = 0.05; camera.far = 20000 / UNITE; }
+    else { rig.scale.setScalar(1); camera.near = 2; camera.far = 20000; }
+    camera.updateProjectionMatrix();
+    P.pitch = 0;
+  });
+}
+{
+  const b = $('btnVR');
+  navigator.xr?.isSessionSupported?.('immersive-vr').then(ok => {
+    if (!ok) return;
+    b.style.display = ''; $('vrhelp').style.display = '';
+    b.addEventListener('click', () => startVR().catch(e => { b.textContent = 'VR không dùng được'; console.warn(e); }));
+  }).catch(() => {});
+}
+
+// ---------- casque téléphone sans WebXR : écran partagé + gyroscope ----------
+const cb = { q: new THREE.Quaternion(), got: false, orient: 0 };
+{
+  const eul = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), zee = new THREE.Vector3(0, 0, 1);
+  addEventListener('deviceorientation', e => {
+    if (e.alpha == null) return;
+    const d = Math.PI / 180;
+    eul.set(e.beta * d, e.alpha * d, -e.gamma * d, 'YXZ');
+    cb.q.setFromEuler(eul).multiply(q1).multiply(q0.setFromAxisAngle(zee, -cb.orient * d));
+    cb.got = true;
+  });
+  const upd = () => { cb.orient = screen.orientation?.angle ?? window.orientation ?? 0; };
+  addEventListener('orientationchange', upd); screen.orientation?.addEventListener?.('change', upd); upd();
+}
+function yawOf(q) { const v = new THREE.Vector3(0, 0, -1).applyQuaternion(q); return Math.atan2(-v.x, -v.z) * 180 / Math.PI; }
+async function startCardboard() {
+  try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
+  try { await screen.orientation?.lock?.('landscape'); } catch {}
+  try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
+  const y0 = P.yaw;
+  vr.on = true; vr.cb = true; vr.walk = false;
+  document.body.classList.add('cb');
+  ov.style.display = 'none';
+  if (DC?.actif) DC.debutVR(); else playing = true;
+  setTimeout(() => { vr.yaw = y0 - 90 - (cb.got ? yawOf(cb.q) : 0); if (DC?.actif) DC.recaler(); if (!cb.got) { alert('Điện thoại không có cảm biến xoay (gyroscope): không dùng được kính.'); stopCardboard(); } }, 600);
+  vr.yaw = y0 - 90 - (cb.got ? yawOf(cb.q) : 0);
+}
+function stopCardboard() {
+  if (!vr.cb) return;
+  vr.on = false; vr.cb = false; vr.walk = false; vr.menu = false; vrPanel.hide(); P.pitch = 0;
+  document.body.classList.remove('cb', 'cbmenu');
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  if (DC?.actif) { DC.finVR(); return; }   // đá cầu : la partie continue à l'écran normal
+  playing = false; ov.style.display = 'grid'; go.textContent = 'Tiếp tục';
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) stopCardboard(); });
+addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') stopCardboard(); });
+{
+  const b = $('btnCB');
+  if (matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent)) { b.style.display = ''; $('cbhelp').style.display = ''; }
+  b.addEventListener('click', () => startCardboard());
+}
+const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
+// réglages du casque téléphone : écart des deux images (% de la largeur de l'écran), taille des images, angle de vue
+const CBS = { sep: 50, size: 100 };
+try { Object.assign(CBS, JSON.parse(localStorage.getItem('lycee-casque') || '{}')); } catch {}
+function setCB(k, v, lo, hi) { CBS[k] = Math.round(Math.min(hi, Math.max(lo, v))); try { localStorage.setItem('lycee-casque', JSON.stringify(CBS)); } catch {} }
+function setFov(v) { FX.fov = Math.round(Math.min(100, Math.max(40, v))); const i = $('fx-fov'); if (i) { i.value = FX.fov; i.dispatchEvent(new Event('input')); } else applyFX(); }
+function vrInfo(title, body) { if (vr.menu) showVrMenu(); else vrPanel.show(title, 'Ctrl + − : khoảng cách hai hình · Shift + − : góc nhìn · M : cài đặt', body, '#7fb3ff'); }
+function renderStereo() {
+  const w = innerWidth, h = innerHeight, half = Math.floor(w / 2);
+  const vw = Math.round(half * CBS.size / 100), vh = Math.round(h * CBS.size / 100), y0 = Math.round((h - vh) / 2);
+  camera.aspect = vw / vh; camera.fov = FX.fov; camera.updateProjectionMatrix();
+  const base = camera.position.clone();
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  renderer.setScissorTest(true);
+  if (CBS.size < 100 || CBS.sep !== 50) { renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setClearColor(0x000000, 1); renderer.clear(); }   // viền đen
+  for (const [i, s] of [[0, -1], [1, 1]]) {
+    // centre de l'image de chaque œil à l'écart réglé (sous la lentille) ; l'image est découpée à sa moitié d'écran
+    const cx = w / 2 + s * w * CBS.sep / 200, x0 = Math.round(cx - vw / 2);
+    const sx = Math.max(x0, i * half), sx1 = Math.min(x0 + vw, i * half + half);
+    camera.position.copy(base).addScaledVector(right, s * 1.3 / rig.scale.x);   // demi-écart des yeux ≈ 3,2 cm (rig agrandi en đá cầu : repère en mètres)
+    camera.updateMatrixWorld(true);
+    renderer.setViewport(x0, y0, vw, vh); renderer.setScissor(sx, y0, Math.max(0, sx1 - sx), vh);
+    renderer.render(scene, camera);
+  }
+  camera.position.copy(base); camera.fov = FX.fov; renderer.setScissorTest(false);
+}
+
+// ---------- réglages : vitesse de marche, heure ----------
+function setSpeed(v) {
+  speedMul = Math.round(Math.min(4, Math.max(0.25, v)) * 4) / 4;
+  $('speed').value = speedMul; $('speedLbl').textContent = '×' + speedMul.toString().replace('.', ',');
+  try { localStorage.setItem('lycee-vitesse2', speedMul); } catch {}
+  if (!vr.on) { const h = $('hint'); h.textContent = 'Tốc độ đi bộ ×' + speedMul.toString().replace('.', ','); h.style.display = 'block'; clearTimeout(setSpeed.t); setSpeed.t = setTimeout(() => { h.style.display = 'none'; }, 1200); }
+}
+function setHourUI(h) {
+  h = Math.min(20, Math.max(5, h)); $('hour').value = h; setHour(h);
+  try { localStorage.setItem('lycee-heure', h); } catch {}
+}
+const VR_MENU = [
+  { lbl: () => `Tốc độ ×${speedMul.toString().replace('.', ',')}`, step: d => setSpeed(speedMul + d * 0.25) },
+  { lbl: () => `Giờ ${$('hourLbl').textContent}`, step: d => setHourUI(hour + d * 0.25) },
+  { lbl: () => `Khoảng cách hai hình ${CBS.sep}%`, step: d => setCB('sep', CBS.sep + d, 30, 70) },
+  { lbl: () => `Cỡ hình ${CBS.size}%`, step: d => setCB('size', CBS.size + d * 5, 50, 100), cb: true },
+  { lbl: () => `Góc nhìn ${Math.round(FX.fov)}°`, step: d => setFov(FX.fov + d * 5) },
+];
+let vrMenuSel = 0;
+function vrMenuItems() { return VR_MENU.filter(m => !m.cb || vr.cb); }
+function showVrMenu() {
+  const items = vrMenuItems(); if (vrMenuSel >= items.length) vrMenuSel = 0;
+  vrPanel.show('Cài đặt', 'M : đóng · ↑ ↓ : chọn · ← → : thay đổi', items.map((m, i) => (i === vrMenuSel ? '▶ ' : '◦ ') + m.lbl()).join('     '), '#7fb3ff');
+}
+$('speed').addEventListener('input', e => setSpeed(+e.target.value));
+$('speed').addEventListener('change', () => $('speed').blur());
+setSpeed(speedMul); $('hint').style.display = 'none';
+// T maintenu + flèches : l'heure défile en continu
+addEventListener('frame', () => {
+  if (!keys.has('KeyT')) return;
+  const d = (keys.has('ArrowRight') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('ArrowDown') ? 1 : 0);
+  if (d) setHourUI(hour + d * 1.5 * frameDt);   // 1 h 30 par seconde
+});
+
+// panneau Réglages : lumière directe / indirecte, luminosité, contraste, saturation
+function applyFX() {
+  POST.uCon.value = FX.contrast; POST.uSat.value = FX.sat;
+  if (!vr.on) { camera.fov = FX.fov; camera.updateProjectionMatrix(); }
+  if (typeof LM !== 'undefined') { LM.kD.value = FX.direct; LM.kI.value = FX.indirect; }
+  setHour(hour);
+  try { localStorage.setItem('lycee-fx', JSON.stringify(FX)); } catch {}
+}
+{
+  const box = $('fxp');
+  for (const k of Object.keys(FX_DEF)) {
+    const inp = $('fx-' + k), lbl = $('fxv-' + k);
+    const show = () => { lbl.textContent = k === 'fov' ? Math.round(FX[k]) + '°' : Math.round(FX[k] * 100) + ' %'; };
+    inp.value = FX[k]; show();
+    inp.addEventListener('input', () => { FX[k] = +inp.value; show(); applyFX(); });
+    inp.addEventListener('change', () => inp.blur());
+  }
+  $('fx-reset').addEventListener('click', () => { Object.assign(FX, FX_DEF); for (const k in FX_DEF) { $('fx-' + k).value = FX[k]; $('fx-' + k).dispatchEvent(new Event('input')); } });
+  // le jeu reste affiché normalement pendant les réglages (pas de fenêtre de pause) ; on récupère la souris en fermant
+  const toggle = () => {
+    const open = box.style.display !== 'block'; box.style.display = open ? 'block' : 'none';
+    if (open) { if (document.pointerLockElement) document.exitPointerLock(); if (!vr.on && !DC?.actif) { ov.style.display = 'none'; playing = true; } }   // même depuis la pause : on cache la fenêtre centrale
+    if (!open && playing && !DC?.actif && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
+  };
+  $('btnFx').addEventListener('click', toggle); $('fx-close').addEventListener('click', toggle);
+  addEventListener('keydown', e => { if (e.code === 'KeyL' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !modal && !vr.on) toggle(); });
+}
+applyFX();
+// barre du bas masquable + plein écran
+{
+  const setBar = hide => { document.body.classList.toggle('nobar', hide); try { localStorage.setItem('lycee-nobar', hide ? '1' : ''); } catch {} };
+  $('btnHide').addEventListener('click', () => { setBar(true); $('fxp').style.display = 'none'; });
+  $('btnShow').addEventListener('click', () => setBar(false));
+  try { if (localStorage.getItem('lycee-nobar')) setBar(true); } catch {}
+  const fs = $('btnFs');
+  if (!document.documentElement.requestFullscreen) fs.style.display = 'none';
+  fs.addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); });
+  document.addEventListener('fullscreenchange', () => { fs.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình'; });
+}
+
+// heure du jour
+{
+  let h0 = 10; try { h0 = +(localStorage.getItem('lycee-heure') || 10); } catch {}
+  if (FIXED_H !== null) { h0 = FIXED_H; $('hour').disabled = true; $('hour').style.display = 'none'; }
+  $('hour').value = h0; setHour(h0);
+  $('hour').addEventListener('input', e => { setHour(+e.target.value); try { localStorage.setItem('lycee-heure', e.target.value); } catch {} });
+  $('hour').addEventListener('change', () => $('hour').blur());
+}
+
+// ---------- boucle ----------
+// position de départ sûre : si on démarre dans un mur, on remonte
+for (let i = 0; i < 20 && trace(P.pos, P.pos).start; i++) P.pos[2] += 16;
+const frameEv = new Event('frame');
+let last = performance.now(), frameDt = 0;
+const tmpDir = new THREE.Vector3();
+// ---------- v7 : personnage du joueur (créé dans personnage.html), visible en vue à la 3e personne ----------
+const AV = { lib: null, p: null, vue3: false, dist: 0, cible: 110 };
+const UNITE = 1 / 0.0254;   // mètres → unités Hammer
+try { AV.vue3 = localStorage.getItem('lycee-vue3') === '1'; } catch {}
+chargerBiblio('../v9/perso/').then(lib => { AV.lib = lib; refaireAvatar(); CT?.restaurer(lib); MU?.refaire(); }).catch(e => console.warn('personnage :', e));
+function refaireAvatar() {
+  if (!AV.lib) return;
+  if (AV.p) { scene.remove(AV.p.objet); AV.p.libere(); }
+  AV.cfg = lireConfig();
+  AV.p = construire(AV.lib, AV.cfg, { unite: UNITE });
+  AV.p.objet.visible = false; scene.add(AV.p.objet);
+}
+addEventListener('storage', e => { if (e.key === 'lycee-perso') refaireAvatar(); });
+queueMicrotask(() => setVue3(AV.vue3));   // personnage modifié dans un autre onglet
+function setVue3(v) { AV.vue3 = v; try { localStorage.setItem('lycee-vue3', v ? '1' : '0'); } catch {} const b = $('btnVue'); if (b) b.textContent = v ? 'Nhìn: sau lưng' : 'Nhìn: bằng mắt'; }
+function majAvatar(dt) {
+  const p = AV.p; if (!p) return;
+  const on = AV.vue3 && !vr.on && !vr.cb && !P.fly && !DC?.actif && !CT?.actif;
+  p.objet.visible = on && AV.dist > 28;
+  if (!on) return;
+  p.objet.position.copy(H2T(P.pos[0], P.pos[1], P.eyeZ - EXT[2]));
+  p.objet.rotation.y = P.yaw * Math.PI / 180;
+  const v = Math.hypot(P.vel[0], P.vel[1]) / ((AV.cfg.taille || 1.65) * UNITE);
+  p.maj(dt, P.ground ? v : 0);
+}
+const _dir = new THREE.Vector3();
+// caméra derrière le personnage, rapprochée si un mur est entre les deux
+function camera3(dt) {
+  camera.updateMatrixWorld(true); camera.getWorldDirection(_dir);
+  const s = [P.pos[0], P.pos[1], P.eyeZ + EYE - 4];
+  const want = Math.min(AV.cible, 200), back = [-_dir.x * want, _dir.z * want, -_dir.y * want + 8];
+  const t = trace(s, [s[0] + back[0], s[1] + back[1], s[2] + back[2]], [3, 3, 3]);
+  const d = t.start ? 0 : Math.max(0, t.frac * want - 6);
+  AV.dist = d < AV.dist ? d : AV.dist + (d - AV.dist) * Math.min(1, dt * 6);
+  const k = AV.dist / want;
+  camera.position.set(back[0] * k, back[2] * k - 4, -back[1] * k);
+}
+addEventListener('keydown', e => {
+  if (e.code !== 'KeyB' || e.repeat || modal || DC?.actif || CT?.actif || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  setVue3(!AV.vue3);
+});
+addEventListener('wheel', e => { if (AV.vue3 && playing && !modal) AV.cible = Math.min(200, Math.max(50, AV.cible * (e.deltaY > 0 ? 1.1 : 1 / 1.1))); }, { passive: true });
+
+// ---------- v9 : đá cầu n'importe où dans la map ----------
+const versHammer = v => [v.x, -v.z, v.y];
+const FOG0 = { near: scene.fog.near, far: scene.fog.far };
+DC = initDaCau({
+  scene, camera, rig, renderer, vr, FX, CBS, UNITE, cb, sun, trace, versHammer,
+  setFov, setCB, startCardboard, startVR,
+  xrOk: (navigator.xr?.isSessionSupported?.('immersive-vr') || Promise.resolve(false)).catch(() => false),
+  sunVec: () => H2T(sunDir[0], sunDir[1], Math.max(0.05, sunDir[2])).normalize(),
+  retour(p, yaw) { retourVisite(p, yaw); },
+});
+function retourVisite(p, yaw) {   // fin de partie : on reprend la visite là où est mon personnage
+    P.pos = [p.x, -p.z, p.y + EXT[2] + 2]; P.vel = [0, 0, 0]; P.yaw = yaw * 180 / Math.PI; P.pitch = 0; P.fly = false;
+    for (let i = 0; i < 20 && trace(P.pos, P.pos).start; i++) P.pos[2] += 16;
+    P.eyeZ = P.pos[2];
+    rig.scale.setScalar(1); camera.near = 2; camera.far = 20000; camera.fov = FX.fov; camera.updateProjectionMatrix();
+    scene.fog.near = FOG0.near; scene.fog.far = FOG0.far;
+    sun.castShadow = false; renderer.shadowMap.enabled = false;
+    if (!vr.on) { playing = true; if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); }
+}
+function batDauDaCau() {
+  if (!AV.lib) { const h = $('hint'); h.textContent = 'Đang tải nhân vật, chờ một chút…'; h.style.display = 'block'; setTimeout(() => { h.style.display = 'none'; }, 1500); return; }
+  // centre du sân = mes pieds, posés sur le sol
+  const t = trace(P.pos, [P.pos[0], P.pos[1], P.pos[2] - 300]);
+  const centre = H2T(P.pos[0], P.pos[1], t.end[2] - EXT[2]);
+  playing = false; P.fly = false; keys.clear(); touch.mx = touch.my = 0;
+  if (document.pointerLockElement) document.exitPointerLock();
+  ov.style.display = 'none'; $('fxp').style.display = 'none'; $('poi').style.display = 'none'; $('hint').style.display = 'none';
+  // la caméra passe dans le repère du sân (mètres) : plans de coupe et brume à la même échelle
+  camera.near = 0.05; camera.far = 20000 / UNITE; camera.updateProjectionMatrix();
+  scene.fog.near = FOG0.near / UNITE; scene.fog.far = FOG0.far / UNITE;
+  renderer.shadowMap.enabled = true;
+  DC.entrer(centre, P.yaw * Math.PI / 180, AV.lib);
+}
+for (const id of ['btnDaCau', 'btnDaCau2']) $(id)?.addEventListener('click', batDauDaCau);
+
+// ---------- v11 : cờ tướng dans la map ----------
+function passerEnMetres() {   // la caméra passe dans le repère de la table (mètres)
+  playing = false; P.fly = false; keys.clear(); touch.mx = touch.my = 0;
+  if (document.pointerLockElement) document.exitPointerLock();
+  ov.style.display = 'none'; $('fxp').style.display = 'none'; $('poi').style.display = 'none'; $('hint').style.display = 'none';
+  camera.near = 0.03; camera.far = 20000 / UNITE; camera.fov = Math.min(FX.fov, 60); camera.updateProjectionMatrix();
+  scene.fog.near = FOG0.near / UNITE; scene.fog.far = FOG0.far / UNITE;
+  renderer.shadowMap.enabled = true;
+}
+CT = initCoTuong({
+  scene, camera, rig, renderer, UNITE, sun, trace, versHammer,
+  sunVec: () => H2T(sunDir[0], sunDir[1], Math.max(0.05, sunDir[2])).normalize(),
+  camMetres: passerEnMetres,
+  retour: (p, yaw) => { retourVisite(p, yaw); document.body.classList.remove('ct'); },
+});
+if (AV.lib) CT.restaurer(AV.lib);
+
+// ---------- v12 : chơi nhiều người (multi.js) ----------
+MU = initMulti({
+  THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig, AV, CT, DC, trace, versHammer,
+  indice: (t, ms) => indice(t, ms),
+  ouvrirModal: openModal, fermerModal: closeModal,
+  viderTouches: () => keys.clear(),
+  ovOuvert: () => ov.style.display !== 'none' || vr.on || vr.cb || modal,
+  teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },
+});
+function indice(t, ms = 2500) { const h = $('hint'); h.textContent = t; h.style.display = 'block'; clearTimeout(indice.t); indice.t = setTimeout(() => { h.style.display = 'none'; }, ms); }
+function batDauCoTuong() {
+  if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }
+  if (vr.on || vr.cb) { indice('Chưa đánh cờ trong kính được: thoát kính (H) rồi bấm lại.'); return; }
+  const t = trace(P.pos, [P.pos[0], P.pos[1], P.pos[2] - 300]);
+  const pieds = H2T(P.pos[0], P.pos[1], t.end[2] - EXT[2]);
+  const r = CT.entrer(pieds, P.yaw * Math.PI / 180, AV.lib);
+  if (r === 'etroit') indice('Chỗ này chật quá: cần khoảng 2 m trống phía trước để đặt bàn và hai ghế. Ra chỗ rộng hơn rồi bấm C.', 3500);
+}
+for (const id of ['btnCoTuong', 'btnCoTuong2']) $(id)?.addEventListener('click', batDauCoTuong);
+// kính điện thoại : deux boutons par-dessus l'image, pour sortir du kính ou ouvrir le menu sans en sortir
+$('cbThoat').addEventListener('click', e => { e.stopPropagation(); stopCardboard(); });
+$('cbMenu').addEventListener('click', e => {
+  e.stopPropagation();
+  if (DC.actif) { DC.ouvrirMenu('Chơi tiếp'); return; }
+  playing = false; vr.walk = false; document.body.classList.add('cbmenu'); ov.style.display = 'grid'; go.textContent = 'Tiếp tục';
+});
+go.addEventListener('click', () => document.body.classList.remove('cbmenu'));
+addEventListener('contextmenu', e => { if (DC?.actif && vr.on) { e.preventDefault(); DC.tang(); } });
+
+function syncCamera() {
+  rig.position.copy(H2T(P.pos[0], P.pos[1], P.eyeZ + EYE));
+  if (vr.cb) {
+    rig.rotation.set(0, vr.yaw * Math.PI / 180, 0); camera.position.set(0, 0, 0); camera.quaternion.copy(cb.q);
+    camera.updateMatrixWorld(true);
+    camera.getWorldDirection(tmpDir);
+    P.yaw = Math.atan2(-tmpDir.z, tmpDir.x) * 180 / Math.PI;
+  } else if (vr.on) {
+    rig.rotation.set(0, vr.yaw * Math.PI / 180, 0);
+    camera.updateMatrixWorld(true);
+    camera.getWorldDirection(tmpDir);              // le regard décide de la direction de marche
+    P.yaw = Math.atan2(-tmpDir.z, tmpDir.x) * 180 / Math.PI;
+  } else {
+    rig.rotation.set(0, 0, 0); camera.position.set(0, 0, 0);
+    camera.rotation.set(P.pitch * Math.PI / 180, (P.yaw - 90) * Math.PI / 180, 0);
+    if (AV.vue3 && AV.p && !P.fly) camera3(frameDt); else AV.dist = 0;
+  }
+  rig.updateMatrixWorld(true); camera.getWorldPosition(camPos);
+}
+function frame(now) {
+  now = now || performance.now();
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frameDt = dt;
+  if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif) { for (let s = 0; s < 2; s++) update(dt / 2); checkPoi(); checkSouv(); }
+  const t = now / 1000;
+  for (const o of souvenirs) o.orb.position.y = 58 + Math.sin(t * 1.7 + o.s.x) * 4;
+  for (const m of markers) { m.gem.rotation.y = t * 1.5; m.gem.position.y = 60 + Math.sin(t * 2 + m.p.x) * 6; }
+  CT?.image(dt);
+  MU?.image(dt);
+  if (DC?.actif) { DC.image(dt); rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
+  else if (CT?.actif) { rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
+  else syncCamera();
+  // près d'une table posée : proposer de s'asseoir
+  if (CT?.posee && !CT.actif && playing) {
+    const proche = CT.distance(H2T(P.pos[0], P.pos[1], P.pos[2] - EXT[2])) < 1.6;
+    $('ctProche').style.display = proche ? 'block' : 'none';
+  } else $('ctProche').style.display = 'none';
+  majAvatar(dt);
+  $('coords').textContent = `x ${P.pos[0].toFixed(0)}  y ${P.pos[1].toFixed(0)}  z ${(P.pos[2] - EXT[2]).toFixed(0)}`;
+  dispatchEvent(frameEv);
+  if (DC?.actif) DC.soleil();
+  if (CT?.actif) CT.soleil();
+  vrPanelFollow();
+  if (vr.cb) renderStereo();
+  else {
+    if (renderer.xr.isPresenting) {   // casque WebXR : l'angle de vue réglé agit comme un zoom autour du centre de chaque œil
+      renderer.xr.cameraAutoUpdate = false; renderer.xr.updateCamera(camera);
+      const z = Math.tan(FX_DEF.fov / 2 * Math.PI / 180) / Math.tan(FX.fov / 2 * Math.PI / 180), sh = (CBS.sep - 50) / 50;   // écart : même sens qu'en casque téléphone
+      const xc = renderer.xr.getCamera(), cams = [xc, ...xc.cameras];
+      for (let i = 0; i < cams.length; i++) {
+        const e = cams[i].projectionMatrix.elements;
+        e[0] *= z; e[5] *= z; e[8] *= z; e[9] *= z;
+        if (i > 0 && xc.cameras.length === 2) e[8] += (i === 1 ? 1 : -1) * sh;   // œil gauche : image vers la gauche, œil droit : vers la droite
+        cams[i].projectionMatrixInverse.copy(cams[i].projectionMatrix).invert();
+      }
+    } else renderer.xr.cameraAutoUpdate = true;
+    renderer.render(scene, camera);
+  }
+  if (window.__noLoop) renderer.setAnimationLoop(null);
+}
+renderer.setAnimationLoop(frame);
+
+// accès pour les tests automatiques
+window.__game = { DC, CT, MU, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
