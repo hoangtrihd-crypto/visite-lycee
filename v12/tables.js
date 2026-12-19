@@ -48,7 +48,7 @@ export function initTables(ctx) {
   function majAssis(v, d) {
     const lib = ctx.lib(); if (!lib) return;
     for (const [uid, cote] of Object.entries(d.joueurs || {})) {
-      const veut = !!d.assis?.[uid] && ctx.present(uid);   // fermé l'onglet sans se lever : on ne le montre plus
+      const veut = !!d.assis?.[uid] && (uid === 'ia' || ctx.present(uid));   // 'ia' : la machine d'une table à un seul joueur   // fermé l'onglet sans se lever : on ne le montre plus
       const j = v.assis[uid];
       if (veut && !j) {
         const cfg = { ...structuredClone(DEFAUT), ...(d.cfgs?.[uid] || {}) };

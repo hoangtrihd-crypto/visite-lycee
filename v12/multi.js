@@ -58,7 +58,7 @@ export function initMulti(ctx) {
     const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
     const d = {
       nom, cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
-      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, co: assisA || partie?.id || null, dc: monSan() || null,
+      yaw: Math.round(P.yaw * 10) / 10, v: P.ground ? Math.round(v * 100) / 100 : 0, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null,
     };
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
@@ -121,7 +121,7 @@ export function initMulti(ctx) {
       let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
       // assis à une table : on le voit à la table ; sur un sân đá cầu : on le voit sur le sân (s'il est assez près pour qu'on le reçoive)
       const sanVu = d.dc && (d.dc === monSan() || vus.get(d.dc)?.rendu);
-      const visible = d.dc ? !sanVu : !d.co;
+      const visible = d.dc ? !sanVu : !d.co && !d.tb;
       if (a.p) {
         a.p.objet.visible = visible;
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0); }
@@ -134,6 +134,7 @@ export function initMulti(ctx) {
     }
     viser();
     regarderSans(dt);
+    publierTableSolo(dt);
   }
 
   // ---------- viser / cliquer sur quelqu'un ----------
@@ -258,7 +259,7 @@ export function initMulti(ctx) {
   let assisA = null, asseoirApres = null;
   const avertis = new Set(), dernierLen = new Map();
   const expiree = d => d.vide && R && R.heure() - d.vide > VIDE_FIN;
-  const mesTables = (uid = moiUid) => [...tablesData.entries()].filter(([, d]) => d.joueurs?.[uid]);
+  const mesTables = (uid = moiUid) => [...tablesData.entries()].filter(([, d]) => d.joueurs?.[uid] && !d.solo);
   const advDe = d => Object.keys(d.joueurs || {}).find(u => u !== moiUid);
   function majTable(id, d) {
     if (!d || d.type !== 'cotuong' || d.fin || expiree(d)) {
@@ -266,6 +267,10 @@ export function initMulti(ctx) {
       if ($('muAvert').dataset.id === id) $('muAvert').classList.remove('on');
       if (assisA === id) { assisA = null; ctx.TB.cacher(null); if (ctx.CT.actif && ctx.CT.enLigne) { ctx.indice('Ván cờ đã dừng: bàn đã được dọn.', 3500); ctx.CT.sortir(); } }
       majBoutonBans(); return;
+    }
+    if (d.solo) {   // table contre la machine : la mienne est déjà dessinée par cotuong_map.js
+      if (d.joueurs?.[moiUid]) ctx.TB.maj(id, null); else ctx.TB.maj(id, d);
+      return;
     }
     tablesData.set(id, d); ctx.TB.maj(id, d);
     if (assisA === id) { ctx.CT.coupsDistants(d.coups || []); ctx.CT.majAssisAdv(!!d.assis?.[advDe(d)]); }
@@ -563,6 +568,26 @@ export function initMulti(ctx) {
     }
     if (tVus === 0) majXin();
     for (const s of vus.values()) s.rendu?.image(dt);
+  }
+
+  // ---------- ma table contre la machine, visible par les passants (parties/{id}, solo: true) ----------
+  let tableSolo = null, cleTable = '', tTable = 0;
+  function publierTableSolo(dt) {
+    const now = performance.now(); if (!R || now - tTable < 700) return; tTable = now;   // en temps réel (un onglet caché a peu d'images)
+    if (ctx.CT.enLigne) return;
+    const i = ctx.CT.infoTable?.();
+    if (!i) { if (tableSolo) { R.remove('parties/' + tableSolo); tableSolo = null; cleTable = ''; } return; }
+    const adv = i.coteMoi === 'r' ? 'b' : 'r';
+    const d = {
+      type: 'cotuong', solo: true, joueurs: { [moiUid]: i.coteMoi, ia: adv }, noms: { [moiUid]: nom, ia: i.nomAdv },
+      cfgs: { [moiUid]: cfgPublic(), ia: nettoyerCfg(i.cfgAdv || {}) }, assis: { [moiUid]: !!i.assis, ia: true },
+      centre: ctx.versHammer(i.centre).map(v => Math.round(v * 10) / 10), rot: i.rot, coups: i.coups,
+    };
+    const cle = JSON.stringify(d); if (cle === cleTable) return; cleTable = cle;
+    d.t = R.heure();
+    if (!tableSolo) { tableSolo = R.push('parties', d); R.supprimerAuDepart('parties/' + tableSolo); }
+    else R.set('parties/' + tableSolo, d);
+    publier(true);
   }
 
   // ---------- xin vào : quelqu'un qui passe demande à entrer dans un sân ----------

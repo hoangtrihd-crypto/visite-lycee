@@ -56,6 +56,7 @@ export function initCoTuong(ctx) {
   // chống cằm quand ce n'est pas son tour
   const poser = (j, dt) => OA.poser(j, dt, !fini && ((j.cote === 'r') !== rougeJoue));
 
+  let cfgAdvCourant = null;
   function faireAssis() {
     if (!lib) return;
     for (const j of [moi, adv]) if (j) { ban.remove(j.objet); j.perso.libere(); }
@@ -64,6 +65,7 @@ export function initCoTuong(ctx) {
     const autre = cfgMoi.corps === 'garcon2' ? 'garcon' : 'garcon2';
     const cfgAdv = enLigne?.cfgAdv ? { ...structuredClone(DEFAUT), ...enLigne.cfgAdv } : { ...structuredClone(DEFAUT), corps: autre, tete: autre, haut: autre, bas: autre, chaussures: autre, taille: 1.68,
       couleurs: { haut: reg.mode === 'ia' ? '#3d6e9e' : '#c9a227', bas: '#2a2a30', chaussures: null } };
+    cfgAdvCourant = cfgAdv;
     moi = creerAssis(cfgMoi, coteMoi);
     adv = creerAssis(cfgAdv, coteMoi === 'r' ? 'b' : 'r');
     poser(moi, 0); poser(adv, 0);
@@ -620,6 +622,9 @@ export function initCoTuong(ctx) {
   window.__cotuong = { M, get dbg() { return { th: tourHumain(), actif, rj: rougeJoue, el: enLigne && enLigne.cote, menu: $('ctMenu').className, occupe, anims: anims.length, pensee, enCours, sel: selection, hist: historique.length, cible: cibleCoups && cibleCoups.length }; }, get b() { return b; }, get fini() { return fini; }, executer, cliquer, caseSous, ban, get moi() { return moi; }, get adv() { return adv; }, vue, basculerVue, reg, nouvellePartie, poser };
   return {
     get actif() { return actif; }, get posee() { return posee; }, get enLigne() { return !!enLigne; },
+    // v12 : ma table contre la machine (ou à deux sur la même machine), pour que les passants la voient
+    infoTable: () => (posee && !enLigne ? { centre: ban.position.clone(), rot: ban.rotation.y, coups: historique.map(h => h.m),
+      coteMoi: moi?.cote || 'r', cfgAdv: cfgAdvCourant, nomAdv: reg.mode === 'ia' ? 'Máy' : 'Bạn', assis: actif } : null),
     entrer, sortir, entrerEnLigne, coupsDistants, adversaireParti, majAssisAdv, image, soleil, restaurer, distance, ouvrirMenu,
   };
 }
