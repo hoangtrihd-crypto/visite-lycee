@@ -561,7 +561,6 @@ addEventListener('keydown', e => {
   else if (k === 'v') changerVue();
   else if (k === 'r') basculerAuto();
   else if (k === 'g') { fantome = !fantome; localStorage.setItem('dacau-fantome', fantome ? '1' : '0'); majFantome(); }
-  else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); reglerBarre(hauteurBarre + (e.key === 'PageUp' ? 0.1 : -0.1)); }
   touches.add(e.code);
 });
 addEventListener('keyup', e => touches.delete(e.code));
@@ -780,28 +779,15 @@ function maj(dtReel) {
 // thanh căn thời điểm (kiểu golf) : le curseur avance vers la zone verte ; quand il y est, c'est le moment de frapper
 const barre = $('barre'), zone = $('bzone'), curseur = $('bcur'), btxt = $('btxt');
 const SPAN = 1.1;   // secondes représentées par une demi-barre
-let hauteurBarre = +(localStorage.getItem('dacau-hbarre') || 1.1);
 const _sc = new THREE.Vector3();
 // position : « perso » = suit mon personnage (hauteur + décalage choisi en le faisant glisser),
 // « ecran » = fixe sur l'écran, là où on l'a posée
-const BARRE0 = { mode: 'perso', dx: 0, dy: 0, x: 0.5, y: 0.8 };
+const BARRE0 = { mode: 'ecran', x: 0.5, y: 0.72 };
 let posBarre = { ...BARRE0 };
-try { posBarre = { ...BARRE0, ...JSON.parse(localStorage.getItem('dacau-barre') || '{}') }; } catch {}
+try { const b = JSON.parse(localStorage.getItem('dacau-barre') || '{}'); if (b.mode === 'ecran') posBarre = { ...BARRE0, x: b.x ?? BARRE0.x, y: b.y ?? BARRE0.y }; } catch {}
 const sauverBarre = () => localStorage.setItem('dacau-barre', JSON.stringify(posBarre));
-function placerBarre() {
-  let x, y;
-  if (posBarre.mode === 'ecran') { x = posBarre.x * innerWidth; y = posBarre.y * innerHeight; }
-  else if (posBarre.mode === 'cau') {   // juste au-dessus du cầu (décalage choisi en la faisant glisser)
-    _sc.copy(cau.p).addScaledVector(UP, 0.12).project(camera);
-    if (_sc.z > 1) { x = innerWidth / 2; y = innerHeight * 0.3; }   // cầu derrière la caméra
-    else { x = (_sc.x + 1) / 2 * innerWidth + (posBarre.cdx || 0); y = (1 - _sc.y) / 2 * innerHeight + (posBarre.cdy || 0) - 26; }   // décalage propre à ce mode (pas celui de « đi theo nhân vật »)
-  }
-  else if (cam.mode === 'mat') { x = innerWidth / 2 + posBarre.dx; y = innerHeight * 0.72 + posBarre.dy; }
-  else {
-    const rc = new THREE.Vector3(); camera.getWorldDirection(rc); rc.crossVectors(rc, UP).normalize();
-    _sc.copy(moi.pos).addScaledVector(UP, hauteurBarre).addScaledVector(rc, 0.95).project(camera);
-    x = (_sc.x + 1) / 2 * innerWidth + posBarre.dx; y = (1 - _sc.y) / 2 * innerHeight + posBarre.dy;
-  }
+function placerBarre() {   // un seul mode : fixe sur l'écran, là où on l'a posée (glisser pour la déplacer)
+  const x = posBarre.x * innerWidth, y = posBarre.y * innerHeight;
   const demiL = barre.offsetWidth / 2;
   barre.style.left = THREE.MathUtils.clamp(x, demiL + 4, innerWidth - demiL - 4) + 'px';
   barre.style.top = THREE.MathUtils.clamp(y, 40, innerHeight - 20) + 'px';
@@ -811,34 +797,17 @@ function placerBarre() {
   barre.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); barre.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY }; barre.classList.add('glisse'); });
   barre.addEventListener('pointermove', e => {
     if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
-    if (posBarre.mode === 'ecran') { posBarre.x = THREE.MathUtils.clamp(posBarre.x + dx / innerWidth, 0, 1); posBarre.y = THREE.MathUtils.clamp(posBarre.y + dy / innerHeight, 0, 1); }
-    else if (posBarre.mode === 'cau') { posBarre.cdx = (posBarre.cdx || 0) + dx; posBarre.cdy = (posBarre.cdy || 0) + dy; }
-    else { posBarre.dx += dx; posBarre.dy += dy; }
+    posBarre.x = THREE.MathUtils.clamp(posBarre.x + dx / innerWidth, 0, 1); posBarre.y = THREE.MathUtils.clamp(posBarre.y + dy / innerHeight, 0, 1);
     if (moi) placerBarre();
   });
   const fin = () => { if (g) { g = null; barre.classList.remove('glisse'); sauverBarre(); } };
   barre.addEventListener('pointerup', fin); barre.addEventListener('pointercancel', fin);
 }
-function choisirModeBarre(m) {
-  if (m === posBarre.mode) return;
-  // garder la barre au même endroit de l'écran en changeant de mode
-  const r = barre.getBoundingClientRect();
-  if (m === 'ecran' && r.width) { posBarre.x = (r.left + r.width / 2) / innerWidth; posBarre.y = (r.top + r.height / 2) / innerHeight; }
-  posBarre.mode = m; sauverBarre(); majMenuBarre();
-}
-function majMenuBarre() {
-  document.querySelectorAll('#modeBarre button').forEach(b => b.classList.toggle('on', b.dataset.v === posBarre.mode));
-  $('hBarreL').style.display = posBarre.mode === 'perso' ? 'flex' : 'none';
-}
-document.querySelectorAll('#modeBarre button').forEach(b => b.onclick = () => choisirModeBarre(b.dataset.v));
-$('resetBarre').onclick = () => { posBarre = { ...BARRE0 }; sauverBarre(); reglerBarre(1.1); majMenuBarre(); };
-majMenuBarre();
-function reglerBarre(h) { hauteurBarre = THREE.MathUtils.clamp(Math.round(h * 20) / 20, 0.2, 2.4); localStorage.setItem('dacau-hbarre', hauteurBarre); $('hBarre').value = hauteurBarre; $('hBarreV').textContent = hauteurBarre.toFixed(2) + ' m'; }
-reglerBarre(hauteurBarre); $('hBarre').oninput = e => reglerBarre(+e.target.value);
+$('resetBarre').onclick = () => { posBarre = { ...BARRE0 }; sauverBarre(); };
 function barreTiming(x) {
   const actif = moi && etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && !moi.geste && etat.horloge - etat.tDernierCoup > 0.15;
   if (moi) placerBarre();
-  if (!actif || !x) { etat.barre = null; etat.timing = null; barre.style.opacity = etat.enJeu && posBarre.mode !== 'cau' ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
+  if (!actif || !x) { etat.barre = null; etat.timing = null; barre.style.opacity = etat.enJeu ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
   const choix = choisirGeste(moi, etat.niveau.aide, etat.timing?.choix);
   if (!choix) { etat.timing = null; barre.style.opacity = 0; return; }
   const c = moi.contacts[choix.g + choix.s][1], R = etat.niveau.R * 0.9, tc = GESTES[choix.g].tc;
