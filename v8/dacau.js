@@ -990,7 +990,10 @@ function renderStereo() {
   camera.aspect = vw / vh; camera.fov = REG.fov || 80; camera.updateProjectionMatrix();
   const base = camera.position.clone(), droite = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
   renderer.setScissorTest(true);
-  renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear();
+  renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
+  // viền đen quanh hai khung (et non le fond clair de la page)
+  const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+  renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setClearColor(cc, ca);
   for (const [i, sg] of [[0, -1], [1, 1]]) {
     const cx = w / 2 + sg * w * CBS.sep / 200, x0 = Math.round(cx - vw / 2);
     const sx = Math.max(x0, i * half), sx1 = Math.min(x0 + vw, i * half + half);
