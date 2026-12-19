@@ -62,8 +62,11 @@ export function initMulti(ctx) {
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
     dernier = j; d.t = R.heure();
-    R.set('joueurs/' + moiUid, d);
+    Promise.resolve(R.set('joueurs/' + moiUid, d)).then(() => { if (loiKo) { loiKo = false; majEtat(); } }).catch(e => {
+      console.warn('réseau :', e); loiKo = true; etat('Máy chủ chưa cho ghi dữ liệu (luật Firebase)', 'ko');
+    });
   }
+  let loiKo = false;
   function changerNom(n) {
     n = String(n || '').trim().slice(0, 24); if (!n) return;
     nom = n; localStorage.setItem('lycee-nom', nom); publier(true);
