@@ -423,6 +423,7 @@ function choisirVue(m) {
   cam.mode = m; cam.dist = 5; cam.haut = 2.1; cam.dyaw = 0; localStorage.setItem('dacau-vue', m);
   $('bVue').textContent = '🎥 ' + VUES[m].nom;
   document.querySelectorAll('#choixVue button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+  $('suiviL').style.display = m === 'mat' ? 'flex' : 'none';
 }
 function changerVue() { const k = Object.keys(VUES); choisirVue(k[(k.indexOf(cam.mode) + 1) % k.length]); }
 function majFantome() {   // người trong suốt : mon personnage à demi transparent pour voir le cầu à travers
@@ -624,9 +625,13 @@ function cameraJeu(dtReel) {
     const c = joueurs.length > 1 ? new THREE.Vector3(0, 1.0, 0) : oeil.clone().add(new THREE.Vector3(-Math.cos(SAN.a0) * 2, -0.4, -Math.sin(SAN.a0) * 2));
     // direction de base : le centre du cercle ; on la tourne vers le cầu selon le réglage « nhìn theo cầu »
     const dir = c.sub(oeil).normalize();
-    if ((cau.libre || etat.phase === 'service') && cau.p.distanceTo(oeil) > 0.35 && REG.suivi > 0)
-      dir.lerp(cau.p.clone().sub(oeil).normalize(), REG.suivi).normalize();
-    cam.regard.lerp(dir, Math.min(1, dtReel * (1.2 + REG.suivi * 3))).normalize();   // mouvement adouci
+    // près de moi, le cầu passe vite de haut en bas : on le suit de moins en moins (plus du tout à moins de 0,9 m)
+    const dc = cau.p.distanceTo(oeil), proche = THREE.MathUtils.smoothstep(dc, 0.9, 3.5);
+    if ((cau.libre || etat.phase === 'service') && REG.suivi > 0 && proche > 0)
+      dir.lerp(cau.p.clone().sub(oeil).normalize(), REG.suivi * proche).normalize();
+    // regard borné : ni trop vers les pieds, ni trop vers le ciel
+    { const h = Math.hypot(dir.x, dir.z) || 1, y = THREE.MathUtils.clamp(dir.y, -0.4, 0.6); dir.x *= Math.sqrt(1 - y * y) / h; dir.z *= Math.sqrt(1 - y * y) / h; dir.y = y; }
+    cam.regard.lerp(dir, Math.min(1, dtReel * (1.0 + REG.suivi * 1.5))).normalize();   // mouvement adouci
     camera.position.copy(oeil);
     const d = cam.regard.clone(); d.applyAxisAngle(UP, cam.dyaw);   // souris : tourner autour de l'œil
     regarder(oeil.clone().add(d));
@@ -674,6 +679,11 @@ const sauverBarre = () => localStorage.setItem('dacau-barre', JSON.stringify(pos
 function placerBarre() {
   let x, y;
   if (posBarre.mode === 'ecran') { x = posBarre.x * innerWidth; y = posBarre.y * innerHeight; }
+  else if (posBarre.mode === 'cau') {   // juste au-dessus du cầu (décalage choisi en la faisant glisser)
+    _sc.copy(versMonde(cau.p.clone().addScaledVector(UP, 0.35))).project(camera);
+    if (_sc.z > 1) { x = innerWidth / 2; y = innerHeight * 0.3; }   // cầu derrière la caméra
+    else { x = (_sc.x + 1) / 2 * innerWidth + posBarre.dx; y = (1 - _sc.y) / 2 * innerHeight + posBarre.dy - 30; }
+  }
   else if (cam.mode === 'mat') { x = innerWidth / 2 + posBarre.dx; y = innerHeight * 0.72 + posBarre.dy; }
   else {
     const rc = new THREE.Vector3(); camera.getWorldDirection(rc); rc.crossVectors(rc, UP).normalize();
@@ -715,7 +725,7 @@ reglerBarre(hauteurBarre); $('hBarre').oninput = e => reglerBarre(+e.target.valu
 function barreTiming(x) {
   const actif = moi && etat.phase === 'jeu' && cau.libre && etat.destinataire === moi && !moi.geste && etat.horloge - etat.tDernierCoup > 0.15;
   if (moi) placerBarre();
-  if (!actif || !x) { etat.barre = null; etat.timing = null; barre.style.opacity = etat.enJeu ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
+  if (!actif || !x) { etat.barre = null; etat.timing = null; barre.style.opacity = etat.enJeu && posBarre.mode !== 'cau' ? 0.3 : 0; barre.classList.remove('ok'); btxt.textContent = ''; return; }
   const choix = choisirGeste(moi, etat.niveau.aide, etat.timing?.choix);
   if (!choix) { etat.timing = null; barre.style.opacity = 0; return; }
   const c = moi.contacts[choix.g + choix.s][1], R = etat.niveau.R * 0.9, tc = GESTES[choix.g].tc;
@@ -937,8 +947,9 @@ function majCB() {
 {
   const bc = $('bCasque'), bx = $('bXR');
   if (mobile || /Android|iPhone|iPad/.test(navigator.userAgent)) bc.style.display = '';
+  if (mobile || /Android|iPhone|iPad/.test(navigator.userAgent)) $('fsVR').style.display = '';
   bc.onclick = () => { $('dcGo').click(); ctx.startCardboard(); };
-  ctx.xrOk.then(ok => { if (!ok) return; bx.style.display = ''; bx.onclick = () => { $('dcGo').click(); ctx.startVR().catch(e => { bx.textContent = 'VR không dùng được'; console.warn(e); }); }; });
+  ctx.xrOk.then(ok => { if (!ok) return; bx.style.display = ''; $('fsVR').style.display = ''; bx.onclick = () => { $('dcGo').click(); ctx.startVR().catch(e => { bx.textContent = 'VR không dùng được'; console.warn(e); }); }; });
   $('cbSep').oninput = e => { ctx.setCB('sep', +e.target.value, 30, 70); majCB(); };
   $('cbTaille').oninput = e => { ctx.setCB('size', +e.target.value, 50, 100); majCB(); };
   majCB();

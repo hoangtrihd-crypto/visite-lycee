@@ -60,6 +60,7 @@ body.cb.cbmenu #cbBtns{display:none}
 #bCible{right:30px;bottom:136px;width:60px;height:60px;background:#b9d4ff;font-size:12px}
 .mobile #aideBas{display:none}
 #charge{margin-top:10px;color:#b9c7da;font-size:14px}
+#cbReglages{display:none}body.cb #cbReglages{display:block}
 </style>
 <script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
 </head><body>
@@ -94,18 +95,20 @@ body.cb.cbmenu #cbBtns{display:none}
   <fieldset><legend>Góc nhìn</legend>
     <div class="choix" id="choixVue"><button data-v="mat">Nhìn bằng mắt</button><button data-v="gan">Gần</button><button data-v="vua">Vừa</button><button data-v="xa">Xa</button></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fantome"> Nhân vật của tôi trong suốt (để nhìn thấy quả cầu phía sau)</label>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:8px">Nhìn bằng mắt — nhìn theo cầu <input type="range" id="suivi" min="0" max="1" step="0.05" style="flex:1"> <span id="suiviV"></span></label>
+    <label id="suiviL" style="display:flex;gap:10px;align-items:center;margin-top:8px">Nhìn theo cầu <input type="range" id="suivi" min="0" max="1" step="0.05" style="flex:1"> <span id="suiviV"></span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Độ rộng góc nhìn <input type="range" id="fov" min="40" max="110" step="1" style="flex:1"> <span id="fovV"></span> <button class="btn-mini" id="fovAuto">Tự động</button></label>
     <p class="note">Trong lúc chơi: phím <kbd>V</kbd> hoặc nút 🎥 đổi góc nhìn, phím <kbd>G</kbd> hoặc nút 👻 bật / tắt trong suốt, con lăn chuột: gần / xa hơn.</p>
   </fieldset>
-  <fieldset><legend>Kính VR</legend>
+  <fieldset id="fsVR" style="display:none"><legend>Kính VR</legend>
     <div class="choix"><button id="bCasque" style="display:none">🥽 Kính điện thoại</button><button id="bXR" style="display:none">🥽 Chế độ VR (WebXR)</button></div>
     <p class="note">Đeo kính là nhìn bằng mắt nhân vật, quay đầu để nhìn, cúi xuống thấy chân mình đá. Nhân vật tự chạy tới chỗ cầu. Đá: <b>chạm màn hình</b> / nút của kính / <b>chuột trái</b> / <kbd>Space</kbd> = chuyền, <b>chuột phải</b> / <kbd>F</kbd> = tâng. Trên cùng màn hình có 2 nút nhỏ: <b>✕ Thoát kính</b> và <b>☰ Menu</b> (mở menu mà không cần thoát kính). Thoát: nút đó, nút quay lại hoặc <kbd>Esc</kbd>. Nút « Kính điện thoại » chỉ hiện trên điện thoại.</p>
+    <div id="cbReglages"><p class="note" style="margin:8px 0 4px">Đang dùng kính: chỉnh cho hai hình khớp với hai mắt kính.</p>
     <label style="display:flex;gap:10px;align-items:center">Khoảng cách hai hình <input type="range" id="cbSep" min="30" max="70" step="1" style="flex:1"> <span id="cbSepV"></span></label>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Cỡ hình <input type="range" id="cbTaille" min="50" max="100" step="5" style="flex:1"> <span id="cbTailleV"></span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Cỡ hình <input type="range" id="cbTaille" min="50" max="100" step="5" style="flex:1"> <span id="cbTailleV"></span></label></div>
   </fieldset>
   <fieldset><legend>Thanh thời điểm</legend>
-    <div class="choix" id="modeBarre"><button data-v="perso">Đi theo nhân vật</button><button data-v="ecran">Cố định trên màn hình</button></div>
+    <div class="choix" id="modeBarre"><button data-v="perso">Đi theo nhân vật</button><button data-v="ecran">Cố định trên màn hình</button><button data-v="cau">Đi theo quả cầu</button></div>
+    <p class="note" style="margin:6px 0 0"><b>Đi theo nhân vật</b>: thanh di chuyển cùng nhân vật của bạn (ở góc nhìn bằng mắt: giữa, phía dưới màn hình). <b>Cố định</b>: thanh đứng yên ở chỗ bạn kéo nó tới. <b>Đi theo quả cầu</b>: thanh bay ngay trên quả cầu và chỉ hiện khi cầu đang đến phía bạn.</p>
     <label id="hBarreL" style="display:flex;gap:10px;align-items:center;margin-top:8px">Độ cao <input type="range" id="hBarre" min="0.2" max="2.4" step="0.05" style="flex:1"> <span id="hBarreV"></span></label>
     <p class="note">Trong lúc chơi, <b>kéo thanh</b> bằng chuột hoặc ngón tay để đặt nó ở chỗ bạn muốn. Chỗ đó được nhớ cho lần sau. Phím <kbd>PgUp</kbd> / <kbd>PgDn</kbd>: nâng / hạ thanh. <button class="btn-mini" id="resetBarre">Đặt lại chỗ cũ</button></p>
   </fieldset>
