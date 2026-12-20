@@ -35,8 +35,10 @@ R = np.random.default_rng(seed)
 TBOUCLE = 12.0
 
 # ---------------- texture des feuilles : atlas 1024×768, 4×2 feuilles composées ----------------
-SAU = '--sau' in sys.argv     # cây sấu (Dracontomelon duperreanum) : lá kép lẻ 6-7 cặp + 1 lá chét ngọn
-NCOL, NLIG, CW, CH = 4, 2, 256, (448 if SAU else 320)
+SAU = '--sau' in sys.argv
+PHUONG = '--phuong' in sys.argv   # phượng vĩ (Delonix regia) : lá kép lông chim 2 lần, chùm hoa đỏ cam
+HOA = opt('hoa', 0.0)     # cây sấu (Dracontomelon duperreanum) : lá kép lẻ 6-7 cặp + 1 lá chét ngọn
+NCOL, NLIG, CW, CH = 4, 2, 256, (448 if SAU else (384 if PHUONG else 320))
 TEINTES = [  # (limbe, nervure)
     ((40, 92, 34), (96, 132, 62)), ((46, 100, 36), (104, 140, 66)), ((36, 84, 32), (90, 124, 58)),
     ((54, 110, 40), (112, 148, 72)), ((92, 150, 52), (150, 186, 96)),      # vert moyen, vert clair
@@ -45,6 +47,11 @@ TEINTES = [  # (limbe, nervure)
     ((126, 122, 48), (168, 160, 86))]      # vieille feuille jaunissante
 PROBA = np.array([0.2, 0.18, 0.15, 0.15, 0.13, 0.13, 0.015, 0.015]); PROBA /= PROBA.sum()
 NPAIRES = [5, 5, 6, 5, 6, 5, 5, 5]          # 10 ou 12 folioles par feuille (photo de LE)
+if PHUONG:
+    TEINTES = [((52, 120, 36), (90, 140, 60)), ((60, 132, 40), (96, 150, 64)), ((46, 108, 32), (84, 130, 56)),
+               ((70, 144, 46), (110, 164, 72)), ((90, 160, 56), (128, 180, 84)), ((112, 176, 62), (150, 196, 96)),
+               ((64, 126, 40), (100, 146, 64)), ((128, 150, 56), (160, 170, 90))]
+    PROBA = np.array([0.2, 0.18, 0.15, 0.15, 0.12, 0.08, 0.1, 0.02]); PROBA /= PROBA.sum()
 if SAU:
     NPAIRES = [6, 7, 6, 7, 6, 6, 7, 6]
     TEINTES = [((44, 98, 36), (100, 136, 66)), ((52, 108, 40), (108, 146, 70)), ((40, 90, 34), (94, 128, 62)),
@@ -76,7 +83,102 @@ def folioles(np_, rng):
         F.append((t, -1, ang, lg)); F.append((t + dec, 1, ang + rng.normal(0, 4), lg * rng.uniform(0.94, 1.02)))
     return F
 
+def tex_feuilles_phuong():
+    """Lá phượng : kép lông chim 2 lần (10-14 cặp lông chim, mỗi cái 12-18 cặp lá chét nhỏ li ti),
+    nhìn như lông chim / lá dương xỉ, xanh tươi."""
+    rng = np.random.default_rng(13)
+    S = 2; W, H = CW * S, CH * S
+    img = np.zeros((CH * NLIG, CW * NCOL, 4), np.float32)
+    for i, (lim, ner) in enumerate(TEINTES):
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        from PIL import ImageDraw
+        dr = ImageDraw.Draw(im)
+        lim = np.array(lim); ner = tuple(int(v) for v in ner) + (255,)
+        cx, yb, yt = W / 2, H - 3 * S, 6 * S
+        dr.line([(cx, yb), (cx, yt)], fill=ner, width=int(2 * S))
+        npi = int(rng.integers(8, 11))
+        for k in range(npi):
+            f = (k + 0.5) / npi
+            y0 = yb - (yb - yt) * (0.10 + 0.86 * f)
+            Lp = (W / 2 - 4 * S) * (0.55 + 0.45 * math.sin(math.pi * min(1, 0.15 + 0.9 * f))) * (0.75 if f > 0.85 else 1)
+            for sd in (-1, 1):
+                ang = math.radians(78 - 25 * f + rng.normal(0, 3))
+                dx, dy = sd * math.sin(ang), -math.cos(ang)
+                x1, y1 = cx + dx * Lp, y0 + dy * Lp
+                dr.line([(cx, y0), (x1, y1)], fill=ner, width=max(1, int(1.0 * S)))
+                nl = int(Lp / (3.6 * S))
+                for j in range(nl):
+                    t = (j + 0.7) / nl
+                    px, py = cx + dx * Lp * t, y0 + dy * Lp * t
+                    ll = 7.5 * S * (1 - 0.3 * t); lw = 1.9 * S
+                    sh = 0.85 + 0.3 * rng.random()
+                    col = tuple(int(min(255, c * sh)) for c in lim) + (255,)
+                    for sg in (-1, 1):       # lá chét de part et d'autre, inclinées vers la pointe
+                        a2 = ang + sd * 0 
+                        ox, oy = -dy * sg, dx * sg   # perpendiculaire
+                        ux, uy = ox * 0.8 + dx * 0.6, oy * 0.8 + dy * 0.6
+                        nrm = math.hypot(ux, uy); ux, uy = ux / nrm, uy / nrm
+                        poly = []
+                        for q in range(10):      # foliole oblongue
+                            th = 2 * math.pi * q / 10
+                            a_, b_ = (0.5 + 0.5 * math.cos(th)) * ll, math.sin(th) * lw
+                            poly.append((px + ux * a_ - uy * b_, py + uy * a_ + ux * b_))
+                        dr.polygon(poly, fill=col)
+        a = np.asarray(im, np.float32)
+        cell = a.reshape(CH, S, CW, S, 4).mean((1, 3))
+        img[(i // NCOL) * CH:(i // NCOL + 1) * CH, (i % NCOL) * CW:(i % NCOL + 1) * CW] = cell
+    a = img[..., 3] > 127
+    img[~a, :3] = img[a][:, :3].mean(0) * 0.8
+    img[..., 3] = np.where(img[..., 3] > 60, 255, 0)
+    return Image.fromarray(img.clip(0, 255).astype(np.uint8), 'RGBA')
+
+def tex_hoa():
+    """Atlas 512×256 : 2 chùm hoa phượng (ngù) vues d'en haut : 9-14 fleurs à 5 pétales
+    rouge-orangé en cuillère, 1 pétale (cờ) blanc-jaune strié de rouge, étamines rouges."""
+    rng = np.random.default_rng(41)
+    from PIL import ImageDraw
+    out = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
+    for c in range(2):
+        S = 2; im = Image.new('RGBA', (256 * S, 256 * S), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+        nf = int(rng.integers(16, 22))
+        pts = []
+        for k in range(nf):
+            r = 92 * S * math.sqrt(rng.random()); a = rng.uniform(0, 2 * math.pi)
+            pts.append((128 * S + r * math.cos(a), 128 * S + r * math.sin(a)))
+        for (fx, fy) in pts:
+            R0 = rng.uniform(16, 21) * S; a0 = rng.uniform(0, 2 * math.pi)
+            base = np.array([214, 40, 24]) * rng.uniform(0.85, 1.05)
+            for p in range(5):
+                a = a0 + p * 2 * math.pi / 5
+                cxp, cyp = fx + math.cos(a) * R0 * 0.5, fy + math.sin(a) * R0 * 0.5
+                rr = R0 * 0.5
+                if p == 0:
+                    col = (240, 226, 170, 255)
+                else:
+                    col = tuple(int(v) for v in np.clip(base * rng.uniform(0.9, 1.1), 0, 255)) + (255,)
+                poly = []
+                for q in range(14):          # pétale en cuillère, allongé vers l'extérieur
+                    th = 2 * math.pi * q / 14
+                    ra, rb = rr * math.cos(th), rr * 0.62 * math.sin(th) * (1.15 if math.cos(th) > 0 else 0.75)
+                    poly.append((cxp + math.cos(a) * ra - math.sin(a) * rb, cyp + math.sin(a) * ra + math.cos(a) * rb))
+                dr.polygon(poly, fill=col)
+                if p == 0:
+                    for st in range(4):
+                        b = a + rng.uniform(-0.4, 0.4)
+                        dr.line([(fx, fy), (fx + math.cos(b) * R0 * 0.9, fy + math.sin(b) * R0 * 0.9)], fill=(200, 40, 30, 255), width=S)
+            for st in range(8):
+                b = rng.uniform(0, 2 * math.pi); L = R0 * rng.uniform(0.5, 0.9)
+                ex, ey = fx + math.cos(b) * L, fy + math.sin(b) * L
+                dr.line([(fx, fy), (ex, ey)], fill=(170, 20, 20, 255), width=S)
+                dr.ellipse([ex - 1.5 * S, ey - 1.5 * S, ex + 1.5 * S, ey + 1.5 * S], fill=(110, 40, 20, 255))
+        out.paste(im.resize((256, 256), Image.LANCZOS), (c * 256, 0))
+    arr = np.asarray(out).astype(np.float32)
+    a = arr[..., 3] > 127
+    arr[~a, :3] = (200, 50, 30)
+    return Image.fromarray(arr.clip(0, 255).astype(np.uint8), 'RGBA')
+
 def tex_feuilles():
+    if PHUONG: return tex_feuilles_phuong()
     rng = np.random.default_rng(11)
     S = 2                                         # sur-échantillonnage
     W, H = CW * S, CH * S
@@ -337,10 +439,12 @@ def bouquet(p, d, os_):
         incl = math.radians(R.uniform(40, 70) if i < n - 1 else R.uniform(5, 25))
         e = unit(d * math.cos(incl) + rad * math.sin(incl))
         e = unit(e + np.array([0, -0.25, 0]) + unit(base - C_COUR) * 0.25)  # s'étale vers l'extérieur
-        L = R.uniform(0.30, 0.42) * LATO * (1.3 if SAU else 1)
+        L = R.uniform(0.30, 0.42) * LATO * (1.3 if SAU else (1.25 if PHUONG else 1))
         feuille(base, e, os_, L)
     if QUA > 0 and R.random() < QUA * (0.5 + 0.8 * max(0, unit(p - C_COUR)[1] + 0.2)):
         chum_qua(p, os_)
+    if HOA > 0 and R.random() < HOA * (0.4 + 0.9 * max(0, unit(p - C_COUR)[1] + 0.3)):
+        chum_hoa(p, d, os_)
 
 def chum_qua(p, os_):
     """Grappe de nhãn = 2 cartes verticales croisées (4 triangles), texture tex_qua()."""
@@ -354,6 +458,21 @@ def chum_qua(p, os_):
         nn = unit(np.cross(e, [0, 1, 0]))
         fruits.add(P, [nn] * 4, [(u0, 0), (u1, 0), (u0, 1), (u1, 1)], [0, 2, 1, 1, 2, 3], os_, poids(P, os_))
 
+def chum_hoa(p, d, os_):
+    """Chùm hoa phượng = 2 cartes (une presque horizontale sur le dessus, une inclinée)."""
+    o = unit(np.array([d[0], 0, d[2]]) + 1e-6)
+    sz = R.uniform(0.6, 0.9) * (1.6 if NHE else 1)
+    c0 = int(R.integers(0, 2)); u0 = c0 * 0.5
+    UV = [(u0 + 0.004, 0.004), (u0 + 0.496, 0.004), (u0 + 0.004, 0.996), (u0 + 0.496, 0.996)]
+    c = p + o * (0.3 if NHE else 0.12) + np.array([0, 0.35 if NHE else 0.12, 0])
+    for t in (R.uniform(0, 25), R.uniform(45, 70)):
+        n = unit(np.array([0, math.cos(math.radians(t)), 0]) + o * math.sin(math.radians(t)))
+        a, b = frame(n); r = R.uniform(0, 2 * math.pi)
+        a, b = math.cos(r) * a + math.sin(r) * b, -math.sin(r) * a + math.cos(r) * b
+        P = [c - a * sz / 2 - b * sz / 2, c + a * sz / 2 - b * sz / 2, c - a * sz / 2 + b * sz / 2, c + a * sz / 2 + b * sz / 2]
+        fruits.add(P, [n] * 4, UV, [0, 2, 1, 1, 2, 3], os_, poids(P, os_))
+        if NHE: break
+
 def carte(p, d, os_, fruit=True):
     """Version légère : un bouquet = 1 carte (2 triangles) texturée par tex_bouquets()."""
     o = unit(np.array([d[0], 0, d[2]]) + 1e-6)
@@ -361,7 +480,7 @@ def carte(p, d, os_, fruit=True):
     n = unit(np.array([0, math.cos(t), 0]) + o * math.sin(t))
     a, b = frame(n); r = R.uniform(0, 2 * math.pi)
     a, b = math.cos(r) * a + math.sin(r) * b, -math.sin(r) * a + math.cos(r) * b
-    sz = R.uniform(0.75, 1.0) * (1.35 if SAU else 1.0) * LATO
+    sz = R.uniform(0.75, 1.0) * (1.35 if SAU else (1.2 if PHUONG else 1.0)) * LATO
     c = p + o * 0.1
     P = [c - a * sz / 2 - b * sz / 2, c + a * sz / 2 - b * sz / 2, c - a * sz / 2 + b * sz / 2, c + a * sz / 2 + b * sz / 2]
     k = int(R.integers(0, 4)) if R.random() < 0.85 or SAU else 3
@@ -373,6 +492,8 @@ def carte(p, d, os_, fruit=True):
     for j in range(2):
         M[:, j] = n * R.uniform(-1, 1, 4)[:, None] * sz * 0.12
     leaves.add(P, [nn] * 4, UV, [0, 2, 1, 1, 2, 3], os_, poids(P, os_), M)
+    if fruit and HOA > 0 and R.random() < 0.8 * HOA * (0.4 + 0.9 * max(0, unit(p - C_COUR)[1] + 0.3)):
+        chum_hoa(p, d, os_)
     if fruit and QUA > 0 and not SAU and R.random() < 0.6 * QUA * (0.5 + 0.8 * max(0, unit(p - C_COUR)[1] + 0.2)):
         chum_qua(p + o * 0.15, os_)
 
@@ -545,7 +666,7 @@ meshes = []; nodes = [{'name': 'cay_nhan', 'children': []}]; stats = {}
 skins, anims = [], []
 mesh_nodes = {}
 NB = len(OS)
-LISTE = [m for m in (('vo_cay', bark, 0), ('than', than, 3), ('la', leaves, 1), ('qua', fruits, 2)) if m[1].p]
+LISTE = [m for m in (('vo_cay', bark, 0), ('than', than, 3), ('la', leaves, 1), ('hoa' if PHUONG else 'qua', fruits, 2)) if m[1].p]
 if VENT:
     jroot = 1 + len(LISTE)
 for name, m, mat in LISTE:
@@ -627,7 +748,7 @@ if VENT:
 
 FEU = tex_feuilles()
 img_b = view(jpg(tex_ecorce())); img_f = view(png(tex_bouquets(FEU) if NHE else FEU))
-img_q = view(png(tex_qua())) if fruits.p else img_b
+img_q = view(png(tex_hoa() if PHUONG else tex_qua())) if fruits.p else img_b
 img_t = view(jpg(TEX_THAN.convert('RGB'))) if TEX_THAN is not None else img_b
 P_all = np.concatenate([m.arrays()[0] for _, m, _ in LISTE])
 gl = {
@@ -635,10 +756,10 @@ gl = {
     'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes, 'meshes': meshes,
     'materials': [
         {'name': 'vo_cay_nhan', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 1}},
-        {'name': 'la_nhan', 'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'doubleSided': True,
+        {'name': 'la_nhan', 'alphaMode': 'MASK', 'alphaCutoff': 0.3 if PHUONG else 0.5, 'doubleSided': True,
          'emissiveTexture': {'index': 1}, 'emissiveFactor': [0.22, 0.24, 0.18],
          'pbrMetallicRoughness': {'baseColorTexture': {'index': 1}, 'metallicFactor': 0, 'roughnessFactor': 0.5}},
-        {'name': 'qua_nhan', 'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'doubleSided': True,
+        {'name': 'hoa_phuong' if PHUONG else 'qua_nhan', 'emissiveFactor': [0.25, 0.08, 0.05] if PHUONG else [0, 0, 0], 'emissiveTexture': {'index': 3}, 'alphaMode': 'MASK', 'alphaCutoff': 0.3 if PHUONG else 0.5, 'doubleSided': True,
          'pbrMetallicRoughness': {'baseColorTexture': {'index': 3}, 'metallicFactor': 0, 'roughnessFactor': 0.7}},
         ({'name': 'than_tripo', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 2}, 'metallicFactor': 0, 'roughnessFactor': 1}} if THAN_COL is None else
          {'name': 'than_tripo', 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 1}})],
@@ -661,4 +782,4 @@ with open(out, 'wb') as f:
 ext = P_all.max(0) - P_all.min(0)
 print(f'{out}: {stats} triangles, {len(leaves.p)} feuilles, {NB} os, taille {ext.round(1)} m, haut {P_all[:,1].max():.1f} m, {(12+8+len(js)+8+len(bin_))//1024} Ko')
 if '--tex' in sys.argv:
-    FEU.save(out.replace('.glb', '_tex.png')); tex_bouquets(FEU).save(out.replace('.glb', '_bq.png')); tex_qua().save(out.replace('.glb', '_qua.png'))
+    FEU.save(out.replace('.glb', '_tex.png')); (tex_hoa().save(out.replace('.glb', '_hoa.png')) if PHUONG else None); tex_bouquets(FEU).save(out.replace('.glb', '_bq.png')); tex_qua().save(out.replace('.glb', '_qua.png'))
