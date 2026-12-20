@@ -41,6 +41,7 @@ async function connecterFirebase() {
       return () => stops.forEach(f => f());
     },
     supprimerAuDepart: c => F.onDisconnect(R(c)).remove(),
+    annulerAuDepart: c => F.onDisconnect(R(c)).cancel(),   // v18 : bàn bài chuyển cho người khác giữ
     lire: c => F.get(R(c)).then(s => s.val()),   // v17 : lire une fois
     heure: () => Date.now() + decalage,
   };
@@ -113,6 +114,7 @@ function connecterLocal() {
       return () => ecoutes.delete(e);
     },
     supprimerAuDepart: c => { auDepart.add(c); return Promise.resolve(); },
+    annulerAuDepart: c => { auDepart.delete(c); return Promise.resolve(); },
     lire: c => Promise.resolve(structuredClone(lire(c) ?? null)),
     heure: () => Date.now(),
   });

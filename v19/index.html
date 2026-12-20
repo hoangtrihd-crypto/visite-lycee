@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Trường em 3D — v19: chia sẻ khoảnh khắc lên mạng xã hội</title>
-<meta name="description" content="Đi dạo trong trường, đá cầu, đánh cờ, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
+<title>Trường em 3D — v19: chia sẻ khoảnh khắc, đánh bài</title>
+<meta name="description" content="Đi dạo trong trường, đá cầu, đánh cờ, đánh bài, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Trường em 3D — vào chơi cùng mình!">
-<meta property="og:description" content="Đi dạo trong trường, đá cầu, đánh cờ, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
+<meta property="og:description" content="Đi dạo trong trường, đá cầu, đánh cờ, đánh bài, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
 <meta property="og:image" content="https://hoangtrihd-crypto.github.io/visite-lycee/v19/og.jpg">
 <meta property="og:url" content="https://hoangtrihd-crypto.github.io/visite-lycee/v19/">
 <meta name="twitter:card" content="summary_large_image">
@@ -607,6 +607,7 @@ body.tcPhu #bar2,body.tcPhu #btnShow,body.tcPhu #touch,body.tcPhu #muChat{displa
     <button type="button" id="muMoiVua">♞ Mời đánh cờ vua</button>
     <button type="button" id="muMoiCaro">⭕ Mời đánh cờ caro</button>
     <button type="button" id="muMoiDc">⚽ Mời đá cầu</button>
+    <button type="button" id="muMoiBai">🃏 Mời đánh bài</button>
     <button type="button" id="muDen" class="ghost">Đi tới cạnh bạn ấy</button>
     <button type="button" class="ghost" data-close="muMenu">Đóng</button>
   </div>
@@ -626,6 +627,14 @@ body.tcPhu #bar2,body.tcPhu #btnShow,body.tcPhu #touch,body.tcPhu #muChat{displa
     <button type="button" data-game="cotuong"><span>♟</span>Cờ tướng</button>
     <button type="button" data-game="covua"><span>♞</span>Cờ vua</button>
     <button type="button" data-game="caro"><span>⭕</span>Cờ caro</button>
+  </div>
+  <p class="note">🃏 Đánh bài (phím X) — 2 đến 4 người một bàn, ghế trống thì máy ngồi:</p>
+  <div class="gameGrille">
+    <button type="button" data-game="bai:tienlen"><span>🂡</span>Tiến lên</button>
+    <button type="button" data-game="bai:phom"><span>🃏</span>Phỏm</button>
+    <button type="button" data-game="bai:tan"><span>🛡</span>Tấn</button>
+    <button type="button" data-game="bai:bocphet"><span>🤥</span>Bốc phét</button>
+    <button type="button" data-game="bai:poker"><span>♠</span>Poker</button>
   </div>
   <h3>🔗 Rủ bạn chơi bằng link</h3>
   <p class="note">Gửi link cho bạn (Zalo, Messenger, tin nhắn…): bạn mở link, ghi tên là vào chơi với bạn luôn.</p>
@@ -698,7 +707,8 @@ body.tcPhu #bar2,body.tcPhu #btnShow,body.tcPhu #touch,body.tcPhu #muChat{displa
 <div class="mod" id="aide"><div class="card">
   <h2>❓ Hướng dẫn</h2>
     <p>Đi dạo trong trường, tìm các điểm tham quan (hình thoi vàng), để lại kỷ niệm, gặp bạn bè và chơi cùng nhau. Ra cổng rẽ trái (về phía bắc) là 100 m phố Thanh Niên dọc hồ, hoặc bấm phím 7.</p>
-    <p><b>Mới (v17): tin nhắn và sảnh trường.</b> Nút <b>💬 Tin nhắn</b>: chat cả trường, nhắn riêng từng người, tạo nhóm. Nút <b>👥 Trong trường</b>: ai đang ở trong trường, ai đang chơi gì, bấm để xin vào chơi cùng. Nút <b>🎮 Game</b>: đá cầu, cờ tướng, cờ vua, cờ caro ngay chỗ đang đứng, và <b>link mời</b>: gửi cho bạn, bạn mở link là vào chơi với bạn luôn.</p>
+    <p><b>Mới (v18): đánh bài.</b> Bấm phím <b>X</b> (hoặc 🎮 Game → 🃏) là kê bàn nhựa, bốn ghế ngay chỗ đứng: tiến lên, phỏm, tấn, bốc phét, poker (poker chơi bằng điểm, không có tiền). 2 đến 4 người một bàn, ghế trống thì máy ngồi. Nút <b>👥 Mời</b> trên bàn hoặc bấm vào một bạn → <b>🃏 Mời đánh bài</b>: bạn ấy vào ngồi thay máy. Người khác đi qua thấy bàn và có thể xin vào chơi.</p>
+    <p><b>v17: tin nhắn và sảnh trường.</b> Nút <b>💬 Tin nhắn</b>: chat cả trường, nhắn riêng từng người, tạo nhóm. Nút <b>👥 Trong trường</b>: ai đang ở trong trường, ai đang chơi gì, bấm để xin vào chơi cùng. Nút <b>🎮 Game</b>: đá cầu, cờ tướng, cờ vua, cờ caro ngay chỗ đang đứng, và <b>link mời</b>: gửi cho bạn, bạn mở link là vào chơi với bạn luôn.</p>
     <p><b>Mới (v16): nam và nữ đi dáng khác nhau. Đang đi hoặc chạy mà nhảy (Space) thì sải chân: chân sau đạp, chân trước vươn tới, tiếp đất chân trước rồi chân sau. Đứng yên mà nhảy thì bật bằng hai chân.</b></p>
     <p><b>Mới (v15): nhân vật đi bộ thành vòng liền, không còn giật; thêm dáng chạy (giữ Shift) và dáng nhảy (Space: bật lên, co chân trên không, nhún khi tiếp đất).</b> Bấm B để nhìn từ sau lưng.</p>
     <p><b>Mới (v14): bờ hồ trước trường vẽ lại.</b> Bờ hồ lượn, bán đảo nửa hình tròn đối diện cổng trường, đường dạo lát đá, cây liễu đung đưa trong gió, cây nhỏ, ghế đá các kiểu. Ra cổng, đi thẳng qua đường là tới.</p>

@@ -11,7 +11,7 @@ import { jeu as jeuDe } from './jeux/jeux.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // version du code : deux machines avec des versions différentes (cache du navigateur) ne jouent pas bien ensemble
-const VERSION = '2026-12-20b';
+const VERSION = '2026-12-20-v18';
 const VANG = 15 * 60000;   // đứng yên 15 phút : cho ra khỏi trường (anh LE)
 const MAY = (() => {   // loại máy + trình duyệt, hiện trong danh sách (phím O)
   const u = navigator.userAgent;
@@ -75,7 +75,7 @@ export function initMulti(ctx) {
     if (!R || vang) return;
     const k = Math.round(P.pos[0]) + ',' + Math.round(P.pos[1]) + ',' + Math.round(P.yaw);
     if (k !== dernierPosMoi) { dernierPosMoi = k; tActif = Date.now(); }
-    if (ctx.CT.actif || ctx.DC?.actif) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
+    if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
     if (Date.now() - tActif > VANG) {
       vang = true; partir();
       ctx.indice('Bạn đứng yên 15 phút nên đã được cho ra khỏi trường. Đi lại hoặc bấm phím bất kỳ để vào lại.', 8000);
@@ -86,7 +86,7 @@ export function initMulti(ctx) {
   function immobile(uid, d) {
     const k = d.x + ',' + d.y + ',' + d.yaw, b = bouge.get(uid);
     if (!b || b.k !== k) { bouge.set(uid, { k, t: Date.now() }); return false; }
-    return !d.co && !d.dc && !d.tb && Date.now() - b.t > VANG;
+    return !d.co && !d.dc && !d.tb && !d.bai && Date.now() - b.t > VANG;
   }
   function majEtat() {
     if (!R) return;
@@ -107,7 +107,7 @@ export function initMulti(ctx) {
     const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
     const d = {
       nom, lop: hoSo().lop || '', khoa: hoSo().khoa || '', cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
-      yaw: Math.round(P.yaw * 10) / 10, v: Math.round(v * 100) / 100, ch: ctx.dangChay?.() ? 1 : 0, bay: P.ground ? 0 : 1, ver: VERSION, may: MAY, vao: vaoA || null, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null,
+      yaw: Math.round(P.yaw * 10) / 10, v: Math.round(v * 100) / 100, ch: ctx.dangChay?.() ? 1 : 0, bay: P.ground ? 0 : 1, ver: VERSION, may: MAY, vao: vaoA || null, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null, bai: ctx.BAI?.idTable?.() || null,
     };
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
@@ -170,7 +170,7 @@ export function initMulti(ctx) {
 
   const _v = new THREE.Vector3();
   function image(dt) {
-    if (R && !ctx.CT.actif && !ctx.DC?.actif) { tPub += dt; if (tPub > 0.12) { tPub = 0; publier(); } }
+    if (R && !(ctx.CT.actif || ctx.BAI?.actif) && !ctx.DC?.actif) { tPub += dt; if (tPub > 0.12) { tPub = 0; publier(); } }
     for (const [, a] of autres) {
       const d = a.d; if (!d) continue;
       const cible = H2T(d.x, d.y, d.z);
@@ -178,13 +178,13 @@ export function initMulti(ctx) {
       let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
       // assis à une table : on le voit à la table ; sur un sân đá cầu : on le voit sur le sân (s'il est assez près pour qu'on le reçoive)
       const sanVu = d.dc && (d.dc === monSan() || vus.get(d.dc)?.rendu);
-      const visible = d.dc ? !sanVu : !d.co && !d.tb;
+      const visible = d.dc ? !sanVu : !d.co && !d.tb && !d.bai;
       if (a.p) {
         a.p.objet.visible = visible;
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0, { chay: d.ch == null ? undefined : !!d.ch, bay: !!d.bay }); }
       }
       if (a.etiq) {
-        a.etiq.visible = !ctx.CT.actif && !ctx.DC?.actif && visible;
+        a.etiq.visible = !(ctx.CT.actif || ctx.BAI?.actif) && !ctx.DC?.actif && visible;
         a.etiq.position.copy(a.pos); a.etiq.position.y += ((d.cfg?.taille) || 1.65) * UNITE + 9;
         if (d.co && a.etiq.visible) a.etiq.position.y -= 20;
       }
@@ -201,7 +201,7 @@ export function initMulti(ctx) {
     ndc.set(x, y); camera.updateMatrixWorld(true); ray.setFromCamera(ndc, camera);
     let best = null, bd = 260;   // ~6,5 m
     for (const [uid, a] of autres) {
-      if (!a.d || a.d.co) continue;
+      if (!a.d || a.d.co || a.d.bai) continue;
       const h = ((a.d.cfg?.taille) || 1.65) * UNITE;
       // distance du rayon au segment pieds → tête
       for (let k = 0.15; k <= 0.95; k += 0.2) {
@@ -216,7 +216,7 @@ export function initMulti(ctx) {
   }
   function viser() {
     const n = $('muVise');
-    if (!R || ctx.CT.actif || ctx.DC?.actif || document.pointerLockElement !== canvas) { vise = null; n.style.display = 'none'; return; }
+    if (!R || (ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif || document.pointerLockElement !== canvas) { vise = null; n.style.display = 'none'; return; }
     vise = chercher(0, 0);
     if (vise) { n.innerHTML = `<b>${esc(autres.get(vise).d.nom)}</b> · bấm chuột: nói chuyện, mời chơi`; n.style.display = 'block'; }
     else n.style.display = 'none';
@@ -224,13 +224,13 @@ export function initMulti(ctx) {
   canvas.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
     if (document.pointerLockElement === canvas) { if (vise) ouvrirMenu(vise); return; }
-    if (ctx.CT.actif || ctx.DC?.actif) return;   // souris libre (Alt) : on vise sous le curseur
+    if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif) return;   // souris libre (Alt) : on vise sous le curseur
     const r = canvas.getBoundingClientRect();
     const uid = chercher(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     if (uid) ouvrirMenu(uid);
   });
   canvas.addEventListener('pointerup', e => {   // téléphone : toucher quelqu'un
-    if (e.pointerType === 'mouse' || ctx.CT.actif || ctx.DC?.actif) return;
+    if (e.pointerType === 'mouse' || (ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif) return;
     const r = canvas.getBoundingClientRect();
     const uid = chercher(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     if (uid) ouvrirMenu(uid);
@@ -251,6 +251,7 @@ export function initMulti(ctx) {
   $('muMoiVua').addEventListener('click', () => { ctx.fermerModal('muMenu'); inviter(menuUid, 'cotuong', 'covua'); });
   $('muMoiCaro').addEventListener('click', () => { ctx.fermerModal('muMenu'); inviter(menuUid, 'cotuong', 'caro'); });
   $('muMoiDc').addEventListener('click', () => { ctx.fermerModal('muMenu'); inviter(menuUid, 'dacau'); });
+  $('muMoiBai')?.addEventListener('click', () => { ctx.fermerModal('muMenu'); ctx.moiBai?.(menuUid); });   // v18
   $('muDen').addEventListener('click', () => { ctx.fermerModal('muMenu'); allerVers(menuUid); });
 
   // ---------- invitations ----------
@@ -276,6 +277,7 @@ export function initMulti(ctx) {
     const cle = de + ':' + inv.t;
     if (invitationsVues.has(cle)) return; invitationsVues.add(cle);
     if (R.heure() - inv.t > 90000) return;   // trop vieille
+    if (inv.jeu === 'bai') { ctx.BAI?.recevoir(de, inv); return; }   // v18 : bàn bài (bai/bai_map.js)
     if (inv.type === 'xin' && inv.auto && ctx.DC?.actif && monSan() === inv.san) accepterXin(de);   // invité par quelqu'un de mon sân
     else if (inv.type === 'xin' && inv.lien && ctx.DC?.actif && monSan() === inv.san) { ctx.indice(`${inv.nom} vào sân theo link bạn chia sẻ.`, 3500); accepterXin(de); }   // v17 : arrivé par mon link de sân
     else if (inv.type === 'moi' && inv.lien && !ctx.DC?.actif && !ctx.CT.actif && !invCourante) {   // v17 : arrivé par mon link « chơi với tôi » : on commence tout de suite
@@ -336,7 +338,12 @@ export function initMulti(ctx) {
   const mesTables = (uid = moiUid) => [...tablesData.entries()].filter(([, d]) => d.joueurs?.[uid] && !d.solo);
   const advDe = d => Object.keys(d.joueurs || {}).find(u => u !== moiUid);
   const toutesTables = new Map();   // v17 : toutes les tables (avec la machine aussi), pour la liste des game dans le trường
+  const tablesBai = new Set();
   function majTable(id, d) {
+    if (d?.type === 'bai' || tablesBai.has(id)) {   // v18 : bàn bài
+      if (d?.type === 'bai') tablesBai.add(id); else tablesBai.delete(id);
+      ctx.BAI?.majTable(id, d?.type === 'bai' ? d : null); return;
+    }
     if (d && d.type === 'cotuong' && !d.fin && !(d.vide && R && R.heure() - d.vide > (d.solo ? 5 * 60000 : VIDE_FIN))) toutesTables.set(id, d); else toutesTables.delete(id);
     if (!d || d.type !== 'cotuong' || d.fin || expiree(d)) {
       tablesData.delete(id); ctx.TB.maj(id, null);
@@ -719,7 +726,7 @@ export function initMulti(ctx) {
   let sanProche = null;
   function majXin() {
     let best = null, dmin = 12 * UNITE;
-    if (!ctx.DC?.actif && !ctx.CT.actif) for (const [id, s] of vus) {
+    if (!ctx.DC?.actif && !(ctx.CT.actif || ctx.BAI?.actif)) for (const [id, s] of vus) {
       const g = s.rendu?.info.groupe; if (!g || s.joueurs?.[moiUid]) continue;
       ctx.camera.getWorldPosition(_v);
       const d = Math.hypot(g.position.x - _v.x, g.position.z - _v.z);

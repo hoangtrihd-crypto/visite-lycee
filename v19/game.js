@@ -15,9 +15,10 @@ import { initTables } from './tables.js';
 import { initThongSo } from './thongso.js';
 import { initTruong } from './truong.js';
 import { initChiaSe } from './chiase.js';
+import { initBai } from './bai/bai_map.js';
 
 const $ = id => document.getElementById(id);
-let DC = null, CT = null, MU = null, TB = null, TR = null, CS = null;   // CS : chia sẻ (v19)   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
+let DC = null, CT = null, MU = null, TB = null, TR = null, CS = null, BAI = null;   // CS : chia sẻ (v19)   // BAI : đánh bài (v18)   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
 // v7 : la map, ses textures et ses cartes de lumière sont celles de la v6 (pas de copie)
 const D = '../v14/';   // v19 = v17 + chia sẻ ; v17 : bản đồ, ánh sáng, texture, vis dùng chung với v14 (không chép lại 85 MB)
 // réglages d'image (panneau Réglages), gardés d'une visite à l'autre
@@ -897,7 +898,7 @@ go.addEventListener('click', () => {
 // Alt : hiện chuột (souris libre pour cliquer sur les boutons et les gens, on marche toujours au clavier) ; Alt encore : nhìn quanh bằng chuột
 let chuotLibre = false;
 function basculerChuot() {
-  if (matchMedia('(pointer:coarse)').matches || !playing || modal || DC?.actif || CT?.actif) return;
+  if (matchMedia('(pointer:coarse)').matches || !playing || modal || DC?.actif || CT?.actif || BAI?.actif) return;
   if (document.pointerLockElement === canvas) { chuotLibre = true; document.exitPointerLock(); indice('Đã hiện chuột: bấm vào nút hoặc vào người chơi. Bấm Alt lần nữa để nhìn quanh bằng chuột.', 4000); }
   else { chuotLibre = false; canvas.requestPointerLock?.()?.catch?.(() => {}); }
 }
@@ -915,10 +916,11 @@ addEventListener('mousemove', e => {
 });
 addEventListener('keydown', e => {
   if (modal || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  const dc = DC?.actif || CT?.actif;   // pendant le đá cầu, seules les touches communes restent à la visite : H, M (et ses flèches), Ctrl/Shift + −, L
+  const dc = DC?.actif || CT?.actif || BAI?.actif;   // pendant le đá cầu, seules les touches communes restent à la visite : H, M (et ses flèches), Ctrl/Shift + −, L
   if (!dc) keys.add(e.code);
   if (e.code === 'KeyK' && !e.repeat && !dc && (playing || vr.on || ov.style.display !== 'none')) { batDauDaCau(); return; }
   if (e.code === 'KeyC' && !e.repeat && !dc && !P.fly && (playing || ov.style.display !== 'none')) { keys.delete('KeyC'); batDauCoTuong(); return; }
+  if (e.code === 'KeyX' && !e.repeat && !dc && !P.fly && (playing || ov.style.display !== 'none')) { keys.delete('KeyX'); batDauBai(); return; }   // v18 : đánh bài
   if (e.code === 'KeyF' && playing && !dc) newSouvenir();
   if (e.code === 'KeyE' && playing && nearSouv && !dc) showSouvenir(nearSouv.s);
   if (vr.menu && /^Arrow/.test(e.code)) {          // menu de réglages dans le casque
@@ -958,7 +960,7 @@ addEventListener('blur', () => keys.clear());
   const act = new Map();
   canvas.addEventListener('pointerdown', e => {
     if (vr.cb) { if (DC?.actif) DC.passe(); else vr.walk = !vr.walk; return; }   // casque téléphone : un appui (bouton du casque) = marcher / s'arrêter (đá cầu : chuyền)
-    if (e.pointerType !== 'touch' || DC?.actif || CT?.actif) return;
+    if (e.pointerType !== 'touch' || DC?.actif || CT?.actif || BAI?.actif) return;
     act.set(e.pointerId, { x: e.clientX, y: e.clientY, left: e.clientX < innerWidth / 2 });
   });
   canvas.addEventListener('pointermove', e => {
@@ -1186,7 +1188,7 @@ applyFX();
 function applyPerf() {
   const pr = Math.min(devicePixelRatio, 2) * PERF.res;
   if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); }
-  if (DC?.actif || CT?.actif) renderer.shadowMap.enabled = PERF.bong;
+  if (DC?.actif || CT?.actif || BAI?.actif) renderer.shadowMap.enabled = PERF.bong;
   try { localStorage.setItem('lycee-hieunang', JSON.stringify(PERF)); } catch {}
 }
 {
@@ -1231,7 +1233,7 @@ const tmpDir = new THREE.Vector3();
 const AV = { lib: null, p: null, vue3: false, dist: 0, cible: 110 };
 const UNITE = 1 / 0.0254;   // mètres → unités Hammer
 try { AV.vue3 = localStorage.getItem('lycee-vue3') === '1'; } catch {}
-chargerBiblio('../v9/perso/', null, '../v16/perso/').then(lib => { AV.lib = lib; refaireAvatar(); CT?.restaurer(lib); MU?.refaire(); TB?.refaire(); }).catch(e => console.warn('personnage :', e));
+chargerBiblio('../v9/perso/', null, '../v16/perso/').then(lib => { AV.lib = lib; refaireAvatar(); CT?.restaurer(lib); MU?.refaire(); TB?.refaire(); BAI?.refaire(); }).catch(e => console.warn('personnage :', e));
 function refaireAvatar() {
   if (!AV.lib) return;
   if (AV.p) { scene.remove(AV.p.objet); AV.p.libere(); }
@@ -1244,7 +1246,7 @@ queueMicrotask(() => setVue3(AV.vue3));   // personnage modifié dans un autre o
 function setVue3(v) { AV.vue3 = v; try { localStorage.setItem('lycee-vue3', v ? '1' : '0'); } catch {} const b = $('btnVue'); if (b) b.textContent = v ? 'Nhìn: sau lưng' : 'Nhìn: bằng mắt'; }
 function majAvatar(dt) {
   const p = AV.p; if (!p) return;
-  const on = AV.vue3 && !vr.on && !vr.cb && !P.fly && !DC?.actif && !CT?.actif;
+  const on = AV.vue3 && !vr.on && !vr.cb && !P.fly && !DC?.actif && !CT?.actif && !BAI?.actif;
   p.objet.visible = on && AV.dist > 28;
   if (!on) return;
   p.objet.position.copy(H2T(P.pos[0], P.pos[1], P.eyeZ - EXT[2]));
@@ -1266,7 +1268,7 @@ function camera3(dt) {
   camera.position.set(back[0] * k, back[2] * k - 4, -back[1] * k);
 }
 addEventListener('keydown', e => {
-  if (e.code !== 'KeyB' || e.repeat || modal || DC?.actif || CT?.actif || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.code !== 'KeyB' || e.repeat || modal || DC?.actif || CT?.actif || BAI?.actif || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   setVue3(!AV.vue3);
 });
 addEventListener('wheel', e => { if (AV.vue3 && playing && !modal) AV.cible = Math.min(200, Math.max(50, AV.cible * (e.deltaY > 0 ? 1.1 : 1 / 1.1))); }, { passive: true });
@@ -1351,16 +1353,27 @@ const muCtx = {
   ovOuvert: () => ov.style.display !== 'none' || vr.on || vr.cb || modal,
   teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },
 };
+// ---------- v18 : đánh bài (bai/bai_map.js) ----------
+BAI = initBai({
+  scene, camera, rig, renderer, UNITE, trace, versHammer, H2T, AV,
+  camMetres: passerEnMetres,
+  retour: (p, yaw) => { retourVisite(p, yaw); document.body.classList.remove('baiOn'); },
+  indice: (t, ms) => indice(t, ms),
+  MU: () => MU,
+  avantBai: () => { if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); },
+});
+muCtx.BAI = BAI;
+muCtx.moiBai = uid => { if (!BAI.actif) batDauBai(); if (BAI.actif) BAI.moiNguoi(uid); };
 MU = initMulti(muCtx);
 // ---------- v17 : vào trường, 🎮 Game, 👥 Trong trường, 💬 Tin nhắn, link vào game (truong.js) ----------
 TR = initTruong({
-  MU, MU_ctx: muCtx, CT, DC, P, UNITE, indice: (t, ms) => indice(t, ms), openModal, closeModal, batDauDaCau, batDauCoTuong,
+  MU, MU_ctx: muCtx, CT, DC, BAI, batDauBai, P, UNITE, indice: (t, ms) => indice(t, ms), openModal, closeModal, batDauDaCau, batDauCoTuong,
   ovOuvert: () => ov.style.display !== 'none' || vr.on || vr.cb || modal,
   montrerHoSo: () => { playing = false; if (document.pointerLockElement) document.exitPointerLock(); ov.style.display = 'grid'; ov.classList.add('pause'); go.textContent = 'Lưu và tiếp tục'; setTimeout(() => $('hsTen').focus(), 50); },
 });
 $('btnAide').addEventListener('click', () => openModal('aide'));
 // ---------- v19 : 📤 chia sẻ sự kiện (ảnh + video vài giây cuối) ----------
-CS = initChiaSe({ renderer, enJeu: () => !!(DC?.actif || CT?.actif), uid: () => MU?.uid, openModal, closeModal, indice: (t, ms) => indice(t, ms) });
+CS = initChiaSe({ renderer, enJeu: () => !!(DC?.actif || CT?.actif || BAI?.actif), uid: () => MU?.uid, openModal, closeModal, indice: (t, ms) => indice(t, ms) });
 function indice(t, ms = 2500) { const h = $('hint'); h.textContent = t; h.style.display = 'block'; clearTimeout(indice.t); indice.t = setTimeout(() => { h.style.display = 'none'; }, ms); }
 function batDauCoTuong() {
   if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }
@@ -1371,6 +1384,18 @@ function batDauCoTuong() {
   if (r === 'etroit') indice('Chỗ này chật quá: cần khoảng 2 m trống phía trước để đặt bàn và hai ghế. Ra chỗ rộng hơn rồi bấm C.', 3500);
 }
 for (const id of ['btnCoTuong', 'btnCoTuong2']) $(id)?.addEventListener('click', batDauCoTuong);
+// v18 : đánh bài ngay chỗ đang đứng
+function batDauBai() {
+  if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }
+  if (vr.on || vr.cb) { indice('Chưa đánh bài trong kính được: thoát kính (H) rồi bấm lại.'); return; }
+  if (DC?.actif) DC.sortir();
+  if (CT?.actif) CT.sortir();
+  const t = trace(P.pos, [P.pos[0], P.pos[1], P.pos[2] - 300]);
+  const pieds = H2T(P.pos[0], P.pos[1], t.end[2] - EXT[2]);
+  const r = BAI.entrer(pieds, P.yaw * Math.PI / 180);
+  if (r === 'etroit') indice('Chỗ này chật quá: cần khoảng 2 m trống quanh chỗ đứng để kê bàn và bốn ghế. Ra chỗ rộng hơn rồi bấm X.', 3500);
+}
+$('btnBai')?.addEventListener('click', batDauBai);
 // kính điện thoại : deux boutons par-dessus l'image, pour sortir du kính ou ouvrir le menu sans en sortir
 $('cbThoat').addEventListener('click', e => { e.stopPropagation(); stopCardboard(); });
 $('cbMenu').addEventListener('click', e => {
@@ -1405,14 +1430,14 @@ function frame(now) {
   TS.moiKhung();
   now = now || performance.now();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frameDt = dt;
-  if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif) { for (let s = 0; s < 2; s++) update(dt / 2); checkPoi(); checkSouv(); }
+  if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif && !BAI?.actif) { for (let s = 0; s < 2; s++) update(dt / 2); checkPoi(); checkSouv(); }
   const t = now / 1000;
   for (const o of souvenirs) o.orb.position.y = 58 + Math.sin(t * 1.7 + o.s.x) * 4;
   for (const m of markers) { m.gem.rotation.y = t * 1.5; m.gem.position.y = 60 + Math.sin(t * 2 + m.p.x) * 6; }
-  CT?.image(dt);
+  CT?.image(dt); BAI?.image(dt);
   MU?.image(dt); TB?.image(dt);
   if (DC?.actif) { DC.image(dt); rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
-  else if (CT?.actif) { rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
+  else if (CT?.actif || BAI?.actif) { rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
   else syncCamera();
   // près d'une table posée : proposer de s'asseoir
   if (CT?.posee && !CT.actif && playing) {
@@ -1447,4 +1472,4 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { DC, CT, MU, TB, TR, CS, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };
+window.__game = { DC, CT, MU, TB, TR, CS, BAI, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; } };

@@ -26,6 +26,7 @@ const lier = t => esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" tar
 
 export function initTruong(ctx) {
   const { MU, CT, openModal, closeModal, indice, batDauDaCau, batDauCoTuong, P, UNITE } = ctx;
+  const BAI = ctx.BAI;   // v18 : đánh bài
   const $ = id => document.getElementById(id);
   const tel = () => matchMedia('(pointer:coarse)').matches;
   const ecrit = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
@@ -60,6 +61,7 @@ export function initTruong(ctx) {
     closeModal('gameBox');
     const g = b.dataset.game;
     if (g === 'dacau') batDauDaCau();
+    else if (g.startsWith('bai')) { if (g.includes(':')) BAI?.preJeu(g.split(':')[1]); ctx.batDauBai?.(); }   // v18
     else { CT.preJeu(g); batDauCoTuong(); }
   });
   for (const b of document.querySelectorAll('#gameBox [data-lien]')) b.addEventListener('click', () => partager(b.dataset.lien === 'gap' ? { k: 'gap' } : { k: 'moi', jeu: b.dataset.lien }));
@@ -86,10 +88,23 @@ export function initTruong(ctx) {
     const m = MU.monSan(); if (m) ajouter(m, moi);
     for (const [sid, uids] of sans) L.push({ id: sid, k: 'san', jeu: 'dacau', j: JEUX.dacau, uids, moi: uids.includes(moi),
       titre: `Đá cầu: ${uids.map(u => esc(nomDe(u))).join(', ')}`, sous: `${uids.length} người${uids.length === 1 ? ' (có thể có bạn máy)' : ''}` });
+    // v18 : bàn bài
+    const TEN_BAI = { tienlen: 'Tiến lên', phom: 'Phỏm', tan: 'Tấn', bocphet: 'Bốc phét', poker: 'Poker' };
+    for (const t of BAI?.tables() || []) {
+      const nguoi = t.ghe.filter(x => x.u !== 'may'), uids = nguoi.map(x => x.u);
+      L.push({ id: t.id, k: 'bai', jeu: 'bai', j: { ic: '🃏', nom: 'Đánh bài' }, d: t.d, uids, moi: uids.includes(moi), cho: t.ghe.some(x => x.u === 'may'),
+        titre: `🃏 ${esc(TEN_BAI[t.d.jeu] || 'Bài')}: ${nguoi.map(x => esc(x.nom)).join(', ')}`, sous: `${t.ghe.length} ghế · ${t.ghe.filter(x => x.u === 'may').length} máy` });
+    }
     return L.sort((a, b) => b.uids.length - a.uids.length);
   }
   function boutonsPartie(p) {
     const B = [];
+    if (p.k === 'bai') {   // v18
+      if (p.moi) return B;
+      if (p.cho) B.push(['🙋 Xin vào chơi', () => { fermerTout(); BAI.xinVao(p.id); }]);
+      B.push(['👀 Đến xem', () => { fermerTout(); MU.teleTable(p.d); }]);
+      return B;
+    }
     if (p.moi) { B.push(['🔗 Link mời', () => partager({ k: p.k, id: p.id, jeu: p.jeu })]); return B; }
     if (p.k === 'san') B.push(['🙋 Xin vào đá', () => { fermerTout(); MU.xinVaoSan(p.id); }]);
     if (p.k === 'ban' && p.solo) B.push(['🙋 Xin đánh cùng', () => { fermerTout(); MU.xinDanhCo(p.uids[0], p.jeu); }]);
@@ -121,6 +136,7 @@ export function initTruong(ctx) {
   $('sanhLien').addEventListener('click', () => partager({ k: 'gap' }));
   function statut(uid, d) {
     if (d.dc) return '⚽ đang đá cầu';
+    if (d.bai) return '🃏 đang đánh bài';
     if (d.co) { const t = MU.toutesTables.get(d.co); if (t) { const adv = Object.keys(t.joueurs || {}).find(u => u !== uid); return `${(JEUX[t.jeu] || JEUX.cotuong).ic} đang đánh ${(JEUX[t.jeu] || JEUX.cotuong).nom.toLowerCase()} với ${esc(t.noms?.[adv] || nomDe(adv))}`; } return '♟ đang đánh cờ'; }
     if (d.tb) { const t = MU.toutesTables.get(d.tb); return `${(JEUX[t?.jeu] || JEUX.cotuong).ic} đang chơi ${(JEUX[t?.jeu] || JEUX.cotuong).nom.toLowerCase()} với máy`; }
     return 'đang đi dạo';
@@ -404,8 +420,8 @@ export function initTruong(ctx) {
     if (e.key === 'Escape' && tcOuvert()) { e.preventDefault(); fermerTC(); return; }
     if (e.code === 'F1') { e.preventDefault(); visible('aide') ? closeModal('aide') : openModal('aide'); return; }
     if (!entre || ctx.ovOuvert() && !visible('sanh') && !visible('gameBox')) return;
-    if (e.code === 'KeyO' && !ctx.DC?.actif && !CT.actif) { e.preventDefault(); visible('sanh') ? closeModal('sanh') : ouvrirSanh(onglet); }
-    else if (e.code === 'KeyG' && !ctx.DC?.actif && !CT.actif) { e.preventDefault(); visible('gameBox') ? closeModal('gameBox') : ouvrirGame(); }
+    if (e.code === 'KeyO' && !ctx.DC?.actif && !CT.actif && !BAI?.actif) { e.preventDefault(); visible('sanh') ? closeModal('sanh') : ouvrirSanh(onglet); }
+    else if (e.code === 'KeyG' && !ctx.DC?.actif && !CT.actif && !BAI?.actif) { e.preventDefault(); visible('gameBox') ? closeModal('gameBox') : ouvrirGame(); }
   });
 
   // ----- une conversation -----
