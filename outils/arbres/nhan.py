@@ -35,7 +35,8 @@ R = np.random.default_rng(seed)
 TBOUCLE = 12.0
 
 # ---------------- texture des feuilles : atlas 1024×768, 4×2 feuilles composées ----------------
-NCOL, NLIG, CW, CH = 4, 2, 256, 320
+SAU = '--sau' in sys.argv     # cây sấu (Dracontomelon duperreanum) : lá kép lẻ 6-7 cặp + 1 lá chét ngọn
+NCOL, NLIG, CW, CH = 4, 2, 256, (448 if SAU else 320)
 TEINTES = [  # (limbe, nervure)
     ((40, 92, 34), (96, 132, 62)), ((46, 100, 36), (104, 140, 66)), ((36, 84, 32), (90, 124, 58)),
     ((54, 110, 40), (112, 148, 72)), ((92, 150, 52), (150, 186, 96)),      # vert moyen, vert clair
@@ -44,12 +45,28 @@ TEINTES = [  # (limbe, nervure)
     ((126, 122, 48), (168, 160, 86))]      # vieille feuille jaunissante
 PROBA = np.array([0.2, 0.18, 0.15, 0.15, 0.13, 0.13, 0.015, 0.015]); PROBA /= PROBA.sum()
 NPAIRES = [5, 5, 6, 5, 6, 5, 5, 5]          # 10 ou 12 folioles par feuille (photo de LE)
+if SAU:
+    NPAIRES = [6, 7, 6, 7, 6, 6, 7, 6]
+    TEINTES = [((44, 98, 36), (100, 136, 66)), ((52, 108, 40), (108, 146, 70)), ((40, 90, 34), (94, 128, 62)),
+               ((60, 118, 44), (118, 156, 76)), ((84, 140, 50), (142, 178, 92)), ((108, 160, 60), (164, 196, 108)),
+               ((196, 92, 34), (226, 150, 80)),    # vieille feuille orange
+               ((170, 44, 30), (206, 100, 64))]    # rouge (le sấu rougit avant de perdre ses feuilles)
+    PROBA = np.array([0.22, 0.2, 0.16, 0.16, 0.1, 0.1, 0.012, 0.008]); PROBA /= PROBA.sum()
 
 def folioles(np_, rng):
     """(position sur le rachis 0..1, côté, angle depuis l'axe en degrés, longueur relative) :
     folioles subopposées presque perpendiculaires au rachis, la paire du bas plus petite,
     la paire du haut plus courte et plus dressée (feuille paripennée)."""
     F = []
+    if SAU:      # alternes, plus dressées, + foliole terminale
+        for k in range(np_):
+            f = k / (np_ - 1)
+            t = 0.08 + 0.70 * f
+            ang = 66 - 22 * f + rng.normal(0, 3)
+            lg = (0.75 + 0.25 * math.sin(math.pi * min(1, 0.3 + 0.8 * f))) * rng.uniform(0.93, 1.03)
+            F.append((t, -1, ang, lg)); F.append((t + rng.uniform(0.03, 0.06), 1, ang + rng.normal(0, 4), lg * rng.uniform(0.94, 1.02)))
+        F.append((0.82, 0, 0.0, 0.85))
+        return F
     for k in range(np_):
         f = k / (np_ - 1)
         t = 0.10 + 0.70 * f
@@ -69,7 +86,7 @@ def tex_feuilles():
     for i, (lim, ner) in enumerate(TEINTES):
         cx, ybas, yhaut = W / 2, H - 3 * S, 4 * S
         span = ybas - yhaut
-        LMAX = (W / 2 - 3 * S) / math.sin(math.radians(76))
+        LMAX = (W / 2 - 3 * S) / math.sin(math.radians(76)) * (1.15 if SAU else 1)
         FOL = folioles(NPAIRES[i], rng)
         alpha = np.zeros((H, W), np.float32); nerv = np.zeros((H, W), np.float32)
         s_lim = np.ones((H, W), np.float32); cote = np.zeros((H, W), np.float32); idf = np.full((H, W), -1, np.int32)
@@ -82,14 +99,17 @@ def tex_feuilles():
             p = np.array([-d[1], d[0]])
             L = LMAX * lg
             # tenir dans la cellule (en haut)
-            L = min(L, (ay - yhaut) / max(math.cos(a), 0.2) * 0.98, (W / 2 - 3 * S) / math.sin(a) / 1.02)
+            L = min(L, (ay - yhaut) / max(math.cos(a), 0.2) * 0.98, (W / 2 - 3 * S) / max(math.sin(a), 1e-3) / 1.02)
             rx, ry = xx - cx, yy - ay
             u = (rx * d[0] + ry * d[1]) / L
             v = rx * p[0] + ry * p[1]
             v = v - 0.05 * L * np.sin(np.clip(u, 0, 1) * math.pi) * sd      # foliole un peu arquée
             uu = np.clip(u, 0, 1)
             # elliptique-oblong, plus large au milieu, base un peu asymétrique, sommet obtus
-            hw = L * 0.165 * np.clip(np.sin(math.pi * uu ** 0.9), 0, 1) ** 0.6 * (1 + 0.12 * np.sign(v) * sd * (1 - uu) ** 2)
+            if SAU:   # lancéolé, sommet acuminé, base asymétrique
+                hw = L * 0.13 * np.clip(np.sin(math.pi * uu ** 0.75), 0, 1) ** 0.8 * (1 - 0.35 * np.clip((uu - 0.7) / 0.3, 0, 1) ** 1.5) * (1 + 0.2 * np.sign(v) * sd * (1 - uu) ** 3)
+            else:
+                hw = L * 0.165 * np.clip(np.sin(math.pi * uu ** 0.9), 0, 1) ** 0.6 * (1 + 0.12 * np.sign(v) * sd * (1 - uu) ** 2)
             ok = (u > 0.03) & (u < 1)
             a_ = np.clip((hw - np.abs(v)) * 0.8 / S + 0.5, 0, 1) * ok
             m = a_ > alpha
@@ -198,7 +218,7 @@ def feuille(base, e, os_, L):
     roul = math.radians(R.uniform(-22, 22))
     cs = unit(cote * math.cos(roul) + np.array([0, math.sin(roul), 0]))
     e1 = unit(e)
-    e2 = unit(e1 + np.array([0, -R.uniform(0.25, 0.6), 0]))           # le bout retombe
+    e2 = unit(e1 + np.array([0, -R.uniform(0.25, 0.6) * (1.5 if SAU else 1), 0]))           # le bout retombe
     mil = base + e1 * L * 0.5; bout = mil + e2 * L * 0.5
     lw = L * (CW / CH) * 0.5
     cell = int(R.choice(len(TEINTES), p=PROBA))
@@ -239,7 +259,7 @@ def bouquet(p, d, os_):
         incl = math.radians(R.uniform(40, 70) if i < n - 1 else R.uniform(5, 25))
         e = unit(d * math.cos(incl) + rad * math.sin(incl))
         e = unit(e + np.array([0, -0.25, 0]) + unit(base - C_COUR) * 0.25)  # s'étale vers l'extérieur
-        L = R.uniform(0.30, 0.42) * LATO
+        L = R.uniform(0.30, 0.42) * LATO * (1.3 if SAU else 1)
         feuille(base, e, os_, L)
     if QUA > 0 and R.random() < QUA * (0.5 + 0.8 * max(0, unit(p - C_COUR)[1] + 0.2)):
         chum_qua(p, os_)
