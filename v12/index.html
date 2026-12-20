@@ -231,7 +231,9 @@ body.dc #muXin,body.ct #muXin{display:none}
 #muMenu .btns button{font-size:16px;padding:10px}
 #muMenu .btns button:disabled{opacity:.45}
 #muListe{list-style:none;padding:0;margin:8px 0;max-height:40vh;overflow-y:auto}
-#muListe li{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #fff2}
+#muListe li,#muMoiSan li{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #fff2}
+#muMoiSan li span{flex:1}#muMoiSan button{min-height:40px;padding:6px 14px;font-size:15px}#muMoiSanBox .card{max-width:420px}
+#muMoiSan .vide{color:#9fb0c6;font-size:14px}
 #muListe li span{flex:1}#muListe li i{color:#ffd277;font-size:13px}
 #muListe button{min-height:0;padding:5px 10px;font-size:13px}
 #muListe .vide{color:#9fb0c6;font-size:14px}
@@ -352,6 +354,12 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
     <button type="button" class="ghost" data-close="muMenu">Đóng</button>
   </div>
 </div></div>
+<div class="mod" id="muMoiSanBox"><div class="card">
+  <h2>Mời vào sân đá cầu</h2>
+  <p class="note" style="margin:0 0 6px">Những người đang ở gần sân. Bạn ấy nhận lời là vào sân chơi cùng luôn.</p>
+  <ul id="muMoiSan"></ul>
+  <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-close="muMoiSanBox">Đóng</button></div>
+</div></div>
 <div class="mod" id="muListeBox"><div class="card">
   <h2 id="muBansH">Ván cờ của tôi (tối đa 3)</h2>
   <ul id="muBans"></ul>
@@ -394,6 +402,7 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
       <span><kbd>1</kbd> đến <kbd>8</kbd></span><span>đến thẳng một điểm tham quan</span>
       <span><kbd>R</kbd></span><span>về chỗ xuất phát</span>
       <span><kbd>P</kbd></span><span>hiện tọa độ</span>
+      <span><kbd>Alt</kbd></span><span>hiện / ẩn con trỏ chuột (để bấm nút, bấm vào người khác)</span>
       <span><kbd>Esc</kbd></span><span>tạm dừng</span>
     </div>
     <p class="touchhelp"><b>Trên điện thoại:</b> vuốt nửa trái màn hình để đi, nửa phải để nhìn. Nút « Nhảy » để nhảy.</p>
@@ -406,7 +415,7 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 
 <div id="dc">
 <div id="dcHud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
-<div id="hautD"><button id="bAide">?</button><button id="bAuto" title="Tự chạy (R)">🏃</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bPause">⏸</button><button id="bQuitter" title="Thoát game, quay lại tham quan">✕ Thoát</button></div>
+<div id="hautD"><button id="bAide">?</button><button id="bAuto" title="Tự chạy (R)">🏃</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bMoi" title="Mời người đi ngang vào sân">➕ Mời</button><button id="bPause">⏸</button><button id="bQuitter" title="Thoát game, quay lại tham quan">✕ Thoát</button></div>
 <div id="msg"></div>
 <div id="pop"></div>
 <div id="barre"><div id="bzone"></div><div id="bmilieu"></div><div id="bcur"></div><div id="btxt"></div></div>

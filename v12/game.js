@@ -679,9 +679,19 @@ go.addEventListener('click', () => {
   ov.style.display = 'none'; playing = true;
   if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
 });
-canvas.addEventListener('click', () => { if (playing && !modal && document.pointerLockElement !== canvas && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); });
+// Alt : hiện chuột (souris libre pour cliquer sur les boutons et les gens, on marche toujours au clavier) ; Alt encore : nhìn quanh bằng chuột
+let chuotLibre = false;
+function basculerChuot() {
+  if (matchMedia('(pointer:coarse)').matches || !playing || modal || DC?.actif || CT?.actif) return;
+  if (document.pointerLockElement === canvas) { chuotLibre = true; document.exitPointerLock(); indice('Đã hiện chuột: bấm vào nút hoặc vào người chơi. Bấm Alt lần nữa để nhìn quanh bằng chuột.', 4000); }
+  else { chuotLibre = false; canvas.requestPointerLock?.()?.catch?.(() => {}); }
+}
+addEventListener('keydown', e => { if (e.key === 'Alt' && !e.repeat) { e.preventDefault(); basculerChuot(); } });
+addEventListener('keyup', e => { if (e.key === 'Alt') e.preventDefault(); });   // pas de menu du navigateur
+canvas.addEventListener('click', () => { if (playing && !modal && !chuotLibre && document.pointerLockElement !== canvas && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); });
 document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement !== canvas && playing && !modal && !fxOpen() && !matchMedia('(pointer:coarse)').matches) { playing = false; ov.style.display = 'grid'; go.textContent = 'Tiếp tục'; }
+  if (document.pointerLockElement === canvas) chuotLibre = false;
+  if (document.pointerLockElement !== canvas && playing && !chuotLibre && !modal && !fxOpen() && !matchMedia('(pointer:coarse)').matches) { playing = false; ov.style.display = 'grid'; go.textContent = 'Tiếp tục'; }
 });
 addEventListener('mousemove', e => {
   if (vr.on) { vr.yaw -= e.movementX * 0.12; return; }   // souris sans fil en VR : tourner le corps

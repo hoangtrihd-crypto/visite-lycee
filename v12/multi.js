@@ -11,7 +11,7 @@ import { jeu as jeuDe } from './jeux/jeux.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // version du code : deux machines avec des versions différentes (cache du navigateur) ne jouent pas bien ensemble
-const VERSION = '2026-12-20a';
+const VERSION = '2026-12-20b';
 const VANG = 15 * 60000;   // đứng yên 15 phút : cho ra khỏi trường (anh LE)
 const MAY = (() => {   // loại máy + trình duyệt, hiện trong danh sách (phím O)
   const u = navigator.userAgent;
@@ -213,8 +213,12 @@ export function initMulti(ctx) {
     else n.style.display = 'none';
   }
   canvas.addEventListener('mousedown', e => {
-    if (e.button !== 0 || document.pointerLockElement !== canvas || !vise) return;
-    ouvrirMenu(vise);
+    if (e.button !== 0) return;
+    if (document.pointerLockElement === canvas) { if (vise) ouvrirMenu(vise); return; }
+    if (ctx.CT.actif || ctx.DC?.actif) return;   // souris libre (Alt) : on vise sous le curseur
+    const r = canvas.getBoundingClientRect();
+    const uid = chercher(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    if (uid) ouvrirMenu(uid);
   });
   canvas.addEventListener('pointerup', e => {   // téléphone : toucher quelqu'un
     if (e.pointerType === 'mouse' || ctx.CT.actif || ctx.DC?.actif) return;
@@ -264,7 +268,8 @@ export function initMulti(ctx) {
     const cle = de + ':' + inv.t;
     if (invitationsVues.has(cle)) return; invitationsVues.add(cle);
     if (R.heure() - inv.t > 90000) return;   // trop vieille
-    if (inv.type === 'moi' || inv.type === 'xin') montrerInvitation(de, inv);
+    if (inv.type === 'xin' && inv.auto && ctx.DC?.actif && monSan() === inv.san) accepterXin(de);   // invité par quelqu'un de mon sân
+    else if (inv.type === 'moi' || inv.type === 'xin') montrerInvitation(de, inv);
     else if (inv.type === 'reponse') {
       clearTimeout(attente.get(de)); attente.delete(de);
       R.remove(`invitations/${moiUid}/${de}`);   // réponse lue : on l'efface
@@ -276,7 +281,7 @@ export function initMulti(ctx) {
   function montrerInvitation(de, inv) {
     invCourante = { de, inv };
     const xin = inv.type === 'xin';
-    $('muInvTxt').innerHTML = xin ? `<b>${esc(inv.nom)}</b> xin vào đá cầu cùng bạn` : `<b>${esc(inv.nom)}</b> mời bạn ${inv.jeu === 'dacau' ? 'đá cầu' : 'đánh ' + jeuDe(inv.co).nom.toLowerCase()}`;
+    $('muInvTxt').innerHTML = xin ? `<b>${esc(inv.nom)}</b> xin vào đá cầu cùng bạn` : inv.san ? `<b>${esc(inv.nom)}</b> mời bạn vào sân đá cầu đang chơi` : `<b>${esc(inv.nom)}</b> mời bạn ${inv.jeu === 'dacau' ? 'đá cầu' : 'đánh ' + jeuDe(inv.co).nom.toLowerCase()}`;
     $('muOui').textContent = xin ? 'Đồng ý (Y)' : 'Nhận lời (Y)';
     $('muInv').querySelector('small').textContent = xin ? 'Đồng ý: bạn ấy vào sân của bạn, ván mới bắt đầu' : inv.jeu === 'dacau' ? 'Nhận lời: sân đá cầu hiện ra quanh hai người' : 'Nhận lời: bàn cờ hiện ra giữa hai người';
     $('muInv').classList.add('on');
@@ -289,6 +294,11 @@ export function initMulti(ctx) {
     R.remove(`invitations/${moiUid}/${c.de}`);
     if (!ok) { R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
     if (c.inv.type === 'xin') { accepterXin(c.de); return; }
+    if (c.inv.san && c.inv.hote) {   // invité à entrer dans un sân déjà en jeu : on le dit à son chủ sân, qui nous fait entrer
+      if (ctx.CT.actif) ctx.CT.sortir();
+      R.set(`invitations/${c.inv.hote}/${moiUid}`, { type: 'xin', auto: true, jeu: 'dacau', san: c.inv.san, nom, t: R.heure() });
+      ctx.indice('Đang vào sân…', 3000); return;
+    }
     if (ctx.DC?.actif && partie && c.inv.jeu === 'dacau') { ctx.indice('Đang chơi với người khác: thoát ra trước rồi nhận lời.'); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
     if (ctx.DC?.actif) ctx.DC.sortir();
     if (c.inv.jeu !== 'dacau' && mesTables().length >= MAX_VAN) { ctx.indice(`Bạn đang có ${MAX_VAN} ván cờ: không nhận thêm được.`, 3500); R.set(`invitations/${c.de}/${moiUid}`, { type: 'reponse', ok: false, nom, t: R.heure() }); return; }
@@ -465,7 +475,7 @@ export function initMulti(ctx) {
     const adv = Object.keys(p.joueurs).find(u => u !== moiUid);
     const humains = Object.keys(p.joueurs);
     const lien = humains.length === 2 ? canalDirect(id, adv, hote) : { ouvert: false, rtt: 0, envoyer: () => false, fermer: () => {} };
-    partie = { id, adv, stops, jeu: 'dacau', hote, lien, humains: new Set(humains) };
+    partie = { id, adv, stops, jeu: 'dacau', hote, lien, humains: new Set(humains), hoteUid: humains.find(u => p.joueurs[u] === 'hote') };
     if (hote) R.supprimerAuDepart('dacau/' + id);   // l'hôte ferme l'onglet : la partie disparaît de la base
     const c = p.centre;
     let tEtatFb = 0;
@@ -653,6 +663,28 @@ export function initMulti(ctx) {
     else R.set('parties/' + tableSolo, d);
     publier(true);
   }
+
+  // ---------- đang đá cầu : mời người đi ngang vào sân ----------
+  function ouvrirMoiSan() {
+    const ul = $('muMoiSan'); ul.innerHTML = '';
+    const id = monSan(); if (!R || !id) return;
+    const hoteUid = partie?.jeu === 'dacau' ? partie.hoteUid : moiUid;
+    const liste = [...autres.entries()].filter(([, a]) => a.d && !a.d.co && !a.d.dc)
+      .map(([uid, a]) => [uid, a, Math.hypot(a.d.x - P.pos[0], a.d.y - P.pos[1]) / UNITE]).filter(x => x[2] < 80).sort((a, b) => a[2] - b[2]);
+    if (!liste.length) ul.innerHTML = '<li class="vide">Chưa có ai đi ngang gần sân (trong khoảng 80 m).</li>';
+    for (const [uid, a, d] of liste) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${esc(a.d.nom)} <small style="opacity:.7">· cách ${Math.round(d)} m</small></span>`;
+      const bt = document.createElement('button'); bt.textContent = '⚽ Mời vào sân';
+      bt.onclick = () => {
+        R.set(`invitations/${uid}/${moiUid}`, { type: 'moi', jeu: 'dacau', san: id, hote: hoteUid, nom, t: R.heure() });
+        bt.disabled = true; bt.textContent = 'Đã mời'; ctx.indice(`Đã mời ${a.d.nom}. Bạn ấy nhận lời là vào sân.`, 3000);
+      };
+      li.append(bt); ul.appendChild(li);
+    }
+    ctx.ouvrirModal('muMoiSanBox');
+  }
+  $('bMoi')?.addEventListener('click', ouvrirMoiSan);
 
   // ---------- xin vào : quelqu'un qui passe demande à entrer dans un sân ----------
   function xinVao(id) {
