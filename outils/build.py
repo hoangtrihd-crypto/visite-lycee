@@ -152,7 +152,7 @@ def add_models(m, cstrike, groups, MT):
         pi,ya,ro=[math.radians(x) for x in a]
         cp,sp,cy,sy,cr,sr=math.cos(pi),math.sin(pi),math.cos(ya),math.sin(ya),math.cos(ro),math.sin(ro)
         R=[[cp*cy, sr*sp*cy-cr*sy, cr*sp*cy+sr*sy],[cp*sy, sr*sp*sy+cr*cy, cr*sp*sy-sr*cy],[-sp, sr*cp, cr*cp]]
-        o=e['origin']
+        o=e['origin']; sc=float(e['kv'].get('scale','1') or 1)   # v14 : échelle facultative (petits arbres)
         rot=lambda v:(R[0][0]*v[0]+R[0][1]*v[1]+R[0][2]*v[2],R[1][0]*v[0]+R[1][1]*v[1]+R[1][2]*v[2],R[2][0]*v[0]+R[2][1]*v[1]+R[2][2]*v[2])
         opacity=1.0
         if e['kv'].get('rendermode') in ('1','2','3'): opacity=max(0.15,int(float(e['kv'].get('renderamt','255') or 255))/255)
@@ -163,7 +163,7 @@ def add_models(m, cstrike, groups, MT):
             g=groups.setdefault(key,dict(tex=name,opacity=opacity,pos=[],nrm=[],uv=[],model=True,additive=tx['additive']))
             for tri in tris:
                 for v,n,uv in tri:
-                    w=rot(v); w=(w[0]+o[0],w[1]+o[1],w[2]+o[2])
+                    w=rot(v); w=(w[0]*sc+o[0],w[1]*sc+o[1],w[2]*sc+o[2])
                     # feuillages (textures masquées) : normale vers le ciel, éclairage homogène des deux faces
                     nn=(0.0,0.0,1.0) if tx['masked'] else norm(rot(n))
                     g['pos'].append((w[0],w[2],-w[1])); g['nrm'].append((nn[0],nn[2],-nn[1])); g['uv'].append(uv)

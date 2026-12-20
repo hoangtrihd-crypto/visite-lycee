@@ -33,3 +33,11 @@ Relevé Street View (identifiants des vues, notes par maison) : outils/releve_st
 Les rangées de maisons sont construites dans le repère de maisons_tn puis tournées en place (frame()) ; Quang Trung est
 inclinée de 11,5°, les maisons d'angle sont découpées par le plan de façade de l'autre rue (clip_brushes).
 La maison d'angle « ta » à l'ouest de Hai Bà Trưng (dans l'axe de la Canh Nông prolongée) est retirée et remplacée.
+
+== v14 : bờ hồ trước trường vẽ lại (outils/bo_ho.py) ==
+Bờ lượn, bán đảo nửa hình tròn (r = 15 m) đối diện cổng trường (y = 640), kè + lan can, dải cỏ trồng liễu, đường dạo,
+lối vào lát đá, ghế đá nhiều kiểu, cây nhỏ (.mdl thu nhỏ : khóa « scale » mà build.py đọc). Tường trong suốt cũ
+(x 2048..2112) bỏ, tường vô hình mới chạy theo kè. Cây liễu GLB : vị trí trong lieu.json (ghi ra cùng map), v14/lieu.js.
+  python3 -I outils/rue.py build <rmf> v14w <wads…> --cstrike <cstrike> --v14
+  python3 -I outils/rue.py bake  <rmf> v14w v14out <wads…> --cstrike <cstrike> --width 4096 --hours 7 --sizes outils/luxels.npy --v14
+  puis copier v14out/* (tex, map.json, map.txt, lieu.json) dans v14/ (code du jeu = v13, avec D = './').
