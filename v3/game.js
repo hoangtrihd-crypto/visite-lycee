@@ -51,7 +51,7 @@ const sheetJobs = sheetFiles.map(async f => {
   const buf = await fetchBin(f, g => { sheetGot[f] = g; prog.tex = Object.values(sheetGot).reduce((a, b) => a + b, 0); showProg(); });
   return [f, await createImageBitmap(new Blob([buf]))];
 });
-const mapBuf = await fetchBin('map.txt', g => { prog.map = g; showProg(); }).then(b => {
+const mapBuf = await fetchBin('../v2/map.txt', g => { prog.map = g; showProg(); }).then(b => {
   const bin = atob(new TextDecoder().decode(b)), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return u.buffer;

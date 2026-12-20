@@ -17,7 +17,7 @@ import { initThongSo } from './thongso.js';
 const $ = id => document.getElementById(id);
 let DC = null, CT = null, MU = null, TB = null;   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
 // v7 : la map, ses textures et ses cartes de lumière sont celles de la v6 (pas de copie)
-const D = './';
+const D = '../v14/';   // bản đồ, ánh sáng, texture, vis dùng chung với v14 (anh LE : đỡ tốn chỗ)
 // réglages d'image (panneau Réglages), gardés d'une visite à l'autre
 const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1, fov: 75 };
 const FX = { ...FX_DEF };
@@ -537,7 +537,7 @@ try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
 // table de visibilité précalculée (outils/vis.py) : pour chaque case de 256 unités où l'œil peut se trouver,
 // les morceaux de la map qu'on peut voir de là ; les autres (cachés derrière les murs) ne sont pas dessinés
-const VIS = await fetch('vis.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null).then(b => {
+const VIS = await fetch(D + 'vis.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null).then(b => {
   if (!b) return null;
   try {
     const hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl)));

@@ -18,7 +18,7 @@ import { initTruong } from './truong.js';
 const $ = id => document.getElementById(id);
 let DC = null, CT = null, MU = null, TB = null, TR = null;   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
 // v7 : la map, ses textures et ses cartes de lumière sont celles de la v6 (pas de copie)
-const D = '../v16/';   // v17 : bản đồ, ánh sáng, texture dùng chung với v16 (không chép lại 85 MB)
+const D = '../v14/';   // v17 : bản đồ, ánh sáng, texture, vis dùng chung với v14 (không chép lại 85 MB)
 // réglages d'image (panneau Réglages), gardés d'une visite à l'autre
 const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1, fov: 75 };
 const FX = { ...FX_DEF };

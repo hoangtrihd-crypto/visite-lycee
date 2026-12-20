@@ -10,7 +10,7 @@ const G = await new Promise(r => { const f = () => window.__game ? r(window.__ga
 const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
 const places = await fetch('lieu.json').then(r => r.json());
 const noms = [...new Set(places.map(p => p.f))];
-const modeles = Object.fromEntries(await Promise.all(noms.map(async f => [f, await L.loadAsync('cay/' + f + '.glb')])));
+const modeles = Object.fromEntries(await Promise.all(noms.map(async f => [f, await L.loadAsync('../v14/cay/' + f + '.glb')])));
 
 // bản ít mặt (cây xa hơn 20 m) : on garde ~40 % des rubans de feuilles (composantes connexes), tronc inchangé
 const LOD_R = 20 * M;
