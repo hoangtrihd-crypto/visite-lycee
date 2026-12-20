@@ -423,6 +423,22 @@ const geoEau = g => {
   geo.computeBoundingSphere(); return geo;
 };
 const EAUX = [];
+// v14 : bản nhiều mặt / ít mặt. Chaque sommet connaît le centre de son modèle ; dans le shader, un sommet de la
+// version « pres » est écrasé sur ce centre quand le modèle est à plus de LOD_R de la caméra, et l'inverse pour « loin »
+// (triangles aplatis = rien à dessiner). Les morceaux « pres » entiers sont cachés quand ils sont tous loin.
+const LODC = meta.lodc || [];
+const LOD_R = 20 * 39.37;
+const U_LOD = { uLodCam: { value: camPos }, uLodR: { value: LOD_R } }; window.__lod = U_LOD;
+function matLod(mat, lod) {
+  const avant = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    avant(sh, r);
+    Object.assign(sh.uniforms, U_LOD);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 centre; uniform vec3 uLodCam; uniform float uLodR;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float dl = distance(centre, uLodCam); if (' +
+        (lod === 'pres' ? 'dl >= uLodR' : 'dl < uLodR') + ') transformed = centre; }');
+  };
+}
 // lots : même tableau de textures, même sorte (mur / arbre / objet / herbe), même transparence, même case de la carte
 const LOTS = new Map();
 function ajouterChunk(geo, mat, kind, nom, cle) {
@@ -463,10 +479,13 @@ meta.groups.forEach((g, gi) => {
     return;
   }
   const pos = new Float32Array(mapBuf, o, n * 3), S = g.model ? 1280 : 2048, pt = placeTex[g.tex];
+  // v14 : modèles à deux versions (bản nhiều mặt « pres » < 20 m, bản ít mặt « loin » au-delà) : numéro du modèle par triangle
+  let inst = null;
+  if (g.lod) { inst = new Int32Array(n / 3); let t0 = 0; for (const [k, c] of g.runs) { inst.fill(k, t0, t0 + c); t0 += c; } g.inst = inst; }
   for (let t = 0; t < n / 3; t++) {
     const i = t * 9, x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
-    const k = `${kind}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}`;
-    let l = LOTS.get(k); if (!l) LOTS.set(k, l = { cle: k, kind, tab: pt.tab, alpha: ti.alpha, model: g.model, parts: [], n: 0 });
+    const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}`;
+    let l = LOTS.get(k); if (!l) LOTS.set(k, l = { cle: k, kind, lod: g.lod, tab: pt.tab, alpha: ti.alpha, model: g.model, parts: [], n: 0 });
     let last = l.parts.at(-1); if (!last || last.g !== g) l.parts.push(last = { g, tris: [] });
     last.tris.push(t); l.n += 3;
   }
@@ -474,6 +493,7 @@ meta.groups.forEach((g, gi) => {
 const MATS = new Map();
 for (const l of LOTS.values()) {
   const m = l.n, P = new Float32Array(m * 3), U = new Float32Array(m * 2), N = new Int8Array(m * 4), L = new Float32Array(m * 2), C = new Float32Array(m);
+  const CE = l.lod ? new Float32Array(m * 3) : null;
   let v = 0;
   for (const { g, tris } of l.parts) {
     const n = g.count, o = g.offset, couche = placeTex[g.tex].couche;
@@ -485,6 +505,7 @@ for (const l of LOTS.values()) {
       U[v * 2] = uv[s * 2]; U[v * 2 + 1] = uv[s * 2 + 1]; L[v * 2] = lm[s * 2]; L[v * 2 + 1] = lm[s * 2 + 1];
       N[v * 4] = nor[s * 4]; N[v * 4 + 1] = nor[s * 4 + 1]; N[v * 4 + 2] = nor[s * 4 + 2];
       C[v] = couche;
+      if (CE) { const c = LODC[g.inst[t]]; CE[v * 3] = c[0]; CE[v * 3 + 1] = c[1]; CE[v * 3 + 2] = c[2]; }
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -493,16 +514,19 @@ for (const l of LOTS.values()) {
   geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(N, 4), 3, 0, true));
   geo.setAttribute('lmuv', new THREE.BufferAttribute(L, 2));
   geo.setAttribute('couche', new THREE.BufferAttribute(C, 1));
-  const mk = `${l.tab.w}x${l.tab.h}|${l.alpha ? 1 : 0}|${l.model ? 1 : 0}`;
+  if (CE) geo.setAttribute('centre', new THREE.BufferAttribute(CE, 3));
+  const mk = `${l.tab.w}x${l.tab.h}|${l.alpha ? 1 : 0}|${l.model ? 1 : 0}${l.lod ? '|' + l.lod : ''}`;
   let mat = MATS.get(mk);
   if (!mat) {
     mat = lmMaterial(null, l.model, l.tab.tex);
     if (l.alpha) { mat.alphaTest = 0.5; mat.side = THREE.DoubleSide; }
     if (l.model) mat.side = THREE.DoubleSide;
-    mat.customProgramCacheKey = () => 'tab' + (l.model ? 'M' : '') + (l.alpha ? 'A' : '');
+    mat.customProgramCacheKey = () => 'tab' + (l.model ? 'M' : '') + (l.alpha ? 'A' : '') + (l.lod || '');
+    if (l.lod) matLod(mat, l.lod);
     MATS.set(mk, mat);
   }
   ajouterChunk(geo, mat, l.kind, mk, l.cle);
+  if (l.lod) CHUNKS.at(-1).lod = l.lod;
 }
 for (const k in bitmaps) if (!texCache[k]) bitmaps[k].close?.();
 
@@ -541,6 +565,7 @@ function majVisibles() {
   for (const ch of CHUNKS) {
     const d = _cam.distanceTo(ch.c) - ch.r;
     let v = d < Math.min(xa, ch.dmax);
+    if (v && ch.lod === 'pres' && d >= U_LOD.uLodR.value) v = false;
     if (v && ch.kind === 'herbe' && !PERF.herbe) v = false;
     if (v && ligne && ch.bit >= 0 && !(ligne[ch.bit >> 3] & (1 << (ch.bit & 7)))) v = false;
     ch.mesh.visible = v;

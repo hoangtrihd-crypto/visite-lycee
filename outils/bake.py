@@ -487,6 +487,7 @@ def main(rmf, web1, out, wads, cstrike, S0=8.0, nrays=64):
         buf += struct.pack('<%db' % (4 * n), *[x for q in g['nrm'] for x in (round(q[0] * 127), round(q[1] * 127), round(q[2] * 127), 0)])
         buf += struct.pack('<%df' % (2 * n), *[x for p in lmuv[key] for x in p])
         meta_groups.append(dict(tex=g['tex'], opacity=g['opacity'], offset=o, count=n, model=g.get('model', False), additive=g.get('additive', False)))
+        if g.get('lod'): meta_groups[-1].update(lod=g['lod'], runs=g['runs'])
     co = len(buf); np_ = sum(len(p) for _, _, p in coll)
     for mn, mx, pl in coll: buf += struct.pack('<6fi', *mn, *mx, len(pl))
     po = len(buf)

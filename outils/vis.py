@@ -47,6 +47,7 @@ def chunk_keys(meta, buf):
         p = pos.astype(np.float64)
         cx = np.floor((((p[:, 0, 0] + p[:, 1, 0]) + p[:, 2, 0]) / 3) / S).astype(int)
         cz = np.floor((((p[:, 0, 2] + p[:, 1, 2]) + p[:, 2, 2]) / 3) / S).astype(int)
+        if g.get('lod'): kind += ':' + g['lod']          # v14 : bản nhiều mặt / ít mặt
         base = f"{kind}|{p2(t['w'])}x{p2(t['h'])}|{1 if t['alpha'] else 0}|{1 if g['model'] else 0}|"
         for a, b in set(zip(cx.tolist(), cz.tolist())):
             sel = (cx == a) & (cz == b)

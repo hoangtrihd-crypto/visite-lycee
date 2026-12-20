@@ -499,6 +499,7 @@ if __name__ == '__main__':
         DROP = DROP + bo_ho.DROP
         ENT_PRED = bo_ho.ent_pred
         BIG_EXTRA = ('R14_GACH', 'R14_PAVE', 'R14_KE')
+        import build as _b; _b.LOD = True
     import build, bake
     build.parse = bake.parse = patched_parse
     build.read_wad = bake.read_wad = read_wad

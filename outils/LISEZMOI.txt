@@ -41,3 +41,7 @@ lối vào lát đá, ghế đá nhiều kiểu, cây nhỏ (.mdl thu nhỏ : kh
   python3 -I outils/rue.py build <rmf> v14w <wads…> --cstrike <cstrike> --v14
   python3 -I outils/rue.py bake  <rmf> v14w v14out <wads…> --cstrike <cstrike> --width 4096 --hours 7 --sizes outils/luxels.npy --v14
   puis copier v14out/* (tex, map.json, map.txt, lieu.json) dans v14/ (code du jeu = v13, avec D = './').
+v14, bản ít mặt (outils/lod.py) : avec --v14, build.py fait pour chaque modèle .mdl de plus de 150 triangles une version
+« pres » (complète) et une version « loin » (≈ 30 % des triangles opaques par regroupement de sommets, ≈ 40 % des cartes de
+feuillage agrandies). map.json : groupes lod/runs + lodc (centres). game.js montre « pres » à moins de 20 m, « loin » au-delà
+(sommets écrasés dans le shader) ; lieu.js fait de même pour les liễu (40 % des rubans au-delà de 20 m). vis.py relancé.
