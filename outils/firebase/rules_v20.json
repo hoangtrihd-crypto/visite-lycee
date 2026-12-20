@@ -1,0 +1,87 @@
+{
+  "rules": {
+    "joueurs": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$msg": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() == auth.uid && newData.child('texte').isString() && newData.child('texte').val().length <= 300"
+      }
+    },
+    "invitations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$de": {
+          ".write": "auth != null && (auth.uid == $de || auth.uid == $uid)"
+        }
+      }
+    },
+    "signal": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$de": {
+          ".write": "auth != null && (auth.uid == $de || auth.uid == $uid)"
+        }
+      }
+    },
+    "parties": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$id": {
+        ".write": "auth != null && (!data.exists() || data.child('joueurs').child(auth.uid).exists())"
+      }
+    },
+    "dacau": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && (!data.exists() || data.child('joueurs').child(auth.uid).exists())"
+      }
+    },
+    "hs": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.child('ten').isString() && newData.child('ten').val().length <= 40"
+      }
+    },
+    "hoithoai": {
+      "$cid": {
+        ".read": "auth != null && data.child('thanhvien').child(auth.uid).exists()",
+        ".write": "auth != null && (data.exists() ? data.child('thanhvien').child(auth.uid).exists() : (newData.child('thanhvien').child(auth.uid).exists() && (newData.child('loai').val() == 'nhom' || $cid.contains(auth.uid))))"
+      }
+    },
+    "tinnhan": {
+      "$cid": {
+        ".read": "auth != null && root.child('hoithoai').child($cid).child('thanhvien').child(auth.uid).exists()",
+        "$mid": {
+          ".write": "auth != null && !data.exists() && newData.child('uid').val() == auth.uid && root.child('hoithoai').child($cid).child('thanhvien').child(auth.uid).exists()",
+          ".validate": "newData.child('texte').isString() && newData.child('texte').val().length <= 1000"
+        }
+      }
+    },
+    "cuachoi": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$cid": {
+          ".write": "auth != null && (auth.uid == $uid || root.child('hoithoai').child($cid).child('thanhvien').child(auth.uid).exists())"
+        }
+      }
+    },
+    "ghe": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && newData.child('uid').val() == auth.uid && newData.child('t').val() == now && (!data.exists() ? newData.child('t0').val() == now : ((now >= data.child('t0').val() + 86400000 && newData.child('t0').val() == now) || (data.child('uid').val() == auth.uid && now < data.child('t0').val() + 600000 && newData.child('t0').val() == data.child('t0').val())))",
+        ".validate": "newData.child('chu').isString() && newData.child('chu').val().length >= 1 && newData.child('chu').val().length <= 80 && newData.child('ten').isString() && newData.child('ten').val().length <= 40 && $id.matches(/^ghe[0-9]{1,2}$/)"
+      }
+    }
+  }
+}
