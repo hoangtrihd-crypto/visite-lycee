@@ -901,7 +901,11 @@ function majSan() {
   else n.innerHTML = `Chỗ này rộng khoảng <b>${SAN.libre >= 9 ? 'hơn 9' : SAN.libre.toFixed(1).replace('.', ',')} m</b> quanh tâm sân.`;
   if (joueurs.length && etat.phase !== 'jeu') placerCercle();
 }
-$('rayon').oninput = e => { SAN.R = +e.target.value; localStorage.setItem('dacau-rayon', SAN.R); majSan(); annoncerVue(); };
+$('rayon').oninput = e => {
+  if (reseau && !reseau.hote) { e.target.value = SAN.R; pop('Chỉ chủ sân đổi được bán kính'); return; }
+  SAN.R = +e.target.value; localStorage.setItem('dacau-rayon', SAN.R); majSan(); annoncerVue();
+  if (reseau) envoyerReglage();
+};
 
 // ---------------- en ligne : entrer, envoyer, recevoir ----------------
 // o = { centre (three, Hammer), a0, R, nb, niveau, ordre: [{ id, nom, cfg }], moiId, hote, envoyer, publier, quitter }
@@ -1032,10 +1036,37 @@ function nouvellePartie() {
   placerCercle(); servir(moi); majFantome(); annoncerVue();
 }
 function preparer() {   // menu ouvert : joueurs en place autour du centre, visibles derrière le menu
+  if (reseau) return;   // partie en ligne : on garde les joueurs (c'était le bug : ouvrir le menu ramenait une partie seule avec les bot)
   const cfg = JSON.stringify(choix);
   if (cfg !== config || !joueurs.length) { config = cfg; nouvellePartie(); }
 }
-document.querySelectorAll('.choix').forEach(div => div.addEventListener('click', () => { if (actif && !etat.enJeu) preparer(); }));
+document.querySelectorAll('.choix').forEach(div => { if (!div.closest('#ctMenu')) div.addEventListener('click', () => {
+  if (!actif) return;
+  if (reseau) { envoyerReglage(); return; }   // en ligne : le chủ sân change le nombre de bot / le niveau pour tout le monde
+  if (!etat.enJeu) preparer();
+}); });
+function envoyerReglage() {
+  if (!reseau) return;
+  if (!reseau.hote) { pop('Chỉ chủ sân đổi được số bot, mức chơi, bán kính'); return; }
+  crochets.reglage?.({ nb: choix.nb, niveau: choix.niveau, R: SAN.R });
+}
+// en ligne : réglages du chủ sân, reçus par tout le monde (lui compris)
+function appliquerReglage(r) {
+  if (!reseau || !r) return;
+  if (r.R && Math.abs(r.R - SAN.R) > 1e-3) { SAN.R = r.R; majSan(); }
+  if (r.niveau && NIVEAUX[r.niveau]) { etat.niveau = NIVEAUX[r.niveau]; etat.vitesse = etat.niveau.vitesse; }
+  const nb = Math.max(0, Math.min(3, r.nb | 0)), bots = joueurs.filter(j => j.id?.startsWith('pnj'));
+  if (bots.length !== nb) {
+    bots.forEach(j => { san.remove(j.objet, j.etiquette); j.perso.libere(); });
+    joueurs = joueurs.filter(j => !bots.includes(j));
+    PNJ.slice(0, nb).forEach((p, i) => { const j = creerJoueur(p.nom, structuredClone(p.cfg), false); j.id = 'pnj' + i; j.distant = !reseau.hote; j.reel = false; joueurs.push(j); });
+    etat.cible = joueurs.find(x => !x.humain) || null;
+    placerCercle(); majFantome();
+    if (reseau.hote) servir(moi); else { etat.phase = 'attente'; }
+    pop(nb ? `${nb} bot cùng chơi` : 'Không có bot');
+    annoncerVue();
+  }
+}
 function ouvrirMenu(texteGo = 'Chơi') {
   etat.enJeu = false; touches.clear(); majReg(); majCB();
   $('ecran').style.display = 'flex'; $('dcGo').textContent = texteGo;
@@ -1071,7 +1102,7 @@ function sortir() {   // retour à la visite, là où se trouve mon personnage
 }
 $('dcGo').onclick = () => {
   $('ecran').style.display = 'none'; document.body.classList.remove('cbmenu');
-  preparer(); etat.enJeu = true;
+  preparer(); etat.enJeu = true;   // en ligne, preparer ne fait rien : on reprend la même partie
   if (vr.on) debutVR();
   try { audio().resume(); } catch {}
 };
@@ -1205,7 +1236,7 @@ const api = {
     niveau: Object.keys(NIVEAUX).find(k => NIVEAUX[k] === etat.niveau) || 'normal', enLigne: !!reseau }),
   get actif() { return actif; }, get enJeu() { return etat.enJeu; }, entrer, sortir, image, soleil, ouvrirMenu, debutVR, finVR,
   recaler: () => { if (enVR && moi) yawCB = lacetVersCentre() - (ctx.cb.got ? lacet(ctx.cb.q) : 0); },
-  entrerEnLigne, recevoirEvt, recevoirEtats, joueurParti,
+  entrerEnLigne, recevoirEvt, recevoirEtats, joueurParti, appliquerReglage,
   passe: () => { if (etat.enJeu) frapper(moi, 'passe'); }, tang: () => { if (etat.enJeu) frapper(moi, 'tang'); },
   majReglages: () => majReg(),
 };

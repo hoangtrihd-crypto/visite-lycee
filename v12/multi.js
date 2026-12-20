@@ -11,7 +11,7 @@ import { jeu as jeuDe } from './jeux/jeux.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // version du code : deux machines avec des versions différentes (cache du navigateur) ne jouent pas bien ensemble
-const VERSION = '2026-12-19c';
+const VERSION = '2026-12-20a';
 const VANG = 15 * 60000;   // đứng yên 15 phút : cho ra khỏi trường (anh LE)
 const MAY = (() => {   // loại máy + trình duyệt, hiện trong danh sách (phím O)
   const u = navigator.userAgent;
@@ -441,7 +441,7 @@ export function initMulti(ctx) {
     const id = R.push('dacau', {
       type: 'dacau', joueurs: { [de]: 'hote', [moiUid]: 'invite' },
       ordre: [{ id: de, nom: a.d.nom || '?', cfg: a.d.cfg || {} }, { id: moiUid, nom, cfg: cfgPublic() }],
-      centre: hc.map(v => Math.round(v * 10) / 10), a0, R: isFinite(Rs) && Rs > 0 ? Rs : 2.8, nb: 0, niveau: inv.niveau || 'normal', t: R.heure(),
+      centre: hc.map(v => Math.round(v * 10) / 10), a0, R: isFinite(Rs) && Rs > 0 ? Rs : 2.8, nb: Math.max(0, Math.min(3, inv.nb | 0)), niveau: inv.niveau || 'normal', t: R.heure(),
     });
     R.set(`invitations/${de}/${moiUid}`, { type: 'reponse', ok: true, jeu: 'dacau', partie: id, nom, t: R.heure() });
     rejoindreDaCau(id);
@@ -486,6 +486,7 @@ export function initMulti(ctx) {
     };
     stops.push(R.ecouter(`dacau/${id}/evts`, { ajout: (k, e) => { if (e && e.t >= debut) ctx.DC.recevoirEvt(e, (R.heure() - e.t) / 1000); } }));
     stops.push(R.ecouter(`dacau/${id}/etats`, { valeur: v => { if (!lien.ouvert) ctx.DC.recevoirEtats(v, R.heure()); } }));
+    stops.push(R.ecouter(`dacau/${id}/reglage`, { valeur: r => { if (r && partie?.id === id) ctx.DC.appliquerReglage(r); } }));
     stops.push(R.ecouter(`dacau/${id}/parti`, { ajout: uid => { if (uid !== moiUid) finParAutre(uid, id, p.joueurs[uid] === 'hote'); } }));
     stops.push(R.ecouter(`dacau/${id}/joueurs`, { valeur: v => { if (!v && partie?.id === id) finParAutre(adv, id, true); } }));   // partie effacée
     publier(true);
@@ -575,6 +576,7 @@ export function initMulti(ctx) {
     delete c.visage; return c;
   }
   ctx.DC?.brancher({
+    reglage(r) { if (R && partie?.jeu === 'dacau' && partie.hote) R.set(`dacau/${partie.id}/reglage`, r); },
     vueSan(v) {
       if (!R) return;
       if (!v) {   // fin de mon sân
@@ -656,7 +658,6 @@ export function initMulti(ctx) {
   function xinVao(id) {
     const s = vus.get(id); if (!R || !s?.joueurs) return;
     const hote = Object.keys(s.joueurs).find(u => s.joueurs[u] === 'hote'); if (!hote) return;
-    if (Object.keys(s.joueurs).length >= 4) { ctx.indice('Sân này đã đủ 4 người.', 3000); return; }
     R.set(`invitations/${hote}/${moiUid}`, { type: 'xin', jeu: 'dacau', san: id, nom, t: R.heure() });
     const n = autres.get(hote)?.d?.nom || 'chủ sân';
     ctx.indice(`Đã xin ${n} cho vào đá cùng. Chờ trả lời…`, 4000);
@@ -675,7 +676,7 @@ export function initMulti(ctx) {
     const id = R.push('dacau', {
       type: 'dacau', joueurs: joueursP, ordre,
       centre: ctx.versHammer(info.centre).map(v => Math.round(v * 10) / 10), a0: info.a0, R: info.R,
-      nb: Math.min(info.nb, Math.max(0, 4 - ordre.length)), niveau: info.niveau, t: R.heure(),
+      nb: info.nb, niveau: info.niveau, t: R.heure(),
     });
     for (const u of [...anciens, de]) R.set(`invitations/${u}/${moiUid}`, { type: 'reponse', ok: true, jeu: 'dacau', partie: id, nom, t: R.heure() });
     if (partie?.jeu === 'dacau') partie.migre = true;
