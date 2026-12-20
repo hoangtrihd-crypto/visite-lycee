@@ -1,0 +1,74 @@
+[
+ {
+  "id": "entree",
+  "titre": "Cổng trường",
+  "texte": "Nội dung sẽ bổ sung: lịch sử cổng trường, giờ giấc, một kỷ niệm ngày khai giảng…",
+  "x": 1180,
+  "y": 640,
+  "z": 54,
+  "rayon": 120
+ },
+ {
+  "id": "hall",
+  "titre": "Sảnh đón",
+  "texte": "Nội dung sẽ bổ sung: biển tên Nguyễn Trãi, cầu thang lớn, nơi đón học sinh…",
+  "x": 716,
+  "y": 705,
+  "z": 60,
+  "rayon": 130
+ },
+ {
+  "id": "cour",
+  "titre": "Sân trường",
+  "texte": "Nội dung sẽ bổ sung: giờ ra chơi ở đây, chào cờ, tập trung… Thử bấm K để đá cầu (chọn chỗ rộng, ví dụ khoảng sân phía tây).",
+  "x": 165,
+  "y": 966,
+  "z": 100,
+  "rayon": 150
+ },
+ {
+  "id": "escalier",
+  "titre": "Cầu thang dãy nhà phía nam",
+  "texte": "Nội dung sẽ bổ sung: cầu thang này lên đâu, tầng trên có những phòng nào…",
+  "x": -281,
+  "y": 350,
+  "z": 110,
+  "rayon": 110
+ },
+ {
+  "id": "angle",
+  "titre": "Dãy nhà ở góc",
+  "texte": "Nội dung sẽ bổ sung: dãy nhà này dùng làm gì, ai làm việc ở đây…",
+  "x": -1234,
+  "y": 840,
+  "z": 64,
+  "rayon": 140
+ },
+ {
+  "id": "rue",
+  "titre": "Phố trong khu",
+  "texte": "Nội dung sẽ bổ sung: những ngôi nhà ống, cửa hàng, cuộc sống trên phố…",
+  "x": -2895,
+  "y": 1033,
+  "z": 54,
+  "rayon": 160
+ },
+ {
+  "id": "thanhnien",
+  "titre": "Phố Thanh Niên",
+  "texte": "Hai đoạn 100 m dọc hồ Bạch Đằng: phía bắc ngã tư Canh Nông, và phía nam trường (cùng phố ngang). Đường và bờ hồ lấy theo OpenStreetMap; mặt tiền phía tây được vẽ lại từng nhà theo ảnh Street View (tháng 6/2025): số tầng, màu sắc, rèm, cổng, ban công, cửa sổ lồi, biển hiệu (chữ chung chung), công trình đang xây và ngõ.",
+  "x": 1360,
+  "y": 3900,
+  "z": 54,
+  "rayon": 160
+ },
+ {
+  "id": "quangtrung",
+  "titre": "Ngã tư Quang Trung",
+  "texte": "Phía tây trường, phố Canh Nông kéo dài đến ngã tư Quang Trung (cách Hai Bà Trưng 85 m, đúng tỉ lệ thật), rồi thành phố Nguyễn Văn Tố dài 190 m, đến phố tiếp theo. Phố Quang Trung lệch 11,5° so với hướng bắc, như trên OpenStreetMap. 91 mặt tiền (nhà ống, trường THCS, trường mầm non, chùa, cơ quan) được vẽ lại theo ảnh Street View tháng 6/2025: số tầng, màu, rèm, ban công, biển hiệu (chữ chung chung).",
+  "x": -6242,
+  "y": 1836,
+  "z": 54,
+  "rayon": 220
+ }
+]
