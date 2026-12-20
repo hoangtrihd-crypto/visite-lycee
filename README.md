@@ -44,6 +44,16 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
 - `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
 
+## v13 — mượt hơn (performances)
+
+`/v13/` = la v12 (même jeu, même salle Firebase) dessinée plus légèrement :
+- textures regroupées en `DataArrayTexture` (une par taille puissance de 2) → beaucoup moins de dessins par image (≈3–5× moins que la v12) ;
+- map découpée en morceaux par case (2048 unités les murs, 1280 les modèles) → seuls les morceaux devant la caméra et dans le « tầm nhìn » sont dessinés ; petits objets et herbe disparaissent plus tôt ;
+- table de visibilité précalculée `v13/vis.bin` (comme le vis de CS 1.6) : `python3 -I outils/vis.py v6 v13/vis.bin` (~5 min, embreex) ; à refaire si le découpage de `game.js` change ;
+- reflet du lac : seulement si l'eau est à l'écran, sans petits objets ni herbe, plus de boucle « l'eau se reflète elle-même » ;
+- panneau Cài đặt → « Hiệu năng » : độ phân giải, tầm nhìn, phản chiếu hồ (đẹp / nhẹ / tắt), cỏ nhỏ, bóng nhân vật, bỏ vật bị che ;
+- bảng thông số (FPS, giật, lần vẽ, tam giác, GPU) : touche I ou F3 (aussi ajouté à la v12 pour comparer, `thongso.js`).
+
 ## v12 — chơi nhiều người (multijoueur)
 
 `/v12/` : v11 + plusieurs joueurs dans la map (Firebase, projet `nths-50520`, Realtime Database asia-southeast1, connexion anonyme).

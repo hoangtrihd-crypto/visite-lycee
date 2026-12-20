@@ -12,6 +12,7 @@ import { initDaCau } from './dacau.js';
 import { initCoTuong } from './cotuong_map.js';
 import { initMulti } from './multi.js';
 import { initTables } from './tables.js';
+import { initThongSo } from './thongso.js';
 
 const $ = id => document.getElementById(id);
 let DC = null, CT = null, MU = null, TB = null;   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
@@ -1153,7 +1154,9 @@ function syncCamera() {
   }
   rig.updateMatrixWorld(true); camera.getWorldPosition(camPos);
 }
+const TS = initThongSo(renderer);
 function frame(now) {
+  TS.moiKhung();
   now = now || performance.now();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frameDt = dt;
   if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif) { for (let s = 0; s < 2; s++) update(dt / 2); checkPoi(); checkSouv(); }
