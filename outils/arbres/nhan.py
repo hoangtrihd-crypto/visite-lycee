@@ -26,7 +26,7 @@ VENT = '--vent' in sys.argv
 opt = lambda n, d: next((float(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--' + n + '=')), d)
 NHE = '--nhe' in sys.argv
 PHANG = '--cong' not in sys.argv
-LATO = opt('lato', 1.6 if NHE else 1.25)
+LATO = opt('lato', 1.0 if NHE else 1.25)
 QUA = opt('qua', 0.0)
 NLA = opt('nla', 0.55 if NHE else 1.0)        # densité de feuilles par bouquet
 SUPPORT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--support=')), None)
@@ -137,6 +137,82 @@ def tex_feuilles():
     img[~a, :3] = img[a][:, :3].mean(0) * 0.8
     return Image.fromarray(img.clip(0, 255).astype(np.uint8), 'RGBA')
 
+def tex_qua():
+    """Atlas 512×512 : 2 chùm quả nhãn (256×512 chacune) vues de côté : rafle ramifiée,
+    20-35 fruits ronds brun clair (vỏ nhãn) ombrés, sur fond transparent."""
+    rng = np.random.default_rng(21)
+    S = 2; W, H = 256 * S, 512 * S
+    img = np.zeros((512, 512, 4), np.float32)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    for c in range(2):
+        col = np.zeros((H, W, 3), np.float32); al = np.zeros((H, W), np.float32); z = np.full((H, W), -1e9, np.float32)
+        def trait(x0, y0, x1, y1, w):
+            d = np.array([x1 - x0, y1 - y0]); L = np.hypot(*d); d = d / L
+            t = np.clip(((xx - x0) * d[0] + (yy - y0) * d[1]) / L, 0, 1)
+            dist = np.hypot(xx - (x0 + t * L * d[0]), yy - (y0 + t * L * d[1]))
+            m = dist < w
+            col[m] = (96, 84, 52); al[m] = 1
+        top = (W / 2, 4 * S); bas = (W / 2 + rng.normal(0, 10 * S), H * 0.86)
+        trait(*top, *bas, 2.2 * S)
+        fruits = []
+        for k in range(int(rng.integers(6, 9))):          # rameaux latéraux de la grappe
+            t = 0.15 + 0.7 * k / 8
+            px = top[0] + (bas[0] - top[0]) * t; py = top[1] + (bas[1] - top[1]) * t
+            sd = 1 if k % 2 else -1
+            lg = (1 - t) ** 0.5 * W * 0.25
+            trait(px, py, px + sd * lg, py + lg * 0.6, 1.3 * S)
+        nf = int(rng.integers(45, 65))
+        for j in range(nf):                                 # grappe dense, plus large en haut
+            t = rng.uniform(0.08, 0.92) ** 0.8
+            cy = top[1] + (bas[1] - top[1]) * t + 14 * S
+            half = (W * 0.36) * (1 - 0.75 * t) ** 0.8
+            fruits.append((W / 2 + rng.uniform(-1, 1) * half, cy))
+        for (fx, fy) in fruits:
+            r = rng.uniform(12, 14.5) * S
+            d2 = ((xx - fx) ** 2 + (yy - fy) ** 2) / r ** 2
+            m = d2 < 1
+            h = np.sqrt(np.clip(1 - d2, 0, 1))
+            depth = h * r + rng.uniform(0, 3 * S)
+            m = m & (depth > z)
+            lum = 0.55 + 0.45 * np.clip((-(xx - fx) * 0.5 - (yy - fy) * 0.6) / r * 0.7 + h * 0.6, 0, 1)
+            base = np.array([196, 154, 86]) * rng.uniform(0.88, 1.08)
+            cc = base[None, None] * lum[..., None]
+            cc += 30 * np.exp(-(((xx - fx + 0.35 * r) ** 2 + (yy - fy + 0.4 * r) ** 2) / (0.18 * r) ** 2))[..., None]
+            col[m] = cc[m]; al[m] = 1; z = np.where(m, depth, z)
+        cell = np.concatenate([col, al[..., None] * 255], -1).reshape(512, S, 256, S, 4).mean((1, 3))
+        img[:, c * 256:(c + 1) * 256] = cell
+    a = img[..., 3] > 127
+    img[~a, :3] = (150, 120, 70)
+    return Image.fromarray(img.clip(0, 255).astype(np.uint8), 'RGBA')
+
+def tex_bouquets(feu):
+    """Atlas 1024×1024 : 4 bouquets (512×512) de 7-9 feuilles composées vues d'en haut,
+    rayonnant depuis le centre (le pétiole au centre) ; pour la version légère."""
+    rng = np.random.default_rng(31)
+    out = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+    cells = [feu.crop(((i % NCOL) * CW, (i // NCOL) * CH, (i % NCOL + 1) * CW, (i // NCOL + 1) * CH)) for i in range(8)]
+    proba_b = PROBA.copy(); proba_b[6:] *= 0.5; proba_b /= proba_b.sum()
+    for b in range(4):
+        cell = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+        n = int(rng.integers(7, 10)); a0 = rng.uniform(0, 360)
+        jeune = b == 3
+        for k in range(n):
+            i = int(rng.choice(8, p=proba_b))
+            if jeune and k % 2 == 0: i = int(rng.choice([4, 5]))
+            if not jeune and i in (4, 5) and rng.random() < 0.6: i = int(rng.integers(0, 4))
+            Lp = int(250 * rng.uniform(0.85, 1.0)); Wp = int(Lp * CW / CH)
+            ecr = rng.uniform(0.7, 1.0)                     # raccourci (feuille qui retombe)
+            f = cells[i].resize((Wp, max(8, int(Lp * ecr))), Image.LANCZOS)
+            can = Image.new('RGBA', (600, 600), (0, 0, 0, 0))
+            can.paste(f, (300 - Wp // 2, 300 - f.size[1]), f)   # base au centre, pointe vers le haut
+            can = can.rotate(a0 + k * 360 / n + rng.normal(0, 10), resample=Image.BICUBIC)
+            cell.alpha_composite(can.crop((44, 44, 556, 556)))
+        out.paste(cell, ((b % 2) * 512, (b // 2) * 512))
+    arr = np.asarray(out).astype(np.float32)
+    a = arr[..., 3] > 127
+    arr[~a, :3] = arr[a][:, :3].mean(0) * 0.8
+    return Image.fromarray(arr.clip(0, 255).astype(np.uint8), 'RGBA')
+
 def tex_ecorce(w=256, h=512):
     """Écorce de nhãn : gris-brun, rugueuse, petites plaques / fissures longitudinales irrégulières."""
     rng = np.random.default_rng(5)
@@ -166,7 +242,7 @@ class Mesh:
         return c(s.p), c(s.n), c(s.uv), c(s.i), c(s.os), c(s.w), c(s.m)
 
 bark, leaves, fruits, than = Mesh(), Mesh(), Mesh(), Mesh()
-TEX_THAN = None
+TEX_THAN = None; THAN_COL = None
 OS = []     # par branche secondaire : pivot, direction horizontale, portée
 
 def unit(v): return np.asarray(v, float) / max(np.linalg.norm(v), 1e-9)
@@ -247,6 +323,8 @@ def feuille(base, e, os_, L):
 
 def bouquet(p, d, os_):
     """Bouquet de feuilles composées alternes serrées sur les 25 derniers cm du rameau."""
+    if NHE:
+        carte(p, d, os_); carte(p + R.normal(0, 0.15, 3), d, os_, False); return
     d = unit(d)
     n = max(2, int(round(R.integers(6, 11) * NLA)))
     u, v = frame(d)
@@ -264,35 +342,46 @@ def bouquet(p, d, os_):
     if QUA > 0 and R.random() < QUA * (0.5 + 0.8 * max(0, unit(p - C_COUR)[1] + 0.2)):
         chum_qua(p, os_)
 
-OCTA = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], np.float32)
-OCTA_I = [0, 2, 4, 0, 4, 3, 0, 3, 5, 0, 5, 2, 1, 4, 2, 1, 3, 4, 1, 5, 3, 1, 2, 5]
 def chum_qua(p, os_):
-    """Grappe de nhãn : rafle qui pend du bout du rameau, 15-35 fruits ronds (Ø 2-2,5 cm)."""
-    top = p + np.array([0, -0.02, 0])
-    Lr = R.uniform(0.22, 0.34)
-    dirr = unit(np.array([R.normal(0, 0.25), -1, R.normal(0, 0.25)]))
-    bas = top + dirr * Lr
-    tube([top, top + dirr * Lr * 0.5, bas], [0.007, 0.005, 0.003], 3, os_)
-    nfr = int(R.integers(15, 36))
-    P, N, I = [], [], []
-    for k in range(nfr):
-        t = R.uniform(0.15, 1.0)
-        c = top + dirr * Lr * t
-        rr = 0.03 + 0.07 * (1 - t) ** 0.7                 # grappe plus large en haut
-        az = R.uniform(0, 2 * math.pi)
-        c = c + np.array([math.cos(az), 0, math.sin(az)]) * rr * R.uniform(0.3, 1.0) + np.array([0, -0.02, 0])
-        r = R.uniform(0.010, 0.0125)
-        b = len(P)
-        P += list(c + OCTA * r * np.array([1, 0.95, 1])); N += list(OCTA)
-        I += [b + i for i in OCTA_I]
-    fruits.add(P, N, np.zeros((len(P), 2)), I, os_, poids(P, os_))
+    """Grappe de nhãn = 2 cartes verticales croisées (4 triangles), texture tex_qua()."""
+    w = R.uniform(0.26, 0.34); h = w * 2
+    top = p + np.array([0, -0.03, 0])
+    az = R.uniform(0, math.pi)
+    c = int(R.integers(0, 2)); u0, u1 = c * 0.5 + 0.004, c * 0.5 + 0.496
+    for k in range(2):
+        e = np.array([math.cos(az + k * math.pi / 2), 0, math.sin(az + k * math.pi / 2)]) * w / 2
+        P = [top - e, top + e, top - e - [0, h, 0], top + e - [0, h, 0]]
+        nn = unit(np.cross(e, [0, 1, 0]))
+        fruits.add(P, [nn] * 4, [(u0, 0), (u1, 0), (u0, 1), (u1, 1)], [0, 2, 1, 1, 2, 3], os_, poids(P, os_))
+
+def carte(p, d, os_, fruit=True):
+    """Version légère : un bouquet = 1 carte (2 triangles) texturée par tex_bouquets()."""
+    o = unit(np.array([d[0], 0, d[2]]) + 1e-6)
+    t = math.radians(R.uniform(10, 75))
+    n = unit(np.array([0, math.cos(t), 0]) + o * math.sin(t))
+    a, b = frame(n); r = R.uniform(0, 2 * math.pi)
+    a, b = math.cos(r) * a + math.sin(r) * b, -math.sin(r) * a + math.cos(r) * b
+    sz = R.uniform(0.75, 1.0) * (1.35 if SAU else 1.0) * LATO
+    c = p + o * 0.1
+    P = [c - a * sz / 2 - b * sz / 2, c + a * sz / 2 - b * sz / 2, c - a * sz / 2 + b * sz / 2, c + a * sz / 2 + b * sz / 2]
+    k = int(R.integers(0, 4)) if R.random() < 0.85 or SAU else 3
+    if SAU and k == 3 and R.random() < 0.5: k = int(R.integers(0, 3))
+    u0, v0 = (k % 2) * 0.5, (k // 2) * 0.5
+    UV = [(u0 + 0.002, v0 + 0.002), (u0 + 0.498, v0 + 0.002), (u0 + 0.002, v0 + 0.498), (u0 + 0.498, v0 + 0.498)]
+    nn = unit(0.6 * n + 0.4 * unit(c - C_COUR))
+    M = np.zeros((4, 2, 3), np.float32)
+    for j in range(2):
+        M[:, j] = n * R.uniform(-1, 1, 4)[:, None] * sz * 0.12
+    leaves.add(P, [nn] * 4, UV, [0, 2, 1, 1, 2, 3], os_, poids(P, os_), M)
+    if fruit and QUA > 0 and not SAU and R.random() < 0.6 * QUA * (0.5 + 0.8 * max(0, unit(p - C_COUR)[1] + 0.2)):
+        chum_qua(p + o * 0.15, os_)
 
 def branche(p0, d, L, r0, prof, os_):
     """Branche montante qui s'étale vers l'extérieur de la couronne ; rameaux latéraux,
     fourche au bout ; bouquet de feuilles au bout des rameaux fins."""
     if prof == 1 and VENT_OS:
         OS.append((p0.copy(), unit(np.array([d[0], 0, d[2]]) + 1e-6), L * 2.2 + 0.5)); os_ = len(OS)
-    nseg = [5, 4, 3, 2, 2, 2][prof]
+    nseg = ([3, 3, 2, 2, 1, 1] if NHE else [5, 4, 3, 2, 2, 2])[prof]
     pts, rad = [p0.copy()], [r0]
     p = p0.copy(); dd = unit(d)
     for k in range(1, nseg + 1):
@@ -304,7 +393,9 @@ def branche(p0, d, L, r0, prof, os_):
         dd = unit(dd + trop + R.normal(0, 0.07, 3))
         p = p + dd * L / nseg
         pts.append(p.copy()); rad.append(max(r0 * (1 - 0.4 * f), 0.006))
-    tube(pts, rad, [8, 6, 4, 3, 3, 3][prof], os_)
+    if not (NHE and prof >= 4): tube(pts, rad, ([6, 4, 3, 3, 3, 3] if NHE else [8, 6, 4, 3, 3, 3])[prof], os_)
+    if NHE and prof >= 2:
+        for q in pts[1:]: bouquet(q, dd, os_)
     fin = dans_couronne(p) > 1.0 or prof >= PROF_MAX
     if prof >= 2 or fin:
         bouquet(p, dd, os_)
@@ -324,7 +415,7 @@ def branche(p0, d, L, r0, prof, os_):
         branche(p, nd, L * R.uniform(0.62, 0.8), rad[-1] * 0.78, prof + 1, os_)
 
 VENT_OS = True
-PROF_MAX = 5 if not NHE else 4
+PROF_MAX = 5
 if SUPPORT:
     # tronc + charpente faits par Tripo (GLB sans feuilles) : mis à l'échelle (CAO m de haut), pied en (0,0,0),
     # couronne élargie de ETIRE au-dessus de la fourche ; bouquets de feuilles sur les sommets des rameaux
@@ -332,8 +423,13 @@ if SUPPORT:
     sc_ = trimesh.load(SUPPORT)
     g = sc_.to_geometry() if hasattr(sc_, 'to_geometry') else sc_
     V = np.asarray(g.vertices, float); F = np.asarray(g.faces)
-    UVt = np.asarray(g.visual.uv, float) * [1, -1] + [0, 1];   # trimesh retourne v
-    TEX_THAN = g.visual.material.baseColorTexture
+    COLT = None
+    if hasattr(g.visual, 'uv') and g.visual.uv is not None:
+        UVt = np.asarray(g.visual.uv, float) * [1, -1] + [0, 1];   # trimesh retourne v
+        TEX_THAN = g.visual.material.baseColorTexture
+    else:        # tronc allégé (than_nhe.py) : couleurs de sommets
+        COLT = np.asarray(g.visual.vertex_colors)[:, :4].astype(float); COLT[:, :3] = (COLT[:, :3] / 255) ** 2.2 * 255; COLT = COLT.round().astype(np.uint8);   # sRGB -> linéaire (COLOR_0)
+        UVt = np.zeros((len(g.vertices), 2))
     V -= [0, V[:, 1].min(), 0]
     V *= CAO / V[:, 1].max()
     pied = V[V[:, 1] < 0.3]; V -= [pied[:, 0].mean(), 0, pied[:, 2].mean()]
@@ -346,7 +442,18 @@ if SUPPORT:
     rr = np.hypot(V[:, 0], V[:, 2]); H = V[:, 1].max()
     C_COUR = np.array([0, 0.62 * H, 0]); R_COUR = np.array([rr.max(), 0.4 * H, rr.max()])
     # sommets des rameaux : loin de l'axe ou en haut, pas sur le tronc
-    cand = V[((rr > 0.33 * rr.max()) | (V[:, 1] > 0.80 * H)) & (rr > 0.8) & (V[:, 1] > 0.38 * H)]
+    PTS = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--points=')), None)
+    if PTS:      # points d'accroche pris sur le tronc complet (le tronc allégé a trop peu de sommets)
+        g2 = trimesh.load(PTS); g2 = g2.to_geometry() if hasattr(g2, 'to_geometry') else g2
+        V2 = np.asarray(g2.vertices, float); V2 -= [0, V2[:, 1].min(), 0]; V2 *= CAO / V2[:, 1].max()
+        p2 = V2[V2[:, 1] < 0.3]; V2 -= [p2[:, 0].mean(), 0, p2[:, 2].mean()]
+        k2 = 1 + (ETIRE - 1) * np.clip((V2[:, 1] / CAO - 0.25) / 0.3, 0, 1) ** 2
+        V2[:, 0] *= k2; V2[:, 2] *= k2; V2[:, 1] -= 0.05
+    else:
+        V2 = V
+    rr2 = np.hypot(V2[:, 0], V2[:, 2])
+    cand = V2[((rr2 > 0.33 * rr.max()) | (V2[:, 1] > 0.80 * H)) & (rr2 > 0.8) & (V2[:, 1] > 0.38 * H)]
+    _ = V[((rr > 0.33 * rr.max()) | (V[:, 1] > 0.80 * H)) & (rr > 0.8) & (V[:, 1] > 0.38 * H)]
     R.shuffle(cand)
     choisis, grille = [], set()
     for q in cand:
@@ -374,6 +481,7 @@ if SUPPORT:
     than.p.append(V.astype(np.float32)); than.n.append(N.astype(np.float32)); than.uv.append(UVt.astype(np.float32))
     than.i.append(F.ravel().astype(np.uint32)); than.os.append(osv.astype(np.int32)); than.w.append(wv.astype(np.float32))
     than.m.append(np.zeros((len(V), 2, 3), np.float32))
+    THAN_COL = COLT
     for q, j in zip(choisis, lab):
         o = np.array([q[0], 0, q[2]]); o = unit(o + R.normal(0, 0.35, 3) * [1, 0, 1]) if np.linalg.norm(o) > 0.1 else unit(R.normal(0, 1, 3) * [1, 0, 1])
         bouquet(q + o * 0.12, o + np.array([0, R.uniform(0.2, 0.7), 0]), j + 1)
@@ -442,9 +550,12 @@ if VENT:
     jroot = 1 + len(LISTE)
 for name, m, mat in LISTE:
     P, N, UV, I, OSV, W, MT = m.arrays()
-    N = N / np.linalg.norm(N, axis=1, keepdims=True)
+    N = np.nan_to_num(N); nl = np.linalg.norm(N, axis=1, keepdims=True); N = np.where(nl > 1e-6, N / np.maximum(nl, 1e-9), [0, 1, 0])
     attr = {'POSITION': acc(P, 'VEC3', 5126, 34962), 'NORMAL': acc(N.astype(np.float32), 'VEC3', 5126, 34962)}
-    if name != 'qua': attr['TEXCOORD_0'] = acc(UV, 'VEC2', 5126, 34962)
+    if name == 'than' and THAN_COL is not None:
+        attr['COLOR_0'] = acc(np.ascontiguousarray(THAN_COL), 'VEC4', 5121, 34962); accs[attr['COLOR_0']]['normalized'] = True
+    else:
+        attr['TEXCOORD_0'] = acc(UV, 'VEC2', 5126, 34962)
     prim = {'attributes': attr, 'indices': acc(I, 'SCALAR', 5125, 34963), 'material': mat}
     mesh = {'name': name, 'primitives': [prim]}
     node = {'name': name, 'mesh': len(meshes)}
@@ -514,7 +625,9 @@ if VENT:
             chans.append({'sampler': len(samps) - 1, 'target': {'node': mesh_nodes['la'], 'path': 'weights'}})
         anims.append({'name': nom, 'channels': chans, 'samplers': samps})
 
-img_b = view(jpg(tex_ecorce())); img_f = view(png(tex_feuilles()))
+FEU = tex_feuilles()
+img_b = view(jpg(tex_ecorce())); img_f = view(png(tex_bouquets(FEU) if NHE else FEU))
+img_q = view(png(tex_qua())) if fruits.p else img_b
 img_t = view(jpg(TEX_THAN.convert('RGB'))) if TEX_THAN is not None else img_b
 P_all = np.concatenate([m.arrays()[0] for _, m, _ in LISTE])
 gl = {
@@ -525,12 +638,14 @@ gl = {
         {'name': 'la_nhan', 'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'doubleSided': True,
          'emissiveTexture': {'index': 1}, 'emissiveFactor': [0.22, 0.24, 0.18],
          'pbrMetallicRoughness': {'baseColorTexture': {'index': 1}, 'metallicFactor': 0, 'roughnessFactor': 0.5}},
-        {'name': 'qua_nhan', 'pbrMetallicRoughness': {'baseColorFactor': [0.55, 0.40, 0.20, 1], 'metallicFactor': 0, 'roughnessFactor': 0.75}},
-        {'name': 'than_tripo', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 2}, 'metallicFactor': 0, 'roughnessFactor': 1}}],
+        {'name': 'qua_nhan', 'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'doubleSided': True,
+         'pbrMetallicRoughness': {'baseColorTexture': {'index': 3}, 'metallicFactor': 0, 'roughnessFactor': 0.7}},
+        ({'name': 'than_tripo', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 2}, 'metallicFactor': 0, 'roughnessFactor': 1}} if THAN_COL is None else
+         {'name': 'than_tripo', 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 1}})],
     'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497},
                  {'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}],
-    'images': [{'bufferView': img_b, 'mimeType': 'image/jpeg'}, {'bufferView': img_f, 'mimeType': 'image/png'}, {'bufferView': img_t, 'mimeType': 'image/jpeg'}],
-    'textures': [{'sampler': 0, 'source': 0}, {'sampler': 1, 'source': 1}, {'sampler': 1, 'source': 2}],
+    'images': [{'bufferView': img_b, 'mimeType': 'image/jpeg'}, {'bufferView': img_f, 'mimeType': 'image/png'}, {'bufferView': img_t, 'mimeType': 'image/jpeg'}, {'bufferView': img_q, 'mimeType': 'image/png' if fruits.p else 'image/jpeg'}],
+    'textures': [{'sampler': 0, 'source': 0}, {'sampler': 1, 'source': 1}, {'sampler': 1, 'source': 2}, {'sampler': 1, 'source': 3}],
     'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}],
 }
 if skins: gl['skins'] = skins
@@ -545,4 +660,5 @@ with open(out, 'wb') as f:
     f.write(struct.pack('<II', len(bin_), 0x004E4942)); f.write(bin_)
 ext = P_all.max(0) - P_all.min(0)
 print(f'{out}: {stats} triangles, {len(leaves.p)} feuilles, {NB} os, taille {ext.round(1)} m, haut {P_all[:,1].max():.1f} m, {(12+8+len(js)+8+len(bin_))//1024} Ko')
-if '--tex' in sys.argv: tex_feuilles().save(out.replace('.glb', '_tex.png'))
+if '--tex' in sys.argv:
+    FEU.save(out.replace('.glb', '_tex.png')); tex_bouquets(FEU).save(out.replace('.glb', '_bq.png')); tex_qua().save(out.replace('.glb', '_qua.png'))
