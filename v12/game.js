@@ -1083,6 +1083,7 @@ function prepDaCau() {
   renderer.shadowMap.enabled = true;
 }
 for (const id of ['btnDaCau', 'btnDaCau2']) $(id)?.addEventListener('click', batDauDaCau);
+$('btnPlus')?.addEventListener('click', () => { const on = document.body.classList.toggle('barPlus'); $('btnPlus').textContent = on ? '✕ Bớt' : '⋯ Thêm'; });
 
 // ---------- v11 : cờ tướng dans la map ----------
 function passerEnMetres() {   // la caméra passe dans le repère de la table (mètres)

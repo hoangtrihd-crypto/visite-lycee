@@ -151,7 +151,8 @@ body.nobar #bar2{display:none}body.nobar #btnShow{display:block}body.cb #btnShow
 #dc{display:none;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;color:#f4f7fb}
 #dc button{min-height:0}
 body.dc #dc{display:block}
-body.dc #hud,body.dc #bar2,body.dc #cross,body.dc #touch,body.dc #poi,body.dc #hint,body.dc #btnShow,body.dc #coords{display:none!important}
+body.dc #hud,body.dc #bar2,body.dc #cross,body.dc #touch,body.dc #poi,body.dc #btnShow,body.dc #coords{display:none!important}
+body.dc #hint{top:64px;bottom:auto;z-index:8}   /* messages (invitations, réseau) visibles pendant le đá cầu */
 body.cb #dcHud,body.cb #hautD,body.cb #msg,body.cb #pop,body.cb #barre,body.cb #aideBas,body.cb #tactile{display:none!important}
 body.cb:not(.cbmenu) #ecran{display:none!important}
 body.cb.cbmenu:not(.dc) #ov{display:grid!important}
@@ -250,6 +251,35 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 #muAvertOui{background:#2f9d62;color:#fff}#muAvertNon{background:#4a5568;color:#fff}
 #ctBans,#ctDung{display:none}body.ctLigne #ctBans,body.ctLigne #ctDung{display:inline-block}
 </style>
+<style>
+/* v12 : téléphone — menus plus simples et lisibles (demande anh LE) */
+.seulTel{display:none}
+@media (pointer:coarse){
+  .seulTel{display:inline-block}
+  /* barre du bas compacte : Đá cầu, Đánh cờ, Nhân vật, ⋯ Thêm ; le reste dans « Thêm » */
+  body:not(.barPlus) #bar2 label,body:not(.barPlus) #bar2 #btnFx,body:not(.barPlus) #bar2 #btnSouv,body:not(.barPlus) #bar2 #btnVue,body:not(.barPlus) #bar2 #btnFs,body:not(.barPlus) #bar2 #btnHide{display:none}
+  #bar2{right:16px;justify-content:center}
+  #bar2 button{min-height:44px;font-size:15px}
+  #touch{bottom:150px}
+  body.barPlus #touch{bottom:300px}
+  #muChatBtn{bottom:auto;top:78px;left:16px}
+  #muChat{bottom:auto;top:110px}
+  .ov .card .row:has(#go) button:not(#go){font-size:14px;min-height:40px;padding:6px 10px}
+  /* écran d'accueil : le bouton « Vào trường » reste en bas, toujours visible */
+  .ov .card{max-height:92vh;overflow-y:auto}
+  .ov .card .row:has(#go){position:sticky;bottom:-20px;background:linear-gradient(transparent,#1d1712 30%);padding:14px 0 10px;margin:0}
+  #go{font-size:18px;min-height:52px;flex:1}
+  /* menu đá cầu : boutons Chơi / Quay lại en bas, toujours visibles */
+  #ecran .boite{padding-bottom:120px}
+  #dcGo,#dcQuitter{position:sticky;z-index:2}
+  #dcGo{bottom:66px;box-shadow:0 -6px 18px #0008}#dcQuitter{bottom:8px}
+  body.dc #muEtat,body.dc #muChatBtn{display:none}
+  #muEtat{top:auto;bottom:auto;top:44px}
+  #hautD{flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+  #dcHud{top:10px;max-width:36vw;flex-wrap:wrap}
+  .mod .card{max-height:88vh;overflow-y:auto}
+}
+</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -308,6 +338,7 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
   <label for="speed">Tốc độ <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1"> <span id="speedLbl">×1</span></label>
   <button id="btnDaCau" type="button" title="Phím K">⚽ Đá cầu ở đây</button>
   <button id="btnCoTuong" type="button" title="Phím C">♟ Đánh cờ ở đây</button>
+  <button id="btnPlus" type="button" class="seulTel">⋯ Thêm</button>
   <button id="btnFx" type="button" aria-controls="fxp">Cài đặt</button>
   <button id="btnSouv" type="button">+ Kỷ niệm ở đây</button>
   <button id="btnVue" type="button" class="mini">Nhìn: bằng mắt</button>
