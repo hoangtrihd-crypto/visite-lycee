@@ -195,7 +195,7 @@ def texture(o, trai):
     idx = distance_transform_edt(~ok, return_distances=False, return_indices=True)
     img8 = img8[idx[0], idx[1]]
     # normal nhẹ không cần : hạt nằm trong màu. File ảnh lật dọc (Blender : gốc dưới)
-    path = os.path.join(OUT, o.name + '.png'); Image.fromarray((img8[::-1] * 255).astype(np.uint8)).save(path)
+    path = os.path.join(OUT, o.name + '.png'); Image.fromarray((img8[::-1] * 255).astype(np.uint8)).resize((TEX // 2, TEX // 2), Image.LANCZOS).save(path)   # 1024 : nhẹ cho điện thoại
     # chất liệu cuối
     m = bpy.data.materials.new(o.name); m.use_nodes = True; nt = m.node_tree
     bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); bs.inputs['Roughness'].default_value = .93; bs.inputs['Metallic'].default_value = 0
