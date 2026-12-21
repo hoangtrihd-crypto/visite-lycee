@@ -19,3 +19,48 @@ Visite à la première personne du lycée Nguyễn Trãi (Hải Dương), dans l
 ## Version 2 : lumière précalculée
 
 Dans `v2/` : même jeu, mais la lumière (soleil, ciel, rebonds, ombres) est calculée à l'avance pour 15 heures clés à l'équinoxe (`outils/bake.py`, Embree). Le jeu mélange les deux heures qui encadrent l'heure choisie : pas d'ombres en temps réel, donc plus léger pour le téléphone.
+
+## Version 7 : mon personnage (essai)
+
+Dans `v7/` : la v6 (elle charge la map de `v6/`) + un personnage pour chaque joueur.
+- `v7/personnage.html` : éditeur (silhouette, taille, tête, haut, bas, chaussures, couleurs, photo du visage). Enregistré dans le navigateur (`localStorage`, clé `lycee-perso`) ; la photo ne quitte pas l'appareil.
+- Dans la visite : touche B ou bouton « Vue » pour se voir de dos (3e personne), molette pour la distance.
+- `v7/perso/` : 3 personnages Tripo riggés sur le même squelette, découpés en pièces (`*.labels.json`), animations marche / repos. Fabrication : `outils/personnages/LISEZMOI.txt`.
+- Interface en vietnamien (demande de LE : les joueurs sont vietnamiens). three.js minifié : `lib/three.module.min.js` (même r170).
+- Kính VR : « Kính điện thoại » (écran partagé + gyroscope) et WebXR, vue à la première personne, tự chạy forcé, panneau 3D (chuỗi + thanh thời điểm) devant les yeux.
+
+## v9 — đá cầu dans la map (interface en vietnamien)
+
+`v9/` = la visite de la v7 (map de la v6, personnage) + le jeu de đá cầu de la v8, jouable n'importe où :
+touche **K** ou bouton « ⚽ Đá cầu ở đây » → le sân est un cercle autour de l'endroit où l'on se tient (rayon réglable,
+alerte si un mur est trop près). Le jeu travaille en mètres dans un groupe `san` (×39,37 vers les unités Hammer) ;
+pendant la partie, le rig de la caméra prend la place et l'échelle du sân. Réglages communs : angle de vue (FX.fov),
+écart / taille des images du kính (lycee-casque). En kính điện thoại : boutons « ✕ Thoát kính » et « ☰ Menu ».
+
+## v10 — Cờ tướng vỉa hè (interface en vietnamien)
+
+`v10/` : jeu de cờ tướng (échecs chinois) en 3D sur un trottoir vietnamien : tabourets en plastique rouges, table basse en plastique bleue, bàn cờ en bois, ấm trà et trà đá.
+- `decor.js` : décor et objets (tout est modélisé en code, textures dessinées sur canvas). `moteur.js` : règles complètes (perft 44 / 1920 / 79666) + moteur alpha-bêta ; `ia.js` : le moteur dans un Worker.
+- `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
+- `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
+
+## v13 — mượt hơn (performances)
+
+`/v13/` = la v12 (même jeu, même salle Firebase) dessinée plus légèrement :
+- textures regroupées en `DataArrayTexture` (une par taille puissance de 2) → beaucoup moins de dessins par image (≈3–5× moins que la v12) ;
+- map découpée en morceaux par case (2048 unités les murs, 1280 les modèles) → seuls les morceaux devant la caméra et dans le « tầm nhìn » sont dessinés ; petits objets et herbe disparaissent plus tôt ;
+- table de visibilité précalculée `v13/vis.bin` (comme le vis de CS 1.6) : `python3 -I outils/vis.py v6 v13/vis.bin` (~5 min, embreex) ; à refaire si le découpage de `game.js` change ;
+- reflet du lac : seulement si l'eau est à l'écran, sans petits objets ni herbe, plus de boucle « l'eau se reflète elle-même » ;
+- panneau Cài đặt → « Hiệu năng » : độ phân giải, tầm nhìn, phản chiếu hồ (đẹp / nhẹ / tắt), cỏ nhỏ, bóng nhân vật, bỏ vật bị che ;
+- bảng thông số (FPS, giật, lần vẽ, tam giác, GPU) : touche I ou F3 (aussi ajouté à la v12 pour comparer, `thongso.js`).
+
+## v12 — chơi nhiều người (multijoueur)
+
+`/v12/` : v11 + plusieurs joueurs dans la map (Firebase, projet `nths-50520`, Realtime Database asia-southeast1, connexion anonyme).
+On voit les autres marcher (leur personnage, nom au-dessus), chat (Entrée), viser quelqu'un + clic → menu (nhắn riêng, mời đánh cờ),
+invitation acceptée → la table de cờ tướng apparaît entre les deux et les coups passent par le réseau. Touche O : liste des joueurs, nom, lien d'invitation (`?gap=<uid>`).
+Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même navigateur via BroadcastChannel, pour tester), `v12/multi.js`, `v12/config_firebase.js`, `lib/firebase.js` (SDK 11.10 empaqueté avec esbuild). Règles de la base : `outils/firebase/rules.json`.
+
+## v11 — cờ tướng dans la map
+
+`v11/` = la v9 (visite + đá cầu) + cờ tướng n'importe où : touche **C** ou « ♟ Đánh cờ ở đây » → table, deux tabourets et bàn cờ (décor et règles de `v10/`) posés devant soi (refus si moins de ~2 m libres). Mon personnage et l'adversaire (ordinateur ou 2e joueur sur la même machine) sont assis (pose par orientation des os, bras qui va jouer la pièce). « Đứng dậy » : la table et les deux joueurs restent en place, la partie est gardée (`localStorage` `cotuong-v11-ban`) ; revenir près et appuyer sur C pour se rasseoir. Code : `v11/cotuong_map.js`.

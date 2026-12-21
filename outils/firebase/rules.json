@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "joueurs": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$msg": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() == auth.uid && newData.child('texte').isString() && newData.child('texte').val().length <= 300"
+      }
+    },
+    "invitations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$de": {
+          ".write": "auth != null && (auth.uid == $de || auth.uid == $uid)"
+        }
+      }
+    },
+    "signal": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$de": {
+          ".write": "auth != null && (auth.uid == $de || auth.uid == $uid)"
+        }
+      }
+    },
+    "parties": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$id": {
+        ".write": "auth != null && (!data.exists() || data.child('joueurs').child(auth.uid).exists())"
+      }
+    },
+    "dacau": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && (!data.exists() || data.child('joueurs').child(auth.uid).exists())"
+      }
+    }
+  }
+}

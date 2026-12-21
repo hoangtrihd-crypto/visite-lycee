@@ -112,6 +112,7 @@ def main(rmf, out, wads, cstrike=None):
         buf+=struct.pack('<%df'%(2*n),*[x for p in g['uv'] for x in p])
         buf+=struct.pack('<%db'%(4*n),*[x for q in g['nrm'] for x in (round(q[0]*127),round(q[1]*127),round(q[2]*127),0)])
         meta_groups.append(dict(tex=g['tex'],opacity=g['opacity'],offset=o,count=n,model=g.get('model',False),additive=g.get('additive',False)))
+        if g.get('lod'): meta_groups[-1].update(lod=g['lod'],runs=g['runs'])
     co=len(buf); np_=sum(len(p) for _,_,p in coll)
     for mn,mx,pl in coll: buf+=struct.pack('<6fi',*mn,*mx,len(pl))
     po=len(buf)
@@ -129,13 +130,18 @@ def main(rmf, out, wads, cstrike=None):
             Image.open(os.path.join(cstrike,'gfx','env',sn+f+'.tga')).convert('RGB').save(out+'/tex/sky_'+f+'.jpg',quality=90)
             sky['faces'][f]='tex/sky_'+f+'.jpg'
     json.dump(dict(sky=sky,north=0,groups=meta_groups,textures=texinfo,collision=dict(offset=co,count=len(coll),planeOffset=po,planes=np_),
-                   entities=ents,world=m['world']),open(out+'/map.json','w'))
+                   entities=ents,world=m['world'],**(dict(lodc=LODC) if LOD else {})),open(out+'/map.json','w'))
     print('groups',len(meta_groups),'verts',sum(g['count'] for g in meta_groups),'coll brushes',len(coll),'bytes',len(buf),'tex',len(used))
+
+LOD=False        # v14 : rue.py --v14 met True (bản ít mặt pour les modèles de plus de LOD_MIN triangles)
+LOD_MIN=150
+LODC=[]          # centres des modèles à deux versions (repère three.js)
+LODCACHE={}
 
 def add_models(m, cstrike, groups, MT):
     """Place les modèles .mdl des entités (cycler…) dans le monde, en géométrie fixe."""
     import mdl
-    cache={}; placed=0; missing=set()
+    cache={}; placed=0; missing=set(); LODC.clear()
     for e in m['entities']:
         mp=e['kv'].get('model','').replace('\\','/')
         if not mp.lower().endswith('.mdl') or e['classname'].startswith(('trigger_','func_')): continue
@@ -152,18 +158,30 @@ def add_models(m, cstrike, groups, MT):
         pi,ya,ro=[math.radians(x) for x in a]
         cp,sp,cy,sy,cr,sr=math.cos(pi),math.sin(pi),math.cos(ya),math.sin(ya),math.cos(ro),math.sin(ro)
         R=[[cp*cy, sr*sp*cy-cr*sy, cr*sp*cy+sr*sy],[cp*sy, sr*sp*sy+cr*cy, cr*sp*sy-sr*cy],[-sp, sr*cp, cr*cp]]
-        o=e['origin']
+        o=e['origin']; sc=float(e['kv'].get('scale','1') or 1)   # v14 : échelle facultative (petits arbres)
         rot=lambda v:(R[0][0]*v[0]+R[0][1]*v[1]+R[0][2]*v[2],R[1][0]*v[0]+R[1][1]*v[1]+R[1][2]*v[2],R[2][0]*v[0]+R[2][1]*v[1]+R[2][2]*v[2])
         opacity=1.0
         if e['kv'].get('rendermode') in ('1','2','3'): opacity=max(0.15,int(float(e['kv'].get('renderamt','255') or 255))/255)
-        for ti,tris in geo.items():
+        versions=[(geo,'',None)]
+        if LOD and opacity>=1 and not any(M['textures'][ti]['additive'] for ti in geo) and sum(len(t) for t in geo.values())>=LOD_MIN:
+            # v14 : bản nhiều mặt (gần, < 20 m) + bản ít mặt (xa), cùng một chỉ số cây/đồ vật pour le jeu
+            import lod
+            lk=(path,body,skin)
+            if lk not in LODCACHE: LODCACHE[lk]=lod.loin(geo,{ti:M['textures'][ti]['masked'] for ti in geo},len(LODCACHE))
+            inst=len(LODC); versions=[(geo,'|pres','pres'),(LODCACHE[lk],'|loin','loin')]
+            pts=[rot(v) for tris in geo.values() for tri in tris for v,n,uv in tri]
+            c=[sum(p[i] for p in pts)/len(pts)*sc+o[i] for i in range(3)]
+            LODC.append([round(c[0],1),round(c[2],1),round(-c[1],1)])
+        for gv,suf,tag in versions:
+          for ti,tris in gv.items():
             tx=M['textures'][ti]; name='MDL:'+mp.lower()+':'+str(ti)
             MT[name]=tx['image']
-            key=name+('|a%.2f'%opacity if opacity<1 else '')
+            key=name+('|a%.2f'%opacity if opacity<1 else '')+suf
             g=groups.setdefault(key,dict(tex=name,opacity=opacity,pos=[],nrm=[],uv=[],model=True,additive=tx['additive']))
+            if tag: g['lod']=tag; g.setdefault('runs',[]).append([inst,len(tris)])
             for tri in tris:
                 for v,n,uv in tri:
-                    w=rot(v); w=(w[0]+o[0],w[1]+o[1],w[2]+o[2])
+                    w=rot(v); w=(w[0]*sc+o[0],w[1]*sc+o[1],w[2]*sc+o[2])
                     # feuillages (textures masquées) : normale vers le ciel, éclairage homogène des deux faces
                     nn=(0.0,0.0,1.0) if tx['masked'] else norm(rot(n))
                     g['pos'].append((w[0],w[2],-w[1])); g['nrm'].append((nn[0],nn[2],-nn[1])); g['uv'].append(uv)

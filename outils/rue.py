@@ -414,6 +414,9 @@ def sky_envelope():
 
 DROP = ((1024, 2624, -64, 2048, 2688, 136), (2176, -896, -64, 2240, 3392, 1088), (-3526, 3392, -64, 2240, 3456, 1088))
 DROP_PRED = None     # v6 : prédicat (mn, mx) -> True pour d'autres brosses à enlever
+ENT_PRED = None      # v14 : prédicat (entité d'origine) -> True pour l'enlever
+BIG_EXTRA = ()       # v14 : autres textures à grands luxels
+EXTRA = []           # v14 : fonctions appelées après sky_envelope()
 STATE = dict(T={}, wads=[], old_sizes=None)
 
 
@@ -423,6 +426,7 @@ def patched_parse(path):
     m = rmf_mod.parse(path)
     RNG.seed(4); TEX.clear(); BR.clear(); NEWENT.clear()
     tex_simple(); street(); houses(); trees_and_poles(m['entities']); sky_envelope()
+    for f in EXTRA: f()
     STATE['T'] = {k: to_wad(v, k) for k, v in TEX.items()}
     drop = []; hit = 0
     for i, b in enumerate(m['brushes']):
@@ -448,13 +452,13 @@ def patched_parse(path):
             for f in b['faces']:
                 t = f['tex'].upper()
                 if len(f['verts']) < 3 or t in NODRAW or t not in Tall: continue
-                big = t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R6_TILE', 'R6_SITE', 'R6_CONC', 'R6_GREY', 'R6_GTILE', 'R6_BACKDROP', 'R7_GRASS', 'R7_BACKDROP', 'R7_BRICK') or t.startswith(('R4_TON', 'R4_SIDE'))
+                big = t in BIG_EXTRA or t in ('R4_ROOF', 'R4_WATER', 'R4_SLAB', 'MILGROUND002', 'R4_TANK', 'R6_TILE', 'R6_SITE', 'R6_CONC', 'R6_GREY', 'R6_GTILE', 'R6_BACKDROP', 'R7_GRASS', 'R7_BACKDROP', 'R7_BRICK') or t.startswith(('R4_TON', 'R4_SIDE'))
                 sizes.append(12.0 if big else 6.0)
         import bake
         bake.SIZES = np.array(sizes)
         print('tailles de luxel', len(sizes))
     m['brushes'] = [b for i, b in enumerate(m['brushes']) if i not in drop] + BR
-    m['entities'] = m['entities'] + NEWENT
+    m['entities'] = [e for e in m['entities'] if not (ENT_PRED and ENT_PRED(e))] + NEWENT
     print('rue : brosses ajoutées', len(BR), 'entités', len(NEWENT), 'textures', len(TEX))
     return m
 
@@ -468,6 +472,9 @@ def read_wad(p):
 
 if __name__ == '__main__':
     mode, *a = sys.argv[1:]
+    V14 = '--v14' in a
+    if V14:              # v14 : v6 + bờ hồ trước trường vẽ lại (outils/bo_ho.py)
+        a.remove('--v14'); a.append('--v6')
     if '--v6' in a:      # v6 : v5 + les rues à l'ouest du lycée (outils/rues_ouest.py)
         a.remove('--v6')
         import maisons_tn, rues_ouest
@@ -485,6 +492,14 @@ if __name__ == '__main__':
         trees_and_poles = maisons_tn.trees_and_poles
         ALLEY = maisons_tn.ALLEY
         DROP = DROP + maisons_tn.DROP_S      # tronçon sud : on ouvre le mur sud de la rue et le mur de ciel sud
+    if V14:
+        import bo_ho
+        bo_ho.R = sys.modules[__name__]
+        EXTRA.append(bo_ho.build)
+        DROP = DROP + bo_ho.DROP
+        ENT_PRED = bo_ho.ent_pred
+        BIG_EXTRA = ('R14_GACH', 'R14_PAVE', 'R14_KE')
+        import build as _b; _b.LOD = True
     if '--le' in a:      # maisons d'après les images de LE (outils/maisons_le/) : remplace la maison « x » de Thanh Niên
         a.remove('--le')
         import maisons_le
@@ -508,3 +523,5 @@ if __name__ == '__main__':
         STATE['wads'] = a[3:]
         if sz: STATE['old_sizes'] = np.load(sz)
         bake.main(a[0], a[1], a[2], a[3:], cs, 8.0, nr)
+    if V14:
+        bo_ho.ecrire_lieu(os.path.join(a[1] if mode == 'build' else a[2], 'lieu.json'))
