@@ -503,6 +503,15 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   #btnXem{font-size:0!important;min-height:46px;padding:8px 12px}#btnXem::before{content:"📺";font-size:20px}
   #bar2 #btnVue{font-size:0!important;min-height:46px;padding:8px 12px}#bar2 #btnVue::before{content:"👁";font-size:20px}
 }
+
+/* anh LE (21/12) : thanh menu điện thoại gọn hơn ; nút 👥 Trong trường nền sáng cho rõ */
+#bar2 #btnSanh{background:#ffd75e!important;color:#1d1714!important}
+@media (pointer:coarse){
+  #bar2{gap:5px!important;padding:5px 7px!important;left:8px!important;right:8px!important;bottom:8px!important}
+  #bar2 button{min-height:34px!important;padding:4px 9px!important;border-radius:8px}
+  #bar2 button:not(#btnSanh):not(#btnXem):not(#btnVue){font-size:13px!important}
+  #bar2 #btnSanh::before,#bar2 #btnXem::before,#bar2 #btnVue::before{font-size:17px!important}
+}
 </style>
 <script>
 // v17 : hồ sơ của người chơi (tên, lớp, khóa), cửa sổ vào trường. Chạy ngay khi trang mở, trước khi bản đồ tải xong.
