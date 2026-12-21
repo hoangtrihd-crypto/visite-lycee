@@ -48,6 +48,7 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 
 `/v26/` = v25 + 12 tables et bancs d'écolier dans la salle de classe du dernier étage, d'après deux photos de la classe.
 - `outils/ban_ghe.py` : modèle fait en code (table 218 triangles, banc 132, une seule texture) → `v26/lop/ban_ghe_lop.glb`.
+- Aussi dans `/v27/` (mêmes fichiers `lop/`, lus dans `v26/`).
 - `ban_hoc.js` : placement (InstancedMesh, 3 dessins), collisions, et dessin à la main (souris, doigt, stylet ; deux doigts = zoom). On n'efface que ses propres traits.
 - Firebase : nœud `vetban/{b1…b12}/{trait}`, règles à coller : `outils/firebase/rules_v26.json` (= v25 + `vetban`). Sans elles, les traits restent sur l'appareil et repartent plus tard.
 

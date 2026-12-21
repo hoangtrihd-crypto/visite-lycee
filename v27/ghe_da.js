@@ -176,10 +176,12 @@ async function luu() {
     $('gheLuu').disabled = false;
   }
 }
-nut.onclick = () => proche && ouvrir(proche);
+const THEM = [];   // v26 : ban_hoc.js thêm bàn học : P.pos → { d, nhan, lam } | null
+const moProche = () => proche && (proche.lam ? proche.lam() : ouvrir(proche));
+nut.onclick = moProche;
 addEventListener('keydown', e => {
   if (e.code !== 'KeyE' || e.repeat || G.modal || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  if (proche && G.playing && !G.DC?.actif && !G.CT?.actif) { e.preventDefault(); ouvrir(proche); }
+  if (proche && G.playing && !G.DC?.actif && !G.CT?.actif) { e.preventDefault(); moProche(); }
 });
 
 // ---------- mỗi khung hình : ghế gần nhất, không đi xuyên ghế ----------
@@ -204,9 +206,10 @@ addEventListener('frame', () => {
       else { P[0] += g.f[0] * pb; P[1] += g.f[1] * pb; }
     }
   }
+  for (const f of THEM) { const t = f(P); if (t && t.d < bd) { bd = t.d; best = t; } }
   const actif = G.playing && !G.DC?.actif && !G.CT?.actif && !G.BAI?.actif && !G.modal;
   const truoc = proche; proche = actif ? best : null;
-  if (proche && proche !== truoc) nut.textContent = `✍️ Viết lên ${tenVat(proche)} (E)`;
+  if (proche && proche !== truoc) nut.textContent = proche.nhan || `✍️ Viết lên ${tenVat(proche)} (E)`;
   nut.style.display = proche ? 'block' : 'none';
 });
 
@@ -230,4 +233,4 @@ for (const m of MAT) G.GIU.them({
   muc: () => [{ nhan: `${m.icone} Viết lên ${m.ten}`, lam: () => ouvrir(m) }],
 });
 
-window.__ghe = { ve, MAT, TAT_CA, GHE, ouvrir, etat, get R() { return R; } };
+window.__ghe = { THEM, ve, MAT, TAT_CA, GHE, ouvrir, etat, get R() { return R; } };
