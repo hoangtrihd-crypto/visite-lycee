@@ -417,6 +417,14 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 #tabKhac.on{display:grid}
 #tabKhac .card{max-width:420px}
 body.tcPhu #bar2,body.tcPhu #btnShow,body.tcPhu #touch,body.tcPhu #muChat{display:none!important}
+/* điện thoại đang chat (anh LE) : dọc = game ở trên, tin nhắn + bàn phím ở dưới ; ngang = game bên trái, tin nhắn bên phải */
+body.tcPhu #cv{height:var(--hj,40vh)!important}
+body.tcPhu #tc{top:var(--hj,40vh)!important;height:auto!important;bottom:0!important;border-radius:16px 16px 0 0;border-top:1px solid #4a3c35;box-shadow:0 -6px 20px #0008}
+body.tcPhu #tc::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#fff4;margin:6px auto 0;flex:none}
+body.tcPhu.tcNgang #cv{height:100%!important;width:50%!important}
+body.tcPhu.tcNgang #tc{top:0!important;left:auto;right:0;width:50%!important;border-radius:0;border-top:0;border-left:1px solid #4a3c35}
+body.tcPhu.tcNgang #tc::before{display:none}
+body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{display:none!important}
 @media (pointer:coarse),(max-width:700px){
   #tc{width:100%;border-left:0;height:100dvh;bottom:auto}
   .gameGrille{grid-template-columns:repeat(2,1fr)}

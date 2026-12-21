@@ -85,7 +85,7 @@ catch (e) { $('prog').textContent = 'Trình duyệt chưa bật đồ họa 3D (
 const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 2));
 renderer.xr.enabled = true;
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false);   // taille réglée par le CSS (#cv), voir tailleJeu
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = false;   // v2 : ombres déjà calculées dans les cartes de lumière
@@ -98,7 +98,13 @@ camera.rotation.order = 'YXZ';
 // WebXR travaille en mètres, la map en unités Hammer (≈ 2,54 cm) : le rig est donc agrandi ×39,37.
 const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
 const camPos = new THREE.Vector3();
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+// khung game có thể nhỏ hơn màn hình (đang chat trên điện thoại : game ở trên, tin nhắn ở dưới) → lấy cỡ của canvas
+function tailleJeu() {
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', tailleJeu);
+addEventListener('taille-jeu', tailleJeu);
 const H2T = (x, y, z) => new THREE.Vector3(x, z, -y);
 
 // ciel : la skybox de la map (photo 360°), teintée selon l'heure
@@ -1187,7 +1193,7 @@ applyFX();
 // v13 : réglages « Hiệu năng » (độ phân giải, tầm nhìn, phản chiếu hồ, cỏ nhỏ, bóng, bỏ vật bị che)
 function applyPerf() {
   const pr = Math.min(devicePixelRatio, 2) * PERF.res;
-  if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); }
+  if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) { renderer.setPixelRatio(pr); tailleJeu(); }
   if (DC?.actif || CT?.actif || BAI?.actif) renderer.shadowMap.enabled = PERF.bong;
   try { localStorage.setItem('lycee-hieunang', JSON.stringify(PERF)); } catch {}
 }
@@ -1450,8 +1456,7 @@ function frame(now) {
   if (DC?.actif) DC.soleil();
   if (CT?.actif) CT.soleil();
   vrPanelFollow();
-  if (document.body.classList.contains('tcPhu') && !renderer.xr.isPresenting) { /* v17 : tin nhắn che cả màn hình điện thoại : khỏi vẽ 3D, gõ chữ mượt hơn */ }
-  else if (vr.cb) renderStereo();
+  if (vr.cb) renderStereo();
   else {
     if (renderer.xr.isPresenting) {   // casque WebXR : l'angle de vue réglé agit comme un zoom autour du centre de chaque œil
       renderer.xr.cameraAutoUpdate = false; renderer.xr.updateCamera(camera);
