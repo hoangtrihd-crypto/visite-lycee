@@ -1239,9 +1239,42 @@ function refaireAvatar() {
   if (AV.p) { scene.remove(AV.p.objet); AV.p.libere(); }
   AV.cfg = lireConfig();
   AV.p = construire(AV.lib, AV.cfg, { unite: UNITE });
-  AV.p.objet.visible = false; scene.add(AV.p.objet);
+  AV.p.objet.visible = false; AV.p.objet.userData.perso = true; scene.add(AV.p.objet);
 }
 addEventListener('storage', e => { if (e.key === 'lycee-perso') refaireAvatar(); });
+// ---------- bóng nhân vật khi đi dạo và khi đánh bài (anh LE, 21/12) ----------
+// Le sol de la map est éclairé d'avance (pas d'ombres en temps réel) : chaque personnage proche reçoit un disque
+// « ShadowMaterial » sous ses pieds, qui ne montre que l'ombre ; le soleil de la visite est cadré autour de la caméra.
+// Đá cầu et cờ cadrent eux-mêmes le soleil (DC.soleil, CT.soleil) ; le bài n'en avait pas : on le cadre ici sur la table.
+const OMBRE = { disques: [], geo: new THREE.CircleGeometry(5 * UNITE, 48), mat: new THREE.ShadowMaterial({ opacity: 0.38, depthWrite: false }) };
+OMBRE.mat.polygonOffset = true; OMBRE.mat.polygonOffsetFactor = -2; OMBRE.mat.polygonOffsetUnits = -2;
+function disqueOmbre(i) {
+  let d = OMBRE.disques[i];
+  if (!d) { d = new THREE.Mesh(OMBRE.geo, OMBRE.mat); d.rotation.x = -Math.PI / 2; d.receiveShadow = true; d.renderOrder = 1; scene.add(d); OMBRE.disques[i] = d; }
+  return d;
+}
+function ombresPromenade() {
+  let n = 0;
+  const marche = playing && !vr.on && !vr.cb && !DC?.actif && !CT?.actif && !BAI?.actif && PERF.bong;
+  if (marche) {
+    for (const o of scene.children) {
+      if (!o.userData.perso || !o.visible || o.position.distanceTo(camPos) > 25 * UNITE) continue;
+      if (!o.userData.ombreOk) { o.traverse(m => { if (m.isMesh) m.castShadow = true; }); o.userData.ombreOk = true; }
+      const d = disqueOmbre(n++); d.position.set(o.position.x, o.position.y + 0.3, o.position.z); d.visible = true;
+    }
+  }
+  for (let i = n; i < OMBRE.disques.length; i++) OMBRE.disques[i].visible = false;
+  if (marche) {
+    // on garde shadowMap allumé pendant toute la promenade (l'éteindre / rallumer recompile les matériaux)
+    if (!renderer.shadowMap.enabled) renderer.shadowMap.enabled = true;
+    sun.castShadow = n > 0;
+    const R = 25 * UNITE; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 10, far: 8000 }); sun.shadow.camera.updateProjectionMatrix();
+  } else if (BAI?.actif) {
+    renderer.shadowMap.enabled = PERF.bong; sun.castShadow = PERF.bong;
+    sun.target.position.copy(rig.position); sun.position.copy(rig.position).add(H2T(sunDir[0], sunDir[1], Math.max(0.05, sunDir[2])).normalize().multiplyScalar(4000));
+    const R = 2.5 * UNITE; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 10, far: 8000 }); sun.shadow.camera.updateProjectionMatrix();
+  } else if (playing && !DC?.actif && !CT?.actif && !PERF.bong) { sun.castShadow = false; }
+}
 queueMicrotask(() => setVue3(AV.vue3));   // personnage modifié dans un autre onglet
 function setVue3(v) { AV.vue3 = v; try { localStorage.setItem('lycee-vue3', v ? '1' : '0'); } catch {} const b = $('btnVue'); if (b) b.textContent = v ? 'Nhìn: sau lưng' : 'Nhìn: bằng mắt'; }
 function majAvatar(dt) {
@@ -1447,6 +1480,7 @@ function frame(now) {
   majAvatar(dt);
   $('coords').textContent = `x ${P.pos[0].toFixed(0)}  y ${P.pos[1].toFixed(0)}  z ${(P.pos[2] - EXT[2]).toFixed(0)}`;
   dispatchEvent(frameEv);
+  ombresPromenade();
   if (DC?.actif) DC.soleil();
   if (CT?.actif) CT.soleil();
   vrPanelFollow();

@@ -151,6 +151,7 @@ export function initMulti(ctx) {
       if (a.p) { scene.remove(a.p.objet); a.p.libere(); }
       a.p = construire(ctx.AV.lib, d.cfg || {}, { unite: UNITE }); a.cfgJ = cfgJ;
       a.p.objet.traverse(o => { if (o.isMesh) o.userData.joueur = uid; });
+      a.p.objet.userData.perso = true;   // bóng khi đi dạo (game.js)
       scene.add(a.p.objet);
     }
     if (!a.etiq || a.d?.nom !== d.nom) { if (a.etiq) scene.remove(a.etiq); a.etiq = etiquette(d.nom || '?'); scene.add(a.etiq); }
