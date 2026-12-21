@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Trường em 3D — v19: chia sẻ khoảnh khắc, đánh bài</title>
+<meta name="description" content="Đi dạo trong trường, đá cầu, đánh cờ, đánh bài, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trường em 3D — vào chơi cùng mình!">
+<meta property="og:description" content="Đi dạo trong trường, đá cầu, đánh cờ, đánh bài, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
+<meta property="og:image" content="https://hoangtrihd-crypto.github.io/visite-lycee/v19/og.jpg">
+<meta property="og:url" content="https://hoangtrihd-crypto.github.io/visite-lycee/v19/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3261e;--yel:#f2c94c;--ink:#fff8ec;--bg:#14100e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+canvas{display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,16,14,.72);z-index:5;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov .card{margin:auto}
+.touchhelp{display:none}
+@media (pointer:coarse){.ov .keys{display:none}.touchhelp{display:block}.card{padding:20px}h1{font-size:30px}}
+body.cb #hud,body.cb #bar2,body.cb #cross,body.cb #touch,body.cb #poi,body.cb #hint,body.cb #coords{display:none!important}
+.card{max-width:560px;width:100%;background:var(--bg);border-top:6px solid var(--red);padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h1 b{color:var(--yel);font-weight:800}
+p{margin:0 0 12px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0 20px;font-size:15px}
+kbd{font:600 13px "Be Vietnam Pro",sans-serif;background:#2a221e;border:1px solid #4a3c35;border-bottom-width:3px;border-radius:5px;padding:1px 7px;white-space:nowrap}
+button{font:600 17px "Be Vietnam Pro",sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;padding:12px 22px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+.bar{height:8px;background:#2a221e;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
+#prog{font-size:13px;opacity:.8}
+#hud{position:fixed;left:16px;top:14px;z-index:3;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+#hud span{color:var(--yel)}
+#coords{position:fixed;right:16px;top:14px;z-index:3;font:13px monospace;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:6px;display:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000;z-index:3;pointer-events:none}
+#poi{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:rgba(20,16,14,.92);border-left:6px solid var(--yel);padding:16px 20px;z-index:4;display:none}
+#poi h2{margin:0 0 6px;font-size:22px;line-height:1.15}
+#poi img{max-width:100%;border-radius:6px;margin-top:8px}
+#poi small{opacity:.7}
+#bar2{position:fixed;left:16px;bottom:16px;z-index:4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(20,16,14,.75);padding:8px 12px;border-radius:10px}
+#bar2 label{display:flex;gap:8px;align-items:center;font-weight:600}
+#hour{width:min(220px,40vw);accent-color:var(--yel);height:32px}
+#hourLbl{min-width:4.2em;color:var(--yel)}
+#speed{width:min(120px,25vw);accent-color:var(--yel);height:32px}#speedLbl{min-width:2.4em;color:var(--yel)}
+#btnSouv{font-size:15px;padding:8px 14px;min-height:40px;background:#c2416f}
+#hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:3;background:rgba(20,16,14,.85);padding:8px 14px;border-radius:8px;display:none;font-weight:600}
+.mod{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(20,16,14,.6);padding:16px}
+.mod .card{max-height:calc(100vh - 32px);overflow:auto;border-top-color:#c2416f;max-width:640px}
+.mod h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+form{display:grid;gap:12px}
+form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{font:16px "Be Vietnam Pro",sans-serif;background:#2a221e;color:var(--ink);border:1px solid #4a3c35;border-radius:6px;padding:10px}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{background:#3a2f2a}
+#sv-a{opacity:.75;font-size:14px;margin-bottom:10px}
+#sv-x{white-space:pre-wrap;margin-bottom:12px}
+#sv-m{display:grid;gap:12px}
+#sv-m iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#sv-m iframe.audio{aspect-ratio:auto;height:160px}
+#sv-m img,#sv-m video{max-width:100%;border-radius:8px}
+#sv-m audio{width:100%}
+.lien{color:var(--yel)}
+small.note{opacity:.7;font-weight:400}
+#touch{position:fixed;right:20px;bottom:150px;z-index:4;display:none;gap:10px;flex-direction:column}
+#touch button{width:64px;height:64px;border-radius:50%;padding:0;background:rgba(179,38,30,.8)}
+@media (pointer:coarse){#bar2{position:fixed;left:16px;bottom:16px;z-index:4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(20,16,14,.75);padding:8px 12px;border-radius:10px}
+#bar2 label{display:flex;gap:8px;align-items:center;font-weight:600}
+#hour{width:min(220px,40vw);accent-color:var(--yel);height:32px}
+#hourLbl{min-width:4.2em;color:var(--yel)}
+#btnSouv{font-size:15px;padding:8px 14px;min-height:40px;background:#c2416f}
+#hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:3;background:rgba(20,16,14,.85);padding:8px 14px;border-radius:8px;display:none;font-weight:600}
+.mod{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(20,16,14,.6);padding:16px}
+.mod .card{max-height:calc(100vh - 32px);overflow:auto;border-top-color:#c2416f;max-width:640px}
+.mod h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+form{display:grid;gap:12px}
+form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{font:16px "Be Vietnam Pro",sans-serif;background:#2a221e;color:var(--ink);border:1px solid #4a3c35;border-radius:6px;padding:10px}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{background:#3a2f2a}
+#sv-a{opacity:.75;font-size:14px;margin-bottom:10px}
+#sv-x{white-space:pre-wrap;margin-bottom:12px}
+#sv-m{display:grid;gap:12px}
+#sv-m iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#sv-m iframe.audio{aspect-ratio:auto;height:160px}
+#sv-m img,#sv-m video{max-width:100%;border-radius:8px}
+#sv-m audio{width:100%}
+.lien{color:var(--yel)}
+small.note{opacity:.7;font-weight:400}
+#touch{display:flex}}
+#fxp{position:fixed;right:16px;bottom:84px;z-index:7;width:min(360px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid var(--yel);border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
+#fxp h3{margin:0 0 8px;font-size:18px}
+#fxp label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:8px;font-size:14px;font-weight:600}
+#fxp input{grid-column:1/3;width:100%;accent-color:var(--yel);height:28px}
+#fxp output{color:var(--yel);grid-row:1;grid-column:2}
+#fxp .hn-c{display:flex;gap:8px;align-items:center}#fxp .hn-c input{width:20px;height:20px;grid-column:auto}
+#fxp select{grid-column:2;grid-row:1;font:inherit;padding:2px 6px}
+#btnFx{font-size:15px;padding:8px 14px;min-height:40px;background:#3a2f2a}
+.mini{font-size:15px;padding:8px 14px;min-height:40px;background:#3a2f2a}
+#btnShow{position:fixed;left:12px;bottom:12px;z-index:4;display:none;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(20,16,14,.55);font-size:20px}
+body.nobar #bar2{display:none}body.nobar #btnShow{display:block}body.cb #btnShow{display:none!important}
+#dcHud{position:fixed;left:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.pill{background:#0009;border-radius:18px;padding:6px 14px;font-weight:600}
+#chaine b{font-size:22px;color:#ffd277}
+#hautD{position:fixed;right:10px;top:10px;display:flex;gap:6px}
+#hautD button.on{background:#ffd277;color:#1d2430}
+#hautD button,#hautD a{background:#0009;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;font-size:26px;font-weight:700;text-shadow:0 2px 8px #000a;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#msg small{display:block;font-size:15px;font-weight:500}
+#pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:30px;font-weight:800;color:#ffe27a;text-shadow:0 2px 10px #000b;pointer-events:none;opacity:0;transition:opacity .2s}
+#aideBas{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#0008;border-radius:16px;padding:6px 14px;font-size:13px;pointer-events:none;text-align:center;max-width:94vw}
+#ecran{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a3a52ee,#141b26f4);display:flex;overflow-y:auto;padding:18px}
+#ecran .boite{max-width:620px;width:100%;margin:auto}
+#dc h1{margin:0 0 4px;font-size:34px}
+#dc h1 span{color:#ffd277}
+#dc .sous{color:#b9c7da;margin:0 0 14px}
+#dc fieldset{border:1px solid #3e4c63;border-radius:12px;margin:0 0 12px;padding:8px 12px 12px}
+#dc legend{color:#ffd277;font-weight:600;padding:0 6px}
+#dc .choix{display:flex;gap:6px;flex-wrap:wrap}
+#dc .choix button{flex:1;min-width:90px;background:#2f3a4d;color:#eef2f7;border:1px solid #4a5870;border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;cursor:pointer}
+#dc .choix button.on{background:#ffd277;color:#1d2430;border-color:#ffd277;font-weight:700}
+#dc .go{display:block;width:100%;background:#2f9d62;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:6px}
+#dc #dc .go:disabled{background:#4a5870;cursor:wait}
+#dc table.t{border-collapse:collapse;width:100%;font-size:14px}
+#dc table.t td{padding:3px 6px;vertical-align:top}
+#dc table.t td:first-child{white-space:nowrap;color:#ffd277}
+#dc kbd{background:#e8edf4;color:#1d2430;border-radius:4px;padding:0 5px;font:600 12px/1.6 monospace}
+#dc .note{font-size:13px;color:#9fb0c6}
+#dc a{color:#ffd277}
+#barre{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(240px,46vw);height:22px;border-radius:11px;background:#000a;border:2px solid #fff8;opacity:0;transition:opacity .15s;cursor:move;touch-action:none}
+#barre.glisse{opacity:1!important;outline:2px dashed #ffd277;outline-offset:6px}
+#bzone{position:absolute;top:2px;bottom:2px;background:#3fcf7a;border-radius:7px}
+#bmilieu{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:#fff;margin-left:-1px}
+#bcur{position:absolute;top:-7px;width:8px;height:32px;margin-left:-4px;background:#ffd277;border-radius:4px;box-shadow:0 0 6px #000}
+#barre.ok{border-color:#3fcf7a;box-shadow:0 0 14px #3fcf7a}
+#btxt{position:absolute;left:-60px;right:-60px;top:-28px;text-align:center;font-weight:800;font-size:16px;white-space:nowrap;text-shadow:0 2px 6px #000}
+#barre.ok #btxt{color:#7dffb0}
+@media (max-width:600px){#hautD a,#hautD button{padding:6px 9px;font-size:12px}#dcHud .pill{padding:5px 10px}}
+#tactile{display:none}
+#dc .btn-mini{background:#3a475c;color:#eef2f7;border:0;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
+.mobile #tactile{display:block}
+#joy{position:fixed;left:18px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#0004;border:2px solid #fff5;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#fffa}
+#dc .bt{position:fixed;border-radius:50%;border:0;color:#1d2430;font:700 15px system-ui;touch-action:none;box-shadow:0 3px 10px #0006}
+#bPasse{right:20px;bottom:26px;width:98px;height:98px;background:#ffd277}
+#bTang{right:128px;bottom:20px;width:72px;height:72px;background:#9fe0b8}
+#bCible{right:30px;bottom:136px;width:60px;height:60px;background:#b9d4ff;font-size:12px}
+.mobile #aideBas{display:none}
+#charge{margin-top:10px;color:#b9c7da;font-size:14px}
+#dc{display:none;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;color:#f4f7fb}
+#dc button{min-height:0}
+body.dc #dc{display:block}
+body.dc #hud,body.dc #bar2,body.dc #cross,body.dc #touch,body.dc #poi,body.dc #btnShow,body.dc #coords{display:none!important}
+body.dc #hint{top:64px;bottom:auto;z-index:8}   /* messages (invitations, réseau) visibles pendant le đá cầu */
+body.cb #dcHud,body.cb #hautD,body.cb #msg,body.cb #pop,body.cb #barre,body.cb #aideBas,body.cb #tactile{display:none!important}
+body.cb:not(.cbmenu) #ecran{display:none!important}
+body.cb.cbmenu:not(.dc) #ov{display:grid!important}
+html:has(body.cb),body.cb{background:#000}
+#cbBtns{display:none;position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9;gap:10px}
+body.cb #cbBtns{display:flex}
+body.cb.cbmenu #cbBtns{display:none}
+#cbBtns button{min-height:0;padding:6px 14px;font:600 14px system-ui,sans-serif;border-radius:16px;background:#000a;color:#fff;border:1px solid #fff5;opacity:.75}
+#btnDaCau{font-size:15px;padding:8px 14px;min-height:40px;background:#2f9d62}
+#ov #btnDaCau2{background:#2f9d62}
+.placeNote{font-size:13px;color:#ffd277;margin:6px 0 0}
+#cbReglages{display:none}body.cb #cbReglages{display:block}
+/* v11 : cờ tướng */
+#btnCoTuong{font-size:15px;padding:8px 14px;min-height:40px;background:#a8452b}
+#ov #btnCoTuong2{background:#a8452b}
+#ctProche{display:none;position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000b;color:#fff;border-radius:14px;padding:8px 16px;font:600 15px system-ui,sans-serif;pointer-events:none}
+#ct{display:none;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;color:#f4f7fb}
+body.ct #ct{display:block}
+body.ct #hud,body.ct #bar2,body.ct #cross,body.ct #touch,body.ct #poi,body.ct #hint,body.ct #btnShow,body.ct #coords,body.ct #ctProche{display:none!important}
+#ct .pill{background:#0009;border-radius:18px;padding:6px 14px;font-weight:600}
+#ctHud{position:fixed;left:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap;max-width:55vw;z-index:4}
+#ctTour i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid #fff8}
+#ctTour.do i{background:#d21d24}#ctTour.den i{background:#1d1a17}#ctTour.trang i{background:#f3e7cc}#ctTour.cx i{background:#d0202a}#ctTour.co i{background:#1f5fd0}
+#ctPense{display:none}#ctPense.on{display:block}
+#ctBtns{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw;z-index:4}
+#ctBtns button{background:#0009;color:#fff;border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:0}
+#ctBtns button:disabled{opacity:.4;cursor:default}
+#ctBtns button.on{background:#ffd277;color:#1d2430}
+#ctBtns #ctLever{background:#a8452b}
+#ctMsg{position:fixed;left:50%;top:18%;transform:translateX(-50%);text-align:center;font-size:30px;font-weight:800;text-shadow:0 2px 10px #000b;pointer-events:none;transition:opacity .3s;opacity:0;white-space:nowrap;color:#ffe27a;z-index:4}
+#ctMsg small{display:block;font-size:16px;font-weight:500;color:#fff}
+#ctInfo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#0008;border-radius:16px;padding:6px 14px;font-size:13px;pointer-events:none;text-align:center;max-width:94vw;z-index:4}
+#ctBB{position:fixed;right:10px;top:56px;width:210px;max-height:55vh;overflow-y:auto;background:#000a;border-radius:12px;padding:8px 10px;font-size:13px;display:none;z-index:4}
+#ctBB.on{display:block}
+#ctBB h3{margin:0 0 6px;font-size:14px;color:#ffd277}
+#ctBB ol{margin:0;padding-left:26px}
+#ctBB li span{display:inline-block;min-width:84px}
+#ctBB .do{color:#ff8f8f}
+#ctNom{position:fixed;pointer-events:none;background:#000c;border-radius:8px;padding:2px 8px;font-size:13px;display:none;z-index:5}
+#ctMenu{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a3a52dd,#141b26ee);display:flex;overflow-y:auto;padding:18px;z-index:6}
+#ctMenu.cache{display:none}
+#ctMenu .boite{max-width:600px;width:100%;margin:auto}
+#ctMenu h1{margin:0 0 4px;font-size:30px}#ctMenu h1 span{color:#ffd277}
+#ctMenu fieldset{border:1px solid #3e4c63;border-radius:12px;margin:0 0 12px;padding:8px 12px 12px}
+#ctMenu legend{color:#ffd277;font-weight:600;padding:0 6px}
+#ctMenu .choix{display:flex;gap:6px;flex-wrap:wrap}
+#ctMenu .choix button{flex:1;min-width:90px;background:#2f3a4d;color:#eef2f7;border:1px solid #4a5870;border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;cursor:pointer;min-height:0}
+#ctMenu .choix button.on{background:#ffd277;color:#1d2430;border-color:#ffd277;font-weight:700}
+#ctMenu .go{display:block;width:100%;background:#2f9d62;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;margin-top:6px}
+#ctMenu .note{font-size:13px;color:#9fb0c6}
+@media (max-width:600px){#ctBtns button{padding:6px 9px;font-size:12px}#ctMsg{font-size:24px}#ctBB{width:170px;top:auto;bottom:50px}}
+/* v12 : chơi nhiều người */
+#muEtat{position:fixed;left:16px;top:40px;z-index:3;background:#0008;border-radius:14px;padding:4px 12px;font:600 13px system-ui,sans-serif;color:#fff;cursor:pointer}
+#muEtat i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#aaa;margin-right:7px}
+#muEtat.ok i{background:#3ddc7a}#muEtat.ko i{background:#ff5a4e}
+body.ct #muEtat,body.cb #muEtat{display:none}
+#muVise{display:none;position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#000b;color:#fff;border-radius:12px;padding:5px 12px;font:14px system-ui,sans-serif;pointer-events:none;z-index:3}
+#muChat{position:fixed;left:12px;bottom:70px;width:min(380px,80vw);z-index:4;font:14px/1.35 system-ui,sans-serif;color:#fff;pointer-events:none}
+#muChatListe{max-height:30vh;overflow-y:auto;opacity:0;transition:opacity .5s}
+#muChat.actif #muChatListe{opacity:1}
+#muChatListe .m{background:#0009;border-radius:8px;padding:3px 9px;margin-top:3px;width:fit-content;max-width:100%;word-wrap:break-word}
+#muChatListe .m b{color:#ffd277}#muChatListe .rieng{background:#3a1f5299}
+#muChatIn{display:none;width:100%;margin-top:5px;padding:8px 10px;border-radius:10px;border:1px solid #fff6;background:#000c;color:#fff;font:inherit;pointer-events:auto}
+#muChatBtn{position:fixed;left:12px;bottom:28px;z-index:4;background:#0009;color:#fff;border:0;border-radius:14px;padding:5px 12px;font:13px system-ui,sans-serif;min-height:0;cursor:pointer}
+body.cb #muChat,body.cb #muChatBtn{display:none}
+body.ct #muChat{bottom:50px}body.ct #muChatBtn{bottom:12px;left:auto;right:12px}
+#muInv{display:none;position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:7;background:#1d2430f2;color:#fff;border:2px solid #ffd277;border-radius:16px;padding:14px 18px;font:16px system-ui,sans-serif;text-align:center;box-shadow:0 6px 30px #000a}
+#muInv.on{display:block}
+#muXin{display:none;position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:6;background:#2e9d57;color:#fff;border:2px solid #fff8;border-radius:22px;padding:9px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0008}
+#muXin.on{display:block}
+body.dc #muXin,body.ct #muXin{display:none}
+#muInv button{margin:10px 6px 0;border:0;border-radius:10px;padding:8px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:0}
+#muOui{background:#2f9d62;color:#fff}#muNon{background:#4a5568;color:#fff}
+#muInv small{display:block;color:#9fb0c6;font-size:12px;margin-top:6px}
+#muMenu .card,#muListeBox .card{max-width:420px}
+#muMenu .btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#muMenu .btns button{font-size:16px;padding:10px}
+#muMenu .btns button:disabled{opacity:.45}
+#muListe{list-style:none;padding:0;margin:8px 0;max-height:40vh;overflow-y:auto}
+#muListe li,#muMoiSan li{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #fff2}
+#muMoiSan li span{flex:1}#muMoiSan button{min-height:40px;padding:6px 14px;font-size:15px}#muMoiSanBox .card{max-width:420px}
+#muMoiSan .vide{color:#9fb0c6;font-size:14px}
+#muListe li span{flex:1}#muListe li i{color:#ffd277;font-size:13px}
+#muListe button{min-height:0;padding:5px 10px;font-size:13px}
+#muListe .vide{color:#9fb0c6;font-size:14px}
+#muLien{width:100%;font-size:12px}
+#muListe,#muBans{list-style:none;padding:0;margin:8px 0}#muBans{max-height:30vh;overflow-y:auto}
+#muBans li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #fff2}
+#muBans li span{flex:1 1 100%;font-size:14px}#muBans li i{color:#ffd277}
+#muBans button{min-height:0;padding:5px 10px;font-size:13px}
+#muBansBtn{position:fixed;left:16px;top:72px;z-index:3;background:#7a2a1ee6;color:#fff;border:0;border-radius:14px;padding:5px 12px;font:600 13px system-ui,sans-serif;min-height:0;cursor:pointer}
+body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44px;left:auto;right:12px}
+#muAvert{display:none;position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:7;background:#3a1d1df2;color:#fff;border:2px solid #ff8a6b;border-radius:16px;padding:14px 18px;font:16px system-ui,sans-serif;text-align:center;max-width:90vw;box-shadow:0 6px 30px #000a}
+#muAvert.on{display:block}
+#muAvert button{margin:10px 6px 0;border:0;border-radius:10px;padding:8px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:0}
+#muAvertOui{background:#2f9d62;color:#fff}#muAvertNon{background:#4a5568;color:#fff}
+#ctBans,#ctDung{display:none}body.ctLigne #ctBans,body.ctLigne #ctDung{display:inline-block}
+</style>
+<style>
+/* v12 : téléphone — menus plus simples et lisibles (demande anh LE) */
+.seulTel{display:none}
+@media (pointer:coarse){
+  .seulTel{display:inline-block}
+  /* barre du bas compacte : Đá cầu, Đánh cờ, Nhân vật, ⋯ Thêm ; le reste dans « Thêm » */
+  body:not(.barPlus) #bar2 label,body:not(.barPlus) #bar2 #btnFx,body:not(.barPlus) #bar2 #btnSouv,body:not(.barPlus) #bar2 #btnVue,body:not(.barPlus) #bar2 #btnFs,body:not(.barPlus) #bar2 #btnHide,body:not(.barPlus) #bar2 #btnPerso{display:none}
+  #bar2{right:16px;justify-content:center}
+  #bar2 button{min-height:44px;font-size:15px}
+  #touch{bottom:150px}
+  body.barPlus #touch{bottom:300px}
+  #muChat{bottom:auto;top:78px}
+  .ov .card .row:has(#go) button:not(#go){font-size:14px;min-height:40px;padding:6px 10px}
+  /* écran d'accueil : le bouton « Vào trường » reste en bas, toujours visible */
+  .ov .card{max-height:92vh;overflow-y:auto}
+  .ov .card .row:has(#go){position:sticky;bottom:-20px;background:linear-gradient(transparent,#1d1712 30%);padding:14px 0 10px;margin:0}
+  #go{font-size:18px;min-height:52px;flex:1}
+  /* menu đá cầu : boutons Chơi / Quay lại en bas, toujours visibles */
+  #ecran .boite{padding-bottom:120px}
+  #dcGo,#dcQuitter{position:sticky;z-index:2}
+  #dcGo{bottom:66px;box-shadow:0 -6px 18px #0008}#dcQuitter{bottom:8px}
+  body.dc #muEtat{display:none}
+  #muEtat{top:auto;bottom:auto;top:44px}
+  #hautD{flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+  #dcHud{top:10px;max-width:36vw;flex-wrap:wrap}
+  .mod .card{max-height:88vh;overflow-y:auto}
+}
+</style>
+<style>
+/* ---------- v17 : vào trường, game, sảnh, tin nhắn ---------- */
+#vaoCard{max-width:460px}
+#vaoCard h1{margin-bottom:14px}
+#vaoForm{gap:10px;margin-bottom:12px}
+#vaoForm .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vaoForm input{width:100%;font-size:17px}
+#vaoForm input[aria-invalid=true]{border-color:#ff8a6b;outline:2px solid #ff8a6b}
+.loi{color:#ff9d84;min-height:1.2em;margin:0;font-size:14px}
+.vaoMoi{background:#2f3a4d;border-left:4px solid var(--yel);padding:8px 12px;border-radius:6px;font-size:15px}
+#vaoCard .row{margin-top:4px}
+#go{flex:1}
+.ov.pause #vaoCard h1 small::after{content:" · tạm dừng"}
+#aide .card{max-width:680px;border-top-color:var(--yel)}
+/* v19 : chia sẻ */
+#btnChiaSe{font-size:15px;padding:8px 14px;min-height:40px;background:#1877f2}
+#csToast{position:fixed;right:16px;top:16px;z-index:25;display:flex;gap:8px;align-items:center;background:rgba(20,16,14,.92);border-left:5px solid #ffd277;padding:10px 12px;border-radius:10px;max-width:min(440px,calc(100vw - 32px));box-shadow:0 8px 30px rgba(0,0,0,.5);transform:translateY(-140%);transition:transform .35s;pointer-events:none}
+#csToast.on{transform:none;pointer-events:auto}
+#csToastT{flex:1;font-weight:700;color:#ffd277;font-size:15px}
+#csToast button{min-height:40px;padding:6px 12px;font-size:15px}
+#csToastB{background:#1877f2}#csToastX{background:#3a2f2a}
+#csPanel{z-index:30}
+#csPanel .card{max-width:720px;border-top-color:#1877f2}
+#csPanel h2{margin:0 0 10px}
+#csApercu{display:grid;gap:10px}
+#csApercu img,#csApercu video{width:100%;max-height:38vh;object-fit:contain;background:#000;border-radius:6px}
+#csVidEtat{font-size:13px;opacity:.8}
+#csTexte{width:100%;min-height:64px;font:inherit;font-size:14px;padding:8px;border-radius:6px;border:1px solid #6a5a50;background:#1c1714;color:#f3e7d6;resize:vertical;box-sizing:border-box}
+#csPanel .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#csPanel .btns button{min-height:44px;padding:8px 14px;font-size:15px}
+#csPartImg,#csPartVid{background:#1877f2}#csFb{background:#1559c0}
+#csKho{display:inline-flex;gap:4px;margin-left:6px}#csKho button{min-height:32px;padding:4px 10px;font-size:13px;background:#3a2f2a}#csKho button.on{background:#c2416f}
+#csOpts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;margin-top:10px}
+@media (pointer:coarse){#csToast{top:auto;bottom:90px;right:8px;left:8px;max-width:none;transform:translateY(160%)}#csToast.on{transform:none}}
+#aide h3{margin:14px 0 4px}
+#aide .keys{margin:8px 0}
+.badge{display:none;margin-left:6px;background:#ff4d4d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;line-height:20px;vertical-align:2px}
+.badge.on{display:inline-block}
+#btnGame{font-size:15px;padding:8px 14px;min-height:40px;background:#2f9d62}
+#btnChat{font-size:15px;padding:8px 14px;min-height:40px;background:#2f6d9c}
+#btnSanh{font-size:15px;padding:8px 14px;min-height:40px;background:#6a4c9c}
+#btnAide{font-size:15px;padding:8px 12px;min-height:40px;background:#3a2f2a}
+#muEtat{pointer-events:auto}
+.mod h3{margin:14px 0 6px;font-size:17px;color:var(--yel)}
+.note{font-size:14px;opacity:.8;margin:0 0 8px}
+.gameGrille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gameGrille button{display:flex;flex-direction:column;align-items:center;gap:2px;background:#2f3a4d;padding:12px 6px;font-size:15px}
+.gameGrille button span{font-size:30px;line-height:1.1}
+.gameGrille button:hover{background:#3d4b63}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:6px 12px;font-size:14px;background:#3a2f2a;border-radius:18px}
+.lsGame,.lsNguoi,.lsConvPick{list-style:none;margin:6px 0;padding:0}
+.lsGame li,.lsNguoi li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #fff1;flex-wrap:wrap}
+.lsGame li .ic{font-size:26px;width:36px;text-align:center}
+.lsGame li .tx,.lsNguoi li .tx{flex:1 1 160px}
+.lsGame li small,.lsNguoi li small{display:block;opacity:.72;font-size:13px}
+.lsGame li .bt,.lsNguoi li .bt{display:flex;gap:6px;flex-wrap:wrap}
+.lsGame button,.lsNguoi button{min-height:36px;padding:5px 11px;font-size:14px}
+.lsGame .vide,.lsNguoi .vide{color:#9fb0c6;font-size:14px;display:block}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:16px}
+.etat{color:#ffd277}
+#sanh .card{max-width:620px;border-top-color:#6a4c9c}
+.sanhHaut{display:flex;align-items:center;justify-content:space-between}
+.sanhHaut .mini{min-height:36px;padding:4px 12px}
+.moiHs{background:#2a221e;border-radius:8px;padding:8px 12px;font-size:14px;margin:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.moiHs>span:not(.av){flex:1}
+.moiHs button{min-height:32px;padding:4px 10px;font-size:13px}
+.onglets{display:flex;gap:6px;margin-bottom:4px}
+.onglets button{flex:1;background:#2a221e;font-size:15px;min-height:40px;padding:6px}
+.onglets button.on{background:#6a4c9c}
+#chiaSe input{width:100%;font-size:13px}
+.lsConvPick li button{width:100%;text-align:left;background:#2a221e;margin-top:6px;font-size:15px}
+#tcToast{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:34;background:#1d2430f5;color:#fff;border:1px solid #ffd27788;border-radius:14px;padding:9px 16px;max-width:min(420px,92vw);font:15px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px #0009;cursor:pointer;transition:transform .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcToast.on{transform:translate(-50%,0)}
+#tcToast b{color:#ffd277}
+#muChatListe .m{pointer-events:auto;cursor:pointer}
+/* panneau tin nhắn : à droite sur ordinateur, plein écran sur téléphone */
+#tc{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:32;background:#16120f;border-left:1px solid #4a3c35;display:none;flex-direction:column;font:15px/1.4 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:-8px 0 30px #0008}
+#tc.on{display:flex}
+.tcVue{display:flex;flex-direction:column;flex:1;min-height:0}
+#tc header{display:flex;align-items:center;gap:6px;padding:10px 10px;border-bottom:1px solid #fff1;background:#1f1915;flex:none}
+#tc header h2{flex:1;margin:0;font-size:20px}
+#tc header button{min-height:40px;min-width:40px;padding:4px 10px;background:#2f2622;font-size:16px;border-radius:10px}
+#tc header .tcX{background:#3a2f2a}
+.tcTit{flex:1;min-width:0;display:flex;flex-direction:column}
+.tcTit b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.tcTit small{opacity:.7;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcLuat{background:#4a2a1e;color:#ffd2c2;margin:8px;padding:8px 10px;border-radius:8px;font-size:13px}
+#tcConvs,#tcGens{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#tcConvs li,#tcGens li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #fff1;cursor:pointer}
+#tcConvs li:hover,#tcGens li:hover{background:#221b17}
+#tcConvs .tx,#tcGens .tx{flex:1;min-width:0}
+#tcConvs .tx b,#tcGens .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcConvs .tx small,#tcGens .tx small{display:block;opacity:.7;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcConvs .h{font-size:12px;opacity:.6;align-self:flex-start;margin-top:3px}
+#tcConvs li.nonlu .tx b,#tcConvs li.nonlu .tx small{opacity:1;color:#fff;font-weight:700}
+#tcConvs .nb{background:#ff4d4d;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+#tcGens input[type=checkbox]{width:22px;height:22px;accent-color:var(--yel)}
+.enLigne{position:relative}
+.enLigne::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#3ddc7a;border:2px solid #16120f}
+#tcMsgs{flex:1;overflow-y:auto;padding:10px 10px 4px;display:flex;flex-direction:column;gap:3px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.bl{max-width:82%;align-self:flex-start;background:#2c2420;border-radius:16px 16px 16px 4px;padding:6px 11px;word-wrap:break-word;white-space:pre-wrap}
+.bl.moi{align-self:flex-end;background:#2f6d9c;border-radius:16px 16px 4px 16px}
+.bl .au{display:block;font-size:12px;color:#ffd277;font-weight:600}
+.bl .hh{display:block;font-size:11px;opacity:.6;text-align:right}
+.bl a{color:#ffe7a1;word-break:break-all}
+.bl.moi a{color:#fff}
+.tcJour{align-self:center;font-size:12px;opacity:.55;margin:8px 0 4px}
+.carteJeu{background:#20301f;border:1px solid #3ddc7a77;border-radius:12px;padding:8px 10px;margin-top:4px;white-space:normal}
+.carteJeu b{display:block;font-size:15px}
+.carteJeu button{margin-top:6px;min-height:36px;padding:5px 14px;font-size:14px;background:#2f9d62}
+#tcForm{display:flex;gap:6px;padding:8px;border-top:1px solid #fff1;background:#1f1915;align-items:flex-end;flex:none}
+#tcIn{flex:1;resize:none;min-height:42px;max-height:120px;border-radius:20px;padding:10px 14px;font-size:16px;line-height:1.3}
+#tcForm button{min-height:42px;min-width:42px;padding:0 10px;border-radius:21px;font-size:18px}
+#tcJeu{background:#2f2622}
+#tcJeuMenu{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px;background:#1f1915}
+#tcJeuMenu button{min-height:36px;padding:4px 12px;font-size:14px;background:#2f2622;border-radius:18px}
+.tcPickHaut{display:grid;gap:8px;padding:10px}
+.tcPickHaut input{width:100%}
+.tcPickBas{padding:10px;border-top:1px solid #fff1}
+.tcPickBas button{width:100%}
+.tcInfoCorps{padding:12px;overflow-y:auto;display:grid;gap:10px}
+.tcInfoCorps input{width:100%}
+#tcMembres{list-style:none;margin:0;padding:0}
+#tcMembres li{display:flex;gap:10px;align-items:center;padding:6px 0}
+#tabKhac{position:fixed;inset:0;z-index:40;background:#14100ef2;display:none;place-items:center;padding:16px}
+#tabKhac.on{display:grid}
+#tabKhac .card{max-width:420px}
+body.tcPhu #bar2,body.tcPhu #btnShow,body.tcPhu #touch,body.tcPhu #muChat{display:none!important}
+@media (pointer:coarse),(max-width:700px){
+  #tc{width:100%;border-left:0;height:100dvh;bottom:auto}
+  .gameGrille{grid-template-columns:repeat(2,1fr)}
+  #muEtat{max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+#muInv{z-index:35}#muAvert{z-index:35}
+@media (pointer:coarse) and (orientation:landscape){.gameGrille{grid-template-columns:repeat(4,1fr)}.gameGrille button{padding:8px 4px}.gameGrille button span{font-size:24px}}
+@media (pointer:coarse){
+  #vaoCard .row:has(#go) #go{flex:1 1 100%}
+  #bar2 #btnGame,#bar2 #btnChat,#bar2 #btnSanh{min-height:46px;font-size:15px;padding:8px 12px}
+  #btnSanh{font-size:0!important}#btnSanh::before{content:"👥";font-size:20px}
+}
+</style>
+<script>
+// v17 : hồ sơ của người chơi (tên, lớp, khóa), cửa sổ vào trường. Chạy ngay khi trang mở, trước khi bản đồ tải xong.
+(() => {
+  const CLE = 'lycee-hoso';
+  const lire = () => { try { const h = JSON.parse(localStorage.getItem(CLE) || 'null'); if (h) return h; } catch {} const t = localStorage.getItem('lycee-nom') || ''; return { ten: /^Khách \d+$/.test(t) ? '' : t, lop: '', khoa: '' }; };
+  const nett = v => String(v || '').replace(/\s+/g, ' ').trim();
+  window.hoSo = {
+    lire,
+    ghi(h) { localStorage.setItem(CLE, JSON.stringify(h)); if (h.ten) localStorage.setItem('lycee-nom', h.ten); },
+    // kiểm tra 3 ô ; trả về true nếu đủ, và lưu lại
+    kiemTra() {
+      const f = { ten: document.getElementById('hsTen'), lop: document.getElementById('hsLop'), khoa: document.getElementById('hsKhoa') };
+      const h = { ten: nett(f.ten.value).slice(0, 24), lop: nett(f.lop.value).slice(0, 12), khoa: nett(f.khoa.value).slice(0, 16) };
+      const thieu = Object.keys(f).filter(k => h[k].length < (k === 'ten' ? 2 : 1));
+      for (const k of Object.keys(f)) f[k].setAttribute('aria-invalid', thieu.includes(k) ? 'true' : 'false');
+      const loi = document.getElementById('hsLoi');
+      if (thieu.length) { loi.textContent = 'Bạn ghi đủ ' + thieu.map(k => ({ ten: 'họ tên', lop: 'lớp', khoa: 'khóa' })[k]).join(', ') + ' nhé.'; f[thieu[0]].focus(); return false; }
+      loi.textContent = ''; this.ghi(h); return true;
+    },
+  };
+  addEventListener('DOMContentLoaded', () => {
+    const h = lire();
+    document.getElementById('hsTen').value = h.ten || '';
+    document.getElementById('hsLop').value = h.lop || '';
+    document.getElementById('hsKhoa').value = h.khoa || '';
+    document.getElementById('vaoForm').addEventListener('submit', e => { e.preventDefault(); const g = document.getElementById('go'); if (!g.disabled) g.click(); else window.hoSo.kiemTra(); });
+    for (const i of document.querySelectorAll('#vaoForm input')) i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const g = document.getElementById('go'); if (!g.disabled) g.click(); else window.hoSo.kiemTra(); } });
+    const aide = () => { const m = document.getElementById('aide'); m.style.display = 'grid'; };
+    document.getElementById('btnAide2').addEventListener('click', aide);
+    // tant que le jeu charge, « Đóng » de l'aide marche déjà
+    document.querySelector('[data-close="aide"]').addEventListener('click', () => { document.getElementById('aide').style.display = 'none'; });
+    // invitation par lien : on dit tout de suite à quoi on est invité
+    const q = new URLSearchParams(location.search), ten = q.get('ten');
+    const jeu = { dacau: 'đá cầu', cotuong: 'cờ tướng', covua: 'cờ vua', caro: 'cờ caro' };
+    let t = '';
+    if (q.get('moi') && jeu[q.get('moi')]) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> rủ bạn chơi <b>${jeu[q.get('moi')]}</b>. Ghi tên rồi bấm « Vào trường » là vào chơi luôn.`;
+    else if (q.get('vao')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào <b>${jeu[q.get('j')] || 'game'}</b> đang chơi. Ghi tên rồi bấm « Vào trường ».`;
+    else if (q.get('gap')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào trường. Vào là bạn xuất hiện ngay cạnh bạn ấy.`;
+    if (t) { const p = document.getElementById('vaoMoi'); p.innerHTML = t; p.style.display = 'block'; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  });
+})();
+</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">Đã khám phá: <span id="cnt">0</span> / <span id="tot">0</span></div>
+<div id="coords"></div>
+<div id="cross"></div>
+<div id="poi"><h2 id="pt"></h2><div id="px"></div><small>Đi xa ra để đóng</small></div>
+<div id="hint"></div>
+<div id="muEtat" title="Phím O: những người đang trong trường"><i></i><span></span></div>
+<div id="muVise"></div>
+<div id="muChat"><div id="muChatListe"></div></div>
+<div id="tcToast" role="status"></div>
+<button id="muBansBtn" type="button" style="display:none" title="Phím O">♟ Ván cờ của tôi</button>
+<div id="muAvert"><div id="muAvertTxt"></div><button id="muAvertOui" type="button">Quay lại bàn</button><button id="muAvertNon" type="button">Để bàn bị dọn</button></div>
+<button id="muXin" type="button">⚽ Xin vào đá cầu cùng <b>(J)</b></button>
+<div id="muInv"><div id="muInvTxt"></div><button id="muOui" type="button">Nhận lời (Y)</button><button id="muNon" type="button">Để sau (N)</button><small>Nhận lời: bàn cờ hiện ra giữa hai người</small></div>
+<div id="ctProche">♟ Bấm <b>C</b> (hoặc nút ♟ Đánh cờ ở đây) để ngồi vào bàn cờ</div>
+<div id="ct">
+  <div id="ctHud"><div class="pill do" id="ctTour"><i></i><span>Đỏ đi</span></div><div class="pill" id="ctPense">Máy đang nghĩ…</div></div>
+  <div id="ctBtns">
+    <button id="ctAnnuler" title="Đi lại (Ctrl+Z)">↶ Đi lại</button>
+    <button id="ctConseil" title="Gợi ý (G)">💡 Gợi ý</button>
+    <button id="ctVue" title="Đổi góc nhìn (V)">🎥 Ngồi ghế</button>
+    <button id="ctBienban" title="Biên bản (B)">📜</button>
+    <button id="ctSon">🔊</button>
+    <button id="ctBMenu">☰ Menu</button>
+    <button id="ctBans" title="Các bàn cờ của bạn">⇄ Các bàn</button><button id="ctDung" title="Dừng ván, dọn bàn">⏹ Dừng ván</button><button id="ctLever" title="Đứng dậy, đi dạo (C)">🚶 Đứng dậy</button>
+  </div>
+  <div id="ctMsg"></div>
+  <div id="ctBB"><h3>Biên bản</h3><ol id="ctListe"></ol></div>
+  <div id="ctInfo"></div>
+  <div id="ctNom"></div>
+  <div id="ctMenu" class="cache"><div class="boite">
+    <h1><span id="ctTitre">Cờ tướng</span> ngay trong trường</h1>
+    <p class="note">Bàn nhựa, ghế nhựa đặt ngay chỗ bạn đứng. Đứng dậy đi dạo thì bàn cờ và hai người vẫn ngồi đó, quay lại bấm <b>C</b> để chơi tiếp. Muốn dọn bàn sang chỗ khác: đi xa hơn 2 m rồi bấm <b>C</b>.</p>
+    <fieldset><legend>Chơi gì</legend>
+      <div class="choix" data-k="jeu"><button data-v="cotuong">♟ Cờ tướng</button><button data-v="covua">♞ Cờ vua</button><button data-v="caro">⭕ Cờ caro</button></div></fieldset>
+    <fieldset><legend>Chơi với ai</legend>
+      <div class="choix" data-k="mode"><button data-v="ia">Với máy</button><button data-v="2">Hai người (cùng máy)</button></div></fieldset>
+    <fieldset id="ctFsCote"><legend>Bạn cầm quân</legend>
+      <div class="choix" data-k="cote"><button data-v="r" id="ctCoteR">Đỏ (đi trước)</button><button data-v="b" id="ctCoteB">Đen (đi sau)</button></div></fieldset>
+    <fieldset id="ctFsNiveau"><legend>Máy chơi</legend>
+      <div class="choix" data-k="niveau"><button data-v="de">Dễ</button><button data-v="vua">Vừa</button><button data-v="kho">Khó</button></div>
+      <p class="note" id="ctNiveauNote"></p></fieldset>
+    <fieldset id="ctFs2"><legend>Hai người</legend>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ctTourner"> Tự đổi ghế theo lượt</label></fieldset>
+    <fieldset><legend>Cách chơi</legend>
+      <p class="note" style="margin:0"><span id="ctAide"></span> Kéo chuột / một ngón: xoay nhìn quanh · con lăn / hai ngón: gần, xa · <kbd>V</kbd>: ngồi ghế → từ trên → đứng xem · <kbd>Ctrl</kbd>+<kbd>Z</kbd> đi lại · <kbd>G</kbd> gợi ý · <kbd>B</kbd> biên bản · <kbd>C</kbd> đứng dậy · <kbd>Esc</kbd> menu.</p></fieldset>
+    <button class="go" id="ctGo">Chơi</button>
+    <button class="go" id="ctNouveau" style="background:#3a5f9a">Ván mới</button>
+    <button class="go" id="ctLever2" style="background:#3a475c">Đứng dậy, đi dạo</button>
+  </div></div>
+</div>
+<div id="bar2">
+  <label for="hour">Giờ <input id="hour" type="range" min="5" max="20" step="0.25" value="10"> <span id="hourLbl">10 giờ 00</span></label>
+  <label for="speed">Tốc độ <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1"> <span id="speedLbl">×1</span></label>
+  <button id="btnGame" type="button" title="Phím G">🎮 Game</button>
+  <button id="btnChat" type="button" title="Enter">💬 Tin nhắn<span class="badge" id="chatBadge"></span></button>
+  <button id="btnSanh" type="button" title="Phím O">👥 Trong trường</button>
+  <button id="btnChiaSe" type="button" title="Phím U">📤 Chia sẻ</button>
+  <button id="btnAide" type="button" title="Hướng dẫn (F1)" aria-label="Hướng dẫn">❓</button>
+  <button id="btnPlus" type="button" class="seulTel">⋯ Thêm</button>
+  <button id="btnFx" type="button" aria-controls="fxp">Cài đặt</button>
+  <button id="btnSouv" type="button">+ Kỷ niệm ở đây</button>
+  <button id="btnVue" type="button" class="mini">Nhìn: bằng mắt</button>
+  <button id="btnPerso" type="button" class="mini" style="background:#2f6d9c">Nhân vật của tôi</button>
+  <button id="btnFs" type="button" class="mini">Toàn màn hình</button>
+  <button id="btnHide" type="button" class="mini">Ẩn</button>
+</div>
+<button id="btnShow" type="button" aria-label="Hiện thanh cài đặt">☰</button>
+<div id="cbBtns"><button id="cbThoat" type="button">✕ Thoát kính</button><button id="cbMenu" type="button">☰ Menu</button></div>
+<div id="fxp" role="dialog" aria-label="Cài đặt hình ảnh"><h3>Cài đặt hình ảnh</h3>
+  <label for="fx-direct"><span>Ánh sáng trực tiếp (mặt trời)</span><input id="fx-direct" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-direct">100 %</output></label>
+  <label for="fx-indirect"><span>Ánh sáng gián tiếp (bầu trời, phản xạ)</span><input id="fx-indirect" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-indirect">100 %</output></label>
+  <label for="fx-bright"><span>Độ sáng</span><input id="fx-bright" type="range" min="0.3" max="2.5" step="0.05" value="1"><output id="fxv-bright">100 %</output></label>
+  <label for="fx-contrast"><span>Độ tương phản</span><input id="fx-contrast" type="range" min="0.5" max="1.6" step="0.05" value="1"><output id="fxv-contrast">100 %</output></label>
+  <label for="fx-fov"><span>Góc nhìn (dùng chung cho tham quan, đá cầu và kính)</span><input id="fx-fov" type="range" min="40" max="100" step="1" value="75"><output id="fxv-fov">75°</output></label>
+  <label for="fx-sat"><span>Độ bão hòa màu</span><input id="fx-sat" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-sat">100 %</output></label>
+  <h3 style="margin-top:14px">Hiệu năng (cho máy yếu)</h3>
+  <label for="hn-res"><span>Độ phân giải (thấp hơn = nhanh hơn, hơi mờ)</span><input id="hn-res" type="range" min="0.4" max="1" step="0.05" value="1"><output id="hn-resv">100 %</output></label>
+  <label for="hn-xa"><span>Tầm nhìn xa</span><input id="hn-xa" type="range" min="3000" max="12000" step="250" value="12000"><output id="hn-xav">305 m</output></label>
+  <label for="hn-refl" class="hn-l"><span>Phản chiếu mặt hồ</span><select id="hn-refl"><option value="dep">Đẹp</option><option value="nhe">Nhẹ</option><option value="tat">Tắt</option></select></label>
+  <label class="hn-c"><input id="hn-herbe" type="checkbox"> Cỏ, hoa, bụi nhỏ</label>
+  <label class="hn-c"><input id="hn-bong" type="checkbox"> Bóng nhân vật (đá cầu, đánh cờ)</label>
+  <label class="hn-c"><input id="hn-vis" type="checkbox"> Bỏ vẽ vật bị tường che (tính trước)</label>
+  <p style="margin:4px 0 8px;font-size:12px;opacity:.8">Phím I hoặc F3 : hiện / ẩn bảng thông số FPS.</p>
+  <div class="row"><button type="button" class="ghost" id="hn-reset">Đặt lại hiệu năng</button></div>
+  <div class="row"><button type="button" class="ghost" id="fx-reset">Đặt lại</button><button type="button" id="fx-close">Đóng</button></div>
+</div>
+<div class="mod" id="sfm"><div class="card">
+  <h2>Để lại kỷ niệm ở đây</h2>
+  <p><small class="note">Kỷ niệm hiện ở chỗ này thành một quả cầu màu. Ảnh, video, nhạc: dán đường dẫn (YouTube, Google Drive, Spotify, SoundCloud, ảnh…).</small></p>
+  <form id="sf">
+    <label>Tiêu đề <input id="sf-t" maxlength="80" placeholder="Khai giảng năm 2015"></label>
+    <label>Tên của bạn <input id="sf-a" maxlength="40" autocomplete="given-name"></label>
+    <label>Kỷ niệm của bạn <textarea id="sf-x" maxlength="4000" placeholder="Kể lại…"></textarea></label>
+    <label>Đường dẫn ảnh, video, nhạc <small class="note">mỗi dòng một đường dẫn</small><textarea id="sf-l" placeholder="https://youtu.be/…&#10;https://drive.google.com/file/d/…"></textarea></label>
+    <label class="row">Màu <input id="sf-c" type="color" value="#e05a8a" style="width:60px;height:40px;padding:2px"></label>
+    <div class="row"><button type="submit">Lưu</button><button type="button" class="ghost" data-close="sfm">Hủy</button></div>
+  </form>
+</div></div>
+<div id="csToast" role="status"><span id="csToastT"></span><button type="button" id="csToastB">📤 Chia sẻ (U)</button><button type="button" id="csToastX" aria-label="Đóng">✕</button></div>
+<div class="mod" id="csPanel" role="dialog" aria-labelledby="csTitre"><div class="card">
+  <h2 id="csTitre"></h2>
+  <div id="csApercu"><img id="csImg" alt="Ảnh để chia sẻ"><video id="csVid" controls playsinline muted loop></video><div id="csVidEtat"></div></div>
+  <label style="display:block;margin-top:10px;font-weight:600">Lời giới thiệu (sửa được)<textarea id="csTexte"></textarea></label>
+  <div class="btns">
+    <button type="button" id="csPartImg">📤 Chia sẻ ảnh</button>
+    <button type="button" id="csPartVid">📤 Chia sẻ video</button>
+    <button type="button" id="csFb">f Đăng Facebook</button>
+    <button type="button" id="csDlImg">⬇ Tải ảnh</button>
+    <button type="button" id="csDlVid">⬇ Tải video</button>
+    <button type="button" id="csQuay">🎬 Quay 8 giây</button>
+    <button type="button" id="csCopie" class="ghost">📋 Chép lời + link</button>
+  </div>
+  <div id="csOpts">
+    <span>Khổ ảnh <span id="csKho"><button type="button" data-v="ngang">Ngang</button><button type="button" data-v="doc">Dọc (story)</button></span></span>
+    <label><input type="checkbox" id="csVideoAuto"> Tự quay sẵn video khi đá cầu, đánh cờ</label>
+  </div>
+  <p class="note" style="margin:10px 0 0;font-size:13px;opacity:.8">Trên điện thoại, « Chia sẻ » mở bảng chia sẻ của máy: chọn Facebook (bài viết hoặc story), Messenger, Zalo, Instagram, TikTok… Trên máy tính: « Đăng Facebook » mở cửa sổ đăng bài có link vào game; tải ảnh / video về rồi thêm vào bài. Game không tự đăng gì thay bạn.</p>
+  <div class="row" style="margin-top:12px"><button type="button" data-close="csPanel">Đóng</button></div>
+</div></div>
+<div class="mod" id="sv"><div class="card">
+  <h2 id="sv-t"></h2><div id="sv-a"></div><div id="sv-x"></div><div id="sv-m"></div>
+  <div class="row" style="margin-top:16px"><button type="button" data-close="sv">Đóng</button><button type="button" id="sv-share" style="background:#1877f2">📤 Chia sẻ</button><button type="button" class="ghost" id="sv-del">Xóa</button></div>
+</div></div>
+<div class="mod" id="muMenu"><div class="card">
+  <h2 id="muNomMenu"></h2>
+  <div class="btns">
+    <button type="button" id="muNhan">💬 Nhắn tin riêng</button>
+    <button type="button" id="muMoiCo">♟ Mời đánh cờ tướng</button>
+    <button type="button" id="muMoiVua">♞ Mời đánh cờ vua</button>
+    <button type="button" id="muMoiCaro">⭕ Mời đánh cờ caro</button>
+    <button type="button" id="muMoiDc">⚽ Mời đá cầu</button>
+    <button type="button" id="muMoiBai">🃏 Mời đánh bài</button>
+    <button type="button" id="muDen" class="ghost">Đi tới cạnh bạn ấy</button>
+    <button type="button" class="ghost" data-close="muMenu">Đóng</button>
+  </div>
+</div></div>
+<div class="mod" id="muMoiSanBox"><div class="card">
+  <h2>Mời vào sân đá cầu</h2>
+  <p class="note" style="margin:0 0 6px">Những người đang ở gần sân. Bạn ấy nhận lời là vào sân chơi cùng luôn.</p>
+  <ul id="muMoiSan"></ul>
+  <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-close="muMoiSanBox">Đóng</button></div>
+</div></div>
+<!-- v17 : 🎮 Game -->
+<div class="mod" id="gameBox"><div class="card">
+  <h2>🎮 Game</h2>
+  <p class="note">Chơi ngay ở chỗ bạn đang đứng:</p>
+  <div class="gameGrille">
+    <button type="button" data-game="dacau"><span>⚽</span>Đá cầu</button>
+    <button type="button" data-game="cotuong"><span>♟</span>Cờ tướng</button>
+    <button type="button" data-game="covua"><span>♞</span>Cờ vua</button>
+    <button type="button" data-game="caro"><span>⭕</span>Cờ caro</button>
+  </div>
+  <p class="note">🃏 Đánh bài (phím X) — 2 đến 4 người một bàn, ghế trống thì máy ngồi:</p>
+  <div class="gameGrille">
+    <button type="button" data-game="bai:tienlen"><span>🂡</span>Tiến lên</button>
+    <button type="button" data-game="bai:phom"><span>🃏</span>Phỏm</button>
+    <button type="button" data-game="bai:tan"><span>🛡</span>Tấn</button>
+    <button type="button" data-game="bai:bocphet"><span>🤥</span>Bốc phét</button>
+    <button type="button" data-game="bai:poker"><span>♠</span>Poker</button>
+  </div>
+  <h3>🔗 Rủ bạn chơi bằng link</h3>
+  <p class="note">Gửi link cho bạn (Zalo, Messenger, tin nhắn…): bạn mở link, ghi tên là vào chơi với bạn luôn.</p>
+  <div class="chips"><button type="button" data-lien="dacau">⚽ Đá cầu</button><button type="button" data-lien="cotuong">♟ Cờ tướng</button><button type="button" data-lien="covua">♞ Cờ vua</button><button type="button" data-lien="caro">⭕ Cờ caro</button><button type="button" data-lien="gap">📍 Đến chỗ tôi</button></div>
+  <h3>Đang chơi trong trường</h3>
+  <ul class="lsGame" id="gbListe"></ul>
+  <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-close="gameBox">Đóng</button></div>
+</div></div>
+<!-- v17 : 👥 Trong trường -->
+<div class="mod" id="sanh"><div class="card">
+  <div class="sanhHaut"><h2>👥 Trong trường</h2><button type="button" class="ghost mini" data-close="sanh" aria-label="Đóng">✕</button></div>
+  <div class="moiHs" id="sanhMoi"></div>
+  <div class="onglets" role="tablist"><button type="button" role="tab" data-ong="nguoi" id="ongNguoi">Mọi người</button><button type="button" role="tab" data-ong="game" id="ongGame">Game đang chơi</button></div>
+  <div id="sanhNguoi"><ul class="lsNguoi" id="lsNguoi"></ul></div>
+  <div id="sanhGame" style="display:none"><h3 id="mesBansH">Ván cờ của tôi</h3><ul class="lsGame" id="lsBans"></ul><ul class="lsGame" id="lsGame"></ul></div>
+  <div class="row" style="margin-top:10px"><button type="button" id="sanhLien">🔗 Mời bạn vào trường</button><button type="button" class="ghost" data-close="sanh">Đóng</button></div>
+</div></div>
+<!-- v17 : chia sẻ link -->
+<div class="mod" id="chiaSe"><div class="card">
+  <h2 id="csTitre">Chia sẻ link</h2>
+  <p class="note" id="csNote"></p>
+  <input id="csLien" readonly aria-label="Link">
+  <div class="row" style="margin-top:10px"><button type="button" id="csChep">📋 Chép link</button><button type="button" id="csShare" style="display:none">📤 Gửi qua…</button><button type="button" id="csChat">💬 Gửi vào tin nhắn</button></div>
+  <ul class="lsConvPick" id="csConvs" style="display:none"></ul>
+  <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-close="chiaSe">Đóng</button></div>
+</div></div>
+<!-- v17 : 💬 Tin nhắn -->
+<div id="tc" role="dialog" aria-label="Tin nhắn">
+  <section class="tcVue" id="tcListe">
+    <header><h2>💬 Tin nhắn</h2><button type="button" id="tcNouv" title="Nhắn cho một người">✏️</button><button type="button" id="tcNhom" title="Tạo nhóm">👥+</button><button type="button" class="tcX" title="Đóng (Esc)" aria-label="Đóng">✕</button></header>
+    <p class="tcLuat" id="tcLuat" style="display:none"></p>
+    <ul id="tcConvs"></ul>
+  </section>
+  <section class="tcVue" id="tcConv" style="display:none">
+    <header><button type="button" class="tcRetour" aria-label="Quay lại">←</button><div class="tcTit"><b id="tcTitre"></b><small id="tcSous"></small></div><button type="button" id="tcInfoBtn" title="Thông tin nhóm">⋯</button><button type="button" class="tcX" aria-label="Đóng">✕</button></header>
+    <div id="tcMsgs" aria-live="polite"></div>
+    <form id="tcForm" autocomplete="off"><button type="button" id="tcJeu" title="Rủ chơi game">🎮</button><textarea id="tcIn" rows="1" maxlength="1000" placeholder="Nhắn tin…" enterkeyhint="send"></textarea><button type="submit" id="tcEnv" aria-label="Gửi">➤</button></form>
+    <div id="tcJeuMenu" style="display:none"><button type="button" data-moi="dacau">⚽ Rủ đá cầu</button><button type="button" data-moi="cotuong">♟ Rủ cờ tướng</button><button type="button" data-moi="covua">♞ Rủ cờ vua</button><button type="button" data-moi="caro">⭕ Rủ cờ caro</button><button type="button" data-moi="gap">📍 Gửi chỗ tôi đang đứng</button></div>
+  </section>
+  <section class="tcVue" id="tcPick" style="display:none">
+    <header><button type="button" class="tcRetour" aria-label="Quay lại">←</button><div class="tcTit"><b id="tcPickTitre">Tin nhắn mới</b></div><button type="button" class="tcX" aria-label="Đóng">✕</button></header>
+    <div class="tcPickHaut"><input id="tcNomNhom" maxlength="40" placeholder="Tên nhóm (ví dụ: 12A1 khóa 2012)"><input id="tcCherche" type="search" placeholder="Tìm tên, lớp, khóa…"></div>
+    <ul id="tcGens"></ul>
+    <div class="tcPickBas" id="tcPickBas"><button type="button" id="tcCreer">Tạo nhóm</button></div>
+  </section>
+  <section class="tcVue" id="tcInfo" style="display:none">
+    <header><button type="button" class="tcRetour" aria-label="Quay lại">←</button><div class="tcTit"><b>Thông tin nhóm</b></div><button type="button" class="tcX" aria-label="Đóng">✕</button></header>
+    <div class="tcInfoCorps"><label>Tên nhóm <input id="tcRenom" maxlength="40"></label><h3>Thành viên</h3><ul id="tcMembres"></ul>
+    <div class="row"><button type="button" id="tcAjout">➕ Thêm người</button><button type="button" class="ghost" id="tcQuitter">Rời nhóm</button></div></div>
+  </section>
+</div>
+<div id="tabKhac"><div class="card"><h2>Trường đang mở ở tab khác</h2><p>Bạn đã vào trường ở một tab (hoặc cửa sổ) khác của trình duyệt này. Mỗi người chỉ vào trường một chỗ.</p><button type="button" id="tabIci">Dùng ở tab này</button></div></div>
+<div id="touch"><button id="tj" aria-label="Nhảy">Nhảy</button></div>
+<div class="ov" id="ov">
+  <div class="card" id="vaoCard">
+    <h1>Trường em <b>3D</b> <small style="font-size:.38em;opacity:.65">v19</small></h1>
+    <p class="vaoMoi" id="vaoMoi" style="display:none"></p>
+    <form id="vaoForm" novalidate autocomplete="on">
+      <label>Họ và tên <input id="hsTen" name="name" maxlength="24" autocomplete="name" placeholder="Ví dụ: Nguyễn Thu Lan" required></label>
+      <div class="row2">
+        <label>Lớp <input id="hsLop" maxlength="12" placeholder="12A1" autocomplete="off" required></label>
+        <label>Khóa <input id="hsKhoa" maxlength="16" placeholder="2012 – 2015" autocomplete="off" required></label>
+      </div>
+      <p class="loi" id="hsLoi"></p>
+    </form>
+    <div id="load"><div class="bar"><i id="bar"></i></div><div id="prog">Đang tải…</div></div>
+    <div class="row"><button id="go" disabled>Vào trường</button><button id="btnAide2" type="button" class="ghost">❓ Hướng dẫn</button><button id="btnVR" type="button" class="ghost" style="display:none">Chế độ VR (kính)</button><button id="btnCB" type="button" class="ghost" style="display:none">Kính điện thoại</button></div>
+  </div>
+</div>
+<div class="mod" id="aide"><div class="card">
+  <h2>❓ Hướng dẫn</h2>
+    <p>Đi dạo trong trường, tìm các điểm tham quan (hình thoi vàng), để lại kỷ niệm, gặp bạn bè và chơi cùng nhau. Ra cổng rẽ trái (về phía bắc) là 100 m phố Thanh Niên dọc hồ, hoặc bấm phím 7.</p>
+    <p><b>Mới (v18): đánh bài.</b> Bấm phím <b>X</b> (hoặc 🎮 Game → 🃏) là kê bàn nhựa, bốn ghế ngay chỗ đứng: tiến lên, phỏm, tấn, bốc phét, poker (poker chơi bằng điểm, không có tiền). 2 đến 4 người một bàn, ghế trống thì máy ngồi. Nút <b>👥 Mời</b> trên bàn hoặc bấm vào một bạn → <b>🃏 Mời đánh bài</b>: bạn ấy vào ngồi thay máy. Người khác đi qua thấy bàn và có thể xin vào chơi.</p>
+    <p><b>v17: tin nhắn và sảnh trường.</b> Nút <b>💬 Tin nhắn</b>: chat cả trường, nhắn riêng từng người, tạo nhóm. Nút <b>👥 Trong trường</b>: ai đang ở trong trường, ai đang chơi gì, bấm để xin vào chơi cùng. Nút <b>🎮 Game</b>: đá cầu, cờ tướng, cờ vua, cờ caro ngay chỗ đang đứng, và <b>link mời</b>: gửi cho bạn, bạn mở link là vào chơi với bạn luôn.</p>
+    <p><b>Mới (v16): nam và nữ đi dáng khác nhau. Đang đi hoặc chạy mà nhảy (Space) thì sải chân: chân sau đạp, chân trước vươn tới, tiếp đất chân trước rồi chân sau. Đứng yên mà nhảy thì bật bằng hai chân.</b></p>
+    <p><b>Mới (v15): nhân vật đi bộ thành vòng liền, không còn giật; thêm dáng chạy (giữ Shift) và dáng nhảy (Space: bật lên, co chân trên không, nhún khi tiếp đất).</b> Bấm B để nhìn từ sau lưng.</p>
+    <p><b>Mới (v14): bờ hồ trước trường vẽ lại.</b> Bờ hồ lượn, bán đảo nửa hình tròn đối diện cổng trường, đường dạo lát đá, cây liễu đung đưa trong gió, cây nhỏ, ghế đá các kiểu. Ra cổng, đi thẳng qua đường là tới.</p>
+    <p><b>Mới (v19): chia sẻ khoảnh khắc.</b> Thắng ván cờ, đá cầu chuỗi dài hay để lại một kỉ niệm: game tự chụp ảnh có tên, lớp của bạn, và khi đang chơi thì có cả video vài giây cuối. Bấm <b>📤 Chia sẻ</b> (phím <kbd>U</kbd>) để gửi lên Facebook, Zalo, Messenger, TikTok… hoặc tải về máy.</p>
+    <p><b>Mới (v12): chơi cùng nhau qua mạng.</b> Mọi người mở trang này sẽ thấy nhau đi lại trong trường. Bấm <kbd>Enter</kbd> để mở tin nhắn. Nhìn vào một người (dấu + giữa màn hình) rồi bấm chuột: nhắn tin riêng, <b>mời đánh cờ</b> hoặc <b>mời đá cầu</b>. Người kia nhận lời là bàn cờ (hoặc sân đá cầu) hiện ra giữa hai người. Phím <kbd>O</kbd>: những người trong trường và các game đang chơi.</p>
+    <p><b>v11: cờ tướng.</b> Đứng ở chỗ bạn muốn rồi bấm <kbd>C</kbd> hoặc nút <b>♟ Đánh cờ ở đây</b>: bàn nhựa, hai ghế nhựa và bàn cờ hiện ra trước mặt, bạn và đối thủ ngồi xuống đánh. Đứng dậy đi dạo thì người đi qua vẫn thấy hai người đang ngồi đánh cờ.</p>
+    <p><b>Mới: cờ vua và cờ caro.</b> Ngồi vào bàn, trong menu chọn <b>Chơi gì</b>: cờ tướng, cờ vua hay cờ caro (5 quân liền nhau là thắng, bị chặn hai đầu vẫn thắng). Chơi với máy (3 mức), hai người cùng máy, hoặc bấm vào người khác để mời chơi qua mạng.</p>
+    <p><b>v9: đá cầu ở bất kỳ chỗ nào.</b> Đứng ở chỗ bạn muốn (ví dụ giữa sân trường) rồi bấm <kbd>K</kbd> hoặc nút <b>⚽ Đá cầu ở đây</b>: sân là một vòng tròn quanh chỗ bạn đứng, bán kính chọn trong menu. Các bạn Lan, Minh, Hùng đứng vòng quanh. Nút <b>Tham quan</b> để quay lại đi dạo.</p>
+    <p>Nhân vật của bạn tạo ở trang <a href="../v7/personnage.html" style="color:#ffd277">Nhân vật của tôi</a>; trong lúc tham quan bấm <kbd>B</kbd> để nhìn từ sau lưng.</p>
+    <h3>Phím</h3>
+    <div class="keys">
+      <span><kbd>W A S D</kbd> <kbd>mũi tên</kbd></span><span>đi lại</span>
+      <span><kbd>chuột</kbd></span><span>nhìn</span>
+      <span><kbd>Space</kbd></span><span>nhảy</span>
+      <span><kbd>Shift</kbd></span><span>chạy</span>
+      <span><kbd>G</kbd></span><span>bảng Game</span>
+      <span><kbd>K</kbd></span><span>đá cầu ở chỗ đang đứng</span>
+      <span><kbd>Enter</kbd></span><span>mở tin nhắn (chat)</span>
+      <span><kbd>O</kbd></span><span>trong trường: mọi người, các game đang chơi</span>
+      <span><kbd>chuột</kbd> vào một người</span><span>nhắn tin, mời đánh cờ</span>
+      <span><kbd>C</kbd></span><span>đánh cờ tướng ở chỗ đang đứng (bàn ghế hiện ra phía trước)</span>
+      <span><kbd>F</kbd></span><span>để lại kỷ niệm ở chỗ đang đứng</span>
+      <span><kbd>E</kbd></span><span>mở kỷ niệm ở gần</span>
+      <span><kbd>U</kbd></span><span>📤 chia sẻ khoảnh khắc (ảnh, video) lên Facebook, Zalo…</span>
+      <span><kbd>T</kbd> + <kbd>←</kbd> <kbd>→</kbd></span><span>đổi giờ (giữ T và mũi tên)</span>
+      <span><kbd>+</kbd> <kbd>−</kbd></span><span>tốc độ đi bộ (thanh trượt ở dưới)</span>
+      <span><kbd>L</kbd></span><span>cài đặt hình ảnh (ánh sáng, độ sáng, tương phản, góc nhìn)</span>
+      <span><kbd>H</kbd></span><span>bật / tắt kính điện thoại</span>
+      <span><kbd>M</kbd></span><span>trong kính: menu cài đặt (mũi tên để chỉnh)</span>
+      <span><kbd>B</kbd></span><span>nhìn từ sau lưng; con lăn chuột: gần / xa</span>
+      <span><kbd>V</kbd></span><span>bay (đi xuyên tường)</span>
+      <span><kbd>1</kbd> đến <kbd>8</kbd></span><span>đến thẳng một điểm tham quan</span>
+      <span><kbd>R</kbd></span><span>về chỗ xuất phát</span>
+      <span><kbd>P</kbd></span><span>hiện tọa độ</span>
+      <span><kbd>Alt</kbd></span><span>hiện / ẩn con trỏ chuột (để bấm nút, bấm vào người khác)</span>
+      <span><kbd>F1</kbd></span><span>cửa sổ hướng dẫn này</span>
+      <span><kbd>Esc</kbd></span><span>tạm dừng</span>
+    </div>
+    <p class="touchhelp"><b>Trên điện thoại:</b> vuốt nửa trái màn hình để đi, nửa phải để nhìn. Nút « Nhảy » để nhảy.</p>
+    <p id="cbhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Kính điện thoại: màn hình chia đôi, đặt điện thoại vào kính và quay đầu để nhìn. Nút của kính (hoặc chạm màn hình, hoặc Enter): đi / dừng. Trên cùng màn hình có 2 nút nhỏ: <b>✕ Thoát kính</b> và <b>☰ Menu</b> (mở menu mà không cần thoát kính). Bàn phím: M mở cài đặt (↑ ↓ chọn, ← → chỉnh: tốc độ, giờ, khoảng cách hai hình, cỡ hình, góc nhìn); Ctrl + / − khoảng cách hai hình, Shift + / − góc nhìn; H hoặc nút quay lại để thoát.</p>
+    <p id="vrhelp" style="display:none;margin-top:12px;font-size:14px;opacity:.8">Trong VR: quay đầu để nhìn. Nút của kính hoặc Enter: đi / dừng. Bàn phím không dây: WASD đi theo hướng nhìn, ← → để xoay.</p>
+    <p><small class="note">Bản đồ phố theo © những người đóng góp OpenStreetMap (ODbL). Mặt tiền vẽ lại bằng tay theo Street View (không sao chép ảnh); biển hiệu dùng chữ chung chung.</small></p>
+  <div class="row" style="margin-top:12px"><button type="button" data-close="aide">Đóng</button></div>
+</div></div>
+<div id="dc">
+<div id="dcHud"><div class="pill" id="chaine">Chuỗi <b>0</b></div><div class="pill" id="record">Kỷ lục 0</div></div>
+<div id="hautD"><button id="bAide">?</button><button id="bAuto" title="Tự chạy (R)">🏃</button><button id="bVue">🎥</button><button id="bFantome" title="Nhân vật trong suốt (G)">👻</button><button id="bSon">🔊</button><button id="bMoi" title="Mời người đi ngang vào sân">➕ Mời</button><button id="bPause">⏸</button><button id="bQuitter" title="Thoát game, quay lại tham quan">✕ Thoát</button></div>
+<div id="msg"></div>
+<div id="pop"></div>
+<div id="barre"><div id="bzone"></div><div id="bmilieu"></div><div id="bcur"></div><div id="btxt"></div></div>
+<div id="aideBas"><kbd>Space</kbd> chuyền · <kbd>F</kbd> tâng · <kbd>W A S D</kbd> / mũi tên: di chuyển · <kbd>Tab</kbd> hoặc bấm chuột: chọn người nhận · kéo chuột: xoay góc nhìn · <kbd>?</kbd>: menu</div>
+<div id="tactile">
+  <div id="joy"><i></i></div>
+  <button class="bt" id="bTang">Tâng</button>
+  <button class="bt" id="bPasse">Chuyền</button>
+  <button class="bt" id="bCible">Chọn bạn</button>
+</div>
+<div id="ecran"><div class="boite">
+  <h1><span>Đá cầu</span> ở đây</h1>
+  <p class="sous">Các bạn đứng thành vòng tròn quanh chỗ bạn vừa đứng, đá chuyền cầu cho nhau. Mục tiêu: không để quả cầu rơi xuống đất. Mỗi lần chạm cầu, chuỗi dài thêm một.</p>
+  <fieldset><legend>Sân chơi</legend>
+    <label style="display:flex;gap:10px;align-items:center">Bán kính sân <input type="range" id="rayon" min="1.5" max="6" step="0.1" style="flex:1"> <span id="rayonV"></span></label>
+    <p class="placeNote" id="placeNote"></p>
+    <p class="note">Tâm sân là chỗ bạn đứng lúc bấm <kbd>K</kbd> / ⚽. Muốn đổi chỗ: bấm <b>Tham quan</b>, đi đến chỗ khác rồi bấm lại.</p>
+  </fieldset>
+  <fieldset><legend>Số bạn máy (bot) chơi cùng</legend>
+    <div class="choix" data-k="nb"><button data-v="0">Không có bot</button><button data-v="1">1 bot</button><button data-v="2">2 bot</button><button data-v="3">3 bot</button></div>
+    <small style="display:block;opacity:.75;margin-top:4px">Người thật thì không giới hạn: mời thêm bạn, hoặc bạn đi ngang bấm J để xin vào. Khi chơi với bạn, chỉ chủ sân đổi được số bot.</small>
+  </fieldset>
+  <fieldset><legend>Hỗ trợ</legend>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto"> Tự chạy: nhân vật tự chạy tới chỗ cầu rơi, chỉ cần bấm đá đúng lúc</label>
+    <p class="note">Trong lúc chơi: phím <kbd>R</kbd> hoặc nút 🏃.</p>
+  </fieldset>
+  <fieldset><legend>Mức độ</legend>
+    <div class="choix" data-k="niveau"><button data-v="facile">Dễ</button><button data-v="normal">Vừa</button><button data-v="difficile">Khó</button></div>
+    <p class="note" id="niveauNote"></p>
+  </fieldset>
+  <fieldset><legend>Góc nhìn</legend>
+    <div class="choix" id="choixVue"><button data-v="mat">Nhìn bằng mắt</button><button data-v="gan">Gần</button><button data-v="vua">Vừa</button></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fantome"> Nhân vật của tôi trong suốt (để nhìn thấy quả cầu phía sau)</label>
+    <label id="suiviL" style="display:flex;gap:10px;align-items:center;margin-top:8px">Nhìn theo cầu <input type="range" id="suivi" min="0" max="1" step="0.05" style="flex:1"> <span id="suiviV"></span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Độ rộng góc nhìn <input type="range" id="fov" min="40" max="100" step="1" style="flex:1"> <span id="fovV"></span></label>
+    <p class="note">Độ rộng góc nhìn là <b>một cài đặt chung</b> với « Góc nhìn » của phần tham quan (phím <kbd>L</kbd>) và của kính. Trong lúc chơi: phím <kbd>V</kbd> / 🎥 đổi góc nhìn, <kbd>G</kbd> / 👻 trong suốt, con lăn chuột: gần / xa.</p>
+  </fieldset>
+  <fieldset id="fsVR" style="display:none"><legend>Kính VR</legend>
+    <div class="choix"><button id="bCasque" style="display:none">🥽 Kính điện thoại</button><button id="bXR" style="display:none">🥽 Chế độ VR (WebXR)</button></div>
+    <p class="note">Đeo kính là nhìn bằng mắt nhân vật, nhân vật tự chạy tới chỗ cầu. Đá: <b>chạm màn hình</b> / nút của kính / <kbd>Space</kbd> = chuyền, <b>chuột phải</b> / <kbd>F</kbd> = tâng. Trên cùng màn hình: <b>✕ Thoát kính</b> và <b>☰ Menu</b>. Hai thanh dưới đây là cài đặt chung với kính của phần tham quan (menu <kbd>M</kbd> trong kính).</p>
+    <div id="cbReglages"><p class="note" style="margin:8px 0 4px">Đang dùng kính: chỉnh cho hai hình khớp với hai mắt kính.</p>
+    <label style="display:flex;gap:10px;align-items:center">Khoảng cách hai hình <input type="range" id="cbSep" min="30" max="70" step="1" style="flex:1"> <span id="cbSepV"></span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Cỡ hình <input type="range" id="cbTaille" min="50" max="100" step="5" style="flex:1"> <span id="cbTailleV"></span></label></div>
+  </fieldset>
+  <fieldset><legend>Thanh thời điểm</legend>
+    <p class="note">Thanh đứng cố định trên màn hình. Trong lúc chơi, <b>kéo thanh</b> bằng chuột hoặc ngón tay để đặt nó ở chỗ bạn muốn; chỗ đó được nhớ cho lần sau. <button class="btn-mini" id="resetBarre">Đặt lại chỗ cũ</button></p>
+  </fieldset>
+  <fieldset><legend>Phím tắt khi đá cầu</legend>
+    <table class="t">
+      <tr><td><kbd>Space</kbd></td><td><b>Chuyền</b> cho bạn đang được chọn (vòng xanh dưới chân).</td></tr>
+      <tr><td><kbd>F</kbd> / <kbd>J</kbd></td><td><b>Tâng</b> cho chính mình. (Khi tham quan, F là « kỷ niệm »: trong lúc đá cầu nó chỉ dùng để tâng.)</td></tr>
+      <tr><td><kbd>W A S D</kbd>, mũi tên</td><td>Chạy đến dưới quả cầu (vòng vàng: chỗ cầu sẽ rơi).</td></tr>
+      <tr><td><kbd>Tab</kbd>, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Chọn người nhận cầu (hoặc bấm chuột vào bạn đó).</td></tr>
+      <tr><td><kbd>V</kbd> <kbd>G</kbd> <kbd>R</kbd></td><td>Góc nhìn · trong suốt · tự chạy. (Khi tham quan, V là « bay » và R là « về chỗ xuất phát »: trong lúc đá cầu chúng không làm việc đó.)</td></tr>
+      <tr><td><kbd>P</kbd>, <kbd>Esc</kbd></td><td>Tạm dừng.</td></tr>
+      <tr><td><kbd>L</kbd> <kbd>H</kbd> <kbd>M</kbd></td><td>Dùng chung với phần tham quan: cài đặt hình ảnh · kính điện thoại · menu trong kính.</td></tr>
+      <tr><td>Đá đúng lúc</td><td>Vạch vàng chạy vào vùng xanh (chữ <b>ĐÁ!</b>) thì bấm. Đúng giữa: cầu tới đúng chỗ bạn kia. Muộn: đá mạnh, bay xa và lệch. Sớm: nhẹ, rơi ngắn và lệch. Ngoài vùng xanh: trượt.</td></tr>
+      <tr><td>Điện thoại</td><td>Cần điều khiển bên trái, nút <b>Chuyền</b> và <b>Tâng</b> bên phải.</td></tr>
+    </table>
+  </fieldset>
+  <button class="go" id="dcGo">Chơi</button>
+  <button class="go" id="dcQuitter" style="background:#3a475c">Quay lại tham quan</button>
+</div></div>
+</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
+<script type="module" src="game.js"></script>
+<script type="module" src="lieu.js"></script>
+</body>
+</html>
