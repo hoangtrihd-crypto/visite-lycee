@@ -28,7 +28,7 @@ export function initXem(ctx) {
   const params = new URLSearchParams(location.search);
   const REG = { cl: matchMedia('(pointer: coarse)').matches ? 'nhe' : 'vua' };
   try { Object.assign(REG, JSON.parse(localStorage.getItem('lycee-xem') || '{}')); } catch {}
-  if (!CHAT_LUONG[REG.cl]) REG.cl = 'vua';
+  REG.cl = 'nhe';   // anh LE : bỏ lựa chọn chất lượng ; xem dạng video chỉ còn cho máy yếu, luôn ở mức nhẹ
   const sauver = () => { try { localStorage.setItem('lycee-xem', JSON.stringify(REG)); } catch {} };
   const moiMa = () => String(Math.floor(100000 + Math.random() * 900000));
   if (!/^\d{6}$/.test(REG.ma || '')) { REG.ma = moiMa(); sauver(); }
@@ -248,7 +248,7 @@ export function initXem(ctx) {
     $('xmGui').style.display = '';
     $('xmGui').addEventListener('click', () => navigator.share({ title: 'Xem màn hình', text: `Xem màn hình của ${tenToi()} trong Trường em 3D (mã ${REG.ma})`, url: lienXem() }).catch(() => {}));
   }
-  $('xmCl').addEventListener('click', e => {
+  $('xmCl')?.addEventListener('click', e => {
     const b = e.target.closest('button[data-cl]'); if (!b) return;
     REG.cl = b.dataset.cl; sauver();
     if (trackCanvas) trackCanvas.applyConstraints?.({ frameRate: CHAT_LUONG[REG.cl].fps }).catch(() => {});
