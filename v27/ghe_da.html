@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghế đá công viên — 3 bộ màu</title>
+<style>
+html,body{margin:0;height:100%;background:#cfd8d4;font-family:system-ui,"Segoe UI",sans-serif;overflow:hidden}
+#ui{position:fixed;left:12px;top:12px;background:rgba(255,255,255,.92);padding:12px 14px;border-radius:10px;max-width:360px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#ui h1{font-size:17px;margin:0 0 8px}#ui input{width:100%;box-sizing:border-box;font-size:15px;padding:6px}
+#ui button{margin:6px 6px 0 0;padding:6px 10px;font-size:14px;cursor:pointer}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
+</head><body>
+<div id="ui"><h1>🪑 Ghế đá công viên (3 bộ màu)</h1>
+<input id="chu" maxlength="80"><div>
+<button id="ap">Viết lên ghế</button><button data-b="0">Tải GLB màu 1</button><button data-b="1">Tải GLB màu 2</button><button data-b="2">Tải GLB màu 3</button></div>
+<div style="font-size:13px;color:#555;margin-top:6px">Kéo chuột để xoay, lăn chuột để phóng to.</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from '../lib/addons/OrbitControls.js';
+import { GLTFExporter } from '../lib/addons/GLTFExporter.js';
+import { taoGhe, CHU_DAU, BO_MAU } from './ghe_da_mo_hinh.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0xcfd8d4);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 100); cam.position.set(2.2, 1.5, 4.3);
+const oc = new OrbitControls(cam, r.domElement); oc.target.set(0, 0.45, 0); oc.update();
+sc.add(new THREE.HemisphereLight(0xdfeaff, 0x8a7a66, 1.3));
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.4); sun.position.set(3, 6, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 3, bottom: -3 }); sun.shadow.bias = -0.0004; sc.add(sun);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0xb6705a, roughness: .9 })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; sc.add(sol);
+const ghes = [0, 1, 2].map(b => { const g = taoGhe(b); g.position.set((b - 1) * 1.85, 0, b === 1 ? 0 : -0.5); g.rotation.y = (1 - b) * 0.18; sc.add(g); return g; });
+const q = new URLSearchParams(location.search);
+if (q.has('cam')) { const [x, y, z, tx, ty, tz] = q.get('cam').split(',').map(Number); cam.position.set(x, y, z); oc.target.set(tx, ty, tz); oc.update(); }
+document.getElementById('chu').value = CHU_DAU;
+document.getElementById('ap').onclick = () => ghes.forEach(g => g.userData.ghe.ve(document.getElementById('chu').value));
+for (const b of document.querySelectorAll('[data-b]')) b.onclick = () => {
+  const g = taoGhe(+b.dataset.b, document.getElementById('chu').value);
+  new GLTFExporter().parse(g, glb => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' }));
+    a.download = `ghe_da_mau_${+b.dataset.b + 1}.glb`; a.click();
+  }, e => alert(e), { binary: true });
+};
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
+r.setAnimationLoop(() => r.render(sc, cam));
+window.__pret = true; window.__ghes = ghes; window.__exp = (b, chu) => new Promise((ok, ko) => new GLTFExporter().parse(taoGhe(b, chu), glb => { const u = new Uint8Array(glb); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); ok(btoa(s)); }, ko, { binary: true }));
+</script></body></html>
