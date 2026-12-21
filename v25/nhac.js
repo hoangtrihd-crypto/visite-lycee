@@ -1,0 +1,440 @@
+// v25 (anh LE) : 📻 loa trường. Ai cũng gửi được một bài lên loa để tặng một người hoặc cả trường : link YouTube, SoundCloud, hoặc file mp3.
+// Mọi người nghe cùng một bài, cùng một lúc : đứng gần nghe rõ, xa nghe nhỏ, có tường chắn thì đục.
+//
+// Hàng chờ nằm ngay trong chat « Cả trường » : mỗi bài là một tin nhắn có thêm trường « nhac » (không cần nút Firebase mới, các bản cũ chỉ thấy lời nhắn) :
+//   chat/{id} = { uid, nom, texte, t, nhac: { k: 'bai', l: 'yt' | 'sc' | 'mp3', v, ten, d (giây), bd (giờ bắt đầu dự kiến), cho?, choTen?, loi? } }
+//   chat/{id} = { …, nhac: { k: 'bo', id, can } }   bỏ một bài : người gửi / người được tặng thì bỏ ngay ; người khác thì cần « can » phiếu
+// Máy nào cũng tự tính ra cùng một lịch phát từ các tin đó (tinhLich).
+// File mp3 : nén nhẹ ngay trên máy người gửi rồi để ở Firebase nhac/{uid}/{0…2} = { t, ten, dl: { 0: base64, … } } — luật : outils/firebase/rules_v25.json
+import * as THREE from 'three';
+import * as AM from './nhac_am.js';
+import { taoLoa, LOA } from './nhac_loa.js';
+
+const G = await new Promise(r => { const f = () => window.__game?.GIU ? r(window.__game) : setTimeout(f, 200); f(); });
+const $ = id => document.getElementById(id);
+const M = 39.37, GAN = 12, XA = 140, CHUONG = 3500, NGHI = 1500, CUA_SO = 6 * 3600e3, DAI = 600, MOI_NGUOI = 2, HANG = 12;
+const CFG = Object.assign({ to: 0.8, vang: 0.7, tat: false }, (() => { try { return JSON.parse(localStorage.getItem('lycee-nhac')) || {}; } catch { return {}; } })());
+const luuCfg = () => { try { localStorage.setItem('lycee-nhac', JSON.stringify(CFG)); } catch {} };
+const phut = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const sach = (s, n) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, n);
+
+// ================= loa 3D =================
+const loa = taoLoa(); G.world.parent.add(loa);
+const L3 = new THREE.Vector3(LOA.x, LOA.z, -LOA.y), hopLoa = new THREE.Box3().setFromCenterAndSize(L3, new THREE.Vector3(75, 75, 75));
+const _p = new THREE.Vector3();
+G.GIU.them({ cham: tia => { const q = tia.intersectBox(hopLoa, _p); return q ? Math.max(0, q.distanceTo(tia.origin) - 30) : null; }, muc: () => [{ nhan: '📻 Gửi bài hát lên loa trường', lam: () => mo() }] });
+
+// ================= link =================
+export function docLink(s) {
+  let u; try { u = new URL(String(s).trim().match(/https?:\/\/\S+/)?.[0] || 'https://' + String(s).trim()); } catch { return null; }
+  const h = u.hostname.replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') id = u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1];
+  if (id) return hopLe('yt', id) ? { l: 'yt', v: id } : null;
+  if (h === 'soundcloud.com') { const v = u.pathname.replace(/\/+$/, '').slice(1) + (/^\?.*secret_token=(s-\w+)/.test(u.search) ? '/' + u.searchParams.get('secret_token') : ''); return hopLe('sc', v) ? { l: 'sc', v } : null; }
+  if (h === 'on.soundcloud.com' || h === 'snd.sc') return { ngan: true };   // link rút gọn : trình duyệt không mở ra được link thật
+  return null;
+}
+const hopLe = (l, v) => typeof v === 'string' && (l === 'yt' ? /^[\w-]{11}$/.test(v) : l === 'sc' ? /^[\w-]+\/(?!sets(\/|$))[\w-]+(\/s-\w+)?$/.test(v) : l === 'mp3' ? /^[\w-]+\/[0-2]\/\d+$/.test(v) : false);
+const urlDe = b => (b.l === 'yt' ? 'https://www.youtube.com/watch?v=' + b.v : b.l === 'sc' ? 'https://soundcloud.com/' + b.v : '');
+
+// ================= lịch phát chung =================
+const tin = new Map();   // id → tin nhắn có « nhac »
+export function tinhLich(L) {   // [[id, m], …] → [{ id, bai, tu, bat, den }] : tu = chuông, bat = nốt đầu, den = hết
+  const S = L.filter(([, m]) => m && m.nhac && typeof m.t === 'number').sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
+  const bo = new Map();
+  for (const [, m] of S) if (m.nhac.k === 'bo' && typeof m.nhac.id === 'string') { if (!bo.has(m.nhac.id)) bo.set(m.nhac.id, []); bo.get(m.nhac.id).push(m); }
+  const R = []; let truoc = null;
+  for (const [id, m] of S) {
+    const n = m.nhac, d = +n.d;
+    if (n.k !== 'bai' || !hopLe(n.l, n.v) || !(d > 0)) continue;
+    const dai = Math.min(d, DAI) * 1000;
+    // bài đầu của cửa sổ 6 giờ : tin vào giờ người gửi đã tính, vì các bài trước đó không còn đọc lại
+    const tu = truoc === null ? Math.max(m.t, Math.min(+n.bd || 0, m.t + 2 * 3600e3)) : Math.max(m.t, truoc);
+    let den = tu + CHUONG + dai + NGHI;
+    const phieu = new Set();
+    for (const b of bo.get(id) || []) {
+      if (b.t >= den) break;
+      phieu.add(b.uid);
+      if (b.uid === m.uid || (n.cho && b.uid === n.cho) || phieu.size >= Math.max(2, Math.min(20, +b.nhac.can || 2))) { den = b.t; break; }
+    }
+    if (den <= tu) continue;   // bỏ trước khi tới lượt
+    R.push({ id, m, n, tu, bat: tu + CHUONG, den, phieu: phieu.size }); truoc = den;
+  }
+  return R;
+}
+let lich = [], R = null;
+const gio = () => R?.heure?.() ?? Date.now();
+const moi = () => G.MU?.uid;
+const tinhLai = () => { lich = tinhLich([...tin]); veHang(); };
+const conLai = () => { const n = gio(); return lich.filter(b => b.den > n); };
+const hienTai = () => { const n = gio(); return lich.find(b => b.tu <= n && n < b.den) || null; };
+
+(function noi() {
+  const r = G.MU?.R; if (!r) return setTimeout(noi, 500);
+  R = r;
+  setTimeout(() => {   // đợi biết độ lệch với giờ máy chủ
+    const nhan = (k, m) => {
+      if (!m?.nhac || typeof m.nhac !== 'object') return;
+      tin.set(k, m); tinhLai();
+      if (m.nhac.k === 'bai' && m.nhac.cho === moi() && m.uid !== moi() && m.t > gio() - 60e3) thongBao(`🎁 ${sach(m.nom, 40)} tặng bạn bài « ${sach(m.nhac.ten, 80)} »`, sach(m.nhac.loi, 120));
+    };
+    R.ecouter('chat', { ajout: nhan, change: nhan, retrait: k => { if (tin.delete(k)) tinhLai(); }, depuis: { cle: 't', val: gio() - CUA_SO } });
+    donMp3();
+  }, 1500);
+})();
+async function donMp3() {   // xóa file mp3 cũ của mình (bài đã phát xong)
+  try {
+    const cua = await R.lire('nhac/' + moi()); if (!cua) return;
+    await new Promise(r => setTimeout(r, 4000));   // hàng chờ đã đọc xong
+    const dung = new Set(conLai().filter(b => b.n.l === 'mp3').map(b => b.n.v));
+    for (const [o, x] of Object.entries(cua)) if (!dung.has(`${moi()}/${o}/${x.t}`) && gio() - x.t > 10 * 60e3) R.remove(`nhac/${moi()}/${o}`)?.catch?.(() => {});
+  } catch {}
+}
+
+// ================= máy phát : yt, sc, mp3 =================
+const nap = {};
+const napScript = u => nap[u] ||= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete nap[u]; s.remove(); ko(Error('mang')); }; document.head.append(s); });
+async function napYT() {
+  await napScript('https://www.youtube.com/iframe_api');
+  for (let i = 0; i < 100 && !window.YT?.Player; i++) await new Promise(r => setTimeout(r, 80));
+  if (!window.YT?.Player) throw Error('mang');
+}
+// mỗi máy phát : { vol(0…1), vt() → giây | Promise, tua(giây), dung() } ; onLoi(mã)
+async function mayYT(cho, v, tu, { chay = true, onLoi, onSan, onChay } = {}) {
+  await napYT();
+  const d = document.createElement('div'); cho.append(d);
+  const p = await new Promise((ok, ko) => {
+    const y = new YT.Player(d, { width: 200, height: 200, videoId: v, playerVars: { playsinline: 1, rel: 0, start: Math.floor(tu), autoplay: 0 },
+      events: { onReady: () => ok(y), onError: e => { onLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); ko(Error('yt' + e.data)); }, onStateChange: e => { if (e.data === 1) onChay?.(); } } });
+    setTimeout(() => ko(Error('cham')), 15000);
+  });
+  onSan?.({ d: p.getDuration(), ten: p.getVideoData?.()?.title, live: p.getVideoData?.()?.isLive });
+  if (chay) p.playVideo();
+  return { vol: x => p.setVolume(Math.round(x * 100)), vt: () => (p.getPlayerState() === 1 ? p.getCurrentTime() : null), tua: s => p.seekTo(s, true), dung() { try { p.destroy(); } catch {} cho.textContent = ''; } };
+}
+async function maySC(cho, v, tu, { chay = true, onLoi, onSan, onChay } = {}) {
+  await napScript('https://w.soundcloud.com/player/api.js');
+  const [a, b, bi] = v.split('/'), f = document.createElement('iframe'); f.allow = 'autoplay'; f.title = 'SoundCloud'; f.height = 120;
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(`https://soundcloud.com/${a}/${b}` + (bi ? `?secret_token=${bi}` : '')) + '&auto_play=false&single_active=false&visual=false&show_teaser=false&show_comments=false';
+  cho.append(f);
+  const w = SC.Widget(f), E = SC.Widget.Events, hoi = k => new Promise(r => w[k](r));
+  await new Promise((ok, ko) => { w.bind(E.READY, ok); w.bind(E.ERROR, () => { onLoi?.('hong'); ko(Error('sc')); }); setTimeout(() => ko(Error('cham')), 15000); });
+  if (onSan) { const s = await hoi('getCurrentSound'); onSan({ d: (await hoi('getDuration')) / 1000, ten: s ? [s.user?.username, s.title].filter(Boolean).join(' – ') : '' }); }
+  let tuaDau = tu > 1;
+  w.bind(E.PLAY, () => { onChay?.(); if (tuaDau) { tuaDau = false; w.seekTo(tu * 1000); } });
+  if (chay) w.play();
+  return { vol: x => w.setVolume(x * 100), vt: async () => ((await hoi('isPaused')) ? null : (await hoi('getPosition')) / 1000), tua: s => w.seekTo(s * 1000), dung() { try { w.pause(); } catch {} setTimeout(() => f.remove(), 60); } };
+}
+const kho = new Map();   // v → Promise<AudioBuffer> (bài đang phát và bài kế)
+function layMp3(v) {
+  if (!kho.has(v)) {
+    const p = (async () => {
+      const [u, o, t] = v.split('/'), x = await R.lire(`nhac/${u}/${o}`);
+      if (!x?.dl || String(x.t) !== t) throw Error('mat');
+      return AM.ghepKhuc(x.dl);
+    })();
+    kho.set(v, p); p.catch(() => kho.delete(v));
+    if (kho.size > 2) kho.delete(kho.keys().next().value);
+  }
+  return kho.get(v);
+}
+async function mayMp3(v, tuDe) {
+  const dem = await layMp3(v), tu = tuDe();   // tải xong mới tính chỗ bắt đầu
+  if (tu >= dem.duration) throw Error('het');
+  let s = AM.phatDem(dem, tu); if (!s) throw Error('am');
+  return { vol() {}, vt: () => s.vt(), tua(x) { s.dung(); s = AM.phatDem(dem, x); }, dung() { s.dung(); } };
+}
+
+// ================= giao diện =================
+const css = document.createElement('style');
+css.textContent = `
+#nhacMini{position:fixed;left:12px;top:74px;z-index:4;width:200px;display:none;background:rgba(20,16,14,.92);border-top:3px solid var(--yel);border-radius:8px;overflow:hidden;color:#fff;font:14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 20px #0007}
+#nhacMini.on{display:block}
+#nhacMini .t{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:7px 10px;text-align:left;font:inherit;color:#fff;cursor:pointer}
+#nhacMini .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--yel);font-weight:600}
+#nhacMini .t small{display:block;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nhacMini .n{display:flex;border-top:1px solid #fff2}
+#nhacMini .n button{flex:1;min-height:38px;padding:4px;font-size:14px;background:none;border-radius:0}
+#nhacMini .n button:hover{background:#54433b}
+#nhacKhung:empty{display:none}
+#nhacKhung iframe{display:block;border:0;width:200px}
+body.dc #nhacMini,body.ct #nhacMini,body.baiOn #nhacMini{top:110px}
+body.cb #nhacMini,body.tcPhu #nhacMini,body.xemCS #nhacMini{display:none!important}
+#nhacTin{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;display:none;gap:10px;align-items:center;background:#1d2430f5;border:2px solid var(--yel);border-radius:14px;padding:10px 14px;max-width:min(460px,94vw);color:#fff;font:16px/1.35 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 30px #000a}
+#nhacTin.on{display:flex}#nhacTin i{display:block;opacity:.9}#nhacTin span{overflow-wrap:anywhere}
+#nhacTin button{min-height:40px;padding:6px 12px;font-size:15px;white-space:nowrap}
+@media (pointer:coarse){#nhacTin{top:auto;bottom:130px;width:max-content}}
+#nhacBox .card{max-width:560px;border-top-color:var(--yel)}
+#nhacBox label.o{display:block;margin:12px 0 4px;font-weight:600}
+#nhacBox input[type=text],#nhacBox select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;min-height:44px}
+#nhacBox .kieu{display:flex;gap:8px;margin-top:10px}
+#nhacBox .kieu button{flex:1;background:#3a2f2a;padding:8px}#nhacBox .kieu button[aria-pressed=true]{background:#7a5a12;outline:2px solid var(--yel)}
+#nhacBox .note{margin:6px 0;font-size:14px}
+#nhacXem{margin-top:8px}#nhacXem iframe{display:block;border:0;max-width:100%}
+#nhacTrang{min-height:22px;margin:8px 0;font-size:15px}#nhacTrang.loi{color:#ffb3a7}
+#nhacHang{list-style:none;margin:6px 0 0;padding:0}
+#nhacHang li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #fff2}
+#nhacHang .tx{flex:1;min-width:0;overflow-wrap:anywhere}#nhacHang small{display:block;opacity:.8}
+#nhacHang button{min-height:38px;padding:4px 10px;font-size:14px;background:#3a2f2a}
+#nhacHang .dang b{color:var(--yel)}
+#nhacBox .keo{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:10px}
+#nhacBox .keo input{grid-column:1/3;width:100%;accent-color:var(--yel);height:28px}#nhacBox .keo output{color:var(--yel)}
+#nhacGui{width:100%;margin-top:6px}`;
+document.head.append(css);
+const mini = document.createElement('div'); mini.id = 'nhacMini';
+mini.innerHTML = `<div id="nhacKhung"></div><button type="button" class="t" id="nhacT" title="Mở loa trường"><b></b><small></small></button><div class="n"><button type="button" id="nhacTat"></button><button type="button" id="nhacBo">⏭ Bỏ qua</button></div>`;
+const tb = document.createElement('div'); tb.id = 'nhacTin'; tb.setAttribute('role', 'status');
+tb.innerHTML = '<span><b></b><i></i></span><button type="button" id="nhacDen">Đến loa nghe</button><button type="button" class="ghost" id="nhacX" aria-label="Đóng">✕</button>';
+const box = document.createElement('div'); box.className = 'mod'; box.id = 'nhacBox';
+box.innerHTML = `<div class="card">
+  <h2>📻 Loa trường</h2>
+  <p class="note">Loa treo trên tháp gạch đỏ, quay ra sân cột cờ. Đứng gần nghe rõ, ra xa nghe nhỏ dần. <button type="button" class="ghost" id="nhacDi" style="min-height:34px;padding:4px 12px;font-size:14px">🚶 Đến chỗ loa</button></p>
+  <h3>Gửi một bài hát</h3>
+  <div class="kieu"><button type="button" data-kieu="link">🔗 Link YouTube, SoundCloud</button><button type="button" data-kieu="mp3">📁 File mp3</button></div>
+  <div data-o="link"><label class="o" for="nhacLink">Link bài hát</label><input type="text" id="nhacLink" inputmode="url" autocomplete="off" placeholder="Dán link YouTube hoặc SoundCloud"><div id="nhacXem"></div></div>
+  <div data-o="mp3"><label class="o" for="nhacFile">Bài hát trên máy của bạn</label><input type="file" id="nhacFile" accept="audio/*,.mp3,.m4a,.ogg,.wav"><p class="note">Mp3 có tiếng vang như loa thật. Lấy tối đa ${AM.DAI_MAX / 60} phút đầu. File tự xóa sau khi phát.</p>
+    <label class="o" for="nhacTen">Tên bài hát</label><input type="text" id="nhacTen" maxlength="80" autocomplete="off"></div>
+  <label class="o" for="nhacCho">Tặng ai</label><select id="nhacCho"></select>
+  <label class="o" for="nhacLoi">Lời nhắn (không bắt buộc)</label><input type="text" id="nhacLoi" maxlength="120" autocomplete="off">
+  <div id="nhacTrang" role="status"></div>
+  <button type="button" id="nhacGui" disabled>🎁 Gửi lên loa</button>
+  <h3>Đang phát và chờ phát</h3><ul id="nhacHang"></ul>
+  <h3>Nghe trên máy của bạn</h3>
+  <label class="keo" for="nhacTo"><span>Âm lượng</span><output id="nhacToV"></output><input type="range" id="nhacTo" min="0" max="1" step="0.05"></label>
+  <label class="keo" for="nhacVang"><span>Tiếng vang (chỉ với mp3)</span><output id="nhacVangV"></output><input type="range" id="nhacVang" min="0" max="1" step="0.05"></label>
+  <p class="note">YouTube và SoundCloud không cho game sửa âm thanh, nên chỉ to nhỏ theo khoảng cách, không có tiếng vang.</p>
+  <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="nhacDong">Đóng</button></div>
+</div>`;
+document.body.append(mini, tb, box);
+box.addEventListener('keydown', e => { if (e.key === 'Escape') dong(); e.stopPropagation(); });
+
+// ☰ Menu, menu trên một người
+const bMenu = document.createElement('button'); bMenu.type = 'button'; bMenu.id = 'btnNhac'; bMenu.textContent = '📻 Loa trường'; $('btnGame').after(bMenu);
+bMenu.addEventListener('click', () => mo());
+const bTang = document.createElement('button'); bTang.type = 'button'; bTang.textContent = '🎁 Tặng bài hát'; $('muNhan').after(bTang);
+bTang.addEventListener('click', () => { const u = G.MU.menuUid; G.closeModal('muMenu'); mo(u); });
+
+let kieu = 'link', chon = null, xem = null, luot = 0, dangGui = false;   // chon : bài sẵn sàng để gửi
+const mo_ = () => box.style.display === 'grid';
+function trang(t, loi = false) { const e = $('nhacTrang'); e.textContent = t; e.classList.toggle('loi', loi); }
+function datKieu(k) {
+  kieu = k;
+  for (const b of box.querySelectorAll('[data-kieu]')) b.setAttribute('aria-pressed', b.dataset.kieu === k);
+  for (const d of box.querySelectorAll('[data-o]')) d.style.display = d.dataset.o === k ? '' : 'none';
+  huyChon(); trang(''); if (k === 'link' && $('nhacLink').value) docO(); else if (k === 'mp3' && $('nhacFile').files[0]) docFile();
+}
+function huyChon() { luot++; chon = null; xem?.dung(); xem = null; $('nhacXem').textContent = ''; $('nhacGui').disabled = true; }
+function mo(cho = null) {
+  AM.moAm();
+  const s = $('nhacCho'); s.textContent = '';
+  s.append(new Option('🏫 Cả trường', ''));
+  for (const [u, a] of G.MU?.autres || []) if (a.d) s.append(new Option([a.d.nom, a.d.lop && 'lớp ' + a.d.lop].filter(Boolean).join(', '), u));
+  if (cho && [...s.options].some(o => o.value === cho)) s.value = cho;
+  $('nhacTo').value = CFG.to; $('nhacVang').value = CFG.vang; veKeo(); datKieu(kieu);
+  G.openModal('nhacBox'); veHang();
+}
+function dong() { huyChon(); G.closeModal('nhacBox'); }
+$('nhacDong').onclick = dong;
+for (const b of box.querySelectorAll('[data-kieu]')) b.onclick = () => datKieu(b.dataset.kieu);
+const veKeo = () => { $('nhacToV').textContent = Math.round(CFG.to * 100) + ' %'; $('nhacVangV').textContent = Math.round(CFG.vang * 100) + ' %'; };
+$('nhacTo').oninput = e => { CFG.to = +e.target.value; CFG.tat = false; luuCfg(); veKeo(); };
+$('nhacVang').oninput = e => { CFG.vang = +e.target.value; luuCfg(); veKeo(); };
+
+// link : hiện khung nghe thử, lấy tên và độ dài từ đó
+let hen = 0;
+$('nhacLink').addEventListener('input', () => { clearTimeout(hen); huyChon(); hen = setTimeout(docO, 350); });
+async function docO() {
+  huyChon(); const l = luot, s = $('nhacLink').value.trim(); if (!s) return trang('');
+  const k = docLink(s);
+  if (k?.ngan) return trang('Link rút gọn không dùng được. Mở bài đó trong SoundCloud trên trình duyệt rồi chép link đầy đủ (soundcloud.com/…).', true);
+  if (!k) return trang('Chưa nhận ra link này. Dán link của một video YouTube hoặc một bài SoundCloud.', true);
+  trang('Đang đọc bài hát…'); let loi = null;
+  try {
+    let tt = null;
+    const may = await (k.l === 'yt' ? mayYT : maySC)($('nhacXem'), k.v, 0, { chay: false, onLoi: e => { loi = e; }, onSan: x => { tt = x; } });
+    if (l !== luot) return may.dung();
+    xem = may;
+    if (tt.live || !(tt.d > 0)) return trang('Video trực tiếp không phát lên loa được. Chọn một bài khác nhé.', true);
+    if (tt.d > DAI) return trang(`Bài này dài ${phut(tt.d)}. Loa trường chỉ nhận bài tối đa ${DAI / 60} phút.`, true);
+    chon = { ...k, ten: sach(tt.ten, 80) || 'Bài hát', d: Math.ceil(tt.d) };
+    $('nhacGui').disabled = false; trang(`« ${chon.ten} », ${phut(chon.d)}`);
+  } catch (e) {
+    if (l !== luot) return;
+    trang(loi === 'cam' ? 'Người đăng video này không cho phát ở trang khác. Thử một video khác của bài đó.' : loi === 'hong' ? 'Không tìm thấy bài này, hoặc bài để riêng tư.' : 'Không tải được bài này. Kiểm tra mạng rồi thử lại.', true);
+  }
+}
+$('nhacFile').addEventListener('change', docFile);
+function docFile() {
+  huyChon(); const f = $('nhacFile').files[0]; if (!f) return trang('');
+  if (f.size > 40e6) return trang('File này quá nặng (tối đa 40 MB).', true);
+  if (!$('nhacTen').value || $('nhacTen').dataset.tu) { $('nhacTen').value = sach(f.name.replace(/\.\w+$/, '').replace(/_/g, ' '), 80); $('nhacTen').dataset.tu = 1; }
+  chon = { l: 'mp3', f }; $('nhacGui').disabled = false; trang('');
+}
+$('nhacTen').addEventListener('input', () => { delete $('nhacTen').dataset.tu; });
+
+$('nhacGui').onclick = async () => {
+  if (!chon || dangGui) return;
+  if (!R || !moi()) return trang('Chưa kết nối mạng chơi chung, đợi một chút nhé.', true);
+  const cua = conLai(), nut = $('nhacGui');
+  if (cua.filter(b => b.m.uid === moi()).length >= MOI_NGUOI) return trang(`Bạn đang có ${MOI_NGUOI} bài trong hàng chờ. Đợi phát xong một bài rồi gửi tiếp nhé.`, true);
+  if (cua.length >= HANG) return trang('Hàng chờ đã đầy. Lát nữa gửi lại nhé.', true);
+  const cho = $('nhacCho').value, choTen = cho ? sach(G.MU.autres.get(cho)?.d?.nom || 'một bạn', 40) : '', loi = sach($('nhacLoi').value, 120);
+  dangGui = true; nut.disabled = true; let bai = chon;
+  try {
+    if (bai.l === 'mp3') bai = await guiMp3(bai.f, sach($('nhacTen').value, 80) || 'Bài hát', cua);
+    const cuoi = conLai().at(-1), n = { k: 'bai', l: bai.l, v: bai.v, ten: bai.ten, d: bai.d, bd: Math.max(gio(), cuoi?.den || 0) };
+    if (cho) { n.cho = cho; n.choTen = choTen; } if (loi) n.loi = loi;
+    guiTin(`🎵 Tặng ${cho ? choTen : 'cả trường'} bài « ${bai.ten} » trên loa trường${loi ? ': ' + loi : ''}`, n);
+    $('nhacLink').value = $('nhacLoi').value = $('nhacTen').value = $('nhacFile').value = '';
+    huyChon(); dong();
+    G.indice(cuoi ? `Đã gửi. Còn ${conLai().length - 1} bài nữa là tới bài của bạn.` : 'Đã gửi, loa trường phát ngay bây giờ.', 4000);
+  } catch (e) {
+    console.warn('loa :', e);
+    trang(/permission/i.test(String(e?.message || e)) ? 'Máy chủ chưa nhận file mp3 (luật Firebase v25 chưa được dán). Link YouTube, SoundCloud vẫn gửi được.'
+      : /im-lang/.test(e?.message) ? 'File này không có tiếng.' : e?.name === 'EncodingError' ? 'Không đọc được file này. Thử một file mp3 khác.' : 'Không gửi được, thử lại nhé.', true);
+    nut.disabled = !chon;
+  }
+  dangGui = false;
+};
+const guiTin = (texte, nhac) => R.push('chat', { uid: moi(), nom: G.MU.nom, texte: texte.slice(0, 300), t: gio(), nhac });
+async function guiMp3(f, ten, cua) {
+  trang('Đang chuẩn bị bài hát…');
+  const { bytes, dai, catBot } = await AM.nenMp3(f, p => trang(`Đang chuẩn bị bài hát… ${Math.round(p * 100)} %`));
+  const ban = new Set(cua.filter(b => b.n.l === 'mp3' && b.m.uid === moi()).map(b => b.n.v.split('/')[1])), o = [0, 1, 2].find(i => !ban.has(String(i)));
+  const goc = `nhac/${moi()}/${o}`, t = Math.round(gio()), K = AM.chiaKhuc(bytes);
+  await R.set(goc, { t, ten });
+  for (let i = 0; i < K.length; i++) { trang(`Đang gửi… ${Math.round(i / K.length * 100)} %`); await R.set(`${goc}/dl/${i}`, K[i]); }
+  if (catBot) G.indice(`Bài dài quá, loa chỉ phát ${AM.DAI_MAX / 60} phút đầu.`, 4000);
+  return { l: 'mp3', v: `${moi()}/${o}/${t}`, ten, d: Math.ceil(dai) };
+}
+
+// ----- hàng chờ, bỏ qua -----
+const laCua = b => b.m.uid === moi() || b.n.cho === moi();
+const canPhieu = () => Math.max(2, Math.ceil(((G.MU?.autres.size || 0) + 1) / 2));
+const daBo = new Set();
+function boQua(b) {
+  if (!R || !b || daBo.has(b.id)) return; daBo.add(b.id);
+  const ngay = laCua(b);
+  guiTin(ngay ? `⏭ Đã bỏ bài « ${sach(b.n.ten, 80)} »` : `⏭ Muốn bỏ qua bài « ${sach(b.n.ten, 80)} »`, { k: 'bo', id: b.id, can: canPhieu() });
+  if (!ngay) G.indice(`Đã ghi phiếu của bạn. Cần ${canPhieu()} người cùng muốn bỏ qua thì loa chuyển bài.`, 4000);
+}
+const nguoiTang = b => `${sach(b.m.nom, 40)} tặng ${b.n.cho ? (b.n.cho === moi() ? 'bạn' : sach(b.n.choTen, 40) || 'một bạn') : 'cả trường'}`;
+function veHang() {
+  if (!mo_()) return;
+  const ul = $('nhacHang'), L = conLai(), n = gio(); ul.textContent = '';
+  if (!L.length) { const l = document.createElement('li'); l.textContent = 'Chưa có bài nào. Bài bạn gửi sẽ phát ngay.'; ul.append(l); return; }
+  for (const b of L) {
+    const dangP = b.tu <= n, l = document.createElement('li'); if (dangP) l.className = 'dang';
+    const x = document.createElement('span'); x.className = 'tx';
+    const t = document.createElement(urlDe(b.n) ? 'a' : 'b'); t.textContent = sach(b.n.ten, 80); if (t.href !== undefined && urlDe(b.n)) { t.href = urlDe(b.n); t.target = '_blank'; t.rel = 'noopener'; t.className = 'lien'; }
+    const s = document.createElement('small'); s.textContent = `${nguoiTang(b)}${b.n.loi ? ` : « ${sach(b.n.loi, 120)} »` : ''}`;
+    const s2 = document.createElement('small'); s2.textContent = dangP ? `Đang phát, còn ${phut(Math.max(0, (b.den - n) / 1000))}` : `Phát sau ${phut((b.tu - n) / 1000)}`;
+    x.append(t, s, s2); l.append(x);
+    if ((dangP || laCua(b)) && !daBo.has(b.id)) { const k = document.createElement('button'); k.type = 'button'; k.textContent = dangP ? '⏭ Bỏ qua' : 'Hủy'; k.onclick = () => { boQua(b); k.disabled = true; }; l.append(k); }
+    ul.append(l);
+  }
+}
+setInterval(veHang, 1000);
+
+let tTin = 0;
+function thongBao(t, loi = '') {
+  tb.querySelector('b').textContent = t; tb.querySelector('i').textContent = loi ? `« ${loi} »` : '';
+  $('nhacDen').style.display = nghe.d > 45 ? '' : 'none';
+  tb.classList.add('on'); clearTimeout(tTin); tTin = setTimeout(() => tb.classList.remove('on'), 10000);
+}
+$('nhacX').onclick = () => tb.classList.remove('on');
+function denLoa() {
+  if (G.DC?.actif || G.CT?.actif || G.BAI?.actif) { G.indice('Bạn đang chơi: thoát game trước rồi đến loa nhé.'); return; }
+  const x = -800, y = 680, b = G.trace([x, y, 200], [x, y, -50], [0, 0, 0]);
+  G.teleporter([x, y, b.end[2] + 38], Math.atan2(LOA.y - y, LOA.x - x) * 180 / Math.PI);
+}
+$('nhacDen').onclick = () => { tb.classList.remove('on'); denLoa(); };
+$('nhacDi').onclick = () => { dong(); denLoa(); };
+$('nhacT').onclick = () => mo();
+$('nhacTat').onclick = () => { CFG.tat = !CFG.tat; luuCfg(); if (!CFG.tat) AM.moAm(); };
+$('nhacBo').onclick = () => boQua(hienTai());
+
+// ================= nghe : khoảng cách, tường, hướng =================
+const nghe = { d: 999, to: 0, phai: 0, che: false, muot: 0 };
+const tai = new THREE.Vector3(), phai = new THREE.Vector3(); let tCham = 0;
+function doNghe(now) {
+  const c = G.camera; c.getWorldPosition(tai); phai.setFromMatrixColumn(c.matrixWorld, 0).normalize();
+  const dx = L3.x - tai.x, dy = L3.y - tai.y, dz = L3.z - tai.z, d = Math.hypot(dx, dy, dz) / M;
+  nghe.d = d; nghe.phai = d > 0.5 ? THREE.MathUtils.clamp((dx * phai.x + dy * phai.y + dz * phai.z) / (d * M), -1, 1) * Math.min(1, d / 6) : 0;
+  if (now - tCham > 250) {   // tường giữa loa và tai
+    tCham = now; const s = [LOA.x + LOA.f[0] * 30, LOA.y + LOA.f[1] * 30, LOA.z];
+    nghe.che = d < XA + 15 && G.trace(s, [tai.x, -tai.z, tai.y], [0, 0, 0]).frac < 0.98;
+  }
+  const truoc = -(dx * LOA.f[0] - dz * LOA.f[1]) / (Math.hypot(dx, dz) || 1);   // 1 : trước miệng loa, −1 : sau lưng loa
+  let to = (GAN / Math.max(GAN, d)) ** 0.9 * (0.8 + 0.2 * truoc) * (1 - THREE.MathUtils.smoothstep(d, XA * 0.6, XA));
+  if (nghe.che) to *= 0.55;
+  nghe.to = to;
+}
+export const amLuong = () => (CFG.tat ? 0 : nghe.to * CFG.to);
+
+// ================= vòng lặp =================
+let phat = null;   // { id, may, dangMo, loi, khung }
+let vaoRoi = false, ngoaiTu = 0;
+const trongKinh = () => G.vr?.on || G.vr?.cb;
+function tatPhat() { phat?.may?.dung(); phat = null; $('nhacKhung').textContent = ''; }
+async function batPhat(b) {
+  const p = phat = { id: b.id, may: null, l: b.n.l, khung: b.n.l !== 'mp3', chay: false, tMo: performance.now(), loi: false };
+  veMini(b);   // khung YouTube phải hiện ra trước khi phát (luật của YouTube)
+  const tuDe = () => Math.max(0, (gio() - b.bat) / 1000);
+  try {
+    const o = { onChay: () => { p.chay = true; } };
+    const may = b.n.l === 'yt' ? await mayYT($('nhacKhung'), b.n.v, tuDe(), o) : b.n.l === 'sc' ? await maySC($('nhacKhung'), b.n.v, tuDe(), o) : await mayMp3(b.n.v, tuDe);
+    if (phat !== p) return may.dung();
+    p.may = may; if (b.n.l === 'mp3') p.chay = true;
+    may.vol(amLuong());
+  } catch (e) { if (phat === p) { p.loi = true; console.warn('loa : không phát được', e?.message || e); $('nhacKhung').textContent = ''; } }
+}
+let chuongCho = null;
+async function nhip() {
+  const b = hienTai(), n = gio();
+  if (!vaoRoi) { if (G.playing || G.XS?.actif) vaoRoi = true; else return; }
+  ngoaiTu = nghe.d < XA ? 0 : ngoaiTu || performance.now();
+  const xaQua = ngoaiTu && performance.now() - ngoaiTu > (phat ? 3000 : 0);
+  // khung YouTube không được phát khi bị giấu : trong kính, khi chat che hết màn hình điện thoại, khi xem kiểu CS
+  const giau = b?.n.l === 'yt' && (trongKinh() || document.body.classList.contains('tcPhu') || document.body.classList.contains('xemCS'));
+  const nenPhat = b && !xaQua && !giau && !CFG.tat && !xem;   // đang nghe thử một bài trong cửa sổ : loa im
+  if (phat && (!nenPhat || phat.id !== b.id)) tatPhat();
+  if (nenPhat) {
+    if (n < b.bat && chuongCho !== b.id && b.bat - n > 1500) { chuongCho = b.id; if (AM.amMo()) AM.chuong(); }
+    if (b.n.l === 'mp3') layMp3(b.n.v).catch(() => {});
+    if (n >= b.bat && n < b.den - NGHI && !phat && (b.n.l !== 'mp3' || AM.amMo())) batPhat(b);
+  }
+  if (nghe.d < XA && !CFG.tat && b && b.den - n < 20000) { const k = lich[lich.indexOf(b) + 1]; if (k?.n.l === 'mp3') layMp3(k.n.v).catch(() => {}); }
+  veMini(b);
+}
+setInterval(nhip, 400);
+setInterval(async () => {   // giữ mọi máy nghe cùng một chỗ của bài
+  const p = phat, b = hienTai(); if (!p?.may || !b || p.id !== b.id) return;
+  const v = await p.may.vt(); if (v === null || phat !== p) return;
+  const dung = (gio() - b.bat) / 1000, lech = Math.abs(v - dung);
+  if (dung < b.n.d - 3 && lech > (p.l === 'mp3' ? 0.4 : 2.5)) p.may.tua(Math.max(0, dung + (p.l === 'mp3' ? 0 : 0.4)));
+}, 5000);
+function veMini(b) {
+  const hien = !!b && vaoRoi && nghe.d < XA + 15;
+  mini.classList.toggle('on', hien); if (!hien) return;
+  const n = gio(), dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  dat(mini.querySelector('.t b'), '🎵 ' + sach(b.n.ten, 80));
+  const im = phat && !phat.loi && !phat.chay && phat.khung && performance.now() - phat.tMo > 5000;
+  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? 'Bấm ▶ trong khung để nghe' : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
+  dat($('nhacTat'), CFG.tat ? '🔇 Bật' : '🔊 Tắt'); $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
+}
+for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); }, true);
+
+let volTruoc = -1, tVol = 0;
+addEventListener('frame', () => {
+  const now = performance.now(); doNghe(now);
+  const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 200) loa.userData.image(now / 1000, chay);
+  if (now - tVol < 80) return; tVol = now;
+  const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
+  AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });
+  if (phat?.may && phat.khung && Math.abs(nghe.muot - volTruoc) > 0.006) { volTruoc = nghe.muot; phat.may.vol(nghe.muot); } else if (!phat) volTruoc = -1;
+});
+
+window.__nhac = { mo, tinhLich, docLink, nghe, CFG, tin, AM, denLoa, boQua, get lich() { return lich; }, get phat() { return phat; }, get gio() { return gio(); }, hienTai };
