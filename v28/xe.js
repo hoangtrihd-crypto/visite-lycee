@@ -164,7 +164,8 @@ function taoXe(L) {
   const o = L.scene.clone(true);
   o.scale.setScalar(M); o.rotation.order = 'YXZ';
   const banh = [];
-  o.traverse(m => { if (/^banh_/.test(m.name)) banh.push({ n: m, r: Math.max(0.15, m.position.y) }); });
+  // trục bánh = nút banh_* nằm ngay dưới gốc xe (nút con « banh_…_1 » là lưới của bánh, quay theo trục, không quay thêm)
+  o.traverse(m => { if (/^banh_/.test(m.name) && !/^banh_/.test(m.parent?.name || '')) banh.push({ n: m, r: m.position.y }); });
   const g = new THREE.Group(); g.add(o);
   const [w, l] = KICH[L.kieu];
   const b = new THREE.Mesh(bongGeo, bongMat); b.scale.set(w * 1.3 * M, 1, l * 1.1 * M); b.position.y = 0.6; b.renderOrder = 1;
