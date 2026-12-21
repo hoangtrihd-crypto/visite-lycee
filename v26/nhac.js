@@ -12,7 +12,7 @@ import { taoLoa, LOA } from './nhac_loa.js';
 
 const G = await new Promise(r => { const f = () => window.__game?.GIU ? r(window.__game) : setTimeout(f, 200); f(); });
 const $ = id => document.getElementById(id);
-const M = 39.37, GAN = 12, XA = 140, CHUONG = 3500, NGHI = 1500, CUA_SO = 6 * 3600e3, DAI = 600, MOI_NGUOI = 2, HANG = 12;
+const M = 39.37, GAN = 12, XA = 300, CHUONG = 3500, NGHI = 1500, CUA_SO = 6 * 3600e3, DAI = 600, MOI_NGUOI = 2, HANG = 12;
 const CFG = Object.assign({ to: 0.8, vang: 0.7, tat: false }, (() => { try { return JSON.parse(localStorage.getItem('lycee-nhac')) || {}; } catch { return {}; } })());
 const luuCfg = () => { try { localStorage.setItem('lycee-nhac', JSON.stringify(CFG)); } catch {} };
 const phut = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -20,9 +20,9 @@ const sach = (s, n) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').tri
 
 // ================= loa 3D =================
 const loa = taoLoa(); G.world.parent.add(loa);
-const L3 = new THREE.Vector3(LOA.x, LOA.z, -LOA.y), hopLoa = new THREE.Box3().setFromCenterAndSize(L3, new THREE.Vector3(75, 75, 75));
+const L3 = new THREE.Vector3(LOA.x, LOA.z, -LOA.y), hopLoa = new THREE.Box3().setFromCenterAndSize(L3, new THREE.Vector3(45, 45, 45));
 const _p = new THREE.Vector3();
-G.GIU.them({ cham: tia => { const q = tia.intersectBox(hopLoa, _p); return q ? Math.max(0, q.distanceTo(tia.origin) - 30) : null; }, muc: () => [{ nhan: '📻 Gửi bài hát lên loa trường', lam: () => mo() }] });
+G.GIU.them({ cham: tia => { const q = tia.intersectBox(hopLoa, _p); return q ? Math.max(0, q.distanceTo(tia.origin) - 15) : null; }, muc: () => [{ nhan: '📻 Gửi bài hát lên loa trường', lam: () => mo() }] });
 
 // ================= link =================
 export function docLink(s) {
@@ -192,7 +192,7 @@ tb.innerHTML = '<span><b></b><i></i></span><button type="button" id="nhacDen">Đ
 const box = document.createElement('div'); box.className = 'mod'; box.id = 'nhacBox';
 box.innerHTML = `<div class="card">
   <h2>📻 Loa trường</h2>
-  <p class="note">Loa treo trên tháp gạch đỏ, quay ra sân cột cờ. Đứng gần nghe rõ, ra xa nghe nhỏ dần. <button type="button" class="ghost" id="nhacDi" style="min-height:34px;padding:4px 12px;font-size:14px">🚶 Đến chỗ loa</button></p>
+  <p class="note">Loa gắn ở mép mái, góc sân cột cờ. Đứng gần nghe rõ, ra xa nghe nhỏ dần. <button type="button" class="ghost" id="nhacDi" style="min-height:34px;padding:4px 12px;font-size:14px">🚶 Đến chỗ loa</button></p>
   <h3>Gửi một bài hát</h3>
   <div class="kieu"><button type="button" data-kieu="link">🔗 Link YouTube, SoundCloud</button><button type="button" data-kieu="mp3">📁 File mp3</button></div>
   <div data-o="link"><label class="o" for="nhacLink">Link bài hát</label><input type="text" id="nhacLink" inputmode="url" autocomplete="off" placeholder="Dán link YouTube hoặc SoundCloud"><div id="nhacXem"></div></div>
@@ -349,7 +349,7 @@ function thongBao(t, loi = '') {
 $('nhacX').onclick = () => tb.classList.remove('on');
 function denLoa() {
   if (G.DC?.actif || G.CT?.actif || G.BAI?.actif) { G.indice('Bạn đang chơi: thoát game trước rồi đến loa nhé.'); return; }
-  const x = -800, y = 680, b = G.trace([x, y, 200], [x, y, -50], [0, 0, 0]);
+  const x = -420, y = 720, b = G.trace([x, y, 200], [x, y, -50], [0, 0, 0]);
   G.teleporter([x, y, b.end[2] + 38], Math.atan2(LOA.y - y, LOA.x - x) * 180 / Math.PI);
 }
 $('nhacDen').onclick = () => { tb.classList.remove('on'); denLoa(); };
@@ -383,12 +383,12 @@ function doNghe(now) {
   const dx = L3.x - tai.x, dy = L3.y - tai.y, dz = L3.z - tai.z, d = Math.hypot(dx, dy, dz) / M;
   nghe.d = d; nghe.phai = d > 0.5 ? THREE.MathUtils.clamp((dx * phai.x + dy * phai.y + dz * phai.z) / (d * M), -1, 1) * Math.min(1, d / 6) : 0;
   if (now - tCham > 250) {   // tường giữa loa và tai
-    tCham = now; const s = [LOA.x + LOA.f[0] * 30, LOA.y + LOA.f[1] * 30, LOA.z];
+    tCham = now; const s = [LOA.x + LOA.f[0] * 18, LOA.y + LOA.f[1] * 18, LOA.z];
     nghe.che = d < XA + 15 && G.trace(s, [tai.x, -tai.z, tai.y], [0, 0, 0]).frac < 0.98;
   }
   const truoc = -(dx * LOA.f[0] - dz * LOA.f[1]) / (Math.hypot(dx, dz) || 1);   // 1 : trước miệng loa, −1 : sau lưng loa
-  let to = (GAN / Math.max(GAN, d)) ** 0.9 * (0.8 + 0.2 * truoc) * (1 - THREE.MathUtils.smoothstep(d, XA * 0.6, XA));
-  if (nghe.che) to *= 0.55;
+  let to = (GAN / Math.max(GAN, d)) ** 0.45 * (0.85 + 0.15 * truoc) * (1 - THREE.MathUtils.smoothstep(d, XA * 0.75, XA));
+  if (nghe.che) to *= 0.7;
   nghe.to = to;
 }
 export const amLuong = () => (CFG.tat ? 0 : nghe.to * CFG.to);
@@ -451,7 +451,7 @@ for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoR
 let volTruoc = -1, tVol = 0;
 addEventListener('frame', () => {
   const now = performance.now(); doNghe(now);
-  const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 200) loa.userData.image(now / 1000, chay);
+  const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 150) loa.userData.image(now / 1000, chay);
   if (now - tVol < 80) return; tVol = now;
   const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
   AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });

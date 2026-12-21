@@ -52,7 +52,7 @@ export function dungLoa(c) {
     chinh({ to, vang, phai, che, xa }) {
       dat(kho.gain, to); dat(uot.gain, Math.pow(to, 0.43) * vang * 0.55);   // tiếng vang giảm chậm hơn tiếng thẳng : càng xa càng nghe « vang »
       if (pan.pan) dat(pan.pan, phai * 0.7);
-      dat(khongKhi.frequency, (che ? 1100 : 6500) * Math.max(0.35, 1 - xa / 200));
+      dat(khongKhi.frequency, (che ? 1500 : 6500) * Math.max(0.35, 1 - xa / 400));
     } };
 }
 export const chinhLoa = o => V?.chinh(o);
