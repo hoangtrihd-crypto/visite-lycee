@@ -1,22 +1,37 @@
 // Bảng thông số (FPS, thời gian khung hình, số lần vẽ, số tam giác…) để kiểm tra độ mượt.
-// Bật / tắt : phím I hoặc F3. Mặc định : hiện. Ghi nhớ trong localStorage « lycee-thongso ».
+// Bật / tắt : nút « 📊 FPS » ở giữa phía trên màn hình, hoặc phím I / F3. Mặc định : hiện. Ghi nhớ trong localStorage « lycee-thongso ».
 // Đếm gộp mọi lần vẽ trong một khung hình (cả ảnh phản chiếu mặt hồ, cả hai mắt khi đeo kính).
 export function initThongSo(renderer, opts = {}) {
   const css = document.createElement('style');
-  css.textContent = `#thongso{position:fixed;left:8px;bottom:8px;z-index:30;font:12px/1.35 monospace;color:#e8f2ff;background:rgba(0,0,0,.62);
+  css.textContent = `#thongso{position:fixed;right:8px;top:84px;z-index:30;font:12px/1.35 monospace;color:#e8f2ff;background:rgba(0,0,0,.62);
     padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre;max-width:96vw;overflow:hidden}
     #thongso b{color:#fff}#thongso .xau{color:#ff8a7a}#thongso .vua{color:#ffd36b}#thongso .tot{color:#8dffa0}
-    body.cb #thongso{display:none!important}`;
+    #btnTS{position:fixed;right:10px;top:8px;z-index:31;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff4;
+      border-radius:14px;padding:4px 11px;font:600 13px system-ui,sans-serif;cursor:pointer;min-height:0;line-height:1.3}
+    #btnTS.on{background:#ffd277;color:#1d2430;border-color:#ffd277}
+    @media (max-width:600px),(max-height:500px){#thongso{font-size:10px;padding:4px 7px}}
+    body.dc #btnTS,body.ct #btnTS{top:auto;right:auto;left:8px;bottom:8px}
+    body.dc #thongso,body.ct #thongso{top:auto;right:auto;left:8px;bottom:44px}
+    body.tsOv #thongso,body.tsOv #btnTS,body.cb #thongso,body.cb #btnTS,body.tcPhu #btnTS,body.tcPhu #thongso{display:none!important}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'thongso'; document.body.appendChild(el);
+  const nut = document.createElement('button'); nut.id = 'btnTS'; nut.type = 'button'; nut.title = 'Ẩn / hiện bảng FPS (phím I)';
+  document.body.appendChild(nut);
   let hien = localStorage.getItem('lycee-thongso') !== '0';
-  const ap = () => { el.style.display = hien ? 'block' : 'none'; };
+  const ap = () => { el.style.display = hien ? 'block' : 'none'; nut.textContent = hien ? '📊 Ẩn FPS' : '📊 FPS'; nut.classList.toggle('on', hien); };
   ap();
+  // ẩn nút + bảng khi đang ở cửa sổ vào trường
+  const ov = document.getElementById('ov');
+  if (ov) setInterval(() => document.body.classList.toggle('tsOv', getComputedStyle(ov).display !== 'none'), 400);
+  const bat = () => { hien = !hien; localStorage.setItem('lycee-thongso', hien ? '1' : '0'); ap(); };
+  nut.addEventListener('click', e => { e.stopPropagation(); bat(); nut.blur(); });
+  nut.addEventListener('pointerdown', e => e.stopPropagation());
+  nut.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
   addEventListener('keydown', e => {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.code === 'F3' || ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.altKey && !e.metaKey)) {
       if (e.code === 'F3') e.preventDefault();
-      hien = !hien; localStorage.setItem('lycee-thongso', hien ? '1' : '0'); ap();
+      bat();
     }
   });
 
@@ -76,10 +91,6 @@ export function initThongSo(renderer, opts = {}) {
     const ex = opts.extra?.(); if (ex) txt += '\n' + ex;
     if (gpu) txt += '\n' + gpu.replace(/[<>&]/g, '');
     el.innerHTML = txt;
-    // đặt ngay trên thanh nút ở dưới (nếu thanh đang hiện)
-    let bas = 8;
-    for (const id of opts.au_dessus || ['bar2']) { const b = document.getElementById(id); if (b && b.offsetParent !== null) { const r = b.getBoundingClientRect(); if (r.height) bas = Math.max(bas, innerHeight - r.top + 6); } }
-    el.style.bottom = bas + 'px';
     tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0;
   }
   return { moiKhung, get hien() { return hien; } };

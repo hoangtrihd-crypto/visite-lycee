@@ -322,6 +322,8 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 #csKho{display:inline-flex;gap:4px;margin-left:6px}#csKho button{min-height:32px;padding:4px 10px;font-size:13px;background:#3a2f2a}#csKho button.on{background:#c2416f}
 #csOpts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;margin-top:10px}
 @media (pointer:coarse){#csToast{top:auto;bottom:90px;right:8px;left:8px;max-width:none;transform:translateY(160%)}#csToast.on{transform:none}}
+#csToast:not(.on){visibility:hidden;transition:transform .35s,visibility 0s .35s}
+@media (pointer:coarse){#csToast{top:8px;bottom:auto;transform:translateY(-160%)}}
 #aide h3{margin:14px 0 4px}
 #aide .keys{margin:8px 0}
 .badge{display:none;margin-left:6px;background:#ff4d4d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;line-height:20px;vertical-align:2px}
@@ -362,6 +364,7 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 .lsConvPick li button{width:100%;text-align:left;background:#2a221e;margin-top:6px;font-size:15px}
 #tcToast{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:34;background:#1d2430f5;color:#fff;border:1px solid #ffd27788;border-radius:14px;padding:9px 16px;max-width:min(420px,92vw);font:15px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px #0009;cursor:pointer;transition:transform .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tcToast.on{transform:translate(-50%,0)}
+#tcToast:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
 #tcToast b{color:#ffd277}
 #muChatListe .m{pointer-events:auto;cursor:pointer}
 /* panneau tin nhắn : à droite sur ordinateur, plein écran sur téléphone */
