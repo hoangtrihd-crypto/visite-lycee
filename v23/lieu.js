@@ -74,7 +74,7 @@ addEventListener('frame', () => {
     const d = a0.sph.center.distanceTo(cam);
     // vẫn vẽ cây ngoài khung hình nếu gần (bóng phản chiếu trên mặt hồ)
     const vu = d - a0.sph.radius < LOIN_MAX && (d < 40 * M || frus.intersectsSphere(a0.sph));
-    a0.cur = a0.pied.distanceTo(cam) < LOD_R ? a0.pres : a0.loin;
+    a0.cur = a0.pied.distanceTo(cam) < (window.__lod?.uLodR.value ?? LOD_R) ? a0.pres : a0.loin;   // khoảng cách chỉnh trong Cài đặt
     a0.pres.o.visible = vu && a0.cur === a0.pres; a0.loin.o.visible = vu && a0.cur === a0.loin;
     if (!vu) continue;
     const a = a0.cur;

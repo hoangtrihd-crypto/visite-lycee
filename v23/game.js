@@ -541,7 +541,7 @@ for (const l of LOTS.values()) {
 for (const k in bitmaps) if (!texCache[k]) bitmaps[k].close?.();
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
-const PERF_DEF = { res: 1, xa: 12000, refl: 'dep', herbe: true, cay: true, bong: true, vis: true };
+const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true };
 const PERF = { ...PERF_DEF };
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
@@ -583,6 +583,7 @@ function majVisibles() {
     if (v) { vus++; tris += ch.mesh.geometry.attributes.position.count / 3; }
   }
   if (window.__lieu) window.__lieu.groupe.visible = PERF.cay;
+  U_LOD.uLodR.value = (+PERF.lod || 50) * 39.37;   // khoảng cách dùng mô hình đầy đủ (Cài đặt → Hiệu năng)
   CULL.vus = vus; CULL.tris = tris;
   // brume : finit avant la limite de tầm nhìn, pour que les morceaux lointains ne disparaissent pas d'un coup
   // (le brouillard de three.js travaille dans le repère de la caméra : divisé par l'agrandissement du rig en VR / đá cầu)
@@ -1321,9 +1322,10 @@ function applyPerf() {
     inp.addEventListener('input', () => { PERF[k] = +inp.value; sh(); applyPerf(); }); inp.addEventListener('change', () => inp.blur()); };
   R('hn-res', 'res', v => Math.round(v * 100) + ' %');
   R('hn-xa', 'xa', v => Math.round(v * 0.0254) + ' m');
+  R('hn-lod', 'lod', v => Math.round(v) + ' m');
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
   for (const k of ['herbe', 'cay', 'bong', 'vis']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
-  $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
+  $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
     $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
 }
 applyPerf();
