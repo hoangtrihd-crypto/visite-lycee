@@ -878,6 +878,14 @@ try { $('sf-a').value = localStorage.getItem('lycee-auteur') || ''; } catch {}
 function newSouvenir() { openModal('sfm'); setTimeout(() => $('sf-t').focus(), 50); }
 $('btnSouv').addEventListener('click', newSouvenir);
 for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = '../v7/personnage.html'; });
+// menu chính khi đang chơi đá cầu, cờ, bài (anh LE) : nút « ☰ Menu chính » hiện lại thanh dưới
+{
+  const b = $('btnMenuJeu');
+  b.addEventListener('click', e => { e.stopPropagation(); if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.toggle('menuJeu'); });
+  $('bar2').addEventListener('click', e => { if (e.target.closest('button') && e.target.closest('button').id !== 'btnVue') document.body.classList.remove('menuJeu'); });
+  new MutationObserver(() => { const c = document.body.classList; if (c.contains('menuJeu') && !c.contains('dc') && !c.contains('ct') && !c.contains('baiOn')) c.remove('menuJeu'); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+}
 // v22 (anh LE) : nút « Nhìn » = một menu : bằng mắt, sau lưng, kính VR, kính điện thoại (trước đây kính chỉ chọn được ở cửa sổ đầu)
 {
   const m = $('vueMenu'), b = $('btnVue');

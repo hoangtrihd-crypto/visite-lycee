@@ -312,6 +312,14 @@ body.xemCS #bar2,body.xemCS #btnShow,body.xemCS #touch,body.xemCS #muEtat,body.x
 #vueMenu button small{font-size:12px;opacity:.7;font-weight:400}
 #vueMenu button.on{outline:2px solid #ffd75e}
 #vueMenu button:disabled{opacity:.45;cursor:default}
+
+/* menu chính khi đang chơi đá cầu, cờ, bài (anh LE) */
+#btnMenuJeu{display:none;position:fixed;left:8px;bottom:46px;z-index:1001;font-size:14px;padding:7px 12px;min-height:34px;background:rgba(40,30,26,.9);border:1px solid #fff4}
+body.dc #btnMenuJeu,body.ct #btnMenuJeu,body.baiOn #btnMenuJeu{display:block}
+body.cb #btnMenuJeu,body.tcPhu #btnMenuJeu,body.xemCS #btnMenuJeu{display:none!important}
+body.menuJeu #btnMenuJeu{background:#c2416f}
+body.baiOn .mod,body.baiOn #tc,body.baiOn #fxp,body.baiOn #dcp,body.baiOn #vueMenu{z-index:1002!important}
+body.menuJeu.dc #bar2,body.menuJeu.ct #bar2,body.menuJeu.baiOn #bar2{display:flex!important;z-index:1000;bottom:88px}
 </style>
 <style>
 /* v12 : téléphone — menus plus simples et lisibles (demande anh LE) */
@@ -611,6 +619,7 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   <button id="btnHide" type="button" class="mini">Ẩn</button>
 </div>
 <button id="btnShow" type="button" aria-label="Hiện thanh cài đặt">☰</button>
+<button id="btnMenuJeu" type="button" title="Mở thanh menu chính khi đang chơi">☰ Menu chính</button>
 <div id="vueMenu" role="menu" aria-label="Cách nhìn">
   <button type="button" data-vue="mat" role="menuitem">👁 Bằng mắt<small>nhìn như chính mình</small></button>
   <button type="button" data-vue="lung" role="menuitem">🧍 Sau lưng<small>thấy nhân vật của mình (phím B)</small></button>
