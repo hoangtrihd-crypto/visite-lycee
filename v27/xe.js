@@ -106,10 +106,11 @@ const phai = d => v2(-d.y, d.x);
 const den = (e, tu) => (tu === e.a ? e.b : e.a);
 
 // chặng thẳng trên cạnh e, đi từ nút « tu », lệch phải o (u)
+// (đầu chặng lùi thêm x.themDau = phần cua vừa qua, cuối chặng rút bớt x.themCuoi = phần cua sắp tới : khớp đúng chỗ, không giật)
 function changThang(x) {
   const e = x.e, d = huong(e, x.tu), r = phai(d), o = x.lo;
-  const A = x.tu.p.clone().addScaledVector(d, lui(e, x.tu)).addScaledVector(r, o);
-  const B = den(e, x.tu).p.clone().addScaledVector(d, -lui(e, den(e, x.tu))).addScaledVector(r, o);
+  const A = x.tu.p.clone().addScaledVector(d, lui(e, x.tu) + (x.themDau || 0)).addScaledVector(r, o);
+  const B = den(e, x.tu).p.clone().addScaledVector(d, -lui(e, den(e, x.tu)) - (x.themCuoi || 0)).addScaledVector(r, o);
   return chang([A, B]);
 }
 // chọn cạnh tiếp theo ở nút n (đến từ cạnh e) ; null = mép bản đồ
@@ -129,7 +130,7 @@ function changRe(x, tiep) {
   const e1 = x.e, n = den(e1, x.tu), d1 = huong(e1, x.tu), o1 = x.lo;
   // vòng cua rộng : bắt đầu cua sớm hơn, ra khỏi cua xa hơn (rẽ trái rộng hơn rẽ phải, vì rẽ phải sát góc vỉa hè)
   const d2t = huong(tiep.e, n), traiRe = d1.x * d2t.y - d1.y * d2t.x < 0;
-  const them = tiep.e === e1 ? 0 : (traiRe ? 0.55 : 0.3) * Math.min(e1.w, tiep.e.w);
+  const them = themRe(e1, n, tiep.e, traiRe);
   const P0 = n.p.clone().addScaledVector(d1, -lui(e1, n) - them).addScaledVector(phai(d1), o1);
   const o2 = lechPhai(x, tiep.e), d2 = huong(tiep.e, n);
   const P3 = n.p.clone().addScaledVector(d2, lui(tiep.e, n) + them).addScaledVector(phai(d2), o2);
@@ -137,7 +138,23 @@ function changRe(x, tiep) {
   if (tiep.e === e1) k = (o1 + o2) * 0.9 + 20;                  // quay đầu
   else k = P0.distanceTo(P3) * 0.5;
   const pts = bezier(P0, P0.clone().addScaledVector(d1, k), P3.clone().addScaledVector(d2, -k), P3);
-  return { c: chang(pts), o2 };
+  return { c: chang(pts), o2, them };
+}
+// phần đường thẳng mỗi bên dành cho vòng cua rộng : không quá 45 % đoạn thẳng còn lại của mỗi cạnh
+const phanThang = e => Math.max(0, e.len - lui(e, e.a) - lui(e, e.b));
+function themRe(e1, n, e2, traiRe) {
+  if (e1 === e2) return 0;
+  return Math.min((traiRe ? 0.55 : 0.3) * Math.min(e1.w, e2.w), 0.45 * phanThang(e1), 0.45 * phanThang(e2));
+}
+// chọn ngả rẽ tiếp theo rồi dựng chặng thẳng (rút ngắn cho vòng cua) và chặng cua
+function dungChang(x) {
+  x.tiep = chonTiep(x); x.cRe = null; x.themCuoi = 0;
+  if (x.tiep) {
+    const n = den(x.e, x.tu), d1 = huong(x.e, x.tu), d2 = huong(x.tiep.e, n);
+    x.themCuoi = themRe(x.e, n, x.tiep.e, d1.x * d2.y - d1.y * d2.x < 0);
+  }
+  x.c = changThang(x);
+  if (x.tiep) { const r = changRe(x, x.tiep); x.cRe = r.c; x.o2 = r.o2; x.themSau = r.them; }
 }
 
 // ---------- xe ----------
@@ -158,9 +175,7 @@ function taoXe(L) {
 }
 function datLenCanh(x, e, tu, s0) {
   x.e = e; x.tu = tu; x.lo = lechPhai(x, e); x.ne = x.vn = x.neMuon = x.a = x.w = 0; x.ket = 0;
-  x.c = changThang(x); x.re = false; x.s = Math.min(s0, x.c.len);
-  x.tiep = chonTiep(x); x.cRe = null;
-  if (x.tiep) { const r = changRe(x, x.tiep); x.cRe = r.c; x.o2 = r.o2; }
+  x.themDau = 0; dungChang(x); x.re = false; x.s = Math.min(s0, x.c.len);
   x.song = true; x.g.visible = true; dat(x, 0);
 }
 function viTri(c, s, out) {   // vị trí và hướng (nội suy mượt giữa các điểm)
@@ -209,7 +224,7 @@ function dat(x, dt) {
   // xe hai bánh nghiêng vào khúc cua : tan(góc) = v² / (g R) = v · (tốc độ quay) / g
   const w = dt > 0 ? dy / dt : 0;
   x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 8, dt) : 0;
-  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-(x.v / M) * x.w / 9.8), -0.5, 0.5);
+  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-1.8 * (x.v / M) * x.w / 9.8), -0.6, 0.6);
   x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 4, dt) : muc;
   x.g.position.set(x.pos.x, Y_DUONG, x.pos.y);
   x.g.rotation.y = x.yaw;
@@ -380,10 +395,8 @@ function buoc(x, dt) {
       if (!x.tiep) { x.song = false; x.g.visible = false; x.cho = 0.5 + Math.random() * 3; return; }
       x.re = true; x.s = du;
     } else {
-      const t = x.tiep; x.e = t.e; x.tu = t.tu; x.lo = x.o2;
-      x.c = changThang(x); x.re = false; x.s = du;
-      x.tiep = chonTiep(x); x.cRe = null;
-      if (x.tiep) { const rr = changRe(x, x.tiep); x.cRe = rr.c; x.o2 = rr.o2; }
+      const t = x.tiep; x.e = t.e; x.tu = t.tu; x.lo = x.o2; x.themDau = x.themSau;
+      dungChang(x); x.re = false; x.s = du;
     }
   }
   for (const b of x.banh) b.n.rotation.x += (x.v / M) * dt / b.r;
