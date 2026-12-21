@@ -48,7 +48,7 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 
 `/v25/` = v24 + un haut-parleur sur la tour en brique : n'importe qui envoie une chanson à quelqu'un ou à toute l'école (☰ → 📻 Loa trường, appui long sur le haut-parleur, ou menu sur une personne).
 - `nhac.js` : file d'attente commune (messages du chat « Cả trường » avec un champ `nhac`, chaque client calcule le même horaire), distance, murs, interface, lecteurs YouTube / SoundCloud / mp3.
-- `nhac_am.js` : son des mp3 par Web Audio (haut-parleur métallique, échos, réverbération), compression des mp3 dans le navigateur (mono 24 kHz, 40 kbit/s, 6 min max) avec `lame/lamejs.js` (@breezystack/lamejs 1.2.7, LGPL-3.0, non modifié, https://github.com/gideonstele/lamejs, LAME : https://lame.sourceforge.net).
+- `nhac_am.js` : son des mp3 par Web Audio (haut-parleur métallique, échos, réverbération), compression des mp3 dans le navigateur (mono 24 kHz, 40 kbit/s, 6 min max) avec `lame/lamejs.js` (@breezystack/lamejs 1.2.7, LGPL-3.0, non modifié, https://github.com/shijinyu/lamejs, LAME : https://lame.sourceforge.net).
 - YouTube et SoundCloud : le navigateur ne laisse régler que le volume (pas d'écho). YouTube doit rester visible (200 × 200 px au moins) : il se tait dans le casque.
 - mp3 : nœud Firebase `nhac/{uid}/{0-2}`, règles à coller : `outils/firebase/rules_v25.json` (= v20 + `nhac`).
 
