@@ -223,7 +223,7 @@ export function initMulti(ctx) {
     else n.style.display = 'none';
   }
   canvas.addEventListener('mousedown', e => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || window.__spec?.actif) return;   // v22 : người xem kéo chuột để xoay, không mở menu
     if (document.pointerLockElement === canvas) { if (vise) ouvrirMenu(vise); return; }
     if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif) return;   // souris libre (Alt) : on vise sous le curseur
     const r = canvas.getBoundingClientRect();
@@ -231,7 +231,7 @@ export function initMulti(ctx) {
     if (uid) ouvrirMenu(uid);
   });
   canvas.addEventListener('pointerup', e => {   // téléphone : toucher quelqu'un
-    if (e.pointerType === 'mouse' || (ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif) return;
+    if (e.pointerType === 'mouse' || window.__spec?.actif || (ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif) return;
     const r = canvas.getBoundingClientRect();
     const uid = chercher(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     if (uid) ouvrirMenu(uid);

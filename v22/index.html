@@ -280,6 +280,18 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 #btnXem.phat{background:#c2416f}
 #xmChip{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(160,20,50,.85);color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 #xmChip.cache{visibility:hidden}
+
+/* v22 : người xem kiểu CS */
+#xcMoi{display:none}body.modeXem #xcMoi{display:block;line-height:1.45}
+body.modeXem #vaoForm,body.modeXem #btnVR,body.modeXem #btnCB{display:none!important}
+#xcHaut{display:none;position:fixed;left:0;right:0;top:0;z-index:7;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0));transition:opacity .4s}
+body.xemCS #xcHaut{display:flex}
+#xcHaut.cache{opacity:0}#xcHaut.cache:hover{opacity:1}
+#xcTen{flex:1;font-weight:600;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:120px}
+#xcHaut button{font-size:14px;padding:7px 12px;background:rgba(40,30,26,.85);min-height:34px}
+#xcHaut button.on{background:#c2416f}
+#xcBas{flex-basis:100%;display:flex;gap:8px;align-items:center;color:#ffd75e;text-shadow:0 1px 3px #000}
+body.xemCS #bar2,body.xemCS #btnShow,body.xemCS #touch,body.xemCS #muEtat,body.xemCS #coords,body.xemCS #hud,body.xemCS #xmChip,body.xemCS #cbBtns,body.xemCS #btnTS{display:none!important}
 </style>
 <style>
 /* v12 : téléphone — menus plus simples et lisibles (demande anh LE) */
@@ -678,10 +690,13 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   <div class="chips" id="xmCl"><button type="button" data-cl="nhe">Nhẹ (640, 15 hình/giây)</button><button type="button" data-cl="vua">Vừa (960, 24 hình/giây)</button><button type="button" data-cl="net">Nét (1280, 30 hình/giây)</button></div>
   <p class="note">Điện thoại đang đeo kính nên chọn <b>Nhẹ</b> để game không bị giật. Muốn đeo kính: bấm « Bắt đầu phát » trước, rồi mới vào chế độ kính.</p>
   <h3>👀 Xem màn hình người khác</h3>
+  <p class="note">Máy bạn tự vẽ trường và đi theo người đó (giống xem trong CS 1.6): kéo chuột để xoay quanh nhân vật, lăn chuột để ra xa / lại gần.</p>
   <form id="xmXemForm" class="row" autocomplete="off"><input id="xmXemMa" inputmode="numeric" maxlength="7" placeholder="Nhập mã 6 số" style="flex:1;font-size:20px;letter-spacing:.1em"><button type="submit">Xem</button></form>
   <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-close="xemBox">Đóng</button></div>
 </div></div>
 <button id="xmChip" type="button" style="display:none"></button>
+<!-- v22 : người xem kiểu CS -->
+<div id="xcHaut"><span id="xcTen"></span><button type="button" id="xcMat" title="Phím Space">👁 Mắt người chơi</button><button type="button" id="xcQuanh" title="Kéo chuột để xoay, lăn chuột để xa / gần">🔄 Xoay quanh</button><button type="button" id="xcFs">⛶</button><button type="button" id="xcThoi">✕ Thôi xem</button><div id="xcBas"><span id="xcEtat"></span><button type="button" id="xcLai" style="display:none">Thử lại</button></div></div>
 <!-- v17 : 🎮 Game -->
 <div class="mod" id="gameBox"><div class="card">
   <h2>🎮 Game</h2>
@@ -756,6 +771,7 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   <div class="card" id="vaoCard">
     <h1>Trường em <b>3D</b> <small style="font-size:.38em;opacity:.65">v22</small></h1>
     <p class="vaoMoi" id="vaoMoi" style="display:none"></p>
+    <p id="xcMoi"></p>
     <form id="vaoForm" novalidate autocomplete="on">
       <label>Họ và tên <input id="hsTen" name="name" maxlength="24" autocomplete="name" placeholder="Ví dụ: Nguyễn Thu Lan" required></label>
       <div class="row2">
@@ -771,7 +787,7 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
 <div class="mod" id="aide"><div class="card">
   <h2>❓ Hướng dẫn</h2>
     <p>Đi dạo trong trường, tìm các điểm tham quan (hình thoi vàng), để lại kỷ niệm, gặp bạn bè và chơi cùng nhau. Ra cổng rẽ trái (về phía bắc) là 100 m phố Thanh Niên dọc hồ, hoặc bấm phím 7.</p>
-    <p><b>Mới (v22): xem màn hình người chơi.</b> Nút <b>📺 Màn hình</b> → <b>Bắt đầu phát</b>: bạn có một mã 6 số. Gửi mã (hoặc link) cho người khác: họ mở trang xem trên máy tính hay điện thoại và thấy đúng màn hình của bạn, kể cả khi bạn đang đeo kính VR. Muốn xem màn hình của ai thì nhập mã của người đó ở cùng cửa sổ.</p>
+    <p><b>Mới (v22): xem màn hình người chơi.</b> Nút <b>📺 Màn hình</b> → <b>Bắt đầu phát</b>: bạn có một mã 6 số. Gửi mã (hoặc link) cho người khác: họ mở trang xem trên máy tính hay điện thoại và thấy đúng màn hình của bạn, kể cả khi bạn đang đeo kính VR. Muốn xem ai thì nhập mã của người đó ở cùng cửa sổ: máy bạn tự vẽ trường và đi theo người đó như xem trong CS 1.6, bấm <b>🔄 Xoay quanh</b> (hoặc kéo chuột) để nhìn quanh nhân vật, lăn chuột để ra xa / lại gần, <kbd>Space</kbd> để về mắt người chơi.</p>
     <p><b>Mới (v21): đi bằng cách nghiêng điện thoại.</b> Bấm <b>🚶 Di chuyển</b> (thanh dưới), bật « Đi bằng cách nghiêng điện thoại », cầm máy ở tư thế thoải mái rồi bấm <b>📍 Lấy vị trí đứng yên</b>. Nghiêng về trước để tiến, về sau để lùi, nghiêng trái / phải để quay. Chỉnh độ nhạy tiến / lùi và độ nhạy quay ngay trong bảng đó. Thanh tốc độ đi bộ cũng ở đây.</p>
     <p><b>Mới (v20): ghế đá có chữ.</b> Ba chiếc ghế đá mài dọc bờ hồ trước trường (mũi bán đảo, đường dạo phía nam và phía bắc). Đến gần ghế, bấm <kbd>E</kbd> hoặc nút <b>✍️ Viết lên ghế đá</b> để viết chữ của bạn lên lưng ghế. Chữ được giữ 1 ngày, sau đó người khác mới viết lại được.</p>
     <p><b>Mới (v18): đánh bài.</b> Bấm phím <b>X</b> (hoặc 🎮 Game → 🃏) là kê bàn nhựa, bốn ghế ngay chỗ đứng: tiến lên, phỏm, tấn, bốc phét, poker (poker chơi bằng điểm, không có tiền). 2 đến 4 người một bàn, ghế trống thì máy ngồi. Nút <b>👥 Mời</b> trên bàn hoặc bấm vào một bạn → <b>🃏 Mời đánh bài</b>: bạn ấy vào ngồi thay máy. Người khác đi qua thấy bàn và có thể xin vào chơi.</p>

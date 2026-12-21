@@ -8,6 +8,11 @@
 //   người chơi trả lời signal/{người xem}/{người chơi} = { type: 'offre', sdp } ; người xem trả 'reponse'.
 // Kính WebXR : màn hình điện thoại không vẽ canvas nữa → vẽ thêm mắt trái vào một ảnh nhỏ (giống ảnh phản chiếu hồ),
 // đọc ảnh đó về và đưa vào video (thay đường hình bằng replaceTrack khi vào / ra kính).
+//
+// Kiểu CS 1.6 (anh LE, mặc định) : không gửi video. Người xem mở chính game (?xem=MÃ), tải bản đồ như một người chơi
+// nhưng không vào trường (không ai thấy), và lặp lại đúng những gì người được xem làm : 30 lần mỗi giây người chơi gửi
+// qua kênh dữ liệu WebRTC vị trí + hướng camera (cả đầu khi đeo kính), góc nhìn, giờ trong ngày, chỗ đứng của nhân vật ;
+// máy người xem tự vẽ. Người xem đổi góc như CS : 👁 mắt người chơi, 🔄 xoay quanh nhân vật (kéo chuột, lăn = xa / gần).
 
 const MAX_KHACH = 4;
 export const CHAT_LUONG = {
@@ -83,12 +88,34 @@ export function initXem(ctx) {
     if (g === dangGuong && kich === kichCu) return;
     const doiTrack = g !== dangGuong; dangGuong = g; kichCu = kich;
     const t = trackHienTai();
-    for (const k of khach.values()) { if (doiTrack) k.sender?.replaceTrack(t).catch(() => {}); chinhSender(k); }
+    for (const k of khach.values()) { if (k.cs) continue; if (doiTrack) k.sender?.replaceTrack(t).catch(() => {}); chinhSender(k); }
   }
 
   // gọi ngay sau renderer.render (game.js)
+  // kiểu CS : gửi tư thế camera cho người xem (30 lần / giây)
+  const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+  let tCS = 0;
+  function guiCS(now) {
+    if (now - tCS < 32) return; tCS = now;
+    const xr = renderer.xr.isPresenting, cam = xr ? renderer.xr.getCamera() : camera;
+    cam.updateMatrixWorld?.(); cam.matrixWorld.decompose(_p, _q, _s);
+    const f = xr ? 2 * Math.atan(1 / cam.projectionMatrix.elements[5]) * 180 / Math.PI : camera.fov;
+    const r = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 10000) / 10000, b = ctx.corps?.();
+    const m = JSON.stringify({ k: 'c', t: Math.round(now), p: [r(_p.x), r(_p.y), r(_p.z)], q: [r4(_q.x), r4(_q.y), r4(_q.z), r4(_q.w)], f: r(f), h: ctx.heure?.(),
+      b: b ? [r(b[0]), r(b[1]), r(b[2]), r4(b[3]), r(b[4] || 0), b[5] ? 1 : 0] : null, che: xr ? 'vr' : cheDo() });
+    for (const [u, k] of khach) {
+      if (!k.cs) continue;
+      if (k.dc?.readyState === 'open' && k.dc.bufferedAmount < 16384) { try { k.dc.send(m); } catch {} }
+      else if (k.relais && R.heure() - k.tVu > 15000) dongKhach(u);   // le spectateur ne dit plus rien : parti
+      else if (k.relais && now - (k.tRel || 0) > 100) { k.tRel = now; R.set(`signal/${u}/${R.uid}`, { partie: 'xem:' + REG.ma, n: k.n, type: 'pose', m, t: R.heure() }); }   // pas de lien direct : 10 fois / s par Firebase
+    }
+  }
   function apresRendu() {
     if (!E.dangPhat || !khach.size) return;
+    let video = false, cs = false;
+    for (const k of khach.values()) if (k.cs) cs = true; else video = true;
+    if (cs) guiCS(performance.now());
+    if (!video) return;
     doiNguon();
     if (!dangGuong || guong.busy) return;
     const now = performance.now(), cl = CHAT_LUONG[REG.cl];
@@ -133,13 +160,14 @@ export function initXem(ctx) {
     let pc; try { pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); } catch { return; }
     const k = { pc, n: s.n, ok: false, ten: s.ten || '' };
     khach.set(uid, k);
-    k.sender = pc.addTrack(trackHienTai());
-    k.dc = pc.createDataChannel('xem');
+    k.cs = s.mode === 'cs';
+    if (k.cs) k.dc = pc.createDataChannel('xemcs', { ordered: false, maxRetransmits: 0 });   // kiểu CS : chỉ số liệu, mất một gói thì thôi
+    else { k.sender = pc.addTrack(trackHienTai()); k.dc = pc.createDataChannel('xem'); }
     const gui = () => { try { if (k.dc.readyState === 'open') k.dc.send(JSON.stringify({ ten: tenToi(), che: dungGuong() ? 'vr' : cheDo(), xem: khach.size })); } catch {} };
     k.dc.onopen = () => { gui(); k.tin = setInterval(gui, 2000); };
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') { k.ok = true; chinhSender(k); majEtat(); indice(`👀 ${k.ten || 'Một người'} đang xem màn hình của bạn.`, 3000); }
-      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') dongKhach(uid);
+      if (pc.connectionState === 'connected') { k.ok = true; if (!k.cs) chinhSender(k); majEtat(); indice(`👀 ${k.ten || 'Một người'} đang xem màn hình của bạn.`, 3000); }
+      if ((pc.connectionState === 'failed' || pc.connectionState === 'closed') && !k.relais) dongKhach(uid);
     };
     try {
       await pc.setLocalDescription(await pc.createOffer());
@@ -154,6 +182,9 @@ export function initXem(ctx) {
     if (s.type === 'xin') {
       if (R.heure() - (s.t || 0) > 60000) return;   // vieille demande
       moiKhach(de, s);
+    } else if (s.type === 'relais') {   // le spectateur n'a pas pu se brancher en direct : on passe par Firebase
+      const k = khach.get(de);
+      if (k && k.n === s.n && k.cs) { k.relais = true; k.tVu = R.heure(); if (!k.ok) { k.ok = true; majEtat(); indice(`👀 ${k.ten || 'Một người'} đang xem bạn chơi.`, 3000); } }
     } else if (s.type === 'reponse') {
       const k = khach.get(de); if (!k || k.n !== s.n || k.pc.signalingState !== 'have-local-offer') return;
       try { await k.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); } catch (e) { console.warn('xem : réponse', e); }
@@ -228,11 +259,206 @@ export function initXem(ctx) {
     e.preventDefault();
     const m = $('xmXemMa').value.replace(/\D/g, '');
     if (m.length !== 6) { indice('Mã gồm 6 chữ số.', 2000); return; }
-    window.open('xem.html?ma=' + m + (params.get('reseau') === 'local' ? '&reseau=local' : ''), '_blank');
+    window.open('./?xem=' + m + (params.get('reseau') === 'local' ? '&reseau=local' : ''), '_blank');   // kiểu CS : máy người xem tự vẽ
   });
   // pas de chip au-dessus de l'image du casque téléphone
   setInterval(() => { $('xmChip').classList.toggle('cache', !!vrOn()); }, 500);
   addEventListener('pagehide', () => { if (E.dangPhat) dung(); });
   majEtat();
   return { apresRendu, batDau, dung, get dangPhat() { return E.dangPhat; }, get khach() { return khach; }, REG };
+}
+
+// ================= người xem kiểu CS 1.6 (?xem=MÃ) =================
+// Không vào trường (không có trong danh sách, không ai thấy), máy tự vẽ, camera lặp lại camera của người được xem.
+export function initSpectateur(ctx) {
+  const { THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV } = ctx;
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const ma = (params.get('xem') || '').replace(/\D/g, '');
+  const S = { attente: ma.length === 6, actif: false, vue: 'mat' };
+  if (!S.attente) return S;
+  const maDep = ma.slice(0, 3) + ' ' + ma.slice(3);
+  document.body.classList.add('modeXem');
+  $('xcMoi').innerHTML = `👀 Bạn sắp xem người chơi có mã <b>${maDep}</b>. Máy bạn tự vẽ trường, chỉ nhận vị trí và góc nhìn của người đó (giống xem trong CS 1.6). Bạn không vào trường nên không ai thấy bạn.`;
+  const go = $('go');
+  const majGo = () => { if (!go.disabled) go.textContent = '👀 Bắt đầu xem'; };
+  majGo(); new MutationObserver(majGo).observe(go, { childList: true, attributes: true });
+
+  let R = null, pc = null, stopSig = null, lui = null, n = '', info = {}, tCho = null, nom = '';
+  const buf = [];           // { t (horloge du joueur), m }
+  let decal = Infinity;     // horloge locale − horloge du joueur (le plus petit vu = trajet le plus court)
+  const etat = t => { $('xcEtat').textContent = t; };
+
+  function recevoir(m) {
+    if (!m || m.k !== 'c') return;
+    const now = performance.now();
+    decal = Math.min(decal + 0.02, now - m.t);   // laisse remonter doucement (horloges qui dérivent)
+    if (buf.length && m.t <= buf[buf.length - 1].t) return;
+    buf.push({ t: m.t, m }); if (buf.length > 40) buf.shift();
+    if (m.che !== info.che) { info.che = m.che; majHaut(); }
+    if (m.h != null && Math.abs(m.h - (info.h ?? -9)) > 0.01) { info.h = m.h; setHour(m.h); }
+  }
+  function fermer() { stopSig?.(); stopSig = null; clearTimeout(tCho); try { pc?.close(); } catch {} pc = null; }
+  const rassembler = p => new Promise(ok => {
+    if (p.iceGatheringState === 'complete') return ok();
+    const t = setTimeout(ok, 2500);
+    p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); ok(); } });
+  });
+  async function brancher() {
+    fermer(); buf.length = 0; decal = Infinity;
+    while (!MU.R) await new Promise(r => setTimeout(r, 300));
+    R = MU.R;
+    etat('Đang tìm người chơi…');
+    const t = await new Promise(ok => {
+      let fin = false, stop = null;
+      const xong = v => { if (fin) return; fin = true; clearTimeout(to); setTimeout(() => stop?.()); ok(v); };
+      const to = setTimeout(() => xong(null), 8000);
+      const thu = (k, d) => { if (d?.xem === ma) xong([k, d]); };
+      stop = R.ecouter('joueurs', { ajout: thu, change: thu });
+    });
+    if (!t) { etat(`Không thấy ai đang phát với mã ${maDep}. Người chơi cần bấm « 📺 → Bắt đầu phát ».`); $('xcLai').style.display = ''; return; }
+    [lui] = t; nom = t[1].nom || 'người chơi'; majHaut();
+    n = Math.random().toString(36).slice(2, 10);
+    const moi = pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    let relais = false, repondu = false;
+    const passerRelais = () => {
+      if (relais || moi !== pc) return; relais = true;
+      const dire = () => { if (moi === pc) R.set(`signal/${lui}/${R.uid}`, { partie: 'xem:' + ma, n, type: 'relais', t: R.heure() }); else clearInterval(iv); };
+      const iv = setInterval(dire, 5000); dire();   // « je suis toujours là » toutes les 5 s
+      etat('Không nối thẳng được hai máy: xem qua máy chủ (chậm hơn một chút).');
+    };
+    pc.ondatachannel = ev => {
+      const c = ev.channel;
+      c.onopen = () => { etat(''); $('xcLai').style.display = 'none'; };
+      c.onmessage = e => { try { recevoir(JSON.parse(e.data)); } catch {} };
+    };
+    pc.onconnectionstatechange = () => {
+      if (moi !== pc) return;
+      if (pc.connectionState === 'connected') clearTimeout(tCho);
+      if (pc.connectionState === 'failed') passerRelais();
+    };
+    const recu = async (de, s) => {
+      if (moi !== pc || de !== lui || !s || s.partie !== 'xem:' + ma || s.n !== n) return;
+      if (s.type === 'pose') { try { recevoir(JSON.parse(s.m)); } catch {} return; }
+      if (s.type === 'day') { etat('Đã đủ 4 người đang xem người này. Thử lại sau.'); return; }
+      if (s.type !== 'offre' || repondu) return;
+      repondu = true; etat('Đang nối hai máy…');
+      try {
+        await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        await rassembler(pc);
+        await R.set(`signal/${lui}/${R.uid}`, { partie: 'xem:' + ma, n, type: 'reponse', sdp: pc.localDescription.sdp, t: R.heure() });
+      } catch (e) { console.warn('xem : réponse', e); }
+    };
+    stopSig = R.ecouter('signal/' + R.uid, { ajout: recu, change: recu });
+    await R.set(`signal/${lui}/${R.uid}`, { partie: 'xem:' + ma, n, type: 'xin', mode: 'cs', ten: (window.hoSo?.lire()?.ten) || '', t: R.heure() });
+    etat(`Đang xin xem ${nom}…`);
+    if (params.get('direct') === '0') { repondu = true; passerRelais(); }   // test : sans lien direct
+    tCho = setTimeout(() => { if (moi === pc && pc.connectionState !== 'connected') { if (repondu) passerRelais(); else { etat(`${nom} không trả lời (có thể đã dừng phát).`); $('xcLai').style.display = ''; } } }, 12000);
+  }
+
+  // ---------- giao diện ----------
+  function majHaut() {
+    const che = info.che === 'kinh' ? ' · 🥽 kính điện thoại' : info.che === 'vr' ? ' · 🥽 kính VR' : '';
+    $('xcTen').textContent = `👀 ${nom || 'Người chơi'} · mã ${maDep}${che}`;
+    $('xcMat').classList.toggle('on', S.vue === 'mat'); $('xcQuanh').classList.toggle('on', S.vue === 'quanh');
+  }
+  function doiVue(v) {
+    S.vue = v;
+    if (v === 'quanh') {   // part du regard du joueur
+      const d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      O.yaw = Math.atan2(-d.x, -d.z); O.pitch = Math.max(-1.2, Math.min(0.6, Math.asin(-d.y) - 0.25));
+    }
+    majHaut();
+  }
+  $('xcMat').addEventListener('click', () => doiVue('mat'));
+  $('xcQuanh').addEventListener('click', () => doiVue('quanh'));
+  $('xcLai').addEventListener('click', () => { $('xcLai').style.display = 'none'; brancher(); });
+  $('xcFs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+  $('xcThoi').addEventListener('click', () => { fermer(); location.href = 'xem.html'; });
+  addEventListener('keydown', e => {
+    if (!S.actif || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); doiVue(S.vue === 'mat' ? 'quanh' : 'mat'); }
+  });
+  // xoay quanh : kéo chuột / ngón tay, lăn chuột = xa / gần
+  const O = { yaw: 0, pitch: -0.3, dist: 160, cible: 160, keo: null };
+  const cv = ctx.canvas;
+  cv.addEventListener('pointerdown', e => { if (!S.actif) return; O.keo = [e.clientX, e.clientY]; if (S.vue === 'mat') doiVue('quanh'); });
+  addEventListener('pointerup', () => { O.keo = null; });
+  addEventListener('pointermove', e => {
+    if (!S.actif || !O.keo) return;
+    O.yaw -= (e.clientX - O.keo[0]) * 0.006; O.pitch = Math.max(-1.45, Math.min(1.2, O.pitch - (e.clientY - O.keo[1]) * 0.006));
+    O.keo = [e.clientX, e.clientY];
+  });
+  addEventListener('wheel', e => { if (S.actif) { O.cible = Math.min(600, Math.max(40, O.cible * (e.deltaY > 0 ? 1.12 : 1 / 1.12))); if (S.vue === 'mat') doiVue('quanh'); } }, { passive: true });
+  let affiche = false;
+  setInterval(() => { if (S.actif) { $('xcHaut').classList.toggle('cache', affiche && Date.now() - tBouge > 3500); } }, 500);
+  let tBouge = Date.now();
+  addEventListener('pointermove', () => { tBouge = Date.now(); affiche = true; });
+
+  S.demarrer = () => {
+    S.actif = true; S.attente = false;
+    document.body.classList.add('xemCS');
+    $('ov').style.display = 'none';
+    if (AV.p) AV.p.objet.visible = false;
+    majHaut(); brancher();
+  };
+
+  // ---------- camera : chaque image ----------
+  const pA = new THREE.Vector3(), pB = new THREE.Vector3(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion();
+  const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), corps = { ok: false, p: new THREE.Vector3(), yaw: 0, v: 0, v3: false };
+  function echantillon(now) {
+    if (!buf.length) return false;
+    const pas = buf.length > 3 ? (buf[buf.length - 1].t - buf[buf.length - 4].t) / 3 : 33;
+    const tR = now - decal - Math.min(400, Math.max(60, pas * 2.5));   // un peu en retard, pour toujours avoir deux points
+    let i = buf.length - 1;
+    while (i > 0 && buf[i - 1].t > tR) i--;
+    const b = buf[i], a = buf[Math.max(0, i - 1)];
+    const k = b.t === a.t ? 1 : Math.min(1, Math.max(0, (tR - a.t) / (b.t - a.t)));
+    pA.fromArray(a.m.p); pB.fromArray(b.m.p); pos.lerpVectors(pA, pB, k);
+    qA.fromArray(a.m.q); qB.fromArray(b.m.q); quat.slerpQuaternions(qA, qB, k);
+    S.fov = a.m.f + (b.m.f - a.m.f) * k;
+    const ba = a.m.b, bb = b.m.b;
+    corps.ok = !!(ba && bb);
+    if (corps.ok) {
+      corps.p.set(ba[0] + (bb[0] - ba[0]) * k, ba[1] + (bb[1] - ba[1]) * k, ba[2] + (bb[2] - ba[2]) * k);
+      let dy = bb[3] - ba[3]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); corps.yaw = ba[3] + dy * k;
+      corps.v = bb[4]; corps.v3 = !!bb[5];
+    }
+    return true;
+  }
+  S.camera = (now, dt) => {
+    if (!echantillon(now)) return;   // pas encore de données : on garde la vue du départ
+    rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
+    const fov = Math.min(100, Math.max(30, S.fov || 75));
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (S.vue === 'mat') { camera.position.copy(pos); camera.quaternion.copy(quat); }
+    else {
+      const h = (AV.cfg?.taille || 1.65) * UNITE;
+      const T = corps.ok ? new THREE.Vector3(corps.p.x, corps.p.y + h * 0.85, corps.p.z) : pos.clone();
+      O.dist += (O.cible - O.dist) * Math.min(1, dt * 8);
+      const dir = new THREE.Vector3(Math.sin(O.yaw) * Math.cos(O.pitch), Math.sin(O.pitch), Math.cos(O.yaw) * Math.cos(O.pitch));   // de la cible vers la caméra
+      let d = O.dist;
+      const s = versHammer(T), e = versHammer(T.clone().addScaledVector(dir, d));
+      const tr = trace(s, e, [3, 3, 3]);
+      if (tr.start) d = 0; else d = Math.max(0, tr.frac * d - 6);
+      camera.position.copy(T).addScaledVector(dir, d);
+      camera.lookAt(T);
+    }
+    const h = versHammer(corps.ok ? corps.p : pos);
+    P.pos = [h[0], h[1], h[2] + (corps.ok ? 36 : -EYE)]; P.eyeZ = P.pos[2];   // pour ce qui dépend de « où je suis » (sân đá cầu proches…)
+  };
+  // après les autres joueurs : l'avatar du joueur suivi
+  S.apresAvatars = () => {
+    if (AV.p) AV.p.objet.visible = false;
+    const a = lui && MU.autres.get(lui); if (!a?.p) return;
+    if (corps.ok) {
+      a.p.objet.position.copy(corps.p); a.p.objet.rotation.y = corps.yaw;
+      if (a.etiq) { a.etiq.position.copy(corps.p); a.etiq.position.y += (a.d?.cfg?.taille || 1.65) * UNITE + 9; }
+      if (S.vue === 'mat') { a.p.objet.visible = corps.v3; if (a.etiq) a.etiq.visible = false; }
+      else a.p.objet.visible = true;
+    } else if (S.vue === 'mat') { a.p.objet.visible = false; if (a.etiq) a.etiq.visible = false; }
+  };
+  window.__spec = S;
+  return S;
 }

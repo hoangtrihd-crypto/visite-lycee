@@ -16,10 +16,10 @@ import { initThongSo } from './thongso.js';
 import { initTruong } from './truong.js';
 import { initChiaSe } from './chiase.js';
 import { initBai } from './bai/bai_map.js';
-import { initXem } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
+import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
 
 const $ = id => document.getElementById(id);
-let DC = null, CT = null, MU = null, TB = null, TR = null, CS = null, BAI = null, XM = null;   // CS : chia sẻ (v19)   // BAI : đánh bài (v18)   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
+let DC = null, CT = null, MU = null, TB = null, TR = null, CS = null, BAI = null, XM = null, XS = null;   // CS : chia sẻ (v19)   // BAI : đánh bài (v18)   // CT : cờ tướng (v11)   // v9 : jeu de đá cầu (dacau.js), créé plus bas
 // v7 : la map, ses textures et ses cartes de lumière sont celles de la v6 (pas de copie)
 const D = '../v14/';   // v20 = v19 + ghế đá có chữ (ghe_da.js) ; v19 = v17 + chia sẻ ; v17 : bản đồ, ánh sáng, texture, vis dùng chung với v14 (không chép lại 85 MB)
 // réglages d'image (panneau Réglages), gardés d'une visite à l'autre
@@ -899,6 +899,7 @@ const fxOpen = () => $('fxp').style.display === 'block' || $('dcp').style.displa
 const ov = $('ov'), go = $('go');
 go.disabled = false; go.textContent = 'Vào trường'; $('load').style.display = 'none';
 go.addEventListener('click', () => {
+  if (XS?.attente) { XS.demarrer(); return; }   // v22 : người xem kiểu CS, không vào trường
   if (!window.hoSo.kiemTra()) return;   // v17 : phải ghi tên, lớp, khóa
   ov.style.display = 'none'; ov.classList.remove('pause'); playing = true;
   TR?.vao();
@@ -1492,7 +1493,12 @@ $('btnAide').addEventListener('click', () => openModal('aide'));
 // ---------- v19 : 📤 chia sẻ sự kiện (ảnh + video vài giây cuối) ----------
 CS = initChiaSe({ renderer, enJeu: () => !!(DC?.actif || CT?.actif || BAI?.actif), uid: () => MU?.uid, openModal, closeModal, indice: (t, ms) => indice(t, ms) });
 // ---------- v22 : 📺 chế độ khán giả (phát màn hình, xem bằng mã) ----------
-XM = initXem({ THREE, renderer, scene, camera, MU, openModal, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb, cheDo: () => (vr.cb ? 'kinh' : renderer.xr.isPresenting ? 'vr' : 'thuong') });
+XM = initXem({ THREE, renderer, scene, camera, MU, openModal, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb, cheDo: () => (vr.cb ? 'kinh' : renderer.xr.isPresenting ? 'vr' : 'thuong'),
+  heure: () => hour,
+  corps: () => (DC?.actif || CT?.actif || BAI?.actif) ? null   // chỗ nhân vật đứng (người xem « xoay quanh » nhìn vào đây)
+    : [...H2T(P.pos[0], P.pos[1], P.eyeZ - EXT[2]).toArray(), P.yaw * Math.PI / 180, Math.hypot(P.vel[0], P.vel[1]) / ((AV.cfg?.taille || 1.65) * UNITE), !!AV.p?.objet.visible] });
+// v22 : người xem kiểu CS 1.6 (?xem=MÃ) : tự vẽ, lặp lại camera của người được xem
+XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas });
 function indice(t, ms = 2500) { const h = $('hint'); h.textContent = t; h.style.display = 'block'; clearTimeout(indice.t); indice.t = setTimeout(() => { h.style.display = 'none'; }, ms); }
 function batDauCoTuong() {
   if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }
@@ -1558,6 +1564,7 @@ function frame(now) {
   MU?.image(dt); TB?.image(dt);
   if (DC?.actif) { DC.image(dt); rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
   else if (CT?.actif || BAI?.actif) { rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }
+  else if (XS?.actif) { XS.camera(now, dt); rig.updateMatrixWorld(true); camera.getWorldPosition(camPos); }   // v22 : người xem
   else syncCamera();
   // près d'une table posée : proposer de s'asseoir
   if (CT?.posee && !CT.actif && playing) {
@@ -1565,6 +1572,7 @@ function frame(now) {
     $('ctProche').style.display = proche ? 'block' : 'none';
   } else $('ctProche').style.display = 'none';
   majAvatar(dt);
+  if (XS?.actif) XS.apresAvatars();
   $('coords').textContent = `x ${P.pos[0].toFixed(0)}  y ${P.pos[1].toFixed(0)}  z ${(P.pos[2] - EXT[2]).toFixed(0)}`;
   dispatchEvent(frameEv);
   ombresPromenade();
@@ -1593,5 +1601,5 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { DC, CT, MU, TB, TR, CS, BAI, XM, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
+window.__game = { DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   openModal, closeModal, indice, get playing() { return playing; }, get modal() { return modal; } };   // v20 : pour ghe_da.js

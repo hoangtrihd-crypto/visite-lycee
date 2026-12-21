@@ -32,7 +32,9 @@ body.dangXem .ov{display:none}body.dangXem #haut{display:flex}
 <div class="ov"><div class="card">
   <h1>Trường em <b>3D</b> · 👀 Xem màn hình</h1>
   <p>Nhập mã 6 số mà người chơi đọc cho bạn (người chơi bấm <b>📺 Màn hình → Bắt đầu phát</b> trong game).</p>
-  <form id="f" autocomplete="off"><input id="ma" inputmode="numeric" maxlength="7" placeholder="000000" aria-label="Mã 6 số"><button type="submit">Xem</button></form>
+  <form id="f" autocomplete="off"><input id="ma" inputmode="numeric" maxlength="7" placeholder="000000" aria-label="Mã 6 số"><button type="submit">👀 Xem</button></form>
+  <p style="font-size:14px;margin:10px 0 0"><b>👀 Xem</b>: máy bạn tự vẽ trường và đi theo người chơi, giống xem trong CS 1.6 (nét, nhanh, kéo chuột để xoay quanh nhân vật). Cần tải bản đồ như khi chơi.</p>
+  <p style="font-size:14px;margin:6px 0 0"><button type="button" id="bVideo" class="ghost" style="font-size:14px;padding:7px 12px">📺 Xem dạng video</button> cho máy yếu: nhận hình người chơi gửi sang, không cần tải bản đồ.</p>
   <p id="etat"></p>
   <p style="font-size:13px;opacity:.65;margin-bottom:0">Hình đi thẳng từ máy người chơi sang máy bạn. Nếu không nối được, thử cho hai máy dùng chung một mạng Wi-Fi.</p>
 </div></div>
@@ -151,15 +153,16 @@ function montrerHaut() { $('haut').classList.remove('cache'); clearTimeout(montr
 addEventListener('pointermove', montrerHaut); addEventListener('pointerdown', montrerHaut);
 $('bFs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
 $('bThoi').addEventListener('click', () => { dong(); document.body.classList.remove('dangXem'); etat(''); if (document.fullscreenElement) document.exitFullscreen(); });
-$('f').addEventListener('submit', e => {
+const lireMa = () => { const m = $('ma').value.replace(/\D/g, ''); if (m.length !== 6) { etat('Mã gồm 6 chữ số.'); return null; } return m; };
+$('f').addEventListener('submit', e => {   // kiểu CS : mở game ở chế độ người xem
   e.preventDefault();
-  const m = $('ma').value.replace(/\D/g, '');
-  if (m.length !== 6) { etat('Mã gồm 6 chữ số.'); return; }
-  xem(m);
+  const m = lireMa(); if (!m) return;
+  location.href = './?xem=' + m + (params.get('reseau') === 'local' ? '&reseau=local' : '');
 });
+$('bVideo').addEventListener('click', () => { const m = lireMa(); if (m) xem(m); });
 addEventListener('pagehide', dong);
 const m0 = (params.get('ma') || '').replace(/\D/g, '');
-if (m0.length === 6) { $('ma').value = m0; xem(m0); }
+if (m0.length === 6) { $('ma').value = m0; if (params.get('video') === '1') xem(m0); }
 else $('ma').focus();
 window.__xemVue = { get pc() { return pc; }, get info() { return info; }, xem };
 </script>
