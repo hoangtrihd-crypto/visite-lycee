@@ -127,12 +127,15 @@ function lechPhai(x, e) {   // khoảng lệch phải trong làn (xe máy, xe đ
 }
 function changRe(x, tiep) {
   const e1 = x.e, n = den(e1, x.tu), d1 = huong(e1, x.tu), o1 = x.lo;
-  const P0 = n.p.clone().addScaledVector(d1, -lui(e1, n)).addScaledVector(phai(d1), o1);
+  // vòng cua rộng : bắt đầu cua sớm hơn, ra khỏi cua xa hơn (rẽ trái rộng hơn rẽ phải, vì rẽ phải sát góc vỉa hè)
+  const d2t = huong(tiep.e, n), traiRe = d1.x * d2t.y - d1.y * d2t.x < 0;
+  const them = tiep.e === e1 ? 0 : (traiRe ? 0.55 : 0.3) * Math.min(e1.w, tiep.e.w);
+  const P0 = n.p.clone().addScaledVector(d1, -lui(e1, n) - them).addScaledVector(phai(d1), o1);
   const o2 = lechPhai(x, tiep.e), d2 = huong(tiep.e, n);
-  const P3 = n.p.clone().addScaledVector(d2, lui(tiep.e, n)).addScaledVector(phai(d2), o2);
+  const P3 = n.p.clone().addScaledVector(d2, lui(tiep.e, n) + them).addScaledVector(phai(d2), o2);
   let k;
   if (tiep.e === e1) k = (o1 + o2) * 0.9 + 20;                  // quay đầu
-  else k = P0.distanceTo(P3) * 0.45;
+  else k = P0.distanceTo(P3) * 0.5;
   const pts = bezier(P0, P0.clone().addScaledVector(d1, k), P3.clone().addScaledVector(d2, -k), P3);
   return { c: chang(pts), o2 };
 }
@@ -149,7 +152,7 @@ function taoXe(L) {
   const [w, l] = KICH[L.kieu];
   const b = new THREE.Mesh(bongGeo, bongMat); b.scale.set(w * 1.3 * M, 1, l * 1.1 * M); b.position.y = 0.6; b.renderOrder = 1;
   g.add(b); g.visible = false; groupe.add(g);
-  const x = { id: idSeq++, L, g, o, banh, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
+  const x = { id: idSeq++, L, g, o, banh, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, tCoi: 0, tChu: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
     ke: 0.45 + Math.random() * 0.35, pos: v2(0, 0), yaw: 0, nghieng: 0, ne: 0, neMuon: 0, ket: 0, chanNguoi: 0, ma: 0, cho: 0, song: false };
   XE.push(x); return x;
 }
@@ -214,21 +217,83 @@ function dat(x, dt) {
 }
 
 // ---------- vật cản : xe khác, người chơi, nhân vật khác ----------
-let nguoi = [], tNguoi = 0;
+let nguoi = [], tNguoi = 0, nguoiToi = false;
+
+// ---------- còi, chuông, « Cẩn thận! » (âm thanh tổng hợp bằng Web Audio, không cần file) ----------
+let AC = null;
+const _cr = new THREE.Vector3(), _cp = new THREE.Vector3();
+function amThanh(x) {   // nút âm lượng + trái/phải theo vị trí xe so với camera
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+  if (AC.state === 'suspended') AC.resume();
+  G.camera.getWorldPosition(_cp);
+  const dx = x.pos.x - _cp.x, dz = x.pos.y - _cp.z, d = Math.hypot(dx, dz) / M;
+  const vol = 0.55 * Math.max(0.05, 1 - d / 45);
+  _cr.set(1, 0, 0).applyQuaternion(G.camera.getWorldQuaternion(new THREE.Quaternion()));
+  const pan = THREE.MathUtils.clamp((dx * _cr.x + dz * _cr.z) / Math.max(1, Math.hypot(dx, dz)), -1, 1) * 0.8;
+  const g = AC.createGain(); g.gain.value = vol;
+  const st = AC.createStereoPanner ? AC.createStereoPanner() : null;
+  if (st) { st.pan.value = pan; g.connect(st); st.connect(AC.destination); } else g.connect(AC.destination);
+  return g;
+}
+function tiengCoi(out, t0, dai, f1, f2, kieu, loc) {
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = loc; lp.connect(out);
+  const env = AC.createGain(); env.connect(lp);
+  env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(0.5, t0 + 0.015);
+  env.gain.setValueAtTime(0.5, t0 + dai - 0.03); env.gain.linearRampToValueAtTime(0, t0 + dai);
+  for (const f of [f1, f2]) { const o = AC.createOscillator(); o.type = kieu; o.frequency.value = f; o.connect(env); o.start(t0); o.stop(t0 + dai + 0.02); }
+}
+function tiengChuong(out, t0) {   // chuông xe đạp « reng reng »
+  for (const [f, a] of [[2350, 0.5], [3150, 0.3], [4900, 0.15]]) {
+    const o = AC.createOscillator(), e = AC.createGain(); o.frequency.value = f; o.connect(e); e.connect(out);
+    e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(a, t0 + 0.005); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.7);
+    o.start(t0); o.stop(t0 + 0.75);
+  }
+}
+let giongVi = null;
+const timGiong = () => { giongVi = speechSynthesis?.getVoices?.().find(v => /^vi/i.test(v.lang)) || null; };
+try { timGiong(); speechSynthesis.addEventListener('voiceschanged', timGiong); } catch {}
+const bongChu = (() => {   // bóng chữ « Cẩn thận! » trên đầu người đi xe đạp
+  const c = document.createElement('canvas'); c.width = 256; c.height = 72; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,255,255,.93)'; g.beginPath(); g.roundRect(4, 4, 248, 52, 18); g.fill();
+  g.beginPath(); g.moveTo(112, 54); g.lineTo(128, 70); g.lineTo(144, 54); g.fill();
+  g.fillStyle = '#c0392b'; g.font = 'bold 34px "Be Vietnam Pro", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('Cẩn thận!', 128, 31);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true });
+})();
+function coi(x) {
+  const out = amThanh(x);
+  if (out) {
+    const t = AC.currentTime + 0.02;
+    if (x.L.kieu === 'may') { tiengCoi(out, t, 0.17, 470, 590, 'square', 2600); tiengCoi(out, t + 0.26, 0.22, 470, 590, 'square', 2600); }
+    else if (x.L.kieu === 'oto') { tiengCoi(out, t, 0.45, 400, 505, 'sawtooth', 1800); tiengCoi(out, t + 0.55, 0.25, 400, 505, 'sawtooth', 1800); }
+    else { tiengChuong(out, t); tiengChuong(out, t + 0.22); }
+  }
+  if (x.L.kieu !== 'dap') return;
+  if (!x.chu) { x.chu = new THREE.Sprite(bongChu); x.chu.scale.set(1.5 * M, 0.42 * M, 1); x.chu.position.y = 2.25 * M; x.chu.renderOrder = 5; x.g.add(x.chu); }
+  x.chu.visible = true; x.tChu = 2.5;
+  try {
+    if (giongVi && window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance('Cẩn thận!'); u.voice = giongVi; u.lang = giongVi.lang; u.rate = 1.15; u.pitch = 1.15;
+      u.volume = Math.min(1, out ? out.gain.value * 1.8 : 1); speechSynthesis.speak(u);
+    }
+  } catch {}
+}
 const _w = new THREE.Vector3();
 function capNhatNguoi() {
   const ds = [];
-  const P = G.P?.pos; if (P) ds.push(v2(P[0], -P[1]));
+  const P = G.P?.pos; nguoiToi = !!P; if (P) ds.push(v2(P[0], -P[1]));
   G.world.parent.traverse(o => { if (o.userData?.perso && o.visible) { o.getWorldPosition(_w); ds.push(v2(_w.x, _w.z)); } });
   nguoi = ds;
 }
-const A_EM = 1.8 * M;          // giảm tốc êm (trước khúc cua, sau xe khác)
+const A_EM = 1.8 * M;          // giảm tốc êm (sau xe khác)
+const A_CUA = 0.9 * M;         // giảm tốc từ từ trước khúc cua
 const A_GAP = 6 * M;           // phanh gấp
-const A_TANG = 1.6 * M;        // tăng tốc
-const GIAT = 3 * M;            // độ biến thiên gia tốc tối đa (m/s³) : không phanh / ga đột ngột
+const A_TANG = 1.0 * M;        // tăng tốc dần
+const GIAT = 1.5 * M;            // độ biến thiên gia tốc tối đa (m/s³) : không phanh / ga đột ngột
 const NGANG = 0.6 * M;         // tốc độ dời ngang tối đa khi lách
 // tốc độ cho phép trên một khúc cua : gia tốc ngang ≤ 1,6 m/s² (ô tô 2), không dưới 1,6 m/s
-const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max(1.6 * M, Math.sqrt((x.L.kieu === 'oto' ? 2 : 1.6) * M / k)));
+const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max(1.3 * M, Math.sqrt((x.L.kieu === 'oto' ? 1.2 : 0.9) * M / k)));
 function vChoPhep(x) {   // nhìn trước trên chặng này và chặng sau : giảm tốc dần để vào cua đúng tốc độ
   let vt = x.vmax;
   const c = x.re ? x.cRe : x.c;
@@ -236,7 +301,7 @@ function vChoPhep(x) {   // nhìn trước trên chặng này và chặng sau : 
     for (let i = 0; i < cc.pts.length; i++) {
       const du = base + cc.L[i] - s0; if (du < -1) continue;
       const vk = vCong(x, cc.k[i]);
-      if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_EM * Math.max(0, du)));
+      if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_CUA * Math.max(0, du)));
     }
   };
   xet(c, 0, x.s);
@@ -261,7 +326,8 @@ function buoc(x, dt) {
     gap = Math.min(gap, doc - (x.l + y.l) / 2);
   }
   // người : so với chỗ xe sẽ tới sau khi lách xong (x.neMuon)
-  for (const p of nguoi) {
+  let chanToi = Infinity;                                        // khoảng cách tới người chơi (máy này) đang chắn xe
+  for (const [ip, p] of nguoi.entries()) {
     const rel = p.clone().sub(x.pos), doc = rel.dot(d);
     if (doc <= -x.l / 2 || doc > 25 * M) continue;
     const ngang = rel.dot(r), canh = ban + 0.3 * M;
@@ -269,6 +335,7 @@ function buoc(x, dt) {
     if (doc <= 0) continue;
     const ngangSau = ngang + (x.neMuon - x.ne);
     if (Math.abs(ngang) > canh && Math.abs(ngangSau) > canh) continue;
+    if (ip === 0 && nguoiToi) chanToi = Math.min(chanToi, doc);
     if (Math.abs(ngangSau) > canh && x.neMuon > 0) { laNguoi = true; continue; }   // đang lách : chỉ đi chậm
     const g = doc - x.l / 2 - 0.3 * M;
     if (g < gap) { gap = g; laNguoi = true; }
@@ -295,6 +362,9 @@ function buoc(x, dt) {
     else if (!laNguoi && x.ket > 6) { x.ma = 3; x.ket = 0; }
   } else x.ket = 0;
   if (laNguoi) x.chanNguoi = 2.5; else x.chanNguoi -= dt;
+  // mình đứng chắn đường : xe bấm còi (xe đạp : chuông + « Cẩn thận! »), nhắc lại sau 4 s nếu vẫn chắn
+  x.tCoi -= dt;
+  if (chanToi < 12 * M && x.tCoi <= 0 && x.g.visible) { x.tCoi = 4; coi(x); }
   if (x.chanNguoi <= 0) x.neMuon = 0;
   x.ma = Math.max(0, x.ma - dt);
   // dời ngang mượt (lách ra, rồi về làn) : chỉ khi xe đang chạy, nhanh nhất NGANG và 30 % tốc độ tiến
@@ -317,6 +387,7 @@ function buoc(x, dt) {
     }
   }
   for (const b of x.banh) b.n.rotation.x += (x.v / M) * dt / b.r;
+  if (x.chu && x.chu.visible && (x.tChu -= dt) <= 0) x.chu.visible = false;
   dat(x, dt);
 }
 
