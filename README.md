@@ -44,6 +44,14 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
 - `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
 
+## v28 — hai trụ cổng trường (les piliers du portail)
+
+`/v28/` = v27 + les deux piliers du portail refaits d'après une photo ancienne, à la place des deux blocs lisses de la map CS.
+- `outils/tru_cong.py` : modèles faits en code dans Blender (bpy), 704 + 624 triangles, une texture chacun → `v28/cong/tru_*.glb`.
+- `outils/tru_cong_anh_sang.py` : lumière de 7 h sur les piliers + ombres au sol corrigées autour du portail → `v28/cong/` (atlas `lm_*.jpg` propre à la v28, le reste de la map vient de `v14/`).
+- `tru_cong.js` : placement ; `game.js` : anciennes faces cachées, boîtes de collision ajustées (`TRU_CU`).
+- Les véhicules (`xe/*.glb`) sont lus dans `v27/`.
+
 ## v26 — bàn ghế lớp học, viết tay lên bàn (écrire à la main sur les tables)
 
 `/v26/` = v25 + 12 tables et bancs d'écolier dans la salle de classe du dernier étage, d'après deux photos de la classe.

@@ -141,6 +141,10 @@ def texture(o, trai):
     noeuds('nor'); nor = cuire(o, 'EMIT', img(TEX), 1)
     noeuds('mat'); mid = cuire(o, 'EMIT', img(TEX), 1)
     ok = pos[..., 3] > .5
+    # cho tru_cong_anh_sang.py (tính sáng trong map) : vị trí / pháp tuyến mỗi texel + tam giác, hàng 0 = trên ảnh
+    o.data.calc_loop_triangles(); vs = np.array([v.co[:] for v in o.data.vertices], np.float32)
+    np.savez_compressed(os.path.join(OUT, o.name + '.npz'), pos=pos[::-1][::2, ::2, :3], nor=nor[::-1][::2, ::2, :3], ok=ok[::-1][::2, ::2],
+                        tri=vs[np.array([t.vertices[:] for t in o.data.loop_triangles])])
     noeuds('pos')
     sol = prisme([(-200, -3), (250, -3), (250, 0), (-200, 0)], -200, 200); sc.world = sc.world or bpy.data.worlds.new('w')
     sc.world.light_settings.distance = 45
