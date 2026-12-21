@@ -314,7 +314,7 @@ body.xemCS #bar2,body.xemCS #btnShow,body.xemCS #touch,body.xemCS #muEtat,body.x
 #vueMenu button:disabled{opacity:.45;cursor:default}
 
 /* menu chính khi đang chơi đá cầu, cờ, bài (anh LE) */
-#btnMenuJeu{display:none;position:fixed;left:8px;bottom:46px;z-index:1001;font-size:14px;padding:7px 12px;min-height:34px;background:rgba(40,30,26,.9);border:1px solid #fff4}
+#btnMenuJeu{display:none;position:fixed;right:8px;top:52px;z-index:1001;font-size:16px;line-height:1;padding:6px 9px;min-height:0;width:36px;height:32px;background:rgba(40,30,26,.9);border:1px solid #fff4}
 body.dc #btnMenuJeu,body.ct #btnMenuJeu,body.baiOn #btnMenuJeu{display:block}
 body.cb #btnMenuJeu,body.tcPhu #btnMenuJeu,body.xemCS #btnMenuJeu{display:none!important}
 body.menuJeu #btnMenuJeu{background:#c2416f}
@@ -327,7 +327,7 @@ body.menuJeu.dc #bar2,body.menuJeu.ct #bar2,body.menuJeu.baiOn #bar2{display:fle
 @media (pointer:coarse){
   .seulTel{display:inline-block}
   /* barre du bas compacte : Đá cầu, Đánh cờ, Nhân vật, ⋯ Thêm ; le reste dans « Thêm » */
-  body:not(.barPlus) #bar2 label,body:not(.barPlus) #bar2 #btnFx,body:not(.barPlus) #bar2 #btnSouv,body:not(.barPlus) #bar2 #btnFs,body:not(.barPlus) #bar2 #btnHide,body:not(.barPlus) #bar2 #btnPerso{display:none}
+  body:not(.barPlus) #bar2 label,body:not(.barPlus) #bar2 #btnFx,body:not(.barPlus) #bar2 #btnSouv,body:not(.barPlus) #bar2 #btnFs,body:not(.barPlus) #bar2 #btnPerso{display:none}
   #bar2{right:16px;justify-content:center}
   #bar2 button{min-height:44px;font-size:15px}
   #touch{bottom:150px}
@@ -619,7 +619,7 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   <button id="btnHide" type="button" class="mini">Ẩn</button>
 </div>
 <button id="btnShow" type="button" aria-label="Hiện thanh cài đặt">☰</button>
-<button id="btnMenuJeu" type="button" title="Mở thanh menu chính khi đang chơi">☰ Menu chính</button>
+<button id="btnMenuJeu" type="button" title="Menu chính" aria-label="Menu chính">☰</button>
 <div id="vueMenu" role="menu" aria-label="Cách nhìn">
   <button type="button" data-vue="mat" role="menuitem">👁 Bằng mắt<small>nhìn như chính mình</small></button>
   <button type="button" data-vue="lung" role="menuitem">🧍 Sau lưng<small>thấy nhân vật của mình (phím B)</small></button>

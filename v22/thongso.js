@@ -10,7 +10,7 @@ export function initThongSo(renderer, opts = {}) {
       border-radius:14px;padding:4px 11px;font:600 13px system-ui,sans-serif;cursor:pointer;min-height:0;line-height:1.3}
     #btnTS.on{background:#ffd277;color:#1d2430;border-color:#ffd277}
     @media (max-width:600px),(max-height:500px){#thongso{font-size:10px;padding:4px 7px}}
-    body.dc #btnTS,body.ct #btnTS{top:auto;right:auto;left:8px;bottom:8px}
+    body.dc #btnTS,body.ct #btnTS,body.baiOn #btnTS{top:52px;right:52px;left:auto;bottom:auto}   /* anh LE : góc trên bên phải, cạnh nút ☰, không vướng nút đi lại */
     body.dc #thongso,body.ct #thongso{top:auto;right:auto;left:8px;bottom:44px}
     body.tsOv #thongso,body.tsOv #btnTS,body.cb #thongso,body.cb #btnTS,body.tcPhu #btnTS,body.tcPhu #thongso{display:none!important}`;
   document.head.appendChild(css);
