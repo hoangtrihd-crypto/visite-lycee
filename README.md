@@ -44,6 +44,13 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
 - `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
 
+## v26 — bàn ghế lớp học, viết tay lên bàn (écrire à la main sur les tables)
+
+`/v26/` = v25 + 12 tables et bancs d'écolier dans la salle de classe du dernier étage, d'après deux photos de la classe.
+- `outils/ban_ghe.py` : modèle fait en code (table 218 triangles, banc 132, une seule texture) → `v26/lop/ban_ghe_lop.glb`.
+- `ban_hoc.js` : placement (InstancedMesh, 3 dessins), collisions, et dessin à la main (souris, doigt, stylet ; deux doigts = zoom). On n'efface que ses propres traits.
+- Firebase : nœud `vetban/{b1…b12}/{trait}`, règles à coller : `outils/firebase/rules_v26.json` (= v25 + `vetban`). Sans elles, les traits restent sur l'appareil et repartent plus tard.
+
 ## v25 — loa trường (musique sur le haut-parleur de l'école)
 
 `/v25/` = v24 + un haut-parleur sur la tour en brique : n'importe qui envoie une chanson à quelqu'un ou à toute l'école (☰ → 📻 Loa trường, appui long sur le haut-parleur, ou menu sur une personne).
