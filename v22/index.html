@@ -292,6 +292,14 @@ body.xemCS #xcHaut{display:flex}
 #xcHaut button.on{background:#c2416f}
 #xcBas{flex-basis:100%;display:flex;gap:8px;align-items:center;color:#ffd75e;text-shadow:0 1px 3px #000}
 body.xemCS #bar2,body.xemCS #btnShow,body.xemCS #touch,body.xemCS #muEtat,body.xemCS #coords,body.xemCS #hud,body.xemCS #xmChip,body.xemCS #cbBtns,body.xemCS #btnTS{display:none!important}
+
+/* v22 : menu « Nhìn » */
+#vueMenu{position:fixed;z-index:60;max-height:calc(100dvh - 16px);overflow:auto;display:none;flex-direction:column;gap:4px;width:260px;padding:8px;background:rgba(20,16,14,.96);border-top:4px solid var(--yel);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#vueMenu.on{display:flex}
+#vueMenu button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;font-size:15px;background:#3a2f2a;border-radius:8px}
+#vueMenu button small{font-size:12px;opacity:.7;font-weight:400}
+#vueMenu button.on{outline:2px solid #ffd75e}
+#vueMenu button:disabled{opacity:.45;cursor:default}
 </style>
 <style>
 /* v12 : téléphone — menus plus simples et lisibles (demande anh LE) */
@@ -299,7 +307,7 @@ body.xemCS #bar2,body.xemCS #btnShow,body.xemCS #touch,body.xemCS #muEtat,body.x
 @media (pointer:coarse){
   .seulTel{display:inline-block}
   /* barre du bas compacte : Đá cầu, Đánh cờ, Nhân vật, ⋯ Thêm ; le reste dans « Thêm » */
-  body:not(.barPlus) #bar2 label,body:not(.barPlus) #bar2 #btnFx,body:not(.barPlus) #bar2 #btnSouv,body:not(.barPlus) #bar2 #btnVue,body:not(.barPlus) #bar2 #btnFs,body:not(.barPlus) #bar2 #btnHide,body:not(.barPlus) #bar2 #btnPerso{display:none}
+  body:not(.barPlus) #bar2 label,body:not(.barPlus) #bar2 #btnFx,body:not(.barPlus) #bar2 #btnSouv,body:not(.barPlus) #bar2 #btnFs,body:not(.barPlus) #bar2 #btnHide,body:not(.barPlus) #bar2 #btnPerso{display:none}
   #bar2{right:16px;justify-content:center}
   #bar2 button{min-height:44px;font-size:15px}
   #touch{bottom:150px}
@@ -473,6 +481,7 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   #bar2 #btnGame,#bar2 #btnChat,#bar2 #btnSanh{min-height:46px;font-size:15px;padding:8px 12px}
   #btnSanh{font-size:0!important}#btnSanh::before{content:"👥";font-size:20px}
   #btnXem{font-size:0!important;min-height:46px;padding:8px 12px}#btnXem::before{content:"📺";font-size:20px}
+  #bar2 #btnVue{font-size:0!important;min-height:46px;padding:8px 12px}#bar2 #btnVue::before{content:"👁";font-size:20px}
 }
 </style>
 <script>
@@ -583,12 +592,18 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   <button id="btnPlus" type="button" class="seulTel">⋯ Thêm</button>
   <button id="btnFx" type="button" aria-controls="fxp">Cài đặt</button>
   <button id="btnSouv" type="button">+ Kỷ niệm ở đây</button>
-  <button id="btnVue" type="button" class="mini">Nhìn: bằng mắt</button>
+  <button id="btnVue" type="button" class="mini" aria-haspopup="menu">Nhìn: bằng mắt ▾</button>
   <button id="btnPerso" type="button" class="mini" style="background:#2f6d9c">Nhân vật của tôi</button>
   <button id="btnFs" type="button" class="mini">Toàn màn hình</button>
   <button id="btnHide" type="button" class="mini">Ẩn</button>
 </div>
 <button id="btnShow" type="button" aria-label="Hiện thanh cài đặt">☰</button>
+<div id="vueMenu" role="menu" aria-label="Cách nhìn">
+  <button type="button" data-vue="mat" role="menuitem">👁 Bằng mắt<small>nhìn như chính mình</small></button>
+  <button type="button" data-vue="lung" role="menuitem">🧍 Sau lưng<small>thấy nhân vật của mình (phím B)</small></button>
+  <button type="button" data-vue="vr" role="menuitem">🥽 Kính VR<small></small></button>
+  <button type="button" data-vue="kinh" role="menuitem">📱 Kính điện thoại<small></small></button>
+</div>
 <div id="cbBtns"><button id="cbThoat" type="button">✕ Thoát kính</button><button id="cbMenu" type="button">☰ Menu</button></div>
 <div id="fxp" role="dialog" aria-label="Cài đặt hình ảnh"><h3>Cài đặt hình ảnh</h3>
   <label for="fx-direct"><span>Ánh sáng trực tiếp (mặt trời)</span><input id="fx-direct" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-direct">100 %</output></label>

@@ -878,7 +878,38 @@ try { $('sf-a').value = localStorage.getItem('lycee-auteur') || ''; } catch {}
 function newSouvenir() { openModal('sfm'); setTimeout(() => $('sf-t').focus(), 50); }
 $('btnSouv').addEventListener('click', newSouvenir);
 for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = '../v7/personnage.html'; });
-$('btnVue')?.addEventListener('click', () => setVue3(!AV.vue3));
+// v22 (anh LE) : nút « Nhìn » = một menu : bằng mắt, sau lưng, kính VR, kính điện thoại (trước đây kính chỉ chọn được ở cửa sổ đầu)
+{
+  const m = $('vueMenu'), b = $('btnVue');
+  const tel = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
+  let xrOk = false;
+  navigator.xr?.isSessionSupported?.('immersive-vr').then(ok => { xrOk = !!ok; }).catch(() => {});
+  const fermer = () => { m.classList.remove('on'); };
+  const ouvrir = () => {
+    for (const o of m.querySelectorAll('[data-vue]')) {
+      const v = o.dataset.vue;
+      o.classList.toggle('on', (v === 'mat' && !AV.vue3) || (v === 'lung' && AV.vue3));
+      o.disabled = (v === 'vr' && !xrOk) || (v === 'kinh' && !tel);
+      o.querySelector('small').textContent = v === 'vr' ? (xrOk ? 'WebXR, đeo kính rồi bấm nút trên kính để đi' : 'trình duyệt máy này không có WebXR')
+        : v === 'kinh' ? (tel ? 'chia đôi màn hình + cảm biến xoay' : 'chỉ dùng trên điện thoại') : o.querySelector('small').textContent;
+    }
+    if (document.pointerLockElement) document.exitPointerLock();
+    const r = b.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(innerWidth - 268, r.left)) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px';
+    m.classList.add('on');
+  };
+  b?.addEventListener('click', e => { e.stopPropagation(); if (m.classList.contains('on')) fermer(); else ouvrir(); });
+  addEventListener('pointerdown', e => { if (m.classList.contains('on') && !m.contains(e.target) && e.target !== b) fermer(); });
+  m.addEventListener('click', e => {
+    const o = e.target.closest('[data-vue]'); if (!o || o.disabled) return;
+    fermer();
+    const v = o.dataset.vue;
+    if (v === 'mat') setVue3(false);
+    else if (v === 'lung') setVue3(true);
+    else if (v === 'vr') startVR().catch(err => { indice('Không vào được kính VR trên máy này.', 3000); console.warn(err); });
+    else if (v === 'kinh') startCardboard();
+  });
+}
 
 let nearSouv = null;
 function checkSouv() {
@@ -1362,7 +1393,7 @@ function ombresPromenade() {
   } else if (playing && !DC?.actif && !CT?.actif && !PERF.bong) { sun.castShadow = false; }
 }
 queueMicrotask(() => setVue3(AV.vue3));   // personnage modifié dans un autre onglet
-function setVue3(v) { AV.vue3 = v; try { localStorage.setItem('lycee-vue3', v ? '1' : '0'); } catch {} const b = $('btnVue'); if (b) b.textContent = v ? 'Nhìn: sau lưng' : 'Nhìn: bằng mắt'; }
+function setVue3(v) { AV.vue3 = v; try { localStorage.setItem('lycee-vue3', v ? '1' : '0'); } catch {} const b = $('btnVue'); if (b) b.textContent = (v ? 'Nhìn: sau lưng' : 'Nhìn: bằng mắt') + ' ▾'; }
 function majAvatar(dt) {
   const p = AV.p; if (!p) return;
   const on = AV.vue3 && !vr.on && !vr.cb && !P.fly && !DC?.actif && !CT?.actif && !BAI?.actif;
