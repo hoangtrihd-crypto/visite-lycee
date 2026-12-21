@@ -9,27 +9,37 @@ from PIL import Image, ImageDraw
 
 T = R = None
 HERE = os.path.dirname(os.path.abspath(__file__))
-PPM = 167.0                      # px par mètre dans le dessin verte_facade.png (étage 3,3 m)
+PPM = 167.0                      # px par mètre en hauteur dans le dessin verte_facade.png (étage 3,3 m)
+WM = 4.5                         # largeur réelle du mur (LE, 2026-12-21) ; le dessin est étiré en largeur pour y tenir
 X0, X1 = 60, 665                 # bords du mur dans le dessin (px) → mur de 3,62 m
 H_IMG, W_IMG = 2170, 725
 Z_ROOF = 11.0                    # haut de la façade rectangulaire ; au-dessus : pignon (panneau transparent)
 WALL = (150, 225, 200)
 
 
-def _alpha_white(im, lo=228, hi=250):
-    """Fond blanc du dessin → transparent (ciel), avec un dégradé pour les bords."""
-    a = np.asarray(im.convert('RGB')).astype(np.int16)
-    mn = a.min(axis=2)
-    alpha = np.clip((hi - mn) * 255 / (hi - lo), 0, 255).astype(np.uint8)
-    out = np.dstack([a.astype(np.uint8), alpha])
-    return Image.fromarray(out, 'RGBA')
+def _alpha_white(im, thr=240):
+    """Fond blanc du dessin → transparent : seulement la zone blanche reliée au bord de l'image (le ciel),
+    pas les blancs de la façade elle-même (panneaux, corniches)."""
+    a = np.asarray(im.convert('RGB'))
+    h, w = a.shape[:2]
+    m = Image.fromarray(np.where(a.min(axis=2) >= thr, 255, 0).astype(np.uint8), 'L')
+    for x in range(w):
+        for y in (0, h - 1):
+            if m.getpixel((x, y)) == 255: ImageDraw.floodfill(m, (x, y), 128)
+    for y in range(h):
+        for x in (0, w - 1):
+            if m.getpixel((x, y)) == 255: ImageDraw.floodfill(m, (x, y), 128)
+    sky = np.asarray(m) == 128
+    alpha = np.where(sky, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([a, alpha]), 'RGBA')
 
 
 def h_verte(f):
     """Maison verte à 3 niveaux, balcons aux étages, casquette métal, pignon à tuiles roses."""
     M = T.M
     src = Image.open(os.path.join(HERE, 'verte_facade.png')).convert('RGB')
-    wm = (X1 - X0) / PPM                                   # 3,62 m
+    wm = WM; sx = (X1 - X0) / wm                           # px par mètre en largeur
+    xm = lambda px_: (px_ - X0) / sx                       # px du dessin -> m depuis le bord gauche du mur
     xo = max(0.0, (f.W - wm) / 2)                          # mur centré dans la parcelle
     f.H = Z_ROOF
     p = 150                                                # px par mètre de la texture de façade
@@ -41,22 +51,22 @@ def h_verte(f):
     X = lambda x: xo + x
     # retraits : menuiseries des étages (0,2 m portes-fenêtres, 0,1 m fenêtres), porte du RDC (8 u)
     for z0 in (3.77, 7.07):
-        f.recess(X(1.23), z0, X(2.34), z0 + 2.96, .2)
-        f.recess(X(.42), z0 + .72, X(1.05), z0 + 2.96, .1); f.recess(X(2.51), z0 + .72, X(3.14), z0 + 2.96, .1)
-    f.recess(X(.75), .15, X(2.75), 3.08, .2)
+        f.recess(X(xm(265)), z0, X(xm(450)), z0 + 2.96, .2)
+        f.recess(X(xm(130)), z0 + .72, X(xm(235)), z0 + 2.96, .1); f.recess(X(xm(480)), z0 + .72, X(xm(585)), z0 + 2.96, .1)
+    f.recess(X(xm(185)), .15, X(xm(520)), 3.08, .2)
     # garde-corps : texture de LE (grille blanche sur fond transparent)
     if '{R6_RAILLE' not in R.TEX:
         R.TEX['{R6_RAILLE'] = Image.open(os.path.join(HERE, 'verte_rail.png')).convert('RGBA')
     for z in (3.77, 7.07):
-        f.op('balcony', X(.1), X(3.52), z, 1.0, '{R6_RAILLE', 0, .18)
+        f.op('balcony', X(xm(75)), X(xm(650)), z, 1.0, '{R6_RAILLE', 0, .18)
     # casquette métal (dessus bleu-vert sombre, dessous sombre)
-    T.solid(f.name + 'M', (46, 86, 92)); f.op('slab', X(-.1), X(3.72), 10.4, .6, .2, 0, f.name + 'M')
+    T.solid(f.name + 'M', (46, 86, 92)); f.op('slab', X(xm(45)), X(xm(680)), 10.4, .6, .2, 0, f.name + 'M')
     # marche du seuil
-    T.solid(f.name + 'K', (170, 168, 160)); f.op('box', X(.6), X(2.9), 0, .15, 0, .3, f.name + 'K')
+    T.solid(f.name + 'K', (170, 168, 160)); f.op('box', X(xm(160)), X(xm(545)), 0, .15, 0, .3, f.name + 'K')
     # pignon : panneau de 0,1 m avec le haut du dessin, blanc → transparent
     g = _alpha_white(src.crop((0, 0, W_IMG, round(zpx(Z_ROOF)))))
     R.TEX['{' + f.name + 'G'] = g
-    xg0, xg1 = X(-X0 / PPM), X((W_IMG - X0) / PPM)
+    xg0, xg1 = X(xm(0)), X(xm(W_IMG))
     zt = Z_ROOF + (zpx(Z_ROOF)) / PPM
     T.op_box(f, max(0, xg0), min(f.W, xg1), Z_ROOF, zt, -.1, 0, f.flat, '{' + f.name + 'G')
     print('maison verte : parcelle %.2f m, mur %.2f m, hauteur %.1f m, pignon jusqu à %.1f m (y %d..%d)' % (f.W, wm, f.H, zt, f.a, f.b))

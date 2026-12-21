@@ -2,31 +2,32 @@
 from PIL import Image, ImageDraw, ImageFont
 SRC = '/mnt/project-files/Map-ecole/releve/maison_verte/facade_chatgpt.png'
 OUT = '/mnt/project-files/Map-ecole/releve/maison_verte/fiche_maison_verte.png'
-PPM = 167.0            # px par mètre (étage 3,3 m = 550 px mesurés)
+PPM = 167.0            # px par mètre en hauteur (étage 3,3 m = 550 px mesurés)
+PPMX = 605 / 4.5       # px par mètre en largeur (mur 4,5 m d'après LE)
 X0 = 60                # bord gauche du mur dans l'image (px) ; mur 60..665 = 3,62 m
 H_IMG = 2170
 def zpx(z): return H_IMG - z * PPM
-def xpx(x): return X0 + x * PPM
+def xpx(x): return X0 + x * PPMX
 F = lambda s, b=False: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if b else ''), s)
 # éléments : code, couleur, type, (x0,z0,x1,z1) en m, saillie, note
 EL = [
- ('1', (220, 60, 120), 'Pignon / toit tuiles', (-.36, 11.0, 3.98, 13.0), '+0,30 m', 'panneau à ciel transparent, débord 0,36 m de chaque côté'),
- ('2', (30, 110, 170), 'Casquette métal', (-.1, 10.1, 3.72, 10.4), '+0,60 m', 'dalle fine, dessous sombre'),
- ('3', (240, 150, 30), 'Balcon étage 2', (.1, 6.9, 3.52, 8.1), '+1,00 m', 'dalle 0,18 m à 7,07 m + garde-corps 1,0 m (texture LE)'),
- ('4', (240, 150, 30), 'Balcon étage 1', (.1, 3.6, 3.52, 4.8), '+1,00 m', 'dalle 0,18 m à 3,77 m + garde-corps 1,0 m (texture LE)'),
- ('5', (40, 160, 90), 'Porte-fenêtre ét. 2', (1.23, 7.07, 2.34, 10.03), '-0,20 m', 'menuiserie en retrait, imposte comprise'),
- ('6', (40, 160, 90), 'Fenêtres ét. 2', (.42, 7.72, 3.14, 10.03), '-0,10 m', 'deux fenêtres latérales'),
- ('7', (40, 160, 90), 'Porte-fenêtre ét. 1', (1.23, 3.77, 2.34, 6.77), '-0,20 m', ''),
- ('8', (40, 160, 90), 'Fenêtres ét. 1', (.42, 4.49, 3.14, 6.77), '-0,10 m', ''),
- ('9', (140, 60, 200), 'Cadre RDC', (.51, 0, 2.99, 3.56), '0', 'encadrement texturé, tableaux béton'),
- ('10', (200, 40, 40), 'Porte RDC (4 vantaux)', (.75, .15, 2.75, 3.08), '-0,20 m', 'plan en retrait de 8 u, même texture'),
- ('11', (120, 120, 120), 'Seuil / marche', (.6, 0, 2.9, .15), '+0,30 m', '1 marche : 6 u de haut, giron 12 u'),
- ('12', (90, 90, 90), 'Bandeau / panneaux attique', (0, 10.4, 3.62, 11.0), 'texture', '< 5 cm : reste dans le dessin'),
+ ('1', (220, 60, 120), 'Pignon / toit tuiles', (-0.45, 11.0, 4.94, 13.0), '+0,30 m', 'panneau à ciel transparent, débord 0,36 m de chaque côté'),
+ ('2', (30, 110, 170), 'Casquette métal', (-0.12, 10.1, 4.62, 10.4), '+0,60 m', 'dalle fine, dessous sombre'),
+ ('3', (240, 150, 30), 'Balcon étage 2', (0.12, 6.9, 4.37, 8.1), '+1,00 m', 'dalle 0,18 m à 7,07 m + garde-corps 1,0 m (texture LE)'),
+ ('4', (240, 150, 30), 'Balcon étage 1', (0.12, 3.6, 4.37, 4.8), '+1,00 m', 'dalle 0,18 m à 3,77 m + garde-corps 1,0 m (texture LE)'),
+ ('5', (40, 160, 90), 'Porte-fenêtre ét. 2', (1.53, 7.07, 2.91, 10.03), '-0,20 m', 'menuiserie en retrait, imposte comprise'),
+ ('6', (40, 160, 90), 'Fenêtres ét. 2', (0.52, 7.72, 3.90, 10.03), '-0,10 m', 'deux fenêtres latérales'),
+ ('7', (40, 160, 90), 'Porte-fenêtre ét. 1', (1.53, 3.77, 2.91, 6.77), '-0,20 m', ''),
+ ('8', (40, 160, 90), 'Fenêtres ét. 1', (0.52, 4.49, 3.90, 6.77), '-0,10 m', ''),
+ ('9', (140, 60, 200), 'Cadre RDC', (0.63, 0, 3.71, 3.56), '0', 'encadrement texturé, tableaux béton'),
+ ('10', (200, 40, 40), 'Porte RDC (4 vantaux)', (0.93, .15, 3.42, 3.08), '-0,20 m', 'plan en retrait de 8 u, même texture'),
+ ('11', (120, 120, 120), 'Seuil / marche', (0.75, 0, 3.60, .15), '+0,30 m', '1 marche : 6 u de haut, giron 12 u'),
+ ('12', (90, 90, 90), 'Bandeau / panneaux attique', (0.00, 10.4, 4.50, 11.0), 'texture', '< 5 cm : reste dans le dessin'),
 ]
 im = Image.open(SRC).convert('RGB')
 W, H = 725 + 980 + 1120, H_IMG + 300
 fi = Image.new('RGB', (W, H), (250, 250, 248)); d = ImageDraw.Draw(fi)
-d.text((30, 20), 'Fiche façade — maison verte (dessin ChatGPT d’après la photo Street View) — échelle 167 px/m, mur 3,62 m', font=F(34, True), fill=(20, 20, 20))
+d.text((30, 20), 'Fiche façade — maison verte (dessin ChatGPT d’après la photo Street View) — hauteur 167 px/m, largeur 134 px/m (mur 4,5 m)', font=F(34, True), fill=(20, 20, 20))
 d.text((30, 64), 'Photo redressée (gauche) · coupe de profil à la même échelle (milieu) · légende (droite). Hauteurs en m depuis le trottoir.', font=F(26), fill=(70, 70, 70))
 OY = 150
 fi.paste(im, (0, OY))
@@ -86,7 +87,7 @@ for t in ['O1 trottoir : continu (celui de la rue Thanh Niên, déjà en place)'
     d.text((LX, y), t, font=F(24), fill=(50, 50, 50)); y += 36
 y += 20
 d.text((LX, y), 'À CONFIRMER', font=F(28, True), fill=(20, 20, 20)); y += 44
-for t in ['• largeur réelle du mur : 3,6 m estimée (étage 3,3 m → 167 px/m)', '• profondeur des balcons : 1,0 m (photo : ~1 m)', '• climatiseurs : non ; plantes des balcons : non (modèles plus tard)',
+for t in ['• largeur du mur : 4,5 m (LE) ; hauteurs gardées (étage 3,3 m), dessin étiré en largeur', '• profondeur des balcons : 1,0 m (photo : ~1 m)', '• climatiseurs : non ; plantes des balcons : non (modèles plus tard)',
           '• emplacement : maison « x » de la rue Thanh Niên (turquoise, auvent bleu) ?']:
     d.text((LX, y), t, font=F(24), fill=(50, 50, 50)); y += 36
 y += 20
