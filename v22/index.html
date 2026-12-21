@@ -500,6 +500,10 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
   #bar2 button:not(#btnSanh):not(#btnXem):not(#btnVue){font-size:13px!important}
   #bar2 #btnSanh::before,#bar2 #btnXem::before,#bar2 #btnVue::before{font-size:17px!important}
 }
+
+/* anh LE : cửa sổ đầu — nút xem người khác chơi ; kính VR / kính điện thoại nay ở menu « Nhìn ▾ » */
+#vaoCard #btnVR,#vaoCard #btnCB{display:none!important}
+body.modeXem #btnXemKhac{display:none}
 </style>
 <script>
 // v17 : hồ sơ của người chơi (tên, lớp, khóa), cửa sổ vào trường. Chạy ngay khi trang mở, trước khi bản đồ tải xong.
@@ -812,7 +816,7 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
       <p class="loi" id="hsLoi"></p>
     </form>
     <div id="load"><div class="bar"><i id="bar"></i></div><div id="prog">Đang tải…</div></div>
-    <div class="row"><button id="go" disabled>Vào trường</button><button id="btnAide2" type="button" class="ghost">❓ Hướng dẫn</button><button id="btnVR" type="button" class="ghost" style="display:none">Chế độ VR (kính)</button><button id="btnCB" type="button" class="ghost" style="display:none">Kính điện thoại</button></div>
+    <div class="row"><button id="go" disabled>Vào trường</button><button id="btnAide2" type="button" class="ghost">❓ Hướng dẫn</button><button id="btnXemKhac" type="button" class="ghost">👀 Xem người khác chơi</button><button id="btnVR" type="button" class="ghost" style="display:none">Chế độ VR (kính)</button><button id="btnCB" type="button" class="ghost" style="display:none">Kính điện thoại</button></div>
   </div>
 </div>
 <div class="mod" id="aide"><div class="card">

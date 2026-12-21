@@ -261,6 +261,8 @@ export function initXem(ctx) {
     if (m.length !== 6) { indice('Mã gồm 6 chữ số.', 2000); return; }
     window.open('./?xem=' + m + (params.get('reseau') === 'local' ? '&reseau=local' : ''), '_blank');   // kiểu CS : máy người xem tự vẽ
   });
+  // cửa sổ đầu : « 👀 Xem người khác chơi » → trang nhập mã
+  $('btnXemKhac')?.addEventListener('click', () => { location.href = 'xem.html' + (params.get('reseau') === 'local' ? '?reseau=local' : ''); });
   // pas de chip au-dessus de l'image du casque téléphone
   setInterval(() => { $('xmChip').classList.toggle('cache', !!vrOn()); }, 500);
   addEventListener('pagehide', () => { if (E.dangPhat) dung(); });
