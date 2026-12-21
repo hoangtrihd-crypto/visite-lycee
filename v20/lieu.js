@@ -65,6 +65,7 @@ let raf = 0, prochain = performance.now() / 1000 + 12, fin = 0, debut = 0;
 const clock = new THREE.Clock(), cam = new THREE.Vector3(), frus = new THREE.Frustum(), mat = new THREE.Matrix4(), LOIN_MAX = 250 * M;
 addEventListener('frame', () => {
   const dt = Math.min(clock.getDelta(), 0.1), t = performance.now() / 1000;
+  if (!groupe.visible) return;   // cây tắt (Cài đặt → Hiệu năng) : khỏi tính gió
   G.camera.getWorldPosition(cam);
   G.camera.updateMatrixWorld(); mat.multiplyMatrices(G.camera.projectionMatrix, G.camera.matrixWorldInverse); frus.setFromProjectionMatrix(mat);
   if (!raf && t > prochain) { raf = 1; debut = t; fin = t + 5 + Math.random() * 3; }

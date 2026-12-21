@@ -15,7 +15,7 @@ export function initChiaSe(ctx) {
   const canvas = renderer.domElement;
   const $ = id => document.getElementById(id);
   const mobile = matchMedia('(pointer: coarse)').matches;
-  const REG = { video: true, kho: 'ngang' };
+  const REG = { video: false, kho: 'ngang' };   // 21/12 : quay sẵn tắt mặc định (chép màn hình 30 lần/giây + mã hóa video làm giật khi đá cầu)
   try { Object.assign(REG, JSON.parse(localStorage.getItem('lycee-chiase') || '{}')); } catch {}
   const sauverReg = () => localStorage.setItem('lycee-chiase', JSON.stringify(REG));
 

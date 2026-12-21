@@ -534,7 +534,7 @@ for (const l of LOTS.values()) {
 for (const k in bitmaps) if (!texCache[k]) bitmaps[k].close?.();
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
-const PERF_DEF = { res: 1, xa: 12000, refl: 'dep', herbe: true, bong: true, vis: true };
+const PERF_DEF = { res: 1, xa: 12000, refl: 'dep', herbe: true, cay: true, bong: true, vis: true };
 const PERF = { ...PERF_DEF };
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
@@ -570,10 +570,12 @@ function majVisibles() {
     let v = d < Math.min(xa, ch.dmax);
     if (v && ch.lod === 'pres' && d >= U_LOD.uLodR.value) v = false;
     if (v && ch.kind === 'herbe' && !PERF.herbe) v = false;
+    if (v && ch.kind === 'arbre' && !PERF.cay) v = false;   // tắt hết cây (để đo)
     if (v && ligne && ch.bit >= 0 && !(ligne[ch.bit >> 3] & (1 << (ch.bit & 7)))) v = false;
     ch.mesh.visible = v;
     if (v) { vus++; tris += ch.mesh.geometry.attributes.position.count / 3; }
   }
+  if (window.__lieu) window.__lieu.groupe.visible = PERF.cay;
   CULL.vus = vus; CULL.tris = tris;
   // brume : finit avant la limite de tầm nhìn, pour que les morceaux lointains ne disparaissent pas d'un coup
   // (le brouillard de three.js travaille dans le repère de la caméra : divisé par l'agrandissement du rig en VR / đá cầu)
@@ -1197,9 +1199,9 @@ function applyPerf() {
   R('hn-res', 'res', v => Math.round(v * 100) + ' %');
   R('hn-xa', 'xa', v => Math.round(v * 0.0254) + ' m');
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
-  for (const k of ['herbe', 'bong', 'vis']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
+  for (const k of ['herbe', 'cay', 'bong', 'vis']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
   $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
-    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'bong', 'vis']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
+    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
 }
 applyPerf();
 // barre du bas masquable + plein écran
@@ -1267,7 +1269,7 @@ function ombresPromenade() {
   if (marche) {
     // on garde shadowMap allumé pendant toute la promenade (l'éteindre / rallumer recompile les matériaux)
     if (!renderer.shadowMap.enabled) renderer.shadowMap.enabled = true;
-    sun.castShadow = n > 0;
+    sun.castShadow = true;   // toujours allumé en promenade : le basculer recompilerait les matériaux (à-coup)
     const R = 25 * UNITE; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 10, far: 8000 }); sun.shadow.camera.updateProjectionMatrix();
   } else if (BAI?.actif) {
     renderer.shadowMap.enabled = PERF.bong; sun.castShadow = PERF.bong;
