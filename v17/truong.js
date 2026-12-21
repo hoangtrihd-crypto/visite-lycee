@@ -366,7 +366,7 @@ export function initTruong(ctx) {
       for (const id of ['sanh', 'gameBox', 'chiaSe']) if (visible(id)) closeModal(id);
       openModal('tc'); $('tc').style.display = ''; $('tc').classList.add('on');
       if (tel()) {
-        document.body.classList.add('tcPhu');
+        document.body.classList.add('tcPhu'); dispositionTel(true);
         // điện thoại : chat theo chiều dọc (chỉ xoay được khi đang toàn màn hình, luật của trình duyệt)
         if (document.fullscreenElement && screen.orientation?.lock) { orientAvant = screen.orientation.type; screen.orientation.lock('portrait').catch(() => {}); }
       }
@@ -375,13 +375,25 @@ export function initTruong(ctx) {
   }
   function fermerTC() {
     if (!tcOuvert()) return;
-    $('tc').classList.remove('on'); document.body.classList.remove('tcPhu');
+    $('tc').classList.remove('on'); document.body.classList.remove('tcPhu', 'tcNgang'); requestAnimationFrame(() => dispatchEvent(new Event('taille-jeu')));
     fermerConv(); montrerVue('liste');
     closeModal('tc');
     if (orientAvant && screen.orientation?.lock) { if (orientAvant.startsWith('landscape') && document.fullscreenElement) screen.orientation.lock('landscape').catch(() => {}); else screen.orientation.unlock?.(); }
     orientAvant = null;
     $('tcIn').blur();
   }
+  // điện thoại : dọc → game ở trên (khung kiểu video), tin nhắn + bàn phím ở dưới ; ngang → hai nửa
+  let ngangAvant = null;
+  function dispositionTel(force = false) {
+    const ngang = innerWidth > innerHeight;
+    if (!force && ngang === ngangAvant && document.body.style.getPropertyValue('--hj')) return;   // bàn phím mở / đóng : giữ nguyên khung game
+    ngangAvant = ngang;
+    document.body.classList.toggle('tcNgang', ngang);
+    if (!ngang) document.body.style.setProperty('--hj', Math.round(Math.min(innerWidth * 0.62, innerHeight * 0.42)) + 'px');
+    requestAnimationFrame(() => dispatchEvent(new Event('taille-jeu')));
+  }
+  addEventListener('resize', () => { if (document.body.classList.contains('tcPhu')) dispositionTel(); });
+  screen.orientation?.addEventListener?.('change', () => { if (document.body.classList.contains('tcPhu')) { document.body.style.removeProperty('--hj'); ngangAvant = null; setTimeout(dispositionTel, 150); } });
   function montrerVue(v) {
     vue = v;
     for (const [id, k] of [['tcListe', 'liste'], ['tcConv', 'conv'], ['tcPick', 'pick'], ['tcInfo', 'info']]) $(id).style.display = k === v ? '' : 'none';
