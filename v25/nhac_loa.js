@@ -1,7 +1,7 @@
-// v25 : loa sắt (loa phóng thanh) treo trên tháp gạch đỏ, quay ra sân cột cờ. Dựng bằng code, đơn vị mét.
+// v25 : loa sắt (loa phóng thanh) gắn ở mép mái dãy nhà, đầu phía nam, quay ra sân cột cờ (chỗ anh LE vẽ). Dựng bằng code, đơn vị mét.
 import * as THREE from 'three';
 const M = 39.37;
-export const LOA = { x: -478, y: 322, z: 318, f: [-0.8, 0.6] };   // Hammer ; f : hướng loa
+export const LOA = { x: -76, y: 390, z: 330, f: [-0.85, 0.53] };   // Hammer ; f : hướng loa
 
 export function taoLoa() {
   const g = new THREE.Group(); g.name = 'loa_truong';
@@ -20,7 +20,7 @@ export function taoLoa() {
   dau.rotation.x = 0.2;   // cúi xuống sân
   const tay = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 12), toi); tay.rotation.x = Math.PI / 2; tay.position.set(0, -0.17, -0.22); g.add(tay);
   g.userData.dau = dau;
-  g.scale.setScalar(M * 1.5);   // hơi to hơn thật để từ giữa sân vẫn nhìn ra
+  g.scale.setScalar(M * 0.75);
   g.position.set(LOA.x, LOA.z, -LOA.y); g.rotation.y = Math.atan2(LOA.f[0], -LOA.f[1]);
   // nốt nhạc bay ra khi đang phát
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const c = cv.getContext('2d');

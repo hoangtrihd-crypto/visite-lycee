@@ -12,7 +12,7 @@ import { taoLoa, LOA } from './nhac_loa.js';
 
 const G = await new Promise(r => { const f = () => window.__game?.GIU ? r(window.__game) : setTimeout(f, 200); f(); });
 const $ = id => document.getElementById(id);
-const M = 39.37, GAN = 12, XA = 140, CHUONG = 3500, NGHI = 1500, CUA_SO = 6 * 3600e3, DAI = 600, MOI_NGUOI = 2, HANG = 12;
+const M = 39.37, GAN = 12, XA = 300, CHUONG = 3500, NGHI = 1500, CUA_SO = 6 * 3600e3, DAI = 600, MOI_NGUOI = 2, HANG = 12;
 const CFG = Object.assign({ to: 0.8, vang: 0.7, tat: false }, (() => { try { return JSON.parse(localStorage.getItem('lycee-nhac')) || {}; } catch { return {}; } })());
 const luuCfg = () => { try { localStorage.setItem('lycee-nhac', JSON.stringify(CFG)); } catch {} };
 const phut = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -20,9 +20,9 @@ const sach = (s, n) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').tri
 
 // ================= loa 3D =================
 const loa = taoLoa(); G.world.parent.add(loa);
-const L3 = new THREE.Vector3(LOA.x, LOA.z, -LOA.y), hopLoa = new THREE.Box3().setFromCenterAndSize(L3, new THREE.Vector3(75, 75, 75));
+const L3 = new THREE.Vector3(LOA.x, LOA.z, -LOA.y), hopLoa = new THREE.Box3().setFromCenterAndSize(L3, new THREE.Vector3(45, 45, 45));
 const _p = new THREE.Vector3();
-G.GIU.them({ cham: tia => { const q = tia.intersectBox(hopLoa, _p); return q ? Math.max(0, q.distanceTo(tia.origin) - 30) : null; }, muc: () => [{ nhan: '📻 Gửi bài hát lên loa trường', lam: () => mo() }] });
+G.GIU.them({ cham: tia => { const q = tia.intersectBox(hopLoa, _p); return q ? Math.max(0, q.distanceTo(tia.origin) - 15) : null; }, muc: () => [{ nhan: '📻 Gửi bài hát lên loa trường', lam: () => mo() }] });
 
 // ================= link =================
 export function docLink(s) {
@@ -150,14 +150,16 @@ async function mayMp3(v, tuDe) {
 // ================= giao diện =================
 const css = document.createElement('style');
 css.textContent = `
-#nhacMini{position:fixed;left:12px;top:74px;z-index:4;width:200px;display:none;background:rgba(20,16,14,.92);border-top:3px solid var(--yel);border-radius:8px;overflow:hidden;color:#fff;font:14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 20px #0007}
+#nhacMini{position:fixed;left:12px;top:74px;z-index:4;width:200px;display:none;background:rgba(20,16,14,.4);border-radius:8px;overflow:hidden;color:#fff;font:13px/1.25 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 3px #000}
 #nhacMini.on{display:block}
-#nhacMini .t{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:7px 10px;text-align:left;font:inherit;color:#fff;cursor:pointer}
-#nhacMini .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--yel);font-weight:600}
-#nhacMini .t small{display:block;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#nhacMini .n{display:flex;border-top:1px solid #fff2}
-#nhacMini .n button{flex:1;min-height:38px;padding:4px;font-size:14px;background:none;border-radius:0}
-#nhacMini .n button:hover{background:#54433b}
+#nhacMini .n{display:flex;align-items:center;cursor:grab;touch-action:none}
+#nhacMini button{min-height:36px;padding:2px 9px;font-size:15px;background:none;border-radius:0;text-shadow:inherit}
+#nhacMini button:hover{background:#54433b99}
+#nhacMini .t{flex:1;min-width:0;padding:3px 4px 3px 9px;text-align:left;font:inherit;color:#fff;touch-action:none}
+#nhacMini .t b,#nhacMini .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nhacMini .t b{color:var(--yel);font-weight:600}#nhacMini .t small{font-size:11px;opacity:.9}
+/* SoundCloud : đã phát thì chỉ còn một vạch mảnh, trong suốt. Khung YouTube phải để nguyên 200 × 200, không che, không làm mờ (luật của YouTube) */
+#nhacMini.gon #nhacKhung{height:20px;overflow:hidden;opacity:.4}#nhacMini.gon #nhacKhung iframe{height:20px}
 #nhacKhung:empty{display:none}
 #nhacKhung iframe{display:block;border:0;width:200px}
 body.dc #nhacMini,body.ct #nhacMini,body.baiOn #nhacMini{top:110px}
@@ -165,7 +167,7 @@ body.cb #nhacMini,body.tcPhu #nhacMini,body.xemCS #nhacMini{display:none!importa
 #nhacTin{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;display:none;gap:10px;align-items:center;background:#1d2430f5;border:2px solid var(--yel);border-radius:14px;padding:10px 14px;max-width:min(460px,94vw);color:#fff;font:16px/1.35 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 30px #000a}
 #nhacTin.on{display:flex}#nhacTin i{display:block;opacity:.9}#nhacTin span{overflow-wrap:anywhere}
 #nhacTin button{min-height:40px;padding:6px 12px;font-size:15px;white-space:nowrap}
-@media (pointer:coarse){#nhacTin{top:auto;bottom:130px;width:max-content}}
+@media (pointer:coarse){#nhacMini{top:168px}#nhacTin{top:auto;bottom:130px;width:max-content}}
 #nhacBox .card{max-width:560px;border-top-color:var(--yel)}
 #nhacBox label.o{display:block;margin:12px 0 4px;font-weight:600}
 #nhacBox input[type=text],#nhacBox select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;min-height:44px}
@@ -184,13 +186,13 @@ body.cb #nhacMini,body.tcPhu #nhacMini,body.xemCS #nhacMini{display:none!importa
 #nhacGui{width:100%;margin-top:6px}`;
 document.head.append(css);
 const mini = document.createElement('div'); mini.id = 'nhacMini';
-mini.innerHTML = `<div id="nhacKhung"></div><button type="button" class="t" id="nhacT" title="Mở loa trường"><b></b><small></small></button><div class="n"><button type="button" id="nhacTat"></button><button type="button" id="nhacBo">⏭ Bỏ qua</button></div>`;
+mini.innerHTML = `<div id="nhacKhung"></div><div class="n"><button type="button" class="t" id="nhacT" title="Bấm: mở loa trường. Kéo: dời khung đi chỗ khác"><b></b><small></small></button><button type="button" id="nhacTat"></button><button type="button" id="nhacBo" title="Bỏ qua bài này" aria-label="Bỏ qua bài này">⏭</button></div>`;
 const tb = document.createElement('div'); tb.id = 'nhacTin'; tb.setAttribute('role', 'status');
 tb.innerHTML = '<span><b></b><i></i></span><button type="button" id="nhacDen">Đến loa nghe</button><button type="button" class="ghost" id="nhacX" aria-label="Đóng">✕</button>';
 const box = document.createElement('div'); box.className = 'mod'; box.id = 'nhacBox';
 box.innerHTML = `<div class="card">
   <h2>📻 Loa trường</h2>
-  <p class="note">Loa treo trên tháp gạch đỏ, quay ra sân cột cờ. Đứng gần nghe rõ, ra xa nghe nhỏ dần. <button type="button" class="ghost" id="nhacDi" style="min-height:34px;padding:4px 12px;font-size:14px">🚶 Đến chỗ loa</button></p>
+  <p class="note">Loa gắn ở mép mái, góc sân cột cờ. Đứng gần nghe rõ, ra xa nghe nhỏ dần. <button type="button" class="ghost" id="nhacDi" style="min-height:34px;padding:4px 12px;font-size:14px">🚶 Đến chỗ loa</button></p>
   <h3>Gửi một bài hát</h3>
   <div class="kieu"><button type="button" data-kieu="link">🔗 Link YouTube, SoundCloud</button><button type="button" data-kieu="mp3">📁 File mp3</button></div>
   <div data-o="link"><label class="o" for="nhacLink">Link bài hát</label><input type="text" id="nhacLink" inputmode="url" autocomplete="off" placeholder="Dán link YouTube hoặc SoundCloud"><div id="nhacXem"></div></div>
@@ -347,14 +349,31 @@ function thongBao(t, loi = '') {
 $('nhacX').onclick = () => tb.classList.remove('on');
 function denLoa() {
   if (G.DC?.actif || G.CT?.actif || G.BAI?.actif) { G.indice('Bạn đang chơi: thoát game trước rồi đến loa nhé.'); return; }
-  const x = -800, y = 680, b = G.trace([x, y, 200], [x, y, -50], [0, 0, 0]);
+  const x = -420, y = 720, b = G.trace([x, y, 200], [x, y, -50], [0, 0, 0]);
   G.teleporter([x, y, b.end[2] + 38], Math.atan2(LOA.y - y, LOA.x - x) * 180 / Math.PI);
 }
 $('nhacDen').onclick = () => { tb.classList.remove('on'); denLoa(); };
 $('nhacDi').onclick = () => { dong(); denLoa(); };
-$('nhacT').onclick = () => mo();
-$('nhacTat').onclick = () => { CFG.tat = !CFG.tat; luuCfg(); if (!CFG.tat) AM.moAm(); };
-$('nhacBo').onclick = () => boQua(hienTai());
+$('nhacT').onclick = () => { if (!vuaKeo) mo(); };
+// kéo thanh tên bài để dời khung, nhớ chỗ cho lần sau
+let keo = null, vuaKeo = false;
+function datCho() {
+  if (!CFG.cho) return;
+  const w = mini.offsetWidth || 200, h = mini.offsetHeight || 40;
+  mini.style.left = Math.max(0, Math.min(innerWidth - w, CFG.cho[0] * innerWidth)) + 'px'; mini.style.top = Math.max(0, Math.min(innerHeight - h, CFG.cho[1] * innerHeight)) + 'px';
+}
+const thanh = mini.querySelector('.n');
+thanh.addEventListener('pointerdown', e => { const r = mini.getBoundingClientRect(); vuaKeo = false; keo = { id: e.pointerId, x: e.clientX, y: e.clientY, l: r.left, t: r.top }; });
+addEventListener('pointermove', e => {
+  if (!keo || e.pointerId !== keo.id) return;
+  const dx = e.clientX - keo.x, dy = e.clientY - keo.y; if (!vuaKeo && Math.hypot(dx, dy) < 8) return;
+  vuaKeo = true; $('nhacKhung').style.pointerEvents = 'none';   // khung video không nuốt mất con trỏ khi đang kéo
+  CFG.cho = [(keo.l + dx) / innerWidth, (keo.t + dy) / innerHeight]; datCho();
+});
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (keo?.id !== e.pointerId) return; keo = null; $('nhacKhung').style.pointerEvents = ''; if (vuaKeo) { luuCfg(); setTimeout(() => { vuaKeo = false; }, 50); } });
+addEventListener('resize', datCho);
+$('nhacTat').onclick = () => { if (vuaKeo) return; CFG.tat = !CFG.tat; luuCfg(); if (!CFG.tat) AM.moAm(); };
+$('nhacBo').onclick = () => { if (!vuaKeo) boQua(hienTai()); };
 
 // ================= nghe : khoảng cách, tường, hướng =================
 const nghe = { d: 999, to: 0, phai: 0, che: false, muot: 0 };
@@ -364,12 +383,12 @@ function doNghe(now) {
   const dx = L3.x - tai.x, dy = L3.y - tai.y, dz = L3.z - tai.z, d = Math.hypot(dx, dy, dz) / M;
   nghe.d = d; nghe.phai = d > 0.5 ? THREE.MathUtils.clamp((dx * phai.x + dy * phai.y + dz * phai.z) / (d * M), -1, 1) * Math.min(1, d / 6) : 0;
   if (now - tCham > 250) {   // tường giữa loa và tai
-    tCham = now; const s = [LOA.x + LOA.f[0] * 30, LOA.y + LOA.f[1] * 30, LOA.z];
+    tCham = now; const s = [LOA.x + LOA.f[0] * 18, LOA.y + LOA.f[1] * 18, LOA.z];
     nghe.che = d < XA + 15 && G.trace(s, [tai.x, -tai.z, tai.y], [0, 0, 0]).frac < 0.98;
   }
   const truoc = -(dx * LOA.f[0] - dz * LOA.f[1]) / (Math.hypot(dx, dz) || 1);   // 1 : trước miệng loa, −1 : sau lưng loa
-  let to = (GAN / Math.max(GAN, d)) ** 0.9 * (0.8 + 0.2 * truoc) * (1 - THREE.MathUtils.smoothstep(d, XA * 0.6, XA));
-  if (nghe.che) to *= 0.55;
+  let to = (GAN / Math.max(GAN, d)) ** 0.45 * (0.85 + 0.15 * truoc) * (1 - THREE.MathUtils.smoothstep(d, XA * 0.75, XA));
+  if (nghe.che) to *= 0.7;
   nghe.to = to;
 }
 export const amLuong = () => (CFG.tat ? 0 : nghe.to * CFG.to);
@@ -419,18 +438,20 @@ setInterval(async () => {   // giữ mọi máy nghe cùng một chỗ của bà
 function veMini(b) {
   const hien = !!b && vaoRoi && nghe.d < XA + 15;
   mini.classList.toggle('on', hien); if (!hien) return;
+  mini.classList.toggle('gon', phat?.l === 'sc' && phat.chay);
+  if (!keo) datCho();   // chiều cao đổi theo loại bài : luôn nằm gọn trong màn hình
   const n = gio(), dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   dat(mini.querySelector('.t b'), '🎵 ' + sach(b.n.ten, 80));
   const im = phat && !phat.loi && !phat.chay && phat.khung && performance.now() - phat.tMo > 5000;
   dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? 'Bấm ▶ trong khung để nghe' : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
-  dat($('nhacTat'), CFG.tat ? '🔇 Bật' : '🔊 Tắt'); $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
+  dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
 }
 for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); }, true);
 
 let volTruoc = -1, tVol = 0;
 addEventListener('frame', () => {
   const now = performance.now(); doNghe(now);
-  const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 200) loa.userData.image(now / 1000, chay);
+  const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 150) loa.userData.image(now / 1000, chay);
   if (now - tVol < 80) return; tVol = now;
   const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
   AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });

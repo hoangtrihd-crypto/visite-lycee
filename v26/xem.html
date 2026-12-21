@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trường em 3D — xem màn hình người chơi</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0b0a;color:#f3ece6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#man{position:fixed;inset:0;display:block;width:100%;height:100%}
+#vid{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,#2b201c,#0d0b0a)}
+.card{max-width:460px;width:100%;background:#1d1714;border-top:4px solid #c2416f;border-radius:14px;padding:22px 22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+h1{margin:0 0 6px;font-size:26px}h1 b{color:#ffd75e}
+p{line-height:1.45;opacity:.9}
+form{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;font-size:28px;letter-spacing:.15em;text-align:center;padding:10px;border-radius:10px;border:1px solid #5a4a42;background:#0f0c0b;color:#ffd75e;font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:16px;border:0;border-radius:10px;padding:10px 16px;background:#c2416f;color:#fff;cursor:pointer}
+button.ghost{background:#3a2f2a}
+#etat{min-height:1.4em;margin:12px 0 0;color:#ffd75e}
+#haut{position:fixed;left:0;right:0;top:0;display:none;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0));transition:opacity .4s}
+#haut.cache{opacity:0}
+#haut .ten{flex:1;font-weight:600;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#haut button{font-size:14px;padding:7px 12px;background:rgba(40,30,26,.85)}
+#haut button.on{background:#c2416f}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:999px;display:none;text-align:center}
+body.dangXem .ov{display:none}body.dangXem #haut{display:flex}
+</style>
+</head>
+<body>
+<canvas id="man"></canvas>
+<video id="vid" autoplay playsinline muted></video>
+<div class="ov"><div class="card">
+  <h1>Trường em <b>3D</b> · 👀 Xem màn hình</h1>
+  <p>Nhập mã 6 số mà người chơi đọc cho bạn (người chơi bấm <b>📺 Màn hình → Bắt đầu phát</b> trong game).</p>
+  <form id="f" autocomplete="off"><input id="ma" inputmode="numeric" maxlength="7" placeholder="000000" aria-label="Mã 6 số"><button type="submit">👀 Xem</button></form>
+  <p style="font-size:14px;margin:10px 0 0"><b>👀 Xem</b>: máy bạn tự vẽ trường và đi theo người chơi, giống xem trong CS 1.6 (nét, nhanh, kéo chuột để xoay quanh nhân vật). Cần tải bản đồ như khi chơi.</p>
+  <p style="font-size:14px;margin:6px 0 0"><button type="button" id="bVideo" class="ghost" style="font-size:14px;padding:7px 12px">📺 Xem dạng video</button> cho máy yếu: nhận hình người chơi gửi sang, không cần tải bản đồ.</p>
+  <p id="etat"></p>
+  <p style="font-size:13px;opacity:.65;margin-bottom:0">Hình đi thẳng từ máy người chơi sang máy bạn. Nếu không nối được, thử cho hai máy dùng chung một mạng Wi-Fi.</p>
+</div></div>
+<div id="haut"><span class="ten" id="ten"></span><button type="button" id="bMat" title="Kính điện thoại: chỉ xem hình của một mắt">👁 1 mắt</button><button type="button" id="bFs">⛶ Toàn màn hình</button><button type="button" id="bThoi">✕ Thôi xem</button></div>
+<div id="msg"></div>
+<script type="module">
+import { connecter } from './reseau.js';
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let R = null, pc = null, stopSig = null, n = '', ma = '', info = {}, motMat = null, tDernier = 0, cho = null;
+const etat = t => { $('etat').textContent = t; };
+const msg = t => { const m = $('msg'); m.textContent = t; m.style.display = t ? 'block' : 'none'; };
+const maDep = m => m.slice(0, 3) + ' ' + m.slice(3);
+const tenToi = () => { try { return JSON.parse(localStorage.getItem('lycee-hoso') || '{}').ten || ''; } catch { return ''; } };
+
+async function reseau() {
+  if (R) return R;
+  etat('Đang kết nối…');
+  R = await connecter(params.get('reseau') === 'local' ? 'local' : 'firebase');
+  return R;
+}
+function dong() {
+  stopSig?.(); stopSig = null; clearTimeout(cho);
+  try { pc?.close(); } catch {} pc = null;
+}
+function rassembler(p) {
+  return new Promise(ok => {
+    if (p.iceGatheringState === 'complete') return ok();
+    const t = setTimeout(ok, 2500);
+    p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); ok(); } });
+  });
+}
+async function xem(m) {
+  dong(); ma = m; info = {};
+  try { await reseau(); } catch (e) { console.warn(e); etat('Không kết nối được mạng. Kiểm tra Internet rồi thử lại.'); return; }
+  etat('Đang tìm người chơi có mã ' + maDep(m) + '…');
+  const trouve = await new Promise(ok => {   // nghe danh sách người chơi tới khi thấy mã (tối đa 6 giây)
+    let fin = false, stop = null;
+    const xong = v => { if (fin) return; fin = true; clearTimeout(t); setTimeout(() => stop?.()); ok(v); };
+    const t = setTimeout(() => xong(null), 6000);
+    const thu = (k, d) => { if (d?.xem === m) xong([k, d]); };
+    stop = R.ecouter('joueurs', { ajout: thu, change: thu });
+  });
+  if (ma !== m) return;
+  if (!trouve) { etat(`Không thấy ai đang phát với mã ${maDep(m)}. Người chơi cần bấm « Bắt đầu phát » và đang ở trong trường.`); return; }
+  const [lui, d] = trouve;
+  info.ten = d.nom || '';
+  n = Math.random().toString(36).slice(2, 10);
+  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  const moi = pc;
+  pc.ontrack = ev => {
+    const v = $('vid'); v.srcObject = ev.streams[0] || new MediaStream([ev.track]);
+    v.play().catch(() => {});
+  };
+  pc.ondatachannel = ev => { ev.channel.onmessage = e => { try { Object.assign(info, JSON.parse(e.data)); majTen(); } catch {} }; };
+  pc.onconnectionstatechange = () => {
+    if (moi !== pc) return;
+    const s = pc.connectionState;
+    if (s === 'connected') { clearTimeout(cho); document.body.classList.add('dangXem'); msg(''); majTen(); montrerHaut(); }
+    if (s === 'disconnected') msg('Mất kết nối, đang chờ…');
+    if (s === 'failed' || s === 'closed') {
+      const etaitLa = document.body.classList.contains('dangXem');
+      document.body.classList.remove('dangXem'); msg('');
+      etat(etaitLa ? 'Người chơi đã dừng phát hoặc mất mạng.' : 'Không nối được hai máy (mạng chặn kết nối trực tiếp). Thử cho hai máy dùng chung một Wi-Fi.');
+      dong();
+    }
+  };
+  let repondu = false;
+  const recu = async (de, s) => {
+    if (moi !== pc || de !== lui || !s || s.partie !== 'xem:' + m || s.n !== n || repondu) return;
+    if (s.type === 'day') { etat('Đã đủ 4 người đang xem màn hình này. Thử lại sau.'); dong(); return; }
+    if (s.type !== 'offre') return;
+    repondu = true;
+    etat('Đang nối hai máy…');
+    try {
+      await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp });
+      await pc.setLocalDescription(await pc.createAnswer());
+      await rassembler(pc);
+      await R.set(`signal/${lui}/${R.uid}`, { partie: 'xem:' + m, n, type: 'reponse', sdp: pc.localDescription.sdp, t: R.heure() });
+      R.remove(`signal/${R.uid}/${lui}`);
+    } catch (e) { console.warn('xem : réponse', e); etat('Lỗi khi nối hai máy. Thử lại.'); }
+  };
+  stopSig = R.ecouter('signal/' + R.uid, { ajout: recu, change: recu });
+  await R.set(`signal/${lui}/${R.uid}`, { partie: 'xem:' + m, n, type: 'xin', ten: tenToi(), t: R.heure() });
+  etat(`Đang xin xem màn hình của ${d.nom || 'người chơi'}…`);
+  cho = setTimeout(() => { if (moi === pc && pc.connectionState !== 'connected') { etat('Người chơi không trả lời (có thể đã dừng phát). Thử lại.'); dong(); } }, 20000);
+  const u = new URL(location.href); u.searchParams.set('ma', m); history.replaceState(null, '', u);
+}
+function majTen() {
+  const che = info.che === 'kinh' ? ' · 🥽 kính điện thoại' : info.che === 'vr' ? ' · 🥽 kính VR (mắt trái)' : '';
+  $('ten').textContent = `📺 ${info.ten || 'Người chơi'} · mã ${maDep(ma)}${che}`;
+  $('bMat').style.display = info.che === 'kinh' ? '' : 'none';
+  $('bMat').classList.toggle('on', mot());
+}
+// kính điện thoại : màn hình chia đôi → mặc định chỉ hiện nửa trái (một mắt), cho to hơn
+const mot = () => (motMat ?? true) && info.che === 'kinh';
+$('bMat').addEventListener('click', () => { motMat = !mot(); majTen(); });
+
+// vẽ video lên canvas (giữ tỉ lệ ; một mắt = nửa trái)
+const cv = $('man'), g = cv.getContext('2d'), v = $('vid');
+function ve() {
+  requestAnimationFrame(ve);
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  if (!document.body.classList.contains('dangXem') || !v.videoWidth) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return; }
+  const sw = mot() ? v.videoWidth / 2 : v.videoWidth, sh = v.videoHeight, k = Math.min(W / sw, H / sh);
+  const dw = sw * k, dh = sh * k;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(v, 0, 0, sw, sh, (W - dw) / 2, (H - dh) / 2, dw, dh);
+}
+requestAnimationFrame(ve);
+
+// thanh trên tự ẩn sau 3 giây
+function montrerHaut() { $('haut').classList.remove('cache'); clearTimeout(montrerHaut.t); montrerHaut.t = setTimeout(() => $('haut').classList.add('cache'), 3000); }
+addEventListener('pointermove', montrerHaut); addEventListener('pointerdown', montrerHaut);
+$('bFs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+$('bThoi').addEventListener('click', () => { dong(); document.body.classList.remove('dangXem'); etat(''); if (document.fullscreenElement) document.exitFullscreen(); });
+const lireMa = () => { const m = $('ma').value.replace(/\D/g, ''); if (m.length !== 6) { etat('Mã gồm 6 chữ số.'); return null; } return m; };
+$('f').addEventListener('submit', e => {   // kiểu CS : mở game ở chế độ người xem
+  e.preventDefault();
+  const m = lireMa(); if (!m) return;
+  location.href = './?xem=' + m + (params.get('reseau') === 'local' ? '&reseau=local' : '');
+});
+$('bVideo').addEventListener('click', () => { const m = lireMa(); if (m) xem(m); });
+addEventListener('pagehide', dong);
+const m0 = (params.get('ma') || '').replace(/\D/g, '');
+if (m0.length === 6) { $('ma').value = m0; if (params.get('video') === '1') xem(m0); }
+else $('ma').focus();
+window.__xemVue = { get pc() { return pc; }, get info() { return info; }, xem };
+</script>
+</body>
+</html>
