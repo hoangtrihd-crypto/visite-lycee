@@ -371,6 +371,7 @@ export function initSpectateur(ctx) {
   $('xcMat').addEventListener('click', () => doiVue('mat'));
   $('xcQuanh').addEventListener('click', () => doiVue('quanh'));
   $('xcLai').addEventListener('click', () => { $('xcLai').style.display = 'none'; brancher(); });
+  $('xcFx').addEventListener('click', () => $('btnFx').click());
   $('xcFs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
   $('xcThoi').addEventListener('click', () => { fermer(); location.href = 'xem.html'; });
   addEventListener('keydown', e => {
@@ -427,7 +428,7 @@ export function initSpectateur(ctx) {
   S.camera = (now, dt) => {
     if (!echantillon(now)) return;   // pas encore de données : on garde la vue du départ
     rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
-    const fov = Math.min(100, Math.max(30, S.fov || 75));
+    const fov = S.vue === 'mat' ? Math.min(100, Math.max(30, S.fov || 75)) : (ctx.fov?.() || 75);   // xoay quanh : góc nhìn của người xem (⚙️ Đồ họa)
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     if (S.vue === 'mat') { camera.position.copy(pos); camera.quaternion.copy(quat); }
     else {

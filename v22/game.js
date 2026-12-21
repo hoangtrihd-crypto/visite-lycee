@@ -1223,6 +1223,7 @@ function ngEtat() {
   $('ng-reset').addEventListener('click', () => { NG.f = NG.q = 1; $('ng-f').value = $('ng-q').value = 1; setSpeed(1); hien(); ngLuu(); });
   const toggle = () => {
     const open = box.style.display !== 'block'; box.style.display = open ? 'block' : 'none';
+    if (XS?.actif) return;   // v22 : người xem chỉnh đồ họa, không bắt đầu chơi
     if (open) { $('fxp').style.display = 'none'; if (document.pointerLockElement) document.exitPointerLock(); if (!vr.on && !DC?.actif) { ov.style.display = 'none'; playing = true; } ngT = 0; ngEtat(); }
     if (!open && playing && !DC?.actif && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
   };
@@ -1498,7 +1499,7 @@ XM = initXem({ THREE, renderer, scene, camera, MU, openModal, indice: (t, ms) =>
   corps: () => (DC?.actif || CT?.actif || BAI?.actif) ? null   // chỗ nhân vật đứng (người xem « xoay quanh » nhìn vào đây)
     : [...H2T(P.pos[0], P.pos[1], P.eyeZ - EXT[2]).toArray(), P.yaw * Math.PI / 180, Math.hypot(P.vel[0], P.vel[1]) / ((AV.cfg?.taille || 1.65) * UNITE), !!AV.p?.objet.visible] });
 // v22 : người xem kiểu CS 1.6 (?xem=MÃ) : tự vẽ, lặp lại camera của người được xem
-XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas });
+XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas, fov: () => FX.fov });
 function indice(t, ms = 2500) { const h = $('hint'); h.textContent = t; h.style.display = 'block'; clearTimeout(indice.t); indice.t = setTimeout(() => { h.style.display = 'none'; }, ms); }
 function batDauCoTuong() {
   if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }
