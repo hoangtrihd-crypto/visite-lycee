@@ -75,9 +75,14 @@ def h_verte(f):
 def install(maisons_tn, rue):
     global T, R
     T, R = maisons_tn, rue
+    T.TREES[:] = [(m, ('e' if hn == 'd' else hn), (.2 if hn == 'd' else t)) for m, hn, t in T.TREES]   # l'arbre devant la maison rose va devant la villa e
     for i, h in enumerate(T.HOUSES):
         if h[0] == 'x':
             T.HOUSES[i] = ('x', h_verte, h[2], Z_ROOF, WALL)
+        if h[0] == 'd':                                   # maison rose (position supposée : après le restaurant coréen)
+            T.HOUSES[i] = ('d', h_hong, 4.1, 10.8, (232, 198, 184))      # parcelle élargie (prise sur d2)
+        if h[0] == 'd2':
+            T.HOUSES[i] = (h[0], h[1], 3.7, h[3], h[4])
         if h[0] == 'w':                                   # n° 94 : parcelle élargie à 5,7 m (prise sur la maison y)
             T.HOUSES[i] = ('w', h_94, 5.7, 11.5, (206, 204, 198))
         if h[0] == 'y':
@@ -148,3 +153,43 @@ def h_94(f):
         R.box(XF - 6, T.Y(f, x0), T.Zm(0), XF - 2, T.Y(f, x1), T.Zm(1.7), {'all': 'NULL', 'e': (gate, 'fit'), 'w': (gate, 'fit')})
     for x in (.9, W - .9): f.op('model', 'buisson', x, -1.0)
     print('maison 94 : parcelle %.2f m, mur %.2f m, hauteur %.1f m, pignon jusqu à %.1f m (y %d..%d)' % (W, xm(X1), f.H, zm(0), f.a, f.b))
+
+
+# ------------------------------------------------------------------ maison rose (fronton sculpté, loggia à colonnes, frise ornée)
+HONG = dict(X0=55, X1=670, PPM=182.0, W_IMG=725, H_IMG=2170)   # mur 55..670 px = 3,38 m ; étage 3,3 m = 600 px
+
+
+def h_hong(f):
+    """Maison rose : RDC boutique à grille accordéon sous une frise ornée, étage à deux portes-fenêtres et balconnets
+    en fer, dernier niveau en loggia derrière deux colonnes, corniche et fronton sculpté."""
+    M = T.M; p = 150
+    src = Image.open(os.path.join(HERE, 'hong_facade.png')).convert('RGB')
+    X0, X1, PPM, W_IMG, H_IMG = (HONG[k] for k in ('X0', 'X1', 'PPM', 'W_IMG', 'H_IMG'))
+    xm = lambda px_: (px_ - X0) / PPM
+    zm = lambda py_: (H_IMG - py_) / PPM
+    W = f.W; wm = xm(X1); xo = max(0.0, (W - wm) / 2); X = lambda x: xo + x
+    f.H = zm(210)                                           # haut de la corniche (10,8 m) ; au-dessus : fronton
+    base = R.img(R.plaster(round(W * p), round(f.H * p), f.wall, .5))
+    base.paste(src.crop((X0, 210, X1, H_IMG)).resize((round(wm * p), round(f.H * p)), Image.LANCZOS), (round(xo * p), 0))
+    f.im = base; f.d = ImageDraw.Draw(base); f.px = p
+    # loggia du dernier niveau (1,5 m) ; dessous de la loggia et fond : enduit rose clair
+    T.solid(f.name + 'L', (236, 206, 196))
+    f.recess(X(xm(135)), zm(700), X(xm(595)), f.H, 1.5, f.name + 'L')
+    col = T.solid(f.name + 'C', (238, 200, 188))
+    for px_ in (105, 625): f.op('column', X(xm(px_)), zm(700), f.H - .02, .0, .3, col)
+    f.op('slab', X(xm(X0)), X(xm(X1)), zm(700), .3, zm(700) - zm(760), 0, None)            # dalle de la terrasse
+    f.op('rail', X(xm(135)), X(xm(595)), zm(700), .3, 'bal', 0, .9)                          # balustres
+    f.op('slab', X(xm(X0)), X(xm(X1)), f.H, .3, f.H - zm(280), 0, None)                      # corniche
+    # étage : portes-fenêtres en retrait, balconnets en fer
+    for a_, b_ in ((160, 365), (440, 595)):
+        f.recess(X(xm(a_)), zm(1290), X(xm(b_)), zm(850), .2)
+        f.op('slab', X(xm(a_)) - .05, X(xm(b_)) + .05, zm(1290), .3, .12, 0, None)
+        f.op('rail', X(xm(a_)) - .05, X(xm(b_)) + .05, zm(1290), .3, 'iron', 0, .9)
+    # RDC : imposte verte puis grille accordéon en retrait
+    f.recess(X(xm(160)), zm(1700), X(xm(570)), zm(1640), .1)
+    f.recess(X(xm(160)), 0, X(xm(570)), zm(1700), .3)
+    # fronton : panneau transparent au-dessus de la corniche
+    g = _alpha_white(src.crop((X0, 0, X1, 210)), 238)
+    R.TEX['{' + f.name + 'G'] = g
+    T.op_box(f, X(0), X(wm), f.H, zm(0), -.1, 0, f.flat, '{' + f.name + 'G')
+    print('maison rose : parcelle %.2f m, mur %.2f m, hauteur %.1f m, fronton jusqu à %.1f m (y %d..%d)' % (W, wm, f.H, zm(0), f.a, f.b))
