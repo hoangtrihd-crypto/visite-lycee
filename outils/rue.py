@@ -485,6 +485,10 @@ if __name__ == '__main__':
         trees_and_poles = maisons_tn.trees_and_poles
         ALLEY = maisons_tn.ALLEY
         DROP = DROP + maisons_tn.DROP_S      # tronçon sud : on ouvre le mur sud de la rue et le mur de ciel sud
+    if '--le' in a:      # maisons d'après les images de LE (outils/maisons_le/) : remplace la maison « x » de Thanh Niên
+        a.remove('--le')
+        import maisons_le
+        maisons_le.install(maisons_tn, sys.modules[__name__])
     import build, bake
     build.parse = bake.parse = patched_parse
     build.read_wad = bake.read_wad = read_wad

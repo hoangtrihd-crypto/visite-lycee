@@ -326,7 +326,7 @@ def op_slab(f, x0, x1, z, d, th=.15, rnd=0, tex=None, back=0):
 
 
 def op_rail(f, x0, x1, z, d, kind='bal', rnd=0, h=1.0, back=0, sides=True):
-    XF = R.XF; rail = {'bal': '{R6_BAL', 'iron': '{R6_IRON', 'steel': '{R6_STEEL', 'fence': '{R6_FENCE'}[kind]
+    XF = R.XF; rail = kind if kind.startswith('{') else {'bal': '{R6_BAL', 'iron': '{R6_IRON', 'steel': '{R6_STEEL', 'fence': '{R6_FENCE'}[kind]
     poly = chamfer_poly(XF - back * M, Y(f, x0) + 2, Y(f, x1) - 2, (d + back) * M - 2, rnd * M)
     for i in range(len(poly) - 1):
         p, q = poly[i], poly[i + 1]
