@@ -275,7 +275,7 @@ export function initSpectateur(ctx) {
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const ma = (params.get('xem') || '').replace(/\D/g, '');
-  const S = { attente: ma.length === 6, actif: false, vue: 'mat' };
+  const S = { attente: ma.length === 6, actif: false, vue: 'quanh' };   // anh LE : mặc định thấy cả người chơi
   if (!S.attente) return S;
   const maDep = ma.slice(0, 3) + ' ' + ma.slice(3);
   document.body.classList.add('modeXem');
@@ -365,10 +365,7 @@ export function initSpectateur(ctx) {
   }
   function doiVue(v) {
     S.vue = v;
-    if (v === 'quanh') {   // part du regard du joueur
-      const d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-      O.yaw = Math.atan2(-d.x, -d.z); O.pitch = Math.max(-1.2, Math.min(0.6, Math.asin(-d.y) - 0.25));
-    }
+    if (v === 'quanh') { O.yaw = 0; O.pitch = 0.3; }   // derrière le dos du joueur, un peu au-dessus
     majHaut();
   }
   $('xcMat').addEventListener('click', () => doiVue('mat'));
@@ -381,13 +378,13 @@ export function initSpectateur(ctx) {
     if (e.code === 'Space') { e.preventDefault(); doiVue(S.vue === 'mat' ? 'quanh' : 'mat'); }
   });
   // xoay quanh : kéo chuột / ngón tay, lăn chuột = xa / gần
-  const O = { yaw: 0, pitch: -0.3, dist: 160, cible: 160, keo: null };
+  const O = { yaw: 0, pitch: 0.3, dist: 160, cible: 160, keo: null, base: null };   // yaw : décalage par rapport au regard du joueur (suit quand il tourne)
   const cv = ctx.canvas;
   cv.addEventListener('pointerdown', e => { if (!S.actif) return; O.keo = [e.clientX, e.clientY]; if (S.vue === 'mat') doiVue('quanh'); });
   addEventListener('pointerup', () => { O.keo = null; });
   addEventListener('pointermove', e => {
     if (!S.actif || !O.keo) return;
-    O.yaw -= (e.clientX - O.keo[0]) * 0.006; O.pitch = Math.max(-1.45, Math.min(1.2, O.pitch - (e.clientY - O.keo[1]) * 0.006));
+    O.yaw -= (e.clientX - O.keo[0]) * 0.006; O.pitch = Math.max(-1.2, Math.min(1.45, O.pitch + (e.clientY - O.keo[1]) * 0.006));
     O.keo = [e.clientX, e.clientY];
   });
   addEventListener('wheel', e => { if (S.actif) { O.cible = Math.min(600, Math.max(40, O.cible * (e.deltaY > 0 ? 1.12 : 1 / 1.12))); if (S.vue === 'mat') doiVue('quanh'); } }, { passive: true });
@@ -437,7 +434,10 @@ export function initSpectateur(ctx) {
       const h = (AV.cfg?.taille || 1.65) * UNITE;
       const T = corps.ok ? new THREE.Vector3(corps.p.x, corps.p.y + h * 0.85, corps.p.z) : pos.clone();
       O.dist += (O.cible - O.dist) * Math.min(1, dt * 8);
-      const dir = new THREE.Vector3(Math.sin(O.yaw) * Math.cos(O.pitch), Math.sin(O.pitch), Math.cos(O.yaw) * Math.cos(O.pitch));   // de la cible vers la caméra
+      const reg = new THREE.Vector3(0, 0, -1).applyQuaternion(quat), yJ = Math.atan2(-reg.x, -reg.z);   // où regarde le joueur
+      if (O.base == null) O.base = yJ; else { let dy = yJ - O.base; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); O.base += dy * Math.min(1, dt * 4); }
+      const yaw = O.base + O.yaw;
+      const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(O.pitch), Math.sin(O.pitch), Math.cos(yaw) * Math.cos(O.pitch));   // de la cible vers la caméra
       let d = O.dist;
       const s = versHammer(T), e = versHammer(T.clone().addScaledVector(dir, d));
       const tr = trace(s, e, [3, 3, 3]);
