@@ -18,20 +18,24 @@ WALL = (150, 225, 200)
 
 
 def _alpha_white(im, thr=240):
-    """Fond blanc du dessin → transparent : seulement la zone blanche reliée au bord de l'image (le ciel),
-    pas les blancs de la façade elle-même (panneaux, corniches)."""
+    """Fond du dessin → transparent : la zone claire et neutre (blanc, gris très clair) reliée au bord de l'image,
+    y compris le halo gris autour du pignon ; les blancs de la façade elle-même restent. Les pixels transparents
+    prennent la couleur moyenne du pignon pour éviter un liseré clair au filtrage."""
     a = np.asarray(im.convert('RGB'))
     h, w = a.shape[:2]
-    m = Image.fromarray(np.where(a.min(axis=2) >= thr, 255, 0).astype(np.uint8), 'L')
-    for x in range(w):
-        for y in (0, h - 1):
-            if m.getpixel((x, y)) == 255: ImageDraw.floodfill(m, (x, y), 128)
+    mn, mx = a.min(axis=2).astype(int), a.max(axis=2).astype(int)
+    light = (mn >= 200) & (mx - mn <= 16)                  # clair et presque gris
+    m = Image.fromarray(np.where(light, 255, 0).astype(np.uint8), 'L').copy()   # .copy() : sinon floodfill n'écrit pas
+    for x in range(w):                                     # graines : bord haut et côtés (jamais le bas = raccord façade)
+        if m.getpixel((x, 0)) == 255: ImageDraw.floodfill(m, (x, 0), 128)
     for y in range(h):
         for x in (0, w - 1):
             if m.getpixel((x, y)) == 255: ImageDraw.floodfill(m, (x, y), 128)
     sky = np.asarray(m) == 128
     alpha = np.where(sky, 0, 255).astype(np.uint8)
-    return Image.fromarray(np.dstack([a, alpha]), 'RGBA')
+    rgb = a.copy()
+    if (~sky).any(): rgb[sky] = np.median(a[~sky], axis=0).astype(np.uint8)
+    return Image.fromarray(np.dstack([rgb, alpha]), 'RGBA')
 
 
 def h_verte(f):
