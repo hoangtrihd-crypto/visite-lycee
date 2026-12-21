@@ -77,12 +77,22 @@ G.world.parent.add(groupe);
 
 // ---------- đường đi (chặng thẳng, chặng rẽ Bézier) ----------
 const v2 = (x, z) => new THREE.Vector2(x, z);
-function chang(pts) {   // pts : điểm của đường gấp khúc ; trả về {pts, L (độ dài tích lũy), len}
-  const L = [0];
-  for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1]));
-  return { pts, L, len: L[L.length - 1] };
+function chang(pts) {   // pts : điểm của đường gấp khúc ; trả về {pts, L (độ dài tích lũy), len, h (hướng tại mỗi điểm), k (độ cong 1/u)}
+  const n = pts.length, L = [0], seg = [];
+  for (let i = 1; i < n; i++) { L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1])); seg.push(Math.atan2(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)); }
+  const goc = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  const h = [], k = [];
+  for (let i = 0; i < n; i++) {
+    if (i === 0) h.push(seg[0]); else if (i === n - 1) h.push(seg[n - 2]);
+    else h.push(seg[i - 1] + goc(seg[i - 1], seg[i]) / 2);
+    if (i === 0 || i === n - 1) k.push(0);
+    else k.push(Math.abs(goc(seg[i - 1], seg[i])) / Math.max(1e-6, (L[i + 1] - L[i - 1]) / 2));
+  }
+  // độ cong làm mượt (trung bình 3 điểm) : tốc độ giới hạn không nhảy bậc
+  const km = k.map((v, i) => (k[Math.max(0, i - 1)] + 2 * v + k[Math.min(n - 1, i + 1)]) / 4);
+  return { pts, L, len: L[n - 1], h, k: km };
 }
-function bezier(p0, p1, p2, p3, n = 14) {
+function bezier(p0, p1, p2, p3, n = 28) {
   const out = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n, u = 1 - t;
@@ -139,22 +149,23 @@ function taoXe(L) {
   const [w, l] = KICH[L.kieu];
   const b = new THREE.Mesh(bongGeo, bongMat); b.scale.set(w * 1.3 * M, 1, l * 1.1 * M); b.position.y = 0.6; b.renderOrder = 1;
   g.add(b); g.visible = false; groupe.add(g);
-  const x = { id: idSeq++, L, g, o, banh, w: w * M, l: l * M, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
+  const x = { id: idSeq++, L, g, o, banh, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
     ke: 0.45 + Math.random() * 0.35, pos: v2(0, 0), yaw: 0, nghieng: 0, ne: 0, neMuon: 0, ket: 0, chanNguoi: 0, ma: 0, cho: 0, song: false };
   XE.push(x); return x;
 }
 function datLenCanh(x, e, tu, s0) {
-  x.e = e; x.tu = tu; x.lo = lechPhai(x, e);
+  x.e = e; x.tu = tu; x.lo = lechPhai(x, e); x.ne = x.vn = x.neMuon = x.a = x.w = 0; x.ket = 0;
   x.c = changThang(x); x.re = false; x.s = Math.min(s0, x.c.len);
   x.tiep = chonTiep(x); x.cRe = null;
   if (x.tiep) { const r = changRe(x, x.tiep); x.cRe = r.c; x.o2 = r.o2; }
   x.song = true; x.g.visible = true; dat(x, 0);
 }
-function viTri(c, s, out) {
+function viTri(c, s, out) {   // vị trí và hướng (nội suy mượt giữa các điểm)
   let i = 1; while (i < c.L.length - 1 && c.L[i] < s) i++;
   const a = c.pts[i - 1], b = c.pts[i], t = Math.min(1, Math.max(0, (s - c.L[i - 1]) / Math.max(1e-6, c.L[i] - c.L[i - 1])));
   out.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-  return Math.atan2(b.x - a.x, b.y - a.y);
+  const h0 = c.h[i - 1], dh = Math.atan2(Math.sin(c.h[i] - h0), Math.cos(c.h[i] - h0));
+  return h0 + dh * t;
 }
 const trong = (p, r) => XE.every(y => !y.song || y.pos.distanceTo(p) > r);
 function xuatHien(x) {   // ở một đầu đường, đi vào bản đồ
@@ -178,23 +189,25 @@ function raiNgauNhien(x) {   // lúc đầu : rải xe trên khắp các đườ
     const s = Math.random() * x.c.len, p = v2(0, 0); viTri(x.c, s, p);
     x.g.visible = false; x.song = false;
     if (!trong(p, 10 * M)) continue;
-    x.s = s; x.song = true; x.g.visible = true; x.v = x.vmax * 0.6; dat(x, 0); return;
+    x.s = s; x.song = true; x.g.visible = true; x.v = Math.min(vChoPhep(x), x.vmax * 0.6); dat(x, 0); return;
   }
   x.cho = 1;
 }
 const _p = v2(0, 0);
 function dat(x, dt) {
   const c = x.re ? x.cRe : x.c;
-  const yaw = viTri(c, x.s, _p);
-  // lách sang trái (về giữa đường) khi có người đứng chắn
-  const d = v2(Math.sin(yaw), Math.cos(yaw)), r = phai(d);
+  const yawDuong = viTri(c, x.s, _p);
+  // lách : xe dời sang trái (về giữa đường) bằng cách đánh lái — hướng xe lệch theo tốc độ dời ngang
+  const d = v2(Math.sin(yawDuong), Math.cos(yawDuong)), r = phai(d);
   x.pos.copy(_p).addScaledVector(r, -x.ne);
+  const yaw = yawDuong + Math.atan2(x.vn, Math.max(x.v, 0.5 * M));
   let dy = yaw - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  const w = dt > 0 ? dy / dt : 0;
   x.yaw += dy;
-  // xe hai bánh nghiêng vào khúc cua
-  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-(x.v / M) * w / 9.8), -0.45, 0.45);
-  x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 6, dt) : muc;
+  // xe hai bánh nghiêng vào khúc cua : tan(góc) = v² / (g R) = v · (tốc độ quay) / g
+  const w = dt > 0 ? dy / dt : 0;
+  x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 8, dt) : 0;
+  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-(x.v / M) * x.w / 9.8), -0.5, 0.5);
+  x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 4, dt) : muc;
   x.g.position.set(x.pos.x, Y_DUONG, x.pos.y);
   x.g.rotation.y = x.yaw;
   x.o.rotation.z = x.nghieng;
@@ -209,55 +222,89 @@ function capNhatNguoi() {
   G.world.parent.traverse(o => { if (o.userData?.perso && o.visible) { o.getWorldPosition(_w); ds.push(v2(_w.x, _w.z)); } });
   nguoi = ds;
 }
-const A_PHANH = 6 * M, A_TANG = 2.2 * M;
+const A_EM = 1.8 * M;          // giảm tốc êm (trước khúc cua, sau xe khác)
+const A_GAP = 6 * M;           // phanh gấp
+const A_TANG = 1.6 * M;        // tăng tốc
+const GIAT = 3 * M;            // độ biến thiên gia tốc tối đa (m/s³) : không phanh / ga đột ngột
+const NGANG = 0.6 * M;         // tốc độ dời ngang tối đa khi lách
+// tốc độ cho phép trên một khúc cua : gia tốc ngang ≤ 1,6 m/s² (ô tô 2), không dưới 1,6 m/s
+const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max(1.6 * M, Math.sqrt((x.L.kieu === 'oto' ? 2 : 1.6) * M / k)));
+function vChoPhep(x) {   // nhìn trước trên chặng này và chặng sau : giảm tốc dần để vào cua đúng tốc độ
+  let vt = x.vmax;
+  const c = x.re ? x.cRe : x.c;
+  const xet = (cc, base, s0) => {
+    for (let i = 0; i < cc.pts.length; i++) {
+      const du = base + cc.L[i] - s0; if (du < -1) continue;
+      const vk = vCong(x, cc.k[i]);
+      if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_EM * Math.max(0, du)));
+    }
+  };
+  xet(c, 0, x.s);
+  if (!x.re && x.cRe) xet(x.cRe, c.len - x.s, 0);
+  return vt;
+}
 function buoc(x, dt) {
   const d = v2(Math.sin(x.yaw), Math.cos(x.yaw)), r = phai(d);
-  // tốc độ cho phép : khúc cua, xe trước, người
   const c = x.re ? x.cRe : x.c;
-  let vt = x.re ? Math.min(x.vmax, (x.tiep && x.tiep.e === x.e ? 2.2 : 4) * M) : x.vmax;
-  if (!x.re && x.cRe) {
-    const con = c.len - x.s, vRe = (x.tiep.e === x.e ? 2.2 : 4) * M;
-    vt = Math.min(vt, Math.sqrt(vRe * vRe + 2 * 2.5 * M * Math.max(0, con)));
-  }
-  let gap = Infinity, laNguoi = false;
-  const ban = x.w / 2 + 0.35 * M;
+  let vt = vChoPhep(x);
+  let gap = Infinity, laNguoi = false, ganNguoi = false;
+  const ban = x.w0 / 2 + 0.35 * M;
   for (const y of XE) {
     if (y === x || !y.song || x.ma > 0) continue;
     const rel = y.pos.clone().sub(x.pos), doc = rel.dot(d);
     if (doc <= 0 || doc > 30 * M) continue;
     const ngang = Math.abs(rel.dot(r));
-    if (ngang > ban + y.w / 2) continue;
+    if (ngang > ban + y.w0 / 2) continue;
     const cung = Math.sin(x.yaw) * Math.sin(y.yaw) + Math.cos(x.yaw) * Math.cos(y.yaw);
     if (cung < -0.6) continue;                                   // ngược chiều : làn bên kia
     if (cung < 0.6 && y.id > x.id) continue;                    // cắt ngang : xe số nhỏ đi trước
     gap = Math.min(gap, doc - (x.l + y.l) / 2);
   }
+  // người : so với chỗ xe sẽ tới sau khi lách xong (x.neMuon)
   for (const p of nguoi) {
     const rel = p.clone().sub(x.pos), doc = rel.dot(d);
-    if (doc <= 0 || doc > 25 * M) continue;
-    if (Math.abs(rel.dot(r)) > ban + 0.3 * M) continue;
+    if (doc <= -x.l / 2 || doc > 25 * M) continue;
+    const ngang = rel.dot(r), canh = ban + 0.3 * M;
+    if (Math.abs(ngang) < canh + 1.2 * M && doc < 10 * M) ganNguoi = true;   // đi ngang qua người : chậm lại
+    if (doc <= 0) continue;
+    const ngangSau = ngang + (x.neMuon - x.ne);
+    if (Math.abs(ngang) > canh && Math.abs(ngangSau) > canh) continue;
+    if (Math.abs(ngangSau) > canh && x.neMuon > 0) { laNguoi = true; continue; }   // đang lách : chỉ đi chậm
     const g = doc - x.l / 2 - 0.3 * M;
     if (g < gap) { gap = g; laNguoi = true; }
   }
   if (gap < Infinity) {
     const an = gap - 1.5 * M;
-    vt = Math.min(vt, an <= 0 ? 0 : Math.sqrt(2 * 3 * M * an));
+    vt = Math.min(vt, an <= 0 ? 0 : Math.sqrt(2 * A_EM * an));
   }
-  x.v += THREE.MathUtils.clamp(vt - x.v, -A_PHANH * dt, A_TANG * dt);
-  if (x.v < 0) x.v = 0;
+  if (ganNguoi || Math.abs(x.neMuon - x.ne) > 0.1 * M) vt = Math.min(vt, 2.2 * M);
+  if (vt < 0.35 * M) vt = 0;                                   // gần đến chỗ dừng : dừng hẳn, không bò mãi
+  // gia tốc mượt : gia tốc muốn có, rồi gia tốc thật tiến dần tới đó (giới hạn độ giật) ; gần va chạm thì phanh gấp
+  const gapNho = gap < 2.5 * M;
+  let aMuon = THREE.MathUtils.clamp((vt - x.v) * 1.4, gapNho ? -A_GAP : -A_EM * 1.4, A_TANG);
+  if (vt === 0 && x.v > 0) aMuon = Math.min(aMuon, -0.8 * M);
+  const giat = (gapNho ? 6 : 1) * GIAT * dt;
+  x.a += THREE.MathUtils.clamp(aMuon - x.a, -giat, giat);
+  if (x.a < 0 && vt > x.v) x.a = Math.min(0, x.a + giat);     // hết lí do phanh : nhả phanh
+  x.v = Math.max(0, x.v + x.a * dt);
+  if (x.v === 0 && x.a < 0) x.a = 0;
   // kẹt lâu : người đứng chắn → lách ; xe chắn → bỏ qua xe khác một lúc
   if (x.v < 0.1 * M && vt < 0.1 * M) {
     x.ket += dt;
     if (laNguoi && x.ket > 2.5) x.neMuon = 1.6 * M;
     else if (!laNguoi && x.ket > 6) { x.ma = 3; x.ket = 0; }
   } else x.ket = 0;
-  if (laNguoi) x.chanNguoi = 3; else x.chanNguoi -= dt;
+  if (laNguoi) x.chanNguoi = 2.5; else x.chanNguoi -= dt;
   if (x.chanNguoi <= 0) x.neMuon = 0;
   x.ma = Math.max(0, x.ma - dt);
-  x.ne = THREE.MathUtils.damp(x.ne, x.neMuon, 1.5, dt);
+  // dời ngang mượt (lách ra, rồi về làn) : chỉ khi xe đang chạy, nhanh nhất NGANG và 30 % tốc độ tiến
+  const conLai = x.neMuon - x.ne, vnMax = Math.min(NGANG, 0.3 * x.v);
+  const vnMuon = THREE.MathUtils.clamp(conLai * 0.9, -vnMax, vnMax);
+  x.vn = THREE.MathUtils.damp(x.vn, vnMuon, 2.5, dt);
+  x.ne += x.vn * dt;
   // tiến
   x.s += x.v * dt;
-  for (let k = 0; k < 3 && x.s >= c.len; k++) {
+  for (let k = 0; k < 3 && x.s >= (x.re ? x.cRe : x.c).len; k++) {
     const du = x.s - (x.re ? x.cRe : x.c).len;
     if (!x.re) {
       if (!x.tiep) { x.song = false; x.g.visible = false; x.cho = 0.5 + Math.random() * 3; return; }
@@ -268,7 +315,6 @@ function buoc(x, dt) {
       x.tiep = chonTiep(x); x.cRe = null;
       if (x.tiep) { const rr = changRe(x, x.tiep); x.cRe = rr.c; x.o2 = rr.o2; }
     }
-    if (x.s < (x.re ? x.cRe : x.c).len) break;
   }
   for (const b of x.banh) b.n.rotation.x += (x.v / M) * dt / b.r;
   dat(x, dt);
