@@ -20,8 +20,9 @@ export function taoTroi(G) {
     q.fillStyle = '#ffd23c'; viet(`♫ ${ten}${ai ? ', ' + ai : ''}`, 512, (y0 + HH + 688) / 2, W, 44); tx.needsUpdate = true;
   }
   const goc = [[-w / 2, h / 2], [w / 2, h / 2], [-w / 2, -h / 2], [w / 2, -h / 2]], T = () => new THREE.Vector3(), G3 = goc.map(T), mat = T(), a = T(); let yt = null, thay = false, giau = true, tDo = 0;
-  // không có tường, mái nào giữa mắt và cả bốn góc ; trần trời của map ở z 1024 thì bỏ qua
-  const ngang = p => { const L = 2500 / a.copy(p).sub(mat).length(), r = G.trace([mat.x, -mat.z, mat.y], [mat.x + a.x * L, -(mat.z + a.z * L), mat.y + a.y * L], [0, 0, 0]); return r.frac >= 1 || r.end[2] > 900; };
+  // không có tường, mái nào giữa mắt và cả bốn góc. Map được bọc bằng tường trời cao tới z 1024 : chỗ chạm mà bên trên đặc tới tận trần là tường trời, bỏ qua (nhà cao nhất chỉ tới z 760)
+  const O = [0, 0, 0], ngang = p => { const L = 2500 / a.copy(p).sub(mat).length(), r = G.trace([mat.x, -mat.z, mat.y], [mat.x + a.x * L, -(mat.z + a.z * L), mat.y + a.y * L], O); if (r.frac >= 1 || r.end[2] > 800) return true;
+    const k = 12 / Math.hypot(a.x, a.z), x = r.end[0] + a.x * k, y = r.end[1] - a.z * k, t = G.trace([x, y, 1010], [x, y, r.end[2]], O); return t.start || t.frac < .05; };
   return {
     // phát một video YouTube ; trả về { chay, vol(0…1), vt, tua, dung } như các máy phát khác của loa
     phat(v, tu, { onLoi, onChay } = {}) {
