@@ -106,4 +106,5 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - `v30/do_vui.js` + `v30/cau_hoi.json` : gameshow en 3 manches contre 2 bạn máy. Ajouter une ligne dans `cau_hoi.json` = une question de plus.
 - `v30/anh_chung.js` : photo souvenir commune, complétée au fil des visiteurs. Firebase `anhchung/{id}/tt` et `anhchung/{id}/nguoi/{uid}` ; règles `outils/firebase/rules_v30.json` (version courte à coller : `rules_v30_ngan.json`). Sans ces règles, la photo reste dans le navigateur.
 - `v30/khan_gia.js` + `v30/khan_gia/` : public (personnes 3D allégées de près, images cuites au lancement de loin). Recuire : `outils/khan_gia/nuong.cjs` (serveur local sur 8123, variable `MESHOPT` = chemin de `meshoptimizer/index.js`).
+- `v30/sk_yt.js` : YouTube sur la toile. Le lecteur officiel (iframe) est posé au-dessus du canvas et déformé (matrix3d) pour suivre les 4 coins de la toile ; pas en VR.
 - Carte, lumières, portes : lues dans `../v14/`, `../v29/cong/`, `../v29/cua/`.
