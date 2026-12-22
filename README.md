@@ -44,6 +44,15 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `cotuong.js` : la partie (contre l'ordinateur dễ / vừa / khó, ou à deux sur le même appareil), annuler, conseil, biên bản en notation vietnamienne, partie sauvegardée dans `localStorage` (`cotuong-v10-van`).
 - `chu.woff2` : les 18 caractères chinois des pièces et du fleuve, extraits de LXGW WenKai TC (SIL OFL 1.1).
 
+## v29 — cửa sổ và cửa lớp 3D (fenêtres et portes des classes)
+
+`/v29/` = v28 + 163 fenêtres et portes en 3D (vantaux vitrés, imposte, grille en fer forgé relevée sur une photo de la salle B214), à la place des portes peintes sur les murs. Les murs sont percés et l'intérieur des salles existe.
+- `outils/cua_mo_hinh.py` : modèles (5 types : S, R, H, N = fenêtres, D = porte), version proche et lointaine → `v29/cua/cua.glb`, `loai.json`.
+- `outils/cua_ban_do.py` : murs à percer, salles, collisions, **angle d'ouverture de chaque vantail** (`KIEU_SO`, `KIEU_CUA`, choix par salle).
+- `outils/cua_anh_sang.py` : lumière de 7 h sur les murs neufs, dans les salles et sur chaque ouverture → `phong.glb`, `tuong_*.jpg`, `cua_lop.json` (positions, angles `goc`, lumière), atlas `v29/cong/lm_*.jpg`.
+- `outils/vis.py v14 v29/cua/vis.bin v29/cua` : table de visibilité avec les murs percés.
+- `v29/cua_lop.js` : dessin (InstancedMesh), touche E, appui long → curseurs d'angle ; `__cua.dat(i, [angles])`. Les angles changés par un joueur restent sur son appareil (`localStorage` `lycee-cua`).
+
 ## v28 — hai trụ cổng trường (les piliers du portail)
 
 `/v28/` = v27 + les deux piliers du portail refaits d'après une photo ancienne, à la place des deux blocs lisses de la map CS.

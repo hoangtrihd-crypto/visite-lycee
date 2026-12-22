@@ -9,6 +9,7 @@ Les morceaux sont ceux que construit v13/game.js (même découpage, mêmes clés
 découpage dans game.js, il faut changer chunk_keys() ici et relancer.
 
     python3 -I outils/vis.py v6 v13/vis.bin        (≈ quelques minutes, 4 cœurs)
+    python3 -I outils/vis.py v14 v29/cua/vis.bin v29/cua        (v29 : murs percés, voir cua_cu)
 """
 import json, math, os, re, struct, sys, base64, time
 import numpy as np
@@ -55,14 +56,39 @@ def chunk_keys(meta, buf):
     return [(k, np.concatenate(v)) for k, v in out.items()]
 
 
-def occluders(meta, buf):
+def occluders(meta, buf, cua=None):
     tris = []
     for g in meta['groups']:
         t = meta['textures'].get(g['tex'])
         if g['tex'] == 'R4_WATER' or g['model'] or g['additive'] or g['opacity'] < 1 or (t and t['alpha']):
             continue
-        tris.append(np.frombuffer(buf, np.float32, g['count'] * 3, g['offset']).reshape(-1, 3, 3))
+        tr = np.frombuffer(buf, np.float32, g['count'] * 3, g['offset']).reshape(-1, 3, 3)
+        tris.append(tr[~cua_cu(g['tex'], tr, cua)] if cua else tr)
+    if cua: tris.append(tuong_moi(cua))
     return np.concatenate(tris)
+
+
+# v29 : tường có đục lỗ cửa (outils/cua_ban_do.py). Mặt cũ bị giấu không che nữa, tường mới (phong.glb) thì che
+def cua_cu(tex, tr, cua):
+    j = json.load(open(os.path.join(cua, 'cua_lop.json'))); tex = tex.upper()
+    v = np.stack([tr[..., 0], -tr[..., 2], tr[..., 1]], -1)
+    trong = lambda h: ((v >= np.array(h[0]) - .15) & (v <= np.array(h[1]) + .15)).all((1, 2))
+    khong = np.zeros(len(tr), bool)
+    if tex in ('TUONGLOPX3C', 'TUONGLOPX4C'): return ~khong
+    if tex in ('CUASOSAU', 'CUASOTRANG2', 'CUASOLOP6O_02', 'CUASOLOP6O_03', 'CUALOP01'):
+        return ~np.any([khong] + [trong(h) for h in j['giu']], 0)
+    return np.any([khong] + [trong((h[:3], h[3:])) for h in j['trong']], 0)
+
+
+def tuong_moi(cua):
+    b = open(os.path.join(cua, 'phong.glb'), 'rb').read(); n = struct.unpack('<I', b[12:16])[0]
+    j = json.loads(b[20:20 + n]); d = b[28 + n:]; kieu = {5126: np.float32, 5125: np.uint32, 5123: np.uint16}; r = []
+    def doc(i, k):
+        a = j['accessors'][i]; o = j['bufferViews'][a['bufferView']].get('byteOffset', 0) + a.get('byteOffset', 0)
+        return np.frombuffer(d, kieu[a['componentType']], a['count'] * k, o)
+    for m in j['meshes']:
+        for p in m['primitives']: r.append(doc(p['attributes']['POSITION'], 3).reshape(-1, 3)[doc(p['indices'], 1)].reshape(-1, 3, 3))
+    return np.concatenate(r).astype(np.float32)
 
 
 G = {}
@@ -139,7 +165,7 @@ def main():
         c = (v.min(0) + v.max(0)) / 2
         cent.append(c); rad.append(np.sqrt(((v - c) ** 2).sum(1)).max())
     G['cent'] = np.array(cent, np.float32); G['rad'] = np.array(rad, np.float32)
-    G['occ'] = occluders(meta, buf)
+    G['occ'] = occluders(meta, buf, sys.argv[3] if len(sys.argv) > 3 else None)
     i = np.arange(NDIR) + 0.5
     phi = np.arccos(1 - 2 * i / NDIR); th = np.pi * (1 + 5 ** 0.5) * i
     G['dirs'] = np.stack([np.cos(th) * np.sin(phi), np.cos(phi), np.sin(th) * np.sin(phi)], 1).astype(np.float32)
