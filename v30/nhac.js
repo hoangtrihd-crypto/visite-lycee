@@ -347,7 +347,7 @@ function baiKe(c) { const n = c.ds.length; for (let k = 1; k <= n; k++) { const 
 async function noiChuoi() {
   const c = chuoi; if (!c || dangNoi || !R || !vaoRoi) return; dangNoi = true;
   try {
-    const b = lich.find(x => x.id === c.id); if (!b) { if (gio() - c.t > 30e3) hetChuoi(); return; }
+    const b = lich.find(x => x.id === c.id); if (!b) { c.vang = (c.vang || 0) + 1; if (c.vang > 30) hetChuoi(); return; } c.vang = 0;   // vừa tải lại trang : chờ tin nhắn về, tối đa 30 giây
     let con = b.den - gio(); if (con < -5 * 60e3) return hetChuoi();   // vắng lâu quá (máy ngủ) : thôi
     let i; while ((i = baiKe(c)) >= 0 && !c.ds[i].d) { await doBai(c.ds[i]); if (chuoi !== c) return; if (!c.ds[i].d && !c.ds[i].hong) return; }
     con = (lich.find(x => x.id === c.id)?.den ?? b.den) - gio(); if (con > GOI_TRUOC) return;
