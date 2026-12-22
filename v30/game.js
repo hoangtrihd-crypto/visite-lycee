@@ -668,6 +668,18 @@ for (let i = 0; i < C.count; i++) {   // v28 : va chạm của hai trụ cổng 
   }
 }
 if (!TRU_CU.every(t => t.xong)) console.warn('trụ cổng : không thấy khối va chạm cũ');
+// v30 (anh LE) : cột cờ đứng giữa sân khấu : ẩn đi (cả va chạm) khi có chương trình, hết thì hiện lại
+const COT = { lo: [-316, 748, 40], hi: [-312, 752, 480], an: false, phan: [], khoi: [] };
+{ const trong = (v, k) => v >= COT.lo[k] - .1 && v <= COT.hi[k] + .1;
+  for (const { mesh } of CHUNKS) { const q = mesh.geometry.attributes.position, a = q.array; if (mesh.geometry.index || q.isInterleavedBufferAttribute) continue;
+    for (let i = 0; i < a.length; i += 9) if ([0, 3, 6].every(j => trong(a[i + j], 0) && trong(-a[i + j + 2], 1) && trong(a[i + j + 1], 2))) COT.phan.push({ q, i, cu: a.slice(i, i + 9) }); }
+  for (let i = 0; i < NB; i++) if ([0, 1, 2].every(k => Math.abs(bInfo[i * 7 + k] - COT.lo[k]) < .1 && Math.abs(bInfo[i * 7 + 3 + k] - COT.hi[k]) < .1)) COT.khoi.push(i);
+  if (!COT.phan.length || !COT.khoi.length) console.warn('cột cờ : không thấy', COT.phan.length, COT.khoi.length); }
+function anCot(an) {
+  if (an === COT.an) return; COT.an = an;
+  for (const { q, i, cu } of COT.phan) { if (an) for (let j = 0; j < 9; j++) q.array[i + j] = cu[j % 3]; else q.array.set(cu, i); q.needsUpdate = true; }
+  for (const i of COT.khoi) bInfo[i * 7] = an ? 1e9 : COT.lo[0];
+}
 const CELL = 256, grid = new Map(), cellKey = (x, y) => x * 65536 + y;
 for (let i = 0; i < NB; i++) {
   if (bInfo[i * 7] > bInfo[i * 7 + 3]) continue;
@@ -1649,7 +1661,7 @@ XM = initXem({ THREE, renderer, scene, camera, MU, openModal, indice: (t, ms) =>
 XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas, fov: () => FX.fov });
 // ---------- v24 (anh LE) : bấm giữ một điểm → những việc làm được ở đó (giu.js) ----------
 // ---------- v30 (anh LE) : sân khấu trường (san_khau.js) ----------
-SK = initSanKhau({ LM, scene, camera, renderer, canvas, UNITE, H2T, P, EXT, EYE, AV, vr, sun, hemi, FX, trace, patchPost, troiToi, MOBILE, keys, construire, MU: () => MU, CS, camPos,
+SK = initSanKhau({ LM, anCot, scene, camera, renderer, canvas, UNITE, H2T, P, EXT, EYE, AV, vr, sun, hemi, FX, trace, patchPost, troiToi, MOBILE, keys, construire, MU: () => MU, CS, camPos,
   indice: (t, ms) => indice(t, ms), openModal, closeModal, libererSouris, reprendreSouris,
   avant: () => { if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 for (const [id, f] of [['btnSanKhau', () => SK.moBang()], ['btnGameshow', () => SK.batDau('gameshow')], ['btnChupChung', () => SK.AC.moBang()], ['btnCaNhac', () => SK.batDau('canhac')]]) $(id)?.addEventListener('click', () => { closeModal('gameBox'); f(); });

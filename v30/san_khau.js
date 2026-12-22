@@ -177,7 +177,7 @@ export function initSanKhau(ctx) {
     if (!ct && k <= 0) return;
     tg += dt; for (let i = cho_.length - 1; i >= 0; i--) { const c = cho_[i]; if (c.l !== luot) { cho_.splice(i, 1); c.ko(new Dung()); } else if (tg >= c.den) { cho_.splice(i, 1); c.ok(); } }
     k += Math.sign(kDich - k) * Math.min(Math.abs(kDich - k), dt / 1.8); troiToi(k);
-    if (!ct && k <= 0) { nhom.visible = false; if (kg) kg.nhom.visible = false; return; }
+    if (!ct && k <= 0) { nhom.visible = false; ctx.anCot(false); if (kg) kg.nhom.visible = false; return; }
     if (!nhom) return;
     chinhDen(dt); for (const n of nguoi) dienXuat(n, dt); NHAC.bpm = REG.bpm; NHAC.image(); kg?.image(dt, camPos); V.trongVong?.(dt); AC?.image(dt);
     if (video && ct === 'video' && !video.paused && video.readyState > 1) phong.video(video);
@@ -199,7 +199,7 @@ export function initSanKhau(ctx) {
     if (!AV.lib) return ctx.indice('Đang tải nhân vật, chờ một chút…', 1500);
     tat(true); ctx.avant(); if (/^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = c; phanUI();
     if (!kg) ctx.indice('Đang dựng sân khấu…', 2500); await tai(); if (l !== luot) return;
-    nhom.visible = true; kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
+    nhom.visible = true; ctx.anCot(true); kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
     try {
       if (c === 'gameshow') { dat(CHO.toi, 228, innerHeight < 460 ? -17 : -8); V.mc = themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6, couleurs: { haut: '#d5274a', bas: null, chaussures: null } }, CHO.mc, 180, { coMic: true }); await chayDoVui(S, o); }
       else if (c === 'canhac') await caNhac(l);
