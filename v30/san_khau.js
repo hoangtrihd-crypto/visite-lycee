@@ -15,7 +15,7 @@ import { taoYT } from './sk_yt.js';
 import { initChung, linkChung, taoTheo } from './sk_chung.js';
 
 const M = 39.37, RAD = Math.PI / 180;
-export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 },
+export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40], [-204, 964, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 },
   man: { x: -84, y0: 518, y1: 810, z0: 102, z1: 266.25 } };   // màn chiếu video, chân cao hơn đầu người đứng dưới sân (mắt ở z 86)
 
 export function initSanKhau(ctx) {
@@ -23,7 +23,7 @@ export function initSanKhau(ctx) {
   const REG = { khan: MOBILE ? 120 : 260, giong: true, bpm: 118, chu: {} };
   try { Object.assign(REG, JSON.parse(localStorage.getItem('lycee-sankhau') || '{}')); } catch {}
   const luu = () => { try { localStorage.setItem('lycee-sankhau', JSON.stringify(REG)); } catch {} };
-  let ct = null, k = 0, kDich = 0, kg = null, nhom = null, V = null, phong = null, tg = 0, manHinh = 0, dangTai = null, video = null, yt = null, luot = 0, AC = null, CH = null, khach = null, nguon = null, hinh = null, loiMc = [0, ''], chuKhach = null;   // khach : uid người mở (khi mình là người xem) ; nguon : link đang chiếu ; hinh : hình cuối trên phông
+  let ct = null, k = 0, kDich = 0, kg = null, nhom = null, V = null, phong = null, tg = 0, manHinh = 0, dangTai = null, video = null, yt = null, luot = 0, AC = null, CH = null, khach = null, nguon = null, hinh = null, loiMc = [0, ''], chuKhach = null, dangChoi = false, truocKhi = null, trongTu = 0;   // truocKhi : chỗ đứng trước khi vào chương trình ; dangChoi : khách ngồi ghế thi gameshow ; khach : uid người mở (khi mình là người xem) ; nguon : link đang chiếu ; hinh : hình cuối trên phông
   const nguoi = [], cho_ = [], den = { kieu: 'thuong', t: 0, nhay: 0 };
 
   // ================= dựng sân khấu =================
@@ -167,8 +167,9 @@ export function initSanKhau(ctx) {
   // gọi sau sự kiện « frame » (mặt trời vừa được đặt lại) : đèn chiếu người đứng trên sân khấu
   let moiSang = false, hemiNgay = hemi.intensity;
   let sangAnh = 0;   // chụp ảnh ban ngày : 7 giờ sáng sân khấu nằm trong bóng râm → nâng sáng như máy ảnh
+  const BANG = document.getElementsByClassName('mod'), coBang = () => { for (const m of BANG) if (m.style.display === 'grid') return true; return false; };   // đang mở một bảng (openModal)
   function anhSang() {
-    if (yt) { yt.chiaDoi(ctx.vr.cb && ct === 'video'); if (!ctx.vr.cb) yt.image(ctx.vr.on || !!document.querySelector('.mod.on') || $('ov').style.display === 'grid'); }
+    if (yt) { yt.chiaDoi(ctx.vr.cb && ct === 'video'); if (!ctx.vr.cb) yt.image(ctx.vr.on || coBang() || $('ov').style.display === 'grid'); }
     $('cbPhat').style.display = ct === 'video' && (yt?.co || video) ? '' : 'none';
     AC?.sau(); const sa = ct === 'chup' && kDich === 0 ? 1 : 0;
     if (sa || sangAnh) { sangAnh = sa; ctx.LM.kI.value = ctx.FX.indirect * (1 - .66 * k) * (1 + .75 * sa * (1 - k)); uTroi.value.multiplyScalar(1 + .45 * sa * (1 - k)); hemi.intensity = hemiNgay * (1 + .55 * sa); if (!sa) hemi.intensity = hemiNgay; } else if (k <= 0) hemiNgay = hemi.intensity;
@@ -204,12 +205,25 @@ export function initSanKhau(ctx) {
     return dangTai ||= taoKhanGia({ renderer: ctx.renderer, scene, patch: ctx.patchPost, nhe: MOBILE }).then(x => { kg = x; kg.U.uGocSk.value.copy(H2T(-250, 760, 200)); xepKhan(); kg.nhom.visible = !!ct && ct !== 'chup'; }).catch(e => { dangTai = null; console.warn('khán giả :', e); });
   }
   function dat(p, yaw, pitch = 0) {
-    if (khach) {   // người xem : tìm chỗ thoáng, đừng đứng trùng với người đã tới
-      const ng = [...(ctx.MU?.()?.autres.values() || [])].map(a => a.d).filter(Boolean), truoc = p[0] > -500; let hay = -1;
+    if (khach && !dangChoi) {   // người xem : tìm chỗ thoáng, đừng đứng trùng với người đã tới
+      const ng = [...(ctx.MU?.()?.autres || [])].filter(([u, a]) => a.d && window.__sk.cua(u, a.d.sk) === khach).map(x => x[1].d), truoc = p[0] > -500; let hay = -1;
       for (let i = 0; i < 14; i++) { const x = truoc ? -432 + Math.random() * 40 : -760 + Math.random() * 270, y = truoc ? 560 + Math.random() * 210 : 743 + Math.random() * 24, d = Math.min(200, ...ng.map(a => Math.hypot(a.x - x, a.y - y))); if (d > hay) { hay = d; p = [x, y, 22]; } }
       yaw = Math.atan2((CHO.man.y0 + CHO.man.y1) / 2 - p[1], CHO.man.x - p[0]) / RAD;
     } P.pos = [p[0], p[1], p[2] + EXT[2] + 1]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = yaw; P.pitch = pitch; }
   const mcShow = () => themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6, couleurs: { haut: '#d5274a', bas: null, chaussures: null } }, CHO.mc, 180, { coMic: true });
+  // ---------- tường vô hình : người không tham gia không vào khu sân khấu ; người xem không lên sân khấu ----------
+  const VUNG = { x0: -830, x1: -60, y0: 405, y1: 1110 }, trong = (p, v = VUNG) => p[0] > v.x0 && p[0] < v.x1 && p[1] > v.y0 && p[1] < v.y1 && p[2] < 280, BUC = { x0: -345, x1: -60, y0: 394, y1: 1127 };
+  function chan(cu) {   // cu : chỗ đứng trước bước đi này
+    let v = null; if (!ct) { if (CH.cacCt().length) v = VUNG; } else if (khach && !dangChoi) v = BUC;
+    if (!v) { trongTu = 0; return; }
+    if (!trong(P.pos, v)) { trongTu = 0; return; }
+    if (!trong(cu, v)) {   // sắp bước vào : trượt dọc theo tường
+      const a = [P.pos[0], cu[1], P.pos[2]], b = [cu[0], P.pos[1], P.pos[2]]; if (!trong(a, v)) { P.pos[1] = cu[1]; P.vel[1] = 0; } else if (!trong(b, v)) { P.pos[0] = cu[0]; P.vel[0] = 0; } else { P.pos[0] = cu[0]; P.pos[1] = cu[1]; P.vel[0] = P.vel[1] = 0; }
+      if (!ct) CH.vaTuong(); return;
+    }
+    if (ct) return; const n = performance.now(); if (!trongTu) { trongTu = n; CH.vaTuong(); ctx.indice('Khu sân khấu sắp có chương trình. Bấm « Vào xem », hoặc bạn sẽ được đưa ra ngoài.', 6000); }
+    else if (n - trongTu > 8000) { trongTu = 0; let p = null; for (const y of [0, 80, -80, 200, -200, 350, -350, 500, -500]) if (!p && P.pos[1] + y > 430 && P.pos[1] + y < 1090) p = ctx.choTrong([VUNG.x0 - 90, P.pos[1] + y, 22 + EXT[2] + 5], 70); if (p) { P.pos = p; P.vel = [0, 0, 0]; P.eyeZ = p[2]; } }
+  }
   // ---------- xem chung (sk_chung.js) ----------
   const docChu = a => (Array.isArray(a) ? { tren: String(a[0] ?? '').slice(0, 60), to: String(a[1] ?? '').slice(0, 40), duoi: String(a[2] ?? '').slice(0, 60) } : {});
   const mayVideo = () => { const y = yt?.may; if (yt?.co) return y?.getPlayerState ? { st: y.getPlayerState(), vt: () => y.getCurrentTime() || 0, chay: () => y.playVideo(), nghi: () => y.pauseVideo(), tua: t => y.seekTo(Math.max(0, t), true), nhanh: v => y.setPlaybackRate(v) } : null;
@@ -220,7 +234,7 @@ export function initSanKhau(ctx) {
       return v ? theo.phat(mayVideo(), cu) : { rieng: nguon ? 1 : null }; }
     const x = { ...PHONG_MAC[cu.c], ...(REG.chu[cu.c] || {}) }, ch = [x.tren || '', x.to || '', x.duoi || ''];
     if (cu.c === 'canhac') { const t = CH.gio(), lech = cu.t ? Math.abs(cu.nh + (t - cu.t) / 60000 * cu.bpm - den.nhip) : 9; return { ch, am: NHAC.chay ? 1 : 0, ...(cu.bpm !== Math.round(REG.bpm * 10) / 10 || lech > .5 ? { bpm: Math.round(REG.bpm * 10) / 10, nh: Math.round(den.nhip * 100) / 100, t } : {}) }; }
-    if (cu.c === 'gameshow') { let ph = null; if (hinh) { let [f, a] = hinh; if (f === 'diem') a = [a[0], a[1].map(({ ten, diem, mau }) => ({ ten, diem, mau }))]; else if (f === 'oChu') a = [{ ...a[0], dap: [...a[0].dap].map((c, i) => (a[0].mo[i] || c === ' ' ? c : '?')).join('') }]; ph = JSON.stringify([f, a]); } return { ph, n: loiMc[0], noi: loiMc[1], kieu: den.kieu, g: V?.guiDi ? JSON.stringify(V.guiDi()) : null }; }
+    if (cu.c === 'gameshow') { let ph = null; if (hinh) { let [f, a] = hinh; if (f === 'diem') a = [a[0], a[1].map(({ ten, diem, mau }) => ({ ten, diem, mau }))]; else if (f === 'oChu') a = [{ ...a[0], dap: [...a[0].dap].map((c, i) => (a[0].mo[i] || c === ' ' ? c : '?')).join('') }]; ph = JSON.stringify([f, a]); } return { ph, n: loiMc[0], noi: loiMc[1], kieu: den.kieu, ...(V?.guiDi ? (({ cho, ...g }) => ({ g: JSON.stringify(g), cho }))(V.guiDi()) : { g: null, cho: 0 }) }; }
     return { ch };
   }
   let chCu = '';
@@ -235,7 +249,7 @@ export function initSanKhau(ctx) {
   }
   async function batDau(c, o = {}) {
     if (!AV.lib) return ctx.indice('Đang tải nhân vật, chờ một chút…', 1500);
-    tat(true); ctx.avant(); if (!o.khach && /^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; khach = o.khach || null; hinh = nguon = null; loiMc = [0, '']; theo.lai(); CH.mo(c, khach); chuKhach = khach ? docChu(CH.trangThai()?.ch) : null; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = khach && c === 'gameshow' ? 'gsxem' : c; phanUI();
+    if (!ct) truocKhi = { p: [...P.pos], yaw: P.yaw }; tat(true); ctx.avant(); if (!o.khach && /^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; khach = o.khach || null; hinh = nguon = null; loiMc = [0, '']; theo.lai(); dangChoi = false; CH.mo(c, khach, o.choi); chuKhach = khach ? docChu(CH.trangThai()?.ch) : null; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = khach && c === 'gameshow' ? 'gsxem' : c; phanUI();
     if (!kg) ctx.indice('Đang dựng sân khấu…', 2500); await tai(); if (l !== luot) return;
     nhom.visible = true; V.man.visible = c === 'video'; V.phong.material.uniforms.uVai.value = +V.man.visible; ctx.anCot(true); kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
     try {
@@ -261,7 +275,7 @@ export function initSanKhau(ctx) {
     await noi('Dù mai này đi đâu, chúng mình vẫn luôn nhớ sân trường này, nhớ hàng ghế nhựa đỏ và những người bạn ngồi bên.'); khan.reo(3); await cho(3); $('skNoi').textContent = 'Buổi lễ đang diễn ra. Bạn đi lại thoải mái.'; kiem(l);
   }
   function tat(nhanh = false) {
-    if (!ct && !nguoi.length) return; luot++; const cu = ct; ct = null; khach = null; CH.dong(); kDich = 0; bo = null; may.dat = may.kich = null; for (const n of [...nguoi]) boNguoi(n); AC?.ra(); V?.donVong?.(); NHAC.tat(); window.speechSynthesis?.cancel?.(); manHinh = 0;
+    if (!ct && !nguoi.length) return; luot++; const cu = ct, veCho = !nhanh && truocKhi && (khach || CH.cacCt().length); ct = null; khach = null; if (veCho) { P.pos = [...truocKhi.p]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = truocKhi.yaw; P.pitch = 0; } dangChoi = false; CH.dong(); kDich = 0; bo = null; may.dat = may.kich = null; for (const n of [...nguoi]) boNguoi(n); AC?.ra(); V?.donVong?.(); NHAC.tat(); window.speechSynthesis?.cancel?.(); manHinh = 0;
     if (video) { video.pause(); } yt?.tat(); if (kg) Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); document.body.classList.remove('sk'); delete document.body.dataset.sk; anBang(false); if (!nhanh && cu) ctx.reprendreSouris();
     for (const c of cho_.splice(0)) c.ko(new Dung());
   }
@@ -286,7 +300,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   document.body.insertAdjacentHTML('beforeend', `<div id="skP" role="region" aria-label="Sân khấu"><div id="skDau"><span id="skTen"></span><span id="skDiem"></span><span class="xa"><button type="button" id="skTiep" style="display:none">Tiếp ▸</button><button type="button" id="skGiong" title="Giọng đọc"></button><button type="button" id="skAn" title="Ẩn bảng này để nhìn cho rõ">▾ Ẩn</button><button type="button" id="skThoat">✕ Thoát</button></span></div>
   <div id="skGio"><i></i></div><div id="skNoi" aria-live="polite"></div><div id="skO"></div><div id="skCau"></div><div id="skTl"></div><div id="skNut"></div><button type="button" id="skHien">▴ Hiện bảng</button></div>
 <div class="mod" id="skBox"><div class="card"><h2>🎭 Sân khấu trường</h2><p class="note">Mái che, giàn đèn, phông và khán giả chỉ hiện ra khi có chương trình. Trời chuyển sang hoàng hôn.</p>
-  <div class="ds"><button type="button" data-ct="gameshow"><span>🎤</span>Đêm hội tri thức<small>gameshow 3 vòng: khởi động, ô chữ và chiếc nón, về đích</small></button><button type="button" data-ct="chup"><span>📸</span>Chụp ảnh kỉ niệm<small>ảnh chung ghép dần, mỗi người tự đứng vào</small></button><button type="button" data-ct="canhac"><span>🎵</span>Ca nhạc<small>đèn màu nhấp nháy theo nhịp</small></button><button type="button" data-ct="le"><span>🎓</span>Buổi lễ<small>tổng kết, khai giảng: sửa chữ trên phông</small></button><button type="button" data-ct="video"><span>🎬</span>Chiếu video<small>phông xanh thành màn hình</small></button></div>
+  <div class="ds"><button type="button" data-ct="gameshow"><span>🎤</span>Đêm hội tri thức<small>gameshow 3 vòng, tối đa 4 người thi: khởi động, ô chữ và chiếc nón, về đích</small></button><button type="button" data-ct="chup"><span>📸</span>Chụp ảnh kỉ niệm<small>ảnh chung ghép dần, mỗi người tự đứng vào</small></button><button type="button" data-ct="canhac"><span>🎵</span>Ca nhạc<small>đèn màu nhấp nháy theo nhịp</small></button><button type="button" data-ct="le"><span>🎓</span>Buổi lễ<small>tổng kết, khai giảng: sửa chữ trên phông</small></button><button type="button" data-ct="video"><span>🎬</span>Chiếu video<small>phông xanh thành màn hình</small></button></div>
   <h3>Khán giả và phông</h3><label>Số người xem <select id="skKhan"><option value="0">không có</option><option value="60">60</option><option value="120">120</option><option value="260">260</option><option value="450">450</option></select></label>
   <label>Phông của <select id="skPc"><option value="gameshow">gameshow</option><option value="canhac">ca nhạc</option><option value="le">buổi lễ</option></select></label><label>Dòng trên <input type="text" id="skP1" maxlength="60"></label><label>Chữ to <input type="text" id="skP2" maxlength="40"></label><label>Dòng dưới <input type="text" id="skP3" maxlength="60"></label>
   <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="skDong">Đóng</button></div></div></div>`);
@@ -311,7 +325,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
       let g = []; $('skGo').addEventListener('click', () => { const n = performance.now(); g = g.filter(x => n - x < 4000); g.push(n); if (g.length > 2) { REG.bpm = Math.min(170, Math.max(60, 60000 * (g.length - 1) / (n - g[0]))); v(); luu(); } den.nhip = Math.round(den.nhip); });
       $('skNhacNen').addEventListener('click', () => (NHAC.chay ? NHAC.tat() : NHAC.bat())); $('skLoa').addEventListener('click', () => { NHAC.tat(); window.__nhac?.mo?.(); }); }
     if (ct === 'video') { N.innerHTML = '<label class="nut" style="cursor:pointer;background:#2a45aa;border-radius:10px;padding:9px 14px">📁 Chọn video trong máy<input type="file" id="skF" accept="video/*" hidden></label><input type="text" id="skUrl" placeholder="hoặc dán link YouTube, Dropbox, .mp4"><button type="button" id="skMo">Chiếu</button><button type="button" id="skDungV">⏯</button>';
-      $('skNoi').textContent = 'Dán link YouTube hoặc chọn video trong máy. Phím P: phát / dừng. ' + (CH.toi ? 'Cả trường cùng xem được.' : 'Chỉ mình bạn xem thấy.');
+      $('skNoi').textContent = 'Dán link YouTube hoặc chọn video trong máy. Phím P: phát / dừng. ' + (CH.toi ? 'Ai trong trường cũng vào xem được.' : 'Chỉ mình bạn xem thấy.');
       $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) chieu(URL.createObjectURL(f)); }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', phatDung); }
   }
   const LOI_YT = { cam: ['Video này không cho chiếu ở trang khác', 'Chủ video đã khóa. Bạn thử video khác nhé.'], hong: ['Không mở được video này', 'Link sai, hoặc video đã bị xóa'] };
@@ -332,23 +346,26 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   function chieu(u) {
     yt?.tat();
     if (!video) { video = document.createElement('video'); video.playsInline = true; video.crossOrigin = 'anonymous'; video.addEventListener('ended', () => { if (ct === 'video') { phong.chu('Hết phim', 'Cảm ơn các bạn đã xem'); khan.vo(4); } }); }
-    if (video.src?.startsWith('blob:')) URL.revokeObjectURL(video.src); video.src = u; nguon = u; manHinh = 1; if (CH.toi && !linkChung(u)) ctx.indice('Chỉ mình bạn thấy video này. Muốn cả trường cùng xem thì dùng link YouTube hoặc Dropbox.', 6000); video.onerror = () => { phong.chu('Không chiếu được video này', 'File hỏng, hoặc trang chứa video không cho lấy hình'); }; video.play().catch(() => {});
+    if (video.src?.startsWith('blob:')) URL.revokeObjectURL(video.src); video.src = u; nguon = u; manHinh = 1; if (CH.toi && !linkChung(u)) ctx.indice('Chỉ mình bạn thấy video này. Muốn mọi người cùng xem thì dùng link YouTube hoặc Dropbox.', 6000); video.onerror = () => { phong.chu('Không chiếu được video này', 'File hỏng, hoặc trang chứa video không cho lấy hình'); }; video.play().catch(() => {});
   }
   // kéo chuột / nhìn quanh khi chuột đang hiện
   let keo = null; ctx.canvas.addEventListener('pointerdown', e => { if (ct && e.pointerType === 'mouse' && !document.pointerLockElement) keo = [e.clientX, e.clientY]; });
   addEventListener('pointermove', e => { if (!keo || !ct) return; P.yaw += (e.clientX - keo[0]) * .2; P.pitch = Math.max(-80, Math.min(80, P.pitch + (e.clientY - keo[1]) * .2)); keo = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { keo = null; });
   function phim(e) {
     if (!ct) return false; if (ct === 'video' && e.code === 'KeyP') { if (!e.repeat) phatDung(); return true; } if (e.code === 'Enter' && bo) { bo(); return true; }
-    if (khach) return false;
+    if (khach && !dangChoi) return false;
     if (S.phim?.(e)) return true; if (AC?.phim(e)) return true;
     if (e.code === 'Space' && bo) { bo(); return true; }
     return ct === 'gameshow' || ct === 'chup' ? !/^(Alt|Key[BHLMU]|F\d|Arrow|Enter|Escape|Shift|Control)/.test(e.code) && !(ct === 'chup' && /^Key[WASD]$/.test(e.code)) : /^Digit/.test(e.code);
   }
   const MU_ = () => ctx.MU?.();
-  const S = { ctx, THREE, H2T, CHO, REG, cho, kiem, noi, khan, den, AM, may, moMan, themNguoi, boNguoi, $, phim: null, get luot() { return luot; }, get phong() { return phong; }, get nhom() { return nhom; }, get kg() { return kg; }, get tg() { return tg; }, man: v => { manHinh = v; }, phongMac, tat };
+  const S = { ctx, THREE, H2T, CHO, REG, cho, kiem, noi, khan, den, AM, may, moMan, themNguoi, boNguoi, $, phim: null, get luot() { return luot; }, get phong() { return phong; }, get nhom() { return nhom; }, get kg() { return kg; }, get tg() { return tg; }, man: v => { manHinh = v; }, phongMac, tat,
+    // nhiều người thi (do_vui.js)
+    gio: () => CH.gio(), uid: () => MU_()?.uid || null, chung: () => !!CH.toi && !!MU_()?.R, dangChoi: () => dangChoi, xinChoi: () => CH.xinChoi(), traLoi: u => CH.traLoi(u), guiTra: (k, c, s) => CH.gui(k, c, s), xin: () => CH.xin(), xinVao: () => CH.xin(true), thoiXin: () => CH.xin(false),
+    vaoGhe(i) { const cu = dangChoi; dangChoi = i >= 0; document.body.dataset.sk = dangChoi ? 'gameshow' : 'gsxem'; if (dangChoi) { ctx.libererSouris(); anBang(false); dat(i ? CHO.doi[i - 1] : CHO.toi, i === 3 || !i ? 228 : 132, innerHeight < 460 ? -17 : -8); } else if (cu) dat([-690, 755, 22], 0, 3); } };
   Object.defineProperty(S, 'V', { get: () => V });
   AC = initAnhChung({ ...ctx, S, batDau, RAD, giu: l => l === luot, phongVe: p => { phong.phong(p); manHinh = 0; }, datToi: v => { kDich = v ? 1 : 0; } });
-  CH = initChung({ ctx, REG, $, luu, ct: () => ct, batDau, tat, docTrangThai, apDung, ranh: () => !!AV.lib && !ctx.vr.on && !!MU_()?.daVao && $('ov').style.display === 'none' && !document.querySelector('.mod.on'),
+  CH = initChung({ ctx, REG, $, luu, ct: () => ct, batDau, tat, docTrangThai, apDung, ranh: () => !!AV.lib && !ctx.vr.on && !!MU_()?.daVao && $('ov').style.display === 'none' && !coBang(),
     soNguoi: n => { const t = (TENCT[ct] || '') + (n ? ` · 👥 ${n} người cùng xem` : ''); if ($('skTen').textContent !== t) $('skTen').textContent = t; } });
-  return { CH, theo, image, anhSang, tat, phim, batDau, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && !khach; }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; } };
+  return { CH, theo, chan, VUNG, image, anhSang, tat, phim, batDau, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && (!khach || dangChoi); }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; } };
 }

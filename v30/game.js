@@ -816,7 +816,31 @@ function update(dt) {
   P.eyeZ += (P.pos[2] - P.eyeZ) * Math.min(1, dt * 14);
   if (Math.abs(P.pos[2] - P.eyeZ) > 40) P.eyeZ = P.pos[2];
 }
-function respawn() { P.pos = [...startEnt.origin]; P.pos[2] += 4; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; }
+// v30 : tìm chỗ đứng trống quanh c (bán kính r), xa những người khác nhất có thể ; null nếu không có
+function choTrong(c, r) {
+  if (trace(c, c).start) return null;
+  const ng = []; for (const [u, a] of MU?.autres || []) if (a.d && MU.cungTg(u, a) && Math.abs(a.d.z + EXT[2] - c[2]) < 80) ng.push(a.d);
+  let hay = -1, kq = null;
+  for (let i = 0; i < 30 && hay < 60; i++) {
+    const g = Math.random() * 6.283, d = r * Math.sqrt(Math.random()), q = [c[0] + Math.cos(g) * d, c[1] + Math.sin(g) * d, c[2]];
+    if (trace(c, q).frac < 1) continue; const s = trace(q, [q[0], q[1], q[2] - 90]); if (s.frac >= 1 || s.n?.[2] < 0.7) continue;
+    const x = Math.min(60, ...ng.map(a => Math.hypot(a.x - q[0], a.y - q[1]))); if (x > hay) { hay = x; kq = s.end; }
+  }
+  return kq;
+}
+// v30 : hai người đứng trùng nhau thì mỗi người tự nhích ra
+function tachNguoi(dt) {
+  if (P.fly || Math.hypot(P.vel[0], P.vel[1]) > 8 || SK?.khoa || SK?.may || SK?.ct === 'chup') return;
+  for (const [u, a] of MU?.autres || []) {
+    const d = a.d; if (!d || d.dc || d.co || d.tb || d.bai || !MU.cungTg(u, a) || Math.abs(d.z + EXT[2] - P.pos[2]) > 50) continue;
+    let x = P.pos[0] - d.x, y = P.pos[1] - d.y, l = Math.hypot(x, y); if (l > 24) continue;
+    if (l < 2) { const g = (MU.uid < u ? 0 : Math.PI) + 0.7; x = Math.cos(g); y = Math.sin(g); l = 1; }
+    const b = Math.min(3, 45 * dt), q = [P.pos[0] + x / l * b, P.pos[1] + y / l * b, P.pos[2] + 1]; if (trace([P.pos[0], P.pos[1], P.pos[2] + 1], q).frac === 1) { P.pos[0] = q[0]; P.pos[1] = q[1]; }
+  }
+}
+const choVao = () => { const o = [startEnt.origin[0], startEnt.origin[1], startEnt.origin[2] + 4]; return choTrong(o, 170) || o; };   // mỗi người vào trường ở một chỗ
+let daVaoTruong = false;
+function respawn() { P.pos = choVao(); P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; }
 
 // ---------- points d'intérêt ----------
 const found = new Set(saved?.found || []);
@@ -1023,6 +1047,7 @@ go.addEventListener('click', () => {
   if (XS?.attente) { XS.demarrer(); return; }   // v22 : người xem kiểu CS, không vào trường
   if (!window.hoSo.kiemTra()) return;   // v17 : phải ghi tên, lớp, khóa
   ov.style.display = 'none'; ov.classList.remove('pause'); playing = true;
+  if (!daVaoTruong) { daVaoTruong = true; if (Math.hypot(P.pos[0] - startEnt.origin[0], P.pos[1] - startEnt.origin[1]) < 40) respawn(); }
   TR?.vao();
   if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
 });
@@ -1662,7 +1687,7 @@ XM = initXem({ THREE, renderer, scene, camera, MU, openModal, indice: (t, ms) =>
 XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas, fov: () => FX.fov });
 // ---------- v24 (anh LE) : bấm giữ một điểm → những việc làm được ở đó (giu.js) ----------
 // ---------- v30 (anh LE) : sân khấu trường (san_khau.js) ----------
-SK = initSanKhau({ LM, anCot, scene, camera, renderer, canvas, UNITE, H2T, P, EXT, EYE, AV, vr, sun, hemi, FX, trace, patchPost, troiToi, MOBILE, keys, construire, MU: () => MU, CS, camPos,
+SK = initSanKhau({ choTrong, LM, anCot, scene, camera, renderer, canvas, UNITE, H2T, P, EXT, EYE, AV, vr, sun, hemi, FX, trace, patchPost, troiToi, MOBILE, keys, construire, MU: () => MU, CS, camPos,
   indice: (t, ms) => indice(t, ms), openModal, closeModal, libererSouris, reprendreSouris,
   avant: () => { if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 for (const [id, f] of [['btnSanKhau', () => SK.moBang()], ['btnGameshow', () => SK.batDau('gameshow')], ['btnChupChung', () => SK.AC.moBang()], ['btnCaNhac', () => SK.batDau('canhac')]]) $(id)?.addEventListener('click', () => { closeModal('gameBox'); f(); });
@@ -1734,7 +1759,7 @@ function frame(now) {
   TS.moiKhung();
   now = now || performance.now();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frameDt = dt;
-  if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif && !BAI?.actif) { nghieng(dt); if (!SK?.khoa) for (let s = 0; s < 2; s++) update(dt / 2); if (!SK?.actif) { checkPoi(); checkSouv(); } } else NG.tf = 0;
+  if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif && !BAI?.actif) { nghieng(dt); if (!SK?.khoa) { const cu = [...P.pos]; for (let s = 0; s < 2; s++) update(dt / 2); tachNguoi(dt); SK?.chan(cu); } if (!SK?.actif) { checkPoi(); checkSouv(); } } else NG.tf = 0;
   ngEtat();
   const t = now / 1000;
   for (const o of souvenirs) o.orb.position.y = 58 + Math.sin(t * 1.7 + o.s.x) * 4;
@@ -1782,7 +1807,7 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { SK, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
+window.__game = { trace, choTrong, SK, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
   CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)

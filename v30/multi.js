@@ -169,17 +169,18 @@ export function initMulti(ctx) {
   // quand la bibliothèque des personnages arrive après les premiers joueurs
   function refaire() { for (const [uid, a] of autres) { a.cfgJ = ''; majAutre(uid, a.d); } }
 
+  const cungTg = (uid, a) => (window.__sk?.cua(uid, a.d?.sk) ?? null) === (window.__sk?.tg() ?? null);   // v30 : mỗi chương trình sân khấu là một thế giới riêng
   const _v = new THREE.Vector3();
   function image(dt) {
     if (R && !(ctx.CT.actif || ctx.BAI?.actif) && !ctx.DC?.actif) { tPub += dt; if (tPub > 0.12) { tPub = 0; publier(); } }
-    for (const [, a] of autres) {
+    for (const [uid, a] of autres) {
       const d = a.d; if (!d) continue;
       const cible = H2T(d.x, d.y, d.z);
       if (a.pos.distanceTo(cible) > 400) a.pos.copy(cible); else a.pos.lerp(cible, Math.min(1, dt * 8));
       let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
       // assis à une table : on le voit à la table ; sur un sân đá cầu : on le voit sur le sân (s'il est assez près pour qu'on le reçoive)
       const sanVu = d.dc && (d.dc === monSan() || vus.get(d.dc)?.rendu);
-      const visible = d.dc ? !sanVu : !d.co && !d.tb && !d.bai;
+      const visible = cungTg(uid, a) && (d.dc ? !sanVu : !d.co && !d.tb && !d.bai);
       if (a.p) {
         a.p.objet.visible = visible;
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0, { chay: d.ch == null ? undefined : !!d.ch, bay: !!d.bay }); }
@@ -202,7 +203,7 @@ export function initMulti(ctx) {
     ndc.set(x, y); camera.updateMatrixWorld(true); ray.setFromCamera(ndc, camera);
     let best = null, bd = 260;   // ~6,5 m
     for (const [uid, a] of autres) {
-      if (!a.d || a.d.co || a.d.bai) continue;
+      if (!a.d || a.d.co || a.d.bai || !cungTg(uid, a)) continue;
       const h = ((a.d.cfg?.taille) || 1.65) * UNITE;
       // distance du rayon au segment pieds → tête
       for (let k = 0.15; k <= 0.95; k += 0.2) {
@@ -795,7 +796,7 @@ export function initMulti(ctx) {
   window.__multi = { toutesTables, xinVaoSan, xinDanhCo, vus, tablesData, asseoir, lever, arreter, get assisA() { return assisA; }, get R() { return R; }, autres, inviter, repondre, ouvrirMenu, allerVers, get partie() { return partie; }, changerNom, publier };
   const present = uid => uid === moiUid || autres.has(uid);
   return {
-    image, refaire, ouvrirListe, present, get uid() { return moiUid; }, get menuUid() { return menuUid; },
+    image, refaire, cungTg, ouvrirListe, present, get uid() { return moiUid; }, get menuUid() { return menuUid; },
     // v17 : pour truong.js (sảnh, tin nhắn, link)
     get R() { return R; }, get nom() { return nom; }, get daVao() { return daVao; }, autres, toutesTables, mode,
     vao() { daVao = true; nom = hoSo().ten || nom; publier(true); ghiHoSo(); },

@@ -59,7 +59,7 @@ export function taoPhong(THREE) {
   }
   function diem(ten, ds, phu = '') {
     nenMan(['#143a6a', '#050b1c']); g.fillStyle = '#ffd23c'; vua(ten, 76, W - 160); g.fillText(ten, W / 2, 95); if (phu) { g.fillStyle = '#fff'; g.font = `600 34px ${F}`; g.fillText(phu, W / 2, 165); }
-    const m = Math.max(10, ...ds.map(x => x.diem)); ds.forEach((x, i) => { const y = 235 + i * 145; g.fillStyle = 'rgba(255,255,255,.09)'; g.beginPath(); g.roundRect(120, y, W - 240, 112, 20); g.fill(); g.fillStyle = ['#ffb62e', '#4aa3ff', '#ff6f91'][x.mau ?? i]; g.beginPath(); g.roundRect(120, y, Math.max(40, (W - 240) * Math.max(0, x.diem) / m), 112, 20); g.fill();
+    const m = Math.max(10, ...ds.map(x => x.diem)); ds.forEach((x, i) => { const b4 = ds.length > 3, y = (b4 ? 205 : 235) + i * (b4 ? 126 : 145); g.fillStyle = 'rgba(255,255,255,.09)'; g.beginPath(); g.roundRect(120, y, W - 240, 112, 20); g.fill(); g.fillStyle = ['#ffb62e', '#4aa3ff', '#ff6f91', '#4fc98a'][x.mau ?? i]; g.beginPath(); g.roundRect(120, y, Math.max(40, (W - 240) * Math.max(0, x.diem) / m), 112, 20); g.fill();
       g.textAlign = 'left'; g.fillStyle = '#fff'; g.shadowColor = '#000a'; g.shadowBlur = 8; g.font = `800 50px ${F}`; g.fillText(x.ten, 150, y + 58); g.textAlign = 'right'; g.fillText(x.diem, W - 150, y + 58); g.shadowColor = 'transparent'; g.textAlign = 'center'; }); xong();
   }
   function chu(to, phu = '', m) { nenMan(m); g.fillStyle = '#ffd23c'; vua(to, 150, W - 140); g.fillText(to, W / 2, phu ? 310 : 360); if (phu) { g.fillStyle = '#fff'; g.font = `600 46px ${F}`; dong(phu, W - 200, 3).forEach((t, i) => g.fillText(t, W / 2, 450 + i * 60)); } xong(); }
