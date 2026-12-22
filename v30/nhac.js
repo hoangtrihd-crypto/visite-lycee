@@ -103,17 +103,17 @@ async function napYT() {
   if (!window.YT?.Player) throw Error('mang');
 }
 // mỗi máy phát : { vol(0…1), vt() → giây | Promise, tua(giây), dung() } ; onLoi(mã)
-async function mayYT(cho, v, tu, { chay = true, onLoi, onSan, onChay, co = [200, 200] } = {}) {
+async function mayYT(cho, v, tu, { chay = true, onLoi, onSan, onChay } = {}) {
   await napYT();
   const d = document.createElement('div'); cho.append(d);
   const p = await new Promise((ok, ko) => {
-    const y = new YT.Player(d, { width: co[0], height: co[1], videoId: v, playerVars: { playsinline: 1, rel: 0, start: Math.floor(tu), autoplay: 0 },
+    const y = new YT.Player(d, { width: 200, height: 200, videoId: v, playerVars: { playsinline: 1, rel: 0, start: Math.floor(tu), autoplay: 0 },
       events: { onReady: () => ok(y), onError: e => { onLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); ko(Error('yt' + e.data)); }, onStateChange: e => { if (e.data === 1) onChay?.(); } } });
     setTimeout(() => ko(Error('cham')), 15000);
   });
   onSan?.({ d: p.getDuration(), ten: p.getVideoData?.()?.title, live: p.getVideoData?.()?.isLive });
   if (chay) p.playVideo();
-  return { chay: () => p.playVideo(), vol: x => p.setVolume(Math.round(x * 100)), vt: () => (p.getPlayerState() === 1 ? p.getCurrentTime() : null), tua: s => p.seekTo(s, true), dung() { try { p.destroy(); } catch {} cho.textContent = ''; } };
+  return { vol: x => p.setVolume(Math.round(x * 100)), vt: () => (p.getPlayerState() === 1 ? p.getCurrentTime() : null), tua: s => p.seekTo(s, true), dung() { try { p.destroy(); } catch {} cho.textContent = ''; } };
 }
 async function maySC(cho, v, tu, { chay = true, onLoi, onSan, onChay } = {}) {
   await napScript('https://w.soundcloud.com/player/api.js');
@@ -397,15 +397,14 @@ export const amLuong = () => (CFG.tat ? 0 : nghe.to * CFG.to);
 // ================= vòng lặp =================
 let phat = null;   // { id, may, dangMo, loi, khung }
 let vaoRoi = false, ngoaiTu = 0;
-const trongKinh = () => G.vr?.on || G.vr?.cb;
-function tatPhat() { phat?.may?.dung(); phat = null; $('nhacKhung').textContent = ''; }
+function tatPhat() { phat?.may?.dung(); if (phat?.l === 'yt') troi.tat(); phat = null; $('nhacKhung').textContent = ''; }
 async function batPhat(b) {
   const p = phat = { id: b.id, may: null, l: b.n.l, khung: b.n.l !== 'mp3', chay: false, tMo: performance.now(), loi: false };
   veMini(b);
   const tuDe = () => Math.max(0, (gio() - b.bat) / 1000);
   try {
     const o = { onChay: () => { p.chay = true; } };
-    const may = b.n.l === 'yt' ? await mayYT(troi.hop, b.n.v, tuDe(), { ...o, co: [960, 540] }) : b.n.l === 'sc' ? await maySC($('nhacKhung'), b.n.v, tuDe(), o) : await mayMp3(b.n.v, tuDe);
+    const may = b.n.l === 'yt' ? await troi.phat(b.n.v, tuDe(), o) : b.n.l === 'sc' ? await maySC($('nhacKhung'), b.n.v, tuDe(), o) : await mayMp3(b.n.v, tuDe);
     if (phat !== p) return may.dung();
     p.may = may; if (b.n.l === 'mp3') p.chay = true;
     may.vol(amLuong());
@@ -417,8 +416,8 @@ async function nhip() {
   if (!vaoRoi) { if (G.playing || G.XS?.actif) vaoRoi = true; else return; }
   ngoaiTu = nghe.d < XA ? 0 : ngoaiTu || performance.now();
   const xaQua = ngoaiTu && performance.now() - ngoaiTu > (phat ? 3000 : 0);
-  // khung YouTube không được phát khi bị giấu : trong kính, khi chat che hết màn hình điện thoại, khi xem kiểu CS
-  const giau = b?.n.l === 'yt' && (trongKinh() || document.body.classList.contains('tcPhu') || document.body.classList.contains('xemCS'));
+  // khung YouTube không được phát khi bị giấu : trong kính VR (WebXR không vẽ được trình phát), khi chat che hết màn hình điện thoại, khi xem kiểu CS
+  const giau = b?.n.l === 'yt' && ((G.vr?.on && !G.vr.cb) || document.body.classList.contains('tcPhu') || document.body.classList.contains('xemCS'));
   const nenPhat = b && !xaQua && !giau && !CFG.tat && !xem;   // đang nghe thử một bài trong cửa sổ : loa im
   if (phat && (!nenPhat || phat.id !== b.id)) tatPhat();
   if (nenPhat) {
@@ -447,17 +446,17 @@ function veMini(b) {
   dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
   dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
 }
-for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); }, true);
+for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); if (phat?.l === 'yt' && phat.may && !phat.chay && !CFG.tat) phat.may.chay(); }, true);   // trình duyệt chặn tự phát : lần bấm đầu tiên thì phát
 
 let volTruoc = -1, tVol = 0;
 addEventListener('frame', () => {
   const now = performance.now(); doNghe(now);
   const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 150) loa.userData.image(now / 1000, chay);
-  troi.image(b && vaoRoi && !CFG.tat && nghe.d < XA + 15 ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, phat?.l === 'yt' && !phat.loi, G.vr?.on || G.vr?.cb || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'));
+  troi.image(b && vaoRoi && !CFG.tat && nghe.d < XA + 15 ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, phat?.l === 'yt' && !phat.loi, (G.vr?.on && !G.vr.cb) || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'));
   if (now - tVol < 80) return; tVol = now;
   const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
   AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });
   if (phat?.may && phat.khung && Math.abs(nghe.muot - volTruoc) > 0.006) { volTruoc = nghe.muot; phat.may.vol(nghe.muot); } else if (!phat) volTruoc = -1;
 });
 
-window.__nhac = { mo, tinhLich, docLink, nghe, CFG, tin, AM, denLoa, boQua, get lich() { return lich; }, get phat() { return phat; }, get gio() { return gio(); }, hienTai };
+window.__nhac = { mo, tinhLich, docLink, nghe, CFG, tin, AM, denLoa, boQua, get lich() { return lich; }, troi, get phat() { return phat; }, get gio() { return gio(); }, hienTai };

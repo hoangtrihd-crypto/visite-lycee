@@ -1277,7 +1277,7 @@ function renderStereo() {
     camera.updateMatrixWorld(true);
     renderer.setViewport(x0, y0, vw, vh); renderer.setScissor(sx, y0, Math.max(0, sx1 - sx), vh);
     renderer.render(scene, camera);
-    SK?.yt?.imageMat(i, { left: x0, top: h - y0 - vh, width: vw, height: vh }, { left: sx, top: h - y0 - vh, width: Math.max(0, sx1 - sx), height: vh }, document.body.classList.contains('cbmenu'));   // v30 : YouTube trên phông, mỗi mắt một trình phát
+    for (const y of [SK?.yt, window.__nhac?.troi]) y?.imageMat(i, { left: x0, top: h - y0 - vh, width: vw, height: vh }, { left: sx, top: h - y0 - vh, width: Math.max(0, sx1 - sx), height: vh }, document.body.classList.contains('cbmenu'));   // v30 : YouTube trên phông và trên trời, mỗi mắt một trình phát
   }
   camera.position.copy(base); camera.fov = FX.fov; renderer.setScissorTest(false);
 }

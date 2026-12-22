@@ -19,19 +19,30 @@ export function taoTroi(G) {
     q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#ffd23c'; q.font = '170px system-ui, sans-serif'; q.fillText('♫', 512, y0 + HH * .36); q.fillStyle = '#fff'; viet(ten, 512, y0 + HH * .7, W * .92, 52);
     q.fillStyle = '#ffd23c'; viet(`♫ ${ten}${ai ? ', ' + ai : ''}`, 512, (y0 + HH + 688) / 2, W, 44); tx.needsUpdate = true;
   }
-  const goc = [[-w / 2, h / 2], [w / 2, h / 2], [-w / 2, -h / 2], [w / 2, -h / 2]], T = () => new THREE.Vector3(), G3 = goc.map(T), mat = T(), a = T(); let yt = null, thay = false, tDo = 0;
+  const goc = [[-w / 2, h / 2], [w / 2, h / 2], [-w / 2, -h / 2], [w / 2, -h / 2]], T = () => new THREE.Vector3(), G3 = goc.map(T), mat = T(), a = T(); let yt = null, thay = false, giau = true, tDo = 0;
   // không có tường, mái nào giữa mắt và cả bốn góc ; trần trời của map ở z 1024 thì bỏ qua
   const ngang = p => { const L = 2500 / a.copy(p).sub(mat).length(), r = G.trace([mat.x, -mat.z, mat.y], [mat.x + a.x * L, -(mat.z + a.z * L), mat.y + a.y * L], [0, 0, 0]); return r.frac >= 1 || r.end[2] > 900; };
   return {
-    // hop : chỗ đặt trình phát YouTube (960 × 540)
-    get hop() { if (!yt) { yt = taoYT({ camera: G.camera, canvas: G.canvas || document.getElementById('cv'), goc: [new THREE.Vector3(-1, 1, 0), new THREE.Vector3(1, 1, 0), new THREE.Vector3(-1, -1, 0)] }); } return yt.hop; },
+    // phát một video YouTube ; trả về { chay, vol(0…1), vt, tua, dung } như các máy phát khác của loa
+    phat(v, tu, { onLoi, onChay } = {}) {
+      yt ||= taoYT({ camera: G.camera, canvas: document.getElementById('cv'), goc: [new THREE.Vector3(-1, 1, 0), new THREE.Vector3(1, 1, 0), new THREE.Vector3(-1, -1, 0)] });
+      return new Promise((ok, ko) => {
+        setTimeout(() => ko(Error('cham')), 20000);
+        yt.chieu(v, tu, { khiChay: onChay, khiLoi: k => { onLoi?.(k); ko(Error('yt ' + k)); },
+          khiSan: p => ok({ chay: () => p.playVideo(), vol: x => p.setVolume(Math.round(x * 100)), vt: () => (p.getPlayerState() === 1 ? p.getCurrentTime() : null), tua: s => p.seekTo(s, true), dung() { if (yt.may === p) yt.tat(); } }) }).catch(ko);
+      });
+    },
+    tat() { yt?.tat(); },
+    // kính điện thoại : mỗi mắt một trình phát (game.js gọi khi vẽ từng mắt)
+    imageMat(i, r, cat, an) { yt?.imageMat(i, r, cat, an || giau); },
     get thay() { return thay; }, nhom,
     image(b, coVideo, an) {   // gọi mỗi khung hình ; b = { ten, ai } hoặc null
-      nhom.visible = !!b; if (yt) yt.M[0].khung.style.display = b && coVideo ? 'block' : 'none'; if (!b) { thay = false; return; }
+      nhom.visible = !!b; if (!b) { thay = false; giau = true; yt?.image(true); return; }
       ve(b.ten, b.ai); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
-      if (!coVideo || !yt) return; const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
+      if (!coVideo || !yt?.co) return; const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
       if (n - tDo > 120) { tDo = n; thay = G3.every(ngang); }
-      yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld))); yt.image(an || !thay);
+      yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld))); const doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : loa chỉ có tiếng, máy khỏi phải chạy bốn trình phát
+      giau = an || !thay || ban; yt.chiaDoi(doi && !ban); if (!doi) yt.image(giau);
     },
   };
 }

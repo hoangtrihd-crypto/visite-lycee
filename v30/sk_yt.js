@@ -55,9 +55,9 @@ export function taoYT({ camera, canvas, goc }) {
   const boPhai = () => { luotP++; dong?.dung(); dong = null; bo(M[1]); };
   function tat() { luot++; phim = null; boPhai(); bo(M[0]); }
   const taoMay = (o, id, giay, them, events) => { const d = document.createElement('div'); o.hop.append(d); return new YT.Player(d, { width: W, height: H, videoId: id, playerVars: { playsinline: 1, rel: 0, start: giay | 0, autoplay: 0, ...them }, events }); };
-  async function chieu(id, giay, { tuChay = true, khiLoi, khiHet } = {}) {
+  async function chieu(id, giay, { tuChay = true, khiLoi, khiHet, khiSan, khiChay } = {}) {
     tat(); const l = luot; M[0].khung.style.display = 'block'; await napApi(); if (l !== luot) return; phim = id;
-    M[0].y = taoMay(M[0], id, giay, {}, { onReady: e => { if (l === luot && tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); } });
+    M[0].y = taoMay(M[0], id, giay, {}, { onReady: e => { if (l !== luot) return; khiSan?.(e.target); if (tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); if (l === luot && e.data === CHAY) khiChay?.(); } });
     if (doi) moPhai();
   }
   function moPhai() {
