@@ -408,7 +408,7 @@ async function batPhat(b) {
     if (phat !== p) return may.dung();
     p.may = may; if (b.n.l === 'mp3') p.chay = true;
     may.vol(amLuong());
-  } catch (e) { if (phat === p) { p.loi = true; console.warn('loa : không phát được', e?.message || e); $('nhacKhung').textContent = ''; } }
+  } catch (e) { if (phat === p) { p.loi = true; console.warn('loa : không phát được', e?.message || e); $('nhacKhung').textContent = ''; if (p.l === 'yt') troi.tat(); if (/^(cham|mang)$/.test(e?.message)) p.lai = performance.now() + 6000; } }   // mạng chậm : lát nữa thử lại
 }
 let chuongCho = null;
 async function nhip() {
@@ -419,7 +419,7 @@ async function nhip() {
   // khung YouTube không được phát khi bị giấu : trong kính VR (WebXR không vẽ được trình phát), khi chat che hết màn hình điện thoại, khi xem kiểu CS
   const giau = b?.n.l === 'yt' && ((G.vr?.on && !G.vr.cb) || document.body.classList.contains('tcPhu') || document.body.classList.contains('xemCS'));
   const nenPhat = b && !xaQua && !giau && !CFG.tat && !xem;   // đang nghe thử một bài trong cửa sổ : loa im
-  if (phat && (!nenPhat || phat.id !== b.id)) tatPhat();
+  if (phat && (!nenPhat || phat.id !== b.id || phat.lai < performance.now())) tatPhat();
   if (nenPhat) {
     if (n < b.bat && chuongCho !== b.id && b.bat - n > 1500) { chuongCho = b.id; if (AM.amMo()) AM.chuong(); }
     if (b.n.l === 'mp3') layMp3(b.n.v).catch(() => {});
@@ -443,7 +443,7 @@ function veMini(b) {
   const n = gio(), dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   dat(mini.querySelector('.t b'), '🎵 ' + sach(b.n.ten, 80));
   const im = phat && !phat.loi && !phat.chay && phat.khung && performance.now() - phat.tMo > 5000;
-  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
+  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.lai ? 'Mạng chậm, đang thử lại…' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
   dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
 }
 for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); if (phat?.l === 'yt' && phat.may && !phat.chay && !CFG.tat) phat.may.chay(); }, true);   // trình duyệt chặn tự phát : lần bấm đầu tiên thì phát

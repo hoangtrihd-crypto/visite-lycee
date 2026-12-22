@@ -39,7 +39,7 @@ export function taoTroi(G) {
     image(b, coVideo, an) {   // gọi mỗi khung hình ; b = { ten, ai } hoặc null
       nhom.visible = !!b; if (!b) { thay = false; giau = true; yt?.image(true); return; }
       ve(b.ten, b.ai); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
-      if (!coVideo || !yt?.co) return; const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
+      if (!coVideo || !yt?.co) { giau = true; yt?.image(true); return; } const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
       if (n - tDo > 120) { tDo = n; thay = G3.every(ngang); }
       yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld))); const doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : loa chỉ có tiếng, máy khỏi phải chạy bốn trình phát
       giau = an || !thay || ban; yt.chiaDoi(doi && !ban); if (!doi) yt.image(giau);
