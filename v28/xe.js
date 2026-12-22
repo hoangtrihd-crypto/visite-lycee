@@ -225,10 +225,10 @@ function dat(x, dt) {
   const yaw = yawDuong + Math.atan2(x.vn, Math.max(x.v, 0.5 * M));
   let dy = yaw - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
   x.yaw += dy;
-  // xe hai bánh nghiêng vào khúc cua : tan(góc) = v² / (g R) = v · (tốc độ quay) / g
+  // xe hai bánh nghiêng vào khúc cua (anh LE) : a = v² / R = v · ω (ω = tốc độ quay hướng, R = v / ω), tan(góc) = a / g
   const w = dt > 0 ? dy / dt : 0;
   x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 8, dt) : 0;
-  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-1.8 * (x.v / M) * x.w / 9.8), -0.6, 0.6);
+  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-(x.v / M) * x.w / 9.8), -0.6, 0.6);
   x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 4, dt) : muc;
   // như xe thật : bánh sau đi đúng theo đường, thân xe hướng theo bánh sau, bánh trước lái (ô tô)
   const sy = Math.sin(x.yaw), cy = Math.cos(x.yaw);
@@ -329,8 +329,8 @@ const A_GAP = 6 * M;           // phanh gấp
 const A_TANG = 1.0 * M;        // tăng tốc dần
 const GIAT = 1.5 * M;            // độ biến thiên gia tốc tối đa (m/s³) : không phanh / ga đột ngột
 const NGANG = 0.6 * M;         // tốc độ dời ngang tối đa khi lách
-// tốc độ cho phép trên một khúc cua : gia tốc ngang ≤ 1,6 m/s² (ô tô 2), không dưới 1,6 m/s
-const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max(1.3 * M, Math.sqrt((x.L.kieu === 'oto' ? 1.2 : 0.9) * M / k)));
+// tốc độ cho phép trên một khúc cua : v² / R ≤ 2,4 m/s² cho xe máy, xe đạp (nghiêng ~14°), 1,2 cho ô tô
+const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max((x.L.kieu === 'oto' ? 1.3 : 2.2) * M, Math.sqrt((x.L.kieu === 'oto' ? 1.2 : 2.4) * M / k)));
 function vChoPhep(x) {   // nhìn trước trên chặng này và chặng sau : giảm tốc dần để vào cua đúng tốc độ
   let vt = x.vmax;
   const c = x.re ? x.cRe : x.c;
