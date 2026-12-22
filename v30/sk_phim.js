@@ -7,46 +7,51 @@ import { linkChung } from './sk_chung.js';
 
 const TOI_DA = 100, KHO = 'lycee-phim', QL = 'lycee-quanly';
 const gio = s => { s = Math.max(0, Math.floor(s || 0)); const h = s / 3600 | 0, m = (s / 60 | 0) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
-// link nào cũng về một dạng gọn : yt:MÃ, hoặc https
+// playlist YouTube : ?list=… (WL, LL là danh sách riêng của từng người, YouTube không cho trang khác đọc)
+export function docDs(u) { try { const L = new URL(String(u).trim()), l = L.searchParams.get('list'); return /(^|\.)(youtube\.com|youtu\.be)$/.test(L.hostname) && /^[\w-]{10,64}$/.test(l || '') ? l : null; } catch { return null; } }
+export const linkDs = l => 'https://www.youtube.com/playlist?list=' + l;
+const chungDuoc = l => linkChung(l) || !!docDs(l);   // cả trường xem được
+// link nào cũng về một dạng gọn : yt:MÃ, link playlist, hoặc https
 export function gonLink(u) {
-  u = String(u || '').trim(); if (/^yt:[\w-]{11}$/.test(u)) return u; const y = window.__nhac?.docLink?.(u); if (y?.l === 'yt') return 'yt:' + y.v;
+  u = String(u || '').trim(); if (/^yt:[\w-]{11}$/.test(u)) return u; const d = docDs(u); if (d) return linkDs(d); const y = window.__nhac?.docLink?.(u); if (y?.l === 'yt') return 'yt:' + y.v;
   try { const L = new URL(u); return L.protocol === 'https:' && L.href.length <= 400 ? L.href : null; } catch { return null; }
 }
-const moLink = l => (l.startsWith('yt:') ? 'https://youtu.be/' + l.slice(3) : l);
-const tenTam = l => { if (l.startsWith('yt:')) return 'YouTube ' + l.slice(3); try { const L = new URL(l); return decodeURIComponent(L.pathname.split('/').pop()) || L.hostname; } catch { return l; } };
-async function tenYT(l) { if (!l.startsWith('yt:')) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
+export const moLink = l => (l.startsWith('yt:') ? 'https://youtu.be/' + l.slice(3) : l);
+const tenTam = l => { if (docDs(l)) return 'Playlist YouTube'; if (l.startsWith('yt:')) return 'YouTube ' + l.slice(3); try { const L = new URL(l); return decodeURIComponent(L.pathname.split('/').pop()) || L.hostname; } catch { return l; } };
+async function tenYT(l) { if (!l.startsWith('yt:') && !docDs(l)) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
 
-export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, laKhach }) {
+export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, phatHang, laKhach }) {
   const R = () => ctx.MU?.()?.R, uid = () => ctx.MU?.()?.uid;
   const doc = () => { try { const a = JSON.parse(localStorage.getItem(KHO) || '[]'); return Array.isArray(a) ? a.filter(x => gonLink(x?.l) === x?.l && typeof x.ten === 'string') : []; } catch { return []; } };
   const ghi = a => { try { localStorage.setItem(KHO, JSON.stringify(a.slice(0, TOI_DA))); return true; } catch { ctx.indice('Trình duyệt không cho lưu.', 3000); return false; } };
   let sanCo = null, chung = {}, mayChu = null, dungNghe = null, ql = localStorage.getItem(QL) === '1', keo = false;
 
   document.body.insertAdjacentHTML('beforeend', `<div class="mod" id="skPh"><div class="card"><h2>📜 Danh sách video</h2><p class="note" id="skPhNote"></p>
-  <h3>🏫 Của cả trường</h3><div id="skPhC" class="dsp"></div><h3>⭐ Của bạn</h3><div id="skPhR" class="dsp"></div>
+  <h3>🏫 Của cả trường <button type="button" class="het" id="skPhCH">▶ Phát hết</button></h3><div id="skPhC" class="dsp"></div><h3>⭐ Của bạn <button type="button" class="het" id="skPhRH">▶ Phát hết</button></h3><div id="skPhR" class="dsp"></div>
   <form id="skPhK" style="display:none"><label>Mã quản lý <input type="password" id="skPhMa" maxlength="40" autocomplete="off"></label><button type="submit">Nhận quyền</button></form>
   <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="skPhQ">🔑 Quản lý</button><button type="button" class="ghost" id="skPhD">Đóng</button></div></div></div>`);
-  const css = document.createElement('style'); css.textContent = `.dsp{display:flex;flex-direction:column;gap:6px}.dsp .h{display:flex;gap:6px;align-items:stretch}.dsp button{min-height:42px;padding:6px 11px;font-size:15px;background:#2f3a4d;border-radius:10px}.dsp .m{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.3}.dsp .m:disabled{opacity:.75;cursor:default}.dsp p{margin:2px 0;opacity:.75;font-size:14px}
+  const css = document.createElement('style'); css.textContent = `.dsp{display:flex;flex-direction:column;gap:6px}#skPh .het{min-height:34px;padding:3px 11px;font-size:14px;margin-left:8px;background:#2a45aa;border-radius:10px}.dsp .h{display:flex;gap:6px;align-items:stretch}.dsp button{min-height:42px;padding:6px 11px;font-size:15px;background:#2f3a4d;border-radius:10px}.dsp .m{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.3}.dsp .m:disabled{opacity:.75;cursor:default}.dsp p{margin:2px 0;opacity:.75;font-size:14px}
 #skPhK label{display:flex;gap:10px;align-items:center;margin:12px 0 8px}#skPhK input{font:16px "Be Vietnam Pro",sans-serif;padding:8px;border-radius:8px;border:1px solid #667;background:#fff;color:#111;flex:1;min-width:0}
 #skTua{display:none;align-items:center;gap:8px;margin-top:7px;flex-basis:100%}#skTua input{flex:1;min-width:0;height:30px;accent-color:#ffd23c;padding:0!important;border:0!important;background:none!important}#skTua span{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}#skNut #skTua button{padding:4px 10px;font-size:14px}`; document.head.append(css);
 
   function nghe() {
-    if (sanCo === null) { sanCo = []; fetch('./phim_truong.json').then(r => (r.ok ? r.json() : [])).then(a => { sanCo = (Array.isArray(a) ? a : []).filter(x => x && linkChung(gonLink(x.l) || '')).map(x => ({ l: gonLink(x.l), ten: String(x.ten || '').slice(0, 80) })); ve(); }).catch(() => {}); }
+    if (sanCo === null) { sanCo = []; fetch('./phim_truong.json').then(r => (r.ok ? r.json() : [])).then(a => { sanCo = (Array.isArray(a) ? a : []).filter(x => x && chungDuoc(gonLink(x.l) || '')).map(x => ({ l: gonLink(x.l), ten: String(x.ten || '').slice(0, 80) })); ve(); }).catch(() => {}); }
     const r = R(); if (dungNghe || !r) return;
     dungNghe = r.ecouter('phim', { valeur: v => { mayChu = true; chung = v && typeof v === 'object' ? v : {}; ve(); }, erreur: () => { mayChu = false; ve(); } });
   }
   // danh sách chung, bỏ link hỏng và link trùng
   function dsChung() {
-    const co = new Set(), D = []; for (const x of [...Object.entries(chung).map(([id, x]) => ({ id, l: x?.l, ten: String(x?.ten || ''), t: +x?.t || 0 })).sort((a, b) => a.t - b.t), ...(sanCo || [])]) if (typeof x.l === 'string' && gonLink(x.l) === x.l && linkChung(x.l) && !co.has(x.l)) { co.add(x.l); D.push(x); } return D;
+    const co = new Set(), D = []; for (const x of [...Object.entries(chung).map(([id, x]) => ({ id, l: x?.l, ten: String(x?.ten || ''), t: +x?.t || 0 })).sort((a, b) => a.t - b.t), ...(sanCo || [])]) if (typeof x.l === 'string' && gonLink(x.l) === x.l && chungDuoc(x.l) && !co.has(x.l)) { co.add(x.l); D.push(x); } return D;
   }
   const nut = (chu, tua, f, lop = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = chu; b.title = tua; b.className = lop; b.addEventListener('click', f); return b; };
-  function hang(x, phu) { const h = document.createElement('div'); h.className = 'h'; const b = nut('▶ ' + (x.ten || tenTam(x.l)), 'Chiếu video này', () => { ctx.closeModal('skPh'); chieuLink(moLink(x.l)); }, 'm'); b.disabled = laKhach(); h.append(b, ...phu); return h; }
+  function hang(x, phu) { const h = document.createElement('div'); h.className = 'h'; const b = nut((docDs(x.l) ? '📃 ' : '▶ ') + (x.ten || tenTam(x.l)), 'Chiếu video này', () => { ctx.closeModal('skPh'); chieuLink(moLink(x.l)); }, 'm'); b.disabled = laKhach(); h.append(b, ...phu); return h; }
   const trong = t => { const p = document.createElement('p'); p.textContent = t; return p; };
   function ve() {
     if ($('skPh').style.display !== 'grid') return; const rieng = doc(), C = dsChung(), trongC = new Set(C.map(x => x.l)), coRieng = new Set(rieng.map(x => x.l));
     $('skPhNote').textContent = laKhach() ? 'Bạn đang xem cùng người khác: chỉ người mở chương trình mới đổi được video.' : 'Bấm vào một video để chiếu.';
     $('skPhC').replaceChildren(...(C.length ? C.map(x => hang(x, [...(coRieng.has(x.l) ? [] : [nut('⭐', 'Lưu vào danh sách của bạn', () => them(x.l, x.ten))]), ...(ql && x.id ? [nut('🗑', 'Bỏ khỏi danh sách của trường', () => xoaChung(x))] : [])])) : [trong('Chưa có video nào.')]));
-    $('skPhR').replaceChildren(...(rieng.length ? rieng.map(x => hang(x, [...(ql && linkChung(x.l) && !trongC.has(x.l) ? [nut('🏫', 'Thêm vào danh sách của trường', () => themChung(x))] : []), nut('✏️', 'Đổi tên', e => doiTen(x, e.currentTarget)), nut('🗑', 'Xóa khỏi danh sách của bạn', () => { ghi(doc().filter(y => y.l !== x.l)); ve(); })])) : [trong('Chưa lưu video nào. Khi đang chiếu, bấm ⭐ Lưu.')]));
+    $('skPhR').replaceChildren(...(rieng.length ? rieng.map(x => hang(x, [...(ql && chungDuoc(x.l) && !trongC.has(x.l) ? [nut('🏫', 'Thêm vào danh sách của trường', () => themChung(x))] : []), nut('✏️', 'Đổi tên', e => doiTen(x, e.currentTarget)), nut('🗑', 'Xóa khỏi danh sách của bạn', () => { ghi(doc().filter(y => y.l !== x.l)); ve(); })])) : [trong('Chưa lưu video nào. Khi đang chiếu, bấm ⭐ Lưu.')]));
+    for (const [id, D] of [['skPhCH', C], ['skPhRH', rieng]]) { const ds = D.map(x => x.l).filter(l => !docDs(l)), b = $(id); b.style.display = ds.length > 1 && !laKhach() ? '' : 'none'; b.onclick = () => { ctx.closeModal('skPh'); phatHang(ds); }; }   // playlist YouTube thì bấm riêng từng cái
     $('skPhQ').textContent = ql ? '🔑 Thôi quản lý' : '🔑 Quản lý';
   }
   function doiTen(x, b) { const h = b.parentElement, i = document.createElement('input'); i.type = 'text'; i.maxLength = 80; i.value = x.ten; i.style.cssText = 'flex:1;min-width:0;font:16px "Be Vietnam Pro",sans-serif;padding:8px;border-radius:8px;border:1px solid #667;background:#fff;color:#111'; const xong = () => { const t = i.value.trim(); if (t) ghi(doc().map(y => (y.l === x.l ? { ...y, ten: t } : y))); ve(); };
@@ -61,7 +66,7 @@ export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, laKhach }) {
   function luuNay() {
     const o = $('skUrl')?.value.trim(), dang = nguon(); if (!o && dang?.startsWith('blob:')) return ctx.indice('Video trong máy không có link nên không lưu được.', 3500);
     const l = gonLink(o || dang); if (!l) return ctx.indice(o ? 'Link phải bắt đầu bằng https://' : 'Dán link hoặc chiếu một video rồi bấm Lưu.', 3500);
-    them(l, l === dang ? mayVideo()?.ten : '');
+    them(l, l === dang && !docDs(l) ? mayVideo()?.ten : '');
   }
   const tuChoi = 'Máy chủ không nhận. Mã quản lý đã đổi, hoặc luật mới chưa được dán vào Firebase.';
   async function themChung(x) { const r = R(); if (!r) return ctx.indice('Chưa nối được máy chủ.', 3000); try { await r.set('phim/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { l: x.l, ten: x.ten.slice(0, 80), t: Math.round(r.heure()) }); ctx.indice('🏫 Cả trường đã thấy video này.', 2500); } catch { ctx.indice(tuChoi, 5000); } }

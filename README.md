@@ -120,3 +120,4 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - 👏 coupe seulement les applaudissements et les cris du public.
 - Haut-parleur de l'école : la vidéo YouTube passe sur un petit écran dans le ciel (`nhac_troi.js`, à la verticale du joueur, taille apparente de 195 m à 500 m), masqué quand un toit ou un mur le cache.  En mode casque téléphone, un lecteur par œil (son coupé à droite).
 - Le mur invisible n'existe plus que dans le monde d'un programme (spectateurs hors de la scène) ; dans le monde commun, la cour reste libre.
+- 🔁 répète la vidéo (ou toute la file). Un lien de playlist YouTube est lu par `docDs` (sk_yt.js) puis joué vidéo par vidéo par l'hôte ; « ▶ Phát hết » joue une liste enregistrée. Les spectateurs ne reçoivent que la vidéo en cours.

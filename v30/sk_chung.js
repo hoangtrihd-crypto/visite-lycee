@@ -72,6 +72,7 @@ export function taoTheo(gio) {
     theo(m, s, duocPhat = true) { if (!m || !s.t) return null; const n = performance.now(), dich = () => s.vt + (s.tt === 1 ? (gio() - s.t) / 1000 : 0);
       if (s.tt !== ttCu) { ttCu = s.tt; if (s.tt === 1) { if (duocPhat) m.chay(); } else if (m.st >= 0 && m.st < 5) { m.nghi(); if (Math.abs(m.vt() - s.vt) > .5) m.tua(s.vt); } L = []; hoan = n + 1200; return null; }
       if (s.tt === 2 && m.st === 2 && n > hoan && Math.abs(m.vt() - s.vt) > .5) { m.tua(s.vt); hoan = n + 1200; }   // người mở tua khi đang dừng
+      if (s.tt === 1 && m.st === 0 && duocPhat && n > hoan && dich() < (m.dai || 0) - 1.5) { m.tua(dich() + .3); m.chay(); L = []; hoan = n + 2000; return null; }   // máy mình đã hết, người mở chiếu lại từ đầu
       if (s.tt === 1 && m.st === 1 && s.t !== tCu) { tCu = s.t; if (Math.abs(m.vt() - dich()) > 3) { if (chinh) { chinh = 0; m.nhanh(1); } m.tua(dich() + .5); L = []; hoan = n + 2000; return null; } }   // người mở vừa tua : nhảy theo ngay
       if (s.tt !== 1 || m.st !== 1) { L = []; if (chinh) { chinh = 0; m.nhanh(1); } return null; }
       if (chinh) { if (n > chinh) { chinh = 0; m.nhanh(1); L = []; hoan = n + 300; } return null; }

@@ -60,6 +60,15 @@ export function taoYT({ camera, canvas, goc }) {
     M[0].y = taoMay(M[0], id, giay, {}, { onReady: e => { if (l !== luot) return; khiSan?.(e.target); if (tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); if (l === luot && e.data === CHAY) khiChay?.(); } });
     if (doi) moPhai();
   }
+  // đổi sang video khác mà giữ trình phát : trình duyệt vẫn cho tự phát, đỡ phải tải lại
+  function doiPhim(id, giay = 0) { const y = M[0].y; if (!phim || !y?.loadVideoById) return false; phim = id; y.loadVideoById({ videoId: id, startSeconds: giay }); if (doi) { boPhai(); moPhai(); } return true; }
+  // đọc playlist YouTube : trả về các mã video (YouTube cho tối đa 200)
+  async function docDs(list) {
+    tat(); const l = luot; M[0].khung.style.display = 'block'; await napApi(); if (l !== luot) return null; let hong = false;
+    const d = document.createElement('div'); M[0].hop.append(d); const y = M[0].y = new YT.Player(d, { width: W, height: H, playerVars: { listType: 'playlist', list, playsinline: 1, rel: 0, autoplay: 0 }, events: { onError: () => { hong = true; } } });
+    let ds = null; for (let i = 0; i < 100 && l === luot && !ds?.length && !(hong && i > 20); i++) { await new Promise(k => setTimeout(k, 150)); try { ds = y.getPlaylist?.(); } catch {} }
+    if (l !== luot) return null; tat(); return (ds || []).filter(x => /^[\w-]{11}$/.test(x));
+  }
   function moPhai() {
     if (!phim || M[1].y || !M[0].y) return; const l = ++luotP, A1 = M[0].y; M[1].khung.style.display = 'block';
     M[1].y = taoMay(M[1], phim, A1.getCurrentTime?.() || 0, { controls: 0, mute: 1, disablekb: 1 }, { onReady: e => { if (l !== luotP) return; e.target.mute(); dong = taoDong(A1, e.target); }, onError: () => { if (l === luotP) boPhai(); } });
@@ -79,7 +88,7 @@ export function taoYT({ camera, canvas, goc }) {
   }
   // màn hình di động (nhac_troi.js) : đổi ba góc
   function datGoc([a_, b_, c_]) { A.copy(a_); U.copy(b_).sub(a_).divideScalar(W); V.copy(c_).sub(a_).divideScalar(H); mat.crossVectors(V, U).normalize(); }
-  return { chieu, tat, chiaDoi, datGoc, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
+  return { chieu, doiPhim, docDs, tat, chiaDoi, datGoc, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
     dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
     get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };
 }
