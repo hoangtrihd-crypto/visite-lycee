@@ -109,3 +109,9 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - `v30/sk_yt.js` : YouTube sur la toile. Le lecteur officiel (iframe) est posé au-dessus du canvas et déformé (matrix3d) pour suivre les 4 coins de la toile ; en casque plastique (écran partagé) deux lecteurs, le droit muet se recale sur le gauche (`taoDong`) ; pas en WebXR.
 - `sk_chung.js` : programme partagé. L'hôte écrit son état dans sa présence (`joueurs/{uid}.sk`, aucune règle Firebase nouvelle) ; chaque visiteur est invité (« Vào xem ») et reconstruit la scène chez lui (vidéo YouTube/Dropbox recalée par `taoTheo`, tempo, textes, gameshow en spectateur). Vidéo locale = non partagée. Chaque spectacle est un monde à part (`cungTg` dans `multi.js`) : seuls l'hôte et ses spectateurs se voient ; plusieurs hôtes en même temps possibles. Les autres restent dans le monde commun, arrêtés par un mur invisible autour de la scène (`chan`, `VUNG` dans `san_khau.js`). Gameshow : 4 places, l'hôte garde règles et scores, les candidats distants répondent par leur présence (`k`, `c`, `luc`), les places vides sont tenues par la machine. `choTrong` / `tachNguoi` (`game.js`) : personne n'apparaît ni ne reste au même endroit.
 - Carte, lumières, portes : lues dans `../v14/`, `../v29/cong/`, `../v29/cua/`.
+
+### v30 : listes de vidéos, avance rapide, applaudissements
+
+- `sk_phim.js` : barre de temps et ±10 s (seul l'hôte ; les spectateurs suivent), liens enregistrés par navigateur (`lycee-phim`), liste commune de l'école.
+- Liste commune = `v30/phim_truong.json` (`[{ "l": "yt:ID", "ten": "Titre" }]`) + Firebase `phim/`. Écriture réservée aux gestionnaires : `khoa` (code choisi par LE, créé à la main dans la console, illisible par tous) puis `quanly/{uid}`. Changer `khoa` retire tous les droits. Règles : `outils/firebase/rules_v30_ngan.json`.
+- 👏 coupe seulement les applaudissements et les cris du public.

@@ -62,7 +62,7 @@ body.cb #skMoi,body.dc #skMoi,body.ct #skMoi,body.baiOn #skMoi,body.xemCS #skMoi
 
 // giữ video của người xem khớp với người mở. may() → { st, vt(), chay(), nghi(), tua(s), nhanh(v) } | null
 export function taoTheo(gio) {
-  let L = [], hoan = 0, ttCu = null, chinh = 0;
+  let L = [], hoan = 0, ttCu = null, chinh = 0, tCu = 0;
   const do_ = m => { const n = performance.now(); L = L.filter(x => n - x[0] < 1600); L.push([n, m.vt() - gio() / 1000]); return L.length > 5 ? Math.max(...L.map(x => x[1])) : null; };   // giờ báo của trình phát nhảy từng nấc : lấy giá trị lớn nhất
   return {
     // người mở : đo giờ, chỉ gửi lại khi đổi trạng thái hoặc lệch
@@ -71,6 +71,8 @@ export function taoTheo(gio) {
     // người xem
     theo(m, s, duocPhat = true) { if (!m || !s.t) return null; const n = performance.now(), dich = () => s.vt + (s.tt === 1 ? (gio() - s.t) / 1000 : 0);
       if (s.tt !== ttCu) { ttCu = s.tt; if (s.tt === 1) { if (duocPhat) m.chay(); } else if (m.st >= 0 && m.st < 5) { m.nghi(); if (Math.abs(m.vt() - s.vt) > .5) m.tua(s.vt); } L = []; hoan = n + 1200; return null; }
+      if (s.tt === 2 && m.st === 2 && n > hoan && Math.abs(m.vt() - s.vt) > .5) { m.tua(s.vt); hoan = n + 1200; }   // người mở tua khi đang dừng
+      if (s.tt === 1 && m.st === 1 && s.t !== tCu) { tCu = s.t; if (Math.abs(m.vt() - dich()) > 3) { if (chinh) { chinh = 0; m.nhanh(1); } m.tua(dich() + .5); L = []; hoan = n + 2000; return null; } }   // người mở vừa tua : nhảy theo ngay
       if (s.tt !== 1 || m.st !== 1) { L = []; if (chinh) { chinh = 0; m.nhanh(1); } return null; }
       if (chinh) { if (n > chinh) { chinh = 0; m.nhanh(1); L = []; hoan = n + 300; } return null; }
       if (n < hoan) { L = []; return null; } const d = do_(m); if (d === null) return null; const lech = d + gio() / 1000 - dich();

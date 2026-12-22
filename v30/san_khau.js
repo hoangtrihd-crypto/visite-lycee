@@ -13,6 +13,7 @@ import { chayDoVui } from './do_vui.js';
 import { initAnhChung } from './anh_chung.js';
 import { taoYT } from './sk_yt.js';
 import { initChung, linkChung, taoTheo } from './sk_chung.js';
+import { initPhim } from './sk_phim.js';
 
 const M = 39.37, RAD = Math.PI / 180;
 export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40], [-204, 964, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 },
@@ -20,7 +21,7 @@ export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548
 
 export function initSanKhau(ctx) {
   const { scene, camera, H2T, P, EXT, AV, sun, hemi, trace, MOBILE, troiToi, camPos } = ctx, $ = id => document.getElementById(id);
-  const REG = { khan: MOBILE ? 120 : 260, giong: true, bpm: 118, chu: {} };
+  const REG = { khan: MOBILE ? 120 : 260, giong: true, voTay: true, bpm: 118, chu: {} };
   try { Object.assign(REG, JSON.parse(localStorage.getItem('lycee-sankhau') || '{}')); } catch {}
   const luu = () => { try { localStorage.setItem('lycee-sankhau', JSON.stringify(REG)); } catch {} };
   let ct = null, k = 0, kDich = 0, kg = null, nhom = null, V = null, phong = null, tg = 0, manHinh = 0, dangTai = null, video = null, yt = null, luot = 0, AC = null, CH = null, khach = null, nguon = null, hinh = null, loiMc = [0, ''], chuKhach = null, dangChoi = false, truocKhi = null, trongTu = 0;   // truocKhi : chỗ đứng trước khi vào chương trình ; dangChoi : khách ngồi ghế thi gameshow ; khach : uid người mở (khi mình là người xem) ; nguon : link đang chiếu ; hinh : hình cuối trên phông
@@ -226,8 +227,8 @@ export function initSanKhau(ctx) {
   }
   // ---------- xem chung (sk_chung.js) ----------
   const docChu = a => (Array.isArray(a) ? { tren: String(a[0] ?? '').slice(0, 60), to: String(a[1] ?? '').slice(0, 40), duoi: String(a[2] ?? '').slice(0, 60) } : {});
-  const mayVideo = () => { const y = yt?.may; if (yt?.co) return y?.getPlayerState ? { st: y.getPlayerState(), vt: () => y.getCurrentTime() || 0, chay: () => y.playVideo(), nghi: () => y.pauseVideo(), tua: t => y.seekTo(Math.max(0, t), true), nhanh: v => y.setPlaybackRate(v) } : null;
-    return video && nguon ? { st: video.paused || video.ended ? 2 : video.readyState > 2 ? 1 : 3, vt: () => video.currentTime, chay: () => video.play().catch(() => {}), nghi: () => video.pause(), tua: t => { video.currentTime = Math.max(0, t); }, nhanh: v => { video.playbackRate = v; } } : null; };
+  const mayVideo = () => { const y = yt?.may; if (yt?.co) return y?.getPlayerState ? { st: y.getPlayerState(), vt: () => y.getCurrentTime() || 0, dai: y.getDuration?.() || 0, ten: y.getVideoData?.()?.title || '', chay: () => y.playVideo(), nghi: () => y.pauseVideo(), tua: t => y.seekTo(Math.max(0, t), true), nhanh: v => y.setPlaybackRate(v) } : null;
+    return video && nguon ? { st: video.paused || video.ended ? 2 : video.readyState > 2 ? 1 : 3, vt: () => video.currentTime, dai: video.duration || 0, ten: '', chay: () => video.play().catch(() => {}), nghi: () => video.pause(), tua: t => { video.currentTime = Math.max(0, t); }, nhanh: v => { video.playbackRate = v; } } : null; };
   const theo = taoTheo(() => CH.gio());
   function docTrangThai(cu) {   // mình là người mở : trạng thái gửi đi
     if (cu.c === 'video') { const v = nguon && linkChung(nguon) ? nguon : null; if (v !== (cu.v ?? null)) { const m = v && mayVideo(); if (v && ![1, 2].includes(m?.st)) return {}; theo.lai(); return { v, rieng: nguon && !v ? 1 : null, tt: m ? m.st : null, vt: m ? m.vt() : null, t: m ? CH.gio() : null }; }   // có hình rồi mới báo, để máy người xem mở đúng chỗ
@@ -297,7 +298,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
 @media (max-width:760px){#skP{width:calc(100vw - 12px);bottom:6px;padding:8px 10px}body.sk #cot,body.sk #btnShow{bottom:auto}body.sk #touch{bottom:calc(var(--skh,200px) + 16px)}body.sk[data-sk=chup] #skNut{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}body.sk[data-sk=chup] #skNut button{flex:0 0 auto}body.sk[data-sk=gameshow] #cot,body.sk[data-sk=gameshow] #btnShow,body.sk[data-sk=chup] #cot,body.sk[data-sk=chup] #btnShow{display:none!important}body.sk #btnShow{top:10px}body.sk #cot{top:52px}#skCau{font-size:17px}#skNoi{font-size:15px}}
 @media (max-height:460px){body.sk:not(.skan) #touch,body.sk[data-sk=gameshow] #touch{display:none!important}body.skan #touch{right:84px;bottom:14px}body.sk[data-sk=chup] #skNut{flex-wrap:nowrap;overflow-x:auto}body.sk[data-sk=chup] #skNut button{flex:0 0 auto}body.sk[data-sk=chup] #skNoi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}#skP{padding:6px 10px;bottom:4px;width:min(640px,calc(100vw - 130px))}#skCau{font-size:16px;margin:2px 0 5px}#skTl{gap:5px}#skTl button{min-height:40px;font-size:14px;padding:3px 10px}#skNoi{font-size:14px;margin:2px 0}#skNut button{background:#2a45aa}#skNut .chu{min-height:34px;min-width:33px}}
 `; document.head.append(css);
-  document.body.insertAdjacentHTML('beforeend', `<div id="skP" role="region" aria-label="Sân khấu"><div id="skDau"><span id="skTen"></span><span id="skDiem"></span><span class="xa"><button type="button" id="skTiep" style="display:none">Tiếp ▸</button><button type="button" id="skGiong" title="Giọng đọc"></button><button type="button" id="skAn" title="Ẩn bảng này để nhìn cho rõ">▾ Ẩn</button><button type="button" id="skThoat">✕ Thoát</button></span></div>
+  document.body.insertAdjacentHTML('beforeend', `<div id="skP" role="region" aria-label="Sân khấu"><div id="skDau"><span id="skTen"></span><span id="skDiem"></span><span class="xa"><button type="button" id="skTiep" style="display:none">Tiếp ▸</button><button type="button" id="skGiong" title="Giọng đọc"></button><button type="button" id="skVo" title="Tiếng vỗ tay, reo hò" aria-label="Tiếng vỗ tay, reo hò">👏</button><button type="button" id="skAn" title="Ẩn bảng này để nhìn cho rõ">▾ Ẩn</button><button type="button" id="skThoat">✕ Thoát</button></span></div>
   <div id="skGio"><i></i></div><div id="skNoi" aria-live="polite"></div><div id="skO"></div><div id="skCau"></div><div id="skTl"></div><div id="skNut"></div><button type="button" id="skHien">▴ Hiện bảng</button></div>
 <div class="mod" id="skBox"><div class="card"><h2>🎭 Sân khấu trường</h2><p class="note">Mái che, giàn đèn, phông và khán giả chỉ hiện ra khi có chương trình. Trời chuyển sang hoàng hôn.</p>
   <div class="ds"><button type="button" data-ct="gameshow"><span>🎤</span>Đêm hội tri thức<small>gameshow 3 vòng, tối đa 4 người thi: khởi động, ô chữ và chiếc nón, về đích</small></button><button type="button" data-ct="chup"><span>📸</span>Chụp ảnh kỉ niệm<small>ảnh chung ghép dần, mỗi người tự đứng vào</small></button><button type="button" data-ct="canhac"><span>🎵</span>Ca nhạc<small>đèn màu nhấp nháy theo nhịp</small></button><button type="button" data-ct="le"><span>🎓</span>Buổi lễ<small>tổng kết, khai giảng: sửa chữ trên phông</small></button><button type="button" data-ct="video"><span>🎬</span>Chiếu video<small>phông xanh thành màn hình</small></button></div>
@@ -316,17 +317,19 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   for (const n of ['skTl', 'skNut', 'skO']) new MutationObserver(goiBang).observe($(n), { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
   $('skThoat').addEventListener('click', () => tat()); $('skTiep').addEventListener('click', () => bo?.());
   const veGiong = () => { $('skGiong').textContent = REG.giong ? '🔊' : '🔇'; }; veGiong(); $('skGiong').addEventListener('click', () => { REG.giong = !REG.giong; luu(); veGiong(); if (!REG.giong) window.speechSynthesis?.cancel(); });
+  const veVo = () => { const b = $('skVo'); b.style.opacity = REG.voTay ? '' : '.55'; b.style.background = REG.voTay ? '' : 'linear-gradient(to top right, transparent 46%, #ff5a5a 46% 54%, transparent 54%)'; b.setAttribute('aria-pressed', REG.voTay); AM.khanGia(REG.voTay); }; veVo(); $('skVo').addEventListener('click', () => { REG.voTay = !REG.voTay; luu(); veVo(); });
+  const PH = initPhim({ ctx, $, mayVideo, nguon: () => nguon, chieuLink, laKhach: () => !!khach });
   const TENCT = { gameshow: '🎤 Đêm hội tri thức', canhac: '🎵 Ca nhạc', le: '🎓 Buổi lễ', video: '🎬 Chiếu video', chup: '📸 Chụp ảnh kỉ niệm' };
   function phanUI() {   // phần nút riêng của mỗi chương trình
     $('skTen').textContent = TENCT[ct] || ''; $('skDiem').textContent = ''; $('skNoi').textContent = ''; $('skCau').style.display = 'none'; $('skTl').textContent = ''; $('skO').style.display = 'none'; $('skGio').style.display = 'none'; const N = $('skNut'); N.textContent = '';
-    if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (ct === 'video') { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); } return; }
+    if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (ct === 'video') { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); PH.gan(N); } return; }
     if (ct === 'canhac') { N.innerHTML = '<label>Nhịp đèn <input type="range" id="skBpm" min="60" max="170" step="1"></label><output id="skBpmV"></output><button type="button" id="skGo">🥁 Gõ theo nhịp</button><button type="button" id="skNhacNen">🎹 Nhạc nền</button><button type="button" id="skLoa">📻 Loa trường</button>';
       const v = () => { $('skBpm').value = REG.bpm; $('skBpmV').textContent = Math.round(REG.bpm) + ' nhịp/phút'; }; v(); $('skBpm').addEventListener('input', e => { REG.bpm = +e.target.value; v(); luu(); });
       let g = []; $('skGo').addEventListener('click', () => { const n = performance.now(); g = g.filter(x => n - x < 4000); g.push(n); if (g.length > 2) { REG.bpm = Math.min(170, Math.max(60, 60000 * (g.length - 1) / (n - g[0]))); v(); luu(); } den.nhip = Math.round(den.nhip); });
       $('skNhacNen').addEventListener('click', () => (NHAC.chay ? NHAC.tat() : NHAC.bat())); $('skLoa').addEventListener('click', () => { NHAC.tat(); window.__nhac?.mo?.(); }); }
     if (ct === 'video') { N.innerHTML = '<label class="nut" style="cursor:pointer;background:#2a45aa;border-radius:10px;padding:9px 14px">📁 Chọn video trong máy<input type="file" id="skF" accept="video/*" hidden></label><input type="text" id="skUrl" placeholder="hoặc dán link YouTube, Dropbox, .mp4"><button type="button" id="skMo">Chiếu</button><button type="button" id="skDungV">⏯</button>';
       $('skNoi').textContent = 'Dán link YouTube hoặc chọn video trong máy. Phím P: phát / dừng. ' + (CH.toi ? 'Ai trong trường cũng vào xem được.' : 'Chỉ mình bạn xem thấy.');
-      $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) chieu(URL.createObjectURL(f)); }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', phatDung); }
+      $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) chieu(URL.createObjectURL(f)); }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', phatDung); PH.gan(N); }
   }
   const LOI_YT = { cam: ['Video này không cho chiếu ở trang khác', 'Chủ video đã khóa. Bạn thử video khác nhé.'], hong: ['Không mở được video này', 'Link sai, hoặc video đã bị xóa'] };
   const phatDung = () => { if (yt?.co) yt.dung(); else if (video) video.paused ? video.play() : video.pause(); };

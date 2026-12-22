@@ -152,6 +152,8 @@
           }
         }
       }
-    }
-  }
+    },
+"phim":{".read":"auth != null","$id":{".write":"auth != null && root.child('khoa').exists() && root.child('quanly').child(auth.uid).val() == root.child('khoa').val()",".validate":"$id.length <= 24 && newData.hasChildren(['l','ten','t'])","l":{".validate":"newData.isString() && newData.val().length <= 400 && (newData.val().matches(/^yt:[A-Za-z0-9_-]+$/) || newData.val().beginsWith('https://'))"},"ten":{".validate":"newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"},"t":{".validate":"newData.isNumber()"},"$khac":{".validate":false}}},
+"quanly":{"$uid":{".write":"auth != null && auth.uid == $uid && (!newData.exists() || (root.child('khoa').exists() && newData.val() == root.child('khoa').val()))"}}
+}
 }
