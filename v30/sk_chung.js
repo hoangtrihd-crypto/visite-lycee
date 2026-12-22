@@ -11,7 +11,7 @@ const TEN = { video: ['🎬', 'đang chiếu video'], canhac: ['🎵', 'đang m�
 export const linkChung = u => { if (/^yt:[\w-]{11}$/.test(u)) return true; try { const L = new URL(u); return L.protocol === 'https:' && /(^|\.)(dropbox|dropboxusercontent)\.com$/.test(L.hostname); } catch { return false; } };   // người xem chỉ mở link của YouTube và Dropbox
 
 export function initChung(o) {   // o : { ctx, REG, $, luu, ct(), batDau, tat, docTrangThai(sk) (người mở), apDung(sk, moi) (người xem) }
-  const { ctx, $, REG } = o; let toi = null, chu = null, rieng = false, them = {}, dsCu = '', va = 0, idXem = 0, matTu = 0, boQua = new Set(), hienTu = 0, dangMoi = null;
+  const { ctx, $, REG } = o; let toi = null, chu = null, rieng = false, them = {}, dsCu = '', idXem = 0, matTu = 0, boQua = new Set(), hienTu = 0, dangMoi = null;
   const MU = () => ctx.MU?.(), gio = () => MU()?.R?.heure?.() ?? Date.now(), ten = u => String(MU()?.autres.get(u)?.d?.nom || 'Một bạn').slice(0, 24);
   const cua = u => { const s = MU()?.autres.get(u)?.d?.sk; return s && TEN[s.c] && typeof s.id === 'number' ? s : null; };
   const cacCt = () => { const L = []; for (const u of MU()?.autres.keys() || []) { const s = cua(u); if (s) L.push([u, s]); } return L.sort((a, b) => a[1].id - b[1].id); };
@@ -57,7 +57,7 @@ body.cb #skMoi,body.dc #skMoi,body.ct #skMoi,body.baiOn #skMoi,body.xemCS #skMoi
   // gameshow nhiều người
   const xinChoi = () => { const M = MU(), L = []; if (toi && M?.R) for (const [u, a] of M.autres) if (a.d?.sk?.xem === M.uid && a.d.sk.choi) L.push({ uid: u, ten: ten(u), luc: +a.d.sk.choi || 0 }); return L.sort((a, b) => a.luc - b.luc); };
   const traLoi = u => { const s = MU()?.autres.get(u)?.d?.sk; return s && s.k != null ? s : null; };
-  return { cacCt, vaTuong() { const n = performance.now(); if (n - va < 4000) return; va = n; const d = cacCt()[0]; if (!d) return; for (const [, s] of cacCt()) boQua.delete(s.id); hienTu = n; ctx.indice('Khu sân khấu đang có chương trình. Bấm « Vào xem » để vào.', 3000); }, xinChoi, traLoi, xin: v => { if (v === true) them = { choi: gio() }; else if (v === false) them = {}; return !!them.choi; }, gui: (k, c, luc) => { them = { ...them, k, c, luc: Math.round(luc * 100) / 100 }; }, mo, dong, gio, ten, get toi() { return toi; }, get chu() { return chu; }, trangThai: () => (chu ? cua(chu) : null) };
+  return { cacCt, xinChoi, traLoi, xin: v => { if (v === true) them = { choi: gio() }; else if (v === false) them = {}; return !!them.choi; }, gui: (k, c, luc) => { them = { ...them, k, c, luc: Math.round(luc * 100) / 100 }; }, mo, dong, gio, ten, get toi() { return toi; }, get chu() { return chu; }, trangThai: () => (chu ? cua(chu) : null) };
 }
 
 // giữ video của người xem khớp với người mở. may() → { st, vt(), chay(), nghi(), tua(s), nhanh(v) } | null

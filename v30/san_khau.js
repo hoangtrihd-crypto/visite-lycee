@@ -24,7 +24,7 @@ export function initSanKhau(ctx) {
   const REG = { khan: MOBILE ? 120 : 260, giong: true, voTay: true, bpm: 118, chu: {} };
   try { Object.assign(REG, JSON.parse(localStorage.getItem('lycee-sankhau') || '{}')); } catch {}
   const luu = () => { try { localStorage.setItem('lycee-sankhau', JSON.stringify(REG)); } catch {} };
-  let ct = null, k = 0, kDich = 0, kg = null, nhom = null, V = null, phong = null, tg = 0, manHinh = 0, dangTai = null, video = null, yt = null, luot = 0, AC = null, CH = null, khach = null, nguon = null, hinh = null, loiMc = [0, ''], chuKhach = null, dangChoi = false, truocKhi = null, trongTu = 0;   // truocKhi : chỗ đứng trước khi vào chương trình ; dangChoi : khách ngồi ghế thi gameshow ; khach : uid người mở (khi mình là người xem) ; nguon : link đang chiếu ; hinh : hình cuối trên phông
+  let ct = null, k = 0, kDich = 0, kg = null, nhom = null, V = null, phong = null, tg = 0, manHinh = 0, dangTai = null, video = null, yt = null, luot = 0, AC = null, CH = null, khach = null, nguon = null, hinh = null, loiMc = [0, ''], chuKhach = null, dangChoi = false, truocKhi = null;   // truocKhi : chỗ đứng trước khi vào chương trình ; dangChoi : khách ngồi ghế thi gameshow ; khach : uid người mở (khi mình là người xem) ; nguon : link đang chiếu ; hinh : hình cuối trên phông
   const nguoi = [], cho_ = [], den = { kieu: 'thuong', t: 0, nhay: 0 };
 
   // ================= dựng sân khấu =================
@@ -212,18 +212,11 @@ export function initSanKhau(ctx) {
       yaw = Math.atan2((CHO.man.y0 + CHO.man.y1) / 2 - p[1], CHO.man.x - p[0]) / RAD;
     } P.pos = [p[0], p[1], p[2] + EXT[2] + 1]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = yaw; P.pitch = pitch; }
   const mcShow = () => themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6, couleurs: { haut: '#d5274a', bas: null, chaussures: null } }, CHO.mc, 180, { coMic: true });
-  // ---------- tường vô hình : người không tham gia không vào khu sân khấu ; người xem không lên sân khấu ----------
-  const VUNG = { x0: -830, x1: -60, y0: 405, y1: 1110 }, trong = (p, v = VUNG) => p[0] > v.x0 && p[0] < v.x1 && p[1] > v.y0 && p[1] < v.y1 && p[2] < 280, BUC = { x0: -345, x1: -60, y0: 394, y1: 1127 };
+  // ---------- tường vô hình : chỉ có trong thế giới của chương trình, người xem không lên sân khấu. Người ở thế giới chung đi lại tự do ----------
+  const trong = (p, v) => p[0] > v.x0 && p[0] < v.x1 && p[1] > v.y0 && p[1] < v.y1 && p[2] < 280, BUC = { x0: -345, x1: -60, y0: 394, y1: 1127 };
   function chan(cu) {   // cu : chỗ đứng trước bước đi này
-    let v = null; if (!ct) { if (CH.cacCt().length) v = VUNG; } else if (khach && !dangChoi) v = BUC;
-    if (!v) { trongTu = 0; return; }
-    if (!trong(P.pos, v)) { trongTu = 0; return; }
-    if (!trong(cu, v)) {   // sắp bước vào : trượt dọc theo tường
-      const a = [P.pos[0], cu[1], P.pos[2]], b = [cu[0], P.pos[1], P.pos[2]]; if (!trong(a, v)) { P.pos[1] = cu[1]; P.vel[1] = 0; } else if (!trong(b, v)) { P.pos[0] = cu[0]; P.vel[0] = 0; } else { P.pos[0] = cu[0]; P.pos[1] = cu[1]; P.vel[0] = P.vel[1] = 0; }
-      if (!ct) CH.vaTuong(); return;
-    }
-    if (ct) return; const n = performance.now(); if (!trongTu) { trongTu = n; CH.vaTuong(); ctx.indice('Khu sân khấu sắp có chương trình. Bấm « Vào xem », hoặc bạn sẽ được đưa ra ngoài.', 6000); }
-    else if (n - trongTu > 8000) { trongTu = 0; let p = null; for (const y of [0, 80, -80, 200, -200, 350, -350, 500, -500]) if (!p && P.pos[1] + y > 430 && P.pos[1] + y < 1090) p = ctx.choTrong([VUNG.x0 - 90, P.pos[1] + y, 22 + EXT[2] + 5], 70); if (p) { P.pos = p; P.vel = [0, 0, 0]; P.eyeZ = p[2]; } }
+    if (!ct || !khach || dangChoi || !trong(P.pos, BUC) || trong(cu, BUC)) return;   // sắp bước lên sân khấu : trượt dọc theo tường
+    const a = [P.pos[0], cu[1], P.pos[2]], b = [cu[0], P.pos[1], P.pos[2]]; if (!trong(a, BUC)) { P.pos[1] = cu[1]; P.vel[1] = 0; } else if (!trong(b, BUC)) { P.pos[0] = cu[0]; P.vel[0] = 0; } else { P.pos[0] = cu[0]; P.pos[1] = cu[1]; P.vel[0] = P.vel[1] = 0; }
   }
   // ---------- xem chung (sk_chung.js) ----------
   const docChu = a => (Array.isArray(a) ? { tren: String(a[0] ?? '').slice(0, 60), to: String(a[1] ?? '').slice(0, 40), duoi: String(a[2] ?? '').slice(0, 60) } : {});
@@ -370,5 +363,5 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   AC = initAnhChung({ ...ctx, S, batDau, RAD, giu: l => l === luot, phongVe: p => { phong.phong(p); manHinh = 0; }, datToi: v => { kDich = v ? 1 : 0; } });
   CH = initChung({ ctx, REG, $, luu, ct: () => ct, batDau, tat, docTrangThai, apDung, ranh: () => !!AV.lib && !ctx.vr.on && !!MU_()?.daVao && $('ov').style.display === 'none' && !coBang(),
     soNguoi: n => { const t = (TENCT[ct] || '') + (n ? ` · 👥 ${n} người cùng xem` : ''); if ($('skTen').textContent !== t) $('skTen').textContent = t; } });
-  return { CH, theo, chan, VUNG, image, anhSang, tat, phim, batDau, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && (!khach || dangChoi); }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; } };
+  return { CH, theo, chan, image, anhSang, tat, phim, batDau, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && (!khach || dangChoi); }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; } };
 }

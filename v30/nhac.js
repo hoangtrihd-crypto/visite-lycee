@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import * as AM from './nhac_am.js';
 import { taoLoa, LOA } from './nhac_loa.js';
+import { taoTroi } from './nhac_troi.js';
 
 const G = await new Promise(r => { const f = () => window.__game?.GIU ? r(window.__game) : setTimeout(f, 200); f(); });
 const $ = id => document.getElementById(id);
@@ -19,7 +20,7 @@ const phut = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 const sach = (s, n) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, n);
 
 // ================= loa 3D =================
-const loa = taoLoa(); G.world.parent.add(loa);
+const loa = taoLoa(); G.world.parent.add(loa); const troi = taoTroi(G);   // YouTube chiếu trên màn hình nhỏ trên trời
 const L3 = new THREE.Vector3(LOA.x, LOA.z, -LOA.y), hopLoa = new THREE.Box3().setFromCenterAndSize(L3, new THREE.Vector3(45, 45, 45));
 const _p = new THREE.Vector3();
 G.GIU.them({ cham: tia => { const q = tia.intersectBox(hopLoa, _p); return q ? Math.max(0, q.distanceTo(tia.origin) - 15) : null; }, muc: () => [{ nhan: '📻 Gửi bài hát lên loa trường', lam: () => mo() }] });
@@ -102,17 +103,17 @@ async function napYT() {
   if (!window.YT?.Player) throw Error('mang');
 }
 // mỗi máy phát : { vol(0…1), vt() → giây | Promise, tua(giây), dung() } ; onLoi(mã)
-async function mayYT(cho, v, tu, { chay = true, onLoi, onSan, onChay } = {}) {
+async function mayYT(cho, v, tu, { chay = true, onLoi, onSan, onChay, co = [200, 200] } = {}) {
   await napYT();
   const d = document.createElement('div'); cho.append(d);
   const p = await new Promise((ok, ko) => {
-    const y = new YT.Player(d, { width: 200, height: 200, videoId: v, playerVars: { playsinline: 1, rel: 0, start: Math.floor(tu), autoplay: 0 },
+    const y = new YT.Player(d, { width: co[0], height: co[1], videoId: v, playerVars: { playsinline: 1, rel: 0, start: Math.floor(tu), autoplay: 0 },
       events: { onReady: () => ok(y), onError: e => { onLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); ko(Error('yt' + e.data)); }, onStateChange: e => { if (e.data === 1) onChay?.(); } } });
     setTimeout(() => ko(Error('cham')), 15000);
   });
   onSan?.({ d: p.getDuration(), ten: p.getVideoData?.()?.title, live: p.getVideoData?.()?.isLive });
   if (chay) p.playVideo();
-  return { vol: x => p.setVolume(Math.round(x * 100)), vt: () => (p.getPlayerState() === 1 ? p.getCurrentTime() : null), tua: s => p.seekTo(s, true), dung() { try { p.destroy(); } catch {} cho.textContent = ''; } };
+  return { chay: () => p.playVideo(), vol: x => p.setVolume(Math.round(x * 100)), vt: () => (p.getPlayerState() === 1 ? p.getCurrentTime() : null), tua: s => p.seekTo(s, true), dung() { try { p.destroy(); } catch {} cho.textContent = ''; } };
 }
 async function maySC(cho, v, tu, { chay = true, onLoi, onSan, onChay } = {}) {
   await napScript('https://w.soundcloud.com/player/api.js');
@@ -158,7 +159,7 @@ css.textContent = `
 #nhacMini .t{flex:1;min-width:0;padding:3px 4px 3px 9px;text-align:left;font:inherit;color:#fff;touch-action:none}
 #nhacMini .t b,#nhacMini .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nhacMini .t b{color:var(--yel);font-weight:600}#nhacMini .t small{font-size:11px;opacity:.9}
-/* SoundCloud : đã phát thì chỉ còn một vạch mảnh, trong suốt. Khung YouTube phải để nguyên 200 × 200, không che, không làm mờ (luật của YouTube) */
+/* SoundCloud : đã phát thì chỉ còn một vạch mảnh, trong suốt. YouTube thì chiếu trên màn hình trên trời (nhac_troi.js) */
 #nhacMini.gon #nhacKhung{height:20px;overflow:hidden;opacity:.4}#nhacMini.gon #nhacKhung iframe{height:20px}
 #nhacKhung:empty{display:none}
 #nhacKhung iframe{display:block;border:0;width:200px}
@@ -354,7 +355,7 @@ function denLoa() {
 }
 $('nhacDen').onclick = () => { tb.classList.remove('on'); denLoa(); };
 $('nhacDi').onclick = () => { dong(); denLoa(); };
-$('nhacT').onclick = () => { if (!vuaKeo) mo(); };
+$('nhacT').onclick = () => { if (vuaKeo) return; if (phat?.l === 'yt' && phat.may && !phat.chay) phat.may.chay(); else mo(); };
 // kéo thanh tên bài để dời khung, nhớ chỗ cho lần sau
 let keo = null, vuaKeo = false;
 function datCho() {
@@ -400,11 +401,11 @@ const trongKinh = () => G.vr?.on || G.vr?.cb;
 function tatPhat() { phat?.may?.dung(); phat = null; $('nhacKhung').textContent = ''; }
 async function batPhat(b) {
   const p = phat = { id: b.id, may: null, l: b.n.l, khung: b.n.l !== 'mp3', chay: false, tMo: performance.now(), loi: false };
-  veMini(b);   // khung YouTube phải hiện ra trước khi phát (luật của YouTube)
+  veMini(b);
   const tuDe = () => Math.max(0, (gio() - b.bat) / 1000);
   try {
     const o = { onChay: () => { p.chay = true; } };
-    const may = b.n.l === 'yt' ? await mayYT($('nhacKhung'), b.n.v, tuDe(), o) : b.n.l === 'sc' ? await maySC($('nhacKhung'), b.n.v, tuDe(), o) : await mayMp3(b.n.v, tuDe);
+    const may = b.n.l === 'yt' ? await mayYT(troi.hop, b.n.v, tuDe(), { ...o, co: [960, 540] }) : b.n.l === 'sc' ? await maySC($('nhacKhung'), b.n.v, tuDe(), o) : await mayMp3(b.n.v, tuDe);
     if (phat !== p) return may.dung();
     p.may = may; if (b.n.l === 'mp3') p.chay = true;
     may.vol(amLuong());
@@ -443,7 +444,7 @@ function veMini(b) {
   const n = gio(), dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   dat(mini.querySelector('.t b'), '🎵 ' + sach(b.n.ten, 80));
   const im = phat && !phat.loi && !phat.chay && phat.khung && performance.now() - phat.tMo > 5000;
-  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? 'Bấm ▶ trong khung để nghe' : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
+  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
   dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
 }
 for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); }, true);
@@ -452,6 +453,7 @@ let volTruoc = -1, tVol = 0;
 addEventListener('frame', () => {
   const now = performance.now(); doNghe(now);
   const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 150) loa.userData.image(now / 1000, chay);
+  troi.image(b && vaoRoi && !CFG.tat && nghe.d < XA + 15 ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, phat?.l === 'yt' && !phat.loi, G.vr?.on || G.vr?.cb || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'));
   if (now - tVol < 80) return; tVol = now;
   const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
   AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });

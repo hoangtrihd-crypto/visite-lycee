@@ -77,7 +77,9 @@ export function taoYT({ camera, canvas, goc }) {
     s.left = cat.left + 'px'; s.top = cat.top + 'px'; s.width = cat.width + 'px'; s.height = cat.height + 'px';
     o.hop.style.transform = `matrix3d(${[X(u), Y(u), 0, u.w, X(v), Y(v), 0, v.w, 0, 0, k, 0, X(a), Y(a), 0, a.w].map(n => (n / k).toFixed(9)).join(',')})`;
   }
-  return { chieu, tat, chiaDoi, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
+  // màn hình di động (nhac_troi.js) : đổi ba góc
+  function datGoc([a_, b_, c_]) { A.copy(a_); U.copy(b_).sub(a_).divideScalar(W); V.copy(c_).sub(a_).divideScalar(H); mat.crossVectors(V, U).normalize(); }
+  return { chieu, tat, chiaDoi, datGoc, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
     dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
     get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };
 }

@@ -115,3 +115,5 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - `sk_phim.js` : barre de temps et ±10 s (seul l'hôte ; les spectateurs suivent), liens enregistrés par navigateur (`lycee-phim`), liste commune de l'école.
 - Liste commune = `v30/phim_truong.json` (`[{ "l": "yt:ID", "ten": "Titre" }]`) + Firebase `phim/`. Écriture réservée aux gestionnaires : `khoa` (code choisi par LE, créé à la main dans la console, illisible par tous) puis `quanly/{uid}`. Changer `khoa` retire tous les droits. Règles : `outils/firebase/rules_v30_ngan.json`.
 - 👏 coupe seulement les applaudissements et les cris du public.
+- Haut-parleur de l'école : la vidéo YouTube passe sur un petit écran dans le ciel (`nhac_troi.js`, direction fixe sud-ouest, 31° de haut), masqué quand un toit ou un mur le cache.
+- Le mur invisible n'existe plus que dans le monde d'un programme (spectateurs hors de la scène) ; dans le monde commun, la cour reste libre.
