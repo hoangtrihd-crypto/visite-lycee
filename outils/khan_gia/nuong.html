@@ -1,0 +1,47 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../../lib/three.module.min.js"}}</script>
+<script type="module">
+// Nướng khán giả : mỗi kiểu người ngồi ghế đẩu, 4 tư thế (nghỉ, vỗ tay mở, vỗ tay khép, giơ tay), lấy từ nhân vật của game (v30/perso.js)
+import * as THREE from 'three';
+import { chargerBiblio, construire, DEFAUT } from '../../v30/perso.js';
+import { T, xuong, tay, ngoi, xoayOs, TRAI, LEN } from '../../v30/tu_the.js';
+const lib = await chargerBiblio('../../v9/perso/', null, '../../v16/perso/');
+const KIEU = [
+  { ten: 'nam1', corps: 'garcon', tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.66 },
+  { ten: 'nam2', corps: 'garcon', tete: 'garcon2', haut: 'garcon', bas: 'garcon', chaussures: 'garcon2', taille: 1.68 },
+  { ten: 'nu1', corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.56, nu: true },
+  { ten: 'nu2', corps: 'fille', tete: 'fille', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.56, nu: true },
+  { ten: 'nam3', corps: 'garcon2', tete: 'garcon2', haut: 'garcon2', bas: 'garcon2', chaussures: 'garcon2', taille: 1.66 },
+];
+const BO = ['garcon', 'garcon2', 'fille'], GHE = 0.3;
+const TAY = {
+  nam: [[[0.35, -1, 0.12], [0.75, -0.35, -0.35]], [[0.45, -0.85, 0.25], [0.8, 0.45, -0.12]], [[0.5, -0.85, 0.12], [0.75, 0.5, -0.42]], [[0.25, 0.9, 0.45], [0.1, 1, 0.12]]],
+  nu: [[[0.25, -1, 0.05], [0.9, -0.3, -0.42]], [[0.4, -0.9, 0.2], [0.8, 0.5, -0.1]], [[0.45, -0.9, 0.08], [0.75, 0.55, -0.4]], [[0.3, 0.75, 0.4], [0.15, 1, 0.05]]],
+};
+window.nuong = () => KIEU.map(k => {
+  const p = construire(lib, { ...DEFAUT, ...k, couleurs: {} }, { unite: 1 }), o = p.objet, racine = o.children[0], sc = new THREE.Scene(); sc.add(o);
+  const os = xuong(o), pos = [], v = new THREE.Vector3(); let uv, bo, ao, idx, dau0, noms = [];
+  for (let t = 0; t < 4; t++) {
+    p.maj(0.001, 0); racine.position.y = 0; o.updateMatrixWorld(true);
+    ngoi(o, os, { nu: k.nu, ghe: GHE });
+    for (const c of ['L', 'R']) tay(o, os, c, ...TAY[k.nu ? 'nu' : 'nam'][t]);
+    if (t === 3) xoayOs(o, os.Head, TRAI, -0.12);
+    o.updateMatrixWorld(true);
+    os.L_Thigh.getWorldPosition(v); racine.position.y += (GHE + 0.075 - v.y) / o.scale.y;
+    const hx = v.x, hz = v.z; o.updateMatrixWorld(true);
+    const P = []; uv = []; bo = []; ao = []; idx = []; let goc = 0;
+    for (const m of p.meshes) {
+      m.skeleton.update(); const g = m.geometry, n = g.attributes.position.count, dung = new Map(), ix = g.index.array;
+      const q = { tete: 0, haut: 1, bas: 2, chaussures: 3 }[m.name];
+      const b = BO.indexOf(k[m.name]);
+      for (const i of ix) { let j = dung.get(i); if (j === undefined) { j = goc++; dung.set(i, j); m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); P.push(v.x - hx, v.y, v.z); uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i)); bo.push(b); ao.push(q); } idx.push(j); }
+    }
+    // tóc đuôi ngựa có đỉnh ăn theo xương tay : giơ tay là kéo thành vệt đen → cả đầu đi cứng theo xương đầu
+    const dau = os.Head.matrixWorld.clone().premultiply(new THREE.Matrix4().makeTranslation(-hx, 0, -hz));
+    if (!t) dau0 = dau.clone().invert(); else { const mt = dau.multiply(dau0); for (let i = 0; i < ao.length; i++) if (ao[i] === 0) { v.fromArray(pos[0], i * 3).applyMatrix4(mt); v.toArray(P, i * 3); } }
+    pos.push(P);
+  }
+  return { ten: k.ten, pos, uv, bo, ao, idx };
+});
+window.anh = () => BO.map(b => { const im = lib.modeles[b].map.image, c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 512, 512); return c.toDataURL('image/png'); });
+window.sanSang = true;
+</script>

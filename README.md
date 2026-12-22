@@ -97,3 +97,13 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 ## v11 — cờ tướng dans la map
 
 `v11/` = la v9 (visite + đá cầu) + cờ tướng n'importe où : touche **C** ou « ♟ Đánh cờ ở đây » → table, deux tabourets et bàn cờ (décor et règles de `v10/`) posés devant soi (refus si moins de ~2 m libres). Mon personnage et l'adversaire (ordinateur ou 2e joueur sur la même machine) sont assis (pose par orientation des os, bras qui va jouer la pièce). « Đứng dậy » : la table et les deux joueurs restent en place, la partie est gardée (`localStorage` `cotuong-v11-ban`) ; revenir près et appuyer sur C pour se rasseoir. Code : `v11/cotuong_map.js`.
+
+## v30 — sân khấu trường (la scène de l'école)
+
+`/v30/` = v29 + une scène devant le mur bleu de la terrasse du mât. Auvent « Tiên học lễ - Hậu học văn », rampe de projecteurs, toile de fond, public et crépuscule n'apparaissent que pendant un programme (☰ → 🎮 Game → Sân khấu).
+
+- `v30/san_khau.js` : décor, projecteurs, crépuscule, présentatrice, programmes (gameshow, ca nhạc, buổi lễ, video, ảnh chung). `sk_phong.js` : toile / écran (canvas 1280×720). `sk_am.js` : sons synthétisés.
+- `v30/do_vui.js` + `v30/cau_hoi.json` : gameshow en 3 manches contre 2 bạn máy. Ajouter une ligne dans `cau_hoi.json` = une question de plus.
+- `v30/anh_chung.js` : photo souvenir commune, complétée au fil des visiteurs. Firebase `anhchung/{id}/tt` et `anhchung/{id}/nguoi/{uid}` ; règles `outils/firebase/rules_v30.json` (version courte à coller : `rules_v30_ngan.json`). Sans ces règles, la photo reste dans le navigateur.
+- `v30/khan_gia.js` + `v30/khan_gia/` : public (personnes 3D allégées de près, images cuites au lancement de loin). Recuire : `outils/khan_gia/nuong.cjs` (serveur local sur 8123, variable `MESHOPT` = chemin de `meshoptimizer/index.js`).
+- Carte, lumières, portes : lues dans `../v14/`, `../v29/cong/`, `../v29/cua/`.
