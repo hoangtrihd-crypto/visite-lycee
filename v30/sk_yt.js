@@ -14,9 +14,9 @@ const napApi = () => api ||= (async () => {
 })().catch(e => { api = null; throw e; });
 
 // ---------- giữ cho trình phát B chạy trùng với A ----------
-const CHAY = 1, DUNG = 2, TAI = 3, LECH_MAX = 0.03, LECH_TUA = 1.2, CUA_SO = 1500;   // giây, giây, ms
+const CHAY = 1, DUNG = 2, TAI = 3, LECH_MAX = 0.012, LECH_TUA = 1.2, CUA_SO = 1500;   // giây, giây, ms
 export function taoDong(A, B) {
-  let mau = [], nghiToi = 0, tre = 0.25, vuaTua = false, chinh = null, tTua = 0; const tt = { lech: null, tua: 0, nan: 0, ls: [] };
+  let mau = [], nghiToi = 0, tre = 0.25, vuaTua = false, chinh = null, tTua = 0, nguong = LECH_MAX, truoc = null; const tt = { lech: null, tua: 0, nan: 0, ls: [] };
   const goc = () => A.getPlaybackRate?.() || 1, xoa = ms => { mau = []; nghiToi = performance.now() + ms; };
   const thoiNan = () => { if (chinh) { clearTimeout(chinh); chinh = null; B.setPlaybackRate(goc()); } };
   function tua(them) { thoiNan(); B.seekTo(A.getCurrentTime() + them, true); tt.tua++; vuaTua = them > 0; tTua = performance.now(); xoa(1200); }
@@ -32,8 +32,10 @@ export function taoDong(A, B) {
     if (mau.length < 7 || n - mau[0][0] < CUA_SO * 0.7) return;
     const l = tt.lech = Math.max(...mau.map(x => x[2])) - Math.max(...mau.map(x => x[1])); tt.ls.push(Math.round(l * 1000)); if (tt.ls.length > 200) tt.ls.shift();
     if (vuaTua) { vuaTua = false; if (Math.abs(l) < 2) tre = Math.min(2, Math.max(0, tre - l)); }   // học thời gian tua của máy này
+    // vừa căn xong mà không khá hơn (máy yếu, giờ báo không đều) : nới ngưỡng, khỏi sửa đi sửa lại mãi
+    if (truoc !== null) { nguong = Math.abs(l) > nguong && Math.abs(l) > truoc * 0.7 ? Math.min(0.06, nguong * 1.6) : Math.max(LECH_MAX, nguong * 0.9); truoc = null; tt.nguong = nguong; }
     if (Math.abs(l) > LECH_TUA) tua(tre);
-    else if (Math.abs(l) > LECH_MAX) { B.setPlaybackRate(v + (l < 0 ? 0.25 : -0.25)); tt.nan++; chinh = setTimeout(() => { chinh = null; B.setPlaybackRate(goc()); xoa(500); }, Math.abs(l) / 0.25 * 1000); }
+    else if (Math.abs(l) > nguong) { truoc = Math.abs(l); B.setPlaybackRate(v + (l < 0 ? 0.25 : -0.25)); tt.nan++; chinh = setTimeout(() => { chinh = null; B.setPlaybackRate(goc()); xoa(500); }, Math.abs(l) / 0.25 * 1000); }
   }
   const iv = setInterval(buoc, 100);
   return { tt, dung() { clearInterval(iv); clearTimeout(chinh); } };
