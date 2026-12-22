@@ -101,9 +101,13 @@ def tam_giac(poly):
 
 
 # ---------- góc mở : mỗi lớp một kiểu ----------
-KIEU_SO = [(178, 0, 178, 0), (0, 0, 0, 0), (178, 0, 0, 0), (0, 95, 0, 80), (92, 0, 88, 0), (90, 88, 0, 30), (178, 0, 0, 110), (35, 20, 60, 0), (0, 0, 0, 120), (62, 58, 178, 0), (105, 25, 15, 0), (0, 40, 178, 0), (20, 0, 95, 80)]
-KIEU_CUA = [(178, 176), (96, 88), (0, 110), (125, 0), (0, 0), (178, 62), (72, 178), (40, 14), (0, 92), (150, 100), (12, 0), (110, 178)]
-KIEU_HE = [(0, 0, 0, 0), (0, 12, 0, 0), (0, 0, 8, 0), (15, 0, 0, 0), (0, 0, 0, 30), (0, 25, 0, 10), (0, 0, 0, 0)]
+# Anh LE : cánh không được vướng lối đi, nên cánh nào cũng gần như khép (≤ 15°) hoặc áp sát tường (≥ 163°) ; lấn ra lối đi tối đa VUONG.
+VUONG = 9.                               # đơn vị Hammer (23 cm)
+KIEU_SO = [(178, 0, 178, 0), (0, 0, 0, 0), (178, 0, 0, 0), (0, 176, 0, 176), (0, 0, 176, 0), (172, 4, 10, 0), (0, 14, 0, 0), (0, 174, 178, 0), (12, 0, 176, 0), (178, 0, 0, 176), (8, 0, 0, 12), (168, 6, 172, 0), (0, 176, 0, 0)]
+KIEU_CUA = [(178, 176), (0, 0), (170, 178), (0, 176), (176, 166), (12, 0), (165, 172), (178, 0), (10, 174), (174, 168), (0, 14), (172, 8)]
+KIEU_HE = [(0, 0, 0, 0), (0, 12, 0, 0), (0, 0, 8, 0), (15, 0, 0, 0), (0, 0, 0, 14), (0, 10, 0, 10), (0, 0, 0, 0)]
+KIEU_HEP = [(0, 0), (178, 0), (14, 0), (0, 176)]
+MAU = {'bac': 'nau', 'tay': 'nau', 'sau': 'nau'}      # tòa nhà dài 3 tầng : nâu cánh gián ; các tòa thấp hơn : trắng sữa
 
 
 def do_vuon(goc, w, n):
@@ -116,22 +120,47 @@ def do_vuon(goc, w, n):
     return r
 
 
+def lan_ra(goc, w, n):
+    """Cánh nhô ra khỏi mặt tường nhiều nhất bao nhiêu."""
+    r = 0.
+    for a in (goc[:len(goc) // 2], goc[len(goc) // 2:]):
+        t = z = 0.
+        for g in a: t += g; z += np.sin(np.radians(t)) * w / n; r = max(r, abs(z))
+    return r
+
+
 def chon_goc(B):
     rnd = random.Random(214); dung = []; dem = {}
     for k, o in enumerate(sorted(B.o, key=lambda o: (str(o['sau'] or ''), o['loai'] == 'D', o['ten'], o['z0'], o['s0']))):
         cua = o['loai'] == 'D'; n = 2 if cua or o['loai'] == 'N' else 4; w = o['s1'] - o['s0']
         ds = (KIEU_CUA if cua else KIEU_HE if o['sau'] == 'mai' else KIEU_SO)[:]; rnd.shuffle(ds); ds.sort(key=lambda g: dem.get(g, 0))
         if o['khoa'] and cua: ds = [(0, 0), (6, 0), (0, 0), (0, 9)]; rnd.shuffle(ds)
-        if n == 2 and not cua: ds = [(0, 0), (95, 20), (30, 0), (90, 90)]; rnd.shuffle(ds)
+        if n == 2 and not cua: ds = KIEU_HEP[:]; rnd.shuffle(ds)
         khoa = tuple(np.round(o['n'], 2)) + (round(o['d']),)
-        for g in ds + [(0,) * n]:
+        def vuong(g):   # chạm tường bên, cánh khác, hoặc che ô cửa bên cạnh
             a, b = do_vuon(g, w, n); lo, hi = o['s0'] - a, o['s1'] + b
-            if (a > 2 and lo < o['gioi'][0] + 1) or (b > 2 and hi > o['gioi'][1] - 1): continue
-            if any(q[0] == khoa and q[1] < hi + 1 and q[2] > lo - 1 and q[3] < o['z1'] and q[4] > o['z0'] for q in dung): continue
-            # cũng không được che ô cửa bên cạnh
-            if any(q is not o and tuple(np.round(q['n'], 2)) + (round(q['d']),) == khoa and q['z0'] < o['z1'] and q['z1'] > o['z0'] and ((a > 2 and q['s1'] <= o['s0'] + 1 and q['s1'] > lo - 3) or (b > 2 and q['s0'] >= o['s1'] - 1 and q['s0'] < hi + 3)) for q in B.o): continue
+            if (a > 2 and lo < o['gioi'][0] + 1) or (b > 2 and hi > o['gioi'][1] - 1): return True
+            if any(q[0] == khoa and q[1] < hi + 1 and q[2] > lo - 1 and q[3] < o['z1'] and q[4] > o['z0'] for q in dung): return True
+            return any(q is not o and tuple(np.round(q['n'], 2)) + (round(q['d']),) == khoa and q['z0'] < o['z1'] and q['z1'] > o['z0'] and ((a > 2 and q['s1'] <= o['s0'] + 1 and q['s1'] > lo - 3) or (b > 2 and q['s0'] >= o['s1'] - 1 and q['s0'] < hi + 3)) for q in B.o)
+        for g in ds + [(0,) * n]:
+            assert lan_ra(g, w, n) <= VUONG, (g, w)
+            if vuong(g): continue
             break
-        o['goc'] = list(g); dem[g] = dem.get(g, 0) + 1; a, b = do_vuon(g, w, n); dung.append((khoa, o['s0'] - a, o['s1'] + b, o['z0'], o['z1']))
+        o['goc'] = list(g); o['mau'] = MAU.get(o['ten'].rstrip('123'), 'trang'); dem[g] = dem.get(g, 0) + 1; a, b = do_vuon(g, w, n); dung.append((khoa, o['s0'] - a, o['s1'] + b, o['z0'], o['z1']))
+
+
+def chon_mo(B):
+    """Góc khi mở hết (phím E) : áp vào tường nếu đủ chỗ, không thì cửa sổ gập đôi, cửa ra vào mở vuông góc."""
+    for o in B.o:
+        n = len(o['goc']); m = n // 2; w = o['s1'] - o['s0']; mo = []
+        for ben in (0, 1):
+            g = (176, 0)[:m] if m == 2 else (176,); a = do_vuon(g + (0,) * m, w, n)[0]; mep = o['s1'] + a if ben else o['s0'] - a
+            hep = mep > o['gioi'][1] - 1 if ben else mep < o['gioi'][0] + 1
+            for q in B.o:   # ô cửa bên cạnh, trên cùng bức tường
+                if q is o or abs(q['d'] - o['d']) > 1 or q['n'] @ o['n'] < .999 or q['z0'] >= o['z1'] or q['z1'] <= o['z0']: continue
+                hep |= (o['s1'] - 1 <= q['s0'] < mep + 1) if ben else (mep - 1 < q['s1'] <= o['s0'] + 1)
+            mo += (0, 176) if hep and m == 2 else (92,) if hep and o['loai'] == 'D' else (0,) if hep else g
+        o['mo'] = mo
 
 
 # ---------- bản đồ trường ----------
@@ -211,7 +240,7 @@ def tinh(m, T):
     B.khoi(N, 320, 832, -320, 0, 56, 64)
     P('truoc1', chu_nhat(712, 8, 1080, 136), 48, 144, shell=False)
 
-    chon_goc(B); wt, ht = dim(XANH)
+    chon_goc(B); chon_mo(B); wt, ht = dim(XANH)
     # 4. mặt trong của phòng, má tường quanh ô cửa, vỏ va chạm
     for r, p in enumerate(B.phong):
         k = len(p['poly']); p['id'] = r

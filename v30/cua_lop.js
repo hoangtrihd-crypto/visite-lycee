@@ -1,6 +1,7 @@
 // v29 (anh LE) : cửa sổ và cửa lớp 3D thay cho cửa vẽ trên tường.
 // Mỗi ô cửa trong cua/cua_lop.json : loai (S, R, H, N = cửa sổ ; D = cửa ra vào), p = giữa mép dưới, n = hướng ra ngoài, w × h, và
 //   goc = góc mở từng cánh (độ). Cửa ra vào : [trái, phải]. Cửa sổ 4 cánh : [trái ngoài, trái trong, phải ngoài, phải trong],
+//   mo = góc khi mở hết, mau = trang (trắng sữa) hoặc nau (nâu cánh gián).
 //   cánh trong gắn vào mép cánh ngoài nên góc của nó tính so với cánh ngoài.
 // Trong game : E = mở / đóng, bấm giữ vào cửa = chỉnh góc từng cánh (nhớ trên máy này). Từ bên ngoài : __cua.dat(i, [góc…]).
 // Mô hình : outils/cua_mo_hinh.py ; tường, phòng, ánh sáng : outils/cua_anh_sang.py.
@@ -8,7 +9,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 
 const G = await new Promise(r => { const f = () => window.__game ? r(window.__game) : setTimeout(f, 200); f(); });
-const M = 39.37, KHO = 'lycee-cua', RAD = Math.PI / 180, XA_GAN = 20 * M, XA_NAN = 6 * M, O = G.CUA.o, N = O.length;
+const M = 39.37, KHO = 'lycee-cua2', RAD = Math.PI / 180, XA_GAN = 20 * M, XA_NAN = 6 * M, O = G.CUA.o, N = O.length;
 const gl = new GLTFLoader(), tl = new THREE.TextureLoader();
 async function lm(f, truc) {
   const t = await tl.loadAsync('../v29/cua/' + f); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
@@ -55,6 +56,8 @@ function vatLieu(m) {
   mat.customProgramCacheKey = () => 'cua_' + m.name;
   return mat;
 }
+// màu sơn gỗ, nhân với màu trắng sữa của mô hình
+const MAU = { trang: new THREE.Color(1, 1, 1), nau: new THREE.Color().setRGB(.28, .095, .04) };
 const MAT = {};
 const nhom = new THREE.Group(); nhom.name = 'cua_lop'; G.world.add(nhom);
 // phần theo khung (khong) và theo cánh (canh) ; canhp = cánh bên phải (tay nắm đối xứng)
@@ -67,6 +70,7 @@ for (const k in LOAI) {
     const c = /canh|nanc/.test(ten) ? LOAI[k].n : 1, mat = MAT[n.material.name] ||= vatLieu(n.material);
     const geo = n.geometry.clone(), a = new THREE.InstancedBufferAttribute(new Float32Array(so * c * 4), 4); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aCua', a);
     const im = new THREE.InstancedMesh(geo, mat, so * c); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; im.name = `${k}_${ten}`;
+    if (n.material.name === 'son') { im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(so * c * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); }
     im.renderOrder = ten.startsWith('kinh') ? .2 : /xa$/.test(ten) && ten.startsWith('nan') ? .1 : 0;
     PHAN[im.name] = im; nhom.add(im);
   }
@@ -100,11 +104,10 @@ let moi = true;   // có cửa vừa đổi
 const dat = (i, goc) => { const x = VAT[i]; x.goc = x.goc.map((g, k) => Math.max(0, Math.min(180, +(goc[k] ?? g)))); xoay(x); moi = true; };
 function chuyen(x, goc) { x.dich = goc; nho[khoaCua(x.o)] = goc; luu(); }
 const dongKin = x => x.dich ? !x.dich.some(g => g > 0) : !x.goc.some(g => g > 20);
-const MO_HET = { D: [100, 100], N: [100, 0], S: [170, 0, 170, 0], R: [170, 0, 170, 0], H: [170, 0, 170, 0] };
 function moDong(x) {
   if (x.o.khoa && x.o.loai === 'D') return G.indice('🔒 Cửa này khóa rồi.');
-  if (x.o.loai === 'D') return chuyen(x, (x.dich || x.goc).some(g => g < 45) ? (x.mac.every(g => g >= 45) ? x.mac : MO_HET.D).slice() : [0, 0]);
-  chuyen(x, dongKin(x) ? (x.mac.some(g => g > 20) ? x.mac : MO_HET[x.o.loai]).slice() : x.goc.map(() => 0));
+  if (x.o.loai === 'D') return chuyen(x, (x.dich || x.goc).some(g => g < 45) ? (x.mac.every(g => g >= 45) ? x.mac : x.o.mo).slice() : [0, 0]);
+  chuyen(x, dongKin(x) ? (x.mac.some(g => g > 20) ? x.mac : x.o.mo).slice() : x.goc.map(() => 0));
 }
 
 // ---------- mỗi khung hình : cánh đang quay, bản nhiều mặt (gần) hay ít mặt (xa) ----------
@@ -112,6 +115,7 @@ const cam = new THREE.Vector3(), huong = new THREE.Vector3(); let dauCu = '', lu
 function ghi(ten, x, m, mo) {
   const im = PHAN[`${x.o.loai}_${ten}`]; if (!im) return;
   const k = im.count++; im.setMatrixAt(k, m); im.geometry.attributes.aCua.setXYZW(k, (x.i + .5) / N, mo, x.n3.x, x.n3.z);
+  if (im.instanceColor) im.setColorAt(k, MAU[x.o.mau] || MAU.trang);
 }
 function ve() {
   const now = performance.now(), dt = Math.min(.1, (now - luc) / 1000); luc = now;
@@ -133,7 +137,7 @@ function ve() {
     for (const t of KHUNG[b]) ghi(nan(t), x, x.khung, 0);
     for (const c of x.canh) for (const t of CANH[b]) if (!(t === 'canh_gan' && c.phai) && !(t === 'canhp_gan' && !c.phai)) ghi(nan(t), x, c.m, c.mo);
   }
-  for (const k in PHAN) { const im = PHAN[k]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aCua.needsUpdate = true; }
+  for (const k in PHAN) { const im = PHAN[k]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aCua.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
 }
 addEventListener('frame', ve);
 
@@ -179,7 +183,7 @@ function moBang(x) {
   const n = document.createElement('div'); n.className = 'nut'; bang.append(n);
   const nut = (ten, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ten; b.addEventListener('click', f); n.append(b); };
   const ca = g => () => { dat(x.i, g); nho[khoaCua(x.o)] = x.goc; luu(); hien(); };
-  nut('Đóng hết', ca(x.goc.map(() => 0))); nut('Mở hết', ca(MO_HET[x.o.loai]));
+  nut('Đóng hết', ca(x.goc.map(() => 0))); nut('Mở hết', ca(x.o.mo));
   nut('Như lúc đầu', () => { dat(x.i, x.mac); delete nho[khoaCua(x.o)]; luu(); hien(); }); nut('Xong', dongBang);
   hien(); bang.classList.add('on'); setTimeout(() => G.libererSouris(), 0);
 }
