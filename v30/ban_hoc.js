@@ -16,6 +16,8 @@ const W = 4096, H = 1323, MAX_NET = 400, MAX_DIEM = 880;
 const BAN = [];
 for (const x of [212, 174, 136, 98]) for (const y of [1403, 1351.5, 1251]) BAN.push({ id: 'b' + (BAN.length + 1), x, y, net: new Map() });
 const KHOI = [[76, 1325, 221, 1432], [76, 1222, 221, 1277.5]];   // hai khối bàn ghế : không đi xuyên qua (x0, y0, x1, y1)
+const GV = { x: 270.5, y: 1396, san: 360 };   // bàn giáo viên : trên bục giảng, bên trái bảng nhìn từ chỗ học sinh
+const KHOI_GV = [257, 1371, 303, 1421];       // bàn, ghế giáo viên ; phía bắc và phía đông là tường
 const SANG = 0.46;   // phòng này tối (ánh sáng tính sẵn), bàn phải tối theo
 
 const groupe = new THREE.Group(); groupe.name = 'ban_hoc'; G.world.parent.add(groupe);
@@ -29,6 +31,7 @@ function phuBong(geo, cao) {   // không có đèn thời gian thực ở đây 
   }
   geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); return geo;
 }
+let bongMo;
 const cho3 = (b, dz = 0, y = 0) => new THREE.Matrix4().compose(new THREE.Vector3(b.x - dz * M, SAN + y, -b.y), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2), new THREE.Vector3(M, M, M));   // +Z của bàn (phía học sinh) → -X
 {
   const go = glb.scene.getObjectByName('ban').material.map; go.anisotropy = 4;
@@ -39,9 +42,18 @@ const cho3 = (b, dz = 0, y = 0) => new THREE.Matrix4().compose(new THREE.Vector3
   }
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g = cv.getContext('2d');   // bóng mờ dưới bàn
   g.filter = 'blur(7px)'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(14, 12, 100, 40);
-  const bong = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.55, 0.95).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }), BAN.length);
+  const bong = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.55, 0.95).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bongMo = new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }), BAN.length);
   BAN.forEach((b, i) => bong.setMatrixAt(i, cho3(b, 0.2, 0.25))); bong.computeBoundingSphere(); groupe.add(bong);
 }
+
+// ---------- bàn giáo viên phủ khăn ca-rô, ghế gỗ nệm da (anh LE, theo hai ảnh ; mô hình : outils/ban_ghe.py) ----------
+new GLTFLoader().loadAsync(new URL('lop/ban_giao_vien.glb', import.meta.url).href).then(({ scene }) => {
+  const cho = (dz, y) => new THREE.Matrix4().makeTranslation(0, GV.san - SAN, 0).multiply(cho3(GV, dz, y));
+  const go = scene.getObjectByName('ban_gv').material.map; go.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({ map: go, vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(SANG * 0.78, SANG * 0.82, SANG * 0.86) });   // sáng tối đã nằm trong màu đỉnh
+  for (const [ten, dz] of [['ban_gv', 0], ['ghe_gv', -0.5]]) { const m = new THREE.Mesh(scene.getObjectByName(ten).geometry, mat); m.name = ten; m.applyMatrix4(cho(dz, 0)); groupe.add(m); }
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bongMo, transparent: true, depthWrite: false })); b.applyMatrix4(cho(-0.25, 0.25)); groupe.add(b);
+}).catch(e => console.warn('bàn giáo viên :', e?.message || e));
 
 // ---------- nét vẽ ----------
 const MAU = [['#6f9bff', 'bút bi xanh'], ['#15110f', 'bút đen'], ['#ff5a4a', 'bút đỏ'], ['#f6f3ea', 'bút xóa trắng'], ['#d9ab74', 'khắc bằng compa'], ['#ffd84d', 'phấn vàng'], ['#58d68d', 'bút xanh lá']];
@@ -260,5 +272,7 @@ addEventListener('frame', () => {
     const duoi = y0 < 1240, m = Math.min(b, duoi ? e : c);   // chỉ đẩy ra lối đi hoặc về phía bảng (các phía kia là tường)
     if (m === b) P[0] += b; else if (duoi) P[1] += e; else P[1] -= c;
   }
+  const [x0, y0, x1, y1] = KHOI_GV, a = P[0] - (x0 - RAY), c = P[1] - (y0 - RAY);   // bàn giáo viên : đẩy về phía học sinh hoặc dọc theo bảng
+  if (a > 0 && c > 0 && P[0] < x1 + RAY && P[1] < y1 + RAY) { if (a < c) P[0] -= a; else P[1] -= c; }
 });
 window.__ban = { BAN, mo, dong, groupe, get R() { return R; }, get cho() { return cho; }, lam3D, get vt() { return vt; } };
