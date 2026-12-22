@@ -14,7 +14,8 @@ import { initAnhChung } from './anh_chung.js';
 import { taoYT } from './sk_yt.js';
 
 const M = 39.37, RAD = Math.PI / 180;
-export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 } };
+export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 },
+  man: { x: -84, y0: 518, y1: 810, z0: 102, z1: 266.25 } };   // màn chiếu video, chân cao hơn đầu người đứng dưới sân (mắt ở z 86)
 
 export function initSanKhau(ctx) {
   const { scene, camera, H2T, P, EXT, AV, sun, hemi, trace, MOBILE, troiToi, camPos } = ctx, $ = id => document.getElementById(id);
@@ -51,13 +52,17 @@ export function initSanKhau(ctx) {
       fragmentShader: '#include <common>\n' + DEN_GLSL + 'uniform vec3 uTroi; varying vec3 vN, vW, vM; varying float vS; void main() { vec3 n = normalize(vN); gl_FragColor = vec4(vM * (uTroi * (.72 + .28 * n.y) + denSK(vW, n) * .8 + vS), 1.0);' + RA + '}' }); ctx.patchPost(V.matKhoi);
     nhom.add(new THREE.Mesh(g, V.matKhoi));
     // mặt phẳng có ảnh, nhận đèn (chữ mái, phông) hoặc tự sáng (màn hình)
-    const tam = (w, h, tex, x, y, z) => { const m = new THREE.ShaderMaterial({ uniforms: { uTroi, map: { value: tex }, uMan: { value: 0 }, uSang: { value: 1 }, ...DEN }, vertexShader: 'varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: '#include <common>\n' + DEN_GLSL + 'uniform sampler2D map; uniform vec3 uTroi; uniform float uMan, uSang; varying vec2 vUv; varying vec3 vW; void main() { vec3 c = texture2D(map, vUv).rgb; gl_FragColor = vec4(c * mix(uTroi * 1.15 * uSang + denSK(vW, vec3(-1.0, 0.0, 0.0)) * .75, vec3(1.25), uMan), 1.0);' + RA + '}' }); ctx.patchPost(m);
+    const tam = (w, h, tex, x, y, z) => { const m = new THREE.ShaderMaterial({ uniforms: { uTroi, map: { value: tex }, uMan: { value: 0 }, uVai: { value: 0 }, uSang: { value: 1 }, ...DEN }, vertexShader: 'varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: '#include <common>\n' + DEN_GLSL + 'uniform sampler2D map; uniform vec3 uTroi; uniform float uMan, uVai, uSang; varying vec2 vUv; varying vec3 vW; void main() { vec3 c = texture2D(map, vUv).rgb; if (uVai > .5) c = vec3(.008, .0105, .138) * (.74 + .2 * sin(vUv.x * 66.0) + .12 * sin(vUv.x * 168.0 + 1.0)); gl_FragColor = vec4(c * mix(uTroi * 1.15 * uSang + denSK(vW, vec3(-1.0, 0.0, 0.0)) * .75, vec3(1.25), uMan), 1.0);' + RA + '}' }); ctx.patchPost(m);
       const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.rotation.y = -Math.PI / 2; o.position.copy(H2T(x, y, z)); nhom.add(o); return o; };
     { const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 180; const q = cv.getContext('2d'); q.fillStyle = '#93a7aa'; q.fillRect(0, 0, 2048, 180); for (let i = 0; i < 60; i++) { q.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,60,60'},.03)`; q.fillRect((i * 331) % 2048, 0, 30 + i % 40, 180); }
       const ve = () => { q.font = '800 128px "Be Vietnam Pro", system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; const t = 'TIÊN HỌC LỄ - HẬU HỌC VĂN', s = Math.min(1, 1780 / q.measureText(t).width); q.save(); q.translate(1024, 100); q.scale(s, 1); q.fillStyle = 'rgba(30,20,20,.55)'; q.fillText(t, 5, 6); q.fillStyle = '#c4161c'; q.fillText(t, 0, 0); q.restore(); };
       ve(); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; V.chu = tam(733, 64, tx, -352.6, 760.5, 334); V.chu.material.uniforms.uSang.value = 2.1; document.fonts?.load('800 60px "Be Vietnam Pro"', 'ỄẬ').then(() => { q.fillStyle = '#93a7aa'; q.fillRect(0, 0, 2048, 180); ve(); tx.needsUpdate = true; phongMac(); }).catch(() => {}); }
     phong = taoPhong(THREE); V.phong = tam(F.y1 - F.y0, F.z1 - F.z0, phong.tex, F.x, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2);
+    // màn chiếu video : treo trước tấm phông, chỉ hiện ở chương trình chiếu video
+    { const m = CHO.man, w = m.y1 - m.y0, h = m.z1 - m.z0; V.man = tam(w, h, phong.tex, m.x, (m.y0 + m.y1) / 2, (m.z0 + m.z1) / 2); V.man.material.uniforms.uMan.value = 1;
+      const den = new THREE.MeshBasicMaterial({ color: 0x07080a }), them = (a, b, c, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), den); o.position.copy(H2T(x, y, z).sub(V.man.position)).applyQuaternion(V.man.quaternion.clone().invert()); o.quaternion.copy(V.man.quaternion).invert(); V.man.add(o); };
+      them(2, h + 6, w + 6, m.x + 1.6, (m.y0 + m.y1) / 2, (m.z0 + m.z1) / 2); for (const y of [m.y0 + 40, m.y1 - 40]) them(1, 18, 1, m.x + 1.6, y, m.z1 + 11); V.man.visible = false; }
     { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 704; const q = cv.getContext('2d'); const ve = () => { for (let x = 0; x < 256; x += 3) { q.fillStyle = `rgb(${184 + 16 * Math.sin(x * .12)},${22 + 5 * Math.sin(x * .12)},26)`; q.fillRect(x, 0, 3, 704); } q.fillStyle = '#ffe9c0'; q.textAlign = 'center'; q.font = '700 54px "Dancing Script", cursive'; ['Tuổi trẻ', 'học', 'đường'].forEach((t, i) => q.fillText(t, 128 + (i - 1) * 14, 80 + i * 66)); q.fillStyle = '#ffd23c'; q.font = '800 34px "Be Vietnam Pro", sans-serif'; ['RÈN ĐỨC', 'LUYỆN TÀI', 'LẬP THÂN', 'LẬP NGHIỆP'].forEach((t, i) => q.fillText(t, 118 + i * 5, 330 + i * 92)); };
       ve(); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; V.lua = tam(76, 209, tx, F.x, 890, 146.5); document.fonts?.load('700 40px "Dancing Script"', 'ổẻ').then(() => { ve(); tx.needsUpdate = true; }).catch(() => {}); }
     // đèn rọi xoay được
@@ -154,7 +159,7 @@ export function initSanKhau(ctx) {
     V.uB.uT.value = t; V.uB.uNhip.value = nh; V.uB.uMau.value += ((nhacOn || KI === 'thang' || KI === 'dung' ? 1 : 0) - V.uB.uMau.value) * Math.min(1, dt * 4); V.uB.uC.value = .15 + .85 * k; V.uB.uH.value = ctx.renderer.domElement.height;
     // nền sáng chung của sân khấu và khán giả
     uTroi.value.setRGB(.62, .62, .64).lerp(mau2.setRGB(.2, .17, .26), k); if (kg) { kg.U.uTroi.value.setRGB(.95, .95, .97).lerp(mau2.setRGB(.2, .17, .27), k); mau2.setRGB(0, 0, 0); for (const c of DEN.uSkM.value) mau2.add(c); mau2.multiplyScalar(.036 * k); mau2.r += .06 * k; mau2.g += .05 * k; mau2.b += .05 * k; kg.U.uHat.value.lerp(mau2, Math.min(1, dt * 10)); kg.U.uNhip.value = bpm / 120; }
-    V.phong.material.uniforms.uMan.value += (manHinh - V.phong.material.uniforms.uMan.value) * Math.min(1, dt * 6);
+    V.phong.material.uniforms.uMan.value += ((V.man.visible ? 0 : manHinh) - V.phong.material.uniforms.uMan.value) * Math.min(1, dt * 6);
   }
   // gọi sau sự kiện « frame » (mặt trời vừa được đặt lại) : đèn chiếu người đứng trên sân khấu
   let moiSang = false, hemiNgay = hemi.intensity;
@@ -200,7 +205,7 @@ export function initSanKhau(ctx) {
     if (!AV.lib) return ctx.indice('Đang tải nhân vật, chờ một chút…', 1500);
     tat(true); ctx.avant(); if (/^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = c; phanUI();
     if (!kg) ctx.indice('Đang dựng sân khấu…', 2500); await tai(); if (l !== luot) return;
-    nhom.visible = true; ctx.anCot(true); kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
+    nhom.visible = true; V.man.visible = c === 'video'; V.phong.material.uniforms.uVai.value = +V.man.visible; ctx.anCot(true); kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
     try {
       if (c === 'gameshow') { dat(CHO.toi, 228, innerHeight < 460 ? -17 : -8); V.mc = themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6, couleurs: { haut: '#d5274a', bas: null, chaussures: null } }, CHO.mc, 180, { coMic: true }); await chayDoVui(S, o); }
       else if (c === 'canhac') await caNhac(l);
@@ -224,14 +229,14 @@ export function initSanKhau(ctx) {
   }
   function tat(nhanh = false) {
     if (!ct && !nguoi.length) return; luot++; const cu = ct; ct = null; kDich = 0; bo = null; may.dat = may.kich = null; for (const n of [...nguoi]) boNguoi(n); AC?.ra(); V?.donVong?.(); NHAC.tat(); window.speechSynthesis?.cancel?.(); manHinh = 0;
-    if (video) { video.pause(); } yt?.tat(); if (kg) Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); document.body.classList.remove('sk'); delete document.body.dataset.sk; $('skP').className = ''; if (!nhanh && cu) ctx.reprendreSouris();
+    if (video) { video.pause(); } yt?.tat(); if (kg) Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); document.body.classList.remove('sk'); delete document.body.dataset.sk; anBang(false); if (!nhanh && cu) ctx.reprendreSouris();
     for (const c of cho_.splice(0)) c.ko(new Dung());
   }
 
   // ================= giao diện =================
   const css = document.createElement('style'); css.textContent = `
 #skP{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;width:min(820px,calc(100vw - 148px));box-sizing:border-box;background:rgba(10,14,40,.82);border:1px solid #7f9bff55;border-radius:16px;padding:10px 14px;color:#fff;box-shadow:0 8px 30px #0008}
-body.sk #skP{display:block} body.cb #skP,body.sk #hud,body.sk #poi,body.sk #cross,body.sk #muBansBtn,body.sk #muEtat{display:none!important}
+body.sk #skP{display:block} #skHien{display:none} #skP.an{width:auto;padding:0;background:none;border:0;box-shadow:none} #skP.an>*{display:none!important} #skP.an>#skHien{display:block!important;background:rgba(10,14,40,.6);border:1px solid #ffffff40;opacity:.75;min-height:38px;padding:4px 16px} #skP.an>#skHien.goi{background:#d99a00;opacity:1;font-weight:700} body.cb #skP,body.sk #hud,body.sk #poi,body.sk #cross,body.sk #muBansBtn,body.sk #muEtat{display:none!important}
 #skDau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}#skTen{color:#ffd23c;font-weight:700}#skDiem{display:flex;gap:6px;flex-wrap:wrap}#skDiem span{background:#ffffff1c;border-radius:12px;padding:1px 10px}#skDiem .toi{background:#b9791c}#skDiem b{margin-left:4px}
 #skDau .xa{margin-left:auto;display:flex;gap:6px}#skP button{min-height:40px;font-size:15px;padding:6px 14px;border-radius:10px}#skDau button{min-height:34px;padding:3px 11px;font-size:14px;background:#ffffff1f}
 #skGio{height:6px;border-radius:3px;background:#ffffff22;margin:7px 0;overflow:hidden;display:none}#skGio i{display:block;height:100%;width:100%;background:#ffd23c}#skGio.gap i{background:#ff5a4a}
@@ -242,11 +247,11 @@ body.sk #skP{display:block} body.cb #skP,body.sk #hud,body.sk #poi,body.sk #cros
 #skBox .ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#skBox .ds button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#2f3a4d;text-align:left;padding:12px;font-size:16px}#skBox .ds small{font-weight:400;opacity:.8;font-size:13px}#skBox .ds span{font-size:26px}
 #skBox label{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}#skBox input[type=text],#skBox select{font:16px "Be Vietnam Pro",sans-serif;padding:8px;border-radius:8px;border:1px solid #667;background:#fff;color:#111;min-width:0;flex:1 1 160px}
 body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!important}
-@media (max-width:760px){#skP{width:calc(100vw - 12px);bottom:6px;padding:8px 10px}body.sk #cot,body.sk #btnShow{bottom:auto}body.sk #touch{bottom:calc(var(--skh,200px) + 16px)}body.sk[data-sk=chup] #skNut{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}body.sk[data-sk=chup] #skNut button{flex:0 0 auto}body.sk[data-sk=gameshow] #cot,body.sk[data-sk=gameshow] #btnShow,body.sk[data-sk=chup] #cot,body.sk[data-sk=chup] #btnShow{display:none!important}body.sk #btnShow{top:10px}body.sk #cot{top:10px}#skCau{font-size:17px}#skNoi{font-size:15px}}
-@media (max-height:460px){body.sk #touch{display:none!important}body.sk[data-sk=chup] #skNut{flex-wrap:nowrap;overflow-x:auto}body.sk[data-sk=chup] #skNut button{flex:0 0 auto}body.sk[data-sk=chup] #skNoi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}#skP{padding:6px 10px;bottom:4px;width:min(640px,calc(100vw - 130px))}#skCau{font-size:16px;margin:2px 0 5px}#skTl{gap:5px}#skTl button{min-height:40px;font-size:14px;padding:3px 10px}#skNoi{font-size:14px;margin:2px 0}#skNut button{background:#2a45aa}#skNut .chu{min-height:34px;min-width:33px}}
+@media (max-width:760px){#skP{width:calc(100vw - 12px);bottom:6px;padding:8px 10px}body.sk #cot,body.sk #btnShow{bottom:auto}body.sk #touch{bottom:calc(var(--skh,200px) + 16px)}body.sk[data-sk=chup] #skNut{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}body.sk[data-sk=chup] #skNut button{flex:0 0 auto}body.sk[data-sk=gameshow] #cot,body.sk[data-sk=gameshow] #btnShow,body.sk[data-sk=chup] #cot,body.sk[data-sk=chup] #btnShow{display:none!important}body.sk #btnShow{top:10px}body.sk #cot{top:52px}#skCau{font-size:17px}#skNoi{font-size:15px}}
+@media (max-height:460px){body.sk:not(.skan) #touch,body.sk[data-sk=gameshow] #touch{display:none!important}body.skan #touch{right:84px;bottom:14px}body.sk[data-sk=chup] #skNut{flex-wrap:nowrap;overflow-x:auto}body.sk[data-sk=chup] #skNut button{flex:0 0 auto}body.sk[data-sk=chup] #skNoi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}#skP{padding:6px 10px;bottom:4px;width:min(640px,calc(100vw - 130px))}#skCau{font-size:16px;margin:2px 0 5px}#skTl{gap:5px}#skTl button{min-height:40px;font-size:14px;padding:3px 10px}#skNoi{font-size:14px;margin:2px 0}#skNut button{background:#2a45aa}#skNut .chu{min-height:34px;min-width:33px}}
 `; document.head.append(css);
-  document.body.insertAdjacentHTML('beforeend', `<div id="skP" role="region" aria-label="Sân khấu"><div id="skDau"><span id="skTen"></span><span id="skDiem"></span><span class="xa"><button type="button" id="skTiep" style="display:none">Tiếp ▸</button><button type="button" id="skGiong" title="Giọng đọc"></button><button type="button" id="skThoat">✕ Thoát</button></span></div>
-  <div id="skGio"><i></i></div><div id="skNoi" aria-live="polite"></div><div id="skO"></div><div id="skCau"></div><div id="skTl"></div><div id="skNut"></div></div>
+  document.body.insertAdjacentHTML('beforeend', `<div id="skP" role="region" aria-label="Sân khấu"><div id="skDau"><span id="skTen"></span><span id="skDiem"></span><span class="xa"><button type="button" id="skTiep" style="display:none">Tiếp ▸</button><button type="button" id="skGiong" title="Giọng đọc"></button><button type="button" id="skAn" title="Ẩn bảng này để nhìn cho rõ">▾ Ẩn</button><button type="button" id="skThoat">✕ Thoát</button></span></div>
+  <div id="skGio"><i></i></div><div id="skNoi" aria-live="polite"></div><div id="skO"></div><div id="skCau"></div><div id="skTl"></div><div id="skNut"></div><button type="button" id="skHien">▴ Hiện bảng</button></div>
 <div class="mod" id="skBox"><div class="card"><h2>🎭 Sân khấu trường</h2><p class="note">Mái che, giàn đèn, phông và khán giả chỉ hiện ra khi có chương trình. Trời chuyển sang hoàng hôn.</p>
   <div class="ds"><button type="button" data-ct="gameshow"><span>🎤</span>Đêm hội tri thức<small>gameshow 3 vòng: khởi động, ô chữ và chiếc nón, về đích</small></button><button type="button" data-ct="chup"><span>📸</span>Chụp ảnh kỉ niệm<small>ảnh chung ghép dần, mỗi người tự đứng vào</small></button><button type="button" data-ct="canhac"><span>🎵</span>Ca nhạc<small>đèn màu nhấp nháy theo nhịp</small></button><button type="button" data-ct="le"><span>🎓</span>Buổi lễ<small>tổng kết, khai giảng: sửa chữ trên phông</small></button><button type="button" data-ct="video"><span>🎬</span>Chiếu video<small>phông xanh thành màn hình</small></button></div>
   <h3>Khán giả và phông</h3><label>Số người xem <select id="skKhan"><option value="0">không có</option><option value="60">60</option><option value="120">120</option><option value="260">260</option><option value="450">450</option></select></label>
@@ -257,6 +262,11 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   $('skPc').addEventListener('change', napPhong); for (const [id, t] of [['skP1', 'tren'], ['skP2', 'to'], ['skP3', 'duoi']]) $(id).addEventListener('input', e => { const c = $('skPc').value; (REG.chu[c] ||= {})[t] = e.target.value; luu(); if (ct === c && manHinh < .5) phongMac(); });
   $('skKhan').value = String(REG.khan); $('skKhan').addEventListener('change', e => { REG.khan = +e.target.value; luu(); xepKhan(); });
   $('skDong').addEventListener('click', () => ctx.closeModal('skBox')); for (const b of document.querySelectorAll('#skBox [data-ct]')) b.addEventListener('click', () => { ctx.closeModal('skBox'); if (b.dataset.ct === 'chup') AC.moBang(); else batDau(b.dataset.ct); });
+  // ẩn / hiện bảng : khi đang ẩn mà gameshow cần bạn chọn thì nút đổi màu để gọi
+  const goiBang = () => { const c = ct === 'gameshow' && $('skP').classList.contains('an') && !!document.querySelector('#skTl button:not(:disabled), #skNut button:not(:disabled), #skO input'); $('skHien').classList.toggle('goi', c); $('skHien').textContent = c ? '▴ Đến lượt bạn' : '▴ Hiện bảng'; };
+  function anBang(v) { $('skP').classList.toggle('an', v); document.body.classList.toggle('skan', v); goiBang(); }
+  for (const [n, v] of [['skAn', true], ['skHien', false]]) $(n).addEventListener('click', e => { e.currentTarget.blur(); anBang(v); });
+  for (const n of ['skTl', 'skNut', 'skO']) new MutationObserver(goiBang).observe($(n), { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
   $('skThoat').addEventListener('click', () => tat()); $('skTiep').addEventListener('click', () => bo?.());
   const veGiong = () => { $('skGiong').textContent = REG.giong ? '🔊' : '🔇'; }; veGiong(); $('skGiong').addEventListener('click', () => { REG.giong = !REG.giong; luu(); veGiong(); if (!REG.giong) window.speechSynthesis?.cancel(); });
   const TENCT = { gameshow: '🎤 Đêm hội tri thức', canhac: '🎵 Ca nhạc', le: '🎓 Buổi lễ', video: '🎬 Chiếu video', chup: '📸 Chụp ảnh kỉ niệm' };
@@ -277,7 +287,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
     const y = window.__nhac?.docLink?.(u);
     if (y?.l === 'yt') {
       if (ctx.vr.on && !ctx.vr.cb) return ctx.indice('Ở chế độ VR này thì chưa xem được YouTube trên phông.', 3500);
-      video?.pause(); const F = CHO.phong, goc = [[F.y1, F.z1], [F.y0, F.z1], [F.y1, F.z0]].map(([a, b]) => H2T(F.x - 1, a, b)), t = /[?&](?:t|start)=(\d+)/.exec(u)?.[1]; yt ||= taoYT({ camera, canvas: ctx.canvas, goc }); phong.chu('Đang mở YouTube…');
+      video?.pause(); const F = CHO.man, goc = [[F.y1, F.z1], [F.y0, F.z1], [F.y1, F.z0]].map(([a, b]) => H2T(F.x - 1, a, b)), t = /[?&](?:t|start)=(\d+)/.exec(u)?.[1]; yt ||= taoYT({ camera, canvas: ctx.canvas, goc }); phong.chu('Đang mở YouTube…');
       const loa = !!window.__nhac?.phat; if (loa) ctx.indice('Loa trường đang phát nhạc: bấm ▶ trên phông khi bạn muốn xem.', 4000);
       return yt.chieu(y.v, t, { tuChay: !loa, khiLoi: k => { if (ct === 'video') phong.chu(...LOI_YT[k]); }, khiHet: () => { if (ct === 'video') khan.vo(4); } }).catch(() => { yt.tat(); if (ct === 'video') phong.chu('Không tải được YouTube', 'Kiểm tra mạng rồi thử lại'); });
     }
