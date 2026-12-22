@@ -1,13 +1,18 @@
 // v30 (anh LE) : màn hình nhỏ ở xa trên trời cho loa trường.
-// Như mặt trăng : luôn ở cùng một hướng (tây nam) và cùng độ cao, đứng đâu ngoài sân ngẩng lên cũng thấy, không che ai.
+// Luôn ở đúng trên đỉnh đầu, như cách 500 m : đi đâu cũng vậy, ngẩng lên là thấy, nhìn thẳng thì không vướng.
 // Khung và tên bài vẽ trong cảnh 3D ; video YouTube là trình phát chính thức đặt lên trên (sk_yt.js), nên chỉ hiện khi không có mái nhà nào chắn.
 import * as THREE from 'three';
 import { taoYT } from './sk_yt.js';
 
-const RAD = Math.PI / 180, XA = 6000, HUONG = 225 * RAD, CAO = 31 * RAD, RONG = 22 * RAD;   // hướng, độ cao, bề rộng nhìn thấy : chọn bằng cách dò tia từ 7 chỗ trong trường
+const RAD = Math.PI / 180, XA = 6000, RONG = 22 * RAD;   // RONG = góc nhìn thấy, bằng một màn hình rộng 195 m ở xa 500 m (19 685) ; vẽ ở 6 000 cho nằm gọn trong tầm vẽ của camera, mắt nhìn y như nhau
 export function taoTroi(G) {
   const cha = G.world.parent, w = 2 * XA * Math.tan(RONG / 2), h = w * 9 / 16, nhom = new THREE.Group(); nhom.visible = false; cha.add(nhom);
-  const huong = new THREE.Vector3(Math.cos(HUONG) * Math.cos(CAO), Math.sin(CAO), -Math.sin(HUONG) * Math.cos(CAO)); nhom.lookAt(huong.clone().negate());
+  const huong = new THREE.Vector3(0, 1, 0), nhin = new THREE.Vector3(), phai = new THREE.Vector3(), len = new THREE.Vector3(), xuong = new THREE.Vector3(0, -1, 0), co = new THREE.Matrix4(); let daXoay = false;
+  // hình đúng chiều với người đang ngẩng lên : xoay theo hướng nhìn khi màn hình còn ngoài khung hình, thấy rồi thì đứng yên
+  function xoay() {
+    G.camera.getWorldDirection(nhin); const ngua = Math.asin(Math.min(1, Math.max(-1, nhin.y))) / RAD; if (daXoay && ngua > 90 - G.camera.fov / 2 - 14) return;
+    len.set(-nhin.x, 0, -nhin.z); if (len.lengthSq() < 1e-4) return; len.normalize(); phai.crossVectors(len, xuong); nhom.quaternion.setFromRotationMatrix(co.makeBasis(phai, len, xuong)); daXoay = true;
+  }
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 688; const q = cv.getContext('2d'), tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const vien = w * .02, chan = h * .16, H = h + 2 * vien + chan, m = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * vien, H), new THREE.MeshBasicMaterial({ map: tx, fog: false, toneMapped: false })); m.position.y = (vien - vien - chan) / 2; nhom.add(m); m.frustumCulled = false;
   const X = 1024 / (w + 2 * vien), Y = 688 / H;
@@ -22,7 +27,7 @@ export function taoTroi(G) {
   const goc = [[-w / 2, h / 2], [w / 2, h / 2], [-w / 2, -h / 2], [w / 2, -h / 2]], T = () => new THREE.Vector3(), G3 = goc.map(T), mat = T(), a = T(); let yt = null, thay = false, giau = true, tDo = 0;
   // không có tường, mái nào giữa mắt và cả bốn góc. Map được bọc bằng tường trời cao tới z 1024 : chỗ chạm mà bên trên đặc tới tận trần là tường trời, bỏ qua (nhà cao nhất chỉ tới z 760)
   const O = [0, 0, 0], ngang = p => { const L = 2500 / a.copy(p).sub(mat).length(), r = G.trace([mat.x, -mat.z, mat.y], [mat.x + a.x * L, -(mat.z + a.z * L), mat.y + a.y * L], O); if (r.frac >= 1 || r.end[2] > 800) return true;
-    const k = 12 / Math.hypot(a.x, a.z), x = r.end[0] + a.x * k, y = r.end[1] - a.z * k, t = G.trace([x, y, 1010], [x, y, r.end[2]], O); return t.start || t.frac < .05; };
+    const k = 12 / Math.max(.05, Math.hypot(a.x, a.z)), x = r.end[0] + a.x * k, y = r.end[1] - a.z * k, t = G.trace([x, y, 1010], [x, y, r.end[2]], O); return t.start || t.frac < .05; };
   return {
     // phát một video YouTube ; trả về { chay, vol(0…1), vt, tua, dung } như các máy phát khác của loa
     phat(v, tu, { onLoi, onChay } = {}) {
@@ -39,7 +44,7 @@ export function taoTroi(G) {
     get thay() { return thay; }, nhom,
     image(b, coVideo, an) {   // gọi mỗi khung hình ; b = { ten, ai } hoặc null
       nhom.visible = !!b; if (!b) { thay = false; giau = true; yt?.image(true); return; }
-      ve(b.ten, b.ai); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
+      ve(b.ten, b.ai); xoay(); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
       if (!coVideo || !yt?.co) { giau = true; yt?.image(true); return; } const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
       if (n - tDo > 120) { tDo = n; thay = G3.every(ngang); }
       yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld))); const doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : loa chỉ có tiếng, máy khỏi phải chạy bốn trình phát
