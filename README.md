@@ -48,7 +48,7 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 
 `/v29/` = v28 + 163 fenêtres et portes en 3D (vantaux vitrés, imposte, grille en fer forgé relevée sur une photo de la salle B214), à la place des portes peintes sur les murs. Les murs sont percés et l'intérieur des salles existe.
 - `outils/cua_mo_hinh.py` : modèles (5 types : S, R, H, N = fenêtres, D = porte), version proche et lointaine → `v29/cua/cua.glb`, `loai.json`.
-- `outils/cua_ban_do.py` : murs à percer, salles, collisions, **angle d'ouverture de chaque vantail** (`KIEU_SO`, `KIEU_CUA`, choix par salle).
+- `outils/cua_ban_do.py` : murs à percer, salles, collisions, **angle d'ouverture de chaque vantail** (`KIEU_SO`, `KIEU_CUA`, choix par salle ; aucun vantail ne dépasse de plus de 23 cm dans le couloir) et couleur par bâtiment (`MAU` : brun « nâu cánh gián » pour le long bâtiment de 3 étages, blanc laiteux ailleurs).
 - `outils/cua_anh_sang.py` : lumière de 7 h sur les murs neufs, dans les salles et sur chaque ouverture → `phong.glb`, `tuong_*.jpg`, `cua_lop.json` (positions, angles `goc`, lumière), atlas `v29/cong/lm_*.jpg`.
 - `outils/vis.py v14 v29/cua/vis.bin v29/cua` : table de visibilité avec les murs percés.
 - `v29/cua_lop.js` : dessin (InstancedMesh), touche E, appui long → curseurs d'angle ; `__cua.dat(i, [angles])`. Les angles changés par un joueur restent sur son appareil (`localStorage` `lycee-cua`).

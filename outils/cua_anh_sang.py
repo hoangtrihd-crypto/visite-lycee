@@ -91,7 +91,7 @@ def ghi_json(B, sang=None):
     o = []
     for q in B.o:
         eu = np.cross(C.UP, q['n']); p = q['n'] * q['d'] + eu * (q['s0'] + q['s1']) / 2 + C.UP * q['z0']
-        o.append(dict(ten=q['ten'], loai=q['loai'], p=r(p), n=r(q['n'][:2], 5), w=r([q['s1'] - q['s0']])[0], h=r([q['z1'] - q['z0']])[0], day=r([q['day']])[0], khoa=bool(q['khoa']), goc=q['goc']))
+        o.append(dict(ten=q['ten'], loai=q['loai'], p=r(p), n=r(q['n'][:2], 5), w=r([q['s1'] - q['s0']])[0], h=r([q['z1'] - q['z0']])[0], day=r([q['day']])[0], khoa=bool(q['khoa']), goc=q['goc'], mo=q['mo'], mau=q['mau']))
     json.dump(dict(giu=[[r(a), r(b)] for a, b in B.giu], trong=[r(np.concatenate([(v := np.array(rm)).min(0), v.max(0)])) for rm in S.get('trong', [])],
                    bo=[r(np.concatenate(m0[i])) for i in sorted(B.bo)], them=[[r(a), r(b), [r(x, 5) for x in pl]] for a, b, pl in B.them], o=o, sang=sang), open(RA + '/cua/cua_lop.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     print('cua_lop.json', os.path.getsize(RA + '/cua/cua_lop.json') // 1024, 'Ko', len(o), 'ô cửa')
