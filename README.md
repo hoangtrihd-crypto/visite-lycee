@@ -121,3 +121,8 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - Haut-parleur de l'école : la vidéo YouTube passe sur un petit écran dans le ciel (`nhac_troi.js`, à la verticale du joueur, taille apparente de 195 m à 500 m), masqué quand un toit ou un mur le cache.  En mode casque téléphone, un lecteur par œil (son coupé à droite).
 - Le mur invisible n'existe plus que dans le monde d'un programme (spectateurs hors de la scène) ; dans le monde commun, la cour reste libre.
 - 🔁 répète la vidéo (ou toute la file). Un lien de playlist YouTube est lu par `docDs` (sk_yt.js) puis joué vidéo par vidéo par l'hôte ; « ▶ Phát hết » joue une liste enregistrée. Les spectateurs ne reçoivent que la vidéo en cours.
+
+### v30 : playlist et répétition sur le haut-parleur (`nhac.js`)
+- Lien YouTube avec `list=` → « 📃 Phát cả playlist » ; case « 🔁 Lặp lại » pour une chanson (YouTube, SoundCloud, mp3) ou toute la playlist.
+- Aucune règle Firebase nouvelle : la machine de l'expéditeur garde la liste (`chuoi`, copie dans sessionStorage) et poste la chanson suivante 12 s avant la fin de la précédente (message `nhac` avec `tiep: 1` et `pl { ten, i, n, lap }`, non affiché dans le chat). Les chansons des autres s'intercalent donc normalement.
+- Vidéos bloquées, en direct ou de plus de 10 min : sautées. L'expéditeur quitte l'école → arrêt après la chanson en cours. Passée par vote : arrêt tout de suite pour une chanson répétée, à la deuxième de suite pour une playlist.

@@ -75,7 +75,7 @@ export function initMulti(ctx) {
     if (!R || vang) return;
     const k = Math.round(P.pos[0]) + ',' + Math.round(P.pos[1]) + ',' + Math.round(P.yaw);
     if (k !== dernierPosMoi) { dernierPosMoi = k; tActif = Date.now(); }
-    if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif || window.__xem?.dangPhat || window.__sk?.toi || window.__sk?.chu) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
+    if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif || window.__xem?.dangPhat || window.__sk?.toi || window.__sk?.chu || window.__nhac?.chuoi) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
     if (Date.now() - tActif > VANG) {
       vang = true; partir();
       ctx.indice('Bạn đứng yên 15 phút nên đã được cho ra khỏi trường. Đi lại hoặc bấm phím bất kỳ để vào lại.', 8000);

@@ -278,7 +278,7 @@ export function initTruong(ctx) {
   function surConnexion(r) {
     R = r; moi = MU.uid;
     R.ecouter('hs', { ajout: (u, h) => hs.set(u, h), change: (u, h) => hs.set(u, h), erreur: () => {} });
-    R.ecouter('chat', { ajout: (k, m) => recevoirChung(k, m), dernier: 80 });
+    R.ecouter('chat', { ajout: (k, m) => recevoirChung(k, m), dernier: 200 });
     R.ecouter('cuachoi/' + moi, {
       ajout: (cid, x) => majIdx(cid, x), change: (cid, x) => majIdx(cid, x),
       retrait: cid => { const c = convs.get(cid); c?.stop?.(); convs.delete(cid); if (ouverte === cid) montrerVue('liste'); majListe(); },
@@ -308,7 +308,7 @@ export function initTruong(ctx) {
     c.idx = x; majListe();
   }
   function recevoirChung(k, m) {
-    if (!m || typeof m.texte !== 'string') return;
+    if (!m || typeof m.texte !== 'string' || m.nhac?.tiep) return;   // bài kế của playlist loa trường : không báo trong chat
     if (m.a && m.a !== moi && m.uid !== moi) return;   // tin riêng kiểu cũ (v12–v16) cho người khác
     if (R && R.heure() - (m.t || 0) > 3 * 24 * 3600 * 1000) return;
     chung.push({ ...m, id: k }); if (chung.length > 150) chung.shift();

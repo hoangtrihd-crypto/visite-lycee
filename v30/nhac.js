@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import * as AM from './nhac_am.js';
 import { taoLoa, LOA } from './nhac_loa.js';
 import { taoTroi } from './nhac_troi.js';
+import { docPlaylist } from './sk_yt.js';
+import { docDs, linkDs, tenYT } from './sk_phim.js';
 
 const G = await new Promise(r => { const f = () => window.__game?.GIU ? r(window.__game) : setTimeout(f, 200); f(); });
 const $ = id => document.getElementById(id);
@@ -79,7 +81,7 @@ const hienTai = () => { const n = gio(); return lich.find(b => b.tu <= n && n < 
     const nhan = (k, m) => {
       if (!m?.nhac || typeof m.nhac !== 'object') return;
       tin.set(k, m); tinhLai();
-      if (m.nhac.k === 'bai' && m.nhac.cho === moi() && m.uid !== moi() && m.t > gio() - 60e3) thongBao(`🎁 ${sach(m.nom, 40)} tặng bạn bài « ${sach(m.nhac.ten, 80)} »`, sach(m.nhac.loi, 120));
+      if (m.nhac.k === 'bai' && m.nhac.cho === moi() && m.uid !== moi() && !m.nhac.tiep && m.t > gio() - 60e3) thongBao(`🎁 ${sach(m.nom, 40)} tặng bạn bài « ${sach(m.nhac.ten, 80)} »`, sach(m.nhac.loi, 120));
     };
     R.ecouter('chat', { ajout: nhan, change: nhan, retrait: k => { if (tin.delete(k)) tinhLai(); }, depuis: { cle: 't', val: gio() - CUA_SO } });
     donMp3();
@@ -184,6 +186,7 @@ body.cb #nhacMini,body.tcPhu #nhacMini,body.xemCS #nhacMini{display:none!importa
 #nhacHang .dang b{color:var(--yel)}
 #nhacBox .keo{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:10px}
 #nhacBox .keo input{grid-column:1/3;width:100%;accent-color:var(--yel);height:28px}#nhacBox .keo output{color:var(--yel)}
+#nhacBox .tich{display:flex;gap:10px;align-items:center;margin:10px 0 0;min-height:34px;cursor:pointer}#nhacBox .tich input{width:22px;height:22px;accent-color:var(--yel);flex:none}
 #nhacGui{width:100%;margin-top:6px}`;
 document.head.append(css);
 const mini = document.createElement('div'); mini.id = 'nhacMini';
@@ -196,11 +199,13 @@ box.innerHTML = `<div class="card">
   <p class="note">Loa gắn ở mép mái, góc sân cột cờ. Đứng gần nghe rõ, ra xa nghe nhỏ dần. <button type="button" class="ghost" id="nhacDi" style="min-height:34px;padding:4px 12px;font-size:14px">🚶 Đến chỗ loa</button></p>
   <h3>Gửi một bài hát</h3>
   <div class="kieu"><button type="button" data-kieu="link">🔗 Link YouTube, SoundCloud</button><button type="button" data-kieu="mp3">📁 File mp3</button></div>
-  <div data-o="link"><label class="o" for="nhacLink">Link bài hát</label><input type="text" id="nhacLink" inputmode="url" autocomplete="off" placeholder="Dán link YouTube hoặc SoundCloud"><div id="nhacXem"></div></div>
+  <div data-o="link"><label class="o" for="nhacLink">Link bài hát</label><input type="text" id="nhacLink" inputmode="url" autocomplete="off" placeholder="Dán link YouTube, playlist hoặc SoundCloud"><div id="nhacXem"></div>
+    <label class="tich" id="nhacPlO" style="display:none"><input type="checkbox" id="nhacPl" checked> 📃 Phát cả playlist</label></div>
   <div data-o="mp3"><label class="o" for="nhacFile">Bài hát trên máy của bạn</label><input type="file" id="nhacFile" accept="audio/*,.mp3,.m4a,.ogg,.wav"><p class="note">Mp3 có tiếng vang như loa thật. Lấy tối đa ${AM.DAI_MAX / 60} phút đầu. File tự xóa sau khi phát.</p>
     <label class="o" for="nhacTen">Tên bài hát</label><input type="text" id="nhacTen" maxlength="80" autocomplete="off"></div>
   <label class="o" for="nhacCho">Tặng ai</label><select id="nhacCho"></select>
   <label class="o" for="nhacLoi">Lời nhắn (không bắt buộc)</label><input type="text" id="nhacLoi" maxlength="120" autocomplete="off">
+  <label class="tich"><input type="checkbox" id="nhacLap"> 🔁 Lặp lại đến khi bạn bấm dừng hoặc ra khỏi trường</label>
   <div id="nhacTrang" role="status"></div>
   <button type="button" id="nhacGui" disabled>🎁 Gửi lên loa</button>
   <h3>Đang phát và chờ phát</h3><ul id="nhacHang"></ul>
@@ -250,7 +255,8 @@ let hen = 0;
 $('nhacLink').addEventListener('input', () => { clearTimeout(hen); huyChon(); hen = setTimeout(docO, 350); });
 async function docO() {
   huyChon(); const l = luot, s = $('nhacLink').value.trim(); if (!s) return trang('');
-  const k = docLink(s);
+  const D = docDs(s), k = docLink(s); $('nhacPlO').style.display = D && k?.v ? '' : 'none';
+  if (D && ($('nhacPl').checked || !k?.v)) { if (await docCaDs(D, k?.v, l) || l !== luot) return; if (!k?.v) return trang('Không mở được playlist này. Playlist phải để công khai hoặc không công khai (unlisted).', true); }
   if (k?.ngan) return trang('Link rút gọn không dùng được. Mở bài đó trong SoundCloud trên trình duyệt rồi chép link đầy đủ (soundcloud.com/…).', true);
   if (!k) return trang('Chưa nhận ra link này. Dán link của một video YouTube hoặc một bài SoundCloud.', true);
   trang('Đang đọc bài hát…'); let loi = null;
@@ -268,6 +274,15 @@ async function docO() {
     trang(loi === 'cam' ? 'Người đăng video này không cho phát ở trang khác. Thử một video khác của bài đó.' : loi === 'hong' ? 'Không tìm thấy bài này, hoặc bài để riêng tư.' : 'Không tải được bài này. Kiểm tra mạng rồi thử lại.', true);
   }
 }
+// cả playlist : đọc danh sách, rồi tìm bài đầu tiên phát được
+async function docCaDs(list, v, l) {
+  trang('Đang đọc playlist…'); const [ids, ten] = await Promise.all([docPlaylist($('nhacXem'), list, () => l === luot).catch(() => null), tenYT(linkDs(list))]); if (l !== luot || !ids?.length) return false;
+  $('nhacXem').textContent = ''; const ds = ids.map(x => ({ l: 'yt', v: x })), dau = Math.max(0, ids.indexOf(v));
+  for (let k = 0; k < Math.min(12, ds.length); k++) { const i = (dau + k) % ds.length, x = ds[i]; await doBai(x); if (l !== luot) return true; if (x.hong) continue;
+    chon = { ...x, ds, i, tenDs: sach(ten, 80) || 'Playlist YouTube' }; $('nhacGui').disabled = false; trang(`📃 « ${chon.tenDs} », ${ds.length} bài. Bắt đầu từ « ${x.ten} ». Bài bị khóa hoặc dài quá ${DAI / 60} phút sẽ được bỏ qua.`); return true; }
+  trang('Các bài trong playlist này đều bị khóa hoặc quá dài.', true); return true;
+}
+$('nhacPl').addEventListener('change', docO);
 $('nhacFile').addEventListener('change', docFile);
 function docFile() {
   huyChon(); const f = $('nhacFile').files[0]; if (!f) return trang('');
@@ -287,10 +302,12 @@ $('nhacGui').onclick = async () => {
   dangGui = true; nut.disabled = true; let bai = chon;
   try {
     if (bai.l === 'mp3') bai = await guiMp3(bai.f, sach($('nhacTen').value, 80) || 'Bài hát', cua);
-    const cuoi = conLai().at(-1), n = { k: 'bai', l: bai.l, v: bai.v, ten: bai.ten, d: bai.d, bd: Math.max(gio(), cuoi?.den || 0) };
+    const cuoi = conLai().at(-1), n = { k: 'bai', l: bai.l, v: bai.v, ten: bai.ten, d: bai.d, bd: Math.max(gio(), cuoi?.den || 0) }, lap = $('nhacLap').checked;
+    if (bai.ds || lap) n.pl = { ten: bai.tenDs || '', i: (bai.i || 0) + 1, n: bai.ds?.length || 1, lap: lap ? 1 : 0 };
     if (cho) { n.cho = cho; n.choTen = choTen; } if (loi) n.loi = loi;
-    guiTin(`🎵 Tặng ${cho ? choTen : 'cả trường'} bài « ${bai.ten} » trên loa trường${loi ? ': ' + loi : ''}`, n);
-    $('nhacLink').value = $('nhacLoi').value = $('nhacTen').value = $('nhacFile').value = '';
+    const id = guiTin(`🎵 Tặng ${cho ? choTen : 'cả trường'} ${bai.ds ? `playlist « ${bai.tenDs} » (${bai.ds.length} bài)` : `bài « ${bai.ten} »`} trên loa trường${lap ? ', phát lặp lại' : ''}${loi ? ': ' + loi : ''}`, n);
+    if (n.pl) { chuoi = { ds: bai.ds || [{ l: bai.l, v: bai.v, ten: bai.ten, d: bai.d }], i: bai.i || 0, lap, ten: n.pl.ten, them: { ...(cho ? { cho, choTen } : {}), ...(loi ? { loi } : {}) }, id, t: gio(), bo: 0 }; luuChuoi(); }
+    $('nhacLink').value = $('nhacLoi').value = $('nhacTen').value = $('nhacFile').value = ''; $('nhacLap').checked = false; $('nhacPlO').style.display = 'none';
     huyChon(); dong();
     G.indice(cuoi ? `Đã gửi. Còn ${conLai().length - 1} bài nữa là tới bài của bạn.` : 'Đã gửi, loa trường phát ngay bây giờ.', 4000);
   } catch (e) {
@@ -313,6 +330,36 @@ async function guiMp3(f, ten, cua) {
   return { l: 'mp3', v: `${moi()}/${o}/${t}`, ten, d: Math.ceil(dai) };
 }
 
+// ----- playlist, lặp lại -----
+// Máy người gửi giữ danh sách. Gần hết bài thì gửi bài kế vào hàng chờ như một bài bình thường, nên bài của người khác vẫn xen vào được
+// và ai vào sau cũng nghe đúng chỗ. Người gửi ra khỏi trường thì hết bài đang phát là dừng.
+const GOI_TRUOC = 12000;
+let chuoi = (() => { try { const c = JSON.parse(sessionStorage.getItem('loa-chuoi')); return Array.isArray(c?.ds) ? c : null; } catch { return null; } })(), dangNoi = false;   // { ds: [{ l, v, ten?, d?, hong? }], i, lap, ten, them, id, t, bo }
+const luuChuoi = () => { try { chuoi ? sessionStorage.setItem('loa-chuoi', JSON.stringify(chuoi)) : sessionStorage.removeItem('loa-chuoi'); } catch {} veHang(); };
+const hetChuoi = t => { chuoi = null; luuChuoi(); if (t) G.indice(t, 4000); };
+const oDo = document.createElement('div'); oDo.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:200px'; oDo.setAttribute('aria-hidden', 'true');
+async function doBai(x) {   // đọc tên và độ dài một video (không phát)
+  if (x.d || x.hong) return; document.body.append(oDo); const o = document.createElement('div'); oDo.append(o); let tt = null;
+  try { const m = await mayYT(o, x.v, 0, { chay: false, onSan: y => { tt = y; } }); m.dung(); if (tt.live || !(tt.d > 0) || tt.d > DAI) x.hong = 1; else { x.d = Math.ceil(tt.d); x.ten = sach(tt.ten, 80) || 'Bài hát'; } }
+  catch (e) { if (/^yt/.test(e?.message)) x.hong = 1; else x.cham = (x.cham || 0) + 1; if (x.cham > 2) x.hong = 1; } finally { o.remove(); }
+}
+function baiKe(c) { const n = c.ds.length; for (let k = 1; k <= n; k++) { const i = c.i + k; if (i >= n && !c.lap) return -1; if (!c.ds[i % n].hong) return i % n; } return -1; }
+async function noiChuoi() {
+  const c = chuoi; if (!c || dangNoi || !R || !vaoRoi) return; dangNoi = true;
+  try {
+    const b = lich.find(x => x.id === c.id); if (!b) { if (gio() - c.t > 30e3) hetChuoi(); return; }
+    let con = b.den - gio(); if (con < -5 * 60e3) return hetChuoi();   // vắng lâu quá (máy ngủ) : thôi
+    let i; while ((i = baiKe(c)) >= 0 && !c.ds[i].d) { await doBai(c.ds[i]); if (chuoi !== c) return; if (!c.ds[i].d && !c.ds[i].hong) return; }
+    con = (lich.find(x => x.id === c.id)?.den ?? b.den) - gio(); if (con > GOI_TRUOC) return;
+    const bo = b.den - b.tu < CHUONG + Math.min(+b.n.d, DAI) * 1000 + NGHI - 50; c.bo = bo && !daBo.has(b.id) ? c.bo + 1 : 0;
+    if (i < 0) return hetChuoi(); if (bo && (c.ds.length === 1 || c.bo > 1)) return hetChuoi('Loa trường đã dừng phát lặp lại.');   // mọi người không muốn nghe nữa
+    const x = c.ds[i], cuoi = conLai().at(-1); c.i = i; c.t = gio();
+    c.id = guiTin(`🎵 « ${x.ten} » (${i + 1}/${c.ds.length}) trên loa trường`, { k: 'bai', l: x.l, v: x.v, ten: x.ten, d: x.d, bd: Math.max(gio(), cuoi?.den || 0), tiep: 1, pl: { ten: c.ten, i: i + 1, n: c.ds.length, lap: c.lap ? 1 : 0 }, ...c.them }); luuChuoi();
+  } catch (e) { console.warn('loa, playlist :', e?.message || e); } finally { dangNoi = false; }
+}
+setInterval(noiChuoi, 1000);
+function dungChuoi() { const c = chuoi; if (!c) return; hetChuoi('Đã dừng playlist của bạn.'); for (const b of conLai()) if (b.m.uid === moi() && b.n.pl) boQua(b); }
+
 // ----- hàng chờ, bỏ qua -----
 const laCua = b => b.m.uid === moi() || b.n.cho === moi();
 const canPhieu = () => Math.max(2, Math.ceil(((G.MU?.autres.size || 0) + 1) / 2));
@@ -323,10 +370,16 @@ function boQua(b) {
   guiTin(ngay ? `⏭ Đã bỏ bài « ${sach(b.n.ten, 80)} »` : `⏭ Muốn bỏ qua bài « ${sach(b.n.ten, 80)} »`, { k: 'bo', id: b.id, can: canPhieu() });
   if (!ngay) G.indice(`Đã ghi phiếu của bạn. Cần ${canPhieu()} người cùng muốn bỏ qua thì loa chuyển bài.`, 4000);
 }
-const nguoiTang = b => `${sach(b.m.nom, 40)} tặng ${b.n.cho ? (b.n.cho === moi() ? 'bạn' : sach(b.n.choTen, 40) || 'một bạn') : 'cả trường'}`;
+const nguoiTang = b => `${sach(b.m.nom, 40)} tặng ${b.n.cho ? (b.n.cho === moi() ? 'bạn' : sach(b.n.choTen, 40) || 'một bạn') : 'cả trường'}${vePl(b.n.pl)}`;
+const vePl = p => (p && typeof p === 'object' ? (p.n > 1 ? ` · ${p.i | 0}/${p.n | 0}` : '') + (p.lap ? ' 🔁' : '') : '');
 function veHang() {
   if (!mo_()) return;
   const ul = $('nhacHang'), L = conLai(), n = gio(); ul.textContent = '';
+  if (chuoi) {
+    const c = chuoi, l = document.createElement('li'), x = document.createElement('span'), nut = (t, f) => { const k = document.createElement('button'); k.type = 'button'; k.textContent = t; k.onclick = f; return k; }; x.className = 'tx';
+    x.textContent = c.ds.length > 1 ? `📃 Playlist của bạn « ${c.ten} » : bài ${c.i + 1}/${c.ds.length}` : `🔁 Bạn đang cho lặp lại « ${c.ds[0].ten} »`;
+    const k = nut(c.lap ? '🔁 Đang lặp' : '🔁 Lặp lại', () => { c.lap = !c.lap; luuChuoi(); }); k.setAttribute('aria-pressed', c.lap); l.append(x, k, nut('⏹ Dừng', dungChuoi)); ul.append(l);
+  }
   if (!L.length) { const l = document.createElement('li'); l.textContent = 'Chưa có bài nào. Bài bạn gửi sẽ phát ngay.'; ul.append(l); return; }
   for (const b of L) {
     const dangP = b.tu <= n, l = document.createElement('li'); if (dangP) l.className = 'dang';
@@ -459,4 +512,4 @@ addEventListener('frame', () => {
   if (phat?.may && phat.khung && Math.abs(nghe.muot - volTruoc) > 0.006) { volTruoc = nghe.muot; phat.may.vol(nghe.muot); } else if (!phat) volTruoc = -1;
 });
 
-window.__nhac = { mo, tinhLich, docLink, nghe, CFG, tin, AM, denLoa, boQua, get lich() { return lich; }, troi, get phat() { return phat; }, get gio() { return gio(); }, hienTai };
+window.__nhac = { mo, tinhLich, docLink, nghe, CFG, tin, AM, denLoa, boQua, get lich() { return lich; }, troi, get chuoi() { return chuoi; }, dungChuoi, get phat() { return phat; }, get gio() { return gio(); }, hienTai };

@@ -41,6 +41,14 @@ export function taoDong(A, B) {
   return { tt, dung() { clearInterval(iv); clearTimeout(chinh); } };
 }
 
+// đọc một playlist bằng một trình phát tạm đặt trong « cho » ; con() : còn cần kết quả không
+export async function docPlaylist(cho, list, con = () => true, width = 200, height = 200) {
+  await napApi(); if (!con()) return null; let hong = false, ds = null; const d = document.createElement('div'); cho.append(d);
+  const y = new YT.Player(d, { width, height, playerVars: { listType: 'playlist', list, playsinline: 1, rel: 0, autoplay: 0 }, events: { onError: () => { hong = true; } } });
+  for (let i = 0; i < 100 && con() && !ds?.length && !(hong && i > 20); i++) { await new Promise(k => setTimeout(k, 150)); try { ds = y.getPlaylist?.(); } catch {} }
+  if (!con()) return null; try { y.destroy(); } catch {} return (ds || []).filter(x => /^[\w-]{11}$/.test(x));
+}
+
 // goc = [trên trái, trên phải, dưới trái] của phông, nhìn từ phía khán giả (Vector3 trong cảnh)
 export function taoYT({ camera, canvas, goc }) {
   const [A, B, C] = goc, U = B.clone().sub(A).divideScalar(W), V = C.clone().sub(A).divideScalar(H), mat = new THREE.Vector3().crossVectors(V, U).normalize();
@@ -64,10 +72,7 @@ export function taoYT({ camera, canvas, goc }) {
   function doiPhim(id, giay = 0) { const y = M[0].y; if (!phim || !y?.loadVideoById) return false; phim = id; y.loadVideoById({ videoId: id, startSeconds: giay }); if (doi) { boPhai(); moPhai(); } return true; }
   // đọc playlist YouTube : trả về các mã video (YouTube cho tối đa 200)
   async function docDs(list) {
-    tat(); const l = luot; M[0].khung.style.display = 'block'; await napApi(); if (l !== luot) return null; let hong = false;
-    const d = document.createElement('div'); M[0].hop.append(d); const y = M[0].y = new YT.Player(d, { width: W, height: H, playerVars: { listType: 'playlist', list, playsinline: 1, rel: 0, autoplay: 0 }, events: { onError: () => { hong = true; } } });
-    let ds = null; for (let i = 0; i < 100 && l === luot && !ds?.length && !(hong && i > 20); i++) { await new Promise(k => setTimeout(k, 150)); try { ds = y.getPlaylist?.(); } catch {} }
-    if (l !== luot) return null; tat(); return (ds || []).filter(x => /^[\w-]{11}$/.test(x));
+    tat(); const l = luot; M[0].khung.style.display = 'block'; const ds = await docPlaylist(M[0].hop, list, () => l === luot, W, H); if (l !== luot) return null; tat(); return ds;
   }
   function moPhai() {
     if (!phim || M[1].y || !M[0].y) return; const l = ++luotP, A1 = M[0].y; M[1].khung.style.display = 'block';

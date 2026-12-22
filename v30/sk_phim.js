@@ -18,7 +18,7 @@ export function gonLink(u) {
 }
 export const moLink = l => (l.startsWith('yt:') ? 'https://youtu.be/' + l.slice(3) : l);
 const tenTam = l => { if (docDs(l)) return 'Playlist YouTube'; if (l.startsWith('yt:')) return 'YouTube ' + l.slice(3); try { const L = new URL(l); return decodeURIComponent(L.pathname.split('/').pop()) || L.hostname; } catch { return l; } };
-async function tenYT(l) { if (!l.startsWith('yt:') && !docDs(l)) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
+export async function tenYT(l) { if (!l.startsWith('yt:') && !docDs(l)) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
 
 export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, phatHang, laKhach }) {
   const R = () => ctx.MU?.()?.R, uid = () => ctx.MU?.()?.uid;
