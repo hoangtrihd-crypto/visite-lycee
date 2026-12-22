@@ -11,13 +11,17 @@ SON = (.92, .80, .735)        # trắng sữa hơi đục, lai hồng rất nh�
 SON_TOI = (.81, .695, .635)
 SAT = (.50, .35, .085)        # nan hoa sắt sơn vàng hơi sẫm (anh LE)
 KHUNG, DAY = .045, .034       # bề rộng khung bao, bề dày cánh
-DO_CUA = .135                 # đố đứng cánh cửa ra vào
-GO_CUA = .845                 # chân ô kính cửa ra vào : dưới đó là gỗ, 39 % chiều cao cánh như trong ảnh
+DO_CUA = .11                  # đố đứng cánh cửa ra vào
+GO_CUA = .98                  # chân ô kính cửa ra vào : dưới đó là gỗ, 45 % chiều cao cánh
 RAY = .02                     # nửa bề dày thanh gỗ dưới ô lấy sáng
 TRUC_Z = .014                 # trục bản lề, hơi nhô khỏi mặt tường (cánh mở 180° nằm sát tường)
 # loại : rộng, cao ô cửa ; số cánh ; cao ô lấy sáng ; số ô kính phía trên ; hàng nan hoa
-LOAI = {'S': dict(w=1.295, h=1.61, n=4, tr=.34, o=4, hang=3, cot=3), 'R': dict(w=1.626, h=1.626, n=4, tr=.34, o=4, hang=3, cot=4), 'H': dict(w=3.251, h=2.235, n=6, tr=.40, o=6, hang=4, cot=8),
-        'N': dict(w=.813, h=1.83, n=2, tr=.38, o=2, hang=4, cot=2), 'D': dict(w=1.35, h=2.54, n=2, tr=.34, o=3, hang=0)}
+# Anh LE (22/12) : cả trường cùng một cỡ cánh. Cửa sổ 4, 6 hay 2 cánh dùng chung một cánh CANH_SO ; cửa ra vào 1,22 × 2,54 m.
+CANH_SO, CAO_SO = .30125, 1.613
+rong_so = lambda n: n * CANH_SO + 2 * KHUNG
+LOAI = {'S': dict(w=rong_so(4), h=CAO_SO, n=4, tr=.34, o=4, hang=3, cot=3), 'H': dict(w=rong_so(6), h=CAO_SO, n=6, tr=.34, o=6, hang=3, cot=5),
+        'N': dict(w=rong_so(2), h=CAO_SO, n=2, tr=.34, o=2, hang=3, cot=2), 'D': dict(w=1.2192, h=2.54, n=2, tr=.34, o=3, hang=0)}
+LE_AO = (.025, .045)          # khung : phần nẹp nằm ngoài ô cửa (ngang, dọc), cho ảnh bóng
 
 
 class Luoi:
@@ -94,7 +98,7 @@ def nan_cua_so(x0, y0, x1, y1, cot, hang):
 
 def nan_canh_cua(wl, hl):
     """Nan hoa trên kính của cánh cửa ra vào."""
-    b = DO_CUA; gw = wl - 2 * b; s = .8 * gw; cx = wl / 2; r = .145 * s; d = .17 * s; x0, x1 = cx - s / 2, cx + s / 2
+    b = DO_CUA; gw = wl - 2 * b; s = min(.8 * gw, (hl - .09 - GO_CUA - .02) / 4.26); cx = wl / 2; r = .145 * s; d = .17 * s; x0, x1 = cx - s / 2, cx + s / 2
     y = hl - .09 - 2 * r - .003; S = vong(cx, y + r, r, 14) + [((b, y), (wl - b, y))]; yt = y
     for k in range(3):
         y -= d; S += o_hoa(cx, y - s / 2, s) + [((x0, y), (x1, y)), ((x0, y - s), (x1, y - s))]; y -= s
@@ -131,7 +135,7 @@ def canh_cua_ra_vao(wl, hl, gan):
     m.hop((x0, .15, z0 + .012), (x1, GO_CUA - .115, z1 - .014), SON_TOI, '-x+x-y+y')
     if gan:
         m.hop((x0 + .05, .20, z1 - .014), (x1 - .05, GO_CUA - .165, z1 - .004), SON, '-z'); m.hop((x0 + .05, .20, z0 + .002), (x1 - .05, GO_CUA - .165, z0 + .012), SON, '+z')
-        m.hop((wl - .085, .72, z1), (wl - .045, .90, z1 + .012), (.10, .09, .08), '-z'); m.hop((wl - .082, .785, z1 + .012), (wl - .048, .815, z1 + .05), (.10, .09, .08), '-z')
+        m.hop((wl - .075, .80, z1), (wl - .035, .98, z1 + .012), (.10, .09, .08), '-z'); m.hop((wl - .072, .865, z1 + .012), (wl - .038, .895, z1 + .05), (.10, .09, .08), '-z')
     kinh = Luoi(); kinh.tu_giac([(x0, GO_CUA - .015, -DAY / 2), (x1, GO_CUA - .015, -DAY / 2), (x1, hl - .08, -DAY / 2), (x0, hl - .08, -DAY / 2)], (1, 1, 1))
     return m, kinh
 
@@ -185,6 +189,35 @@ def anh_nan(O):
     assert y + cao <= H, y + cao
     al = im.resize((W, H), Image.BOX); c = tuple(int(255 * (12.92 * v if v < .0031 else 1.055 * v ** (1 / 2.4) - .055)) for v in SAT)
     im = Image.new('RGBA', (W, H), c + (0,)); im.putalpha(al); return im, o
+
+
+def khoang(k, phan):
+    """Khung hình chữ nhật (x0, y0, x1, y1) của cánh hay khung, dùng chung cho ảnh bóng và cho ánh sáng tính sẵn."""
+    L = LOAI[k]; wl, hl, _ = kich_thuoc_canh(L); a, b = LE_AO
+    return (0, 0, wl, hl) if phan == 'canh' else (-L['w'] / 2 - a, -b, L['w'] / 2 + a, L['h'] + a)
+
+
+def anh_bong(so_tia=96, xa=.22):
+    """Bóng ở khe, mép ván, quanh kính (che khuất môi trường) : chiếu tia trên mô hình gần, nhìn thẳng từ trước và từ sau.
+    Mỗi loại 4 cột : cánh trước, cánh sau, khung trước, khung sau ; hàng 0 = chân cửa."""
+    from embreex import rtcore_scene as rtcs
+    from embreex.mesh_construction import TriangleMesh
+    W, H = 96, 320; A = np.ones((H, W * 4 * len(LOAI)), np.float32); rng = np.random.default_rng(5)
+    for q, k in enumerate(LOAI):
+        R = bo_phan(k)
+        for c, ph in enumerate(('canh', 'khung')):
+            p, _, _, _, i = R[ph + '_gan'].mang(); tri = p[i.reshape(-1, 3)]; sc = rtcs.EmbreeScene(); TriangleMesh(sc, tri.astype(np.float32)); nt = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); nt /= np.maximum(np.linalg.norm(nt, axis=1, keepdims=True), 1e-12)
+            x0, y0, x1, y1 = khoang(k, ph); X, Y = np.meshgrid(x0 + (np.arange(W) + .5) / W * (x1 - x0), y0 + (np.arange(H) + .5) / H * (y1 - y0)); X, Y = X.ravel(), Y.ravel()
+            for m, z in enumerate((1., -1.)):
+                o = np.stack([X, Y, np.full(len(X), z)], 1).astype(np.float32); d = np.tile(np.float32([0, 0, -z]), (len(X), 1)); r = sc.run(o, d, output=1); j = np.nonzero(r['primID'] >= 0)[0]; n = nt[r['primID'][j]]; n = np.where((n[:, 2] * z < 0)[:, None], -n, n)
+                P = o[j] + d[j] * r['tfar'][j][:, None] + n * 1e-3; t = np.zeros(len(j)); tong = np.zeros(len(j))
+                a = np.where(np.abs(n[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]]); t1 = np.cross(a, n); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(n, t1)
+                for s in range(so_tia):
+                    r1 = (s + rng.random(len(j))) / so_tia; g = rng.random(len(j)) * 2 * np.pi; rr = np.sqrt(r1)
+                    v = t1 * (rr * np.cos(g))[:, None] + t2 * (rr * np.sin(g))[:, None] + n * np.sqrt(1 - r1)[:, None]; w = 1 + .75 * v[:, 1]      # sáng từ trên trời xuống nhiều hơn từ dưới lên
+                    h = sc.run(P.astype(np.float32), v.astype(np.float32), output=1); f = np.where(h['primID'] >= 0, np.clip(h['tfar'] / xa, 0, 1) ** .5, 1); t += w * f; tong += 1
+                e = np.ones(W * H, np.float32); e[j] = t / tong; A[:, (4 * q + 2 * c + m) * W:(4 * q + 2 * c + m + 1) * W] = e.reshape(H, W)
+    return Image.fromarray((np.clip(A * .75, 0, 1) * 255).astype(np.uint8), 'L')
 
 
 # ---------- ghi GLB ----------
@@ -252,7 +285,7 @@ def main(out, xem=None):
     g = Glb(); ms = g.vat_lieu('son', g.anh(son, quality=85)); mn = g.vat_lieu('sat'); mx = g.vat_lieu('sat_xa', g.anh(a.quantize(32, method=Image.Quantize.FASTOCTREE), 'PNG'), alphaMode='BLEND', doubleSided=True); mk = g.vat_lieu('kinh')
     info = {}
     for k, L in LOAI.items():
-        R = bo_phan(k); wl, hl, y0 = kich_thuoc_canh(L); info[k] = dict(w=L['w'], h=L['h'], n=L['n'], wl=wl, y0=y0, hl=hl, khung=KHUNG, truc=TRUC_Z)
+        R = bo_phan(k); wl, hl, y0 = kich_thuoc_canh(L); info[k] = dict(w=L['w'], h=L['h'], n=L['n'], wl=wl, y0=y0, hl=hl, khung=KHUNG, truc=TRUC_Z, vc=khoang(k, 'canh'), vk=khoang(k, 'khung'))
         R['canhp_gan'] = guong(R['canh_gan'], wl)
         S, x0, yy0, x1, yy1 = O[k]; R['nan_xa'] = tam_phang(x0, yy0, x1, yy1, -.115 if L['hang'] else -.05, o[k])
         if k == 'D': S, x0, yy0, x1, yy1 = O['Dc']; R['nanc_xa'] = tam_phang(x0, yy0, x1, yy1, -DAY / 2 + .012, o['Dc'])
@@ -260,7 +293,7 @@ def main(out, xem=None):
             mat = mk if t.startswith('kinh') else mx if t in ('nan_xa', 'nanc_xa') else mn if t.startswith('nan') else ms
             g.nut(f'{k}_{t}', g.luoi(f'{k}_{t}', [(m.mang(), mat)]), goc=True)
         print(k, {t: len(m.i) // 3 for t, m in R.items()})
-    g.ghi(out + '/cua.glb'); json.dump(info, open(out + '/loai.json', 'w'))
+    g.ghi(out + '/cua.glb'); json.dump(info, open(out + '/loai.json', 'w')); anh_bong().save(out + '/bong.png')
     if not xem: return
     os.makedirs(xem, exist_ok=True)
     for k, ten in (('S', 'cua_so'), ('D', 'cua_ra_vao')):

@@ -47,11 +47,13 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 ## v29 — cửa sổ và cửa lớp 3D (fenêtres et portes des classes)
 
 `/v29/` = v28 + 163 fenêtres et portes en 3D (vantaux vitrés, imposte, grille en fer forgé relevée sur une photo de la salle B214), à la place des portes peintes sur les murs. Les murs sont percés et l'intérieur des salles existe.
-- `outils/cua_mo_hinh.py` : modèles (5 types : S, R, H, N = fenêtres, D = porte), version proche et lointaine → `v29/cua/cua.glb`, `loai.json`.
+- `outils/cua_mo_hinh.py` : modèles (S, H, N = fenêtres à 4, 6, 2 vantaux, D = porte ; mêmes vantaux dans toute l’école : fenêtre 0,30 × 1,21 m, porte 1,22 × 2,54 m), version proche et lointaine → `v29/cua/cua.glb`, `loai.json`.
 - `outils/cua_ban_do.py` : murs à percer, salles, collisions, **angle d'ouverture de chaque vantail** (`KIEU_SO`, `KIEU_CUA`, choix par salle ; aucun vantail ne dépasse de plus de 23 cm dans le couloir) et couleur par bâtiment (`MAU` : brun « nâu cánh gián » pour le long bâtiment de 3 étages, blanc laiteux ailleurs).
 - `outils/cua_anh_sang.py` : lumière de 7 h sur les murs neufs, dans les salles et sur chaque ouverture → `phong.glb`, `tuong_*.jpg`, `cua_lop.json` (positions, angles `goc`, lumière), atlas `v29/cong/lm_*.jpg`.
 - `outils/vis.py v14 v29/cua/vis.bin v29/cua` : table de visibilité avec les murs percés.
 - `v29/cua_lop.js` : dessin (InstancedMesh), touche E, appui long → curseurs d'angle ; `__cua.dat(i, [angles])`. Les angles changés par un joueur restent sur son appareil (`localStorage` `lycee-cua`).
+- Lumière des portes (LE, 23/12) : `cua_anh_sang.py` calcule une petite carte par face de vantail et de cadre (`cua_d/i.png`), deux fois pour les portes (fermée, ouverte), mélangées selon l’angle ; `bong.png` = ombres des moulures. Les fenêtres ne s’ouvrent plus avec E.
+- Ombres des véhicules (`xe.js`) : silhouette vue du soleil, une image par modèle et par pas de 5°, gardée en mémoire ; `nang_duong.png` = où la rue est au soleil. Le soir, les véhicules s’assombrissent avec la carte (v30).
 - Allégé (LE, 22/12) : Cài đặt → Hiệu năng → « Nan hoa cửa bằng sắt 3D » (`PERF.nan`, décoché d’office sur téléphone : la grille est une image transparente même de près) et « Kính cửa phản chiếu sân trường » (`PERF.kinh` : un cube de la cour photographié une seule fois, une face par image, sans les joueurs).
 
 ## v28 — hai trụ cổng trường (les piliers du portail)

@@ -1810,6 +1810,6 @@ renderer.setAnimationLoop(frame);
 window.__game = { trace, choTrong, SK, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
-  scene, PERF, CHUNKS, EAUX, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
+  scene, sunDir, PERF, CHUNKS, EAUX, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
   GIU, openModal, closeModal, indice, teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },   // nhac.js (v25)
   get playing() { return playing; }, get modal() { return modal; } };   // v20 : pour ghe_da.js

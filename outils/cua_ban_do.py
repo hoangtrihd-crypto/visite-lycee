@@ -5,14 +5,16 @@
 Đơn vị Hammer, Z lên trên."""
 import json, random
 import numpy as np
+from cua_mo_hinh import LOAI
 
 UP = np.array([0, 0, 1.])
 VE = {'TUONGLOPX4C': (512, (58, 188), (337, 443)), 'TUONGLOPX3C': (384, (37, 168), (231, 337))}   # cửa vẽ sẵn trong texture : bề rộng, cửa sổ, cửa ra vào (px)
 CUA_TEX = {'CUASOSAU', 'CUASOTRANG2', 'CUASOLOP6O_02', 'CUASOLOP6O_03', 'CUALOP01'}
 GIU_LAI = [289, 290, 356, 379]           # ô cửa đổ nát của đường bí mật : để nguyên
-RONG_SO = 51                              # cửa sổ hành lang : cao gấp 1,25 lần rộng như trong ảnh (hình vẽ cũ bè hơn)
+# Anh LE (22/12) : cửa cả trường cùng cỡ. Rộng × cao (đơn vị Hammer), theo LOAI của cua_mo_hinh.py. BE = bậu cửa sổ cao hơn sàn : đỉnh cửa sổ ngang đỉnh cửa ra vào.
+CO = {k: (L['w'] * 39.37, L['h'] * 39.37) for k, L in LOAI.items()}; BE = CO['D'][1] - CO['S'][1]
 XANH = 'TUONGHANHLANG3D'
-TR = {'S': .34 / 1.61, 'R': .34 / 1.626, 'H': .40 / 2.235, 'N': .38 / 1.83, 'D': .34 / 2.54}
+TR = {k: L['tr'] / L['h'] for k, L in LOAI.items()}
 
 
 def an(tex, v, giu):
@@ -108,7 +110,7 @@ KIEU_CUA = [(178, 176), (0, 0), (170, 178), (0, 176), (176, 166), (12, 0), (165,
 KIEU_HE = [(0, 0, 0, 0), (0, 12, 0, 0), (0, 0, 8, 0), (15, 0, 0, 0), (0, 0, 0, 14), (0, 10, 0, 10), (0, 0, 0, 0)]
 KIEU_6 = [(0, 0, 176, 0, 0, 176), (0, 0, 0, 0, 0, 176), (0, 0, 14, 0, 0, 0), (0, 0, 176, 0, 0, 0), (0, 0, 0, 0, 0, 0)]      # hội trường : 6 cánh, mỗi bên 3
 KIEU_HEP = [(0, 0), (178, 0), (14, 0), (0, 176)]
-MAU = {'bac': 'nau', 'tay': 'nau', 'sau': 'nau'}      # tòa nhà dài 3 tầng : nâu cánh gián ; các tòa thấp hơn : trắng sữa
+MAU = {'bac': 'nau', 'tay': 'nau', 'sau': 'nau', 'hoitruong': 'nau'}      # tòa nhà dài 3 tầng và hội trường : nâu cánh gián ; các tòa thấp khác : trắng sữa
 
 
 def do_vuon(goc, w, n):
@@ -183,8 +185,8 @@ def tinh(m, T):
                     x0, x1 = sorted(((p + W * k - b) / a, (q + W * k - b) / a)); zt, zd = zs(vt), zs(vd)
                     if x0 < s0 - .5 or x1 > s1 + .5 or zd < z0 - 1 or zt > z1 + .5: continue
                     if zd < 60: continue
-                    if loai == 'S': c = (x0 + x1) / 2; x0, x1 = c - RONG_SO / 2, c + RONG_SO / 2
-                    zd = 64 + 144 * round((zd - 64) / 144) if loai == 'D' else zd; lo.append((x0, x1, zd, zt)); B.o_cua(loai, n, d, x0, x1, zd, zt, day, khoa, gioi or (s0, s1), ten=ten)
+                    c = (x0 + x1) / 2; x0, x1 = c - CO[loai][0] / 2, c + CO[loai][0] / 2
+                    zd = 64 + 144 * round((zd - 64) / 144) if loai == 'D' else zd; zt = zd + CO[loai][1]; lo.append((x0, x1, zd, zt)); B.o_cua(loai, n, d, x0, x1, zd, zt, day, khoa, gioi or (s0, s1), ten=ten)
         w, h = dim(XANH); g = dict(f); B.tuong(n, d, s0, s1, z0, z1, XANH, anh_xa(g, w, h), lo)
         if trong:   # mặt trong đã có sẵn (tường đổ nát của đường bí mật) : đục cùng những lỗ đó
             for i in trong:
@@ -211,19 +213,23 @@ def tinh(m, T):
     def lo_co_san(i, n, loai=None, chia=1, day=8, khoa=True, gioi=None, sau=False, ten='', **k):
         mn, mx = hop(BR[i]); eu = np.cross(UP, n); a, b = sorted((mn @ eu, mx @ eu)); d = max(mn @ n, mx @ n); h = mx[2] - mn[2]
         an_mat.extend((i, k) for k, f in enumerate(BR[i]['faces']) if f['tex'].upper() not in CUA_TEX and f['tex'].upper() != 'NULL')   # mặt trong của khối cửa cũ
-        for j in range(chia):
-            B.o_cua(loai or ('H' if h > 75 else 'R'), n, d, a + (b - a) * j / chia, a + (b - a) * (j + 1) / chia, mn[2], mx[2], day, khoa, gioi, sau, ten)
+        dat_co(loai or 'S', n, d, a, b, mn[2], mx[2], chia, day, khoa, gioi, sau, ten)
+    va = []      # lỗ cũ lớn hơn cửa : xây thêm tường quanh cửa
+    def dat_co(loai, n, d, a, b, z0, z1, chia, day, khoa, gioi, sau, ten):
+        w, h = CO[loai]; c = (a + b) / 2 - w * chia / 2; san = max(z for z in (48, 64, 208, 352) if z <= z0 + .1); h = min(h, z1 - z0); z = z0 if loai == 'D' else min(max(z0, san + BE), z1 - h); k0 = len(B.o)
+        for j in range(chia): B.o_cua(loai, n, d, c + w * j, c + w * (j + 1), z, z + h, day, khoa, gioi, sau, ten)
+        va.append((n, d, a, b, z0, z1, B.o[k0:]))
     sau = [i for i, b in enumerate(BR) if i not in GIU_LAI and any(f['tex'].upper() in ('CUASOSAU', 'CUASOTRANG2') for f in b['faces']) and abs(hop(b)[1][1] - 1440) < .1]
-    for i in sau: z = hop(BR[i])[0][2]; lo_co_san(i, N, 'R', gioi=(-312, 1272) if hop(BR[i])[0][0] < 400 else (-960, -448), sau='mai' if z < 200 and hop(BR[i])[0][0] < 400 else 'sau', ten=f'sau{int(z // 144) + 1}')
-    lo_co_san(339, S_, 'R', gioi=(75, 205), ten='bac2'); lo_co_san(424, S_, 'R', gioi=TAY, ten='bac3')           # lớp học có thật (tầng 3) và phòng đổ nát (tầng 2)
+    for i in sau: z = hop(BR[i])[0][2]; lo_co_san(i, N, 'S', gioi=(-312, 1272) if hop(BR[i])[0][0] < 400 else (-960, -448), sau='mai' if z < 200 and hop(BR[i])[0][0] < 400 else 'sau', ten=f'sau{int(z // 144) + 1}')
+    lo_co_san(339, S_, 'S', gioi=(75, 205), ten='bac2'); lo_co_san(424, S_, 'S', gioi=TAY, ten='bac3')           # lớp học có thật (tầng 3) và phòng đổ nát (tầng 2)
     w, h = dim(XANH); f419 = next(f for f in BR[419]['faces'] if f['tex'].upper() == XANH and max(v[1] for v in f['verts']) < 1217)
     for x0, x1 in ((208, 232), (280, 304)): B.tuong(S_, -1216., x0, x1, 352, 440, XANH, anh_xa(f419, w, h))
-    B.o_cua('D', S_, -1216., 232, 280, 352, 456, 8, False, TAY, ten='bac3')
+    dat_co('D', S_, -1216., 232, 280, 352, 456, 1, 8, False, TAY, False, 'bac3')
     for i in (235, 237, 238): lo_co_san(i, W_, 'H', 1, 16, ten='hoitruong')
     lo_co_san(240, E_, 'H', 1, 16, ten='hoitruong'); lo_co_san(249, N, 'H', 1, 16, ten='hoitruong')
     for i in (239, 241): lo_co_san(i, E_, 'D', 2, 16, khoa=False, gioi=(320, 832), ten='hoitruong'); B.bo.add(i)
     for i in (262, 264, 266): lo_co_san(i, N, 'D', ten='truoc1')
-    for i in (273, 275, 278): lo_co_san(i, N, 'R', gioi=(-1080, -712), ten='truoc2')
+    for i in (273, 275, 278): lo_co_san(i, N, 'S', gioi=(-1080, -712), ten='truoc2')
     for i in (538, 581): lo_co_san(i, E_, 'N', gioi=(8, 144), ten='truoc2')
 
     # 3. bên trong các phòng (trước đây rỗng)
@@ -270,4 +276,23 @@ def tinh(m, T):
         pt = lambda a, e, z: eu * a + n * e + UP * z
         for z, up in ((o['z0'] + g, True), (o['z1'] - g, False)):
             q = np.array([pt(o['s0'], d, z), pt(o['s1'], d, z), pt(o['s1'], d - D, z), pt(o['s0'], d - D, z)]); q = q if up else q[::-1]; B.mat.append(dict(v=q, n=UP if up else -UP, tex='WHITE', uv=lambda p: p[..., :2] / 32, o=[q]))
+    # 5. tường xây thêm quanh cửa nhỏ hơn lỗ cũ ; mặt trong chỉ cần khi phòng không phải do ta dựng
+    def van(n, d, s):   # vân tường xanh đang có trên cùng mặt phẳng, gần nhất
+        eu = np.cross(UP, n); t = []
+        for i, b in enumerate(BR):
+            for f in b['faces']:
+                if f['tex'].upper() != XANH: continue
+                v = np.array(f['verts'], float)
+                if abs(v @ n - d).max() < .6 and ngoai(f, np.mean([q for g in b['faces'] for q in g['verts']], 0)) @ n > .99: t.append((abs((v @ eu).mean() - s), i, f))
+        return anh_xa(min(t, key=lambda x: x[:2])[2], wt, ht) if t else None
+    for n, d, a, b, z0, z1, os_ in va:
+        lo = [(o['s0'], o['s1'], o['z0'], o['z1']) for o in os_]; san = max(z for z in (48, 64, 208, 352) if z <= z0 + .1); D = os_[0]['day']; eu = np.cross(UP, n)
+        chung = lambda e: lambda q: np.stack([(q @ e) * 2 / wt, (san - q[..., 2]) * 2 / ht], -1)
+        B.tuong(n, d, a, b, z0, z1, XANH, van(n, d, (a + b) / 2) or chung(eu), lo)
+        if os_[0]['phong'] is None: B.tuong(-n, -(d - D), -b, -a, z0, z1, XANH, van(-n, -(d - D), -(a + b) / 2) or chung(-eu), [(-q, -p, e, f) for p, q, e, f in lo])
+        if os_[0]['khoa']: continue
+        c0, c1, t = lo[0][0], lo[-1][1], lo[0][3]
+        if c0 - a > .1: B.khoi(n, d - D, d, a, c0, z0, z1)
+        if b - c1 > .1: B.khoi(n, d - D, d, c1, b, z0, z1)
+        if z1 - t > .1: B.khoi(n, d - D, d, a, b, t, z1)
     B.an_mat = an_mat; B.giu = [hop(BR[i]) for i in GIU_LAI]; return B

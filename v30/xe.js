@@ -5,6 +5,7 @@
 // hướng (không quay đầu), đến mép bản đồ thì biến mất rồi xuất hiện ở một đầu đường khác, đến ngõ cụt thì quay đầu.
 // Xe giữ khoảng cách với xe trước, dừng trước người đi bộ (người chơi, người khác) và lách qua nếu người đứng mãi.
 import * as THREE from 'three';
+import { DEN } from './khan_gia.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
 
@@ -63,14 +64,67 @@ await Promise.all(LOAI.map(async L => {
   L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
 }));
 
-// bóng mờ dưới xe
+// ---------- bóng (anh LE) : bóng mờ sát đất dưới gầm xe + bóng nắng đúng dáng xe và người ----------
+// Bóng nắng : nhìn xe từ phía mặt trời, vẽ hình đen của xe lên một ảnh nhỏ, rồi trải ảnh đó xuống mặt đường.
+// Mỗi loại xe và mỗi góc quay (5° một nấc) chỉ vẽ một lần, sau đó dùng lại cho mọi xe cùng loại.
+const matTroi = new THREE.Vector3(), MO = { value: 1 };   // hướng tới mặt trời ; MO = độ đậm chung (0 khi trời tối)
 const bongTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-  const g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  const g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
 })();
 const bongMat = new THREE.MeshBasicMaterial({ map: bongTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 const bongGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const HE = 8;   // vỉa hè cao hơn mặt đường (u)
+const NAC = 72, CO = 128, KHO = new Map();
+const matBong = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: false, toneMapped: false });
+const canhBong = new THREE.Scene(); canhBong.overrideMaterial = matBong;
+const mayBong = new THREE.OrthographicCamera(-1, 1, 1, -1, -20, 20); mayBong.matrixAutoUpdate = false;
+const LOP_TAM = new THREE.ShaderMaterial({
+  uniforms: { tB: { value: null }, uMo: { value: 1 }, uHe: { value: new THREE.Vector4(0, 0, 0, -1) } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+  vertexShader: 'varying vec2 vU, vW; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform sampler2D tB; uniform float uMo; uniform vec4 uHe; varying vec2 vU, vW;
+    void main() { if (uHe.w > 0.0 && abs(dot(vW, uHe.xy) - uHe.z) < uHe.w) discard;   // tấm trên vỉa hè : chỉ vẽ ngoài lòng đường
+      float a = 0.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += texture2D(tB, vU + vec2(i, j) / ${CO}.0).r; gl_FragColor = vec4(.01, .012, .02, a / 9.0 * uMo); }`,
+});
+function bongNang(L, nac) {   // → { tex, w, d, cx, cz } : ảnh bóng trên mặt đất (mét) quanh gốc xe, xe quay góc nac × 5°
+  const k = L.f + nac; let b = KHO.get(k); if (b) return b;
+  const h = matTroi, cao = Math.max(h.y, .28), dx = -h.x / cao, dz = -h.z / cao;   // mặt trời thấp thì bóng dài tối đa ~3,5 lần chiều cao
+  const [w, l] = KICH[L.kieu], R = Math.hypot(w, l) / 2 + .15, H = L.kieu === 'oto' ? 1.6 : 1.75;
+  const x0 = Math.min(0, dx * H) - R, x1 = Math.max(0, dx * H) + R, z0 = Math.min(0, dz * H) - R, z1 = Math.max(0, dz * H) + R;
+  b = { w: x1 - x0, d: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, rt: new THREE.WebGLRenderTarget(CO, CO, { generateMipmaps: false }) };
+  // chiếu xiên theo tia nắng : điểm (x, y, z) rơi xuống (x + y·dx, z + y·dz) ; viết thẳng thành ma trận của máy ảnh
+  const g = new THREE.Group(), o = L.scene.clone(true); o.traverse(m => { m.matrixAutoUpdate = true; m.frustumCulled = false; }); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); g.add(o); g.rotation.y = nac * Math.PI * 2 / NAC; g.updateMatrixWorld(true); canhBong.add(g);
+  mayBong.projectionMatrix.set(2 / b.w, 2 * dx / b.w, 0, -2 * b.cx / b.w, 0, -2 * dz / b.d, -2 / b.d, 2 * b.cz / b.d, 0, .1, 0, -.5, 0, 0, 0, 1); mayBong.projectionMatrixInverse.copy(mayBong.projectionMatrix).invert();
+  const r = G.renderer, cu = r.getRenderTarget(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate, mau = r.getClearColor(new THREE.Color()), al = r.getClearAlpha();
+  r.xr.enabled = false; r.shadowMap.autoUpdate = false; r.setRenderTarget(b.rt); r.setClearColor(0, 0); r.clear(); r.render(canhBong, mayBong);
+  r.setRenderTarget(cu); r.setClearColor(mau, al); r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; canhBong.remove(g);
+  KHO.set(k, b); return b;
+}
+// chỗ nào trên mặt đường có nắng lúc 7 giờ (tính sẵn, outils/cua_anh_sang.py) : ô 32 u, x từ -14200, y từ -4900
+const NANG = await (async () => {
+  const im = new Image(); im.src = '../v29/cua/nang_duong.png'; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data, o = (i, j) => d[(Math.min(c.height - 1, Math.max(0, j)) * c.width + Math.min(c.width - 1, Math.max(0, i))) * 4] / 255;
+  return (x, y) => { const u = (x + 14200) / 32, v = (y + 4900) / 32, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (o(i, j) * (1 - a) + o(i + 1, j) * a) * (1 - b) + (o(i, j + 1) * (1 - a) + o(i + 1, j + 1) * a) * b; };
+})().catch(() => () => 1);
+function datBongNang(x, dt) {
+  const t = x.bongNang, h = matTroi; let muon = 0;
+  if (MO.value > .02 && h.y > .03) {
+    muon = NANG(x.pos.x, -x.pos.y);   // trong bóng nhà, bóng cây thì xe không có bóng nắng
+  }
+  x.nang += THREE.MathUtils.clamp(muon - x.nang, -4 * dt, 4 * dt);
+  t.visible = x.nang * MO.value > .02; if (!t.visible) return;
+  const nac = ((Math.round(x.yaw / (Math.PI * 2) * NAC) % NAC) + NAC) % NAC, b = bongNang(x.L, nac);
+  t.material.uniforms.tB.value = b.rt.texture; t.material.uniforms.uMo.value = .62 * x.nang * MO.value;
+  // vỉa hè cao hơn mặt đường : tấm thứ hai ở độ cao vỉa hè, chỉ hiện ngoài lòng đường (trên đoạn thẳng)
+  const v = t.children[0], cao = Math.max(h.y, .28), d = huong(x.e, x.tu); v.visible = !x.re;
+  if (v.visible) {
+    const u = v.material.uniforms; u.tB.value = b.rt.texture; u.uMo.value = t.material.uniforms.uMo.value; u.uHe.value.set(-d.y, d.x, -d.y * x.e.a.p.x + d.x * x.e.a.p.y, x.e.w / 2);
+    v.position.set(h.x / cao * HE / (b.w * M), HE, h.z / cao * HE / (b.d * M));
+  }
+  t.position.set(x.g.position.x + b.cx * M, Y_DUONG + 1, x.g.position.z + b.cz * M); t.scale.set(b.w * M, 1, b.d * M);
+}
 
 const groupe = new THREE.Group(); groupe.name = 'xe_co';
 G.world.parent.add(groupe);
@@ -172,8 +226,10 @@ function taoXe(L) {
   const [w, l] = KICH[L.kieu];
   const b = new THREE.Mesh(bongGeo, bongMat); b.scale.set(w * 1.3 * M, 1, l * 1.1 * M); b.position.y = 0.6; b.renderOrder = 1;
   g.add(b); g.visible = false; groupe.add(g);
+  const bn = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bn.renderOrder = 1; bn.visible = false; groupe.add(bn);
+  const bh = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bh.renderOrder = 1; bn.add(bh);
   const x = { id: idSeq++, L, g, o, banh, zSau, chieuDaiCs: (zTruoc - zSau) * M, lai: 0, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, tCoi: 0, tChu: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
-    ke: 0.45 + Math.random() * 0.35, pos: v2(0, 0), yaw: 0, nghieng: 0, ne: 0, neMuon: 0, ket: 0, chanNguoi: 0, ma: 0, cho: 0, song: false };
+    ke: 0.45 + Math.random() * 0.35, pos: v2(0, 0), yaw: 0, nghieng: 0, ne: 0, neMuon: 0, ket: 0, chanNguoi: 0, ma: 0, cho: 0, song: false, bongNang: bn, nang: 0 };
   XE.push(x); return x;
 }
 function datLenCanh(x, e, tu, s0) {
@@ -433,10 +489,21 @@ function datSoXe() {
     const r = Math.random(), ds = r < 0.6 ? LOAI.filter(L => L.kieu === 'may') : r < 0.85 ? LOAI.filter(L => L.kieu === 'dap') : LOAI.filter(L => L.kieu === 'oto');
     raiNgauNhien(taoXe(ds[Math.floor(Math.random() * ds.length)]));
   }
-  while (XE.length > n) groupe.remove(XE.pop().g);
+  while (XE.length > n) { const x = XE.pop(); groupe.remove(x.g, x.bongNang); x.bongNang.material.dispose(); x.bongNang.children[0].material.dispose(); }
   groupe.visible = n > 0;
 }
 datSoXe();
+
+// ---------- ánh sáng trên xe : trời tối thì xe tối theo (đèn sân khấu ở xa, không chiếu tới đường) ----------
+const VL = new Map(); for (const L of LOAI) L.scene.traverse(m => { if (m.isMesh) VL.set(m.material, m.material.color.clone()); });
+let toiCu = -1;
+function trongSang() {
+  const k = Math.min(1, DEN.uSk.value), h = G.H2T(...G.sunDir).normalize();   // k : 0 = ban ngày, 1 = đã tối
+  if (h.distanceToSquared(matTroi) > 1e-5 && k < .5) { matTroi.copy(h); for (const b of KHO.values()) b.rt.dispose(); KHO.clear(); }
+  MO.value = (1 - k) * (1 - k);
+  if (k !== toiCu) { toiCu = k; for (const [m, c] of VL) m.color.copy(c).multiply(_mt.setRGB(1 - .87 * k, 1 - .86 * k, 1 - .78 * k)); bongMat.opacity = 1 - .5 * k; }
+}
+const _mt = new THREE.Color();
 
 // ---------- vòng lặp ----------
 const clock = new THREE.Clock(), cam = new THREE.Vector3(), XA = 180 * M;
@@ -444,11 +511,12 @@ addEventListener('frame', () => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (!XE.length) return;
   tNguoi -= dt; if (tNguoi <= 0) { tNguoi = 0.25; capNhatNguoi(); }
-  G.camera.getWorldPosition(cam);
+  G.camera.getWorldPosition(cam); trongSang();
   for (const x of XE) {
-    if (!x.song) { x.cho -= dt; if (x.cho <= 0 && !xuatHien(x)) x.cho = 1; continue; }
+    if (!x.song) { x.bongNang.visible = false; x.cho -= dt; if (x.cho <= 0 && !xuatHien(x)) x.cho = 1; continue; }
     buoc(x, dt);
     if (x.song) x.g.visible = Math.hypot(x.pos.x - cam.x, x.pos.y - cam.z) < XA;
+    if (x.g.visible) datBongNang(x, dt); else x.bongNang.visible = false;
   }
 });
 
@@ -462,4 +530,4 @@ addEventListener('frame', () => {
     so.addEventListener('change', () => so.blur());
   }
 }
-window.__xe = { groupe, XE, N, E, CAI, datSoXe };
+window.__xe = { KHO, matTroi, groupe, XE, N, E, CAI, datSoXe };
