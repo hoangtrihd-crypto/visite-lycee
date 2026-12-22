@@ -12,10 +12,12 @@ SON_TOI = (.81, .695, .635)
 SAT = (.50, .35, .085)        # nan hoa sắt sơn vàng hơi sẫm (anh LE)
 KHUNG, DAY = .045, .034       # bề rộng khung bao, bề dày cánh
 DO_CUA = .135                 # đố đứng cánh cửa ra vào
+GO_CUA = .845                 # chân ô kính cửa ra vào : dưới đó là gỗ, 39 % chiều cao cánh như trong ảnh
+RAY = .02                     # nửa bề dày thanh gỗ dưới ô lấy sáng
 TRUC_Z = .014                 # trục bản lề, hơi nhô khỏi mặt tường (cánh mở 180° nằm sát tường)
 # loại : rộng, cao ô cửa ; số cánh ; cao ô lấy sáng ; số ô kính phía trên ; hàng nan hoa
-LOAI = {'S': dict(w=1.295, h=1.61, n=4, tr=.34, o=4, hang=3, cot=3), 'R': dict(w=1.626, h=1.626, n=4, tr=.34, o=4, hang=3, cot=4), 'H': dict(w=1.626, h=2.235, n=4, tr=.44, o=4, hang=4, cot=4),
-        'N': dict(w=.813, h=1.83, n=2, tr=.38, o=2, hang=4, cot=2), 'D': dict(w=1.35, h=2.54, n=2, tr=.42, o=3, hang=0)}
+LOAI = {'S': dict(w=1.295, h=1.61, n=4, tr=.34, o=4, hang=3, cot=3), 'R': dict(w=1.626, h=1.626, n=4, tr=.34, o=4, hang=3, cot=4), 'H': dict(w=3.251, h=2.235, n=6, tr=.40, o=6, hang=4, cot=8),
+        'N': dict(w=.813, h=1.83, n=2, tr=.38, o=2, hang=4, cot=2), 'D': dict(w=1.35, h=2.54, n=2, tr=.34, o=3, hang=0)}
 
 
 class Luoi:
@@ -59,7 +61,7 @@ def guong(m, wl):
 
 # Nan hoa đo trên ảnh cũ (cửa phòng B214, 12tS), theo cạnh ô vuông của một bông = 1 :
 #   mỗi cánh hoa là hình vuông vát lõm một góc, cách nhau .067 ; vòng tâm r = .07 ; tám nan ngắn nối ra khung ở ±.13 ;
-#   cửa ra vào : 3 bông, dải trống .21 giữa hai bông và ở hai đầu, vòng tròn r = .145 trên đỉnh và dưới chân, vòng nhỏ hai bên ở giữa dải ;
+#   cửa ra vào : 3 bông, dải trống .17 giữa hai bông và ở hai đầu, vòng tròn r = .145 trên đỉnh và dưới chân, vòng nhỏ hai bên ở giữa dải ;
 def vong(cx, cy, r, n):
     a = np.arange(n + 1) * 2 * np.pi / n; return [((cx + r * np.cos(p), cy + r * np.sin(p)), (cx + r * np.cos(q), cy + r * np.sin(q))) for p, q in zip(a, a[1:])]
 
@@ -92,7 +94,7 @@ def nan_cua_so(x0, y0, x1, y1, cot, hang):
 
 def nan_canh_cua(wl, hl):
     """Nan hoa trên kính của cánh cửa ra vào."""
-    b = DO_CUA; gw = wl - 2 * b; s = .8 * gw; cx = wl / 2; r = .145 * s; d = .21 * s; x0, x1 = cx - s / 2, cx + s / 2
+    b = DO_CUA; gw = wl - 2 * b; s = .8 * gw; cx = wl / 2; r = .145 * s; d = .17 * s; x0, x1 = cx - s / 2, cx + s / 2
     y = hl - .09 - 2 * r - .003; S = vong(cx, y + r, r, 14) + [((b, y), (wl - b, y))]; yt = y
     for k in range(3):
         y -= d; S += o_hoa(cx, y - s / 2, s) + [((x0, y), (x1, y)), ((x0, y - s), (x1, y - s))]; y -= s
@@ -123,25 +125,25 @@ def canh_cua_ra_vao(wl, hl, gan):
     m.hop((g, 0, z0), (b, hl, z1), SON); m.hop((wl - b, 0, z0), (wl - g, hl, z1), SON)
     x0, x1 = b, wl - b; f = lambda v: np.full(n + 1, v)
     m.hop((x0, 0, z0), (x1, .15, z1), SON, '-x+x')
-    xs, c = cung(x0, x1, .715 + k, -k, n); m.thanh_cong(xs, f(.60), c, z0, z1, SON)
+    xs, c = cung(x0, x1, GO_CUA + k, -k, n); m.thanh_cong(xs, f(GO_CUA - .115), c, z0, z1, SON)
     xs, c = cung(x0, x1, hl - .09 - k, k, n); m.thanh_cong(xs, c, f(hl), z0, z1, SON)
     # phần dưới bằng gỗ : ván lùi vào, giữa nổi lên
-    m.hop((x0, .15, z0 + .012), (x1, .60, z1 - .014), SON_TOI, '-x+x-y+y')
+    m.hop((x0, .15, z0 + .012), (x1, GO_CUA - .115, z1 - .014), SON_TOI, '-x+x-y+y')
     if gan:
-        m.hop((x0 + .05, .20, z1 - .014), (x1 - .05, .55, z1 - .004), SON, '-z'); m.hop((x0 + .05, .20, z0 + .002), (x1 - .05, .55, z0 + .012), SON, '+z')
-        m.hop((wl - .085, .92, z1), (wl - .045, 1.10, z1 + .012), (.10, .09, .08), '-z'); m.hop((wl - .082, .985, z1 + .012), (wl - .048, 1.015, z1 + .05), (.10, .09, .08), '-z')
-    kinh = Luoi(); kinh.tu_giac([(x0, .70, -DAY / 2), (x1, .70, -DAY / 2), (x1, hl - .08, -DAY / 2), (x0, hl - .08, -DAY / 2)], (1, 1, 1))
+        m.hop((x0 + .05, .20, z1 - .014), (x1 - .05, GO_CUA - .165, z1 - .004), SON, '-z'); m.hop((x0 + .05, .20, z0 + .002), (x1 - .05, GO_CUA - .165, z0 + .012), SON, '+z')
+        m.hop((wl - .085, .72, z1), (wl - .045, .90, z1 + .012), (.10, .09, .08), '-z'); m.hop((wl - .082, .785, z1 + .012), (wl - .048, .815, z1 + .05), (.10, .09, .08), '-z')
+    kinh = Luoi(); kinh.tu_giac([(x0, GO_CUA - .015, -DAY / 2), (x1, GO_CUA - .015, -DAY / 2), (x1, hl - .08, -DAY / 2), (x0, hl - .08, -DAY / 2)], (1, 1, 1))
     return m, kinh
 
 
 def khung(L, gan):
     """Khung bao gắn tường, đố ngang, ô lấy sáng, kính cố định của ô lấy sáng."""
-    w, h, tr, o = L['w'], L['h'], L['tr'], L['o']; cua = L['hang'] == 0; m = Luoi(); X = w / 2; f = KHUNG; z0, z1 = -.10, .006; v = .055
+    w, h, tr, o = L['w'], L['h'], L['tr'], L['o']; cua = L['hang'] == 0; m = Luoi(); X = w / 2; f = KHUNG; z0, z1 = -.10, .006; v = .02
     m.hop((-X, 0, z0), (-X + f, h, z1), SON); m.hop((X - f, 0, z0), (X, h, z1), SON); m.hop((-X + f, h - f, z0), (X - f, h, z1), SON, '-x+x')
     if not cua: m.hop((-X + f, 0, z0), (X - f, f, z1), SON, '-x+x')
-    yt = h - tr; m.hop((-X + f, yt - .025, z0), (X - f, yt + .025, z1), SON, '-x+x')
+    yt = h - tr; m.hop((-X + f, yt - RAY, z0), (X - f, yt + RAY, z1), SON, '-x+x')
     for k in range(1, o):
-        x = -X + f + (w - 2 * f) * k / o; m.hop((x - .02, yt + .025, -.06), (x + .02, h - f, z1), SON, '-y+y')
+        x = -X + f + (w - 2 * f) * k / o; m.hop((x - .016, yt + RAY, -.06), (x + .016, h - f, z1), SON, '-y+y')
     # nẹp viền quanh ô cửa, trên mặt tường
     m.hop((-X - v, 0 if cua else -v, 0), (-X, h + v, .012), SON, '-z'); m.hop((X, 0 if cua else -v, 0), (X + v, h + v, .012), SON, '-z'); m.hop((-X, h, 0), (X, h + v, .012), SON, '-z-x+x')
     if not cua: m.hop((-X - v, -v - .02, 0), (X + v, -.0, .04), SON, '-z')
@@ -151,9 +153,9 @@ def khung(L, gan):
 
 def nan_khung(L):
     w, h, tr = L['w'], L['h'], L['tr']; X = w / 2 - .02; yt = h - tr
-    f = w / 2 - KHUNG; o = L['o']; pw = 2 * f / o; ph = tr - KHUNG - .025; cy = yt + .025 + ph / 2; s = (ph - .035) / .716; S = []
+    f = w / 2 - KHUNG; o = L['o']; pw = 2 * f / o; ph = tr - KHUNG - RAY; cy = yt + RAY + ph / 2; s = (ph - .035) / .716; S = []
     for k in range(o): S += o_hoa(-f + (k + .5) * pw, cy, s, pw / 2, ph / 2 + .01)      # ô lấy sáng : mỗi ô kính một bông
-    if L['hang']: S += nan_cua_so(-X, KHUNG + .004, X, yt - .028, L['cot'], L['hang'])
+    if L['hang']: S += nan_cua_so(-X, KHUNG + .004, X, yt - RAY - .003, L['cot'], L['hang'])
     return S
 
 
@@ -174,7 +176,7 @@ def anh_son():
 
 def anh_nan(O):
     """O : {tên: (đoạn, x0, y0, x1, y1)} → atlas PNG và ô của từng tên."""
-    W, H = 1024, 1024; K = 2; im = Image.new('L', (W * K, H * K)); d = ImageDraw.Draw(im); o = {}; x = y = cao = 0
+    W, H = 1024, 1280; K = 2; im = Image.new('L', (W * K, H * K)); d = ImageDraw.Draw(im); o = {}; x = y = cao = 0
     for t, (S, x0, y0, x1, y1) in O.items():
         px = 230; w, h = int((x1 - x0) * px), int((y1 - y0) * px)
         if x + w + 4 > W: x = 0; y += cao + 4; cao = 0
@@ -225,7 +227,7 @@ class Glb:
         print(f, round(os.path.getsize(f) / 1024), 'Ko')
 
 
-def kich_thuoc_canh(L): return (L['w'] - 2 * KHUNG) / L['n'], L['h'] - L['tr'] - .025 - (KHUNG if L['hang'] else .012), (KHUNG if L['hang'] else .008)   # rộng, cao, chân cánh
+def kich_thuoc_canh(L): return (L['w'] - 2 * KHUNG) / L['n'], L['h'] - L['tr'] - RAY - (KHUNG if L['hang'] else .012), (KHUNG if L['hang'] else .008)   # rộng, cao, chân cánh
 
 
 def bo_phan(k):
@@ -245,7 +247,7 @@ def main(out, xem=None):
     os.makedirs(out, exist_ok=True); O = {}
     for k, L in LOAI.items():
         w, h, tr = L['w'], L['h'], L['tr']; y = .02 if L['hang'] else h - tr; O[k] = (nan_khung(L), -w / 2 + .01, y, w / 2 - .01, h - .02)
-    wl, hl, _ = kich_thuoc_canh(LOAI['D']); O['Dc'] = (nan_canh_cua(wl, hl), .12, .70, wl - .12, hl - .08)
+    wl, hl, _ = kich_thuoc_canh(LOAI['D']); O['Dc'] = (nan_canh_cua(wl, hl), .12, GO_CUA - .015, wl - .12, hl - .08)
     a, o = anh_nan(O); son = anh_son()
     g = Glb(); ms = g.vat_lieu('son', g.anh(son, quality=85)); mn = g.vat_lieu('sat'); mx = g.vat_lieu('sat_xa', g.anh(a.quantize(32, method=Image.Quantize.FASTOCTREE), 'PNG'), alphaMode='BLEND', doubleSided=True); mk = g.vat_lieu('kinh')
     info = {}
