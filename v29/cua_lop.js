@@ -2,8 +2,10 @@
 // Mỗi ô cửa trong cua/cua_lop.json : loai (S, R, H, N = cửa sổ ; D = cửa ra vào), p = giữa mép dưới, n = hướng ra ngoài, w × h, và
 //   goc = góc mở từng cánh (độ). Cửa ra vào : [trái, phải]. Cửa sổ 4 cánh : [trái ngoài, trái trong, phải ngoài, phải trong],
 //   mo = góc khi mở hết, mau = trang (trắng sữa) hoặc nau (nâu cánh gián).
+//   Cửa sổ hội trường (H) có 6 cánh, mỗi bên 3 : [ngoài, giữa, trong] × 2.
 //   cánh trong gắn vào mép cánh ngoài nên góc của nó tính so với cánh ngoài.
 // Trong game : E = mở / đóng, bấm giữ vào cửa = chỉnh góc từng cánh (nhớ trên máy này). Từ bên ngoài : __cua.dat(i, [góc…]).
+// Cài đặt → Hiệu năng : PERF.nan = nan hoa 3D khi gần (tắt = ảnh trong suốt), PERF.kinh = kính phản chiếu.
 // Mô hình : outils/cua_mo_hinh.py ; tường, phòng, ánh sáng : outils/cua_anh_sang.py.
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
@@ -35,6 +37,28 @@ function bangSang(lay, mau) {
   const t = new THREE.DataTexture(b, N, 2); t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = mau; t.needsUpdate = true; return t;
 }
 const S = G.CUA.sang, sang = LMP(bangSang((i, k) => [S.d[i][k], 0, 0], THREE.NoColorSpace), bangSang((i, k) => S.i[i][k], THREE.SRGBColorSpace));
+// ---------- kính phản chiếu : ảnh toàn cảnh (cube) của sân trường, chụp một lần sau khi vào game, mỗi khung hình một mặt ----------
+const SAN = G.H2T(800, 860, 110), CO = matchMedia('(pointer:coarse)').matches ? 128 : 256;
+const PC = { rt: null, tPC: { value: null }, uPC: { value: 0 }, uPCk: { value: 1 }, mat: -90, cam: null };
+function chupSan() {   // gọi mỗi khung hình cho đến khi đủ 6 mặt
+  if (!G.PERF.kinh || PC.mat > 5 || ++PC.mat < 0) return;
+  const r = G.renderer;
+  if (!PC.rt) {
+    PC.rt = new THREE.WebGLCubeRenderTarget(CO, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter });
+    PC.cam = new THREE.CubeCamera(4, 9000, PC.rt); PC.cam.coordinateSystem = r.coordinateSystem; PC.cam.updateCoordinateSystem(); PC.cam.position.copy(SAN); PC.cam.updateMatrixWorld(true);
+  }
+  const giu = [], dat = (o, v) => { if (o.visible !== v) { giu.push([o, o.visible]); o.visible = v; } }, xaLod = G.U_LOD.uLodR.value;
+  for (const c of G.CHUNKS) { const d = SAN.distanceTo(c.c) - c.r; dat(c.mesh, d < 6000 && c.kind !== 'herbe' && !(c.lod === 'pres' && d >= xaLod) && !(c.kind === 'arbre' && !G.PERF.cay)); }
+  for (const e of G.EAUX) dat(e, false);
+  for (const o of G.scene.children) if (o.userData.perso) dat(o, false);   // không chụp người chơi
+  dat(nhom, false);
+  const cu = r.getRenderTarget(), mat = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate;
+  r.xr.enabled = false; r.shadowMap.autoUpdate = false; PC.rt.texture.generateMipmaps = PC.mat === 5;
+  r.setRenderTarget(PC.rt, PC.mat); r.state.buffers.depth.setMask(true); r.clear(); r.render(G.scene, PC.cam.children[PC.mat]);
+  r.setRenderTarget(cu, mat, mip); r.xr.enabled = xr; r.shadowMap.autoUpdate = sm;
+  for (const [o, v] of giu) o.visible = v;
+  if (PC.mat === 5) { PC.mat = 6; PC.tPC.value = PC.rt.texture; PC.kI = G.LM.kI.value || 1; }
+}
 function vatLieu(m) {
   const kinh = m.name === 'kinh', mat = G.lmMaterial(m.map || null, false, null, sang), truoc = mat.onBeforeCompile;
   mat.vertexColors = true;
@@ -51,7 +75,16 @@ function vatLieu(m) {
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + (kinh
         ? 'float fr = pow(1.0 - abs(dot(normalize(vN3), normalize(vV3))), 3.0); diffuseColor = vec4(mix(vec3(.55, .66, .64), vec3(.86, .93, .97), fr), .13 + .5 * fr);'
         : 'diffuseColor.rgb *= vMat;'));
-    if (kinh) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '');
+    if (kinh) {
+      sh.uniforms.tPC = PC.tPC; sh.uniforms.uPC = PC.uPC; sh.uniforms.uPCk = PC.uPCk;
+      sh.vertexShader = sh.vertexShader.replace('varying vec3 vN3, vV3;', 'varying vec3 vN3, vV3; varying float vTrong;').replace(' vN3 = nC;', ' vN3 = nC; vTrong = (1.0 - aCua.y) * step(dot(cameraPosition.xz - (modelMatrix * instanceMatrix * vec4(position, 1.0)).xz, aCua.zw), 0.0);');
+      // nhìn từ trong phòng thì kính chỉ phản chiếu rất nhẹ (trong phòng tối hơn sân)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '').replace('varying vec3 vN3, vV3;', 'varying vec3 vN3, vV3; varying float vTrong; uniform samplerCube tPC; uniform float uPC, uPCk;')
+        .replace('#include <opaque_fragment>', `if (uPC > 0.0) {
+          vec3 vP = normalize(vV3), nP = normalize(vN3); float F = (.2 + .7 * pow(1.0 - abs(dot(nP, vP)), 3.0)) * mix(1.0, .2, vTrong), a0 = .13, a1 = 1.0 - (1.0 - a0) * (1.0 - F);
+          outgoingLight = (outgoingLight * a0 * (1.0 - F) + min(textureCube(tPC, reflect(-vP, nP)).rgb, vec3(1.5)) * uPCk * F) / a1; diffuseColor.a = a1; }
+          #include <opaque_fragment>`);
+    }
   };
   mat.customProgramCacheKey = () => 'cua_' + m.name;
   return mat;
@@ -118,6 +151,7 @@ function ghi(ten, x, m, mo) {
   if (im.instanceColor) im.setColorAt(k, MAU[x.o.mau] || MAU.trang);
 }
 function ve() {
+  chupSan(); PC.uPC.value = PC.tPC.value && G.PERF.kinh ? 1 : 0; if (PC.kI) PC.uPCk.value = G.LM.kI.value / PC.kI;
   const now = performance.now(), dt = Math.min(.1, (now - luc) / 1000); luc = now;
   for (const x of VAT) if (x.dich) {
     let xong = true;
@@ -128,7 +162,7 @@ function ve() {
   const gan = Math.min(XA_GAN, window.__lod?.uLodR.value ?? XA_GAN); let dau = '';
   for (const x of VAT) {
     const d = cam.distanceTo(x.tam), truoc = _q.copy(x.tam).sub(cam).dot(huong);
-    x.muc = truoc < -120 || d > 9000 ? 0 : d < gan ? (d < XA_NAN ? 3 : 2) : 1; dau += x.muc;   // sau lưng thì khỏi vẽ
+    x.muc = truoc < -120 || d > 9000 ? 0 : d < gan ? (d < XA_NAN && G.PERF.nan ? 3 : 2) : 1; dau += x.muc;   // sau lưng thì khỏi vẽ
   }
   if (dau === dauCu && !moi) return; dauCu = dau; moi = false;
   for (const k in PHAN) PHAN[k].count = 0;
@@ -169,7 +203,7 @@ window.__ghe?.THEM.push(P => {   // phím E : cửa đang nhìn trong tầm tay
 
 // ---------- bảng chỉnh góc ----------
 const bang = document.createElement('div'); bang.id = 'cuaBang'; bang.setAttribute('role', 'dialog'); bang.setAttribute('aria-label', 'Chỉnh góc mở cửa'); document.body.append(bang);
-const TEN = { 2: ['Cánh trái', 'Cánh phải'], 4: ['Cánh trái, ngoài', 'Cánh trái, trong', 'Cánh phải, ngoài', 'Cánh phải, trong'] };
+const TEN = { 2: ['Cánh trái', 'Cánh phải'], 4: ['Cánh trái, ngoài', 'Cánh trái, trong', 'Cánh phải, ngoài', 'Cánh phải, trong'], 6: ['Trái, cánh ngoài', 'Trái, cánh giữa', 'Trái, cánh trong', 'Phải, cánh ngoài', 'Phải, cánh giữa', 'Phải, cánh trong'] };
 const dongBang = () => { if (!bang.classList.contains('on')) return; bang.classList.remove('on'); G.reprendreSouris(); };
 function moBang(x) {
   bang.textContent = ''; const h = document.createElement('h3'); h.textContent = x.o.loai === 'D' ? 'Góc mở cửa ra vào' : 'Góc mở cửa sổ'; bang.append(h);
@@ -190,4 +224,4 @@ function moBang(x) {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) bang.classList.remove('on'); });
 addEventListener('keydown', e => { if (e.code === 'Escape') dongBang(); });
 
-window.__cua = { VAT, PHAN, dat, moDong: i => moDong(VAT[i]), moBang: i => moBang(VAT[i]), LOAI, nhom };
+window.__cua = { PC, VAT, PHAN, dat, moDong: i => moDong(VAT[i]), moBang: i => moBang(VAT[i]), LOAI, nhom };

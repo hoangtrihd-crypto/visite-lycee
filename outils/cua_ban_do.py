@@ -12,7 +12,7 @@ CUA_TEX = {'CUASOSAU', 'CUASOTRANG2', 'CUASOLOP6O_02', 'CUASOLOP6O_03', 'CUALOP0
 GIU_LAI = [289, 290, 356, 379]           # ô cửa đổ nát của đường bí mật : để nguyên
 RONG_SO = 51                              # cửa sổ hành lang : cao gấp 1,25 lần rộng như trong ảnh (hình vẽ cũ bè hơn)
 XANH = 'TUONGHANHLANG3D'
-TR = {'S': .34 / 1.61, 'R': .34 / 1.626, 'H': .44 / 2.235, 'N': .38 / 1.83, 'D': .42 / 2.54}
+TR = {'S': .34 / 1.61, 'R': .34 / 1.626, 'H': .40 / 2.235, 'N': .38 / 1.83, 'D': .34 / 2.54}
 
 
 def an(tex, v, giu):
@@ -106,6 +106,7 @@ VUONG = 9.                               # đơn vị Hammer (23 cm)
 KIEU_SO = [(178, 0, 178, 0), (0, 0, 0, 0), (178, 0, 0, 0), (0, 176, 0, 176), (0, 0, 176, 0), (172, 4, 10, 0), (0, 14, 0, 0), (0, 174, 178, 0), (12, 0, 176, 0), (178, 0, 0, 176), (8, 0, 0, 12), (168, 6, 172, 0), (0, 176, 0, 0)]
 KIEU_CUA = [(178, 176), (0, 0), (170, 178), (0, 176), (176, 166), (12, 0), (165, 172), (178, 0), (10, 174), (174, 168), (0, 14), (172, 8)]
 KIEU_HE = [(0, 0, 0, 0), (0, 12, 0, 0), (0, 0, 8, 0), (15, 0, 0, 0), (0, 0, 0, 14), (0, 10, 0, 10), (0, 0, 0, 0)]
+KIEU_6 = [(0, 0, 176, 0, 0, 176), (0, 0, 0, 0, 0, 176), (0, 0, 14, 0, 0, 0), (0, 0, 176, 0, 0, 0), (0, 0, 0, 0, 0, 0)]      # hội trường : 6 cánh, mỗi bên 3
 KIEU_HEP = [(0, 0), (178, 0), (14, 0), (0, 176)]
 MAU = {'bac': 'nau', 'tay': 'nau', 'sau': 'nau'}      # tòa nhà dài 3 tầng : nâu cánh gián ; các tòa thấp hơn : trắng sữa
 
@@ -132,10 +133,11 @@ def lan_ra(goc, w, n):
 def chon_goc(B):
     rnd = random.Random(214); dung = []; dem = {}
     for k, o in enumerate(sorted(B.o, key=lambda o: (str(o['sau'] or ''), o['loai'] == 'D', o['ten'], o['z0'], o['s0']))):
-        cua = o['loai'] == 'D'; n = 2 if cua or o['loai'] == 'N' else 4; w = o['s1'] - o['s0']
+        cua = o['loai'] == 'D'; n = 2 if cua or o['loai'] == 'N' else 6 if o['loai'] == 'H' else 4; w = o['s1'] - o['s0']
         ds = (KIEU_CUA if cua else KIEU_HE if o['sau'] == 'mai' else KIEU_SO)[:]; rnd.shuffle(ds); ds.sort(key=lambda g: dem.get(g, 0))
         if o['khoa'] and cua: ds = [(0, 0), (6, 0), (0, 0), (0, 9)]; rnd.shuffle(ds)
         if n == 2 and not cua: ds = KIEU_HEP[:]; rnd.shuffle(ds)
+        if n == 6: ds = KIEU_6[:]; rnd.shuffle(ds); ds.sort(key=lambda g: dem.get(g, 0))
         khoa = tuple(np.round(o['n'], 2)) + (round(o['d']),)
         def vuong(g):   # chạm tường bên, cánh khác, hoặc che ô cửa bên cạnh
             a, b = do_vuon(g, w, n); lo, hi = o['s0'] - a, o['s1'] + b
@@ -153,6 +155,7 @@ def chon_mo(B):
     """Góc khi mở hết (phím E) : áp vào tường nếu đủ chỗ, không thì cửa sổ gập đôi, cửa ra vào mở vuông góc."""
     for o in B.o:
         n = len(o['goc']); m = n // 2; w = o['s1'] - o['s0']; mo = []
+        if n == 6: o['mo'] = [0, 0, 176] * 2; continue      # cánh trong cùng gập vào cánh giữa
         for ben in (0, 1):
             g = (176, 0)[:m] if m == 2 else (176,); a = do_vuon(g + (0,) * m, w, n)[0]; mep = o['s1'] + a if ben else o['s0'] - a
             hep = mep > o['gioi'][1] - 1 if ben else mep < o['gioi'][0] + 1
@@ -216,8 +219,8 @@ def tinh(m, T):
     w, h = dim(XANH); f419 = next(f for f in BR[419]['faces'] if f['tex'].upper() == XANH and max(v[1] for v in f['verts']) < 1217)
     for x0, x1 in ((208, 232), (280, 304)): B.tuong(S_, -1216., x0, x1, 352, 440, XANH, anh_xa(f419, w, h))
     B.o_cua('D', S_, -1216., 232, 280, 352, 456, 8, False, TAY, ten='bac3')
-    for i in (235, 237, 238): lo_co_san(i, W_, 'H', 2, 16, ten='hoitruong')
-    lo_co_san(240, E_, 'H', 2, 16, ten='hoitruong'); lo_co_san(249, N, 'H', 2, 16, ten='hoitruong')
+    for i in (235, 237, 238): lo_co_san(i, W_, 'H', 1, 16, ten='hoitruong')
+    lo_co_san(240, E_, 'H', 1, 16, ten='hoitruong'); lo_co_san(249, N, 'H', 1, 16, ten='hoitruong')
     for i in (239, 241): lo_co_san(i, E_, 'D', 2, 16, khoa=False, gioi=(320, 832), ten='hoitruong'); B.bo.add(i)
     for i in (262, 264, 266): lo_co_san(i, N, 'D', ten='truoc1')
     for i in (273, 275, 278): lo_co_san(i, N, 'R', gioi=(-1080, -712), ten='truoc2')

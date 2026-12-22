@@ -52,6 +52,7 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `outils/cua_anh_sang.py` : lumière de 7 h sur les murs neufs, dans les salles et sur chaque ouverture → `phong.glb`, `tuong_*.jpg`, `cua_lop.json` (positions, angles `goc`, lumière), atlas `v29/cong/lm_*.jpg`.
 - `outils/vis.py v14 v29/cua/vis.bin v29/cua` : table de visibilité avec les murs percés.
 - `v29/cua_lop.js` : dessin (InstancedMesh), touche E, appui long → curseurs d'angle ; `__cua.dat(i, [angles])`. Les angles changés par un joueur restent sur son appareil (`localStorage` `lycee-cua`).
+- Allégé (LE, 22/12) : Cài đặt → Hiệu năng → « Nan hoa cửa bằng sắt 3D » (`PERF.nan`, décoché d’office sur téléphone : la grille est une image transparente même de près) et « Kính cửa phản chiếu sân trường » (`PERF.kinh` : un cube de la cour photographié une seule fois, une face par image, sans les joueurs).
 
 ## v28 — hai trụ cổng trường (les piliers du portail)
 
