@@ -75,7 +75,7 @@ export function initMulti(ctx) {
     if (!R || vang) return;
     const k = Math.round(P.pos[0]) + ',' + Math.round(P.pos[1]) + ',' + Math.round(P.yaw);
     if (k !== dernierPosMoi) { dernierPosMoi = k; tActif = Date.now(); }
-    if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif || window.__xem?.dangPhat) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
+    if ((ctx.CT.actif || ctx.BAI?.actif) || ctx.DC?.actif || window.__xem?.dangPhat || window.__sk?.toi || window.__sk?.chu) { tActif = Date.now(); return; }   // assis à une table, sur un sân : il joue
     if (Date.now() - tActif > VANG) {
       vang = true; partir();
       ctx.indice('Bạn đứng yên 15 phút nên đã được cho ra khỏi trường. Đi lại hoặc bấm phím bất kỳ để vào lại.', 8000);
@@ -86,7 +86,7 @@ export function initMulti(ctx) {
   function immobile(uid, d) {
     const k = d.x + ',' + d.y + ',' + d.yaw, b = bouge.get(uid);
     if (!b || b.k !== k) { bouge.set(uid, { k, t: Date.now() }); return false; }
-    return !d.co && !d.dc && !d.tb && !d.bai && Date.now() - b.t > VANG;
+    return !d.co && !d.dc && !d.tb && !d.bai && !d.sk && Date.now() - b.t > VANG;
   }
   function majEtat() {
     if (!R) return;
@@ -107,7 +107,7 @@ export function initMulti(ctx) {
     const v = Math.hypot(P.vel[0], P.vel[1]) / (((ctx.AV.cfg?.taille) || 1.65) * UNITE);
     const d = {
       nom, lop: hoSo().lop || '', khoa: hoSo().khoa || '', cfg: cfgPublic(), x: Math.round(P.pos[0]), y: Math.round(P.pos[1]), z: Math.round(P.pos[2] - EXT[2]),
-      yaw: Math.round(P.yaw * 10) / 10, v: Math.round(v * 100) / 100, ch: ctx.dangChay?.() ? 1 : 0, bay: P.ground ? 0 : 1, ver: VERSION, may: MAY, vao: vaoA || null, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null, bai: ctx.BAI?.idTable?.() || null, xem: window.__xem?.ma || null,   // v22 : mã phát màn hình (xem.js)
+      yaw: Math.round(P.yaw * 10) / 10, v: Math.round(v * 100) / 100, ch: ctx.dangChay?.() ? 1 : 0, bay: P.ground ? 0 : 1, ver: VERSION, may: MAY, vao: vaoA || null, co: assisA || partie?.id || null, dc: monSan() || null, tb: (ctx.CT.actif && !ctx.CT.enLigne && tableSolo) || null, bai: ctx.BAI?.idTable?.() || null, xem: window.__xem?.ma || null, sk: window.__sk?.tin() || null,   // v22 : mã phát màn hình (xem.js)
     };
     const j = JSON.stringify(d);
     if (!force && j === dernier) return;
@@ -797,7 +797,7 @@ export function initMulti(ctx) {
   return {
     image, refaire, ouvrirListe, present, get uid() { return moiUid; }, get menuUid() { return menuUid; },
     // v17 : pour truong.js (sảnh, tin nhắn, link)
-    get R() { return R; }, get nom() { return nom; }, autres, toutesTables, mode,
+    get R() { return R; }, get nom() { return nom; }, get daVao() { return daVao; }, autres, toutesTables, mode,
     vao() { daVao = true; nom = hoSo().ten || nom; publier(true); ghiHoSo(); },
     nghi(v) { nghi = v; if (v) { if (R && moiUid) R.remove('joueurs/' + moiUid); } else { publier(true); ghiHoSo(); } },
     changerNom, inviter, allerVers, ouvrirMenu, chercher, xinVaoSan, xinDanhCo, teleTable, asseoir, arreter, mesBansInfo,

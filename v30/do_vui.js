@@ -13,12 +13,14 @@ const NGUYEN = 'AEIOUY', HAY = [...'NHTGCIAOUMLĐBKVRSDEYPXQ'];
 const O_XE = [10, 30, 'MẤT LƯỢT', 20, 15, 50, 10, 'THÊM LƯỢT', 25, 'MẤT ĐIỂM', 20, 40];
 const MAU_XE = ['#d9413a', '#2f8f6a', '#333a44', '#e8a428', '#3b7fd0', '#b53ea0', '#d9413a', '#1fa3a3', '#e8a428', '#111418', '#3b7fd0', '#2f8f6a'];
 let kho = null;
+const docXem = s => { try { const x = JSON.parse(s.g); return Array.isArray(x?.d) && Array.isArray(x.q) ? x : null; } catch { return null; } };
 
 export async function chayDoVui(S, o = {}) {
   const { $, cho, kiem, noi, khan, den, AM, may, H2T, CHO } = S, V = S.V, l = S.luot;
   kho ||= await fetch('cau_hoi.json').then(r => r.json()); kiem(l);
   const ho = window.hoSo?.lire?.() || {}, tenToi = (ho.ten || 'Bạn').slice(0, 14);
-  const TS = [{ ten: tenToi, diem: 0, toi: true, mau: 0 }, { ten: 'Minh', diem: 0, gioi: 0.62, mau: 1 }, { ten: 'Hương', diem: 0, gioi: 0.7, mau: 2 }];
+  let X = o.xem ? docXem(o.xem()) : null;   // o.xem : chỉ ngồi xem ván của người khác (sk_chung.js)
+  const TS = [{ ten: X?.d?.[0]?.[0] || tenToi, diem: 0, toi: true, mau: 0 }, { ten: 'Minh', diem: 0, gioi: 0.62, mau: 1 }, { ten: 'Hương', diem: 0, gioi: 0.7, mau: 2 }];
   TS[1].nv = S.themNguoi({ corps: 'garcon', tete: 'garcon2', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.7 }, CHO.doi[0], 180);
   TS[2].nv = S.themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.58 }, CHO.doi[1], 180);
 
@@ -43,16 +45,17 @@ export async function chayDoVui(S, o = {}) {
   // pháo giấy
   const N = 170, gG = new THREE.PlaneGeometry(3.4, 2), mG = basic({ side: THREE.DoubleSide }), giay = new THREE.InstancedMesh(gG, mG, N), hat = Array.from({ length: N }, () => ({})), _o = new THREE.Object3D(), _c = new THREE.Color(); bo.push(gG); giay.visible = false; giay.frustumCulled = false; nhom.add(giay);
   for (let i = 0; i < N; i++) giay.setColorAt(i, _c.setHSL(i * 0.137 % 1, 0.9, 0.6)); let tGiay = 0;
-  const phaoGiay = () => { tGiay = 9; giay.visible = true; for (const h of hat) Object.assign(h, { x: -320 + Math.random() * 230, y: 430 + Math.random() * 660, z: 285 + Math.random() * 130, v: 26 + Math.random() * 26, a: Math.random() * 6, w: 2 + Math.random() * 5 }); };
+  const phaoGiay = () => { phao++; tGiay = 9; giay.visible = true; for (const h of hat) Object.assign(h, { x: -320 + Math.random() * 230, y: 430 + Math.random() * 660, z: 285 + Math.random() * 130, v: 26 + Math.random() * 26, a: Math.random() * 6, w: 2 + Math.random() * 5 }); };
   // màn hình riêng khi đeo kính (giao diện HTML không hiện trong kính)
   const gK = new THREE.PlaneGeometry(76, 43), kinh = new THREE.Mesh(gK, basic({ map: S.phong.tex, depthTest: false })); bo.push(gK); kinh.renderOrder = 20; kinh.position.copy(H2T(CHO.toi[0] - 46, CHO.toi[1] - 50, 76)); kinh.rotation.set(-0.42, (228 - 90) * Math.PI / 180, 0, 'YXZ'); nhom.add(kinh);
   let quay = null;
   V.trongVong = dt => {
-    kinh.visible = !!(S.ctx.vr.on || S.ctx.vr.cb);
+    kinh.visible = !o.xem && !!(S.ctx.vr.on || S.ctx.vr.cb);
     if (quay) { quay.t += dt; const u = Math.min(1, quay.t / quay.d), e = 1 - (1 - u) ** 3, a = quay.a + (quay.b - quay.a) * e, k = Math.floor(a / (Math.PI / 6) + 0.5); if (k !== quay.k) { quay.k = k; AM.nonQuay(); } dia.rotation.z = a; if (u >= 1) quay = null; }
     if (tGiay > 0) { tGiay -= dt; giay.visible = tGiay > 0; hat.forEach((h, i) => { h.z -= h.v * dt; h.a += h.w * dt; if (h.z < 42) { h.z = 42; h.w = 0; } _o.position.copy(H2T(h.x + Math.sin(h.a) * 4, h.y, h.z)); _o.rotation.set(h.a, h.a * 0.7, 0); _o.updateMatrix(); giay.setMatrixAt(i, _o.matrix); }); giay.instanceMatrix.needsUpdate = true; }
   };
-  V.donVong = () => { S.nhom.remove(nhom); giay.dispose(); for (const x of bo) x.dispose(); V.trongVong = V.donVong = null; S.phim = null; };
+  let lanQuay = 0, phao = 0; V.guiDi = () => ({ d: TS.map(t => [t.ten, t.diem]), q: [lanQuay, quay ? quay.b : dia.rotation.z], xe: +xe.visible, ph: phao });
+  V.donVong = () => { S.nhom.remove(nhom); giay.dispose(); for (const x of bo) x.dispose(); V.trongVong = V.donVong = V.guiDi = null; S.phim = null; };
 
   // ---------- bảng câu hỏi bên dưới ----------
   const cau = t => { $('skCau').textContent = t || ''; $('skCau').style.display = t ? 'block' : 'none'; };
@@ -119,7 +122,7 @@ export async function chayDoVui(S, o = {}) {
     }
     don(); xe.visible = false; veDiem(); nhinVe(228);
   }
-  async function quayXe() { const k = Math.random() * 12 | 0, a = dia.rotation.z % (Math.PI * 2), dich = Math.PI / 2 + k * Math.PI / 6 + (Math.random() - 0.5) * 0.4; let b = dich; while (b < a + Math.PI * 7) b += Math.PI * 2; quay = { a, b, t: 0, d: 4.2, k: 0 }; khan.vo(3.5, 0.6); await cho(4.5); kiem(l); return O_XE[k]; }
+  async function quayXe() { const k = Math.random() * 12 | 0, a = dia.rotation.z % (Math.PI * 2), dich = Math.PI / 2 + k * Math.PI / 6 + (Math.random() - 0.5) * 0.4; let b = dich; while (b < a + Math.PI * 7) b += Math.PI * 2; lanQuay++; quay = { a, b, t: 0, d: 4.2, k: 0 }; khan.vo(3.5, 0.6); await cho(4.5); kiem(l); return O_XE[k]; }
   async function chonChu(da, loi) { $('skNoi').textContent = loi; const N_ = $('skNut'); N_.textContent = ''; let kq = null, het = false; const t0 = S.tg, H = 25; for (const c of CHU) { const b = nut(c, () => { kq = c; }, 'chu'); b.disabled = da.has(c); N_.append(b); }
     S.phim = e => { const m = /^Key([A-Z])$/.exec(e.code); if (!m) return false; let c = m[1]; if (c === 'D' && da.has('D') && !da.has('Đ')) c = 'Đ'; if (CHU.includes(c) && !da.has(c)) kq = c; return true; };
     while (!kq && !het) { await cho(0.05); kiem(l); gio(H - (S.tg - t0), H); het = S.tg - t0 > H; } gio(0, 0); N_.textContent = ''; S.phim = null; return kq; }
@@ -137,6 +140,22 @@ export async function chayDoVui(S, o = {}) {
       for (const t of TS.slice(1)) { const e = 1 + (Math.random() * 3 | 0), ok = Math.random() < t.gioi - (e - 1) * 0.13; veDiem(t); await cho(0.4); cong(t, ok ? e * 10 : -e * 5); if (ok) { t.nv.vui = 2; khan.vo(1.8, 0.7); } await noi(`${t.ten} chọn câu ${e * 10} điểm và trả lời ${ok ? 'đúng' : 'chưa đúng'}.`); }
     }
     don();
+  }
+
+  // ================= người xem : dựng lại theo trạng thái người chơi gửi =================
+  if (o.xem) {
+    veDiem(); let phCu = '', nCu = null, kCu = '', dCu = '', qCu = null, pCu = null;
+    for (;;) {
+      const s = o.xem(); X = docXem(s);
+      if (s) {
+        if (s.ph && s.ph !== phCu) { phCu = s.ph; try { const [f, a] = JSON.parse(s.ph); if (['phong', 'hoi', 'oChu', 'diem', 'chu'].includes(f)) { S.phong[f](...a); S.man(f === 'phong' ? 0 : 1); } } catch (e) { console.warn('phông :', e); } }
+        if (X) { const j = JSON.stringify(X.d); if (j !== dCu) { dCu = j; X.d.forEach((x, i) => { if (TS[i]) { TS[i].ten = String(x[0]).slice(0, 14); TS[i].diem = +x[1] || 0; } }); veDiem(); }
+          xe.visible = !!X.xe; if (qCu === null) dia.rotation.z = +X.q[1] || 0; else if (X.q[0] !== qCu) { quay = { a: dia.rotation.z % (Math.PI * 2), b: +X.q[1] || 0, t: 0, d: 4.2, k: 0 }; khan.vo(3.5, 0.6); } qCu = X.q[0]; if (pCu !== null && X.ph !== pCu) phaoGiay(); pCu = X.ph; }
+        if (typeof s.kieu === 'string' && s.kieu !== kCu) { if (kCu) { if (s.kieu === 'dung') { AM.dung(); khan.reo(2.4, 0.6); } else if (s.kieu === 'sai') { AM.sai(); khan.tiec(); } else if (s.kieu === 'thang') { AM.mo(); khan.reo(5, 1); } } kCu = den.kieu = s.kieu; }
+        if (s.n !== nCu) { nCu = s.n; if (s.noi) noi(String(s.noi).slice(0, 300), { cho: false }); }
+      }
+      await cho(0.1); kiem(l);
+    }
   }
 
   // ================= diễn biến =================
