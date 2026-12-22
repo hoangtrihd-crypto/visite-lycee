@@ -165,17 +165,20 @@ function taoXe(L) {
   o.scale.setScalar(M); o.rotation.order = 'YXZ';
   const banh = [];
   // trục bánh = nút banh_* nằm ngay dưới gốc xe (nút con « banh_…_1 » là lưới của bánh, quay theo trục, không quay thêm)
-  o.traverse(m => { if (/^banh_/.test(m.name) && !/^banh_/.test(m.parent?.name || '')) banh.push({ n: m, r: m.position.y }); });
+  o.traverse(m => { if (/^banh_/.test(m.name) && !/^banh_/.test(m.parent?.name || '')) banh.push({ n: m, r: m.position.y, lx: m.position.x, lz: m.position.z, ang: m.rotation.x, truoc: /truoc/.test(m.name), px: null, pz: 0 }); });
+  for (const b of banh) b.n.rotation.order = 'YXZ';                 // lái (quanh Y) rồi lăn (quanh X)
+  const zs = banh.map(b => b.lz), zSau = Math.min(...zs), zTruoc = Math.max(...zs);
   const g = new THREE.Group(); g.add(o);
   const [w, l] = KICH[L.kieu];
   const b = new THREE.Mesh(bongGeo, bongMat); b.scale.set(w * 1.3 * M, 1, l * 1.1 * M); b.position.y = 0.6; b.renderOrder = 1;
   g.add(b); g.visible = false; groupe.add(g);
-  const x = { id: idSeq++, L, g, o, banh, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, tCoi: 0, tChu: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
+  const x = { id: idSeq++, L, g, o, banh, zSau, chieuDaiCs: (zTruoc - zSau) * M, lai: 0, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, tCoi: 0, tChu: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
     ke: 0.45 + Math.random() * 0.35, pos: v2(0, 0), yaw: 0, nghieng: 0, ne: 0, neMuon: 0, ket: 0, chanNguoi: 0, ma: 0, cho: 0, song: false };
   XE.push(x); return x;
 }
 function datLenCanh(x, e, tu, s0) {
-  x.e = e; x.tu = tu; x.lo = lechPhai(x, e); x.ne = x.vn = x.neMuon = x.a = x.w = 0; x.ket = 0;
+  x.e = e; x.tu = tu; x.lo = lechPhai(x, e); x.ne = x.vn = x.neMuon = x.a = x.w = x.lai = 0; x.ket = 0;
+  for (const b of x.banh) b.px = null;
   x.themDau = 0; dungChang(x); x.re = false; x.s = Math.min(s0, x.c.len);
   x.song = true; x.g.visible = true; dat(x, 0);
 }
@@ -227,8 +230,26 @@ function dat(x, dt) {
   x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 8, dt) : 0;
   const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-1.8 * (x.v / M) * x.w / 9.8), -0.6, 0.6);
   x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 4, dt) : muc;
-  x.g.position.set(x.pos.x, Y_DUONG, x.pos.y);
+  // như xe thật : bánh sau đi đúng theo đường, thân xe hướng theo bánh sau, bánh trước lái (ô tô)
+  const sy = Math.sin(x.yaw), cy = Math.cos(x.yaw);
+  const ox = x.pos.x - sy * x.zSau * M, oz = x.pos.y - cy * x.zSau * M;
+  x.g.position.set(ox, Y_DUONG, oz);
   x.g.rotation.y = x.yaw;
+  if (x.L.kieu === 'oto') {
+    const laiMuon = Math.atan(x.chieuDaiCs * x.w / Math.max(x.v, 0.3 * M));
+    x.lai = dt > 0 ? THREE.MathUtils.damp(x.lai, THREE.MathUtils.clamp(laiMuon, -0.6, 0.6), 10, dt) : laiMuon;
+  }
+  // mỗi bánh quay đúng bằng quãng đường nó lăn trên mặt đất (theo hướng của chính bánh đó) ÷ bán kính
+  for (const b of x.banh) {
+    const bx = ox + (cy * b.lx + sy * b.lz) * M, bz = oz + (-sy * b.lx + cy * b.lz) * M;
+    const lai = b.truoc ? x.lai : 0;
+    if (b.px !== null && dt > 0) {
+      const dx = bx - b.px, dz = bz - b.pz;
+      if (dx * dx + dz * dz < (3 * M) ** 2) b.ang += (dx * Math.sin(x.yaw + lai) + dz * Math.cos(x.yaw + lai)) / (b.r * M);
+    }
+    b.px = bx; b.pz = bz;
+    b.n.rotation.x = b.ang; b.n.rotation.y = lai;
+  }
   x.o.rotation.z = x.nghieng;
 }
 
@@ -400,7 +421,6 @@ function buoc(x, dt) {
       dungChang(x); x.re = false; x.s = du;
     }
   }
-  for (const b of x.banh) b.n.rotation.x += (x.v / M) * dt / b.r;
   if (x.chu && x.chu.visible && (x.tChu -= dt) <= 0) x.chu.visible = false;
   dat(x, dt);
 }
