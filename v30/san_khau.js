@@ -160,7 +160,8 @@ export function initSanKhau(ctx) {
   let moiSang = false, hemiNgay = hemi.intensity;
   let sangAnh = 0;   // chụp ảnh ban ngày : 7 giờ sáng sân khấu nằm trong bóng râm → nâng sáng như máy ảnh
   function anhSang() {
-    yt?.image(!!document.querySelector('.mod.on') || ctx.vr.on || ctx.vr.cb);
+    if (yt) { yt.chiaDoi(ctx.vr.cb && ct === 'video'); if (!ctx.vr.cb) yt.image(ctx.vr.on || !!document.querySelector('.mod.on') || $('ov').style.display === 'grid'); }
+    $('cbPhat').style.display = ct === 'video' && (yt?.co || video) ? '' : 'none';
     AC?.sau(); const sa = ct === 'chup' && kDich === 0 ? 1 : 0;
     if (sa || sangAnh) { sangAnh = sa; ctx.LM.kI.value = ctx.FX.indirect * (1 - .66 * k) * (1 + .75 * sa * (1 - k)); uTroi.value.multiplyScalar(1 + .45 * sa * (1 - k)); hemi.intensity = hemiNgay * (1 + .55 * sa); if (!sa) hemi.intensity = hemiNgay; } else if (k <= 0) hemiNgay = hemi.intensity;
     if (k <= 0) { if (moiSang) { moiSang = false; sun.intensity = luuNang.i; sun.color.copy(luuNang.c); hemi.intensity = luuNang.h; hemi.color.copy(luuNang.hc); } return; }
@@ -266,14 +267,16 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
       let g = []; $('skGo').addEventListener('click', () => { const n = performance.now(); g = g.filter(x => n - x < 4000); g.push(n); if (g.length > 2) { REG.bpm = Math.min(170, Math.max(60, 60000 * (g.length - 1) / (n - g[0]))); v(); luu(); } den.nhip = Math.round(den.nhip); });
       $('skNhacNen').addEventListener('click', () => (NHAC.chay ? NHAC.tat() : NHAC.bat())); $('skLoa').addEventListener('click', () => { NHAC.tat(); window.__nhac?.mo?.(); }); }
     if (ct === 'video') { N.innerHTML = '<label class="nut" style="cursor:pointer;background:#2a45aa;border-radius:10px;padding:9px 14px">📁 Chọn video trong máy<input type="file" id="skF" accept="video/*" hidden></label><input type="text" id="skUrl" placeholder="hoặc dán link YouTube, Dropbox, .mp4"><button type="button" id="skMo">Chiếu</button><button type="button" id="skDungV">⏯</button>';
-      $('skNoi').textContent = 'Dán link YouTube hoặc chọn video trong máy. Hiện chỉ mình bạn xem thấy.';
-      $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) chieu(URL.createObjectURL(f)); }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', () => { if (yt?.co) yt.dung(); else if (video) video.paused ? video.play() : video.pause(); }); }
+      $('skNoi').textContent = 'Dán link YouTube hoặc chọn video trong máy. Phím P: phát / dừng. Hiện chỉ mình bạn xem thấy.';
+      $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) chieu(URL.createObjectURL(f)); }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', phatDung); }
   }
   const LOI_YT = { cam: ['Video này không cho chiếu ở trang khác', 'Chủ video đã khóa. Bạn thử video khác nhé.'], hong: ['Không mở được video này', 'Link sai, hoặc video đã bị xóa'] };
+  const phatDung = () => { if (yt?.co) yt.dung(); else if (video) video.paused ? video.play() : video.pause(); };
+  { const b = document.createElement('button'); b.type = 'button'; b.id = 'cbPhat'; b.textContent = '⏯ Phát / dừng'; b.style.display = 'none'; b.addEventListener('click', e => { e.stopPropagation(); phatDung(); }); $('cbBtns').append(b); }   // khi đeo kính nhựa
   function chieuLink(u) {
     const y = window.__nhac?.docLink?.(u);
     if (y?.l === 'yt') {
-      if (ctx.vr.on || ctx.vr.cb) return ctx.indice('Khi đeo kính VR thì chưa xem được YouTube trên phông.', 3500);
+      if (ctx.vr.on && !ctx.vr.cb) return ctx.indice('Ở chế độ VR này thì chưa xem được YouTube trên phông.', 3500);
       video?.pause(); const F = CHO.phong, goc = [[F.y1, F.z1], [F.y0, F.z1], [F.y1, F.z0]].map(([a, b]) => H2T(F.x - 1, a, b)), t = /[?&](?:t|start)=(\d+)/.exec(u)?.[1]; yt ||= taoYT({ camera, canvas: ctx.canvas, goc }); phong.chu('Đang mở YouTube…');
       const loa = !!window.__nhac?.phat; if (loa) ctx.indice('Loa trường đang phát nhạc: bấm ▶ trên phông khi bạn muốn xem.', 4000);
       return yt.chieu(y.v, t, { tuChay: !loa, khiLoi: k => { if (ct === 'video') phong.chu(...LOI_YT[k]); }, khiHet: () => { if (ct === 'video') khan.vo(4); } }).catch(() => { yt.tat(); if (ct === 'video') phong.chu('Không tải được YouTube', 'Kiểm tra mạng rồi thử lại'); });
@@ -291,7 +294,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   let keo = null; ctx.canvas.addEventListener('pointerdown', e => { if (ct && e.pointerType === 'mouse' && !document.pointerLockElement) keo = [e.clientX, e.clientY]; });
   addEventListener('pointermove', e => { if (!keo || !ct) return; P.yaw += (e.clientX - keo[0]) * .2; P.pitch = Math.max(-80, Math.min(80, P.pitch + (e.clientY - keo[1]) * .2)); keo = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { keo = null; });
   function phim(e) {
-    if (!ct) return false; if (e.code === 'Enter' && bo) { bo(); return true; }
+    if (!ct) return false; if (ct === 'video' && e.code === 'KeyP') { if (!e.repeat) phatDung(); return true; } if (e.code === 'Enter' && bo) { bo(); return true; }
     if (S.phim?.(e)) return true; if (AC?.phim(e)) return true;
     if (e.code === 'Space' && bo) { bo(); return true; }
     return ct === 'gameshow' || ct === 'chup' ? !/^(Alt|Key[BHLMU]|F\d|Arrow|Enter|Escape|Shift|Control)/.test(e.code) && !(ct === 'chup' && /^Key[WASD]$/.test(e.code)) : /^Digit/.test(e.code);

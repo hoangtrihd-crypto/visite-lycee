@@ -1,7 +1,9 @@
 // v30 (anh LE) : chiếu YouTube lên phông sân khấu.
 // YouTube không cho lấy hình video để vẽ vào cảnh 3D. Nên đặt thẳng trình phát chính thức của họ lên trên khung hình,
 // rồi bóp phối cảnh (matrix3d) cho khớp đúng bốn góc của phông : đi lại, quay đầu thì video vẫn dính vào phông.
-// Theo luật của YouTube : không che trình phát, không sửa nó, chỉ tự chạy khi đang nhìn thấy.
+// Kính nhựa (chia đôi màn hình) : hai trình phát, mỗi mắt một cái. Mắt trái có tiếng và giữ nhịp ; mắt phải tắt tiếng,
+// liên tục đo độ lệch rồi tự căn : lệch nhiều thì tua, lệch ít thì chạy nhanh / chậm một chút cho kịp (Dong bên dưới).
+// Theo luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
 import * as THREE from 'three';
 const W = 960, H = 540;
 let api = null;
@@ -11,26 +13,69 @@ const napApi = () => api ||= (async () => {
   if (!window.YT?.Player) throw Error('mang');
 })().catch(e => { api = null; throw e; });
 
+// ---------- giữ cho trình phát B chạy trùng với A ----------
+const CHAY = 1, DUNG = 2, TAI = 3, LECH_MAX = 0.03, LECH_TUA = 1.2, CUA_SO = 1500;   // giây, giây, ms
+export function taoDong(A, B) {
+  let mau = [], nghiToi = 0, tre = 0.25, vuaTua = false, chinh = null, tTua = 0; const tt = { lech: null, tua: 0, nan: 0, ls: [] };
+  const goc = () => A.getPlaybackRate?.() || 1, xoa = ms => { mau = []; nghiToi = performance.now() + ms; };
+  const thoiNan = () => { if (chinh) { clearTimeout(chinh); chinh = null; B.setPlaybackRate(goc()); } };
+  function tua(them) { thoiNan(); B.seekTo(A.getCurrentTime() + them, true); tt.tua++; vuaTua = them > 0; tTua = performance.now(); xoa(1200); }
+  function buoc() {
+    let a, b; try { a = A.getPlayerState(); b = B.getPlayerState(); } catch { return; } const n = performance.now();
+    if (a !== CHAY) {   // mắt trái dừng hoặc đang tải : mắt phải chờ ở đúng chỗ đó
+      thoiNan(); mau = []; tt.lech = null; if (b === CHAY || b === TAI && a === DUNG) B.pauseVideo(); if (a === DUNG && n - tTua > 1000 && Math.abs(B.getCurrentTime() - A.getCurrentTime()) > 0.04) { tTua = n; B.seekTo(A.getCurrentTime(), true); B.pauseVideo(); } return;
+    }
+    if (b !== CHAY) { mau = []; if (b !== TAI && n > nghiToi) { if (Math.abs(B.getCurrentTime() - A.getCurrentTime()) > 0.5) B.seekTo(A.getCurrentTime() + tre, true); B.playVideo(); nghiToi = n + 1000; } return; }
+    if (n < nghiToi || chinh) return;
+    // giờ mà YouTube báo có thể trễ một chút (cập nhật từng nhịp) : mẫu mới nhất là mẫu có (giờ video − giờ thật) lớn nhất
+    const v = goc(); mau.push([n, A.getCurrentTime() - n / 1000 * v, B.getCurrentTime() - n / 1000 * v]); while (n - mau[0][0] > CUA_SO) mau.shift();
+    if (mau.length < 7 || n - mau[0][0] < CUA_SO * 0.7) return;
+    const l = tt.lech = Math.max(...mau.map(x => x[2])) - Math.max(...mau.map(x => x[1])); tt.ls.push(Math.round(l * 1000)); if (tt.ls.length > 200) tt.ls.shift();
+    if (vuaTua) { vuaTua = false; if (Math.abs(l) < 2) tre = Math.min(2, Math.max(0, tre - l)); }   // học thời gian tua của máy này
+    if (Math.abs(l) > LECH_TUA) tua(tre);
+    else if (Math.abs(l) > LECH_MAX) { B.setPlaybackRate(v + (l < 0 ? 0.25 : -0.25)); tt.nan++; chinh = setTimeout(() => { chinh = null; B.setPlaybackRate(goc()); xoa(500); }, Math.abs(l) / 0.25 * 1000); }
+  }
+  const iv = setInterval(buoc, 100);
+  return { tt, dung() { clearInterval(iv); clearTimeout(chinh); } };
+}
+
 // goc = [trên trái, trên phải, dưới trái] của phông, nhìn từ phía khán giả (Vector3 trong cảnh)
 export function taoYT({ camera, canvas, goc }) {
   const [A, B, C] = goc, U = B.clone().sub(A).divideScalar(W), V = C.clone().sub(A).divideScalar(H), mat = new THREE.Vector3().crossVectors(V, U).normalize();
-  const hop = document.createElement('div'); hop.id = 'skYt'; hop.style.cssText = `display:none;position:fixed;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;z-index:3;background:#000`; document.body.append(hop);
-  hop.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); } });   // trả bàn phím lại cho game
-  let y = null, luot = 0; const m = new THREE.Matrix4(), a = new THREE.Vector4(), u = new THREE.Vector4(), v = new THREE.Vector4(), p = new THREE.Vector3();
-  function tat() { luot++; try { y?.destroy(); } catch {} y = null; hop.textContent = ''; hop.style.display = 'none'; }
+  const taoMat = () => {   // khung = phần màn hình của mắt này (cắt phần thừa), hop = trình phát
+    const khung = document.createElement('div'), hop = document.createElement('div'); khung.style.cssText = 'display:none;position:fixed;overflow:hidden;z-index:3;pointer-events:none'; hop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;background:#000;pointer-events:auto`; khung.append(hop); document.body.append(khung);
+    hop.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); } });   // trả bàn phím lại cho game
+    return { khung, hop, y: null };
+  };
+  const M = [taoMat(), taoMat()]; M[0].hop.id = 'skYt'; M[1].hop.id = 'skYtPhai';
+  let luot = 0, luotP = 0, phim = null, dong = null, doi = false; const m = new THREE.Matrix4(), a = new THREE.Vector4(), u = new THREE.Vector4(), v = new THREE.Vector4(), p = new THREE.Vector3();
+  const bo = o => { try { o.y?.destroy(); } catch {} o.y = null; o.hop.textContent = ''; o.khung.style.display = 'none'; };
+  const boPhai = () => { luotP++; dong?.dung(); dong = null; bo(M[1]); };
+  function tat() { luot++; phim = null; boPhai(); bo(M[0]); }
+  const taoMay = (o, id, giay, them, events) => { const d = document.createElement('div'); o.hop.append(d); return new YT.Player(d, { width: W, height: H, videoId: id, playerVars: { playsinline: 1, rel: 0, start: giay | 0, autoplay: 0, ...them }, events }); };
   async function chieu(id, giay, { tuChay = true, khiLoi, khiHet } = {}) {
-    tat(); const l = luot; hop.style.display = 'block'; await napApi(); if (l !== luot) return; const d = document.createElement('div'); hop.append(d);
-    y = new YT.Player(d, { width: W, height: H, videoId: id, playerVars: { playsinline: 1, rel: 0, start: giay | 0, autoplay: 0 }, events: {
-      onReady: e => { if (l === luot && tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); } } });
+    tat(); const l = luot; M[0].khung.style.display = 'block'; await napApi(); if (l !== luot) return; phim = id;
+    M[0].y = taoMay(M[0], id, giay, {}, { onReady: e => { if (l === luot && tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); } });
+    if (doi) moPhai();
   }
-  function image(an) {   // gọi sau khi máy quay đã đặt xong
-    if (hop.style.display === 'none') return; const r = canvas.getBoundingClientRect();
+  function moPhai() {
+    if (!phim || M[1].y || !M[0].y) return; const l = ++luotP, A1 = M[0].y; M[1].khung.style.display = 'block';
+    M[1].y = taoMay(M[1], phim, A1.getCurrentTime?.() || 0, { controls: 0, mute: 1, disablekb: 1 }, { onReady: e => { if (l !== luotP) return; e.target.mute(); dong = taoDong(A1, e.target); }, onError: () => { if (l === luotP) boPhai(); } });
+  }
+  // vào / ra chế độ kính nhựa
+  function chiaDoi(v_) { if (doi === v_) return; doi = v_; M[0].hop.style.pointerEvents = v_ ? 'none' : 'auto'; if (v_) moPhai(); else boPhai(); }
+  // r = vùng ảnh của mắt {left, top, width, height} ; cat = phần được phép hiện {left, top, width, height}
+  function ve(o, r, cat, an) {
+    if (o.khung.style.display === 'none') return;
     m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse.copy(camera.matrixWorld).invert());
     a.set(A.x, A.y, A.z, 1).applyMatrix4(m); u.set(U.x, U.y, U.z, 0).applyMatrix4(m); v.set(V.x, V.y, V.z, 0).applyMatrix4(m);
-    const thay = !an && camera.getWorldPosition(p).sub(A).dot(mat) > 0 && [[0, 0], [W, 0], [0, H], [W, H]].every(([i, j]) => a.w + u.w * i + v.w * j > 1);
-    hop.style.visibility = thay ? 'visible' : 'hidden'; if (!thay) return;
-    const X = q => (q.x + q.w) / 2 * r.width + r.left * q.w, Y = q => (q.w - q.y) / 2 * r.height + r.top * q.w, k = a.w;   // chia cho a.w để số gọn
-    hop.style.transform = `matrix3d(${[X(u), Y(u), 0, u.w, X(v), Y(v), 0, v.w, 0, 0, k, 0, X(a), Y(a), 0, a.w].map(n => (n / k).toFixed(9)).join(',')})`;
+    const thay = !an && p.setFromMatrixPosition(camera.matrixWorld).sub(A).dot(mat) > 0 && [[0, 0], [W, 0], [0, H], [W, H]].every(([i, j]) => a.w + u.w * i + v.w * j > 1);
+    o.hop.style.visibility = thay ? 'visible' : 'hidden'; if (!thay) return;
+    const k = a.w, x0 = r.left - cat.left, y0 = r.top - cat.top, X = q => (q.x + q.w) / 2 * r.width + x0 * q.w, Y = q => (q.w - q.y) / 2 * r.height + y0 * q.w, s = o.khung.style;   // chia cho a.w để số gọn
+    s.left = cat.left + 'px'; s.top = cat.top + 'px'; s.width = cat.width + 'px'; s.height = cat.height + 'px';
+    o.hop.style.transform = `matrix3d(${[X(u), Y(u), 0, u.w, X(v), Y(v), 0, v.w, 0, 0, k, 0, X(a), Y(a), 0, a.w].map(n => (n / k).toFixed(9)).join(',')})`;
   }
-  return { chieu, tat, image, dung() { if (!y?.getPlayerState) return; y.getPlayerState() === 1 ? y.pauseVideo() : y.playVideo(); }, get co() { return hop.style.display !== 'none'; }, get may() { return y; }, hop };
+  return { chieu, tat, chiaDoi, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
+    dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
+    get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };
 }
