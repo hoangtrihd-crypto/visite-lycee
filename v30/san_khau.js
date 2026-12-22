@@ -16,7 +16,7 @@ import { initChung, linkChung, taoTheo } from './sk_chung.js';
 
 const M = 39.37, RAD = Math.PI / 180;
 export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40], [-204, 964, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 },
-  man: { x: -84, y0: 518, y1: 810, z0: 102, z1: 266.25 } };   // màn chiếu video, chân cao hơn đầu người đứng dưới sân (mắt ở z 86)
+  man: { x: -84, y0: 480, y1: 848, z0: 65, z1: 272 } };   // màn chiếu video : rộng bằng tấm phông, chân vừa trên đầu khán giả ngồi
 
 export function initSanKhau(ctx) {
   const { scene, camera, H2T, P, EXT, AV, sun, hemi, trace, MOBILE, troiToi, camPos } = ctx, $ = id => document.getElementById(id);
