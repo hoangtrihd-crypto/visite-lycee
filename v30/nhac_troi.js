@@ -17,7 +17,7 @@ export function taoTroi(G) {
   const vien = w * .02, chan = h * .16, H = h + 2 * vien + chan, m = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * vien, H), new THREE.MeshBasicMaterial({ map: tx, fog: false, toneMapped: false })); m.position.y = (vien - vien - chan) / 2; nhom.add(m); m.frustumCulled = false;
   const X = 1024 / (w + 2 * vien), Y = 688 / H;
   let chuCu = null; const hen = () => { chuCu = null; }; document.fonts?.load('700 60px "Be Vietnam Pro"', 'ỄẬ').then(hen, hen);
-  const viet = (t, x, y, rong, co) => { q.font = `700 ${co}px "Be Vietnam Pro", system-ui, sans-serif`; while (t.length > 4 && q.measureText(t).width > rong) t = t.replace(/….?$|.$/u, '').trimEnd() + '…'; q.fillText(t, x, y); };
+  const viet = (t, x, y, rong, co) => { q.font = `700 ${co}px "Be Vietnam Pro", system-ui, sans-serif`; while (t.length > 4 && q.measureText(t).width > rong) t = t.replace(/.\s*…$|.$/u, '').trimEnd() + '…'; q.fillText(t, x, y); };
   function ve(ten, ai) {
     if (chuCu === ten + '|' + ai) return; chuCu = ten + '|' + ai; const x0 = vien * X, y0 = vien * Y, W = w * X, HH = h * Y;
     q.fillStyle = '#0b0c12'; q.fillRect(0, 0, 1024, 688); const g = q.createLinearGradient(0, y0, 0, y0 + HH); g.addColorStop(0, '#22336e'); g.addColorStop(1, '#101736'); q.fillStyle = g; q.fillRect(x0, y0, W, HH);
