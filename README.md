@@ -133,6 +133,10 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - Scène (`san_khau.js`, `videoTruoc`) : recule dans la playlist, puis dans les vidéos déjà projetées pendant ce programme (`daXem`, fichiers locaux compris) ; s'il n'y en a pas, reprend la vidéo au début. Hôte seulement.
 - Haut-parleur (`nhac.js`, `phatLui`) : dans sa propre playlist, recule d'une chanson ; sinon renvoie la chanson précédente dans la file, tout de suite si la chanson en cours est à soi, sinon après elle.
 
+### v30 et v31 : lien direct vers un ca nhạc
+- Bouton « 🔗 Chia sẻ link » (`chiaSeCa`, san_khau.js) → `?ca=yt:ID`, `?ca=pl:PLAYLIST[:ID]` ou `?ca=<lien Dropbox>`, avec `tu` (uid), `ten`, `lap=1`. Codage dans `maCa` / `docCa` (sk_phim.js).
+- À l'ouverture (`window.__ca`, index.html) : un seul bouton « ▶ Vào nghe », pas de formulaire obligatoire. `traiterLienArrivee` (truong.js) appelle `SK.moLinkCa` : si quelqu'un joue déjà ce morceau (d'abord l'expéditeur) on rejoint son spectacle, sinon on ouvre le sien.
+
 ### v30 : ca nhạc et vidéo, un seul lecteur
 - `san_khau.js` : « Chiếu video » et « Ca nhạc » partagent lecteur, file, ⏮, 🔁, listes et état partagé (`coMay`, `ttPhim`, `nutVideo`). Il ne reste que le décor, le public et la lumière qui diffèrent.
 - `capMan` (chaque image) décide de l'écran en ca nhạc : vidéo du programme, sinon vidéo YouTube du haut-parleur (`REG.loaMan`, transmis aux spectateurs dans `sk.ml` ; coins donnés par `SK.gocLoa` à `nhac_troi.js`), sinon le groupe. Écran visible = les 3 artistes sont cachés et le tissu est uni.

@@ -191,14 +191,16 @@ export function initTruong(ctx) {
     const u = new URL(location.origin + location.pathname);
     const q = u.searchParams;
     if (o.k === 'gap') q.set('gap', moi);
+    else if (o.k === 'ca') { q.set('ca', o.ca); q.set('tu', moi); if (o.lap) q.set('lap', '1'); }   // san_khau.js : moLinkCa
     else if (o.k === 'moi') { q.set('moi', o.jeu); q.set('tu', moi); }
     else { q.set('vao', o.k + ':' + o.id); q.set('j', o.jeu); q.set('tu', o.tu || moi); }
-    q.set('ten', MU.nom);
+    if (o.k !== 'ca' || !/^Khách \d+$/.test(MU.nom)) q.set('ten', MU.nom);
     if (MU.mode === 'local') q.set('reseau', 'local');
     return u.href;
   }
   function decrire(o) {
     const j = JEUX[o.jeu];
+    if (o.k === 'ca') return { titre: '🎵 Chia sẻ đêm ca nhạc', note: `${o.bai ? `Bài: « ${o.bai} ». ` : ''}Ai mở link này, bấm « Vào nghe » là vào thẳng đêm ca nhạc và nghe bài này, không cần ghi tên.`, court: `🎵 ${MU.nom} mời bạn nghe${o.bai ? ` « ${o.bai} »` : ' nhạc'} ở sân trường` };
     if (o.k === 'gap') return { titre: '📍 Mời bạn vào trường', note: 'Ai mở link này sẽ xuất hiện ngay cạnh bạn trong trường.', court: `📍 ${MU.nom} mời bạn vào trường, đến chỗ bạn ấy đang đứng` };
     if (o.k === 'moi') return { titre: `${j.ic} Rủ bạn chơi ${j.nom.toLowerCase()}`, note: `Ai mở link này, ghi tên rồi vào trường là ${j.nom.toLowerCase()} bắt đầu luôn giữa hai người (nếu lúc đó bạn đang rảnh).`, court: `${j.ic} ${MU.nom} rủ chơi ${j.nom.toLowerCase()}` };
     return { titre: `${j.ic} Mời vào ${j.nom.toLowerCase()} đang chơi`, note: o.k === 'san' ? 'Ai mở link này sẽ vào thẳng sân đá cầu này.' : 'Ai mở link này sẽ đến bàn cờ này và xin đánh cùng.', court: `${j.ic} Mời vào ${j.nom.toLowerCase()} đang chơi` };
@@ -209,7 +211,7 @@ export function initTruong(ctx) {
     o = { ...o, tu: o.tu || moi };
     const url = urlLien(o), d = decrire(o);
     partageCourant = { o, url, d };
-    $('csTitre').textContent = d.titre; $('csNote').textContent = d.note; $('csLien').value = url;
+    document.querySelector('#chiaSe h2').textContent = d.titre; $('csNote').textContent = d.note; $('csLien').value = url;
     $('csShare').style.display = navigator.share ? '' : 'none';
     $('csConvs').style.display = 'none'; $('csChep').textContent = '📋 Chép link';
     for (const id of ['sanh', 'gameBox']) if (visible(id)) closeModal(id);
@@ -226,7 +228,7 @@ export function initTruong(ctx) {
     for (const c of convsTriees()) {
       const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
       b.innerHTML = `${c.cid === 'chung' ? '🏫' : c.meta?.loai === 'nhom' ? '👥' : '💬'} ${esc(titreConv(c.cid))}`;
-      b.onclick = () => { const p = partageCourant; closeModal('chiaSe'); envoyer(c.cid, `${p.d.court}: ${p.url}`, carteDe(p.o)); ouvrirTC(c.cid); };
+      b.onclick = () => { const p = partageCourant; closeModal('chiaSe'); envoyer(c.cid, p.o.k === 'ca' ? `🎵 Mời nghe${p.o.bai ? ` « ${p.o.bai.slice(0, 50)} »` : ' nhạc'}: ${p.url.replace(/&ten=[^&]*/, '')}` : `${p.d.court}: ${p.url}`, p.o.k === 'ca' ? undefined : carteDe(p.o)); ouvrirTC(c.cid); };
       l.appendChild(b); ul.appendChild(l);
     }
   });
@@ -254,7 +256,11 @@ export function initTruong(ctx) {
     };
     essai();
   }
+  // link ca nhạc bấm ngay trong tin nhắn : mở tại chỗ, khỏi mở thêm một tab
+  const caTu = q => ({ ca: q.get('ca'), tu: q.get('tu'), lap: q.get('lap') === '1' });
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin || !/\/v\d+\/$/.test(u.pathname) || !u.searchParams.get('ca')) return; e.preventDefault(); fermerTC(); window.__game?.SK?.moLinkCa(caTu(u.searchParams)); });
   function traiterLienArrivee() {
+    if (params.get('ca')) { const o = caTu(params), u = new URL(location.href); for (const k of ['ca', 'tu', 'ten', 'lap']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.moLinkCa(o); return; }
     const tu = params.get('tu'), m = params.get('moi'), v = params.get('vao');
     let c = null;
     if (m && JEUX[m] && tu) c = { k: 'moi', jeu: m, tu, ten: params.get('ten') };

@@ -17,6 +17,9 @@ export function gonLink(u) {
   try { const L = new URL(u); return L.protocol === 'https:' && L.href.length <= 400 ? L.href : null; } catch { return null; }
 }
 export const moLink = l => (l.startsWith('yt:') ? 'https://youtu.be/' + l.slice(3) : l);
+// mã gọn trong link chia sẻ ca nhạc (?ca=) : yt:MÃ, pl:PLAYLIST[:MÃ bài đầu], hoặc link Dropbox
+export const maCa = (l, v) => (docDs(l) ? 'pl:' + docDs(l) + (/^yt:/.test(v || '') ? ':' + v.slice(3) : '') : l);
+export function docCa(m) { const p = /^pl:([\w-]{10,64})(?::([\w-]{11}))?$/.exec(m || ''); if (p) return { ds: p[1], v: p[2] || null, link: p[2] ? `https://www.youtube.com/watch?v=${p[2]}&list=${p[1]}` : linkDs(p[1]) }; return linkChung(m || '') ? { ds: null, v: m, link: moLink(m) } : null; }
 const tenTam = l => { if (docDs(l)) return 'Playlist YouTube'; if (l.startsWith('yt:')) return 'YouTube ' + l.slice(3); try { const L = new URL(l); return decodeURIComponent(L.pathname.split('/').pop()) || L.hostname; } catch { return l; } };
 export async function tenYT(l) { if (!l.startsWith('yt:') && !docDs(l)) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
 

@@ -13,7 +13,7 @@ import { chayDoVui } from './do_vui.js';
 import { initAnhChung } from './anh_chung.js';
 import { taoYT } from './sk_yt.js';
 import { initChung, linkChung, taoTheo } from './sk_chung.js';
-import { initPhim, docDs, linkDs, moLink } from './sk_phim.js';
+import { initPhim, docDs, linkDs, moLink, gonLink, tenYT, maCa, docCa } from './sk_phim.js';
 
 const M = 39.37, RAD = Math.PI / 180;
 export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548, 40], [-204, 474, 40], [-204, 964, 40]], non: [-172, 732, 40], phong: { x: -79, y0: 478, y1: 850, z0: 42, z1: 251 },
@@ -230,7 +230,7 @@ export function initSanKhau(ctx) {
   function docTrangThai(cu) {   // mình là người mở : trạng thái gửi đi
     if (cu.c === 'video') return ttPhim(cu);
     const x = { ...PHONG_MAC[cu.c], ...(REG.chu[cu.c] || {}) }, ch = [x.tren || '', x.to || '', x.duoi || ''];
-    if (cu.c === 'canhac') { const t = CH.gio(), lech = cu.tn ? Math.abs(cu.nh + (t - cu.tn) / 60000 * cu.bpm - den.nhip) : 9; return { ch, am: NHAC.chay ? 1 : 0, ml: REG.loaMan ? 1 : 0, ...ttPhim(cu), ...(cu.bpm !== Math.round(REG.bpm * 10) / 10 || lech > .5 ? { bpm: Math.round(REG.bpm * 10) / 10, nh: Math.round(den.nhip * 100) / 100, tn: t } : {}) }; }
+    if (cu.c === 'canhac') { const t = CH.gio(), lech = cu.tn ? Math.abs(cu.nh + (t - cu.tn) / 60000 * cu.bpm - den.nhip) : 9; return { ch, am: NHAC.chay ? 1 : 0, ml: REG.loaMan ? 1 : 0, ds: hang?.goc ? docDs(hang.goc) : null, ...ttPhim(cu), ...(cu.bpm !== Math.round(REG.bpm * 10) / 10 || lech > .5 ? { bpm: Math.round(REG.bpm * 10) / 10, nh: Math.round(den.nhip * 100) / 100, tn: t } : {}) }; }
     if (cu.c === 'gameshow') { let ph = null; if (hinh) { let [f, a] = hinh; if (f === 'diem') a = [a[0], a[1].map(({ ten, diem, mau }) => ({ ten, diem, mau }))]; else if (f === 'oChu') a = [{ ...a[0], dap: [...a[0].dap].map((c, i) => (a[0].mo[i] || c === ' ' ? c : '?')).join('') }]; ph = JSON.stringify([f, a]); } return { ph, n: loiMc[0], noi: loiMc[1], kieu: den.kieu, ...(V?.guiDi ? (({ cho, ...g }) => ({ g: JSON.stringify(g), cho }))(V.guiDi()) : { g: null, cho: 0 }) }; }
     return { ch };
   }
@@ -248,23 +248,23 @@ export function initSanKhau(ctx) {
   }
   async function batDau(c, o = {}) {
     if (!AV.lib) return ctx.indice('Đang tải nhân vật, chờ một chút…', 1500);
-    if (!ct) truocKhi = { p: [...P.pos], yaw: P.yaw }; tat(true); ctx.avant(); if (!o.khach && /^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; khach = o.khach || null; hinh = nguon = hang = dangXem = null; daXem = []; lanDs++; loiMc = [0, '']; theo.lai(); dangChoi = false; CH.mo(c, khach, o.choi); chuKhach = khach ? docChu(CH.trangThai()?.ch) : null; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = khach && c === 'gameshow' ? 'gsxem' : c; phanUI();
+    if (!ct) truocKhi = { p: [...P.pos], yaw: P.yaw }; tat(true); ctx.avant(); if (!o.khach && /^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; khach = o.khach || null; hinh = nguon = hang = dangXem = null; daXem = []; dangDoc = false; lanDs++; loiMc = [0, '']; theo.lai(); dangChoi = false; CH.mo(c, khach, o.choi); chuKhach = khach ? docChu(CH.trangThai()?.ch) : null; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = khach && c === 'gameshow' ? 'gsxem' : c; phanUI();
     if (!kg) ctx.indice('Đang dựng sân khấu…', 2500); await tai(); if (l !== luot) return;
     nhom.visible = true; manNay = 0; capMan(); ctx.anCot(true); kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
     try {
       if (c === 'gameshow' && khach) { dat([-690, 755, 22], 0, 3); den.kieu = 'thuong'; V.mc = mcShow(); await chayDoVui(S, { xem: () => CH.trangThai() }); }
       else if (c === 'gameshow') { dat(CHO.toi, 228, innerHeight < 460 ? -17 : -8); V.mc = mcShow(); await chayDoVui(S, o); }
-      else if (c === 'canhac') await caNhac(l);
+      else if (c === 'canhac') await caNhac(l, o.bai);
       else if (c === 'le') await buoiLe(l);
       else if (c === 'video') { camera.aspect < 1 ? dat([-660, 755, 22], -9, 5) : dat([-436, 664, 22], 0, 8); manHinh = 1; den.kieu = 'phim'; phong.chu('Chiếu phim sân trường', khach ? 'Đang nối với máy chiếu…' : 'Chọn một video ở bảng bên dưới'); }
       else if (c === 'chup') await AC.vao(o);
     } catch (e) { if (!(e instanceof Dung)) { console.error(e); tat(); } }
   }
-  async function caNhac(l) {
+  async function caNhac(l, bai) {
     dat([-690, 755, 22], 0, 3);
     V.mc = themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6 }, [-285, 755, 40], 180, { coMic: true, vai: 'hat' });
     for (const [y, m] of [[655, '#3f7fd6'], [855, '#e2a21f']]) themNguoi({ corps: 'garcon', tete: y < 700 ? 'garcon' : 'garcon2', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.68, couleurs: { haut: m, bas: null, chaussures: null } }, [-235, y, 40], 180, { vai: 'mua' });
-    den.kieu = 'nhac'; nenTat = false; if (!nguon) NHAC.bat(); khan.reo(3, .7); kg.DICH.lac = .1; kg.DICH.gay = 1; $('skNoi').textContent = khach ? 'Đèn đang chạy theo nhịp. Bạn đi lại thoải mái.' : 'Đèn chạy theo nhịp. Muốn có hình: bấm 🎬 Video, hoặc mở 📻 Loa trường.';
+    den.kieu = 'nhac'; nenTat = !!bai; if (bai) chieuLink(bai); else if (!nguon) NHAC.bat(); khan.reo(3, .7); kg.DICH.lac = .1; kg.DICH.gay = 1; $('skNoi').textContent = khach ? 'Đèn đang chạy theo nhịp. Bạn đi lại thoải mái.' : bai ? 'Bạn đi lại thoải mái. Đổi bài: bấm 🎬 Video.' : 'Đèn chạy theo nhịp. Muốn có hình: bấm 🎬 Video, hoặc mở 📻 Loa trường.';
     for (;;) { await cho(14); kiem(l); khan.reo(2.5, .35 + Math.random() * .4); }
   }
   async function buoiLe(l) {
@@ -280,12 +280,12 @@ export function initSanKhau(ctx) {
   const phimTroi = () => ct === 'canhac' && !!nguon && !trenMan();
   const loaDang = () => { const L = window.__nhac; return L && !L.CFG.tat ? L.hienTai() : null; };   // bài loa trường đang phát
   const loaLenMan = () => ct === 'canhac' && !nguon && trenMan() && loaDang()?.n.l === 'yt' && !window.__nhac.phat?.loi;
-  let gocMan = null, manNay = 0, nenTat = false, riengCu = null;   // manNay : 'phim' | 'loa' | null ; nenTat : nhạc nền đang nhường cho video hoặc loa
+  let dangDoc = false, gocMan = null, manNay = 0, nenTat = false, riengCu = null;   // manNay : 'phim' | 'loa' | null ; nenTat : nhạc nền đang nhường cho video hoặc loa
   function capMan() {
     const m = ct === 'video' || ct === 'canhac' && nguon ? phimTroi() ? 'troi' : 'phim' : loaLenMan() ? 'loa' : null;
     if (ct === 'canhac') {
       for (const n of nguoi) { const an = !!m && m !== 'troi'; n.p.objet.visible = !an; if (n.mic) n.mic.visible = !an; }
-      const im = !!(nguon || loaDang()); if (im && NHAC.chay) { NHAC.tat(); nenTat = true; } else if (!im && nenTat) { nenTat = false; if (!khach) NHAC.bat(); }
+      const im = !!(nguon || dangDoc || loaDang()); if (im && NHAC.chay) { NHAC.tat(); nenTat = true; } else if (!im && nenTat) { nenTat = false; if (!khach) NHAC.bat(); }
     }
     if (m === 'troi') V.phong.material.uniforms.uVai.value = +!yt?.co;   // file video dùng chung ảnh với tấm phông : để phông trơn
     if (m === manNay) return; const cu = manNay; manNay = m; const co = !!m && m !== 'troi'; V.man.visible = co; if (m !== 'troi') V.phong.material.uniforms.uVai.value = +co; $('skBoV')?.style.setProperty('display', m === 'phim' || m === 'troi' ? '' : 'none');
@@ -293,7 +293,28 @@ export function initSanKhau(ctx) {
     if (ct === 'canhac') m === 'phim' ? 0 : m === 'loa' ? phong.chu('Loa trường', 'Đang mở video…') : phongMac();
   }
   // ca nhạc : cất video, ban nhạc trở lại
-  function boPhim() { lanDs++; hang = nguon = null; yt?.tat(); video?.pause(); theo.lai(); veHang(); phongMac(); }
+  function boPhim() { lanDs++; dangDoc = false; hang = nguon = null; yt?.tat(); video?.pause(); theo.lai(); veHang(); phongMac(); }
+  // ---------- link chia sẻ ca nhạc (anh LE) : bấm vào là vào thẳng đêm ca nhạc, nghe bài đã chọn ----------
+  async function chiaSeCa() {
+    const s = khach ? CH.trangThai() : null, o = $('skUrl')?.value.trim(), b = loaDang();
+    let l = khach ? (s?.ds ? linkDs(s.ds) : s?.v) : hang?.goc || nguon; const v = khach ? s?.v : nguon; let ten = l && !docDs(l) ? mayVideo()?.ten : '';
+    if (l && !docDs(l) && !linkChung(l)) return ctx.indice('Video trong máy không có link nên không chia sẻ được. Bạn dùng link YouTube hoặc Dropbox nhé.', 4500);
+    if (!l && o) l = gonLink(o); if (!l && b?.n.l === 'yt') { l = 'yt:' + b.n.v; ten = b.n.ten; }
+    if (!l || !docCa(maCa(l))) return ctx.indice(l ? 'Chỉ chia sẻ được link YouTube hoặc Dropbox.' : 'Chọn bài trước đã: bấm 🎬 Video rồi dán link bài hát hoặc playlist.', 4500);
+    if (!ten) ten = (await tenYT(l)) || ''; window.__truong?.partager({ k: 'ca', ca: maCa(l, v), bai: String(ten).replace(/\s+/g, ' ').trim().slice(0, 80), lap: khach ? !!s?.lap && !s.ds : REG.lap });
+  }
+  async function moLinkCa({ ca, tu, lap }) {
+    const d = docCa(ca); if (!d) return ctx.indice('Link ca nhạc này không đúng.', 4000); ctx.indice('🎵 Đang mở đêm ca nhạc…', 4000); ctx.libererSouris();
+    const doi = async (f, ms) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await new Promise(r => setTimeout(r, 200)); return f(); };
+    if (!await doi(() => AV.lib, 60000)) return ctx.indice('Mạng chậm quá, bạn thử tải lại trang nhé.', 5000);
+    // có người đang mở đúng bài này thì vào nghe chung, ưu tiên người gửi link ; không có thì tự mở
+    const tim = () => { const L = CH.cacCt().filter(([, s]) => s.c === 'canhac' && (d.ds ? s.ds === d.ds : s.v === d.v)); return (L.find(x => x[0] === tu) || L[0])?.[0]; };
+    const u = await doi(tim, MU_()?.R ? 2000 : 5000); ctx.libererSouris();
+    if (u) { batDau('canhac', { khach: u }); ctx.indice(`🎵 Bạn đang nghe cùng ${CH.ten(u)}.`, 4000); } else { REG.lap = !!lap; batDau('canhac', { bai: d.link }); }
+    // trình duyệt (nhất là iPhone) có thể chặn tự phát : chạm một cái là phát
+    await doi(() => mayVideo()?.st === 1 || ct !== 'canhac', 12000); if (ct !== 'canhac' || mayVideo()?.st === 1 || !yt?.co) return; ctx.indice('Chạm vào màn hình để nghe nhạc.', 6000);
+    addEventListener('pointerdown', () => { if (ct === 'canhac' && mayVideo()?.st !== 1) mayVideo()?.chay(); }, { once: true, capture: true });
+  }
   function tat(nhanh = false) {
     if (!ct && !nguoi.length) return; luot++; const cu = ct, veCho = !nhanh && truocKhi && (khach || CH.cacCt().length); ct = null; khach = null; if (veCho) { P.pos = [...truocKhi.p]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = truocKhi.yaw; P.pitch = 0; } dangChoi = false; CH.dong(); kDich = 0; bo = null; may.dat = may.kich = null; for (const n of [...nguoi]) boNguoi(n); AC?.ra(); V?.donVong?.(); NHAC.tat(); window.speechSynthesis?.cancel?.(); manHinh = 0;
     if (video) { video.pause(); } yt?.tat(); if (kg) Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); document.body.classList.remove('sk'); delete document.body.dataset.sk; anBang(false); if (!nhanh && cu) ctx.reprendreSouris();
@@ -341,10 +362,10 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   const TENCT = { gameshow: '🎤 Đêm hội tri thức', canhac: '🎵 Ca nhạc', le: '🎓 Buổi lễ', video: '🎬 Chiếu video', chup: '📸 Chụp ảnh kỉ niệm' };
   function phanUI() {   // phần nút riêng của mỗi chương trình
     $('skTen').textContent = TENCT[ct] || ''; $('skDiem').textContent = ''; $('skNoi').textContent = ''; $('skCau').style.display = 'none'; $('skTl').textContent = ''; $('skO').style.display = 'none'; $('skGio').style.display = 'none'; const N = $('skNut'); N.textContent = '';
-    if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (coMay()) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); PH.gan(N); } return; }
-    if (ct === 'canhac') { N.innerHTML = '<label>Nhịp đèn <input type="range" id="skBpm" min="60" max="170" step="1"></label><output id="skBpmV"></output><button type="button" id="skGo">🥁 Gõ theo nhịp</button><button type="button" id="skNhacNen">🎹 Nhạc nền</button><button type="button" id="skLoa">📻 Loa trường</button><button type="button" id="skMl" title="Chỗ hiện video: của chương trình này và của loa trường"></button><button type="button" id="skMoV" aria-expanded="false">🎬 Video</button><div id="skVd" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;width:100%"></div>';
+    if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (coMay()) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); PH.gan(N); if (ct === 'canhac') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🔗 Chia sẻ link'; b.addEventListener('click', chiaSeCa); N.append(b); } } return; }
+    if (ct === 'canhac') { N.innerHTML = '<label>Nhịp đèn <input type="range" id="skBpm" min="60" max="170" step="1"></label><output id="skBpmV"></output><button type="button" id="skGo">🥁 Gõ theo nhịp</button><button type="button" id="skNhacNen">🎹 Nhạc nền</button><button type="button" id="skLoa">📻 Loa trường</button><button type="button" id="skMl" title="Chỗ hiện video: của chương trình này và của loa trường"></button><button type="button" id="skMoV" aria-expanded="false">🎬 Video</button><button type="button" id="skCs" title="Link mở thẳng đêm ca nhạc với bài đang chọn">🔗 Chia sẻ link</button><div id="skVd" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;width:100%"></div>';
       const ml = () => { $('skMl').textContent = REG.loaMan ? '📺 Hình: màn sân khấu' : '📺 Hình: trên trời'; }; ml(); $('skMl').addEventListener('click', () => { REG.loaMan = !REG.loaMan; luu(); ml(); });
-      $('skMoV').addEventListener('click', () => { const d = $('skVd'), mo = d.style.display === 'none'; d.style.display = mo ? 'flex' : 'none'; $('skMoV').setAttribute('aria-expanded', mo); $('skMoV').textContent = mo ? '💡 Đèn và nhạc' : '🎬 Video'; for (const e of N.children) if (e !== d && e.id !== 'skMoV' && e.id !== 'skMl') e.style.display = mo ? 'none' : ''; }); nutVideo($('skVd'));
+      $('skMoV').addEventListener('click', () => { const d = $('skVd'), mo = d.style.display === 'none'; d.style.display = mo ? 'flex' : 'none'; $('skMoV').setAttribute('aria-expanded', mo); $('skMoV').textContent = mo ? '💡 Đèn và nhạc' : '🎬 Video'; for (const e of N.children) if (e !== d && e.id !== 'skMoV' && e.id !== 'skMl' && e.id !== 'skCs') e.style.display = mo ? 'none' : ''; }); nutVideo($('skVd')); $('skCs').addEventListener('click', chiaSeCa);
       const v = () => { $('skBpm').value = REG.bpm; $('skBpmV').textContent = Math.round(REG.bpm) + ' nhịp/phút'; }; v(); $('skBpm').addEventListener('input', e => { REG.bpm = +e.target.value; v(); luu(); });
       let g = []; $('skGo').addEventListener('click', () => { const n = performance.now(); g = g.filter(x => n - x < 4000); g.push(n); if (g.length > 2) { REG.bpm = Math.min(170, Math.max(60, 60000 * (g.length - 1) / (n - g[0]))); v(); luu(); } den.nhip = Math.round(den.nhip); });
       $('skNhacNen').addEventListener('click', () => (NHAC.chay ? NHAC.tat() : NHAC.bat())); $('skLoa').addEventListener('click', () => { NHAC.tat(); window.__nhac?.mo?.(); }); }
@@ -376,7 +397,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   function phatHang(ds, i = 0, goc = null) { if (!ds.length) return; lanDs++; loiLien = 0; hang = { ds, i, goc }; ghiXem(hang); phatMuc(i); }
   function veHang() { const d = $('skHg'); if (!d) return; $('skTruoc').disabled = !dangXem; $('skHgSo').style.display = $('skSau').style.display = hang ? '' : 'none'; if (!hang) return; $('skHgSo').textContent = `📃 ${hang.i + 1} / ${hang.ds.length}`; $('skSau').disabled = !REG.lap && hang.i + 1 >= hang.ds.length; }
   async function moDs(list, v) {
-    const l = ++lanDs; video?.pause(); nguon = null; hang = null; veHang(); taoManYT(); phong.chu('Đang mở playlist…'); const ids = await yt.docDs(list).catch(() => null); if (l !== lanDs || !coMay()) return;
+    const l = ++lanDs; video?.pause(); nguon = null; hang = null; veHang(); taoManYT(); phong.chu('Đang mở playlist…'); dangDoc = true; const ids = await yt.docDs(list).catch(() => null); if (l === lanDs) dangDoc = false; if (l !== lanDs || !coMay()) return;
     if (ids?.length) return phatHang(ids.map(x => 'yt:' + x), Math.max(0, ids.indexOf(v)), linkDs(list));
     if (v) { ctx.indice('Không đọc được playlist này, chỉ chiếu video trong link.', 4000); return chieuLink('https://youtu.be/' + v); } if (ct === 'canhac') { boPhim(); return ctx.indice('Không mở được playlist này: riêng tư, hoặc link sai.', 4000); } phong.chu('Không mở được playlist này', 'Playlist riêng tư, hoặc link sai');
   }
@@ -428,7 +449,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   AC = initAnhChung({ ...ctx, S, batDau, RAD, giu: l => l === luot, phongVe: p => { phong.phong(p); manHinh = 0; }, datToi: v => { kDich = v ? 1 : 0; } });
   CH = initChung({ ctx, REG, $, luu, ct: () => ct, batDau, tat, docTrangThai, apDung, ranh: () => !!AV.lib && !ctx.vr.on && !!MU_()?.daVao && $('ov').style.display === 'none' && !coBang(),
     soNguoi: n => { const t = (TENCT[ct] || '') + (n ? ` · 👥 ${n} người cùng xem` : ''); if ($('skTen').textContent !== t) $('skTen').textContent = t; } });
-  return { CH, theo, chan, image, anhSang, tat, phim, batDau, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && (!khach || dangChoi); }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; },
+  return { CH, theo, chan, image, anhSang, tat, phim, batDau, moLinkCa, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && (!khach || dangChoi); }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; },
     get coPhim() { return coMay() && !!nguon && mayVideo()?.st !== 0; },   // đang chiếu video của chương trình : loa trường im trên máy này (nhac.js)
     get phimTroi() { return phimTroi() ? { yt: yt?.co ? yt : null, tex: yt?.co ? null : phong.tex, ten: mayVideo()?.ten || 'Đêm ca nhạc' } : null; },   // video của chương trình chiếu trên trời (nhac_troi.js)
     get gocLoa() { return manNay === 'loa' ? gocMan ||= gocChieu() : null; } };   // màn cho video của loa trường (nhac_troi.js)
