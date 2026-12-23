@@ -53,6 +53,7 @@ pendant la partie, le rig de la caméra prend la place et l'échelle du sân. R�
 - `outils/vis.py v14 v29/cua/vis.bin v29/cua` : table de visibilité avec les murs percés.
 - `v29/cua_lop.js` : dessin (InstancedMesh), touche E, appui long → curseurs d'angle ; `__cua.dat(i, [angles])`. Les angles changés par un joueur restent sur son appareil (`localStorage` `lycee-cua`).
 - Lumière des portes (LE, 23/12) : `cua_anh_sang.py` calcule une petite carte par face de vantail et de cadre (`cua_d/i.png`), deux fois pour les portes (fermée, ouverte), mélangées selon l’angle ; `bong.png` = ombres des moulures. Les fenêtres ne s’ouvrent plus avec E.
+- Portes lointaines (LE, 23/12) : au-delà de `PERF.xacua` mètres (50 par défaut, Cài đặt → Hiệu năng, `PERF.anh`), chaque ouverture est une image de 2 triangles, photographiée dans le jeu depuis le modèle 3D (`chupCua` dans `cua_lop.js`).
 - Ombres des véhicules (`xe.js`) : silhouette vue du soleil, une image par modèle et par pas de 5°, gardée en mémoire ; `nang_duong.png` = où la rue est au soleil. Le soir, les véhicules s’assombrissent avec la carte (v30).
 - Allégé (LE, 22/12) : Cài đặt → Hiệu năng → « Nan hoa cửa bằng sắt 3D » (`PERF.nan`, décoché d’office sur téléphone : la grille est une image transparente même de près) et « Kính cửa phản chiếu sân trường » (`PERF.kinh` : un cube de la cour photographié une seule fois, une face par image, sans les joueurs).
 
