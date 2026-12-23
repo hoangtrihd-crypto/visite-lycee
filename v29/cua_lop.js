@@ -188,7 +188,8 @@ const ANH = (() => {
   G.patchPost(mat); mat.customProgramCacheKey = () => 'cua_anh';
   const geo = new THREE.PlaneGeometry(1, 1), o = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aO', o);
   const im = new THREE.InstancedMesh(geo, mat, N); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; im.name = 'cua_anh'; im.renderOrder = .1; nhom.add(im);
-  const may = new THREE.OrthographicCamera(0, CA.w, CA.h, 0, -20, 20); may.layers.set(LOP); for (const k in PHAN) PHAN[k].layers.enable(LOP);
+  const may = new THREE.OrthographicCamera(0, CA.w, CA.h, 0, 4980, 5020); may.position.z = 5000; may.layers.set(LOP);   // máy ở xa để kính được nhìn thẳng, không bị trắng như nhìn xiên
+  for (const k in PHAN) PHAN[k].layers.enable(LOP);
   return { rt, im, may, uSang, kI: 1, kD: 0 };
 })();
 const _nn = new THREE.Matrix4(), _o = new THREE.Matrix4();
@@ -203,9 +204,9 @@ function chupCua() {   // xếp mọi cửa (bản ít mặt) lên một mặt p
     veCua(x, 'xa', t => t, _o);
   }
   capNhat(); bongDat.visible = false;
-  const r = G.renderer, cu = r.getRenderTarget(), mat = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate, al = r.getClearAlpha(), mau = r.getClearColor(new THREE.Color()), con = G.POST.uCon.value, sat = G.POST.uSat.value, pc = PC.uPC.value;
-  r.xr.enabled = false; r.shadowMap.autoUpdate = false; G.POST.uCon.value = G.POST.uSat.value = 1; PC.uPC.value = 0; r.setRenderTarget(ANH.rt); r.setClearColor(0, 0); r.clear(); r.render(G.scene, ANH.may);
-  r.setRenderTarget(cu, mat, mip); r.setClearColor(mau, al); r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; G.POST.uCon.value = con; G.POST.uSat.value = sat; PC.uPC.value = pc;
+  const r = G.renderer, cu = r.getRenderTarget(), mat = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate, al = r.getClearAlpha(), mau = r.getClearColor(new THREE.Color()), con = G.POST.uCon.value, sat = G.POST.uSat.value, pc = PC.uPC.value, fog = G.scene.fog, f0 = fog.near, f1 = fog.far;
+  r.xr.enabled = false; r.shadowMap.autoUpdate = false; G.POST.uCon.value = G.POST.uSat.value = 1; PC.uPC.value = 0; fog.near = 1e6; fog.far = 2e6; r.setRenderTarget(ANH.rt); r.setClearColor(0, 0); r.clear(); r.render(G.scene, ANH.may);
+  r.setRenderTarget(cu, mat, mip); r.setClearColor(mau, al); r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; G.POST.uCon.value = con; G.POST.uSat.value = sat; PC.uPC.value = pc; fog.near = f0; fog.far = f1;
   ANH.kI = G.LM.kI.value || 1; ANH.kD = G.LM.kD.value; chupLai = false; moi = true;
 }
 function veCua(x, b, nan, truoc) {   // ghi khung và các cánh của một cửa ; truoc : ma trận nhân thêm bên trái (khi chụp ảnh)
