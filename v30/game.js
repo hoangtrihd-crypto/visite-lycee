@@ -1093,7 +1093,7 @@ addEventListener('keydown', e => {
   const plus = e.key === '+' || e.code === 'NumpadAdd' || e.code === 'Equal', minus = e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract' || e.code === 'Minus' || (e.shiftKey && e.code === 'Digit6');
   if ((plus || minus) && vr.on && (e.ctrlKey || e.shiftKey || keys.has('KeyD'))) {   // dans le casque : Ctrl (ou D) + − = écart des deux images, Maj + − = angle de vue (zoom)
     e.preventDefault(); const d = plus ? 1 : -1;
-    if (e.shiftKey && !e.ctrlKey) { setFov(FX.fov + d * 5); vrInfo('Góc nhìn', `${Math.round(FX.fov)}°`); }
+    if (e.shiftKey && !e.ctrlKey) { setCB('fov', CBS.fov + d * 5, 40, 100); vrInfo('Góc nhìn', `${CBS.fov}°`); }
     else { setCB('sep', CBS.sep + d, 30, 70); vrInfo('Khoảng cách hai hình', `${CBS.sep}% chiều rộng màn hình`); }
     return;
   }
@@ -1242,7 +1242,7 @@ function stopCardboard() {
   vr.on = false; vr.cb = false; vr.walk = false; vr.menu = false; vrPanel.hide(); P.pitch = 0;
   document.body.classList.remove('cb', 'cbmenu');
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth / innerHeight; camera.fov = FX.fov; camera.updateProjectionMatrix();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   if (DC?.actif) { DC.finVR(); return; }   // đá cầu : la partie continue à l'écran normal
   playing = false; ov.style.display = 'grid'; go.textContent = 'Tiếp tục';
@@ -1256,7 +1256,8 @@ addEventListener('keydown', e => { if (vr.cb && e.code === 'Escape') stopCardboa
 }
 const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
 // réglages du casque téléphone : écart des deux images (% de la largeur de l'écran), taille des images, angle de vue
-const CBS = { sep: 50, size: 100 };
+// valeurs par défaut choisies par LE ; l'angle du casque est séparé de celui de l'écran normal (FX.fov)
+const CBS = { sep: 44, size: 100, fov: 65 };
 try { Object.assign(CBS, JSON.parse(localStorage.getItem('lycee-casque') || '{}')); } catch {}
 function setCB(k, v, lo, hi) { CBS[k] = Math.round(Math.min(hi, Math.max(lo, v))); try { localStorage.setItem('lycee-casque', JSON.stringify(CBS)); } catch {} }
 function setFov(v) { FX.fov = Math.round(Math.min(100, Math.max(40, v))); const i = $('fx-fov'); if (i) { i.value = FX.fov; i.dispatchEvent(new Event('input')); } else applyFX(); }
@@ -1264,7 +1265,7 @@ function vrInfo(title, body) { if (vr.menu) showVrMenu(); else vrPanel.show(titl
 function renderStereo() {
   const w = innerWidth, h = innerHeight, half = Math.floor(w / 2);
   const vw = Math.round(half * CBS.size / 100), vh = Math.round(h * CBS.size / 100), y0 = Math.round((h - vh) / 2);
-  camera.aspect = vw / vh; camera.fov = FX.fov; camera.updateProjectionMatrix();
+  camera.aspect = vw / vh; camera.fov = CBS.fov; camera.updateProjectionMatrix();
   const base = camera.position.clone();
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
   renderer.setScissorTest(true);
@@ -1279,7 +1280,7 @@ function renderStereo() {
     renderer.render(scene, camera);
     for (const y of [SK?.yt, window.__nhac?.troi]) y?.imageMat(i, { left: x0, top: h - y0 - vh, width: vw, height: vh }, { left: sx, top: h - y0 - vh, width: Math.max(0, sx1 - sx), height: vh }, document.body.classList.contains('cbmenu'));   // v30 : YouTube trên phông và trên trời, mỗi mắt một trình phát
   }
-  camera.position.copy(base); camera.fov = FX.fov; renderer.setScissorTest(false);
+  camera.position.copy(base); renderer.setScissorTest(false);   // camera.fov reste celui du casque (khán giả, loa) ; stopCardboard remet FX.fov
 }
 
 // ---------- réglages : vitesse de marche, heure ----------
@@ -1297,7 +1298,7 @@ const VR_MENU = [
   { lbl: () => `Tốc độ ×${speedMul.toString().replace('.', ',')}`, step: d => setSpeed(speedMul + d * 0.25) },
   { lbl: () => `Khoảng cách hai hình ${CBS.sep}%`, step: d => setCB('sep', CBS.sep + d, 30, 70) },
   { lbl: () => `Cỡ hình ${CBS.size}%`, step: d => setCB('size', CBS.size + d * 5, 50, 100), cb: true },
-  { lbl: () => `Góc nhìn ${Math.round(FX.fov)}°`, step: d => setFov(FX.fov + d * 5) },
+  { lbl: () => `Góc nhìn ${CBS.fov}°`, step: d => setCB('fov', CBS.fov + d * 5, 40, 100) },
 ];
 let vrMenuSel = 0;
 function vrMenuItems() { return VR_MENU.filter(m => !m.cb || vr.cb); }
@@ -1685,7 +1686,7 @@ XM = initXem({ THREE, renderer, scene, camera, MU, openModal, indice: (t, ms) =>
   corps: () => (DC?.actif || CT?.actif || BAI?.actif) ? null   // chỗ nhân vật đứng (người xem « xoay quanh » nhìn vào đây)
     : [...H2T(P.pos[0], P.pos[1], P.eyeZ - EXT[2]).toArray(), P.yaw * Math.PI / 180, Math.hypot(P.vel[0], P.vel[1]) / ((AV.cfg?.taille || 1.65) * UNITE), !!AV.p?.objet.visible] });
 // v22 : người xem kiểu CS 1.6 (?xem=MÃ) : tự vẽ, lặp lại camera của người được xem
-XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas, fov: () => FX.fov });
+XS = initSpectateur({ THREE, camera, rig, MU, setHour, trace, versHammer, P, EYE, UNITE, AV, canvas, fov: () => FX.fov, fovKinh: () => CBS.fov });
 // ---------- v24 (anh LE) : bấm giữ một điểm → những việc làm được ở đó (giu.js) ----------
 // ---------- v30 (anh LE) : sân khấu trường (san_khau.js) ----------
 SK = initSanKhau({ choTrong, LM, anCot, scene, camera, renderer, canvas, UNITE, H2T, P, EXT, EYE, AV, vr, sun, hemi, FX, trace, patchPost, troiToi, MOBILE, keys, construire, MU: () => MU, CS, camPos,
@@ -1790,7 +1791,7 @@ function frame(now) {
   else {
     if (renderer.xr.isPresenting) {   // casque WebXR : l'angle de vue réglé agit comme un zoom autour du centre de chaque œil
       renderer.xr.cameraAutoUpdate = false; renderer.xr.updateCamera(camera);
-      const z = Math.tan(FX_DEF.fov / 2 * Math.PI / 180) / Math.tan(FX.fov / 2 * Math.PI / 180), sh = (CBS.sep - 50) / 50;   // écart : même sens qu'en casque téléphone
+      const z = Math.tan(FX_DEF.fov / 2 * Math.PI / 180) / Math.tan(CBS.fov / 2 * Math.PI / 180), sh = (CBS.sep - 50) / 50;   // écart : même sens qu'en casque téléphone
       const xc = renderer.xr.getCamera(), cams = [xc, ...xc.cameras];
       for (let i = 0; i < cams.length; i++) {
         const e = cams[i].projectionMatrix.elements;

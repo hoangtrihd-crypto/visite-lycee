@@ -665,7 +665,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <label for="fx-indirect"><span>Ánh sáng gián tiếp (bầu trời, phản xạ)</span><input id="fx-indirect" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-indirect">100 %</output></label>
   <label for="fx-bright"><span>Độ sáng</span><input id="fx-bright" type="range" min="0.3" max="2.5" step="0.05" value="1"><output id="fxv-bright">100 %</output></label>
   <label for="fx-contrast"><span>Độ tương phản</span><input id="fx-contrast" type="range" min="0.5" max="1.6" step="0.05" value="1"><output id="fxv-contrast">100 %</output></label>
-  <label for="fx-fov"><span>Góc nhìn (dùng chung cho tham quan, đá cầu và kính)</span><input id="fx-fov" type="range" min="40" max="100" step="1" value="75"><output id="fxv-fov">75°</output></label>
+  <label for="fx-fov"><span>Góc nhìn (dùng chung cho tham quan và đá cầu; kính có góc nhìn riêng)</span><input id="fx-fov" type="range" min="40" max="100" step="1" value="75"><output id="fxv-fov">75°</output></label>
   <label for="fx-sat"><span>Độ bão hòa màu</span><input id="fx-sat" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-sat">100 %</output></label>
   <h3 style="margin-top:14px">Hiệu năng (cho máy yếu)</h3>
   <label for="hn-res"><span>Độ phân giải (thấp hơn = nhanh hơn, hơi mờ)</span><input id="hn-res" type="range" min="0.4" max="1" step="0.05" value="1"><output id="hn-resv">100 %</output></label>
@@ -981,14 +981,15 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fantome"> Nhân vật của tôi trong suốt (để nhìn thấy quả cầu phía sau)</label>
     <label id="suiviL" style="display:flex;gap:10px;align-items:center;margin-top:8px">Nhìn theo cầu <input type="range" id="suivi" min="0" max="1" step="0.05" style="flex:1"> <span id="suiviV"></span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Độ rộng góc nhìn <input type="range" id="fov" min="40" max="100" step="1" style="flex:1"> <span id="fovV"></span></label>
-    <p class="note">Độ rộng góc nhìn là <b>một cài đặt chung</b> với « Góc nhìn » của phần tham quan (phím <kbd>L</kbd>) và của kính. Trong lúc chơi: phím <kbd>V</kbd> / 🎥 đổi góc nhìn, <kbd>G</kbd> / 👻 trong suốt, con lăn chuột: gần / xa.</p>
+    <p class="note">Độ rộng góc nhìn là <b>một cài đặt chung</b> với « Góc nhìn » của phần tham quan (phím <kbd>L</kbd>). Kính có góc nhìn riêng ở dưới. Trong lúc chơi: phím <kbd>V</kbd> / 🎥 đổi góc nhìn, <kbd>G</kbd> / 👻 trong suốt, con lăn chuột: gần / xa.</p>
   </fieldset>
   <fieldset id="fsVR" style="display:none"><legend>Kính VR</legend>
     <div class="choix"><button id="bCasque" style="display:none">🥽 Kính điện thoại</button><button id="bXR" style="display:none">🥽 Chế độ VR (WebXR)</button></div>
-    <p class="note">Đeo kính là nhìn bằng mắt nhân vật, nhân vật tự chạy tới chỗ cầu. Đá: <b>chạm màn hình</b> / nút của kính / <kbd>Space</kbd> = chuyền, <b>chuột phải</b> / <kbd>F</kbd> = tâng. Trên cùng màn hình: <b>✕ Thoát kính</b> và <b>☰ Menu</b>. Hai thanh dưới đây là cài đặt chung với kính của phần tham quan (menu <kbd>M</kbd> trong kính).</p>
+    <p class="note">Đeo kính là nhìn bằng mắt nhân vật, nhân vật tự chạy tới chỗ cầu. Đá: <b>chạm màn hình</b> / nút của kính / <kbd>Space</kbd> = chuyền, <b>chuột phải</b> / <kbd>F</kbd> = tâng. Trên cùng màn hình: <b>✕ Thoát kính</b> và <b>☰ Menu</b>. Ba thanh dưới đây là cài đặt chung với kính của phần tham quan (menu <kbd>M</kbd> trong kính).</p>
     <div id="cbReglages"><p class="note" style="margin:8px 0 4px">Đang dùng kính: chỉnh cho hai hình khớp với hai mắt kính.</p>
     <label style="display:flex;gap:10px;align-items:center">Khoảng cách hai hình <input type="range" id="cbSep" min="30" max="70" step="1" style="flex:1"> <span id="cbSepV"></span></label>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Cỡ hình <input type="range" id="cbTaille" min="50" max="100" step="5" style="flex:1"> <span id="cbTailleV"></span></label></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Cỡ hình <input type="range" id="cbTaille" min="50" max="100" step="5" style="flex:1"> <span id="cbTailleV"></span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px">Góc nhìn khi đeo kính <input type="range" id="cbFov" min="40" max="100" step="1" style="flex:1"> <span id="cbFovV"></span></label></div>
   </fieldset>
   <fieldset><legend>Thanh thời điểm</legend>
     <p class="note">Thanh đứng cố định trên màn hình. Trong lúc chơi, <b>kéo thanh</b> bằng chuột hoặc ngón tay để đặt nó ở chỗ bạn muốn; chỗ đó được nhớ cho lần sau. <button class="btn-mini" id="resetBarre">Đặt lại chỗ cũ</button></p>

@@ -127,7 +127,7 @@ export function initXem(ctx) {
     src.matrixWorld.decompose(p, q, s);
     const c = guong.cam;
     c.matrixWorld.compose(p, q, new THREE.Vector3(1, 1, 1)); c.matrixWorldInverse.copy(c.matrixWorld).invert();
-    c.fov = Math.min(100, camera.fov + 5); c.near = camera.near; c.far = camera.far; c.updateProjectionMatrix();
+    c.fov = Math.min(100, (renderer.xr.isPresenting ? ctx.fovKinh?.() ?? camera.fov : camera.fov) + 5); c.near = camera.near; c.far = camera.far; c.updateProjectionMatrix();
     const prevT = renderer.getRenderTarget(), xr = renderer.xr.enabled, sm = renderer.shadowMap.autoUpdate;
     renderer.xr.enabled = false; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(guong.rt); renderer.clear();

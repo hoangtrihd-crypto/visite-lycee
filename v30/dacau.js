@@ -1121,7 +1121,7 @@ $('dcQuitter').onclick = sortir; $('bQuitter').onclick = sortir;
 $('bAide').onclick = () => ouvrirMenu('Chơi tiếp');
 // kính VR : les mêmes modes et les mêmes réglages que la visite (khoảng cách hai hình, cỡ hình, góc nhìn)
 function majCB() {
-  $('cbSep').value = CBS.sep; $('cbTaille').value = CBS.size;
+  $('cbSep').value = CBS.sep; $('cbTaille').value = CBS.size; $('cbFov').value = CBS.fov; $('cbFovV').textContent = CBS.fov + '°';
   $('cbSepV').textContent = CBS.sep + '%'; $('cbTailleV').textContent = CBS.size + '%';
 }
 {
@@ -1131,6 +1131,7 @@ function majCB() {
   bc.onclick = () => { $('dcGo').click(); ctx.startCardboard(); };
   ctx.xrOk.then(ok => { if (!ok) return; bx.style.display = ''; $('fsVR').style.display = ''; bx.onclick = () => { $('dcGo').click(); ctx.startVR().catch(e => { bx.textContent = 'VR không dùng được'; console.warn(e); }); }; });
   $('cbSep').oninput = e => { ctx.setCB('sep', +e.target.value, 30, 70); majCB(); };
+  $('cbFov').oninput = e => { ctx.setCB('fov', +e.target.value, 40, 100); majCB(); };
   $('cbTaille').oninput = e => { ctx.setCB('size', +e.target.value, 50, 100); majCB(); };
   majCB();
 }
