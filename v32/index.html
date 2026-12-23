@@ -545,6 +545,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     kiemTra() {
       const f = { ten: document.getElementById('hsTen'), lop: document.getElementById('hsLop'), khoa: document.getElementById('hsKhoa') };
       const h = { ten: nett(f.ten.value).slice(0, 24), lop: nett(f.lop.value).slice(0, 12), khoa: nett(f.khoa.value).slice(0, 16) };
+      if (window.__ca) { if (h.ten.length > 1) this.ghi(h); return true; }   // link ca nhạc : vào nghe thẳng, không bắt ghi tên (chưa có tên thì là « Khách … »)
       const thieu = Object.keys(f).filter(k => h[k].length < (k === 'ten' ? 2 : 1));
       for (const k of Object.keys(f)) f[k].setAttribute('aria-invalid', thieu.includes(k) ? 'true' : 'false');
       const loi = document.getElementById('hsLoi');
@@ -570,7 +571,11 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     if (q.get('moi') && jeu[q.get('moi')]) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> rủ bạn chơi <b>${jeu[q.get('moi')]}</b>. Ghi tên rồi bấm « Vào trường » là vào chơi luôn.`;
     else if (q.get('vao')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào <b>${jeu[q.get('j')] || 'game'}</b> đang chơi. Ghi tên rồi bấm « Vào trường ».`;
     else if (q.get('gap')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào trường. Vào là bạn xuất hiện ngay cạnh bạn ấy.`;
+    else if (q.get('ca')) { window.__ca = true; const f = document.getElementById('vaoForm'); f.style.display = 'none'; document.getElementById('go').addEventListener('click', () => { f.style.display = ''; });
+      t = `🎵 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào đêm ca nhạc ở sân trường<span id="vaoBai"></span>. Bấm « Vào nghe » là nhạc phát luôn.`; }
     if (t) { const p = document.getElementById('vaoMoi'); p.innerHTML = t; p.style.display = 'block'; }
+    const ca = /^(yt|pl):([\w-]{10,64})/.exec(q.get('ca') || '');   // tên bài hát : hỏi YouTube, link khỏi dài
+    if (ca) fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(ca[1] === 'yt' ? 'https://youtu.be/' + ca[2] : 'https://www.youtube.com/playlist?list=' + ca[2])).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.title) document.getElementById('vaoBai').innerHTML = ', nghe <b>' + escapeHtml(String(j.title).slice(0, 80)) + '</b>'; }).catch(() => {});
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   });
 })();
