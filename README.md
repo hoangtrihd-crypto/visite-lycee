@@ -142,3 +142,7 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 
 Dans `v31/` : la v30 + le lac à sa vraie taille (rive OpenStreetMap, © contributeurs OpenStreetMap, ODbL), ciel refait depuis la photo 360° d'origine de LE (redressée de 3°), rive d'en face posée exactement au bord de l'eau (`v31/ho/`, fabriqué par `outils/ho_that.py`).
 - Le bouton « 📺 Hình : màn sân khấu / trên trời » vaut pour le haut-parleur et pour la vidéo du programme (`SK.phimTroi` → `nhac_troi.js` ; un fichier vidéo est dessiné dans la scène). Au ciel, les artistes restent visibles. Même code dans v30 et v31.
+
+## Version 32 : bầu trời xanh, mây trắng
+
+Dans `v32/` : la v31 + ciel au choix (Cài đặt đồ họa → Bầu trời, `localStorage` `lycee-troi`) : deux photos HDR 360° de Poly Haven (CC0, `v32/troi/`, fabriquées par `outils/troi_xanh.py`) ou la photo d'origine du lac.

@@ -1,0 +1,41 @@
+"""v32 : bầu trời xanh, mây trắng rõ (ảnh HDR 360° của Poly Haven, giấy phép CC0).
+python3 -I outils/troi_xanh.py <ảnh_8k.hdr> <v31/ho/bo_kia.webp> <ra.jpg> [độ sáng] [độ đậm] [xoay thêm, độ]
+may_trang : kloofendal_48d_partly_cloudy_puresky .5 1.2 5 ; may_nhieu : sunflowers_puresky .46 1.5
+
+Mặt trời của ảnh được xoay về hướng mặt trời 7 giờ của game ; phía thành phố (tây) có thêm hàng cây xa như v31.
+Ra : dải −3°…90°, 6144 điểm ảnh một vòng, u = góc từ +Y (bắc) sang +X (đông)."""
+import sys, math, numpy as np, cv2
+VAO, BO, RA = sys.argv[1:4]
+SANG = float(sys.argv[4]) if len(sys.argv) > 4 else .36
+DAM = float(sys.argv[5]) if len(sys.argv) > 5 else 1.15
+W = 6144; D = W / 360; EB = -3.; H = int(round((90 - EB) * D)); AZ = 94.4 + (float(sys.argv[6]) if len(sys.argv) > 6 else 0)      # hướng mặt trời 7 giờ (map.json, keys[0].sun)
+
+h = cv2.imread(VAO, -1)[..., :3]; hh, hw = h.shape[:2]
+g = cv2.GaussianBlur(cv2.resize(h.mean(2), (1024, 512), interpolation=cv2.INTER_AREA), (0, 0), 2)
+xs = g.argmax() % 1024 / 1024 * 360                                            # hướng mặt trời trong ảnh
+h = np.minimum(h, np.percentile(h[:hh // 2], 99.7) * 2)                        # mặt trời : tránh viền răng cưa khi thu nhỏ
+s = cv2.resize(h, (W, W // 2), interpolation=cv2.INTER_AREA); del h
+s = np.roll(s, int(round((AZ - xs) * D)), 1)
+e = 90 - (np.arange(H) + .5) / D
+i = np.clip(np.round((90 - np.maximum(e, .4)) * D - .5).astype(int), 0, W // 2 - 1)
+s = s[i]
+# tông màu theo độ sáng (giữ nguyên sắc xanh, không ngả tím), rồi tăng độ đậm
+L = s @ np.array([.0722, .7152, .2126], np.float32)
+x = L * SANG / np.median(L); y = x * (1 + x / 2.6 ** 2) / (1 + x)
+s = s * (y / np.maximum(L, 1e-6))[..., None]; y = y[..., None]
+bl = np.clip((s[..., 0] - s[..., 2]) / np.maximum(s[..., 0], 1e-6), 0, 1)       # càng xanh càng thêm lục
+s = y + (s - y) * DAM; s[..., 1] *= 1 + .16 * bl
+v = np.clip(s, 0, 1); v = np.where(v < .0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - .055) * 255
+
+# hàng cây lấy từ ảnh hồ của anh LE, đặt ở chân trời phía thành phố
+b = cv2.imread(BO, -1).astype(np.float32); TH, TW = b.shape[:2]
+a0, a1, HT, za, zb, k = -11., 187., 7.5, 128., 149., .55
+Z = (np.arange(W) + .5) / D; t = ((Z - 184) / k / (zb - za)) % 2; t = np.where(t < 1, t, 2 - t)
+mx = np.broadcast_to((((za + t * (zb - za)) - a0) / (a1 - a0) * TW - .5)[None], (H, W)).astype(np.float32)
+my = np.broadcast_to(((1 - np.clip((e + .25) / k, .7, HT) / HT) * TH - .5)[:, None], (H, W)).astype(np.float32)
+c = cv2.remap(b, mx, my, cv2.INTER_LINEAR); m = c[..., 3] / 255; c = c[..., :3] * .8 + v * .2
+dat = (e < .15)[:, None]
+c = np.where(dat[..., None], np.array([92, 112, 100], np.float32), c); m = np.where(dat, 1, m)
+m = (m * np.clip((Z - 184) / 2, 0, 1) * np.clip((349 - Z) / 2, 0, 1))[..., None]
+v = v * (1 - m) + c * m
+cv2.imwrite(RA, v.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90])
