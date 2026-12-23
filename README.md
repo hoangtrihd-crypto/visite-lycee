@@ -137,3 +137,7 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - `san_khau.js` : « Chiếu video » et « Ca nhạc » partagent lecteur, file, ⏮, 🔁, listes et état partagé (`coMay`, `ttPhim`, `nutVideo`). Il ne reste que le décor, le public et la lumière qui diffèrent.
 - `capMan` (chaque image) décide de l'écran en ca nhạc : vidéo du programme, sinon vidéo YouTube du haut-parleur (`REG.loaMan`, transmis aux spectateurs dans `sk.ml` ; coins donnés par `SK.gocLoa` à `nhac_troi.js`), sinon le groupe. Écran visible = les 3 artistes sont cachés et le tissu est uni.
 - Pendant une vidéo du programme, le haut-parleur se tait pour ceux qui la regardent (`SK.coPhim`). `sk.tn` = heure du rythme (avant : `t`, pris maintenant par la vidéo).
+
+## Version 31 : hồ Bạch Đằng đúng kích thước thật
+
+Dans `v31/` : la v30 + le lac à sa vraie taille (rive OpenStreetMap, © contributeurs OpenStreetMap, ODbL), ciel refait depuis la photo 360° d'origine de LE (redressée de 3°), rive d'en face posée exactement au bord de l'eau (`v31/ho/`, fabriqué par `outils/ho_that.py`).
