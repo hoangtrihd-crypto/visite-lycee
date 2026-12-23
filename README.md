@@ -155,3 +155,7 @@ Dans `v31/` : la v30 + le lac à sa vraie taille (rive OpenStreetMap, © contrib
 ## Version 32 : bầu trời xanh, mây trắng
 
 Dans `v32/` : la v31 + ciel au choix (Cài đặt đồ họa → Bầu trời, `localStorage` `lycee-troi`) : deux photos HDR 360° de Poly Haven (CC0, `v32/troi/`, fabriquées par `outils/troi_xanh.py`) ou la photo d'origine du lac.
+
+### v33 : animations Tripo (marche, course, saut) + 💃 Động tác
+
+Dans `v33/` : la v32 avec la marche, la course et le saut d'origine de Tripo pour tous les personnages (la marche « text to motion » de la v16 faisait zombie) : `chargerBiblio('../v9/perso/', null, '../v15/perso/', '../v15/perso/')`. Menu ☰ → 💃 Động tác (touche N) : 97 animations Tripo (`v33/dong_tac/*.glb`, squelette seul, chargées à la demande, `outils/hoat_hinh_tripo/`), vues par les autres joueurs (champ réseau `dt`).

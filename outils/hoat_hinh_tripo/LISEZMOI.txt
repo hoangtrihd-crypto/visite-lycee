@@ -1,0 +1,4 @@
+v33 : 101 động tác có sẵn của Tripo (preset biped), gắn (retarget, 0 credit) lên rig garçon 01a28a08-6c49-760d-be6b-d65261eb286a.
+anim_ids.txt = « tên task_id » của từng retarget. Xuất bằng tripo_export_model (glb, tối đa 100 động tác / lần, ở đây 2 lần 51 + 50),
+rồi tách : node tach_dong_tac.mjs anims_1.glb ../../v33/dong_tac (cần @gltf-transform/core, extensions, functions, meshoptimizer).
+Mỗi file = khung xương + 1 động tác (nén meshopt). perso.js taiDongTac() tải khi cần, lấy mẫu lại 30 khung/s, adapterClip() chuyển sang từng cơ thể.
