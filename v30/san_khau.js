@@ -243,7 +243,7 @@ export function initSanKhau(ctx) {
   }
   async function batDau(c, o = {}) {
     if (!AV.lib) return ctx.indice('Đang tải nhân vật, chờ một chút…', 1500);
-    if (!ct) truocKhi = { p: [...P.pos], yaw: P.yaw }; tat(true); ctx.avant(); if (!o.khach && /^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; khach = o.khach || null; hinh = nguon = hang = null; lanDs++; loiMc = [0, '']; theo.lai(); dangChoi = false; CH.mo(c, khach, o.choi); chuKhach = khach ? docChu(CH.trangThai()?.ch) : null; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = khach && c === 'gameshow' ? 'gsxem' : c; phanUI();
+    if (!ct) truocKhi = { p: [...P.pos], yaw: P.yaw }; tat(true); ctx.avant(); if (!o.khach && /^(gameshow|chup|video)$/.test(c)) ctx.libererSouris(); moAm(); ct = c; khach = o.khach || null; hinh = nguon = hang = dangXem = null; daXem = []; lanDs++; loiMc = [0, '']; theo.lai(); dangChoi = false; CH.mo(c, khach, o.choi); chuKhach = khach ? docChu(CH.trangThai()?.ch) : null; const l = luot; document.body.classList.add('sk'); document.body.dataset.sk = khach && c === 'gameshow' ? 'gsxem' : c; phanUI();
     if (!kg) ctx.indice('Đang dựng sân khấu…', 2500); await tai(); if (l !== luot) return;
     nhom.visible = true; V.man.visible = c === 'video'; V.phong.material.uniforms.uVai.value = +V.man.visible; ctx.anCot(true); kDich = c === 'chup' ? (o.toi ? 1 : 0) : 1; if (kg) { kg.nhom.visible = c !== 'chup'; Object.assign(kg.DICH, { vo: 0, gio: 0, lac: 0, gay: 0 }); } phongMac(); den.kieu = 'thuong';
     try {
@@ -320,22 +320,30 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
       const v = () => { $('skBpm').value = REG.bpm; $('skBpmV').textContent = Math.round(REG.bpm) + ' nhịp/phút'; }; v(); $('skBpm').addEventListener('input', e => { REG.bpm = +e.target.value; v(); luu(); });
       let g = []; $('skGo').addEventListener('click', () => { const n = performance.now(); g = g.filter(x => n - x < 4000); g.push(n); if (g.length > 2) { REG.bpm = Math.min(170, Math.max(60, 60000 * (g.length - 1) / (n - g[0]))); v(); luu(); } den.nhip = Math.round(den.nhip); });
       $('skNhacNen').addEventListener('click', () => (NHAC.chay ? NHAC.tat() : NHAC.bat())); $('skLoa').addEventListener('click', () => { NHAC.tat(); window.__nhac?.mo?.(); }); }
-    if (ct === 'video') { N.innerHTML = '<label class="nut" style="cursor:pointer;background:#2a45aa;border-radius:10px;padding:9px 14px">📁 Chọn video trong máy<input type="file" id="skF" accept="video/*" hidden></label><input type="text" id="skUrl" placeholder="hoặc dán link YouTube, playlist, Dropbox, .mp4"><button type="button" id="skMo">Chiếu</button><button type="button" id="skDungV">⏯</button><button type="button" id="skLap" title="Hết video thì tự chiếu lại từ đầu"></button><span id="skHg" style="display:none;gap:6px;align-items:center"><button type="button" id="skTruoc" title="Video trước">⏮</button><span id="skHgSo" style="white-space:nowrap"></span><button type="button" id="skSau" title="Video sau">⏭</button></span>';
+    if (ct === 'video') { N.innerHTML = '<label class="nut" style="cursor:pointer;background:#2a45aa;border-radius:10px;padding:9px 14px">📁 Chọn video trong máy<input type="file" id="skF" accept="video/*" hidden></label><input type="text" id="skUrl" placeholder="hoặc dán link YouTube, playlist, Dropbox, .mp4"><button type="button" id="skMo">Chiếu</button><button type="button" id="skDungV">⏯</button><button type="button" id="skLap" title="Hết video thì tự chiếu lại từ đầu"></button><span id="skHg" style="display:flex;gap:6px;align-items:center"><button type="button" id="skTruoc" title="Chạy lại video trước" aria-label="Chạy lại video trước">⏮</button><span id="skHgSo" style="white-space:nowrap"></span><button type="button" id="skSau" title="Video sau">⏭</button></span>';
       veLap(); $('skLap').addEventListener('click', () => { REG.lap = !REG.lap; luu(); veLap(); veHang(); });
-      $('skTruoc').addEventListener('click', () => nhayMuc(-1)); $('skSau').addEventListener('click', () => nhayMuc(1)); veHang();
+      $('skTruoc').addEventListener('click', videoTruoc); $('skSau').addEventListener('click', () => nhayMuc(1)); veHang();
       $('skNoi').textContent = 'Dán link video, playlist YouTube, hoặc chọn video trong máy. Phím P: phát / dừng. ' + (CH.toi ? 'Ai trong trường cũng vào xem được.' : 'Chỉ mình bạn xem thấy.');
-      $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) { lanDs++; hang = null; veHang(); chieu(URL.createObjectURL(f)); } }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', phatDung); PH.gan(N); }
+      $('skF').addEventListener('change', e => { const f = e.target.files[0]; if (f) { lanDs++; hang = null; ghiXem({ f }); chieu(URL.createObjectURL(f)); } }); $('skMo').addEventListener('click', () => { const u = $('skUrl').value.trim(); chieuLink(u); }); $('skDungV').addEventListener('click', phatDung); PH.gan(N); }
   }
   const LOI_YT = { cam: ['Video này không cho chiếu ở trang khác', 'Chủ video đã khóa. Bạn thử video khác nhé.'], hong: ['Không mở được video này', 'Link sai, hoặc video đã bị xóa'] };
   const phatDung = () => { if (yt?.co) yt.dung(); else if (video) video.paused ? video.play() : video.pause(); };
   { const b = document.createElement('button'); b.type = 'button'; b.id = 'cbPhat'; b.textContent = '⏯ Phát / dừng'; b.style.display = 'none'; b.addEventListener('click', e => { e.stopPropagation(); phatDung(); }); $('cbBtns').append(b); }   // khi đeo kính nhựa
   // hàng phát : playlist YouTube hoặc cả một danh sách đã lưu. Máy người mở giữ hàng, người xem chỉ nhận từng video một
   let hang = null, lanDs = 0, loiLien = 0;   // hang = { ds: [link gọn], i, goc: link playlist }
+  // ⏮ : các video đã chiếu trong chương trình này. Mỗi mục là { l: link } hoặc { f: file trong máy } hoặc một hàng phát (nhớ luôn bài đang dở)
+  let dangXem = null, daXem = [];
+  function ghiXem(x) { if (dangXem && dangXem !== x && !(x.l && x.l === dangXem.l)) { daXem.push(dangXem); if (daXem.length > 50) daXem.shift(); } dangXem = x; veHang(); }
+  function videoTruoc() {
+    if (khach) return; if (hang && (hang.i || REG.lap && hang.ds.length > 1)) return nhayMuc(-1);
+    const x = daXem.pop(); if (!x) { const m = mayVideo(); m?.tua(0); m?.chay(); return; }   // chưa có video nào trước đó : chạy lại từ đầu
+    dangXem = null; if (x.ds) phatHang(x.ds, x.i, x.goc); else if (x.f) { lanDs++; hang = null; ghiXem(x); chieu(URL.createObjectURL(x.f)); } else chieuLink(x.l);
+  }
   const conTiep = () => !!(REG.lap || hang && hang.i + 1 < hang.ds.length);
   function phatMuc(i) { hang.i = i; veHang(); chieuLink(moLink(hang.ds[i]), true, true); }
   const nhayMuc = d => { if (!hang) return; loiLien = 0; const n = hang.ds.length, i = hang.i + d; if (REG.lap) phatMuc((i + n) % n); else if (i >= 0 && i < n) phatMuc(i); };
-  function phatHang(ds, i = 0, goc = null) { if (!ds.length) return; lanDs++; loiLien = 0; hang = { ds, i, goc }; phatMuc(i); }
-  function veHang() { const d = $('skHg'); if (!d) return; d.style.display = hang ? 'flex' : 'none'; if (!hang) return; $('skHgSo').textContent = `📃 ${hang.i + 1} / ${hang.ds.length}`; $('skTruoc').disabled = !REG.lap && !hang.i; $('skSau').disabled = !REG.lap && hang.i + 1 >= hang.ds.length; }
+  function phatHang(ds, i = 0, goc = null) { if (!ds.length) return; lanDs++; loiLien = 0; hang = { ds, i, goc }; ghiXem(hang); phatMuc(i); }
+  function veHang() { const d = $('skHg'); if (!d) return; $('skTruoc').disabled = !dangXem; $('skHgSo').style.display = $('skSau').style.display = hang ? '' : 'none'; if (!hang) return; $('skHgSo').textContent = `📃 ${hang.i + 1} / ${hang.ds.length}`; $('skSau').disabled = !REG.lap && hang.i + 1 >= hang.ds.length; }
   async function moDs(list, v) {
     const l = ++lanDs; video?.pause(); nguon = null; hang = null; veHang(); taoManYT(); phong.chu('Đang mở playlist…'); const ids = await yt.docDs(list).catch(() => null); if (l !== lanDs || ct !== 'video') return;
     if (ids?.length) return phatHang(ids.map(x => 'yt:' + x), Math.max(0, ids.indexOf(v)), linkDs(list));
@@ -356,13 +364,14 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
     if ((D || y?.l === 'yt') && ctx.vr.on && !ctx.vr.cb) return ctx.indice('Ở chế độ VR này thì chưa xem được YouTube trên phông.', 3500);
     if (D) return moDs(D, y?.v);
     if (y?.l === 'yt') {
+      if (!trongHang && !khach) ghiXem({ l: u });
       video?.pause(); const t = /[?&](?:t|start)=(\d+)/.exec(u)?.[1]; taoManYT(); phong.chu('Đang mở YouTube…');
       const loa = !!window.__nhac?.phat; if (loa) ctx.indice('Loa trường đang phát nhạc: bấm ▶ trên phông khi bạn muốn xem.', 4000);
       nguon = 'yt:' + y.v; if (yt.co && chay && !loa && yt.doiPhim(y.v, +t || 0)) return; return yt.chieu(y.v, t, { tuChay: chay && !loa, khiLoi: k => loiPhim(...LOI_YT[k]), khiHet: hetPhim }).catch(() => { yt.tat(); if (ct === 'video') phong.chu('Không tải được YouTube', 'Kiểm tra mạng rồi thử lại'); });
     }
     let L; try { L = new URL(u); } catch {} if (L?.protocol !== 'https:') return ctx.indice('Link phải bắt đầu bằng https://');
     if (/(^|\.)dropbox\.com$/.test(L.hostname)) { L.hostname = 'dl.dropboxusercontent.com'; L.searchParams.delete('dl'); }   // link chia sẻ Dropbox → link thẳng tới file
-    chieu(L.href);
+    if (!trongHang && !khach) ghiXem({ l: u }); chieu(L.href);
   }
   function chieu(u) {
     yt?.tat();

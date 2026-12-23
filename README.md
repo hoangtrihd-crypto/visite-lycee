@@ -127,3 +127,7 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - Aucune règle Firebase nouvelle : la machine de l'expéditeur garde la liste (`chuoi`, copie dans sessionStorage) et poste la chanson suivante 12 s avant la fin de la précédente (message `nhac` avec `tiep: 1` et `pl { ten, i, n, lap }`, non affiché dans le chat). Les chansons des autres s'intercalent donc normalement.
 - Vidéos bloquées, en direct ou de plus de 10 min : sautées. L'expéditeur quitte l'école → arrêt après la chanson en cours. Passée par vote : arrêt tout de suite pour une chanson répétée, à la deuxième de suite pour une playlist.
 - Charge machine : la durée de la vidéo suivante n'est mesurée que dans la dernière minute, une vidéo toutes les 4 s au plus (chaque mesure ouvre un lecteur YouTube) ; lecteur du ciel en 480 × 270 (YouTube choisit la définition d'après cette taille), masqué hors champ ; réessais de plus en plus espacés, quatre au plus.
+
+### v30 : ⏮ rejouer la vidéo / la chanson précédente
+- Scène (`san_khau.js`, `videoTruoc`) : recule dans la playlist, puis dans les vidéos déjà projetées pendant ce programme (`daXem`, fichiers locaux compris) ; s'il n'y en a pas, reprend la vidéo au début. Hôte seulement.
+- Haut-parleur (`nhac.js`, `phatLui`) : dans sa propre playlist, recule d'une chanson ; sinon renvoie la chanson précédente dans la file, tout de suite si la chanson en cours est à soi, sinon après elle.

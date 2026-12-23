@@ -153,7 +153,7 @@ async function mayMp3(v, tuDe) {
 // ================= giao diện =================
 const css = document.createElement('style');
 css.textContent = `
-#nhacMini{position:fixed;left:12px;top:74px;z-index:4;width:200px;display:none;background:rgba(20,16,14,.4);border-radius:8px;overflow:hidden;color:#fff;font:13px/1.25 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 3px #000}
+#nhacMini{position:fixed;left:12px;top:74px;z-index:4;width:232px;display:none;background:rgba(20,16,14,.4);border-radius:8px;overflow:hidden;color:#fff;font:13px/1.25 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 3px #000}
 #nhacMini.on{display:block}
 #nhacMini .n{display:flex;align-items:center;cursor:grab;touch-action:none}
 #nhacMini button{min-height:36px;padding:2px 9px;font-size:15px;background:none;border-radius:0;text-shadow:inherit}
@@ -164,7 +164,7 @@ css.textContent = `
 /* SoundCloud : đã phát thì chỉ còn một vạch mảnh, trong suốt. YouTube thì chiếu trên màn hình trên trời (nhac_troi.js) */
 #nhacMini.gon #nhacKhung{height:20px;overflow:hidden;opacity:.4}#nhacMini.gon #nhacKhung iframe{height:20px}
 #nhacKhung:empty{display:none}
-#nhacKhung iframe{display:block;border:0;width:200px}
+#nhacKhung iframe{display:block;border:0;width:100%}
 body.dc #nhacMini,body.ct #nhacMini,body.baiOn #nhacMini{top:110px}
 body.cb #nhacMini,body.tcPhu #nhacMini,body.xemCS #nhacMini{display:none!important}
 #nhacTin{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;display:none;gap:10px;align-items:center;background:#1d2430f5;border:2px solid var(--yel);border-radius:14px;padding:10px 14px;max-width:min(460px,94vw);color:#fff;font:16px/1.35 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 30px #000a}
@@ -190,7 +190,7 @@ body.cb #nhacMini,body.tcPhu #nhacMini,body.xemCS #nhacMini{display:none!importa
 #nhacGui{width:100%;margin-top:6px}`;
 document.head.append(css);
 const mini = document.createElement('div'); mini.id = 'nhacMini';
-mini.innerHTML = `<div id="nhacKhung"></div><div class="n"><button type="button" class="t" id="nhacT" title="Bấm: mở loa trường. Kéo: dời khung đi chỗ khác"><b></b><small></small></button><button type="button" id="nhacTat"></button><button type="button" id="nhacBo" title="Bỏ qua bài này" aria-label="Bỏ qua bài này">⏭</button></div>`;
+mini.innerHTML = `<div id="nhacKhung"></div><div class="n"><button type="button" class="t" id="nhacT" title="Bấm: mở loa trường. Kéo: dời khung đi chỗ khác"><b></b><small></small></button><button type="button" id="nhacTat"></button><button type="button" id="nhacLui" title="Phát lại bài trước" aria-label="Phát lại bài trước">⏮</button><button type="button" id="nhacBo" title="Bỏ qua bài này" aria-label="Bỏ qua bài này">⏭</button></div>`;
 const tb = document.createElement('div'); tb.id = 'nhacTin'; tb.setAttribute('role', 'status');
 tb.innerHTML = '<span><b></b><i></i></span><button type="button" id="nhacDen">Đến loa nghe</button><button type="button" class="ghost" id="nhacX" aria-label="Đóng">✕</button>';
 const box = document.createElement('div'); box.className = 'mod'; box.id = 'nhacBox';
@@ -372,6 +372,29 @@ function boQua(b) {
   guiTin(ngay ? `⏭ Đã bỏ bài « ${sach(b.n.ten, 80)} »` : `⏭ Muốn bỏ qua bài « ${sach(b.n.ten, 80)} »`, { k: 'bo', id: b.id, can: canPhieu() });
   if (!ngay) G.indice(`Đã ghi phiếu của bạn. Cần ${canPhieu()} người cùng muốn bỏ qua thì loa chuyển bài.`, 4000);
 }
+// ----- ⏮ phát lại bài trước -----
+// Trong playlist của mình : lùi một bài. Còn lại : gửi lại bài vừa phát trước đó ; bài đang phát là của mình thì đổi ngay, của người khác thì phát lại sau bài đó.
+let dangLui = false;
+const cuaChuoi = b => !!(b && chuoi && chuoi.ds.length > 1 && b.m.uid === moi() && b.n.pl);
+const baiTruoc = b => lich.filter(x => (b ? x.den <= b.tu : x.den <= gio()) && x.den - x.bat > 1000).at(-1);   // bỏ qua những bài chưa kịp phát
+const coLui = b => cuaChuoi(b) || !!baiTruoc(b) || !!(b && laCua(b));
+async function phatLui() {
+  if (dangLui || dangNoi || !R || !vaoRoi) return; const b = hienTai(); dangLui = true;
+  const boCuaToi = () => { for (const x of conLai()) if (x === hienTai() ? laCua(x) : x.m.uid === moi() && x.n.pl) boQua(x); };
+  const gui = (x, them) => guiTin(`⏮ Phát lại bài « ${x.ten} » trên loa trường`, { k: 'bai', l: x.l, v: x.v, ten: x.ten, d: x.d, bd: Math.max(gio(), conLai().at(-1)?.den || 0), tiep: 1, ...them });
+  try {
+    if (cuaChuoi(b)) {
+      const c = chuoi, n = c.ds.length, nay = Math.min(n, Math.max(1, b.n.pl.i | 0)) - 1; let i = nay; dangNoi = true;
+      for (let k = 1, do_ = 0; k < n && do_ < 6; k++) { const j = nay - k; if (j < 0 && !c.lap) break; const x = c.ds[(j + n) % n]; if (!x.d && !x.hong) { do_++; await doBai(x); if (chuoi !== c) return; } if (x.d && !x.hong) { i = (j + n) % n; break; } }   // không còn bài nào trước đó : phát lại chính bài này
+      const x = c.ds[i]; boCuaToi(); c.i = i; c.t = gio(); c.bo = 0; c.id = gui(x, { pl: { ten: c.ten, i: i + 1, n, lap: c.lap ? 1 : 0 }, ...c.them }); luuChuoi(); return;
+    }
+    const doi = !b || laCua(b), t = baiTruoc(b) || (doi && b); if (!t) return;
+    if (!doi && conLai().filter(x => x.m.uid === moi()).length >= MOI_NGUOI || conLai().length >= HANG) return G.indice('Hàng chờ của loa đang đầy, lát nữa bấm lại nhé.', 4000);
+    if (t.n.l === 'mp3') try { await layMp3(t.n.v); } catch { return G.indice('File mp3 của bài trước đã bị xóa, không phát lại được.', 4000); }
+    if (doi && b) { if (chuoi?.ds.length === 1) hetChuoi(); boCuaToi(); }
+    gui({ l: t.n.l, v: t.n.v, ten: sach(t.n.ten, 80), d: +t.n.d }); G.indice(doi ? `Loa phát lại « ${sach(t.n.ten, 80)} ».` : `« ${sach(t.n.ten, 80)} » sẽ phát lại sau bài đang phát.`, 4000);
+  } catch (e) { console.warn('loa, phát lại :', e?.message || e); } finally { dangLui = dangNoi = false; }
+}
 const nguoiTang = b => `${sach(b.m.nom, 40)} tặng ${b.n.cho ? (b.n.cho === moi() ? 'bạn' : sach(b.n.choTen, 40) || 'một bạn') : 'cả trường'}${vePl(b.n.pl)}`;
 const vePl = p => (p && typeof p === 'object' ? (p.n > 1 ? ` · ${p.i | 0}/${p.n | 0}` : '') + (p.lap ? ' 🔁' : '') : '');
 function veHang() {
@@ -382,14 +405,15 @@ function veHang() {
     x.textContent = c.ds.length > 1 ? `📃 Playlist của bạn « ${c.ten} » : bài ${c.i + 1}/${c.ds.length}` : `🔁 Bạn đang cho lặp lại « ${c.ds[0].ten} »`;
     const k = nut(c.lap ? '🔁 Đang lặp' : '🔁 Lặp lại', () => { c.lap = !c.lap; luuChuoi(); }); k.setAttribute('aria-pressed', c.lap); l.append(x, k, nut('⏹ Dừng', dungChuoi)); ul.append(l);
   }
-  if (!L.length) { const l = document.createElement('li'); l.textContent = 'Chưa có bài nào. Bài bạn gửi sẽ phát ngay.'; ul.append(l); return; }
+  const nutLui = () => { const k = document.createElement('button'); k.type = 'button'; k.textContent = '⏮ Bài trước'; k.title = 'Phát lại bài trước'; k.disabled = dangLui; k.onclick = () => { phatLui(); k.disabled = true; }; return k; };
+  if (!L.length) { const l = document.createElement('li'), x = document.createElement('span'), t = baiTruoc(null); x.className = 'tx'; x.textContent = t ? `Vừa phát xong « ${sach(t.n.ten, 80)} ».` : 'Chưa có bài nào. Bài bạn gửi sẽ phát ngay.'; l.append(x); if (t) l.append(nutLui()); ul.append(l); return; }
   for (const b of L) {
     const dangP = b.tu <= n, l = document.createElement('li'); if (dangP) l.className = 'dang';
     const x = document.createElement('span'); x.className = 'tx';
     const t = document.createElement(urlDe(b.n) ? 'a' : 'b'); t.textContent = sach(b.n.ten, 80); if (t.href !== undefined && urlDe(b.n)) { t.href = urlDe(b.n); t.target = '_blank'; t.rel = 'noopener'; t.className = 'lien'; }
     const s = document.createElement('small'); s.textContent = `${nguoiTang(b)}${b.n.loi ? ` : « ${sach(b.n.loi, 120)} »` : ''}`;
     const s2 = document.createElement('small'); s2.textContent = dangP ? `Đang phát, còn ${phut(Math.max(0, (b.den - n) / 1000))}` : `Phát sau ${phut((b.tu - n) / 1000)}`;
-    x.append(t, s, s2); l.append(x);
+    x.append(t, s, s2); l.append(x); if (dangP && coLui(b)) l.append(nutLui());
     if ((dangP || laCua(b)) && !daBo.has(b.id)) { const k = document.createElement('button'); k.type = 'button'; k.textContent = dangP ? '⏭ Bỏ qua' : 'Hủy'; k.onclick = () => { boQua(b); k.disabled = true; }; l.append(k); }
     ul.append(l);
   }
@@ -429,6 +453,7 @@ addEventListener('pointermove', e => {
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (keo?.id !== e.pointerId) return; keo = null; $('nhacKhung').style.pointerEvents = ''; if (vuaKeo) { luuCfg(); setTimeout(() => { vuaKeo = false; }, 50); } });
 addEventListener('resize', datCho);
 $('nhacTat').onclick = () => { if (vuaKeo) return; CFG.tat = !CFG.tat; luuCfg(); if (!CFG.tat) AM.moAm(); };
+$('nhacLui').onclick = () => { if (!vuaKeo) phatLui(); };
 $('nhacBo').onclick = () => { if (!vuaKeo) boQua(hienTai()); };
 
 // ================= nghe : khoảng cách, tường, hướng =================
@@ -500,7 +525,7 @@ function veMini(b) {
   dat(mini.querySelector('.t b'), '🎵 ' + sach(b.n.ten, 80));
   const im = phat && !phat.loi && !phat.chay && phat.khung && performance.now() - phat.tMo > 5000;
   dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.lai ? 'Mạng chậm, đang thử lại…' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
-  dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den;
+  dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den; $('nhacLui').disabled = dangLui || !coLui(b);
 }
 for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); if (phat?.l === 'yt' && phat.may && !phat.chay && !CFG.tat) phat.may.chay(); }, true);   // trình duyệt chặn tự phát : lần bấm đầu tiên thì phát
 
