@@ -61,6 +61,8 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
   const M = [taoMat(), taoMat()]; M[0].hop.id = 'skYt'; M[1].hop.id = 'skYtPhai';
   let luot = 0, luotP = 0, phim = null, dong = null, doi = false; const m = new THREE.Matrix4(), a = new THREE.Vector4(), u = new THREE.Vector4(), v = new THREE.Vector4(), p = new THREE.Vector3();
   const bo = o => { try { o.y?.destroy(); } catch {} o.y = null; o.hop.textContent = ''; o.khung.style.display = 'none'; };
+  // đổi cỡ trình phát (nhac_troi.js : nhỏ trên trời, to trên màn sân khấu) ; gọi datGoc ngay sau đó
+  function datCo(w, h) { if (w === W) return; W = w; H = h; for (const o of M) { o.hop.style.width = w + 'px'; o.hop.style.height = h + 'px'; try { o.y?.setSize?.(w, h); } catch {} } }
   const boPhai = () => { luotP++; dong?.dung(); dong = null; bo(M[1]); };
   function tat() { luot++; phim = null; boPhai(); bo(M[0]); }
   const taoMay = (o, id, giay, them, events) => { const d = document.createElement('div'); o.hop.append(d); return new YT.Player(d, { width: W, height: H, videoId: id, playerVars: { playsinline: 1, rel: 0, start: giay | 0, autoplay: 0, ...them }, events }); };
@@ -98,7 +100,7 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
   }
   // màn hình di động (nhac_troi.js) : đổi ba góc
   function datGoc([a_, b_, c_]) { A.copy(a_); U.copy(b_).sub(a_).divideScalar(W); V.copy(c_).sub(a_).divideScalar(H); mat.crossVectors(V, U).normalize(); }
-  return { chieu, doiPhim, docDs, tat, chiaDoi, datGoc, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
+  return { chieu, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an); },
     dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
     get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };
 }

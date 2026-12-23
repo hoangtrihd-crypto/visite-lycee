@@ -2,7 +2,7 @@
 // Người mở chương trình ghi trạng thái vào hiện diện của mình : joueurs/{uid}.sk (không cần nút hay luật Firebase mới ; người đó ra khỏi trường thì chương trình tự hết)
 //   { id, c: 'video' | 'canhac' | 'le' | 'gameshow', … }
 //   video    : v ('yt:…' hoặc link Dropbox), tt (1 đang phát, 2 dừng), vt (giây) tại t (giờ máy chủ, ms)
-//   canhac   : bpm, nh (nhịp) tại t, am (nhạc nền), ch (chữ trên phông)
+//   canhac   : như video nếu đang chiếu video, và bpm, nh (nhịp) tại tn, am (nhạc nền), ch (chữ trên phông), ml (video của loa trường nằm trên màn sân khấu)
 //   le       : t (lúc bắt đầu), ch
 //   gameshow : ph (hình trên phông, JSON), n / noi (lời dẫn), kieu (đèn), g (điểm, ghế, bánh xe, câu đang hỏi, JSON), cho (số ghế thi còn trống)
 // Mỗi chương trình là một thế giới riêng (anh LE) : chỉ người mở và người vào xem thấy nhau (multi.js) ; { r: 1 } = đang xem riêng một mình. Người không tham gia ở thế giới chung và bị tường vô hình chặn ngoài sân khấu (san_khau.js : chan).

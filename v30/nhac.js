@@ -499,7 +499,7 @@ async function nhip() {
   const xaQua = ngoaiTu && performance.now() - ngoaiTu > (phat ? 3000 : 0);
   // khung YouTube không được phát khi bị giấu : trong kính VR (WebXR không vẽ được trình phát), khi chat che hết màn hình điện thoại, khi xem kiểu CS
   const giau = b?.n.l === 'yt' && ((G.vr?.on && !G.vr.cb) || document.body.classList.contains('tcPhu') || document.body.classList.contains('xemCS'));
-  const nenPhat = b && !xaQua && !giau && !CFG.tat && !xem;   // đang nghe thử một bài trong cửa sổ : loa im
+  const nenPhat = b && !xaQua && !giau && !CFG.tat && !xem && !G.SK?.coPhim;   // đang nghe thử một bài trong cửa sổ, hoặc đang xem video ở sân khấu : loa im
   if (phat && (!nenPhat || phat.id !== b.id || phat.lai < performance.now())) tatPhat();
   if (nenPhat) {
     if (n < b.bat && chuongCho !== b.id && b.bat - n > 1500) { chuongCho = b.id; if (AM.amMo()) AM.chuong(); }
@@ -524,7 +524,7 @@ function veMini(b) {
   const n = gio(), dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   dat(mini.querySelector('.t b'), '🎵 ' + sach(b.n.ten, 80));
   const im = phat && !phat.loi && !phat.chay && phat.khung && performance.now() - phat.tMo > 5000;
-  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : phat?.lai ? 'Mạng chậm, đang thử lại…' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
+  dat(mini.querySelector('.t small'), CFG.tat ? 'Loa đang tắt trên máy bạn' : G.SK?.coPhim ? 'Loa im trong lúc bạn xem video' : phat?.lai ? 'Mạng chậm, đang thử lại…' : phat?.loi ? 'Không phát được bài này trên máy bạn' : im ? (phat.l === 'yt' ? 'Bấm vào đây để nghe' : 'Bấm ▶ trong khung để nghe') : b.n.l === 'mp3' && !AM.amMo() ? 'Bấm vào màn hình để nghe' : nguoiTang(b));
   dat($('nhacTat'), CFG.tat ? '🔇' : '🔊'); $('nhacTat').title = CFG.tat ? 'Bật loa trên máy mình' : 'Tắt loa trên máy mình'; $('nhacBo').disabled = daBo.has(b.id) || n >= b.den; $('nhacLui').disabled = dangLui || !coLui(b);
 }
 for (const s of ['pointerdown', 'keydown']) addEventListener(s, () => { if (vaoRoi && !AM.amMo()) AM.moAm(); if (phat?.l === 'yt' && phat.may && !phat.chay && !CFG.tat) phat.may.chay(); }, true);   // trình duyệt chặn tự phát : lần bấm đầu tiên thì phát
@@ -533,7 +533,7 @@ let volTruoc = -1, tVol = 0;
 addEventListener('frame', () => {
   const now = performance.now(); doNghe(now);
   const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 150) loa.userData.image(now / 1000, chay);
-  troi.image(b && vaoRoi && !CFG.tat && nghe.d < XA + 15 ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, phat?.l === 'yt' && !phat.loi, (G.vr?.on && !G.vr.cb) || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'));
+  troi.image(b && vaoRoi && !CFG.tat && nghe.d < XA + 15 && !G.SK?.coPhim ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, phat?.l === 'yt' && !phat.loi, (G.vr?.on && !G.vr.cb) || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'));
   if (now - tVol < 80) return; tVol = now;
   const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
   AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });

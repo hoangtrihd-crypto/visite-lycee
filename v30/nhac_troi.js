@@ -43,11 +43,13 @@ export function taoTroi(G) {
     imageMat(i, r, cat, an) { yt?.imageMat(i, r, cat, an || giau); },
     get thay() { return thay; }, nhom,
     image(b, coVideo, an) {   // gọi mỗi khung hình ; b = { ten, ai } hoặc null
-      nhom.visible = !!b; if (!b) { thay = false; giau = true; yt?.image(true); return; }
+      const man = b && coVideo ? G.SK?.gocLoa : null, doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : máy khỏi phải chạy bốn trình phát
+      nhom.visible = !!b && !man; if (!b) { thay = false; giau = true; yt?.image(true); return; }
+      if (man) { thay = true; giau = an; if (!yt?.co) return; yt.datCo(960, 540); yt.datGoc(man); yt.chiaDoi(doi && !ban); if (!doi) yt.image(an); return; }   // đêm ca nhạc : video nằm trên màn sân khấu
       ve(b.ten, b.ai); xoay(); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
       if (!coVideo || !yt?.co) { giau = true; yt?.image(true); return; } const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
       if (n - tDo > 120) { tDo = n; thay = G3.every(ngang); }
-      yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld))); const doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : loa chỉ có tiếng, máy khỏi phải chạy bốn trình phát
+      yt.datCo(480, 270); yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld)));
       giau = an || !thay || ban; yt.chiaDoi(doi && !ban); if (!doi) yt.image(giau);
     },
   };
