@@ -5,7 +5,7 @@
 // liên tục đo độ lệch rồi tự căn : lệch nhiều thì tua, lệch ít thì chạy nhanh / chậm một chút cho kịp (Dong bên dưới).
 // Theo luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
 import * as THREE from 'three';
-const W = 960, H = 540;
+const RONG = 960, CAO = 540;
 let api = null;
 const napApi = () => api ||= (async () => {
   if (!window.YT?.Player) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onload = ok; s.onerror = () => ko(Error('mang')); document.head.append(s); });
@@ -50,7 +50,8 @@ export async function docPlaylist(cho, list, con = () => true, width = 200, heig
 }
 
 // goc = [trên trái, trên phải, dưới trái] của phông, nhìn từ phía khán giả (Vector3 trong cảnh)
-export function taoYT({ camera, canvas, goc }) {
+// W, H : cỡ thật của trình phát ; YouTube chọn độ nét theo cỡ này, nên màn hình nhỏ thì dùng cỡ nhỏ cho nhẹ máy
+export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
   const [A, B, C] = goc, U = B.clone().sub(A).divideScalar(W), V = C.clone().sub(A).divideScalar(H), mat = new THREE.Vector3().crossVectors(V, U).normalize();
   const taoMat = () => {   // khung = phần màn hình của mắt này (cắt phần thừa), hop = trình phát
     const khung = document.createElement('div'), hop = document.createElement('div'); khung.style.cssText = 'display:none;position:fixed;overflow:hidden;z-index:3;pointer-events:none'; hop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;background:#000;pointer-events:auto`; khung.append(hop); document.body.append(khung);
@@ -85,11 +86,15 @@ export function taoYT({ camera, canvas, goc }) {
     if (o.khung.style.display === 'none') return;
     m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse.copy(camera.matrixWorld).invert());
     a.set(A.x, A.y, A.z, 1).applyMatrix4(m); u.set(U.x, U.y, U.z, 0).applyMatrix4(m); v.set(V.x, V.y, V.z, 0).applyMatrix4(m);
-    const thay = !an && p.setFromMatrixPosition(camera.matrixWorld).sub(A).dot(mat) > 0 && [[0, 0], [W, 0], [0, H], [W, H]].every(([i, j]) => a.w + u.w * i + v.w * j > 1);
-    o.hop.style.visibility = thay ? 'visible' : 'hidden'; if (!thay) return;
+    let thay = !an && p.setFromMatrixPosition(camera.matrixWorld).sub(A).dot(mat) > 0 && [[0, 0], [W, 0], [0, H], [W, H]].every(([i, j]) => a.w + u.w * i + v.w * j > 1);
+    if (thay) {   // cả bốn góc cùng nằm ngoài một cạnh màn hình : khỏi vẽ
+      const G4 = [[0, 0], [W, 0], [0, H], [W, H]].map(([i, j]) => [a.x + u.x * i + v.x * j, a.y + u.y * i + v.y * j, a.w + u.w * i + v.w * j]);
+      thay = !(G4.every(q => q[0] > q[2]) || G4.every(q => q[0] < -q[2]) || G4.every(q => q[1] > q[2]) || G4.every(q => q[1] < -q[2]));
+    }
+    const vis = thay ? 'visible' : 'hidden'; if (o.hop.style.visibility !== vis) o.hop.style.visibility = vis; if (!thay) return;
     const k = a.w, x0 = r.left - cat.left, y0 = r.top - cat.top, X = q => (q.x + q.w) / 2 * r.width + x0 * q.w, Y = q => (q.w - q.y) / 2 * r.height + y0 * q.w, s = o.khung.style;   // chia cho a.w để số gọn
-    s.left = cat.left + 'px'; s.top = cat.top + 'px'; s.width = cat.width + 'px'; s.height = cat.height + 'px';
-    o.hop.style.transform = `matrix3d(${[X(u), Y(u), 0, u.w, X(v), Y(v), 0, v.w, 0, 0, k, 0, X(a), Y(a), 0, a.w].map(n => (n / k).toFixed(9)).join(',')})`;
+    const cho = `${cat.left},${cat.top},${cat.width},${cat.height}`; if (o.cho !== cho) { o.cho = cho; s.left = cat.left + 'px'; s.top = cat.top + 'px'; s.width = cat.width + 'px'; s.height = cat.height + 'px'; }
+    const bop = `matrix3d(${[X(u), Y(u), 0, u.w, X(v), Y(v), 0, v.w, 0, 0, k, 0, X(a), Y(a), 0, a.w].map(n => (n / k).toFixed(9)).join(',')})`; if (o.bop !== bop) { o.bop = bop; o.hop.style.transform = bop; }   // đứng yên thì trình duyệt khỏi ghép lại
   }
   // màn hình di động (nhac_troi.js) : đổi ba góc
   function datGoc([a_, b_, c_]) { A.copy(a_); U.copy(b_).sub(a_).divideScalar(W); V.copy(c_).sub(a_).divideScalar(H); mat.crossVectors(V, U).normalize(); }

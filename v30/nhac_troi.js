@@ -31,7 +31,7 @@ export function taoTroi(G) {
   return {
     // phát một video YouTube ; trả về { chay, vol(0…1), vt, tua, dung } như các máy phát khác của loa
     phat(v, tu, { onLoi, onChay } = {}) {
-      yt ||= taoYT({ camera: G.camera, canvas: document.getElementById('cv'), goc: [new THREE.Vector3(-1, 1, 0), new THREE.Vector3(1, 1, 0), new THREE.Vector3(-1, -1, 0)] });
+      yt ||= taoYT({ W: 480, H: 270, camera: G.camera, canvas: document.getElementById('cv'), goc: [new THREE.Vector3(-1, 1, 0), new THREE.Vector3(1, 1, 0), new THREE.Vector3(-1, -1, 0)] });
       return new Promise((ok, ko) => {
         setTimeout(() => ko(Error('cham')), 20000);
         yt.chieu(v, tu, { khiChay: onChay, khiLoi: k => { onLoi?.(k); ko(Error('yt ' + k)); },

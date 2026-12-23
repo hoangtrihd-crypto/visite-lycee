@@ -333,7 +333,7 @@ async function guiMp3(f, ten, cua) {
 // ----- playlist, lặp lại -----
 // Máy người gửi giữ danh sách. Gần hết bài thì gửi bài kế vào hàng chờ như một bài bình thường, nên bài của người khác vẫn xen vào được
 // và ai vào sau cũng nghe đúng chỗ. Người gửi ra khỏi trường thì hết bài đang phát là dừng.
-const GOI_TRUOC = 12000;
+const GOI_TRUOC = 12000, DO_TRUOC = 60e3; let tDoBai = -1e9;
 let chuoi = (() => { try { const c = JSON.parse(sessionStorage.getItem('loa-chuoi')); return Array.isArray(c?.ds) ? c : null; } catch { return null; } })(), dangNoi = false;   // { ds: [{ l, v, ten?, d?, hong? }], i, lap, ten, them, id, t, bo }
 const luuChuoi = () => { try { chuoi ? sessionStorage.setItem('loa-chuoi', JSON.stringify(chuoi)) : sessionStorage.removeItem('loa-chuoi'); } catch {} veHang(); };
 const hetChuoi = t => { chuoi = null; luuChuoi(); if (t) G.indice(t, 4000); };
@@ -349,7 +349,9 @@ async function noiChuoi() {
   try {
     const b = lich.find(x => x.id === c.id); if (!b) { c.vang = (c.vang || 0) + 1; if (c.vang > 30) hetChuoi(); return; } c.vang = 0;   // vừa tải lại trang : chờ tin nhắn về, tối đa 30 giây
     let con = b.den - gio(); if (con < -5 * 60e3) return hetChuoi();   // vắng lâu quá (máy ngủ) : thôi
-    let i; while ((i = baiKe(c)) >= 0 && !c.ds[i].d) { await doBai(c.ds[i]); if (chuoi !== c) return; if (!c.ds[i].d && !c.ds[i].hong) return; }
+    // mở một trình phát để đo là việc nặng : chỉ đo khi sắp cần, mỗi 4 giây tối đa một bài
+    let i = baiKe(c);
+    if (i >= 0 && !c.ds[i].d) { if (con > DO_TRUOC || performance.now() - tDoBai < 4000) return; await doBai(c.ds[i]); tDoBai = performance.now(); if (chuoi !== c || !c.ds[i].d) return; }
     con = (lich.find(x => x.id === c.id)?.den ?? b.den) - gio(); if (con > GOI_TRUOC) return;
     const bo = b.den - b.tu < CHUONG + Math.min(+b.n.d, DAI) * 1000 + NGHI - 50; c.bo = bo && !daBo.has(b.id) ? c.bo + 1 : 0;
     if (i < 0) return hetChuoi(); if (bo && (c.ds.length === 1 || c.bo > 1)) return hetChuoi('Loa trường đã dừng phát lặp lại.');   // mọi người không muốn nghe nữa
@@ -451,6 +453,7 @@ export const amLuong = () => (CFG.tat ? 0 : nghe.to * CFG.to);
 let phat = null;   // { id, may, dangMo, loi, khung }
 let vaoRoi = false, ngoaiTu = 0;
 function tatPhat() { phat?.may?.dung(); if (phat?.l === 'yt') troi.tat(); phat = null; $('nhacKhung').textContent = ''; }
+let hong = { id: '', k: 0 };   // mạng hay máy chậm : thử lại thưa dần, sau bốn lần thì thôi bài đó (mỗi lần thử phải tải lại cả trình phát)
 async function batPhat(b) {
   const p = phat = { id: b.id, may: null, l: b.n.l, khung: b.n.l !== 'mp3', chay: false, tMo: performance.now(), loi: false };
   veMini(b);
@@ -461,7 +464,7 @@ async function batPhat(b) {
     if (phat !== p) return may.dung();
     p.may = may; if (b.n.l === 'mp3') p.chay = true;
     may.vol(amLuong());
-  } catch (e) { if (phat === p) { p.loi = true; console.warn('loa : không phát được', e?.message || e); $('nhacKhung').textContent = ''; if (p.l === 'yt') troi.tat(); if (/^(cham|mang)$/.test(e?.message)) p.lai = performance.now() + 6000; } }   // mạng chậm : lát nữa thử lại
+  } catch (e) { if (phat === p) { p.loi = true; console.warn('loa : không phát được', e?.message || e); $('nhacKhung').textContent = ''; if (p.l === 'yt') troi.tat(); if (/^(cham|mang)$/.test(e?.message)) { const k = hong.id === b.id ? ++hong.k : (hong = { id: b.id, k: 1 }).k; if (k < 4) p.lai = performance.now() + 6000 * 2 ** k; } } }   // mạng chậm : lát nữa thử lại
 }
 let chuongCho = null;
 async function nhip() {
