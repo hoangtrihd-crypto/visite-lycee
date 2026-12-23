@@ -583,7 +583,7 @@ for (const l of LOTS.values()) {
 for (const k in bitmaps) if (!texCache[k]) bitmaps[k].close?.();
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
-const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true };   // nan, kinh : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
+const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50 };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
 const PERF = { ...PERF_DEF };
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
@@ -1432,10 +1432,11 @@ function applyPerf() {
   R('hn-res', 'res', v => Math.round(v * 100) + ' %');
   R('hn-xa', 'xa', v => Math.round(v * 0.0254) + ' m');
   R('hn-lod', 'lod', v => Math.round(v) + ' m');
+  R('hn-xacua', 'xacua', v => Math.round(v) + ' m');
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
-  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
-  $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
-    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
+  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
+  $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod', 'xacua']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
+    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
 }
 applyPerf();
 // v24 (anh LE) : menu tối giản. ☰ (hoặc phím M) mở menu ; ⚙️ Cài đặt gom nhân vật, di chuyển, giọng nói, đồ họa, chia sẻ màn hình
@@ -1810,6 +1811,6 @@ renderer.setAnimationLoop(frame);
 window.__game = { trace, choTrong, SK, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
-  scene, sunDir, PERF, CHUNKS, EAUX, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
+  scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
   GIU, openModal, closeModal, indice, teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },   // nhac.js (v25)
   get playing() { return playing; }, get modal() { return modal; } };   // v20 : pour ghe_da.js

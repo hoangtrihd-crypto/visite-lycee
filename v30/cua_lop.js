@@ -5,7 +5,8 @@
 //   Cửa sổ hội trường (H) có 6 cánh, mỗi bên 3 : [ngoài, giữa, trong] × 2.
 //   cánh trong gắn vào mép cánh ngoài nên góc của nó tính so với cánh ngoài.
 // Trong game : E = mở / đóng cửa ra vào ; cửa sổ đứng yên ; bấm giữ vào cửa = chỉnh góc từng cánh (nhớ trên máy này). Từ bên ngoài : __cua.dat(i, [góc…]).
-// Cài đặt → Hiệu năng : PERF.nan = nan hoa 3D khi gần (tắt = ảnh trong suốt), PERF.kinh = kính phản chiếu.
+// Cài đặt → Hiệu năng : PERF.nan = nan hoa 3D khi gần (tắt = ảnh trong suốt), PERF.kinh = kính phản chiếu,
+//   PERF.anh = cửa xa hơn PERF.xacua mét chỉ là một tấm ảnh (2 tam giác), chụp ngay trong game từ cửa 3D.
 // Mô hình : outils/cua_mo_hinh.py ; tường, phòng, ánh sáng : outils/cua_anh_sang.py.
 // Ánh sáng : cua_d/i.png có một ô nhỏ cho mỗi mặt cánh và khung (ô số k của mỗi cửa : khung trước, khung sau, từng cánh trước, sau) ;
 //   cửa ra vào tính hai lần, lúc đóng và lúc mở, trong game trộn theo góc. bong.png = bóng ở khe, mép ván (chung cho mỗi loại).
@@ -142,8 +143,8 @@ function xoay(x) {   // góc mở → ma trận từng cánh
   }
   if (x.o.loai === 'D') G.chanCua(x.i, x.o.khoa || Math.min(...goc) < 45);   // hai cánh cùng mở thì mới đi qua được
 }
-let moi = true;   // có cửa vừa đổi
-const dat = (i, goc) => { const x = VAT[i]; x.goc = x.goc.map((g, k) => Math.max(0, Math.min(180, +(goc[k] ?? g)))); xoay(x); moi = true; };
+let moi = true, chupLai = true;   // có cửa vừa đổi ; phải chụp lại ảnh các cửa
+const dat = (i, goc) => { const x = VAT[i]; x.goc = x.goc.map((g, k) => Math.max(0, Math.min(180, +(goc[k] ?? g)))); xoay(x); moi = chupLai = true; };
 function chuyen(x, goc) { x.dich = goc; nho[khoaCua(x.o)] = goc; luu(); }
 function moDong(x) {
   if (x.o.loai !== 'D') return;   // anh LE : cửa sổ không đổi trong game, ánh sáng tính sẵn một lần
@@ -173,32 +174,78 @@ function ghiBong(x, c) {
   if (c.goc < 150) return;
   _s.copy(x.nen).multiply(_t.makeTranslation(-c.dau * ((L.w / 2 - L.khung) * x.sx + w / 2), L.y0 * x.sy + h / 2 - .03, .006)).scale(_q.set(w + .2, h + .16, 1)); bongDat.setMatrixAt(bongDat.count++, _s);
 }
+// ---------- cửa ở xa = ảnh (anh LE) : mỗi cửa một ô 64 × 64 trong một ảnh chung, chụp thẳng từ phía trước, đủ góc mở, ánh sáng và kính trong ----------
+const OA = 64, LE = 2, HA = Math.ceil(Math.sqrt(N)), CA = { w: HA * OA, h: Math.ceil(N / HA) * OA }, LOP = 7;
+const ANH = (() => {
+  const rt = new THREE.WebGLRenderTarget(CA.w, CA.h, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.texture.anisotropy = aniso;
+  const uSang = { value: 1 }, mat = new THREE.MeshBasicMaterial({ map: rt.texture, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uSangA = uSang;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aO;').replace('#include <uv_vertex>', `vMapUv = (aO * ${OA}.0 + ${LE}.0 + uv * ${OA - 2 * LE}.0) / vec2(${CA.w}.0, ${CA.h}.0);`);
+    // ảnh chụp đã nhân sẵn độ trong : chia lại
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSangA;').replace('#include <map_fragment>', 'vec4 cA = texture2D(map, vMapUv); if (cA.a < .02) discard; diffuseColor = vec4(cA.rgb / cA.a * uSangA, cA.a);');
+  };
+  G.patchPost(mat); mat.customProgramCacheKey = () => 'cua_anh';
+  const geo = new THREE.PlaneGeometry(1, 1), o = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aO', o);
+  const im = new THREE.InstancedMesh(geo, mat, N); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; im.name = 'cua_anh'; im.renderOrder = .1; nhom.add(im);
+  const may = new THREE.OrthographicCamera(0, CA.w, CA.h, 0, -20, 20); may.layers.set(LOP); for (const k in PHAN) PHAN[k].layers.enable(LOP);
+  return { rt, im, may, uSang, kI: 1, kD: 0 };
+})();
+const _nn = new THREE.Matrix4(), _o = new THREE.Matrix4();
+function capNhat() { for (const k in PHAN) { const im = PHAN[k]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aCua.needsUpdate = im.geometry.attributes.aHuong.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
+function chupCua() {   // xếp mọi cửa (bản ít mặt) lên một mặt phẳng, mỗi cửa vào ô của nó, rồi vẽ một lần
+  for (const k in PHAN) PHAN[k].count = 0;
+  for (const x of VAT) {
+    const { L, sx, sy } = x, w = L.wl; let a = -(L.w / 2 + .03) * sx, b = -a; _nn.copy(x.nen).invert();
+    for (const c of x.canh) for (const u of [0, w]) { _p.set(u, 0, 0).applyMatrix4(c.m).applyMatrix4(_nn); a = Math.min(a, _p.x); b = Math.max(b, _p.x); }
+    const y0 = x.o.loai === 'D' ? 0 : -.05, y1 = (L.h + .03) * sy; x.khoAnh = [a, y0, b, y1];
+    const s = OA - 2 * LE; _o.makeTranslation((x.i % HA) * OA + LE, Math.floor(x.i / HA) * OA + LE, 0).multiply(_t.makeScale(s / (b - a), s / (y1 - y0), 1)).multiply(_t.makeTranslation(-a, -y0, 0)).multiply(_nn);
+    veCua(x, 'xa', t => t, _o);
+  }
+  capNhat(); bongDat.visible = false;
+  const r = G.renderer, cu = r.getRenderTarget(), mat = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate, al = r.getClearAlpha(), mau = r.getClearColor(new THREE.Color()), con = G.POST.uCon.value, sat = G.POST.uSat.value, pc = PC.uPC.value;
+  r.xr.enabled = false; r.shadowMap.autoUpdate = false; G.POST.uCon.value = G.POST.uSat.value = 1; PC.uPC.value = 0; r.setRenderTarget(ANH.rt); r.setClearColor(0, 0); r.clear(); r.render(G.scene, ANH.may);
+  r.setRenderTarget(cu, mat, mip); r.setClearColor(mau, al); r.xr.enabled = xr; r.shadowMap.autoUpdate = sm; G.POST.uCon.value = con; G.POST.uSat.value = sat; PC.uPC.value = pc;
+  ANH.kI = G.LM.kI.value || 1; ANH.kD = G.LM.kD.value; chupLai = false; moi = true;
+}
+function veCua(x, b, nan, truoc) {   // ghi khung và các cánh của một cửa ; truoc : ma trận nhân thêm bên trái (khi chụp ảnh)
+  const m = a => truoc ? _r.multiplyMatrices(truoc, a) : a;
+  for (const t of KHUNG[b]) ghi(nan(t), x, m(x.khung), x.o.k, x.o.k, 0, 0);
+  x.canh.forEach((c, j) => {
+    const o = x.o.k + 2 + 2 * j, moO = x.o.gmo ? o + 2 * x.canh.length : o;
+    for (const t of CANH[b]) if (!(t === 'canh_gan' && c.phai) && !(t === 'canhp_gan' && !c.phai)) ghi(nan(t), x, m(c.m), o, moO, c.tron, c.mo);
+    if (!truoc && x.o.loai === 'D' && b === 'gan') ghiBong(x, c);
+  });
+}
 function ve() {
   chupSan(); PC.uPC.value = PC.tPC.value && G.PERF.kinh ? 1 : 0; if (PC.kI) PC.uPCk.value = G.LM.kI.value / PC.kI;
   const now = performance.now(), dt = Math.min(.1, (now - luc) / 1000); luc = now;
   for (const x of VAT) if (x.dich) {
     let xong = true;
     x.goc = x.goc.map((g, k) => { const d = x.dich[k] - g, b = 150 * dt; if (Math.abs(d) <= b) return x.dich[k]; xong = false; return g + Math.sign(d) * b; });
-    if (xong) x.dich = null; xoay(x); moi = true;
+    if (xong) { x.dich = null; chupLai = true; } xoay(x); moi = true;
   }
   G.camera.getWorldPosition(cam); G.camera.getWorldDirection(huong);
-  const gan = Math.min(XA_GAN, window.__lod?.uLodR.value ?? XA_GAN); let dau = '';
+  const gan = Math.min(XA_GAN, window.__lod?.uLodR.value ?? XA_GAN), coAnh = G.PERF.anh, xaAnh = (+G.PERF.xacua || 50) * M; let dau = '';
   for (const x of VAT) {
     const d = cam.distanceTo(x.tam), truoc = _q.copy(x.tam).sub(cam).dot(huong);
-    x.muc = truoc < -120 || d > 9000 ? 0 : d < gan ? (d < XA_NAN && G.PERF.nan ? 3 : 2) : 1; dau += x.muc;   // sau lưng thì khỏi vẽ
+    x.muc = truoc < -120 || d > 9000 ? 0 : d < gan ? (d < XA_NAN && G.PERF.nan ? 3 : 2) : coAnh && d > xaAnh && !x.dich ? 4 : 1; dau += x.muc;   // sau lưng thì khỏi vẽ
   }
+  if (coAnh && (chupLai || Math.abs(G.LM.kD.value - ANH.kD) > .15) && dau.includes('4')) chupCua();   // nắng đổi (hoàng hôn) thì cũng chụp lại
+  ANH.uSang.value = G.LM.kI.value / ANH.kI;
   if (dau === dauCu && !moi) return; dauCu = dau; moi = false;
-  for (const k in PHAN) PHAN[k].count = 0; bongDat.count = 0;
+  for (const k in PHAN) PHAN[k].count = 0; bongDat.count = ANH.im.count = 0;
   for (const x of VAT) {
-    if (!x.muc) continue; const b = x.muc >= 2 ? 'gan' : 'xa', nan = t => x.muc === 2 ? t.replace(/^(nanc?)_gan$/, '$1_xa') : t;   // nan sắt 3D chỉ vẽ trong 6 m, xa hơn là tấm phẳng
-    for (const t of KHUNG[b]) ghi(nan(t), x, x.khung, x.o.k, x.o.k, 0, 0);
-    x.canh.forEach((c, j) => {
-      const o = x.o.k + 2 + 2 * j, moO = x.o.gmo ? o + 2 * x.canh.length : o;
-      for (const t of CANH[b]) if (!(t === 'canh_gan' && c.phai) && !(t === 'canhp_gan' && !c.phai)) ghi(nan(t), x, c.m, o, moO, c.tron, c.mo);
-      if (x.o.loai === 'D' && b === 'gan') ghiBong(x, c);
-    });
+    if (!x.muc) continue;
+    if (x.muc === 4) {
+      const [a, y0, c, y1] = x.khoAnh, k = ANH.im.count++; ANH.im.geometry.attributes.aO.setXY(k, x.i % HA, Math.floor(x.i / HA));
+      ANH.im.setMatrixAt(k, _s.copy(x.nen).multiply(_t.makeTranslation((a + c) / 2, (y0 + y1) / 2, .02)).scale(_q.set(c - a, y1 - y0, 1))); continue;
+    }
+    const b = x.muc >= 2 ? 'gan' : 'xa', nan = t => x.muc === 2 ? t.replace(/^(nanc?)_gan$/, '$1_xa') : t;   // nan sắt 3D chỉ vẽ trong 6 m, xa hơn là tấm phẳng
+    veCua(x, b, nan);
   }
-  for (const k in PHAN) { const im = PHAN[k]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aCua.needsUpdate = im.geometry.attributes.aHuong.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+  capNhat();
+  ANH.im.visible = ANH.im.count > 0; ANH.im.instanceMatrix.needsUpdate = ANH.im.geometry.attributes.aO.needsUpdate = true;
   bongDat.visible = bongDat.count > 0; bongDat.instanceMatrix.needsUpdate = true;
 }
 addEventListener('frame', ve);
@@ -252,4 +299,4 @@ function moBang(x) {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) bang.classList.remove('on'); });
 addEventListener('keydown', e => { if (e.code === 'Escape') dongBang(); });
 
-window.__cua = { PC, VAT, PHAN, dat, moDong: i => moDong(VAT[i]), moBang: i => moBang(VAT[i]), LOAI, nhom };
+window.__cua = { ANH, chupCua, PC, VAT, PHAN, dat, moDong: i => moDong(VAT[i]), moBang: i => moBang(VAT[i]), LOAI, nhom };
