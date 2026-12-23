@@ -441,13 +441,14 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
     return ct === 'gameshow' || ct === 'chup' ? !/^(Alt|Key[BHLMU]|F\d|Arrow|Enter|Escape|Shift|Control)/.test(e.code) && !(ct === 'chup' && /^Key[WASD]$/.test(e.code)) : /^Digit/.test(e.code);
   }
   const MU_ = () => ctx.MU?.();
-  const S = { ctx, THREE, H2T, CHO, REG, cho, kiem, noi, khan, den, AM, may, moMan, themNguoi, boNguoi, $, phim: null, get luot() { return luot; }, get phong() { return phong; }, get nhom() { return nhom; }, get kg() { return kg; }, get tg() { return tg; }, man: v => { manHinh = v; }, phongMac, tat,
+  const S = { ctx, THREE, H2T, CHO, REG, cho, kiem, noi, khan, den, AM, may, moMan, themNguoi, boNguoi, $, phim: null, get luot() { return luot; }, get phong() { return phong; }, get nhom() { return nhom; }, get kg() { return kg; }, get tg() { return tg; }, man: v => { manHinh = v; }, phongMac, tat, dangMo: () => !!ct,
     // nhiều người thi (do_vui.js)
     gio: () => CH.gio(), uid: () => MU_()?.uid || null, chung: () => !!CH.toi && !!MU_()?.R, dangChoi: () => dangChoi, xinChoi: () => CH.xinChoi(), traLoi: u => CH.traLoi(u), guiTra: (k, c, s) => CH.gui(k, c, s), xin: () => CH.xin(), xinVao: () => CH.xin(true), thoiXin: () => CH.xin(false),
     vaoGhe(i) { const cu = dangChoi; dangChoi = i >= 0; document.body.dataset.sk = dangChoi ? 'gameshow' : 'gsxem'; if (dangChoi) { ctx.libererSouris(); anBang(false); dat(i ? CHO.doi[i - 1] : CHO.toi, i === 3 || !i ? 228 : 132, innerHeight < 460 ? -17 : -8); } else if (cu) dat([-690, 755, 22], 0, 3); } };
   Object.defineProperty(S, 'V', { get: () => V });
-  AC = initAnhChung({ ...ctx, S, batDau, RAD, giu: l => l === luot, phongVe: p => { phong.phong(p); manHinh = 0; }, datToi: v => { kDich = v ? 1 : 0; } });
-  CH = initChung({ ctx, REG, $, luu, ct: () => ct, batDau, tat, docTrangThai, apDung, ranh: () => !!AV.lib && !ctx.vr.on && !!MU_()?.daVao && $('ov').style.display === 'none' && !coBang(),
+  const ranh = () => !!AV.lib && !ctx.vr.on && !!MU_()?.daVao && $('ov').style.display === 'none' && !coBang();
+  AC = initAnhChung({ ...ctx, S, batDau, ranh, RAD, giu: l => l === luot, phongVe: p => { phong.phong(p); manHinh = 0; }, datToi: v => { kDich = v ? 1 : 0; } });
+  CH = initChung({ ctx, REG, $, luu, ct: () => ct, batDau, tat, docTrangThai, apDung, ranh,
     soNguoi: n => { const t = (TENCT[ct] || '') + (n ? ` · 👥 ${n} người cùng xem` : ''); if ($('skTen').textContent !== t) $('skTen').textContent = t; } });
   return { CH, theo, chan, image, anhSang, tat, phim, batDau, moLinkCa, moBang: () => { napPhong(); ctx.openModal('skBox'); }, S, REG, AC, get actif() { return !!ct; }, get ct() { return ct; }, get khoa() { return ct === 'gameshow' && (!khach || dangChoi); }, get may() { return may.dat || AC.may; }, get huongDi() { return AC.may ? AC.may.yaw : null; }, get giauToi() { return !!may.dat || AC?.giauToi; }, get k() { return k; }, set kNgay(v) { k = kDich = v; }, den, get kg() { return kg; }, chieuLink, get yt() { return yt; },
     get coPhim() { return coMay() && !!nguon && mayVideo()?.st !== 0; },   // đang chiếu video của chương trình : loa trường im trên máy này (nhac.js)

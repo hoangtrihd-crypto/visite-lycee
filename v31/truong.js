@@ -191,15 +191,17 @@ export function initTruong(ctx) {
     const u = new URL(location.origin + location.pathname);
     const q = u.searchParams;
     if (o.k === 'gap') q.set('gap', moi);
+    else if (o.k === 'anh') q.set('anh', o.anh);   // anh_chung.js : moLinkAnh
     else if (o.k === 'ca') { q.set('ca', o.ca); q.set('tu', moi); if (o.lap) q.set('lap', '1'); }   // san_khau.js : moLinkCa
     else if (o.k === 'moi') { q.set('moi', o.jeu); q.set('tu', moi); }
     else { q.set('vao', o.k + ':' + o.id); q.set('j', o.jeu); q.set('tu', o.tu || moi); }
-    if (o.k !== 'ca' || !/^Khách \d+$/.test(MU.nom)) q.set('ten', MU.nom);
+    if (!/^(ca|anh)$/.test(o.k) || !/^Khách \d+$/.test(MU.nom)) q.set('ten', MU.nom);
     if (MU.mode === 'local') q.set('reseau', 'local');
     return u.href;
   }
   function decrire(o) {
     const j = JEUX[o.jeu];
+    if (o.k === 'anh') return { titre: '📸 Gửi link ảnh kỉ niệm', note: `Ảnh « ${o.bai} ». Ai mở link này là thấy bức ảnh với đủ mọi người đến lúc đó, tải ảnh về được, và có thể đứng vào ảnh.`, court: `📸 ${MU.nom} mời bạn xem ảnh « ${o.bai} » ở sân trường` };
     if (o.k === 'ca') return { titre: '🎵 Chia sẻ đêm ca nhạc', note: `${o.bai ? `Bài: « ${o.bai} ». ` : ''}Ai mở link này, bấm « Vào nghe » là vào thẳng đêm ca nhạc và nghe bài này, không cần ghi tên.`, court: `🎵 ${MU.nom} mời bạn nghe${o.bai ? ` « ${o.bai} »` : ' nhạc'} ở sân trường` };
     if (o.k === 'gap') return { titre: '📍 Mời bạn vào trường', note: 'Ai mở link này sẽ xuất hiện ngay cạnh bạn trong trường.', court: `📍 ${MU.nom} mời bạn vào trường, đến chỗ bạn ấy đang đứng` };
     if (o.k === 'moi') return { titre: `${j.ic} Rủ bạn chơi ${j.nom.toLowerCase()}`, note: `Ai mở link này, ghi tên rồi vào trường là ${j.nom.toLowerCase()} bắt đầu luôn giữa hai người (nếu lúc đó bạn đang rảnh).`, court: `${j.ic} ${MU.nom} rủ chơi ${j.nom.toLowerCase()}` };
@@ -228,7 +230,7 @@ export function initTruong(ctx) {
     for (const c of convsTriees()) {
       const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
       b.innerHTML = `${c.cid === 'chung' ? '🏫' : c.meta?.loai === 'nhom' ? '👥' : '💬'} ${esc(titreConv(c.cid))}`;
-      b.onclick = () => { const p = partageCourant; closeModal('chiaSe'); envoyer(c.cid, p.o.k === 'ca' ? `🎵 Mời nghe${p.o.bai ? ` « ${p.o.bai.slice(0, 50)} »` : ' nhạc'}: ${p.url.replace(/&ten=[^&]*/, '')}` : `${p.d.court}: ${p.url}`, p.o.k === 'ca' ? undefined : carteDe(p.o)); ouvrirTC(c.cid); };
+      b.onclick = () => { const p = partageCourant; closeModal('chiaSe'); envoyer(c.cid, p.o.k === 'anh' ? `📸 Ảnh « ${p.o.bai} »: ${p.url.replace(/&ten=[^&]*/, '')}` : p.o.k === 'ca' ? `🎵 Mời nghe${p.o.bai ? ` « ${p.o.bai.slice(0, 50)} »` : ' nhạc'}: ${p.url.replace(/&ten=[^&]*/, '')}` : `${p.d.court}: ${p.url}`, /^(ca|anh)$/.test(p.o.k) ? undefined : carteDe(p.o)); ouvrirTC(c.cid); };
       l.appendChild(b); ul.appendChild(l);
     }
   });
@@ -258,8 +260,9 @@ export function initTruong(ctx) {
   }
   // link ca nhạc bấm ngay trong tin nhắn : mở tại chỗ, khỏi mở thêm một tab
   const caTu = q => ({ ca: q.get('ca'), tu: q.get('tu'), lap: q.get('lap') === '1' });
-  document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin || !/\/v\d+\/$/.test(u.pathname) || !u.searchParams.get('ca')) return; e.preventDefault(); fermerTC(); window.__game?.SK?.moLinkCa(caTu(u.searchParams)); });
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin || !/\/v\d+\/$/.test(u.pathname) || !(u.searchParams.get('ca') || u.searchParams.get('anh'))) return; e.preventDefault(); fermerTC(); if (u.searchParams.get('anh')) window.__game?.SK?.AC.moLinkAnh(u.searchParams.get('anh')); else window.__game?.SK?.moLinkCa(caTu(u.searchParams)); });
   function traiterLienArrivee() {
+    if (params.get('anh')) { const u = new URL(location.href); for (const k of ['anh', 'tu', 'ten']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.AC.moLinkAnh(params.get('anh')); return; }
     if (params.get('ca')) { const o = caTu(params), u = new URL(location.href); for (const k of ['ca', 'tu', 'ten', 'lap']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.moLinkCa(o); return; }
     const tu = params.get('tu'), m = params.get('moi'), v = params.get('vao');
     let c = null;

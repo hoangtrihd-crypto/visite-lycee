@@ -134,7 +134,8 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - Haut-parleur (`nhac.js`, `phatLui`) : dans sa propre playlist, recule d'une chanson ; sinon renvoie la chanson précédente dans la file, tout de suite si la chanson en cours est à soi, sinon après elle.
 
 ### v30, v31 et v32 : photo commune, places
-- `anh_chung.js` : `choDep` choisit une place libre à l'arrivée, `dayRa` rend solides les personnes déjà photographiées (17 u), `cheNhau` prévient quand un visage en cache un autre (étiquette « Bạn »). Une personne déjà photographiée encore présente n'est dessinée qu'une fois (`__daChup`, multi.js).
+- `anh_chung.js` : `choDep` choisit une place libre à l'arrivée, `dayRa` rend solides les personnes déjà photographiées (10 u), `cheNhau` prévient quand un visage en cache un autre (étiquette « Bạn »). Une personne déjà photographiée encore présente n'est dessinée qu'une fois (`__daChup`, multi.js).
+- Revoir la photo : `vao({ xem })` = vue seule (télécharger, lien, reprendre) ; lien `?anh=<id>` (`moLinkAnh`) ; `theoDoi` prévient ceux qui sont déjà dans une photo quand quelqu'un s'y ajoute (dernier vu dans localStorage `lycee-anhxem`).
 - `construire` (perso.js) : appeler `objet.updateMatrixWorld(true)` après avoir placé un personnage et avant un `maj` unique, sinon la hauteur des pieds est fausse.
 
 ### v30, v31 et v32 : lien direct vers un ca nhạc

@@ -1078,7 +1078,7 @@ function checkSouv() {
 let playing = false;
 const fxOpen = () => $('cdat').style.display === 'flex' || $('fxp').style.display === 'block' || $('dcp').style.display === 'block' || $('gnp')?.style.display === 'block';   // v21 : bảng Di chuyển cũng vậy ; v23 : bảng Giọng nói
 const ov = $('ov'), go = $('go');
-go.disabled = false; go.textContent = window.__ca ? '▶ Vào nghe' : 'Vào trường'; $('load').style.display = 'none';
+go.disabled = false; go.textContent = window.__ca || 'Vào trường'; $('load').style.display = 'none';
 go.addEventListener('click', () => {
   if (XS?.attente) { XS.demarrer(); return; }   // v22 : người xem kiểu CS, không vào trường
   if (!window.hoSo.kiemTra()) return;   // v17 : phải ghi tên, lớp, khóa

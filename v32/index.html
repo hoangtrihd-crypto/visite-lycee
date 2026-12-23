@@ -571,8 +571,8 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     if (q.get('moi') && jeu[q.get('moi')]) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> rủ bạn chơi <b>${jeu[q.get('moi')]}</b>. Ghi tên rồi bấm « Vào trường » là vào chơi luôn.`;
     else if (q.get('vao')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào <b>${jeu[q.get('j')] || 'game'}</b> đang chơi. Ghi tên rồi bấm « Vào trường ».`;
     else if (q.get('gap')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào trường. Vào là bạn xuất hiện ngay cạnh bạn ấy.`;
-    else if (q.get('ca')) { window.__ca = true; const f = document.getElementById('vaoForm'); f.style.display = 'none'; document.getElementById('go').addEventListener('click', () => { f.style.display = ''; });
-      t = `🎵 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào đêm ca nhạc ở sân trường<span id="vaoBai"></span>. Bấm « Vào nghe » là nhạc phát luôn.`; }
+    else if (q.get('ca') || q.get('anh')) { const anh = q.get('anh'); window.__ca = anh ? '👀 Xem ảnh' : '▶ Vào nghe'; const f = document.getElementById('vaoForm'); f.style.display = 'none'; document.getElementById('go').addEventListener('click', () => { f.style.display = ''; });
+      t = anh ? `📸 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn xem ảnh kỉ niệm chụp chung ở sân trường. Xem xong, bạn đứng vào ảnh cùng mọi người cũng được.` : `🎵 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào đêm ca nhạc ở sân trường<span id="vaoBai"></span>. Bấm « Vào nghe » là nhạc phát luôn.`; }
     if (t) { const p = document.getElementById('vaoMoi'); p.innerHTML = t; p.style.display = 'block'; }
     const ca = /^(yt|pl):([\w-]{10,64})/.exec(q.get('ca') || '');   // tên bài hát : hỏi YouTube, link khỏi dài
     if (ca) fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(ca[1] === 'yt' ? 'https://youtu.be/' + ca[2] : 'https://www.youtube.com/playlist?list=' + ca[2])).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.title) document.getElementById('vaoBai').innerHTML = ', nghe <b>' + escapeHtml(String(j.title).slice(0, 80)) + '</b>'; }).catch(() => {});

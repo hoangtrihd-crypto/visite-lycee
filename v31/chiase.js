@@ -161,7 +161,7 @@ export function initChiaSe(ctx) {
   // ---------- sự kiện ----------
   let courant = null, tToast = 0;
   async function evenement(o) {
-    const ev = { ...o, t: performance.now(), lien: lien() };
+    const ev = { ...o, t: performance.now(), lien: o.lien || lien() };
     ev.texte = (o.texte || `${o.titre}${o.sous ? ' — ' + o.sous : ''}`) + `\nChơi cùng mình trong Trường em 3D: ${ev.lien}`;
     // video : giữ đoạn đang quay lâu nhất
     const r = recs.filter(r => !r.ev).sort((a, b) => a.t0 - b.t0)[0];
