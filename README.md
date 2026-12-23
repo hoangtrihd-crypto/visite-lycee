@@ -132,3 +132,7 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 ### v30 : ⏮ rejouer la vidéo / la chanson précédente
 - Scène (`san_khau.js`, `videoTruoc`) : recule dans la playlist, puis dans les vidéos déjà projetées pendant ce programme (`daXem`, fichiers locaux compris) ; s'il n'y en a pas, reprend la vidéo au début. Hôte seulement.
 - Haut-parleur (`nhac.js`, `phatLui`) : dans sa propre playlist, recule d'une chanson ; sinon renvoie la chanson précédente dans la file, tout de suite si la chanson en cours est à soi, sinon après elle.
+
+## Version 31 : hồ Bạch Đằng đúng kích thước thật
+
+Dans `v31/` : la v30 + le lac à sa vraie taille (rive OpenStreetMap, © contributeurs OpenStreetMap, ODbL), ciel refait depuis la photo 360° d'origine de LE (redressée de 3°), rive d'en face posée exactement au bord de l'eau (`v31/ho/`, fabriqué par `outils/ho_that.py`).
