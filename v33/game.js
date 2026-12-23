@@ -1609,7 +1609,9 @@ function majAvatar(dt) {
   p.objet.rotation.y = P.yaw * Math.PI / 180;
   const h = (AV.cfg.taille || 1.65) * UNITE, v = Math.hypot(P.vel[0], P.vel[1]) / h;
   // v15 : chạy (Shift), nhảy / rơi (trên không, vận tốc đứng) — xem perso.js
-  p.maj(dt, v, { chay: keys.has('ShiftLeft') || keys.has('ShiftRight'), bay: !P.ground, vz: P.vel[2] / h, g: GRAV / h });
+  const dep = p.maj(dt, v, { chay: keys.has('ShiftLeft') || keys.has('ShiftRight'), bay: !P.ground, vz: P.vel[2] / h, g: GRAV / h });
+  // v33 : động tác có di chuyển (chào đi tới, bơi, nhảy múa…) : chính người chơi đi theo, có va chạm tường
+  if (dep && P.ground && (dep.x || dep.z)) { const tr = trace(P.pos, [P.pos[0] + dep.x, P.pos[1] - dep.z, P.pos[2]]); P.pos = tr.end; }
 }
 const _dir = new THREE.Vector3();
 // caméra derrière le personnage, rapprochée si un mur est entre les deux

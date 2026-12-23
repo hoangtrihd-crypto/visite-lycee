@@ -247,8 +247,6 @@ export function construire(lib, cfg, opts = {}) {
   const CK_DI = act.marche?.getClip().duration || 1, CK_CHAY = act.chay?.getClip().duration || 1;
   // v33 : động tác (vẫy tay, nhảy múa, ngồi…) : clip Tripo tải khi cần, chơi đè lên tất cả ; đi / nhảy thì dừng
   const DT = { ten: null, a: null, w: 0, lap: true, het: 0, cu: [] };
-  const _w = new THREE.Vector3();
-  const thapNhat = () => { racine.updateMatrixWorld(true); let m = Infinity; for (const b of Object.values(os)) { _w.setFromMatrixPosition(b.matrixWorld); racine.worldToLocal(_w); m = Math.min(m, _w.y); } return m; };
   const N = info.nhay || {};
   const st = { pha: 0, wDi: 0, wChay: 0, wNhay: 0, bay: false, tBay: 0, tNhay: 0, vz: 0, vz0: 0, datLai: -1, sol: 0, solBay: 0 };
   // pieds posés au sol : on mesure la hauteur des orteils au repos, puis on recale le corps à chaque image
@@ -256,7 +254,6 @@ export function construire(lib, cfg, opts = {}) {
   const _v = new THREE.Vector3();
   const basPieds = () => { racine.updateMatrixWorld(true); let m = Infinity; for (const b of pieds) { _v.setFromMatrixPosition(b.matrixWorld); racine.worldToLocal(_v); m = Math.min(m, _v.y); } return m; };
   racine.position.y = 0; const solRepos = pieds.length ? basPieds() : 0;
-  const thapRepos = thapNhat();
   const lam = (x, dich, toc, dt) => x + (dich - x) * Math.min(1, dt * toc);
   return {
     objet: groupe, meshes,
@@ -329,16 +326,28 @@ export function construire(lib, cfg, opts = {}) {
       if (act.repos) act.repos.setEffectiveWeight((1 - st.wDi) * (1 - wN) * wE);
       if (act.nhay) act.nhay.setEffectiveWeight(wN * wE);
       mixer.update(dt);
+      // --- v33 : di chuyển gốc của động tác (đơn vị của cảnh three, đã xoay theo hướng nhân vật) : game dời nhân vật theo
+      let dep = null;
+      if (DT.a && DT.c?.rac) {
+        const C = DT.c, R = (tt, k) => { const f = Math.min(C.n - 1, Math.max(0, tt / C.duree * (C.n - 1))), i = Math.min(C.n - 2, Math.floor(f)), u = f - i; return C.rac[i * 2 + k] * (1 - u) + C.rac[(i + 1) * 2 + k] * u; };
+        const tt = DT.a.time, tp = DT.tPrev;
+        if (tp != null) {
+          const d = [0, 1].map(k => tt >= tp ? R(tt, k) - R(tp, k) : R(C.duree, k) - R(tp, k) + R(tt, k) - R(0, k));
+          dep = new THREE.Vector3(d[0], 0, d[1]).multiply(groupe.scale).multiplyScalar(DT.w).applyQuaternion(groupe.quaternion);
+        }
+        DT.tPrev = tt;
+      }
       // --- chân chạm đất. Chạy : cho phép hai chân rời đất một chút ; trên không : giữ độ cao lúc rời đất
       if (pieds.length) {
         racine.position.y = 0;
         let c = solRepos - basPieds();
-        if (DT.w > 0.001) { racine.position.y = 0; c = c * (1 - DT.w) + (thapRepos - thapNhat()) * DT.w; }   // động tác : điểm thấp nhất của cơ thể chạm đất (ngồi, nằm, chống đẩy…)
+        if (DT.w > 0.001) c *= 1 - DT.w;   // động tác : độ cao lấy đúng theo clip của Tripo (nhảy dây, lộn nhào… rời đất thật)
         if (c < 0) c *= 1 - 0.7 * st.wChay * st.wDi;
         const dich = trenKhong ? st.solBay : c;
         st.y = st.y == null ? dich : (trenKhong ? lam(st.y, dich, 10, dt) : st.datLai >= 0 ? lam(st.y, dich, 25, dt) : dich);
         st.sol = c; racine.position.y = st.y;
       }
+      return dep;
     },
     // v33 : bắt đầu (hoặc thôi : ten = null) một động tác. Clip tải từ lib (taiDongTac), lần đầu hơi chậm.
     dongTac(ten) {
@@ -349,7 +358,7 @@ export function construire(lib, cfg, opts = {}) {
       taiDongTac(lib, ten).then(c => {
         if (!c || DT.ten !== ten) return;
         const a = mixer.clipAction(adapterClip(c, os, cfg.corps, repos));
-        DT.lap = dongTacLap(ten); DT.het = Math.max(0, a.getClip().duration - 0.25);
+        DT.c = c; DT.tPrev = null; DT.lap = dongTacLap(ten); DT.het = Math.max(0, a.getClip().duration - 0.25);
         a.reset(); a.setLoop(DT.lap ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
         a.setEffectiveWeight(0); a.play(); DT.a = a;
       });
@@ -434,9 +443,22 @@ export function taiDongTac(lib, ten) {
       for (let i = 0; i < nb; i++) v.set(it.evaluate(temps[i]), i * n);
       return new t.constructor(t.name, temps, v);
     });
-    if (dongTacLap(ten)) {   // vòng lặp : bỏ phần hông trôi dần (nhân vật đứng tại chỗ)
-      const t = clip.tracks.find(t => t.name === 'Hip.position');
-      if (t) { const v = t.values, n = v.length / 3; if (n > 1) for (let k = 0; k < 3; k++) { const d = v[(n - 1) * 3 + k] - v[k]; for (let i = 0; i < n; i++) v[i * 3 + k] -= d * i / (n - 1); } }
+    // v33 (anh LE : nhân vật « bay bay », chân lướt) : động tác Tripo có di chuyển gốc (hông đi tới, đi lùi…).
+    // Phần ngang của chuyển động hông được lấy ra khỏi clip (rac : x, z theo hệ của mô hình, so với khung đầu) :
+    // game dời chính nhân vật theo đó, nên chân đứng yên trên mặt đất như trên Tripo, hết động tác không bị kéo về chỗ cũ.
+    const t = clip.tracks.find(t => t.name === 'Hip.position');
+    if (t && os.BoneRoot) {
+      // hông nằm trong hệ của BoneRoot, mà BoneRoot cũng quay theo từng khung (hướng cả người) : đổi sang hệ mô hình theo từng khung
+      const tB = clip.tracks.find(t => t.name === 'BoneRoot.quaternion');
+      const qB = new THREE.Quaternion(), qBi = new THREE.Quaternion(), v = t.values, n = v.length / 3;
+      const lay = i => { if (tB) qB.fromArray(tB.values, i * 4); else qB.copy(os.BoneRoot.quaternion); qBi.copy(qB).invert(); return qB; };
+      const w = new THREE.Vector3(), w0 = new THREE.Vector3(v[0], v[1], v[2]).applyQuaternion(lay(0)), rac = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        w.fromArray(v, i * 3).applyQuaternion(lay(i));
+        rac[i * 2] = w.x - w0.x; rac[i * 2 + 1] = w.z - w0.z;
+        w.x = w0.x; w.z = w0.z; w.applyQuaternion(qBi).toArray(v, i * 3);
+      }
+      return { clip, os, rac, n, duree: clip.duration };
     }
     return { clip, os };
   }).catch(e => { console.warn('động tác ' + ten + ' :', e); delete lib.dongTac[ten]; return null; });
