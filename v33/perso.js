@@ -34,7 +34,7 @@ export function lireConfig() {
 export function ecrireConfig(c) { try { localStorage.setItem('lycee-perso', JSON.stringify(c)); return true; } catch { return false; } }
 
 // ---------- chargement de la bibliothèque de pièces ----------
-export async function chargerBiblio(base, onProg, baseClips, baseNhay) {
+export async function chargerBiblio(base, onProg, baseClips, baseNhay, fileRepos) {
   const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
   const lib = { modeles: {} };
   let fait = 0; const total = Object.keys(MODELES).length + 1;
@@ -51,7 +51,7 @@ export async function chargerBiblio(base, onProg, baseClips, baseNhay) {
   const nguon = { marche: base, repos: base, chay: baseClips || base, nhay: baseNhay || baseClips || base };
   lib.L = L;
   const tai = await Promise.all(Object.entries(nguon).map(async ([nom, b]) => {
-    try { return [nom, await L.loadAsync(b + nom + '.glb')]; } catch (e) { console.warn('hoạt hình ' + nom + ' :', e); return [nom, null]; }
+    try { return [nom, await L.loadAsync(nom === 'repos' && fileRepos ? fileRepos : b + nom + '.glb')]; } catch (e) { console.warn('hoạt hình ' + nom + ' :', e); return [nom, null]; }
   }));
   const phan = {};
   for (const [nom, a] of tai) {
@@ -388,6 +388,10 @@ function adapterClip(c, os, cle, repos) {   // v33 : repos = tư thế nghỉ c�
   for (const t of clip.tracks) { const [b, prop] = t.name.split('.'); if (prop === 'quaternion' && os[b]) { qTracks[b] = t; temps = temps || t.times; } if (prop === 'position' && b === 'Hip') posHip = t; }
   const nb = temps.length, sorties = {}; for (const n of ordre) sorties[n] = new Float32Array(nb * 4);
   const loc = {}, wS = {}, wT = {}, q = new THREE.Quaternion(), d = new THREE.Quaternion();
+  // v33 (anh LE : đứng yên mà « bay bay ») : vị trí hông nằm trong hệ của xương cha (BoneRoot), mà xương cha quay theo từng khung
+  // và hướng nghỉ của nó khác nhau giữa các cơ thể : đổi độ dời hông sang hệ thế giới (theo cơ thể mẫu) rồi về hệ cha của cơ thể này
+  const hipF = posHip && os.Hip && posHip.times.length === nb ? new Float32Array(nb * 3) : null;
+  const pHS = parS('Hip'), pHT = os.Hip ? parT('Hip') : null, _h = new THREE.Vector3();
   for (let f = 0; f < nb; f++) {
     for (const n of ordre) { const tr = qTracks[n]; loc[n] = tr ? q.clone().fromArray(tr.values, f * 4) : restLocS[n].clone(); }
     monde(ordre, loc, parS, wS);
@@ -397,12 +401,20 @@ function adapterClip(c, os, cle, repos) {   // v33 : repos = tư thế nghỉ c�
       const p = parT(n); const l = p ? wT[p].clone().invert().multiply(wT[n]) : wT[n].clone();
       l.toArray(sorties[n], f * 4);
     }
+    if (hipF) {
+      const v = posHip.values;
+      _h.set(v[f * 3] - v[0], v[f * 3 + 1] - v[1], v[f * 3 + 2] - v[2]);
+      if (pHS && wS[pHS]) _h.applyQuaternion(wS[pHS]);
+      if (pHT && wT[pHT]) _h.applyQuaternion(wT[pHT].clone().invert());
+      _h.toArray(hipF, f * 3);
+    }
   }
   // v33 : mọi xương đều có track (xương không có trong clip = tư thế nghỉ), nếu không xương đó giữ nguyên tư thế của động tác trước
   const tracks = ordre.map(n => new THREE.QuaternionKeyframeTrack(n + '.quaternion', temps, sorties[n]));
   if (posHip && os.Hip) {   // v15 : la dérive (root motion) a déjà été retirée : on garde tout le balancement du bassin, autour du repos
     const v = posHip.values, r = repos?.hip || os.Hip.position, out = new Float32Array(v.length);
-    for (let i = 0; i < v.length; i += 3) { out[i] = r.x + (v[i] - v[0]); out[i + 1] = r.y + (v[i + 1] - v[1]); out[i + 2] = r.z + (v[i + 2] - v[2]); }
+    if (hipF) for (let i = 0; i < v.length; i += 3) { out[i] = r.x + hipF[i]; out[i + 1] = r.y + hipF[i + 1]; out[i + 2] = r.z + hipF[i + 2]; }
+    else for (let i = 0; i < v.length; i += 3) { out[i] = r.x + (v[i] - v[0]); out[i + 1] = r.y + (v[i + 1] - v[1]); out[i + 2] = r.z + (v[i + 2] - v[2]); }
     tracks.push(new THREE.VectorKeyframeTrack('Hip.position', posHip.times, out));
   }
   const res = new THREE.AnimationClip(clip.name, clip.duration, tracks);
@@ -424,6 +436,17 @@ function visage(mat, src, v) {
   mat.userData.faceTex = tex;
 }
 
+// lấy mẫu lại mọi track trên cùng một lưới 30 khung / s (adapterClip cần một lưới chung)
+function luoi30(clip) {
+  const nb = Math.max(2, Math.round(clip.duration * 30) + 1), temps = new Float32Array(nb);
+  for (let i = 0; i < nb; i++) temps[i] = clip.duration * i / (nb - 1);
+  clip.tracks = clip.tracks.map(t => {
+    const n = t.getValueSize(), it = t.createInterpolant(), v = new Float32Array(nb * n);
+    for (let i = 0; i < nb; i++) v.set(it.evaluate(temps[i]), i * n);
+    return new t.constructor(t.name, temps, v);
+  });
+  return clip;
+}
 // ---------- v33 : động tác Tripo (101 động tác có sẵn, một file cho mỗi động tác, chỉ có khung xương) ----------
 export const DONG_TAC_GOC = new URL('./dong_tac/', import.meta.url).href;
 const LAP = /^(dance|swim|sit|wait|standing_relax|play_|jump_rope|sing|sob|cry|scared|frightened|afraid|fold_arms|press-up|cross_body_crunch|warm_up|make_a_call|dig|shovel|surf|climb|clap|cheer|depressed|look_around|swagger|dribble|box_0|idle)/;
@@ -435,14 +458,7 @@ export function taiDongTac(lib, ten) {
     a.scene.traverse(o => { if (o.name && o !== a.scene) os[o.name] = o; });   // file chỉ có khung xương (không có skin) : mọi nút là xương
     const clip = a.animations[0]; if (!clip) return null;
     clip.name = 'dt_' + ten;
-    // file đã nén (mỗi track một số khung khác nhau) : lấy mẫu lại mọi track trên cùng một lưới 30 khung / s (adapterClip cần thế)
-    const nb = Math.max(2, Math.round(clip.duration * 30) + 1), temps = new Float32Array(nb);
-    for (let i = 0; i < nb; i++) temps[i] = clip.duration * i / (nb - 1);
-    clip.tracks = clip.tracks.map(t => {
-      const n = t.getValueSize(), it = t.createInterpolant(), v = new Float32Array(nb * n);
-      for (let i = 0; i < nb; i++) v.set(it.evaluate(temps[i]), i * n);
-      return new t.constructor(t.name, temps, v);
-    });
+    luoi30(clip);   // file đã nén (mỗi track một số khung khác nhau) : lấy mẫu lại trên cùng một lưới
     // v33 (anh LE : nhân vật « bay bay », chân lướt) : động tác Tripo có di chuyển gốc (hông đi tới, đi lùi…).
     // Phần ngang của chuyển động hông được lấy ra khỏi clip (rac : x, z theo hệ của mô hình, so với khung đầu) :
     // game dời chính nhân vật theo đó, nên chân đứng yên trên mặt đất như trên Tripo, hết động tác không bị kéo về chỗ cũ.
