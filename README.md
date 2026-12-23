@@ -133,6 +133,10 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 - Scène (`san_khau.js`, `videoTruoc`) : recule dans la playlist, puis dans les vidéos déjà projetées pendant ce programme (`daXem`, fichiers locaux compris) ; s'il n'y en a pas, reprend la vidéo au début. Hôte seulement.
 - Haut-parleur (`nhac.js`, `phatLui`) : dans sa propre playlist, recule d'une chanson ; sinon renvoie la chanson précédente dans la file, tout de suite si la chanson en cours est à soi, sinon après elle.
 
+### v30, v31 et v32 : photo commune, places
+- `anh_chung.js` : `choDep` choisit une place libre à l'arrivée, `dayRa` rend solides les personnes déjà photographiées (17 u), `cheNhau` prévient quand un visage en cache un autre (étiquette « Bạn »). Une personne déjà photographiée encore présente n'est dessinée qu'une fois (`__daChup`, multi.js).
+- `construire` (perso.js) : appeler `objet.updateMatrixWorld(true)` après avoir placé un personnage et avant un `maj` unique, sinon la hauteur des pieds est fausse.
+
 ### v30, v31 et v32 : lien direct vers un ca nhạc
 - Bouton « 🔗 Chia sẻ link » (`chiaSeCa`, san_khau.js) → `?ca=yt:ID`, `?ca=pl:PLAYLIST[:ID]` ou `?ca=<lien Dropbox>`, avec `tu` (uid), `ten`, `lap=1`. Codage dans `maCa` / `docCa` (sk_phim.js).
 - À l'ouverture (`window.__ca`, index.html) : un seul bouton « ▶ Vào nghe », pas de formulaire obligatoire. `traiterLienArrivee` (truong.js) appelle `SK.moLinkCa` : si quelqu'un joue déjà ce morceau (d'abord l'expéditeur) on rejoint son spectacle, sinon on ouvre le sien.

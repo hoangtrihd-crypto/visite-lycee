@@ -180,7 +180,7 @@ export function initMulti(ctx) {
       let dy = d.yaw - a.yaw; dy = ((dy + 540) % 360) - 180; a.yaw += dy * Math.min(1, dt * 10);
       // assis à une table : on le voit à la table ; sur un sân đá cầu : on le voit sur le sân (s'il est assez près pour qu'on le reçoive)
       const sanVu = d.dc && (d.dc === monSan() || vus.get(d.dc)?.rendu);
-      const visible = cungTg(uid, a) && (d.dc ? !sanVu : !d.co && !d.tb && !d.bai);
+      const visible = cungTg(uid, a) && (d.dc ? !sanVu : !d.co && !d.tb && !d.bai) && !window.__daChup?.(uid);
       if (a.p) {
         a.p.objet.visible = visible;
         if (visible) { a.p.objet.position.copy(a.pos); a.p.objet.rotation.y = a.yaw * Math.PI / 180; a.p.maj(dt, d.v || 0, { chay: d.ch == null ? undefined : !!d.ch, bay: !!d.bay }); }

@@ -20,7 +20,7 @@ const KHUNG = { gan: { x: -640, z: 86, rong: 400, pitch: -4 }, rong: { x: -860, 
 const RANH = { x0: -560, x1: -96, y0: 404, y1: 1112 };
 
 export function initAnhChung(ctx) {
-  const { S, P, EXT, AV, H2T, scene, camera, MOBILE, FX } = ctx, $ = id => document.getElementById(id), MAX = MOBILE ? 30 : 60;
+  const { S, P, EXT, AV, H2T, scene, camera, MOBILE, FX, trace } = ctx, $ = id => document.getElementById(id), MAX = MOBILE ? 30 : 60;
   let kho = structuredClone(GOC), mayChu = null, dungNghe = null, id = null, dang = 'dung', may = null, tuongs = new Map(), dem = 0, dangChup = false, ghe = null, truoc = null, chot = false, os = null, osCua = null, keo = null;
   const doc = () => { try { return JSON.parse(localStorage.getItem('lycee-anhchung') || '{}'); } catch { return {}; } }, ghi = o => { try { localStorage.setItem('lycee-anhchung', JSON.stringify(o)); } catch {} };
   const R = () => ctx.MU()?.R, uid = () => ctx.MU()?.uid || 'toi';
@@ -40,25 +40,47 @@ export function initAnhChung(ctx) {
   const matGhe = new THREE.MeshLambertMaterial({ color: 0xc8202a }), geoGhe = new THREE.CylinderGeometry(5, 6.4, 11.5, 12).translate(0, 5.75, 0);
   const taoGhe = p => { const g = new THREE.Mesh(geoGhe, matGhe); g.position.copy(p); g.userData.perso = true; scene.add(g); return g; };
   function boTuong(k) { const t = tuongs.get(k); if (!t) return; scene.remove(t.p.objet); t.p.libere(); if (t.ghe) scene.remove(t.ghe); tuongs.delete(k); }
+  const matSan = d => { const g = trace([d.x, d.y, d.z + EXT[2] + 2], [d.x, d.y, d.z + EXT[2] - 120]); return !g.start && g.frac < 1 && d.z - (g.end[2] - EXT[2]) > 3 ? g.end[2] - EXT[2] : d.z; };   // chụp lúc đang nhảy : vẫn đứng xuống sàn
   const so = x => typeof x === 'number' && isFinite(x);
   function capTuong() {
     if (!id || !kho[id]) return; const N = Object.entries(kho[id].nguoi).filter(([, d]) => so(d.x) && so(d.y) && so(d.z)).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, MAX), co = new Set();
     for (const [u, d] of N) { if (u === uid() && !chot) continue; const j = JSON.stringify([d.x, d.y, d.z, d.yaw, d.tt, d.cfg]); co.add(u); if (tuongs.get(u)?.j === j) continue; boTuong(u);
-      try { const cfg = ctx.MU()?.nettoyerCfg?.(d.cfg) || d.cfg || {}, p = ctx.construire(AV.lib, { corps: 'garcon', tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.65, ...cfg }, { unite: ctx.UNITE }), o = p.objet, san = H2T(d.x, d.y, d.z); o.userData.perso = true; o.position.copy(san); o.rotation.y = (d.yaw || 0) * Math.PI / 180; scene.add(o); p.maj(0.001 + ((d.t || 0) % 3000) / 1000, 0); datDang(o, xuong(o), d.tt, cfg.corps === 'fille'); tuongs.set(u, { p, j, d, ghe: d.tt === 'ngoi' ? taoGhe(san) : null }); } catch (e) { console.warn('ảnh chung :', e); } }
+      try { const cfg = ctx.MU()?.nettoyerCfg?.(d.cfg) || d.cfg || {}, p = ctx.construire(AV.lib, { corps: 'garcon', tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.65, ...cfg }, { unite: ctx.UNITE }), o = p.objet, san = H2T(d.x, d.y, matSan(d)); o.userData.perso = true; o.position.copy(san); o.rotation.y = (d.yaw || 0) * Math.PI / 180; scene.add(o); o.updateMatrixWorld(true); /* chưa có dòng này thì chân đo sai, người bay lên gần bằng một cái đầu */ p.maj(0.001 + ((d.t || 0) % 3000) / 1000, 0); datDang(o, xuong(o), d.tt, cfg.corps === 'fille'); tuongs.set(u, { p, j, d, ghe: d.tt === 'ngoi' ? taoGhe(san) : null }); } catch (e) { console.warn('ảnh chung :', e); } }
     for (const u of [...tuongs.keys()]) if (!co.has(u)) boTuong(u);
   }
   const nguoiKhac = () => Object.keys(kho[id]?.nguoi || {}).filter(u => u !== uid()).length;
-  function capNhat() { capTuong(); veDs(); if (id && !dangChup) loi(); }
+  function capNhat() { capTuong(); if (id && may && !chot && !tuDi && !dangChup && !kho[id].nguoi[uid()] && quanhToi().some(([x, y]) => Math.hypot(x - P.pos[0], y - P.pos[1]) < GAN)) { const c = choDep(); P.pos = [c[0], c[1], c[2] + EXT[2] + 1]; P.eyeZ = P.pos[2]; }   // danh sách về sau khi mình đã vào
+    veDs(); if (id && !dangChup) loi(); }
   function loi() { const n = nguoiKhac(), cu = !!kho[id]?.nguoi?.[uid()]; $('skNoi').textContent = chot ? $('skNoi').textContent : `« ${kho[id].tt.ten} » · ${n ? `${n} người đã đứng sẵn trong ảnh` : 'chưa có ai, bạn là người đầu tiên'}. ${MOBILE ? 'Kéo cần để đi, vuốt để xoay người' : 'WASD hoặc phím mũi tên để đi, kéo chuột để xoay người'}, rồi bấm Chụp.${cu ? ' Bạn đã có trong ảnh: chụp lại sẽ đổi chỗ cũ của bạn.' : ''}${mayChu === false ? ' (Đang lưu trong máy này, chưa chung với các bạn.)' : ''}`; }
+
+  // ---------- không đứng trùng, không che nhau ----------
+  const GAN = 17;   // hai người gần nhất (vẫn khoác vai được)
+  const quanhToi = () => { const L = []; for (const [u, t] of tuongs) if (u !== uid() && Math.abs(t.d.z + EXT[2] - P.pos[2]) < 50) L.push([t.d.x, t.d.y]); const M = ctx.MU(); for (const [u, a] of M?.autres || []) if (a.d && !tuongs.has(u) && !a.d.dc && !a.d.co && !a.d.tb && !a.d.bai && M.cungTg(u, a) && Math.abs(a.d.z + EXT[2] - P.pos[2]) < 50) L.push([a.d.x, a.d.y]); return L; };
+  function dayRa() {   // người đã đứng trong ảnh là vật cứng : đi vào thì trượt sang bên
+    for (const [x, y] of quanhToi()) { let a = P.pos[0] - x, b = P.pos[1] - y, l = Math.hypot(a, b); if (l >= GAN) continue; if (l < .5) { a = 0; b = P.pos[1] < may.p[1] ? -1 : 1; l = 1; }
+      const z = P.pos[2] + 1, q = [x + a / l * GAN, y + b / l * GAN, z]; if (trace([P.pos[0], P.pos[1], z], q).frac === 1) { P.pos[0] = q[0]; P.pos[1] = q[1]; } }
+  }
+  const dau = new THREE.Vector3(), chieu = (x, y, z, cao) => { dau.copy(H2T(x, y, z + cao * .92)).project(camera); return { x: dau.x * camera.aspect, y: dau.y, xa: x - may.p[0], to: 9 / ((x - may.p[0]) * Math.tan(camera.fov * Math.PI / 360)) }; };   // to = nửa bề ngang cái đầu trên hình
+  const caoCua = c => (c?.taille || 1.65) * ctx.UNITE;
+  function cheNhau(p, cao) {   // → ['che' | 'bi', tên] : người đứng trước che mặt người đứng sau
+    const m = chieu(p[0], p[1], p[2], cao); for (const [u, t] of tuongs) { if (u === uid()) continue; const n = chieu(t.d.x, t.d.y, t.d.z, caoCua(t.d.cfg)), [tr, s] = m.xa < n.xa ? [m, n] : [n, m]; if (Math.abs(m.x - n.x) < tr.to && s.y < tr.y + tr.to * .7) return [m.xa < n.xa ? 'che' : 'bi', String(t.d.ten || 'một bạn').slice(0, 24)]; } return null;
+  }
+  function choDep() {   // chỗ trống đầu tiên : hàng trên sân khấu, từ giữa ra hai bên, rồi các hàng bậc thềm phía trước
+    const r = may.K.rong * .4, cao = caoCua(AV.cfg); for (const [x, le] of [[-296, 0], [-345, 13], [-392, 0], [-430, 13]]) for (let i = 0; i * 13 <= r * 2; i++) { const y = may.p[1] + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 26 + le; if (Math.abs(y - may.p[1]) > r) continue;
+      const g = trace([x, y, 120], [x, y, 0]); if (g.start || g.frac >= 1) continue; const z = g.end[2] - EXT[2]; if ([...tuongs].some(([u, t]) => u !== uid() && Math.hypot(t.d.x - x, t.d.y - y) < 22) || cheNhau([x, y, z], cao)) continue; return [x, y, z]; }
+    return [-392, may.p[1], 22];
+  }
+  window.__daChup = u => !!id && tuongs.has(u);   // multi.js : người đã chụp mà còn đứng đó thì chỉ vẽ một lần
 
   // ---------- vào chụp ----------
   async function vao(o) {
     nghe(); id = kho[o.id] ? o.id : 'catruong'; const tt = kho[id].tt, K = KHUNG[tt.khung] || KHUNG.rong; dang = 'dung'; chot = false; truoc = null; ctx.phongVe({ kieu: 'le', tren: tt.tren || '', to: tt.to || '', duoi: tt.duoi || '' }); ctx.datToi(tt.toi);
-    may = { p: [K.x, 750, K.z], yaw: 0, pitch: K.pitch, K }; const i = nguoiKhac(), cu = kho[id].nguoi[uid()];
-    const cho = cu && so(cu.x) ? [cu.x, cu.y, cu.z] : [-392, 750 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 26, 22]; P.pos = [cho[0], cho[1], cho[2] + EXT[2] + 1]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = 180; P.pitch = 0;
-    capTuong(); veNut(); loi();
+    may = { p: [K.x, 750, K.z], yaw: 0, pitch: K.pitch, K }; tuDi = false; const cu = kho[id].nguoi[uid()];
+    capTuong(); ongKinh(); camera.position.set(0, 0, 0); const r_ = camera.parent; r_.position.copy(H2T(...may.p)); r_.rotation.set(0, 0, 0); camera.rotation.set(K.pitch * Math.PI / 180, -Math.PI / 2, 0); r_.updateMatrixWorld(true); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    const cho = cu && so(cu.x) ? [cu.x, cu.y, matSan(cu)] : choDep(); P.pos = [cho[0], cho[1], cho[2] + EXT[2] + 1]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = 180; P.pitch = 0;
+    veNut(); loi();
   }
-  function ra() { if (!id) return; id = null; may = null; dem++; dangChup = false; for (const k of [...tuongs.keys()]) boTuong(k); if (ghe) { scene.remove(ghe); ghe = null; } $('acDem').style.display = 'none'; thoiNghe(); camera.fov = FX.fov; camera.updateProjectionMatrix(); }
+  function ra() { if (!id) return; id = null; may = null; dem++; dangChup = false; for (const k of [...tuongs.keys()]) boTuong(k); if (ghe) { scene.remove(ghe); ghe = null; } $('acDem').style.display = $('acToiO').style.display = 'none'; thoiNghe(); camera.fov = FX.fov; camera.updateProjectionMatrix(); }
   function veNut() {
     const N = $('skNut'); N.textContent = ''; const nut = (t, f, bat) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); if (bat) b.style.background = '#b9791c'; N.append(b); return b; };
     if (chot) { nut('↻ Chụp lại', () => { chot = false; boTuong(uid()); veNut(); loi(); }); nut('🗑 Rút khỏi ảnh', async () => { await luu(`${id}/nguoi/${uid()}`, null); chot = false; boTuong(uid()); veNut(); loi(); }); nut('🖼 Chọn ảnh khác', () => { S.tat(); moBang(); }); return; }
@@ -66,9 +88,12 @@ export function initAnhChung(ctx) {
   }
   const CHO_ = s => new Promise(r => setTimeout(r, s * 1000));
   async function chup() {
-    if (dangChup || !id) return; const me = [P.pos[0], P.pos[1]]; for (const [u, t] of tuongs) if (u !== uid() && Math.hypot(t.d.x - me[0], t.d.y - me[1]) < 13) { ctx.indice(`Bạn đang đứng trùng chỗ với ${t.d.ten || 'một bạn'}, nhích sang bên một chút nhé.`, 2600); return; }
+    if (dangChup || !id) return;
+    const trung = () => { for (const [u, t] of tuongs) if (u !== uid() && Math.hypot(t.d.x - P.pos[0], t.d.y - P.pos[1]) < GAN - 4) { ctx.indice(`Bạn đang đứng trùng chỗ với ${t.d.ten || 'một bạn'}, nhích sang bên một chút nhé.`, 2600); return true; } return false; }; if (trung()) return;
     if (!P.ground) return ctx.indice('Đợi chạm đất đã nhé.', 1200); dangChup = true; const l = ++dem, D = $('acDem'); D.style.display = 'grid';
     for (const n of [3, 2, 1]) { D.textContent = n; S.AM.tich(n === 1); await CHO_(0.9); if (l !== dem) return; }
+    for (let i = 0; i < 15 && !P.ground; i++) { await CHO_(0.1); if (l !== dem) return; }   // vừa bấm Nhảy : chờ chạm đất
+    if (trung()) { dangChup = false; D.style.display = 'none'; return; }   // có bạn vừa chụp đúng chỗ này trong lúc đếm
     D.textContent = ''; D.classList.add('nhay'); S.AM.tachMay(); const tt = kho[id].tt, ho = window.hoSo?.lire?.() || {}, r = R(), ten = (ho.ten || ctx.MU()?.nom || 'Một bạn').slice(0, 40), so_ = nguoiKhac() + 1;
     const v = { x: Math.round(P.pos[0] * 10) / 10, y: Math.round(P.pos[1] * 10) / 10, z: Math.round((P.pos[2] - EXT[2]) * 10) / 10, yaw: Math.round(((P.yaw % 360) + 360) % 360), tt: dang, cfg: ctx.MU()?.cfgPublic?.() || {}, ten, lop: String(ho.lop || '').slice(0, 12), khoa: String(ho.khoa || '').slice(0, 16), t: r?.heure() || Date.now() };
     ctx.CS?.evenement?.({ type: 'anhchung', titre: `${tt.ten}: đã có ${so_} người 📸`, sous: `${ten} vừa đứng vào ảnh`, texte: `Mình vừa chụp vào « ${tt.ten} » (${so_} người). Bạn vào đứng cùng nhé!` });
@@ -77,8 +102,15 @@ export function initAnhChung(ctx) {
   }
 
   // ---------- mỗi khung hình ----------
+  let tuDi = false, luc = 0; const cao0 = new THREE.Vector3();
+  function ongKinh() { const K = may.K, d = -350 - K.x, f = Math.min(78, 2 * Math.atan(K.rong / 2 / Math.max(0.5, camera.aspect) / d) * 180 / Math.PI); if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }
+  function nhanToi() {   // mũi tên « Bạn » trên đầu mình (không có trong ảnh) ; đỏ khi che mặt nhau
+    const E = $('acToiO'), hien = !chot && !dangChup && !ctx.vr.on && !ctx.vr.cb; E.style.display = hien ? 'block' : 'none'; if (!hien) return; const cao = caoCua(AV.cfg);
+    cao0.copy(H2T(P.pos[0], P.pos[1], P.eyeZ - EXT[2] + cao + 3)).project(camera); E.style.left = (cao0.x + 1) * 50 + '%'; E.style.top = Math.max(7, (1 - cao0.y) * 50) + '%';
+    if (performance.now() - luc < 150) return; luc = performance.now(); const c = cheNhau([P.pos[0], P.pos[1], P.pos[2] - EXT[2]], cao); E.classList.toggle('che', !!c); E.firstChild.textContent = !c ? 'Bạn' : c[0] === 'che' ? `Bạn che mất ${c[1]}` : `${c[1]} che mất bạn`;
+  }
   function image() {
-    if (!id || !may) return; const K = may.K, d = -350 - K.x, f = Math.min(78, 2 * Math.atan(K.rong / 2 / Math.max(0.5, camera.aspect) / d) * 180 / Math.PI); if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+    if (!id || !may) return; ongKinh(); if (Math.hypot(P.vel[0], P.vel[1]) > 20) tuDi = true; if (!chot) dayRa(); nhanToi();
     if (truoc && (P.pos[0] < RANH.x0 || P.pos[0] > RANH.x1 || P.pos[1] < RANH.y0 || P.pos[1] > RANH.y1)) { P.pos[0] = Math.min(RANH.x1, Math.max(RANH.x0, P.pos[0])); P.pos[1] = Math.min(RANH.y1, Math.max(RANH.y0, P.pos[1])); P.vel[0] = P.vel[1] = 0; } truoc = true;
     if (chot && Math.hypot(P.vel[0], P.vel[1]) > 20) { chot = false; boTuong(uid()); veNut(); loi(); }
   }
@@ -90,8 +122,9 @@ export function initAnhChung(ctx) {
 
   // ---------- bảng chọn ảnh ----------
   const css = document.createElement('style'); css.textContent = `#acDem{display:none;position:fixed;inset:0;z-index:7;place-items:center;font:800 min(34vh,34vw)/1 "Be Vietnam Pro",sans-serif;color:#fff;text-shadow:0 6px 40px #000a;pointer-events:none}#acDem.nhay{background:#fff;opacity:.85}
+#acToiO{display:none;position:fixed;z-index:6;transform:translate(-50%,-100%);pointer-events:none;background:#1f9d4d;color:#fff;font:700 13px/1.3 "Be Vietnam Pro",sans-serif;padding:2px 9px;border-radius:9px;white-space:nowrap}#acToiO::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#1f9d4d;border-bottom:0}#acToiO.che{background:#c4362c}#acToiO.che::after{border-top-color:#c4362c}
 #acDs{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}#acDs button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;background:#2f3a4d;padding:12px 14px;font-size:16px}#acDs small{opacity:.8;font-weight:400}#acBox input[type=text],#acBox select{font:16px "Be Vietnam Pro",sans-serif;padding:9px;border-radius:8px;border:1px solid #667;background:#fff;color:#111;width:100%;box-sizing:border-box}#acBox label{display:block;margin:9px 0}#acBox label.ngang{display:flex;gap:8px;align-items:center}`; document.head.append(css);
-  document.body.insertAdjacentHTML('beforeend', `<div id="acDem" aria-hidden="true"></div><div class="mod" id="acBox"><div class="card"><h2>📸 Chụp ảnh kỉ niệm</h2><p class="note">Chọn một bức ảnh đang chụp rồi tự đứng vào. Ai chụp rồi thì chỗ đứng được giữ lại, bạn đến sau thấy mọi người đã đứng sẵn. Bức ảnh đông dần lên.</p><p class="note" id="acTin"></p><ul id="acDs"></ul>
+  document.body.insertAdjacentHTML('beforeend', `<div id="acDem" aria-hidden="true"></div><div id="acToiO"><span>Bạn</span></div><div class="mod" id="acBox"><div class="card"><h2>📸 Chụp ảnh kỉ niệm</h2><p class="note">Chọn một bức ảnh đang chụp rồi tự đứng vào. Ai chụp rồi thì chỗ đứng được giữ lại, bạn đến sau thấy mọi người đã đứng sẵn. Bức ảnh đông dần lên.</p><p class="note" id="acTin"></p><ul id="acDs"></ul>
   <details><summary>＋ Mở một bức ảnh mới</summary><label>Tên bức ảnh <input type="text" id="acTen" maxlength="40" placeholder="Ví dụ: Lớp 12 Toán khóa 2000"></label><label>Chữ to trên phông <input type="text" id="acTo" maxlength="30" value="ẢNH KỈ NIỆM"></label><label>Dòng dưới <input type="text" id="acDuoi" maxlength="50" value="Mãi mãi tuổi học trò"></label><label>Khung ảnh <select id="acKhung"><option value="gan">gần (khoảng 10 người)</option><option value="rong">rộng (cả sân khấu)</option></select></label><label class="ngang"><input type="checkbox" id="acToi"> Chụp lúc hoàng hôn, bật đèn sân khấu</label><button type="button" id="acTao">Mở ảnh và đứng vào</button></details>
   <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="acDong">Đóng</button></div></div></div>`);
   function veDs() {
