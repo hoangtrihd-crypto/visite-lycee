@@ -141,3 +141,4 @@ Fichiers : `v12/reseau.js` (Firebase, ou `?reseau=local` = onglets d'un même na
 ## Version 31 : hồ Bạch Đằng đúng kích thước thật
 
 Dans `v31/` : la v30 + le lac à sa vraie taille (rive OpenStreetMap, © contributeurs OpenStreetMap, ODbL), ciel refait depuis la photo 360° d'origine de LE (redressée de 3°), rive d'en face posée exactement au bord de l'eau (`v31/ho/`, fabriqué par `outils/ho_that.py`).
+- Le bouton « 📺 Hình : màn sân khấu / trên trời » vaut pour le haut-parleur et pour la vidéo du programme (`SK.phimTroi` → `nhac_troi.js` ; un fichier vidéo est dessiné dans la scène). Au ciel, les artistes restent visibles. Même code dans v30 et v31.

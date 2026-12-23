@@ -533,7 +533,7 @@ let volTruoc = -1, tVol = 0;
 addEventListener('frame', () => {
   const now = performance.now(); doNghe(now);
   const b = hienTai(), chay = !!b && gio() >= b.bat; if (nghe.d < 150) loa.userData.image(now / 1000, chay);
-  troi.image(b && vaoRoi && !CFG.tat && nghe.d < XA + 15 && !G.SK?.coPhim ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, phat?.l === 'yt' && !phat.loi, (G.vr?.on && !G.vr.cb) || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'));
+  const ph = G.SK?.phimTroi; troi.image(ph ? { ten: sach(ph.ten, 80), ai: '' } : b && vaoRoi && !CFG.tat && nghe.d < XA + 15 && !G.SK?.coPhim ? { ten: sach(b.n.ten, 80), ai: nguoiTang(b) } : null, !!ph || phat?.l === 'yt' && !phat.loi, (G.vr?.on && !G.vr.cb) || $('ov').style.display === 'grid' || [...document.getElementsByClassName('mod')].some(m => m.style.display === 'grid'), ph);
   if (now - tVol < 80) return; tVol = now;
   const v = amLuong(); nghe.muot += (v - nghe.muot) * 0.35;
   AM.chinhLoa({ to: v, vang: CFG.vang, phai: nghe.phai, che: nghe.che, xa: nghe.d });

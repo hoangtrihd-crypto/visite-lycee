@@ -24,6 +24,8 @@ export function taoTroi(G) {
     q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#ffd23c'; q.font = '170px system-ui, sans-serif'; q.fillText('♫', 512, y0 + HH * .36); q.fillStyle = '#fff'; viet(ten, 512, y0 + HH * .7, W * .92, 52);
     q.fillStyle = '#ffd23c'; viet(`♫ ${ten}${ai ? ', ' + ai : ''}`, 512, (y0 + HH + 688) / 2, W, 44); tx.needsUpdate = true;
   }
+  // video của đêm ca nhạc không phải YouTube (file, Dropbox) : vẽ thẳng vào cảnh, cùng ảnh với màn sân khấu
+  const tam = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false })); tam.position.z = 15; tam.frustumCulled = false; tam.visible = false; nhom.add(tam);
   const goc = [[-w / 2, h / 2], [w / 2, h / 2], [-w / 2, -h / 2], [w / 2, -h / 2]], T = () => new THREE.Vector3(), G3 = goc.map(T), mat = T(), a = T(); let yt = null, thay = false, giau = true, tDo = 0;
   // không có tường, mái nào giữa mắt và cả bốn góc. Map được bọc bằng tường trời cao tới z 1024 : chỗ chạm mà bên trên đặc tới tận trần là tường trời, bỏ qua (nhà cao nhất chỉ tới z 760)
   const O = [0, 0, 0], ngang = p => { const L = 2500 / a.copy(p).sub(mat).length(), r = G.trace([mat.x, -mat.z, mat.y], [mat.x + a.x * L, -(mat.z + a.z * L), mat.y + a.y * L], O); if (r.frac >= 1 || r.end[2] > 800) return true;
@@ -42,14 +44,16 @@ export function taoTroi(G) {
     // kính điện thoại : mỗi mắt một trình phát (game.js gọi khi vẽ từng mắt)
     imageMat(i, r, cat, an) { yt?.imageMat(i, r, cat, an || giau); },
     get thay() { return thay; }, nhom,
-    image(b, coVideo, an) {   // gọi mỗi khung hình ; b = { ten, ai } hoặc null
-      const man = b && coVideo ? G.SK?.gocLoa : null, doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : máy khỏi phải chạy bốn trình phát
+    image(b, coVideo, an, sk = null) {   // sk = { yt, tex } : video của chương trình ca nhạc đang chiếu trên trời (san_khau.js)   // gọi mỗi khung hình ; b = { ten, ai } hoặc null
+      const y = sk ? sk.yt : yt, man = b && coVideo && !sk ? G.SK?.gocLoa : null, doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : máy khỏi phải chạy bốn trình phát
+      if (sk) yt?.image(true); tam.visible = !!sk?.tex; if (sk?.tex && tam.material.map !== sk.tex) { tam.material.map = sk.tex; tam.material.needsUpdate = true; }
       nhom.visible = !!b && !man; if (!b) { thay = false; giau = true; yt?.image(true); return; }
       if (man) { thay = true; giau = an; if (!yt?.co) return; yt.datCo(960, 540); yt.datGoc(man); yt.chiaDoi(doi && !ban); if (!doi) yt.image(an); return; }   // đêm ca nhạc : video nằm trên màn sân khấu
       ve(b.ten, b.ai); xoay(); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
-      if (!coVideo || !yt?.co) { giau = true; yt?.image(true); return; } const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
+      if (!coVideo || !y?.co) { giau = true; y?.image(true); return; } const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
       if (n - tDo > 120) { tDo = n; thay = G3.every(ngang); }
-      yt.datCo(480, 270); yt.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld)));
+      y.datCo(480, 270); y.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld)));
+      if (sk) { y.datKhuat(!thay); return; }   // máy chiếu của sân khấu tự vẽ hình
       giau = an || !thay || ban; yt.chiaDoi(doi && !ban); if (!doi) yt.image(giau);
     },
   };
