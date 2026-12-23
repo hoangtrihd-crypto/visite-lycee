@@ -140,7 +140,7 @@ const HO_BO = [];                        // rèm bờ bên kia, đất hai bán 
   addEventListener('frame', () => sky.position.copy(camPos));
 }
 // v32 : chọn bầu trời (Cài đặt), nhớ cho lần sau ; chỉ tải ảnh đang dùng, ảnh cũ được giải phóng khỏi bộ nhớ
-const TROI = { trang: 'troi/may_trang.jpg', nhieu: 'troi/may_nhieu.jpg', goc: '../v31/ho/troi.jpg' };
+const TROI = { trang: 'troi/may_trang.jpg?2', nhieu: 'troi/may_nhieu.jpg?2', goc: '../v31/ho/troi.jpg' };
 let troiChon = 'trang', troiLan = 0;
 try { const t = localStorage.getItem('lycee-troi'); if (TROI[t]) troiChon = t; } catch {}
 function datTroi(t) {
