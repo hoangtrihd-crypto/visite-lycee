@@ -226,9 +226,10 @@ export function initSanKhau(ctx) {
   // ---------- đêm ca nhạc (anh LE) : các bạn trên hành lang và thềm, đèn chiếu trời, pháo hoa trên hồ (ca_dem.js) ----------
   let DM = null, demNay = false, kDem = 0;
   function demCa(dt) {
-    const co = ct === 'canhac', HT = window.__game?.HT;
-    if (co !== demNay && HT) { demNay = co; HT.demCa(co ? (MOBILE ? 'vua' : 'dong') : false); }
-    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
+    const DEM = new URLSearchParams(location.search).get('dem') || '', co = ct === 'canhac' && !!DEM, HT = window.__game?.HT;   // tạm tắt : làm card Intel của máy anh LE bị reset, đang sửa
+
+    if (co !== demNay && HT) { demNay = co; HT.demCa(co && /k/.test(DEM) ? (MOBILE ? 'vua' : 'dong') : false); }
+    if (co && /[tp]/.test(DEM) && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao && /p/.test(DEM); DM.khiNo = q => { if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
   }
