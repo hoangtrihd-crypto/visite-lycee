@@ -92,7 +92,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
   // ---------- pháo hoa ----------
   const O = nhe ? 13 : 26, L = nhe ? 7 : 14, TIA = nhe ? 90 : 170, N = TIA * L, LEN = 14;   // O quả cùng lúc, mỗi quả TIA tia, mỗi tia L đốm nối đuôi ; LEN đốm cho vệt bay lên
   // Mọi tính toán theo mẫu (hướng từng tia, màu, tách tia…) làm ở đây, một lần lúc phóng, rồi cất vào ảnh số. Shader chỉ còn một công thức chung, không rẽ nhánh :
-  // bản đầu để hết mười ba mẫu trong shader, card Intel trên Windows biên dịch quá lâu và trình duyệt cắt 3D.
+  // bản đầu để hết mười ba mẫu trong shader, máy anh LE (Intel Iris Xe, D3D11) mất WebGL ngay khi bật ; bản này chạy ổn trên cùng máy đó.
   const n = O * N, aS = new Float32Array(n * 4), rr = xucXac(5), CAU = [];
   for (let t = 0; t < TIA; t++) { const y = 1 - 2 * (t + .5) / TIA, g = t * 2.399963 + (rr() - .5) * .25, q = Math.sqrt(1 - y * y), k = .9 + rr() * .12; CAU.push([Math.cos(g) * q * k, y * k, Math.sin(g) * q * k, rr()]); }
   for (let o = 0, i = 0; o < O; o++) for (let t = 0; t < TIA; t++) for (let l = 0; l < L; l++, i++) aS.set([o, t, l / L, CAU[t][3]], i * 4);
