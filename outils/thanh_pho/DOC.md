@@ -5,5 +5,7 @@ Thứ tự: `get2.py` (Overture 2026-12-16 : đường, nước, mái nhà), `zo
 `ma_khoi.json` : mã khối → id Overture (hoặc `suy:x:y` cho khối đoán). Mã phải giữ nguyên khi làm lại : ảnh của mọi người sẽ gắn theo mã này.
 
 ## v37 : thành phố nối vào map trường
-`build.py` nay có thêm phố nhỏ trong vòng 900 m quanh trường (RNHO). `ghep.py <repo> <v37/tp/>` đổi sang toạ độ Hammer, kéo cong nhẹ quanh trường (map trường không đúng tỉ lệ :
-Thanh Niên → Hai Bà Trưng 103 m thay vì 193 m) để các đầu phố khớp nhau (CT), cắt bỏ phần map đã có, tính nước, tường chặn bờ nước, « lưng » cho nhà của map cũ. `v37/thanh_pho.js` dựng hình và va chạm.
+`build.py` nay có thêm phố nhỏ trong vòng 900 m quanh trường (RNHO). Map trường ĐÚNG tỉ lệ (LE, 2026-12-24) : con đường x ≈ -2880 là một cái ngõ LE làm to ra, đường x ≈ -2230 là Chu Văn An,
+Hai Bà Trưng thật ở x ≈ -5650. Dãy nhà v6 (Canh Nông → Quang Trung → Nguyễn Văn Tố) từng đặt nhầm ngay sau ngõ.
+1. `doi.py <repo> <v37/tp/>` : chọn tam giác, khối va chạm, cây của dãy nhà v6 và phép quay + dời → doi.json ; trò chơi dời chúng khi tải (`doiHinh`, `doiKhoi` trong v37/thanh_pho.js, `lui` trong xe.js).
+2. `ghep.py <repo> <v37/tp/>` : đổi thành phố sang toạ độ Hammer, chỉ nắn vài mét ở các mối nối (CT), cắt bỏ phần map đã có, không cho đường nào nằm trong hồ, tính nước, tường chặn bờ nước, « lưng » cho nhà của map cũ → thanh_pho.json.

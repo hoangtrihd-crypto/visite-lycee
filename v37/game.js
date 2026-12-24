@@ -27,7 +27,7 @@ import { initBai } from './bai/bai_map.js';
 import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chiếu lên bản đồ
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
-import { taiThanhPho, dungThanhPho, boVe, boCham } from './thanh_pho.js';   // v37
+import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
 import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
 
@@ -69,7 +69,7 @@ function showProg() {
   $('prog').textContent = `Đang tải bản đồ… ${Math.round(f * 100)}%`;
   $('bar').style.width = (f * 100).toFixed(1) + '%';
 }
-const tpHen = taiThanhPho();   // v37 : tải song song với bản đồ
+const tpHen = taiThanhPho(), doiHen = taiDoi();   // v37 : tải song song với bản đồ
 const [meta, points] = await Promise.all([fetch(D + 'map.json').then(r => r.json()), fetch('points.json').then(r => r.json())]);
 // planches de textures : chaque texture WAD est découpée dans sa planche
 const sheetFiles = [...new Set(Object.values(meta.textures).map(t => t.file))];
@@ -583,6 +583,7 @@ function boHo(wy) {
     }
   }
 }
+const DOI = await doiHen, DA_DOI = doiHinh(DOI, meta, mapBuf);   // v37 : lùi dãy nhà phía tây về chỗ thật
 meta.groups.forEach((g, gi) => {
   if (g.tex === 'R4_WATER') {
     const geo = geoEau(g);
@@ -619,9 +620,9 @@ meta.groups.forEach((g, gi) => {
   for (let t = 0; t < n / 3; t++) {
     if (g.tex === 'OPT_BON_HOA' && laTruCu(pos, t * 9)) continue;   // v28 : hai trụ cổng cũ, thay bằng tru_cong.js
     if (!g.model && laCuaCu(g.tex, pos, t * 9)) continue;   // v29
-    if (!g.model && boVe(g.tex, pos, t * 9)) continue;   // v37 : rào, phông nền ở các đầu phố
+    const dd = DA_DOI.get(g)?.[t]; if (dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9))) continue;   // v37 : rào, phông nền ở các đầu phố
     const i = t * 9, x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
-    const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}`;
+    const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}${dd ? '|doi' : ''}`;
     let l = LOTS.get(k); if (!l) LOTS.set(k, l = { cle: k, kind, lod: g.lod, tab: pt.tab, alpha: ti.alpha, model: g.model, parts: [], n: 0 });
     let last = l.parts.at(-1); if (!last || last.g !== g) l.parts.push(last = { g, tris: [] });
     last.tris.push(t); l.n += 3;
@@ -688,6 +689,7 @@ const VIS = await fetch('../v29/cua/vis.bin').then(r => r.ok ? r.arrayBuffer() :
   } catch (e) { console.warn('vis.bin illisible', e); return null; }
 });
 function visLigne(x, y, z) {   // repère three.js
+  if (x < -2900) return -1;   // v37 : dãy nhà che khuất đã lùi đi, bảng tính sẵn không còn đúng ở phía này
   const a = Math.floor((x - VIS.x0) / VIS.cell), b = Math.floor((y - VIS.y0) / VIS.cell), c = Math.floor((z - VIS.z0) / VIS.cell);
   if (a < 0 || b < 0 || c < 0 || a >= VIS.nx || b >= VIS.ny || c >= VIS.nz) return -1;
   return VIS.index[(b * VIS.nz + c) * VIS.nx + a];
@@ -723,7 +725,7 @@ function majVisibles() {
   // v31 : mặt hồ không chìm vào sương (trước đây mép nước bên kia thành một vệt trắng) : bờ bên kia là ảnh thật, đã có sẵn sương
   for (const e of EAUX) { e.material.uniforms.uFogN.value = 40000; e.material.uniforms.uFogF.value = 90000; }
 }
-const TP = await tpHen, TPh = dungThanhPho(TP, { world, texSeule, patchPost, HO_BO, sunDir: sunAt(FIXED_H ?? 7), camPos, PERF, scene });   // v37
+const TP = await tpHen, TPh = dungThanhPho(TP, { DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(FIXED_H ?? 7), camPos, PERF, scene });   // v37
 addEventListener('frame', majVisibles);
 addEventListener('frame', () => { for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
 
@@ -772,6 +774,7 @@ function anCot(an) {
   for (const i of COT.khoi) bInfo[i * 7] = an ? 1e9 : COT.lo[0];
 }
 for (let i = 0; i < C.count; i++) if (boCham(bInfo, i)) { bInfo[i * 7] = 1e9; bInfo[i * 7 + 3] = -1e9; }   // v37 : mở các đầu phố
+doiKhoi(DOI, bInfo, bInfoI, bStart, planes);
 const LUON = TP.luon.map((_, i) => NB - TP.luon.length + i);   // mặt đất thành phố : quá rộng cho lưới, xét riêng
 const CELL = 256, grid = new Map(), cellKey = (x, y) => x * 65536 + y;
 for (let i = 0; i < NB - LUON.length; i++) {

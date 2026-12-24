@@ -11,7 +11,7 @@ import { jeu as jeuDe } from './jeux/jeux.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // version du code : deux machines avec des versions différentes (cache du navigateur) ne jouent pas bien ensemble
-const VERSION = '2026-12-24-v37';
+const VERSION = '2026-12-25-v37';
 const VANG = 15 * 60000;   // đứng yên 15 phút : cho ra khỏi trường (anh LE)
 const MAY = (() => {   // loại máy + trình duyệt, hiện trong danh sách (phím O)
   const u = navigator.userAgent;

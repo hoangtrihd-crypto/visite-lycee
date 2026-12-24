@@ -18,6 +18,39 @@ const BO_CHAM = [[-3462, -896, 1024, 2176, 3392, 1088], [1096, 6560, 0, 2400, 65
   [-6501, 3447, 0, -6426, 3744, 300], [-5388, 3220, 0, -5313, 3518, 300], [-7177, 125, 0, -7102, 422, 300], [-6064, -101, 0, -5989, 196, 300]];
 export const boVe = (tex, pos, i) => tex === 'R7_GRASS' || BO_VE.some(([x0, x1, y0, y1]) => {
   for (let j = i; j < i + 9; j += 3) if (pos[j] < x0 || pos[j] > x1 || -pos[j + 2] < y0 || -pos[j + 2] > y1 || pos[j + 1] > NHO_CAO) return false; return true; });
+// dãy nhà phía tây (Canh Nông → Quang Trung → Nguyễn Văn Tố, dựng từ v6) từng đặt nhầm ngay sau cái ngõ : lùi về đúng chỗ thật,
+// sau Hai Bà Trưng (tp/doi.json do outils/thanh_pho/doi.py làm ra : tam giác, khối va chạm, tâm cây phải dời)
+export async function taiDoi() { const r = await fetch('tp/doi.json'); if (!r.ok) throw new Error('doi.json : ' + r.status); return r.json(); }
+export function phepDoi({ goc: [gx, gy], toi: [tx, ty], quay }) {
+  const c = Math.cos(quay * Math.PI / 180), s = Math.sin(quay * Math.PI / 180);
+  return { c, s, toi: (x, y) => [tx + c * (x - gx) - s * (y - gy), ty + s * (x - gx) + c * (y - gy)], ve: (x, y) => [gx + c * (x - tx) + s * (y - ty), gy - s * (x - tx) + c * (y - ty)] };
+}
+// dời hình vẽ ngay trong dữ liệu map vừa tải (cái gì phải bỏ thì bỏ trước, theo toạ độ cũ) ; trả về g → tam giác đã dời ?
+export function doiHinh(DOI, meta, buf) {
+  const F = phepDoi(DOI), da = new Map();
+  for (const [gi, r] of Object.entries(DOI.tam)) {
+    const g = meta.groups[gi], n = g.count, pos = new Float32Array(buf, g.offset, n * 3), nor = new Int8Array(buf, g.offset + 20 * n, n * 4), dau = new Uint8Array(n / 3); da.set(g, dau);
+    for (let q = 0; q < r.length; q += 2) for (let t = r[q]; t < r[q] + r[q + 1]; t++) {
+      if (!g.model && boVe(g.tex, pos, t * 9)) { dau[t] = 2; continue; }
+      dau[t] = 1;
+      for (let v = t * 3; v < t * 3 + 3; v++) {
+        const [x, y] = F.toi(pos[v * 3], -pos[v * 3 + 2]); pos[v * 3] = x; pos[v * 3 + 2] = -y;
+        const a = nor[v * 4], b = -nor[v * 4 + 2]; nor[v * 4] = Math.round(F.c * a - F.s * b); nor[v * 4 + 2] = -Math.round(F.s * a + F.c * b);
+      }
+    }
+  }
+  for (const i of DOI.lod) { const c = meta.lodc[i], [x, y] = F.toi(c[0], -c[2]); c[0] = x; c[2] = -y; }
+  return da;
+}
+export function doiKhoi(DOI, bInfo, bInfoI, bStart, planes) {
+  const F = phepDoi(DOI), [ox, oy] = F.toi(0, 0);
+  for (const i of DOI.khoi) {
+    const b = i * 7; if (bInfo[b] > bInfo[b + 3]) continue;   // đã bỏ
+    const q = [[0, 1], [3, 1], [3, 4], [0, 4]].map(([k, l]) => F.toi(bInfo[b + k], bInfo[b + l])), X = q.map(e => e[0]), Y = q.map(e => e[1]);
+    bInfo[b] = Math.min(...X); bInfo[b + 3] = Math.max(...X); bInfo[b + 1] = Math.min(...Y); bInfo[b + 4] = Math.max(...Y);
+    for (let j = bStart[i]; j < bStart[i] + bInfoI[b + 6]; j++) { const nx = planes[j * 4], ny = planes[j * 4 + 1], u = F.c * nx - F.s * ny, v = F.s * nx + F.c * ny; planes[j * 4] = u; planes[j * 4 + 1] = v; planes[j * 4 + 3] += u * ox + v * oy; }
+  }
+}
 export const boCham = (b, i) => BO_CHAM.some(h => h.every((v, k) => Math.abs(b[i * 7 + k] - v) < 1.2));
 
 // khối hộp xoay quanh trục đứng → [mins, maxs, các mặt] cho hàm trace (kèm các mặt vuông góc trục, để hộp người không vướng góc)
@@ -36,14 +69,14 @@ export async function taiThanhPho() {
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
   // mặt đất phẳng ngoài map trường (map trường giữ sàn riêng của nó) : ít khối mà rất rộng nên để riêng, lúc nào cũng xét
   const san = (x0, y0, x1, y1) => hop((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0, -400, PHO);
-  const luon = [san(bx0, by0, -3526, by1), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
+  const luon = [san(bx0, by0, -3526, by1), ...J.san.map(e => san(...e)), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
   return { J, khoi, luon };
 }
 
 const TUONG = ['#e6d8b8', '#dcc698', '#e8e4da', '#d0d8d4', '#dcbca2', '#bfccba', '#c4cfd8', '#e2cdc0', '#d4cebc', '#e0d9c0'], MAI = ['#9a4e38', '#a85f45', '#80878a', '#989c9a', '#637d73', '#6c8294', '#b0aca0', '#87482f'];
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
-export function dungThanhPho({ J }, { world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, P }) {
+export function dungThanhPho({ J }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, P }) {
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom);
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
@@ -101,16 +134,16 @@ export function dungThanhPho({ J }, { world, texSeule, patchPost, HO_BO, sunDir,
     return kq;
   }
   // k = 0 trong map trường (tầm nhìn như cũ), → 1 khi ra xa hơn 60 m : nhìn xa gấp ba, vì thành phố chỉ là khối đơn giản
-  const VUNG = [[-3526, 1100, -900, 3400], [-13840, -3526, 1000, 2700], [240, 2900, -5300, 7600]];
+  const VUNG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]], VT = [-13840, -2877, 1000, 2700], vePhep = phepDoi(DOI).ve;   // VT : dãy nhà đã lùi, tính theo toạ độ cũ
   const bang = document.getElementById('tenPho'); let luc = 0, cuTen = '';
   const TPh = { k: 0, nhom, tenPho, J, o,
     khung() {
-      const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))));
+      const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));
       const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t);
       const xa = Math.min(12000, PERF.xa) * (1 + 2 * TPh.k);
       for (const c of o) c.m.visible = c.c.distanceTo(camPos) - c.r < xa;
       const gio = performance.now();
-      if (bang && gio - luc > 400) { luc = gio; const s = d > 0 ? tenPho(x, y) : ''; if (s !== cuTen) { cuTen = s; bang.textContent = s; bang.hidden = !s; } }
+      if (bang && gio - luc > 400) { luc = gio; const s = d > 0 || x < -3072 ? tenPho(x, y) : ''; if (s !== cuTen) { cuTen = s; bang.textContent = s; bang.hidden = !s; } }
     } };
   return TPh;
 }

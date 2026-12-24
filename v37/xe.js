@@ -6,6 +6,7 @@
 // Xe giữ khoảng cách với xe trước, dừng trước người đi bộ (người chơi, người khác) và lách qua nếu người đứng mãi.
 import * as THREE from 'three';
 import { DEN } from './khan_gia.js';
+import { taiDoi, phepDoi } from './thanh_pho.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
 
@@ -20,20 +21,20 @@ const luu = () => { try { localStorage.setItem('lycee-xe', JSON.stringify(CAI));
 
 // ---------- mạng đường (relevé dans map.json de v14 : faces PAVEMENT001) ----------
 // b = mép bản đồ (xe biến mất / xuất hiện ; Thanh Niên : ngay sau rào chắn), c = ngõ cụt (quay đầu)
+const DOI = phepDoi(await taiDoi()), luiDay = (x, z, t) => { const [a, b] = DOI.toi(x, -z); return [a, -b, t]; };   // v37 : Quang Trung, Nguyễn Văn Tố đã lùi về chỗ thật
 const NUT = {
   tnB: [1364, -6620, 'b'], tnCN: [1364, -1836], tnNgo: [1364, 2850], tnN: [1364, 4765, 'b'],
   ngo: [420, 2850, 'c'],
   cnLoi: [-2200, -1836], loi: [-2200, 700, 'c'],
   cnHBT: [-2880, -1836], hbt: [-2880, 128, 'b'],
-  cnQT: [-6242, -1836], qtB: [-5887, -3580, 'b'], qtN: [-6603, -62, 'b'],
-  cnT: [-14000, -1836], nvtB: [-14000, -2388, 'b'], nvtN: [-14000, -1284, 'b'],
+  cnE: luiDay(-2877, -1836), cnQT: luiDay(-6242, -1836), qtB: luiDay(-5887, -3580, 'b'), qtN: luiDay(-6603, -62, 'b'),
+  cnT: luiDay(-13800, -1836, 'b'),
 };
 // [a, b, bề rộng (u), chỉ xe hai bánh]
 const CANH = [
   ['tnB', 'tnCN', 344], ['tnCN', 'tnNgo', 344], ['tnNgo', 'tnN', 344], ['tnNgo', 'ngo', 236],
   ['tnCN', 'cnLoi', 296], ['cnLoi', 'cnHBT', 296], ['cnLoi', 'loi', 208, true], ['cnHBT', 'hbt', 384],
-  ['cnHBT', 'cnQT', 296], ['cnQT', 'qtB', 320], ['cnQT', 'qtN', 320], ['cnQT', 'cnT', 296],
-  ['cnT', 'nvtB', 320], ['cnT', 'nvtN', 320],
+  ['cnHBT', 'cnE', 296], ['cnE', 'cnQT', 296], ['cnQT', 'qtB', 320], ['cnQT', 'qtN', 320], ['cnQT', 'cnT', 296],
 ];
 const N = {};
 for (const [k, [x, z, t]] of Object.entries(NUT)) N[k] = { k, p: new THREE.Vector2(x, z), t: t || '', ra: [] };
@@ -106,7 +107,7 @@ const NANG = await (async () => {
   const im = new Image(); im.src = '../v29/cua/nang_duong.png'; await im.decode();
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data, o = (i, j) => d[(Math.min(c.height - 1, Math.max(0, j)) * c.width + Math.min(c.width - 1, Math.max(0, i))) * 4] / 255;
-  return (x, y) => { const u = (x + 14200) / 32, v = (y + 4900) / 32, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (o(i, j) * (1 - a) + o(i + 1, j) * a) * (1 - b) + (o(i, j + 1) * (1 - a) + o(i + 1, j + 1) * a) * b; };
+  return (x, y) => { if (x < -2900) [x, y] = DOI.ve(x, y); const u = (x + 14200) / 32, v = (y + 4900) / 32, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (o(i, j) * (1 - a) + o(i + 1, j) * a) * (1 - b) + (o(i, j + 1) * (1 - a) + o(i + 1, j + 1) * a) * b; };
 })().catch(() => () => 1);
 function datBongNang(x, dt) {
   const t = x.bongNang, h = matTroi; let muon = 0;
