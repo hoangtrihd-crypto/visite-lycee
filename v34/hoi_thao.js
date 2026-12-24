@@ -6,14 +6,14 @@ export function initHoiThao(ctx) {
   const $ = id => document.getElementById(id), REG = { mo: false, dong: ctx.MOBILE ? 'vua' : 'dong' };
   try { Object.assign(REG, JSON.parse(localStorage.getItem('lycee-hoithao') || '{}')); } catch {}
   const luu = () => { try { localStorage.setItem('lycee-hoithao', JSON.stringify(REG)); } catch {} };
-  let kd = null, tai = null, mucNay = null, ca = false;   // ca : đang có đêm ca nhạc (san_khau.js), hành lang cũng đông người cầm đèn
+  let kd = null, tai = null, mucNay = null, ca = false, xSau = null;   // ca : đang có đêm ca nhạc (san_khau.js), hành lang cũng đông người cầm đèn
   const ve = () => { $('htMo').textContent = REG.mo ? 'Cho các bạn về lớp' : 'Mời các bạn ra hành lang'; $('htDong').value = REG.dong; $('htSo').textContent = REG.mo && kd ? `${kd.so} bạn đang đứng xem.` : ''; };
   async function ap() {
     if ((REG.mo || ca) && !kd) {
       try { kd = await (tai ||= taoKhanDai({ ...ctx, patch: ctx.patchPost, nhe: ctx.MOBILE })); }
       catch (e) { console.warn('khán đài :', e); tai = null; if (ca) return; REG.mo = false; ctx.indice('Chưa tải được khán giả, bạn thử lại nhé.', 3500); ve(); return; }
     }
-    if (kd) { const muc = ca ? ca + '+' : REG.dong; if ((REG.mo || ca) && mucNay !== muc) { mucNay = muc; kd.xep(ca || REG.dong, !!ca); } kd.nhom.visible = REG.mo || !!ca; }
+    if (kd) { const muc = ca ? ca + '+' + xSau : REG.dong; if ((REG.mo || ca) && mucNay !== muc) { mucNay = muc; kd.xep(ca || REG.dong, !!ca, xSau); } kd.nhom.visible = REG.mo || !!ca; }
     ve();
   }
   async function dat(mo) { REG.mo = mo; luu(); await ap(); }
@@ -28,5 +28,5 @@ export function initHoiThao(ctx) {
   $('btnHoiThao')?.addEventListener('click', () => { ctx.closeModal('gameBox'); ve(); ctx.openModal('htBox'); });
   if (new URLSearchParams(location.search).get('hoithao') === '1') REG.mo = true;
   ve(); if (REG.mo) ap();
-  return { dat, REG, demCa(muc) { if (ca === muc) return; ca = muc; return ap(); }, get kd() { return kd; }, image(dt) { kd?.image(dt, ctx.camPos); }, chan() { kd?.chan(ctx.P, ctx.EXT); } };
+  return { dat, REG, demCa(muc, x = null) { if (ca === muc && xSau === x) return; ca = muc; xSau = x; return ap(); }   /* x : mép sau hàng ghế, các bạn đứng từ đó trở ra */, get kd() { return kd; }, image(dt) { kd?.image(dt, ctx.camPos); }, chan() { kd?.chan(ctx.P, ctx.EXT); } };
 }

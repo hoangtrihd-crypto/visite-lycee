@@ -24,6 +24,15 @@ const AO = [[0xffffff, 50], [0xeef2ff, 8], [0x2b2d35, 9], [0xd9a93a, 6], [0xc9b4
 // tóc và da của mẫu bạn nữ hơi xám : tóc đen lại, da ấm lên (ô dưới bên trái của ảnh chung)
 const DAU = `vec3 dauNu(vec3 c, vec2 u, float ao) { if (ao > .5 || u.x > .5 || u.y < .5) return c; float l = dot(c, vec3(.3, .6, .1)); return mix(c * .4, min(c * vec3(1.5, 1.22, 1.08), vec3(1.0)), smoothstep(.07, .2, l)); }
 `;
+// các bạn đứng dưới sân, vòng ra sau và bên phải hàng ghế (anh LE khoanh trong ảnh). xSau : mép sau của hàng ghế cuối
+const SK = [-215, 755], VONG = { dong: [5, 4], vua: [3, 2], thua: [2, 1] };
+function choSan(xSau, muc, rnd) {
+  const [nS, nB] = VONG[muc] || VONG.dong, ds = [], x0 = xSau - 52, xa = (x, y) => THEM.some(l => { const s = Math.max(0, Math.min(l.d, (x - l.a[0]) * l.t[0] + (y - l.a[1]) * l.t[1])); return Math.hypot(x - l.a[0] - l.t[0] * s, y - l.a[1] - l.t[1] * s) < 46; });
+  const them = (x, y) => { x += (rnd() - .5) * 9; y += (rnd() - .5) * 9; if (Math.abs(y - 755) > 34 && !xa(x, y) && rnd() < .93) ds.push([x, y]); };   // chừa lối đi giữa, và bậc thềm
+  for (let r = 0; r < nS; r++) for (let y = 392 - r * 8 + (r % 2) * 12; y < 1082; y += 25) them(x0 - r * 34 - 40 * Math.max(0, 1 - ((y - 755) / 330) ** 2), y);   // phía sau, hơi cong
+  for (let r = 0; r < nB; r++) for (let x = x0 + 20 + (r % 2) * 12; x < -500 - r * 14; x += 25) them(x, 386 - r * 34);                                              // bên phải, tới gần cột gạch vuông
+  return ds;
+}
 const MUC_DONG = { dong: { buoc: .5, day: .97, sau: .88, nhom: 0 }, vua: { buoc: .56, day: .9, sau: .22, nhom: .38 }, thua: { buoc: .62, day: .85, sau: .04, nhom: .68 } };
 
 export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDir, nhe = false }) {
@@ -44,7 +53,7 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
     g.setAttribute('ao', new THREE.BufferAttribute(new Uint8Array(b, O + c.ao, c.n), 1));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, O + c.idx, c.i), 1)); return g;
   };
-  const MAX = 700, TOI_DA = nhe ? [5, 18] : [16, 70], XA = nhe ? [3, 8] : [4, 14];
+  const MAX = 1000, TOI_DA = nhe ? [5, 18] : [16, 70], XA = nhe ? [3, 8] : [4, 14];
   const themTung = (g, max) => { for (const a of ['iV', 'iM', 'iL']) g.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; return g; };
   // iV : chỗ đứng, hướng × 100 + cỡ người ; iM : màu áo, số riêng ; iL : nắng, góc đầu quay về giữa sân, hàng đầu (1) / hàng sau (0), kiểu
   const DONG = `uniform float uT, uVo, uGio; attribute vec4 iV, iM, iL;
@@ -118,7 +127,7 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
   // ---------- chỗ đứng ----------
   let NG = [];
   const TRUOC = T.kieu.map((x, i) => [x, i]).filter(([x]) => x.truoc).map(x => x[1]), SAU = T.kieu.map((x, i) => [x, i]).filter(([x]) => !x.truoc).map(x => x[1]);
-  function xep(muc = 'dong', ca = false) {
+  function xep(muc = 'dong', ca = false, xSau = null) {
     demCa = ca;
     let gieo = 20021; const rnd = () => (gieo = (gieo * 16807) % 2147483647) / 2147483647, D = MUC_DONG[muc] || MUC_DONG.dong, tong = AO.reduce((a, x) => a + x[1], 0), mau = new THREE.Color(); NG = [];
     const them = (L, s, lui, ds, lechYaw) => {
@@ -150,6 +159,7 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
         s += b;
       }
     }
+    if (ca && xSau != null) for (const [x, y] of choSan(xSau, muc, rnd)) { const d = Math.hypot(SK[0] - x, SK[1] - y), n = [(SK[0] - x) / d, (SK[1] - y) / d]; them({ a: [x, y], t: [0, 0], n, z: 22, them: true }, 0, 0, SAU, .5); }
     NG.forEach((x, i) => geoB.attributes.iV.array.set(x.v, i * 4)); geoB.instanceCount = NG.length; geoB.attributes.iV.needsUpdate = true; den.xep(NG); luc = -9;
   }
   let luc = -9; const cu = new THREE.Vector3(1e9, 0, 0);

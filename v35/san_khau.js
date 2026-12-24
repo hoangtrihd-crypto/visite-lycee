@@ -97,7 +97,8 @@ export function initSanKhau(ctx) {
 
   // khán giả : hàng ghế ngoài sân, chừa lối đi giữa, chừa cột cờ
   function xepKhan() {
-    if (!kg) return; const ds = [], n = +REG.khan; if (!n) { kg.xep([]); return; }
+    if (!kg) return; const ds = [], n = +REG.khan; xGhe = -452 - Math.max(0, Math.min(24, Math.ceil(n / 26)) - 1) * 35;   // hàng ghế cuối : các bạn đứng xếp ngay phía sau
+    if (!n) { kg.xep([]); return; }
     const tam = H2T(-230, 740, 22);
     for (let r = 0; r < 24 && ds.length < n; r++) for (let j = 0; j < 27 && ds.length < n; j++) {
       const s = (j % 2 ? 1 : -1) * Math.ceil(j / 2), y = 755 + s * 24.5 + Math.sign(s) * 14 + Math.sin(r * 7 + j * 3) * 3, x = -452 - r * 35 + Math.cos(r * 5 + j * 11) * 3;
@@ -224,10 +225,10 @@ export function initSanKhau(ctx) {
     manNay = 0; gocMan = null;
   }
   // ---------- đêm ca nhạc (anh LE) : các bạn trên hành lang và thềm, đèn chiếu trời, pháo hoa trên hồ (ca_dem.js) ----------
-  let DM = null, demNay = false, kDem = 0;
+  let DM = null, demNay = false, kDem = 0, xGhe = -452;
   function demCa(dt) {
     const co = ct === 'canhac', HT = window.__game?.HT;
-    if (co !== demNay && HT) { demNay = co; HT.demCa(co ? (MOBILE ? 'vua' : 'dong') : false); }
+    if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? (MOBILE ? 'vua' : 'dong') : false, xGhe); }
     if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
