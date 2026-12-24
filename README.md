@@ -183,3 +183,10 @@ Dans `v35/` : code de la v34 (concert compris) + ☰ → 🎮 Game → 🏅 Hộ
 - `v35/keo_co.js` : force = précision sur le « ta! » (≤ 0,08 s = 100, ≥ 0,3 s = 0) × endurance ; hors rythme = on glisse ; +20 % si toute l'équipe est ≥ 65 ; 2 m = une manche, 2 manches gagnantes.
 - `v35/cau_long.js` : volant avec traînée (`duongBay`, identique sur toutes les machines), tir calculé par `tinhCu`, robot à trois niveaux (`MUC`), 11 points. Celui qui reçoit décide si le volant est tombé ; l'hôte tient le score.
 - `v35/the_thao.js` : menu, caméra, touches, sons, réseau. État de la partie dans `joueurs/{uid}.tt` (aucune nouvelle règle Firebase). Les places vides sont tenues par la machine.
+
+### v36 : spectacle de lumière sur le bâtiment
+
+Dans `v36/` : code de la v35 + ☰ → 🎮 Game → 🎵 Ca nhạc. Données toujours lues dans `../v14/`, `../v29/`, `../v33/`, `../v34/`.
+- `v36/den_toa.js` : rubans LED (`DAY`, 129 segments en coordonnées Hammer) sur poteaux, garde-corps, bords de dalle, toit, enseigne et tour carrée, d'après le tracé de LE. 4128 lampes calculées en JS (< 0,5 ms) dans une petite texture, un seul dessin sans branche. 12 tableaux (`MAN`), 16 temps chacun, tirés du numéro de temps : tous les spectateurs voient la même chose. Le choix de l'hôte part dans `sk.toa`.
+- `v36/khoi.js` : fumée de scène (nappe, jets) et fumée des feux d'artifice, un seul dessin, éclairée par les projecteurs et les éclats.
+- `v36/ca_dem.js` : troisième groupe de faisceaux au-dessus de « HỌC » (`COT`), faisceaux plus larges.
