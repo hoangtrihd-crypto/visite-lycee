@@ -1,0 +1,94 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../../lib/three.module.min.js"}}</script>
+<script type="module">
+// Nướng khán giả đứng hành lang (v34) : mỗi bộ quần áo × vài dáng đứng bên lan can ;
+// mỗi dáng có 4 khung : nghỉ, vỗ tay mở, vỗ tay khép, giơ tay. Đơn vị : mét, nhìn về +X, tâm lan can ở x = DX, mặt trên lan can cao R.
+import * as THREE from 'three';
+import { chargerBiblio, construire, DEFAUT } from '../../v34/perso.js';
+import { T, xuong, tay, chi, xoayOs, TRAI, LEN } from '../../v34/tu_the.js';
+const lib = await chargerBiblio('../../v9/perso/', null, '../../v15/perso/', '../../v15/perso/');
+const R = 1.016, DX = 0.36;
+const g = 'garcon', g2 = 'garcon2', f = 'fille';
+const BO_AO = {
+  nam1: { corps: g, tete: g, haut: g, bas: g, chaussures: g, taille: 1.68 },
+  nam2: { corps: g, tete: g2, haut: g, bas: g2, chaussures: g2, taille: 1.7 },
+  nam3: { corps: g2, tete: g2, haut: g2, bas: g2, chaussures: g2, taille: 1.68 },
+  nu1: { corps: f, tete: f, haut: f, bas: f, chaussures: f, taille: 1.58, nu: true },
+  nu2: { corps: f, tete: f, haut: g, bas: g, chaussures: g, taille: 1.58, nu: true },
+  nu3: { corps: f, tete: f, haut: g2, bas: g2, chaussures: g2, taille: 1.6, nu: true },
+};
+// dáng nghỉ : tua = tì hai cẳng tay ; chong = đứng thẳng chống hai bàn tay ; cam = chống cằm ; quay = tì tay, quay sang bạn bên cạnh ;
+//             sau = hàng sau, buông tay, nhìn xuống ; khoanh = hàng sau, khoanh tay
+const DANG = { nam1: ['tua', 'chong', 'sau', 'quay'], nam2: ['tua', 'cam', 'khoanh'], nam3: ['tua', 'chong', 'sau'], nu1: ['tua', 'sau'], nu2: ['tua', 'chong', 'cam', 'sau', 'quay'], nu3: ['tua', 'quay', 'khoanh'] };
+const BO = [g, g2, f];
+const _v = new THREE.Vector3(), w = (o, v = new THREE.Vector3()) => o.getWorldPosition(v);
+function dat(o, os, d, k) {
+  const cui = a => { for (const [n, p] of [['Waist', .5], ['Spine01', .28], ['Spine02', .22]]) xoayOs(o, os[n], TRAI, a * p); };
+  const quay = a => { for (const [n, p] of [['Spine01', .3], ['Spine02', .3], ['NeckTwist01', .2], ['Head', .5]]) xoayOs(o, os[n], LEN, a * p); };
+  const goc = { tua: .5, cam: .48, quay: .44, chong: .2, sau: .1, khoanh: .03 }[d];
+  cui(goc);
+  if (d === 'quay') quay(.75);
+  xoayOs(o, os.Head, TRAI, { tua: -.22, cam: -.25, quay: -.3, chong: .1, sau: .16, khoanh: .2 }[d]);
+  let tam = null;
+  if (d === 'tua' || d === 'cam' || d === 'quay') {
+    // cúi thêm cho tới khi khuỷu tay chạm được mặt lan can, rồi đặt cẳng tay nằm ngang
+    const cao = R + .045;
+    for (let i = 0; i < 12; i++) { const h = Math.max(w(os.L_Upperarm).y, w(os.R_Upperarm).y), l = w(os.L_Upperarm).distanceTo(w(os.L_Forearm)); if (h - cao < l * .9) break; cui(.04); xoayOs(o, os.Head, TRAI, -.03); }
+    for (const c of ['L', 'R']) {
+      const s = c === 'L' ? 1 : -1, vai = w(os[c + '_Upperarm']), l = vai.distanceTo(w(os[c + '_Forearm'])), y = Math.min(-.2, Math.max(-.97, (cao - vai.y) / l)), n = Math.sqrt(1 - y * y);
+      chi(o, os[c + '_Upperarm'], os[c + '_Forearm'], T(n * .93, y, .37 * n * s));
+      const K = w(os[c + '_Forearm']);
+      if (d === 'cam' && c === 'R') { const m = w(os.Head).add(_v.set(.1, .0, .02)); chi(o, os.R_Forearm, os.R_Hand, m.sub(K).normalize()); chi(o, os.R_Hand, os.R_Hand.children.find(x => x.isBone) || os.R_Hand, T(-.1, 1, .25)); }
+      else chi(o, os[c + '_Forearm'], os[c + '_Hand'], T(.28, .02 + (c === 'L' ? .05 : 0), -.95 * s));
+    }
+    tam = (w(os.L_Forearm).x + w(os.R_Forearm).x) / 2 + .05;
+  } else if (d === 'chong') {
+    // hai bàn tay đặt trên lan can, tay gần thẳng
+    for (const c of ['L', 'R']) {
+      const s = c === 'L' ? 1 : -1, vai = w(os[c + '_Upperarm']), a = vai.distanceTo(w(os[c + '_Forearm'])), b = w(os[c + '_Forearm']).distanceTo(w(os[c + '_Hand']));
+      const dy = R + .05 - vai.y, L = Math.min((a + b) * .97, Math.hypot(dy, .2)), dir = new THREE.Vector3(Math.sqrt(Math.max(.0001, L * L - dy * dy)), dy, -s * .05).normalize();
+      const cos = Math.min(1, (a * a + L * L - b * b) / (2 * a * L)), sin = Math.sqrt(1 - cos * cos), ra = new THREE.Vector3(-.55, 0, -s * .8); ra.addScaledVector(dir, -ra.dot(dir)).normalize();
+      const khuyu = dir.clone().multiplyScalar(cos).addScaledVector(ra, sin); chi(o, os[c + '_Upperarm'], os[c + '_Forearm'], khuyu);
+      const dich = vai.clone().addScaledVector(dir, L); chi(o, os[c + '_Forearm'], os[c + '_Hand'], dich.sub(w(os[c + '_Forearm'])).normalize());
+      const ng = os[c + '_Hand'].children.find(x => x.isBone); if (ng) chi(o, os[c + '_Hand'], ng, T(1, -.12, 0));
+    }
+    tam = (w(os.L_Hand).x + w(os.R_Hand).x) / 2 + .03;
+  } else if (d === 'khoanh') {
+    tay(o, os, 'L', [.22, -1, .2], [.45, .16, -1]); tay(o, os, 'R', [.3, -1, .2], [.62, .06, -1]);
+  }
+  if (k === 1 || k === 2) for (const c of ['L', 'R']) tay(o, os, c, [.45, -.8, .28], k === 1 ? [.8, .5, -.12] : [.75, .5, -.45]);
+  if (k === 3) { tay(o, os, 'R', [.35, .85, .35], [.12, 1, .1]); if (d === 'chong' || d === 'khoanh' || d === 'tua') tay(o, os, 'L', [.3, .8, .45], [.1, 1, .15]); xoayOs(o, os.Head, TRAI, -.05); }
+  return tam;
+}
+window.nuong = () => Object.entries(DANG).map(([ten, ds]) => {
+  const k = BO_AO[ten], p = construire(lib, { ...DEFAUT, ...k, couleurs: {} }, { unite: 1 }), o = p.objet, racine = o.children[0], sc = new THREE.Scene(); sc.add(o);
+  const os = xuong(o), nghi = {}; let uv, bo, ao, idx; const v = new THREE.Vector3();
+  p.maj(0.001, 0); racine.position.y = 0; for (const n in os) nghi[n] = os[n].quaternion.clone(); const hip = os.Hip.position.clone();
+  const lay = () => {
+    o.updateMatrixWorld(true); const P = []; uv = []; bo = []; ao = []; idx = []; let goc = 0;
+    for (const m of p.meshes) {
+      m.skeleton.update(); const ge = m.geometry, dung = new Map(), ix = ge.index.array, q = { tete: 0, haut: 1, bas: 2, chaussures: 3 }[m.name], b = BO.indexOf(k[m.name]);
+      for (const i of ix) { let j = dung.get(i); if (j === undefined) { j = goc++; dung.set(i, j); m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); P.push(v.x, v.y, v.z); uv.push(ge.attributes.uv.getX(i), ge.attributes.uv.getY(i)); bo.push(b); ao.push(q); } idx.push(j); }
+    }
+    return P;
+  };
+  const dang = ds.map(d => {
+    const pos = []; let dau0, tam0, co, san;
+    for (let t = 0; t < 4; t++) {
+      for (const n in os) os[n].quaternion.copy(nghi[n]); os.Hip.position.copy(hip); racine.position.y = 0; o.updateMatrixWorld(true);
+      const tam = dat(o, os, d, t); const P = lay();
+      if (!t) { san = Infinity; for (let i = 1; i < P.length; i += 3) san = Math.min(san, P[i]); tam0 = tam == null ? DX - .45 - 0 : tam; const c = w(os.NeckTwist01); co = [c.x, c.z]; }
+      // tóc đuôi ngựa ăn theo xương tay : cả đầu đi cứng theo xương đầu
+      const dau = os.Head.matrixWorld.clone(); if (!t) dau0 = dau.clone().invert(); else { const mt = dau.multiply(dau0); for (let i = 0; i < ao.length; i++) if (ao[i] === 0) { v.fromArray(pos[0], i * 3).applyMatrix4(mt); v.toArray(P, i * 3); } }
+      pos.push(P);
+    }
+    // hàng đầu : dời cho tay nằm đúng trên lan can ; hàng sau : gốc = giữa hai bàn chân ; đế giày chạm đất
+    const truoc = !(d === 'sau' || d === 'khoanh'), cx = truoc ? DX - tam0 : -(w(os.L_Foot).x + w(os.R_Foot).x) / 2, cz = -(w(os.L_Foot).z + w(os.R_Foot).z) / 2;
+    const toi = [os.L_ToeBase, os.R_ToeBase].map(b => w(b).x + cx), dauY = w(os.Head).y - san;
+    const wd = ao.map((q, i) => q ? 0 : 1);
+    for (const P of pos) for (let i = 0; i < P.length; i += 3) { P[i] += cx; P[i + 1] -= san; P[i + 2] += cz; }
+    return { d, truoc, pos, co: [co[0] + cx, co[1] + cz], wd, tt: { toi: toi.map(x => +x.toFixed(3)), san: +san.toFixed(4), dauY: +dauY.toFixed(3), gan: +w(os.L_Foot).distanceTo(w(os.R_Foot)).toFixed(3) } };
+  });
+  return { ten, uv, bo, ao, idx, dang };
+});
+window.sanSang = true;
+</script>
