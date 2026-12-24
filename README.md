@@ -175,3 +175,11 @@ Dans `v34/` : la v33 + ☰ → 🎮 Game → 🏅 Hội thao (ou `?hoithao=1`). 
 - `v34/khan_dai.js` (public du hội thao) sert aussi au concert : couloirs + perron près de la tour ronde (`THEM`), appelé par `HT.demCa(muc|false)`.
 - `v34/khan_gia.js` `taoDenTay()` : bâtons lumineux bas, hauteurs variées, et flashs de téléphone, communs à la cour et aux couloirs.
 - Boutons du panneau : « 🎆 Pháo hoa » (local) et « 🌊 Ra bờ hồ ngắm ».
+
+### v35 : kéo co (tir à la corde) et cầu lông (badminton)
+
+Dans `v35/` : code de la v34 (concert compris) + ☰ → 🎮 Game → 🏅 Hội thao → 🪢 / 🏸. Les données restent dans `../v33/` et `../v34/khan_dai/`.
+- `v35/vdv.js` : athlète. Corps Tripo au repos, jambes et bras par IK à deux os ; chaque pied est planté au sol et ne bouge que pendant un pas (glissement mesuré : 0).
+- `v35/keo_co.js` : force = précision sur le « ta! » (≤ 0,08 s = 100, ≥ 0,3 s = 0) × endurance ; hors rythme = on glisse ; +20 % si toute l'équipe est ≥ 65 ; 2 m = une manche, 2 manches gagnantes.
+- `v35/cau_long.js` : volant avec traînée (`duongBay`, identique sur toutes les machines), tir calculé par `tinhCu`, robot à trois niveaux (`MUC`), 11 points. Celui qui reçoit décide si le volant est tombé ; l'hôte tient le score.
+- `v35/the_thao.js` : menu, caméra, touches, sons, réseau. État de la partie dans `joueurs/{uid}.tt` (aucune nouvelle règle Firebase). Les places vides sont tenues par la machine.
