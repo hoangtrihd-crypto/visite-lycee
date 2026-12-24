@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Thành phố Hải Dương 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#bcd6e6;font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;color:#1d2a30;overscroll-behavior:none}
+canvas{position:fixed;inset:0;touch-action:none;outline:none}
+[hidden]{display:none!important}
+#nhan{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#nhan span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:600;color:#23343c;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;will-change:transform}
+#nhan span.truong{color:#a3231b;font-size:14px}
+.tam{background:#fffffff0;border-radius:10px;box-shadow:0 2px 10px #0003}
+#dau{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));padding:9px 14px;max-width:min(330px,calc(100vw - 24px))}
+#dau b{font-size:17px}#dau div{font-size:13px;color:#4a5b63}
+#nut{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));display:flex;gap:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 15px;min-height:44px;background:#fffffff0;color:#1d2a30;box-shadow:0 2px 10px #0003;cursor:pointer;white-space:nowrap}
+button:hover{background:#fff}button:focus-visible{outline:3px solid #0b6e8f}button.bat{background:#0b6e8f;color:#fff}
+#the{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:270px;padding:13px 15px}
+#the h2{margin:0 34px 6px 0;font-size:17px}#the dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}#the dt{color:#5b6b73}#the dd{margin:0;text-align:right}
+#the p{margin:8px 0 0;font-size:13px;color:#4a5b63}#the button{position:absolute;right:4px;top:4px;box-shadow:none;background:none;padding:0;width:40px;min-height:40px}
+#nguon{position:fixed;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#2d3e46;padding:0 8px}#nguon a{color:inherit}
+#thuoc{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(92px + env(safe-area-inset-bottom));font-size:12px;font-weight:600;border:2px solid #23343c;border-top:0;text-align:center;height:18px;line-height:13px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#can{position:fixed;left:26px;bottom:110px;width:116px;height:116px;border-radius:50%;background:#ffffff55;border:2px solid #fff9;touch-action:none}#can i{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#fffd}
+#cho{position:fixed;inset:0;display:grid;place-items:center;background:#bcd6e6;font-weight:600}
+@media(max-width:620px){#the{top:auto;right:12px;left:12px;width:auto;bottom:calc(98px + env(safe-area-inset-bottom))}#dau div{display:none}button{padding:10px 11px;font-size:14px}#nut{bottom:calc(44px + env(safe-area-inset-bottom))}#thuoc{bottom:auto;top:calc(66px + env(safe-area-inset-top))}}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script></head>
+<body>
+<div id="nhan"></div>
+<div id="dau" class="tam"><b>Thành phố Hải Dương 3D</b><div id="phu"></div></div>
+<div id="thuoc"></div>
+<section id="the" class="tam" hidden><button id="dong" aria-label="Đóng">✕</button><h2 id="ma"></h2><dl id="tt"></dl><p id="gc"></p></section>
+<div id="can" hidden><i></i></div>
+<div id="nut"><button id="bdi">Đi bộ</button><button id="btr">Về trường</button><button id="bdo">Khối đoán</button></div>
+<div id="nguon">Đường, sông hồ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Mái nhà: Google Open Buildings (CC BY 4.0), Microsoft (ODbL), qua Overture Maps</div>
+<div id="cho">Đang dựng thành phố…</div>
+<script type="module" src="thanh_pho.js"></script>
+</body></html>
