@@ -139,7 +139,10 @@ const HO_BO = [];                        // rèm bờ bên kia, đất hai bán 
   const mauCho = new THREE.DataTexture(new Uint8Array([120, 165, 225, 255]), 1, 1); mauCho.needsUpdate = true;   // xanh nhạt trong lúc tải ảnh
   const m = patchPost(new THREE.MeshBasicMaterial({ map: mauCho, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false }));
   skyMats.push(m);
-  const sky = new THREE.Mesh(geo, m); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+  // v36 : vẽ sau mọi vật đục và nằm ở xa vô tận (z = w), nên phần trời bị nhà che không tốn công vẽ
+  const cu = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { cu?.(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\ngl_Position.z = gl_Position.w;'); };
+  m.customProgramCacheKey = () => 'troi_xa';
+  const sky = new THREE.Mesh(geo, m); sky.frustumCulled = false; sky.renderOrder = 40; scene.add(sky);
   addEventListener('frame', () => sky.position.copy(camPos));
 }
 // v32 : chọn bầu trời (Cài đặt), nhớ cho lần sau ; chỉ tải ảnh đang dùng, ảnh cũ được giải phóng khỏi bộ nhớ

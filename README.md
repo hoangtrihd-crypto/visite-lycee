@@ -191,4 +191,4 @@ Dans `v36/` : code de la v35 + ☰ → 🎮 Game → 🎵 Ca nhạc. Données to
 - `v36/khoi.js` : fumée de scène (nappe, jets) et fumée des feux d'artifice, un seul dessin, éclairée par les projecteurs et les éclats.
 - `v36/ca_dem.js` : troisième groupe de faisceaux au-dessus de « HỌC » (`COT`), faisceaux plus larges.
 - `v36/cua_lop.js` : pendant un spectacle, toutes les portes et fenêtres sont des images.
-- `v36/game.js` : `doHo` / `hoKhuat` = requête d'occlusion sur l'eau ; si aucun pixel du lac n'est visible, le reflet (environ 1/3 de l'image dans la cour sur Iris Xe) n'est pas calculé. Pendant un spectacle de nuit, arbres et objets passent en version légère à plus de 8 m.
+- `v36/game.js` : `doHo` / `hoKhuat` = requête d'occlusion sur l'eau ; si aucun pixel du lac n'est visible, le reflet (environ 1/3 de l'image dans la cour sur Iris Xe) n'est pas calculé. Pendant un spectacle de nuit, arbres et objets passent en version légère à plus de 8 m. Le ciel est dessiné après tous les objets opaques, à l'infini (`z = w`) : tout nouvel objet opaque doit donc écrire la profondeur, sinon le ciel le recouvre.

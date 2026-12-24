@@ -46,7 +46,7 @@ export async function chayDoVui(S, o = {}) {
   for (let i = 0; i < N; i++) giay.setColorAt(i, _c.setHSL(i * 0.137 % 1, 0.9, 0.6)); let tGiay = 0;
   const phaoGiay = () => { phao++; tGiay = 9; giay.visible = true; for (const h of hat) Object.assign(h, { x: -320 + Math.random() * 230, y: 430 + Math.random() * 660, z: 285 + Math.random() * 130, v: 26 + Math.random() * 26, a: Math.random() * 6, w: 2 + Math.random() * 5 }); };
   // màn hình riêng khi đeo kính (giao diện HTML không hiện trong kính)
-  const gK = new THREE.PlaneGeometry(76, 43), kinh = new THREE.Mesh(gK, basic({ map: S.phong.tex, depthTest: false })); bo.push(gK); kinh.renderOrder = 20; kinh.position.copy(H2T(CHO.toi[0] - 46, CHO.toi[1] - 50, 76)); kinh.rotation.set(-0.42, (228 - 90) * Math.PI / 180, 0, 'YXZ'); nhom.add(kinh);
+  const gK = new THREE.PlaneGeometry(76, 43), kinh = new THREE.Mesh(gK, basic({ map: S.phong.tex, depthTest: false, transparent: true })); bo.push(gK); kinh.renderOrder = 20; kinh.position.copy(H2T(CHO.toi[0] - 46, CHO.toi[1] - 50, 76)); kinh.rotation.set(-0.42, (228 - 90) * Math.PI / 180, 0, 'YXZ'); nhom.add(kinh);
   // ghế bên kia sân khấu : quay bánh xe và màn hình nhỏ về phía mình
   const quayMat = g => { const kia = g === 1 || g === 2, c = GHE[g] || GHE[0]; xe.rotation.y = (kia ? 238 : 122) * Math.PI / 180 + Math.PI / 2; kinh.position.copy(H2T(c[0] - 46, c[1] + (kia ? 50 : -50), 76)); kinh.rotation.set(-0.42, ((kia ? 132 : 228) - 90) * Math.PI / 180, 0, 'YXZ'); };
   let quay = null;
