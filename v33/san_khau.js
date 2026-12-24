@@ -14,6 +14,7 @@ import { initAnhChung } from './anh_chung.js';
 import { taoYT } from './sk_yt.js';
 import { initChung, linkChung, taoTheo } from './sk_chung.js';
 import { taoNhomNhay, loaiNhip, doanNhip, NHIP } from './nhom_nhay.js';
+import { coTab, coMic, xinTieng, ngheNhip } from './do_nhip.js';
 import { initPhim, docDs, linkDs, moLink, gonLink, tenYT, maCa, docCa } from './sk_phim.js';
 
 const M = 39.37, RAD = Math.PI / 180;
@@ -223,14 +224,37 @@ export function initSanKhau(ctx) {
   // bài nhanh hay chậm : nhớ theo từng bài ; bài mới thì đoán từ tên
   let NHO = {}, baiNhip = null; try { NHO = JSON.parse(localStorage.getItem('lycee-nhip') || '{}'); } catch {}
   const maBai = () => { if (nguon) return linkChung(nguon) ? nguon : null; const b = loaDang(); return b ? b.n.l + ':' + b.n.v : null; };
-  const nhoNhip = () => { const m = ct === 'canhac' && !khach && maBai(); if (!m) return; NHO[m] = Math.round(REG.bpm); const k = Object.keys(NHO); if (k.length > 200) delete NHO[k[0]]; try { localStorage.setItem('lycee-nhip', JSON.stringify(NHO)); } catch {} };
+  const nhoNhip = () => { const m = ct === 'canhac' && !khach && maBai(); if (!m) return; delete NHO[m]; NHO[m] = Math.round(REG.bpm * 10) / 10; const k = Object.keys(NHO); if (k.length > 200) delete NHO[k[0]]; try { localStorage.setItem('lycee-nhip', JSON.stringify(NHO)); } catch {} };
   const datNhip = b => { REG.bpm = Math.min(170, Math.max(60, b)); luu(); veNhip(); };
   function theoBai() {
     if (khach) return; const m = maBai(); if (!m) { baiNhip = null; return; } if (m === baiNhip) return;
     if (NHO[m]) { baiNhip = m; return datNhip(NHO[m]); }
     const ten = nguon ? mayVideo()?.ten : loaDang()?.n.ten; if (ten) { baiNhip = m; datNhip(doanNhip(ten)); }
   }
+  // « 🎧 Nghe nhịp » : đo BPM thật từ tiếng nhạc (do_nhip.js) ; đo được : { b, m (bài) }
+  let doDuoc = null, dangNghe = null;
+  const LOI_NGHE = { tuChoi: 'Bạn chưa cho phép nghe, nên chưa đo được nhịp.', khongTieng: 'Chưa có tiếng. Bấm lại và bật ô « chia sẻ cả âm thanh của tab ».', khongMay: 'Máy này không có micro.', imLang: 'Không nghe thấy nhạc. Cho bài hát chạy, mở loa to lên rồi thử lại.', ngat: 'Tiếng bị ngắt giữa chừng, bạn thử lại nhé.', hong: 'Trình duyệt này không đo được nhịp. Bạn dùng 🥁 Gõ nhịp nhé.' };
+  const haiMuc = b => (b / 2 >= 60 ? b / 2 : b * 2 <= 170 ? b * 2 : 0);   // cùng một bài có thể đếm chậm hay đếm nhanh gấp đôi
+  async function doNhip(cach) {
+    if (dangNghe) { dangNghe.thoi = true; return; } const l = luot, m = maBai(), D = dangNghe = { thoi: false, u: 0 }; $('skNgheCo').style.display = 'none';
+    if (cach === 'tab' && !m) { dangNghe = null; return ctx.indice('Mở bài hát trước đã: bấm 🎬 Video hoặc 📻 Loa trường.', 4000); }
+    try {
+      const st = await xinTieng(cach), ac = moAm(); if (NHAC.chay) { NHAC.tat(); nenTat = false; } AM.khanGia(false); veNhip();
+      const r = await ngheNhip(st, ac, { dung: () => D.thoi || l !== luot || m !== maBai(), tienDo: u => { D.u = u; veNhip(); } });
+      if (r) {
+        const ten = nguon ? mayVideo()?.ten : loaDang()?.n.ten, doan = ten ? loaiNhip(doanNhip(ten)) : 'vua', h = haiMuc(r.bpm); let b = r.bpm; if (h && (doan === 'cham' && b > 116 && h < b || doan === 'nhanh' && b < 92 && h > b)) b = h;
+        doDuoc = { b, m }; baiNhip = m; datNhip(b); nhoNhip(); const f = (((ac.currentTime - r.t) * b / 60) % 1 + 1) % 1; den.nhip = Math.max(0, Math.round(den.nhip - f)) + f;
+        ctx.indice(r.tin < .5 ? `🎧 Có thể là ${Math.round(b)} nhịp/phút, nhưng chưa chắc. Thử nghe lại ở đoạn có trống.` : `🎧 Đo được ${Math.round(b)} nhịp/phút.` + (haiMuc(b) ? ' Nếu thấy nhanh quá hoặc chậm quá, bấm nút « Đếm » bên cạnh.' : ''), 6000);
+      } else if (l === luot && !D.thoi) ctx.indice('Bài hát vừa đổi, bạn bấm nghe lại nhé.', 4000);
+    } catch (e) { if (l === luot) ctx.indice(LOI_NGHE[e.ma] || LOI_NGHE.hong, 6000); } finally { dangNghe = null; AM.khanGia(REG.voTay); veNhip(); }
+  }
+  function bamNghe() {
+    if (dangNghe) return doNhip(); const f = nguon && !yt?.co && video && (video.captureStream || video.mozCaptureStream) ? video : null; if (f) return doNhip(f);
+    if (!coTab()) return coMic() ? doNhip('mic') : ctx.indice(LOI_NGHE.hong, 5000);
+    const o = $('skNgheCo'); o.style.display = o.style.display === 'none' ? 'flex' : 'none';
+  }
   function veNhip() {
+    const N = $('skNghe'); if (N) { N.textContent = dangNghe ? `🎧 Đang nghe ${Math.round(dangNghe.u * 100)}%  ✕` : '🎧 Nghe nhịp'; N.style.background = dangNghe ? '#b9791c' : ''; const h = doDuoc && doDuoc.m === maBai() && Math.abs(doDuoc.b - REG.bpm) < .06 ? haiMuc(REG.bpm) : 0; $('skDem').style.display = h && !dangNghe ? '' : 'none'; $('skDem').textContent = `Đếm ${Math.round(h)}`; $('skDem').dataset.b = h; }
     const v = $('skBpm'); if (v) { v.value = REG.bpm; $('skBpmV').textContent = Math.round(REG.bpm) + ' nhịp/phút'; const l = loaiNhip(REG.bpm); for (const b of $('skTocDo').children) { b.setAttribute('aria-pressed', b.dataset.l === l); b.style.background = b.dataset.l === l ? '#b9791c' : ''; } }
     if ($('skNhom')) $('skNhom').textContent = '💃 Nhóm nhảy: ' + (REG.nhay > 4 ? 'đông' : REG.nhay ? 'ít' : 'tắt');
   }
@@ -339,7 +363,7 @@ export function initSanKhau(ctx) {
     if (l && !docDs(l) && !linkChung(l)) return ctx.indice('Video trong máy không có link nên không chia sẻ được. Bạn dùng link YouTube hoặc Dropbox nhé.', 4500);
     if (!l && o) l = gonLink(o); if (!l && b?.n.l === 'yt') { l = 'yt:' + b.n.v; ten = b.n.ten; }
     if (!l || !docCa(maCa(l))) return ctx.indice(l ? 'Chỉ chia sẻ được link YouTube hoặc Dropbox.' : 'Chọn bài trước đã: bấm 🎬 Video rồi dán link bài hát hoặc playlist.', 4500);
-    if (!ten) ten = (await tenYT(l)) || ''; window.__truong?.partager({ k: 'ca', ca: maCa(l, v), bai: String(ten).replace(/\s+/g, ' ').trim().slice(0, 80), lap: khach ? !!s?.lap && !s.ds : REG.lap, nhip: Math.round(bpmNay()) });
+    if (!ten) ten = (await tenYT(l)) || ''; window.__truong?.partager({ k: 'ca', ca: maCa(l, v), bai: String(ten).replace(/\s+/g, ' ').trim().slice(0, 80), lap: khach ? !!s?.lap && !s.ds : REG.lap, nhip: Math.round(bpmNay() * 10) / 10 });
   }
   async function moLinkCa({ ca, tu, lap, nhip }) {
     const d = docCa(ca); if (!d) return ctx.indice('Link ca nhạc này không đúng.', 4000); ctx.indice('🎵 Đang mở đêm ca nhạc…', 4000); ctx.libererSouris();
@@ -401,10 +425,11 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   function phanUI() {   // phần nút riêng của mỗi chương trình
     $('skTen').textContent = TENCT[ct] || ''; $('skDiem').textContent = ''; $('skNoi').textContent = ''; $('skCau').style.display = 'none'; $('skTl').textContent = ''; $('skO').style.display = 'none'; $('skGio').style.display = 'none'; const N = $('skNut'); N.textContent = '';
     if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (coMay()) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); PH.gan(N); if (ct === 'canhac') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🔗 Chia sẻ link'; b.addEventListener('click', chiaSeCa); N.append(b, nutNhom()); veNhip(); } } return; }
-    if (ct === 'canhac') { N.innerHTML = '<span id="skTocDo" role="group" aria-label="Bài nhanh hay chậm" style="display:flex;gap:4px"><button type="button" data-l="cham">🐢 Chậm</button><button type="button" data-l="vua">Vừa</button><button type="button" data-l="nhanh">🐇 Nhanh</button></span><label class="skRong">Nhịp <input type="range" id="skBpm" min="60" max="170" step="1"></label><output id="skBpmV" class="skRong"></output><button type="button" id="skGo">🥁 Gõ nhịp</button><button type="button" id="skNhacNen">🎹 Nhạc nền</button><button type="button" id="skLoa">📻 Loa trường</button><button type="button" id="skMl" title="Chỗ hiện video: của chương trình này và của loa trường"></button><button type="button" id="skMoV" aria-expanded="false">🎬 Video</button><button type="button" id="skCs" title="Link mở thẳng đêm ca nhạc với bài đang chọn">🔗 Chia sẻ link</button><div id="skVd" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;width:100%"></div>';
+    if (ct === 'canhac') { N.innerHTML = '<span id="skTocDo" role="group" aria-label="Bài nhanh hay chậm" style="display:flex;gap:4px"><button type="button" data-l="cham">🐢 Chậm</button><button type="button" data-l="vua">Vừa</button><button type="button" data-l="nhanh">🐇 Nhanh</button></span><label class="skRong">Nhịp <input type="range" id="skBpm" min="60" max="170" step="1"></label><output id="skBpmV" class="skRong"></output><button type="button" id="skGo">🥁 Gõ nhịp</button><button type="button" id="skNghe" title="Nghe bài hát khoảng 12 giây rồi tự tính nhịp"></button><button type="button" id="skDem" style="display:none" title="Đếm nhịp chậm đi một nửa hoặc nhanh gấp đôi"></button><span id="skNgheCo" style="display:none;gap:6px;flex-wrap:wrap"><button type="button" data-n="tab" style="background:#1d7a55">🖥 Tiếng của tab này</button><button type="button" data-n="mic" style="background:#1d7a55">🎤 Micro</button></span><button type="button" id="skNhacNen">🎹 Nhạc nền</button><button type="button" id="skLoa">📻 Loa trường</button><button type="button" id="skMl" title="Chỗ hiện video: của chương trình này và của loa trường"></button><button type="button" id="skMoV" aria-expanded="false">🎬 Video</button><button type="button" id="skCs" title="Link mở thẳng đêm ca nhạc với bài đang chọn">🔗 Chia sẻ link</button><div id="skVd" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;width:100%"></div>';
       const ml = () => { $('skMl').textContent = REG.loaMan ? '📺 Hình: màn sân khấu' : '📺 Hình: trên trời'; }; ml(); $('skMl').addEventListener('click', () => { REG.loaMan = !REG.loaMan; luu(); ml(); });
       $('skMoV').addEventListener('click', () => { const d = $('skVd'), mo = d.style.display === 'none'; d.style.display = mo ? 'flex' : 'none'; $('skMoV').setAttribute('aria-expanded', mo); $('skMoV').textContent = mo ? '💡 Đèn và nhạc' : '🎬 Video'; for (const e of N.children) if (e !== d && e.id !== 'skMoV' && e.id !== 'skMl' && e.id !== 'skNhom' && e.id !== 'skCs') e.style.display = mo ? 'none' : ''; }); nutVideo($('skVd')); $('skCs').addEventListener('click', chiaSeCa);
-      $('skTocDo').addEventListener('click', e => { const l = e.target.dataset.l; if (l) { datNhip(NHIP[l]); nhoNhip(); } }); $('skMl').after(nutNhom()); veNhip();
+      $('skTocDo').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; const d = doDuoc && doDuoc.m === maBai() ? [doDuoc.b, doDuoc.b / 2, doDuoc.b * 2].find(b => b >= 60 && b <= 170 && loaiNhip(b) === l) : 0; datNhip(d || NHIP[l]); nhoNhip(); });
+      $('skNghe').addEventListener('click', bamNghe); $('skNgheCo').addEventListener('click', e => { const n = e.target.dataset.n; if (n) doNhip(n); }); $('skDem').addEventListener('click', () => { doDuoc.b = +$('skDem').dataset.b; datNhip(doDuoc.b); nhoNhip(); }); $('skMl').after(nutNhom()); veNhip();
       $('skBpm').addEventListener('input', e => { datNhip(+e.target.value); nhoNhip(); });
       let g = []; $('skGo').addEventListener('click', () => { const n = performance.now(); g = g.filter(x => n - x < 4000); g.push(n); if (g.length > 2) { datNhip(60000 * (g.length - 1) / (n - g[0])); nhoNhip(); } den.nhip = Math.round(den.nhip); });
       $('skNhacNen').addEventListener('click', () => (NHAC.chay ? NHAC.tat() : NHAC.bat())); $('skLoa').addEventListener('click', () => { NHAC.tat(); window.__nhac?.mo?.(); }); }
