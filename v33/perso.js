@@ -247,6 +247,7 @@ export function construire(lib, cfg, opts = {}) {
   const CK_DI = act.marche?.getClip().duration || 1, CK_CHAY = act.chay?.getClip().duration || 1;
   // v33 : động tác (vẫy tay, nhảy múa, ngồi…) : clip Tripo tải khi cần, chơi đè lên tất cả ; đi / nhảy thì dừng
   const DT = { ten: null, a: null, w: 0, lap: true, het: 0, cu: [] };
+  const CH = {};   // động tác của nhóm nhảy (chuoi)
   const N = info.nhay || {};
   const st = { pha: 0, wDi: 0, wChay: 0, wNhay: 0, bay: false, tBay: 0, tNhay: 0, vz: 0, vz0: 0, datLai: -1, sol: 0, solBay: 0 };
   // pieds posés au sol : on mesure la hauteur des orteils au repos, puis on recale le corps à chaque image
@@ -345,9 +346,24 @@ export function construire(lib, cfg, opts = {}) {
         if (c < 0) c *= 1 - 0.7 * st.wChay * st.wDi;
         const dich = trenKhong ? st.solBay : c;
         st.y = st.y == null ? dich : (trenKhong ? lam(st.y, dich, 10, dt) : st.datLai >= 0 ? lam(st.y, dich, 25, dt) : dich);
-        st.sol = c; racine.position.y = st.y;
+        st.sol = c; racine.position.y = st.y - (DT.a ? DT.w * haXuong(DT.a.getClip().name.slice(3), cfg.corps) : 0);
       }
       return dep;
+    },
+    // v33 (anh LE : nhóm nhảy của đêm ca nhạc) : đặt thẳng tư thế từ nhiều động tác trộn nhau, ds = [{ ten, t (giây), w (0…1) }].
+    // Người gọi tính chỗ đứng (nhom_nhay.js) ; trả về true khi mọi clip đã sẵn sàng
+    chuoi(ds, dt) {
+      let W = 0, ha = 0, du = true; for (const k in CH) CH[k].dung = false;
+      for (const d of ds) {
+        let a = CH[d.ten];
+        if (!a) { const c = lib.dongTacXong?.[d.ten]; if (!c) { taiDongTac(lib, d.ten); du = false; continue; }
+          a = CH[d.ten] = mixer.clipAction(adapterClip(c, os, cfg.corps, repos)); a.timeScale = 0; a.play(); }
+        a.time = d.t; a.dung = true; a.setEffectiveWeight(d.w); W += d.w; ha += d.w * haXuong(d.ten, cfg.corps);
+      }
+      for (const k in CH) if (!CH[k].dung) CH[k].setEffectiveWeight(0);
+      for (const k in act) act[k].setEffectiveWeight(k === 'repos' ? Math.max(0, 1 - W) : 0);
+      mixer.update(dt); racine.position.y = 0; racine.position.y = (W < .999 ? (solRepos - basPieds()) * (1 - W) : 0) - ha;
+      return du;
     },
     // v33 : bắt đầu (hoặc thôi : ten = null) một động tác. Clip tải từ lib (taiDongTac), lần đầu hơi chậm.
     dongTac(ten) {
@@ -450,6 +466,9 @@ function luoi30(clip) {
 // ---------- v33 : động tác Tripo (101 động tác có sẵn, một file cho mỗi động tác, chỉ có khung xương) ----------
 export const DONG_TAC_GOC = new URL('./dong_tac/', import.meta.url).href;
 const LAP = /^(dance|swim|sit|wait|standing_relax|play_|jump_rope|sing|sob|cry|scared|frightened|afraid|fold_arms|press-up|cross_body_crunch|warm_up|make_a_call|dig|shovel|surf|climb|clap|cheer|depressed|look_around|swagger|dribble|box_0|idle)/;
+// Ba điệu nhảy của Tripo có gốc cao hơn mặt đất (đo đế giày thấp nhất trong cả clip, theo chiều cao người) : hạ xuống cho chạm đất
+const HA = { dance_02: { garcon: .015, garcon2: .018, fille: .016 }, dance_03: { garcon: .037, garcon2: .043, fille: .040 }, dance_05: { garcon: .086, garcon2: .064, fille: .081 } };
+const haXuong = (ten, corps) => HA[ten]?.[corps] ?? HA[ten]?.garcon ?? 0;
 export const dongTacLap = ten => LAP.test(ten);
 export function taiDongTac(lib, ten) {
   lib.dongTac = lib.dongTac || {};
@@ -477,6 +496,6 @@ export function taiDongTac(lib, ten) {
       return { clip, os, rac, n, duree: clip.duration };
     }
     return { clip, os };
-  }).catch(e => { console.warn('động tác ' + ten + ' :', e); delete lib.dongTac[ten]; return null; });
+  }).then(c => { if (c) (lib.dongTacXong = lib.dongTacXong || {})[ten] = c; return c; }).catch(e => { console.warn('động tác ' + ten + ' :', e); delete lib.dongTac[ten]; return null; });
   return lib.dongTac[ten];
 }

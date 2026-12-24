@@ -192,7 +192,7 @@ export function initTruong(ctx) {
     const q = u.searchParams;
     if (o.k === 'gap') q.set('gap', moi);
     else if (o.k === 'anh') q.set('anh', o.anh);   // anh_chung.js : moLinkAnh
-    else if (o.k === 'ca') { q.set('ca', o.ca); q.set('tu', moi); if (o.lap) q.set('lap', '1'); }   // san_khau.js : moLinkCa
+    else if (o.k === 'ca') { q.set('ca', o.ca); q.set('tu', moi); if (o.lap) q.set('lap', '1'); if (o.nhip) q.set('nhip', o.nhip); }   // san_khau.js : moLinkCa
     else if (o.k === 'moi') { q.set('moi', o.jeu); q.set('tu', moi); }
     else { q.set('vao', o.k + ':' + o.id); q.set('j', o.jeu); q.set('tu', o.tu || moi); }
     if (!/^(ca|anh)$/.test(o.k) || !/^Khách \d+$/.test(MU.nom)) q.set('ten', MU.nom);
@@ -259,11 +259,11 @@ export function initTruong(ctx) {
     essai();
   }
   // link ca nhạc bấm ngay trong tin nhắn : mở tại chỗ, khỏi mở thêm một tab
-  const caTu = q => ({ ca: q.get('ca'), tu: q.get('tu'), lap: q.get('lap') === '1' });
+  const caTu = q => ({ ca: q.get('ca'), tu: q.get('tu'), lap: q.get('lap') === '1', nhip: +q.get('nhip') || 0 });
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin || !/\/v\d+\/$/.test(u.pathname) || !(u.searchParams.get('ca') || u.searchParams.get('anh'))) return; e.preventDefault(); fermerTC(); if (u.searchParams.get('anh')) window.__game?.SK?.AC.moLinkAnh(u.searchParams.get('anh')); else window.__game?.SK?.moLinkCa(caTu(u.searchParams)); });
   function traiterLienArrivee() {
     if (params.get('anh')) { const u = new URL(location.href); for (const k of ['anh', 'tu', 'ten']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.AC.moLinkAnh(params.get('anh')); return; }
-    if (params.get('ca')) { const o = caTu(params), u = new URL(location.href); for (const k of ['ca', 'tu', 'ten', 'lap']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.moLinkCa(o); return; }
+    if (params.get('ca')) { const o = caTu(params), u = new URL(location.href); for (const k of ['ca', 'tu', 'ten', 'lap', 'nhip']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.moLinkCa(o); return; }
     const tu = params.get('tu'), m = params.get('moi'), v = params.get('vao');
     let c = null;
     if (m && JEUX[m] && tu) c = { k: 'moi', jeu: m, tu, ten: params.get('ten') };
