@@ -49,7 +49,7 @@ function chupSan() {   // gọi mỗi khung hình cho đến khi đủ 6 mặt
   }
   const giu = [], dat = (o, v) => { if (o.visible !== v) { giu.push([o, o.visible]); o.visible = v; } }, xaLod = G.U_LOD.uLodR.value;
   for (const c of G.CHUNKS) { const d = SAN.distanceTo(c.c) - c.r; dat(c.mesh, d < 6000 && c.kind !== 'herbe' && !(c.lod === 'pres' && d >= xaLod) && !(c.kind === 'arbre' && !G.PERF.cay)); }
-  for (const e of G.EAUX) dat(e, false);
+  for (const e of [...G.EAUX, ...G.DO_HO.luoi]) dat(e, false);
   for (const o of G.scene.children) if (o.userData.perso) dat(o, false);   // không chụp người chơi
   dat(nhom, false);
   const cu = r.getRenderTarget(), mat = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate;

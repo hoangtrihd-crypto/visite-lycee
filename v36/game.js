@@ -415,6 +415,7 @@ function makeWater(geo, main) {
     cp.setFromMatrixPosition(cam.matrixWorld); P0.set(cp.x, h, cp.z);
     if (fait === numImage && faitPos.equals(cp)) return;   // déjà fait pour cette image et cet œil
     fait = numImage; faitPos.copy(cp);
+    if (hoKhuat(cp)) return;   // v36 : mặt hồ bị nhà che hết, khỏi vẽ lại cảnh cho bóng phản chiếu
     mat.uniforms.uR.value = PERF.refl === 'tat' ? 0 : 1;
     if (cp.y <= h || PERF.refl === 'tat') return;
     // caméra miroir sous le plan de l'eau
@@ -448,7 +449,7 @@ function makeWater(geo, main) {
     // dans le reflet : pas d'eau (sinon l'eau lit l'image qu'elle est en train d'écrire), pas de petits objets ni d'herbe,
     // et en mode « nhẹ » seulement les murs et les arbres proches
     const caches = [];
-    for (const e of EAUX) if (e.visible) { e.visible = false; caches.push(e); }
+    for (const e of [...EAUX, ...DO_HO.luoi]) if (e.visible) { e.visible = false; caches.push(e); }
     const dRefl = PERF.refl === 'nhe' ? 5000 : 9000;
     for (const ch of CHUNKS) if (ch.mesh.visible && (ch.kind === 'herbe' || ch.kind === 'objet' || (ch.kind === 'arbre' && ch.c.distanceTo(cp) - ch.r > dRefl))) { ch.mesh.visible = false; caches.push(ch.mesh); }
     const prevT = r.getRenderTarget(), xr = r.xr.enabled, sm = r.shadowMap.autoUpdate;
@@ -477,6 +478,29 @@ const geoEau = g => {
   geo.computeBoundingSphere(); return geo;
 };
 const EAUX = [];
+// v36 : hỏi card đồ họa xem còn điểm nào của mặt hồ lọt vào khung hình không (occlusion query, có kết quả sau 1-2 khung hình).
+// Đứng trong sân thì nhà che hết mặt hồ, mà vẽ bóng phản chiếu tốn thêm khoảng 1/3 thời gian mỗi khung hình trên Iris Xe.
+const DO_HO = { luoi: [], khuat: 0, anh: -9, pos: new THREE.Vector3(), bo: 0 };
+function hoKhuat(cp) {
+  if (numImage - DO_HO.anh > 2 || DO_HO.pos.distanceTo(cp) > 80) DO_HO.khuat = 0;   // vừa quay lại phía hồ, hoặc nhảy sang chỗ khác : chưa biết, cứ vẽ
+  DO_HO.pos.copy(cp); DO_HO.anh = numImage;
+  const c = DO_HO.khuat > 3; if (c) DO_HO.bo++; return c;
+}
+function doHo(eau) {   // bản sao vô hình của mặt nước, vẽ sau cùng trong các vật đục, chỉ để đếm điểm nhìn thấy
+  const gl = renderer.getContext(); if (!gl.createQuery) return;
+  const m = new THREE.Mesh(eau.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  m.renderOrder = 50; m.name = 'do_ho'; world.add(m); DO_HO.luoi.push(m);
+  let q = null, cho = false, mo = false; m.userData.thay = true;
+  m.onBeforeRender = r => {
+    if (cho && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      cho = false; m.userData.thay = !!gl.getQueryParameter(q, gl.QUERY_RESULT);
+      DO_HO.khuat = DO_HO.luoi.some(x => x.userData.thay) ? 0 : DO_HO.khuat + 1;
+    }
+    if (cho || (r.getRenderTarget() && !r.xr.isPresenting)) return;
+    q ??= gl.createQuery(); gl.beginQuery(gl.ANY_SAMPLES_PASSED, q); mo = true;
+  };
+  m.onAfterRender = () => { if (mo) { gl.endQuery(gl.ANY_SAMPLES_PASSED); mo = false; cho = true; } };
+}
 // v14 : bản nhiều mặt / ít mặt. Chaque sommet connaît le centre de son modèle ; dans le shader, un sommet de la
 // version « pres » est écrasé sur ce centre quand le modèle est à plus de LOD_R de la caméra, et l'inverse pour « loin »
 // (triangles aplatis = rien à dessiner). Les morceaux « pres » entiers sont cachés quand ils sont tous loin.
@@ -554,12 +578,12 @@ function boHo(wy) {
 meta.groups.forEach((g, gi) => {
   if (g.tex === 'R4_WATER') {
     const geo = geoEau(g);
-    const wm = makeWater(geo); world.add(wm); wm.renderOrder = -0.5; EAUX.push(wm);
+    const wm = makeWater(geo); world.add(wm); wm.renderOrder = -0.5; EAUX.push(wm); doHo(wm);
     // v31 : mặt hồ thật (bờ theo OpenStreetMap, đã so với ảnh vệ tinh), 365 m × 726 m, thay cho dải nước kéo tới chân trời
     geo.computeBoundingBox(); const wy = geo.boundingBox.max.y;
     const plan = HO.nuoc.map(p => new THREE.Vector2(p[0], p[1]));
     const far = new THREE.BufferGeometry().setFromPoints(THREE.ShapeUtils.triangulateShape(plan, []).flat().map(i => H2T(plan[i].x, plan[i].y, wy)));
-    far.computeBoundingSphere(); const fm = makeWater(far, wm); fm.material.side = THREE.DoubleSide; world.add(fm); EAUX.push(fm);
+    far.computeBoundingSphere(); const fm = makeWater(far, wm); fm.material.side = THREE.DoubleSide; world.add(fm); EAUX.push(fm); doHo(fm);
     boHo(wy);
     return;
   }
@@ -677,7 +701,8 @@ function majVisibles() {
     if (v) { vus++; tris += ch.mesh.geometry.attributes.position.count / 3; }
   }
   if (window.__lieu) window.__lieu.groupe.visible = PERF.cay;
-  U_LOD.uLodR.value = (+PERF.lod || 50) * 39.37;   // khoảng cách dùng mô hình đầy đủ (Cài đặt → Hiệu năng)
+  const toi = SK?.actif && SK.k > .5;   // v36 (anh LE) : đêm diễn trời tối, cây và đồ vật cách trên 8 m dùng bản nhẹ
+  U_LOD.uLodR.value = (toi ? Math.min(8, +PERF.lod || 50) : +PERF.lod || 50) * 39.37;   // khoảng cách dùng mô hình đầy đủ (Cài đặt → Hiệu năng)
   CULL.vus = vus; CULL.tris = tris;
   // brume : finit avant la limite de tầm nhìn, pour que les morceaux lointains ne disparaissent pas d'un coup
   // (le brouillard de three.js travaille dans le repère de la caméra : divisé par l'agrandissement du rig en VR / đá cầu)
@@ -1880,6 +1905,6 @@ renderer.setAnimationLoop(frame);
 window.__game = { trace, choTrong, SK, HT, TT, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
-  scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
+  scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, DO_HO, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
   GIU, openModal, closeModal, indice, teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },   // nhac.js (v25)
   get playing() { return playing; }, get modal() { return modal; } };   // v20 : pour ghe_da.js
