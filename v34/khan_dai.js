@@ -51,7 +51,7 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
   `;
   const SANG = `uniform vec3 uTroi, uMt, sunC; uniform float kD, kI, lmK;
     // ánh trời vào từ phía sân (f = hướng ra sân), nắng tính riêng từng người, đèn sân khấu nếu có chương trình buổi tối
-    vec3 sang(vec3 n, vec3 f, float nang, vec3 p) { vec3 l = uTroi * kI * (.55 + .45 * max(0.0, dot(n, f)) + .22 * n.y) + sunC * kD * nang * max(0.0, dot(n, uMt)); l *= lmK; if (uSk > 0.0) l = l * uSkT + denSK(p, n); return l; }
+    vec3 sang(vec3 n, vec3 f, float nang, vec3 p) { vec3 l = uTroi * kI * (.55 + .45 * max(0.0, dot(n, f)) + .22 * n.y) + sunC * kD * nang * .72 * max(0.0, dot(n, uMt)); l *= lmK; if (uSk > 0.0) l = l * uSkT + denSK(p, n); return l; }
   `;
   const RA = `\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n`;
   const matNguoi = new THREE.ShaderMaterial({ uniforms: U, fog: false,
