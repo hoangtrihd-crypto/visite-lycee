@@ -24,6 +24,28 @@ vec3 denSK(vec3 p, vec3 n) {
 `;
 const AO = [[0xffffff, 74], [0xf4f7ff, 10], [0xbcd6f2, 7], [0x8fb4e0, 3], [0xf3e6b0, 3], [0xe8a27a, 1], [0x3b3f4a, 1], [0xd9b3c8, 1]];
 
+// ---------- gậy phát sáng và đèn flash điện thoại trong tay khán giả (sân, hành lang, thềm) : 1 lần vẽ ----------
+// U : cần uT, uNhip ; dung : khán giả đứng (hành lang, thềm) hay ngồi (sân). Cao thấp, dài ngắn, nhịp vẫy khác nhau từng người.
+export function taoDenTay(U, max, dung) {
+  const g = new THREE.InstancedBufferGeometry(), uGay = { value: 0 }; g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  for (const a of ['iV', 'iM']) g.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4)); g.instanceCount = 0;
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: U.uT, uNhip: U.uNhip, uGay },
+    vertexShader: `uniform float uT, uNhip, uGay; attribute vec4 iV, iM; varying vec2 vP; varying vec3 vC; varying float vK, vS;
+      float hat(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+      void main() { float s = iM.w, h = hat(s * 5.0 + 1.0), h2 = hat(s * 11.0 + 2.0), h3 = hat(s * 3.0 + 7.0), dt = step(.62, hat(s * 29.0)), y = floor(iV.w) * .01;
+        float g = sin(uT * uNhip * 3.14159 + iV.x * .012 + h * 2.2) * (.32 + .3 * h2) + (h3 - .5) * .35; vec3 c = cameraPosition - iV.xyz; float xa = length(c); c.y = 0.0; vec3 v = normalize(c), r = vec3(v.z, 0.0, -v.x), f = vec3(cos(y), 0.0, -sin(y));
+        float cao = ${dung ? 'mix(1.08, 1.62, h2 * h2 * .6 + h * .4)' : 'mix(.62, 1.12, h2 * .75 + h * h * .25)'}; vec2 q = position.xy; vC = vec3(0.0); vS = 0.0;
+        if (dt < .5) { q *= vec2(.15, mix(.24, .4, h3)); q = mat2(cos(g), -sin(g), sin(g), cos(g)) * q; q.x += .16 + g * .13; q.y += cao; vK = 0.0; float m = fract(s * 17.0); vC = m < .3 ? vec3(.1, 1.0, .5) : m < .55 ? vec3(1.0, .2, .6) : m < .8 ? vec3(.2, .5, 1.0) : vec3(1.0, .8, .15); }
+        else { float t = dot(v, f); vS = smoothstep(-.1, .35, t); float co = mix(.075, .62 + .12 * sin(uT * 3.0 + s * 80.0), vS); q = (q - vec2(0.0, .5)) * vec2(mix(.55, 1.0, vS), 1.0) * co * (1.0 + xa * .00035); if (vS < .5) q = mat2(cos(g), -sin(g), sin(g), cos(g)) * q; q.x += .14 + g * .16; q.y += cao + ${dung ? '.12' : '.2'}; vK = 1.0; vC = mix(vec3(.28, .4, .62), vec3(.93, .96, 1.0), vS); }   // vS = 1 : nhìn thấy đèn flash ; 0 : chỉ thấy màn hình điện thoại
+        vec3 w = iV.xyz + (r * q.x + vec3(0.0, q.y, 0.0) + v * ${dung ? '.1 + f * .3' : '.1'}) * ${M.toFixed(2)}; vP = vec2(position.x * 2.0, position.y * 2.0 - 1.0); vC *= uGay * smoothstep(25.0, 90.0, xa); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
+    fragmentShader: `varying vec2 vP; varying vec3 vC; varying float vK, vS; void main() { vec3 c;
+        if (vK < .5) { float a = smoothstep(1.0, .75, abs(vP.y)), l = exp(-vP.x * vP.x * 40.0) * 1.3 + exp(-vP.x * vP.x * 6.0) * .35 - .02; c = (vC + exp(-vP.x * vP.x * 60.0) * .5 * length(vC)) * max(0.0, l) * a; }
+        else { float d = dot(vP, vP), o = step(max(abs(vP.x), abs(vP.y)), .8), sao = exp(-abs(vP.x) * 26.0 - abs(vP.y) * 3.2) + exp(-abs(vP.y) * 26.0 - abs(vP.x) * 3.2); c = vC * mix(o, (exp(-d * 60.0) * 2.2 + exp(-d * 7.0) * .38 + sao * .55) * smoothstep(1.0, .5, d), vS); }
+        gl_FragColor = vec4(c, 1.0); }` }));
+  mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.visible = false;
+  return { mesh, uGay, xep(ds) { let n = 0; for (const x of ds) if ((x.m[3] * 53) % 1 < .72 && n < max) { g.attributes.iV.array.set(x.v, n * 4); g.attributes.iM.array.set(x.m, n * 4); n++; } g.instanceCount = n; g.attributes.iV.needsUpdate = g.attributes.iM.needsUpdate = true; } };
+}
+
 export async function taoKhanGia({ renderer, scene, patch, goc = '../v33/khan_gia/', nhe = false }) {
   const [b, tex] = await Promise.all([fetch(goc + 'nguoi.bin').then(r => { if (!r.ok) throw new Error('nguoi.bin ' + r.status); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(goc + 'nguoi.jpg')]);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -116,14 +138,8 @@ export async function taoKhanGia({ renderer, scene, patch, goc = '../v33/khan_gi
   const bong = new THREE.Mesh(geoB, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     vertexShader: `attribute vec4 iV; varying vec2 vP; void main() { vP = position.xz * 2.0; gl_Position = projectionMatrix * viewMatrix * vec4(iV.xyz + position * vec3(34.0, 1.0, 34.0) + vec3(0.0, .4, 0.0), 1.0); }`,
     fragmentShader: `varying vec2 vP; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, .55 * (1.0 - smoothstep(.2, 1.0, length(vP)))); }` })); bong.frustumCulled = false; bong.renderOrder = 1; nhom.add(bong);
-  // gậy phát sáng (khi ca nhạc)
-  const geoG = new THREE.InstancedBufferGeometry(); geoG.setAttribute('position', geoXa.attributes.position); geoG.setIndex([0, 1, 2, 0, 2, 3]); themTung(geoG, MAX);
-  const uGay = { value: 0 };
-  const gay = new THREE.Mesh(geoG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...U, uGay },
-    vertexShader: `uniform float uT, uNhip, uGay; attribute vec4 iV, iM; varying vec2 vP; varying vec3 vC; void main() { float g = sin(uT * uNhip * 3.14159 + iV.x * .012 + iM.w) * .5; vec3 v = cameraPosition - iV.xyz; v.y = 0.0; v = normalize(v); vec3 r = vec3(v.z, 0.0, -v.x);
-      vec2 q = position.xy * vec2(.16, .42); q = mat2(cos(g), -sin(g), sin(g), cos(g)) * q; vec3 w = iV.xyz + (r * (q.x + .18 + g * .15) + vec3(0.0, 1.3 + q.y, 0.0) + v * .1) * ${M.toFixed(2)}; vP = vec2(position.x * 2.0, position.y * 2.0 - 1.0);
-      float h = fract(iM.w * 17.0); vC = h < .3 ? vec3(.1, 1.0, .5) : h < .55 ? vec3(1.0, .2, .6) : h < .8 ? vec3(.2, .5, 1.0) : vec3(1.0, .8, .15); vC *= uGay; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
-    fragmentShader: `varying vec2 vP; varying vec3 vC; void main() { float a = smoothstep(1.0, .75, abs(vP.y)), l = exp(-vP.x * vP.x * 40.0) * 1.3 + exp(-vP.x * vP.x * 6.0) * .35 - .02; gl_FragColor = vec4((vC + exp(-vP.x * vP.x * 60.0) * .5 * length(vC)) * max(0.0, l) * a, 1.0); }` })); gay.frustumCulled = false; gay.renderOrder = 3; gay.visible = false; nhom.add(gay);
+  // gậy phát sáng và đèn điện thoại (khi ca nhạc)
+  const den = taoDenTay(U, MAX, false), uGay = den.uGay; nhom.add(den.mesh);
   for (const m of [matNguoi, matGhe, matXa]) patch?.(m);
 
   // ---------- chỗ ngồi ----------
@@ -139,7 +155,7 @@ export async function taoKhanGia({ renderer, scene, patch, goc = '../v33/khan_gi
       return { p: d.p, k, v: [d.p.x, d.p.y, d.p.z, Math.floor(y * 100) + (.42 + rnd() * .14)], m: [mau.r, mau.g, mau.b, .02 + rnd() * .96], d: 0 };
     });
     let n = 0; for (const x of NG) { geoB.attributes.iV.array.set(x.v, n * 4); n++; } geoB.instanceCount = n; geoB.attributes.iV.needsUpdate = true;
-    n = 0; for (const x of NG) if ((x.m[3] * 53) % 1 < .5) { geoG.attributes.iV.array.set(x.v, n * 4); geoG.attributes.iM.array.set(x.m, n * 4); n++; } geoG.instanceCount = n; geoG.attributes.iV.needsUpdate = geoG.attributes.iM.needsUpdate = true;
+    den.xep(NG);
     luc = -9;
   }
   let luc = -9; const cu = new THREE.Vector3(1e9, 0, 0);
@@ -163,7 +179,7 @@ export async function taoKhanGia({ renderer, scene, patch, goc = '../v33/khan_gi
     nhom, U, DICH, rt, get so() { return NG.length; }, xep,
     image(dt, cam) {
       if (!nhom.visible) return; U.uT.value += dt; const k = Math.min(1, dt * 2.5);
-      U.uVo.value += (DICH.vo - U.uVo.value) * k; U.uGio.value += (DICH.gio - U.uGio.value) * k; U.uLac.value += (DICH.lac - U.uLac.value) * k; uGay.value += (DICH.gay - uGay.value) * k; gay.visible = uGay.value > .02;
+      U.uVo.value += (DICH.vo - U.uVo.value) * k; U.uGio.value += (DICH.gio - U.uGio.value) * k; U.uLac.value += (DICH.lac - U.uLac.value) * k; uGay.value += (DICH.gay - uGay.value) * k; den.mesh.visible = uGay.value > .02;
       chiaMuc(cam);
     },
   };

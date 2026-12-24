@@ -169,3 +169,9 @@ Dans `v34/` : la v33 + ☰ → 🎮 Game → 🏅 Hội thao (ou `?hoithao=1`). 
 - `v34/hoi_thao.js` : programme et fenêtre de réglage ; local à chaque navigateur pour l'instant.
 - `v34/khan_dai/nguoi.bin` : 20 silhouettes (6 tenues, 6 postures), refait par `outils/khan_dai/nuong.cjs` (serveur local sur 8123, variable `MESHOPT`). Texture partagée avec `v33/khan_gia/nguoi.jpg`.
 - Lus dans `../v33/` : ciel, animations, bàn giáo viên, lame.
+
+### v34 : la nuit du concert (ca nhạc)
+- `v34/ca_dem.js` : faisceaux de ciel sur les deux tours en brique, feux d'artifice au-dessus du lac. 13 modèles de bombes, 12 types de tableaux de 8 s ; tableau, couleurs, places et instants sont tirés d'une graine = numéro du tableau sur l'horloge partagée, donc tous les spectateurs voient la même chose et aucun tableau ne revient.
+- `v34/khan_dai.js` (public du hội thao) sert aussi au concert : couloirs + perron près de la tour ronde (`THEM`), appelé par `HT.demCa(muc|false)`.
+- `v34/khan_gia.js` `taoDenTay()` : bâtons lumineux bas, hauteurs variées, et flashs de téléphone, communs à la cour et aux couloirs.
+- Boutons du panneau : « 🎆 Pháo hoa » (local) et « 🌊 Ra bờ hồ ngắm ».

@@ -3,7 +3,7 @@
 // Dáng đứng (tì lan can, chống tay, chống cằm, khoanh tay…) nướng sẵn : outils/khan_dai/nuong.cjs → khan_dai/nguoi.bin.
 // Vỗ tay, giơ tay, quay đầu tính trong shader. Tọa độ Hammer (x đông, y bắc, z lên), 1 m = 39,37.
 import * as THREE from 'three';
-import { DEN, DEN_GLSL } from './khan_gia.js';
+import { DEN, DEN_GLSL, taoDenTay } from './khan_gia.js';
 
 const M = 39.37, HUONG = 8, TU = 4, RONG = 1.1, CAO = 2.1, DX = 0.36 * M, R = 1.03;   // R : mặt trên lan can (m)
 // lan can nhìn ra sân : a → b = tâm lan can, n = hướng ra sân, z = mặt sàn (đo trong khối va chạm của bản đồ ; lan can cao 40)
@@ -15,6 +15,10 @@ lan([-1210, 1131], [-64, 1131], 64); lan([-1338, 1131], [-64, 1131], 208); lan([
 lan([-1450, 1048], [-1360, 1124], 208); lan([-1448, 1036], [-1352, 1115], 352);   // góc nối
 lan([-1435, 963], [-1463, 1015], 208); lan([-1423, 966], [-1451, 1020], 352);
 lan([-64, 1108], [-64, 330], 208);                                                 // hành lang trên hội trường
+// đêm ca nhạc (anh LE) : thêm các bạn đứng trên thềm và bậc thềm cạnh cột gạch tròn ; bỏ hành lang ngay sau phông sân khấu
+const SAU_PHONG = LAN[LAN.length - 1], THEM = [];
+{ const c = Math.SQRT1_2, hang = (a, b, n, z) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); THEM.push({ a, d, t: [(b[0] - a[0]) / d, (b[1] - a[1]) / d], n, z, them: true }); };
+  for (const [l, z] of [[0, 65], [30, 65], [58, 65], [-34, 53], [-60, 41]]) { hang([-1310 + l * -c + 4, 870 + l * c], [-1214 - l * c, 966 + l * c], [c, -c], z); hang([-1212 - l, 984], [-1212 - l, 1096], [1, 0], z); } }   // l : lùi vào trong thềm (âm : xuống bậc)
 // màu áo như trong ảnh : phần lớn sơ mi trắng, xen áo khoác vàng, xanh, đen, đỏ
 const AO = [[0xffffff, 50], [0xeef2ff, 8], [0x2b2d35, 9], [0xd9a93a, 6], [0xc9b48a, 4], [0x3f6fb5, 6], [0x8fb4e0, 4], [0xb3202c, 4], [0xd96a86, 2], [0x5a4636, 2]];
 // tóc và da của mẫu bạn nữ hơi xám : tóc đen lại, da ấm lên (ô dưới bên trái của ảnh chung)
@@ -109,16 +113,18 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
     vertexShader: `attribute vec4 iV; varying vec2 vP; void main() { vP = position.xz * 2.0; gl_Position = projectionMatrix * viewMatrix * vec4(iV.xyz + position * vec3(24.0, 1.0, 24.0) + vec3(0.0, .4, 0.0), 1.0); }`,
     fragmentShader: `varying vec2 vP; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, .5 * (1.0 - smoothstep(.2, 1.0, length(vP)))); }` })); bong.frustumCulled = false; bong.renderOrder = 1; nhom.add(bong);
   for (const m of [matNguoi, matXa]) patch?.(m);
+  U.uNhip = { value: 2 }; const den = taoDenTay(U, MAX, true); nhom.add(den.mesh); let demCa = false;
 
   // ---------- chỗ đứng ----------
   let NG = [];
   const TRUOC = T.kieu.map((x, i) => [x, i]).filter(([x]) => x.truoc).map(x => x[1]), SAU = T.kieu.map((x, i) => [x, i]).filter(([x]) => !x.truoc).map(x => x[1]);
-  function xep(muc = 'dong') {
+  function xep(muc = 'dong', ca = false) {
+    demCa = ca;
     let gieo = 20021; const rnd = () => (gieo = (gieo * 16807) % 2147483647) / 2147483647, D = MUC_DONG[muc] || MUC_DONG.dong, tong = AO.reduce((a, x) => a + x[1], 0), mau = new THREE.Color(); NG = [];
     const them = (L, s, lui, ds, lechYaw) => {
       const px = L.a[0] + L.t[0] * s - L.n[0] * lui, py = L.a[1] + L.t[1] * s - L.n[1] * lui, z = L.z;
       if (NG.length >= MAX) return false;
-      if (trace([px, py, z + 24], [px, py, z + 60], [6, 6, 20]).frac < 1 || trace([px, py, z + 24], [px, py, z + 24], [5, 5, 18]).start) return false;   // vướng cột, tường
+      if (trace([px, py, z + (L.them ? 44 : 24)], [px, py, z + 60], [6, 6, 20]).frac < 1 || !L.them && trace([px, py, z + 24], [px, py, z + 24], [5, 5, 18]).start) return false;   // vướng cột, tường
       if (trace([px, py, z + 60], [px + L.n[0] * (lui + 6), py + L.n[1] * (lui + 6), z + 60], [4, 4, 4]).frac < 1) return false;   // cột ngay trước mặt
       const san = trace([px, py, z + 20], [px, py, z - 12], [2, 2, 2]); if (san.frac >= 1) return false;
       let k, thu = 0; do k = ds[Math.floor(rnd() * ds.length)]; while (++thu < 4 && (T.kieu[k].ten === 'nu1' && rnd() < .6 || NG.length && NG[NG.length - 1].k === k));
@@ -131,19 +137,20 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
       NG.push({ p, k, x: px, y: py, z, v: [p.x, p.y, p.z, Math.floor(y * 100) + (.475 + rnd() * .045)], m: [mau.r, mau.g, mau.b, .02 + rnd() * .96], l: [nang, Math.max(-.6, Math.min(.6, K.truoc && K.dang !== 'quay' ? ve * .55 : 0)), K.truoc ? 1 : 0, k], d: 0 });
       return true;
     };
-    for (const L of LAN) {
+    for (const L of ca ? [...LAN.filter(l => l !== SAU_PHONG), ...THEM] : LAN) {
       // nhom > 0 : đứng thành từng nhóm, chỗ đông chỗ vắng
       let s = .22 * M, con = 0, nghi = 0;
       while (s < L.d - .2 * M) {
         if (D.nhom && con <= 0 && nghi <= 0) { if (rnd() < D.nhom) nghi = 1 + rnd() * 4.5 * D.nhom; else con = 2 + Math.floor(rnd() * 5); }
         const b = D.buoc * M * (.88 + rnd() * .26);
         if (nghi > 0) { nghi -= b / M; s += b; continue; }
-        con--; if (rnd() < D.day) them(L, s, DX, TRUOC, .16);
-        if (rnd() < D.sau) them(L, s + b * .5, DX + (.5 + rnd() * .08) * M, SAU, .5);
+        con--; if (L.them) { if (rnd() < .9) them(L, s, (rnd() - .5) * 8, SAU, .8); }
+        else if (rnd() < D.day) them(L, s, DX, TRUOC, .16);
+        if (!L.them && rnd() < D.sau) them(L, s + b * .5, DX + (.5 + rnd() * .08) * M, SAU, .5);
         s += b;
       }
     }
-    NG.forEach((x, i) => geoB.attributes.iV.array.set(x.v, i * 4)); geoB.instanceCount = NG.length; geoB.attributes.iV.needsUpdate = true; luc = -9;
+    NG.forEach((x, i) => geoB.attributes.iV.array.set(x.v, i * 4)); geoB.instanceCount = NG.length; geoB.attributes.iV.needsUpdate = true; den.xep(NG); luc = -9;
   }
   let luc = -9; const cu = new THREE.Vector3(1e9, 0, 0);
   function chiaMuc(cam) {
@@ -167,6 +174,7 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
       if (!nhom.visible) return; U.uT.value += dt; U.uMt.value.copy(H2T(sunDir[0], sunDir[1], sunDir[2])).normalize();
       if (reo > 0) reo -= dt; else if ((dot -= dt) < 0) { dot = 16 + Math.random() * 14; reo = 4 + Math.random() * 3; }
       const k = Math.min(1, dt * 1.6); U.uVo.value += ((reo > 0 ? .5 : .05) - U.uVo.value) * k; U.uGio.value += ((reo > 0 ? .28 : .025) - U.uGio.value) * k;
+      den.uGay.value += ((demCa ? 1 : 0) - den.uGay.value) * k; den.mesh.visible = den.uGay.value > .02;
       chiaMuc(cam);
     },
     // người chơi không đi xuyên qua các bạn : đẩy nhẹ ra khỏi vòng tròn chỗ đứng
