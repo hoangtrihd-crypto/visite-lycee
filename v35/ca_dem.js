@@ -91,58 +91,65 @@ export function taoDem({ scene, H2T, nhe = false }) {
 
   // ---------- pháo hoa ----------
   const O = nhe ? 13 : 26, L = nhe ? 7 : 14, TIA = nhe ? 90 : 170, N = TIA * L, LEN = 14;   // O quả cùng lúc, mỗi quả TIA tia, mỗi tia L đốm nối đuôi ; LEN đốm cho vệt bay lên
-  const n = O * (N + LEN), pos = new Float32Array(n * 3), aS = new Float32Array(n * 4), rr = xucXac(5);
-  for (let o = 0, i = 0; o < O; o++) {
-    for (let t = 0; t < TIA; t++) { const y = 1 - 2 * (t + .5) / TIA, g = t * 2.399963 + (rr() - .5) * .25, q = Math.sqrt(1 - y * y), k = .9 + rr() * .12, h = rr(); for (let l = 0; l < L; l++, i++) { pos.set([Math.cos(g) * q * k, y * k, Math.sin(g) * q * k], i * 3); aS.set([o, t, l / L, h], i * 4); } }
-    for (let l = 0; l < LEN; l++, i++) { pos.set([rr() - .5, rr() - .5, rr() - .5], i * 3); aS.set([o, -1, l / LEN, rr()], i * 4); }
-  }
-  const vec4s = () => Array.from({ length: O }, () => new THREE.Vector4()), UP = { ...U, uP: { value: vec4s() }, uK: { value: vec4s() }, uQ: { value: vec4s() }, uA: { value: vec4s() }, uB: { value: Array.from({ length: O }, () => new THREE.Vector3()) }, uNhe: { value: nhe ? 1.25 : 1 } };
-  for (const p of UP.uP.value) p.w = -99;
-  const KHAI = `uniform float uH, uC, uT; uniform vec4 uP[${O}], uK[${O}], uQ[${O}], uA[${O}]; uniform vec3 uB[${O}];`;   // uP : chỗ nổ, tuổi (< 0 : đang bay lên) ; uK : mẫu, bán kính, giây sáng, hạt ; uQ : rơi, cản, đuôi, nhấp nháy ; uA : màu 1, độ sáng ; uB : màu 2
-  const gP = new THREE.BufferGeometry(); gP.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gP.setAttribute('aS', new THREE.BufferAttribute(aS, 4));
-  const phao = new THREE.Points(gP, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: UP,
-    vertexShader: KHAI + `uniform float uNhe; attribute vec4 aS; varying vec3 vC;
-      float hat(float n) { return fract(sin(n * 91.345) * 47453.5453); }
-      vec3 xoay(vec3 p, float a, float b) { float c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; c = cos(b); s = sin(b); p.xy = mat2(c, -s, s, c) * p.xy; return p; }
+  // Mọi tính toán theo mẫu (hướng từng tia, màu, tách tia…) làm ở đây, một lần lúc phóng, rồi cất vào ảnh số. Shader chỉ còn một công thức chung, không rẽ nhánh :
+  // bản đầu để hết mười ba mẫu trong shader, máy anh LE (Intel Iris Xe, D3D11) mất WebGL ngay khi bật ; bản này chạy ổn trên cùng máy đó.
+  const n = O * N, aS = new Float32Array(n * 4), rr = xucXac(5), CAU = [];
+  for (let t = 0; t < TIA; t++) { const y = 1 - 2 * (t + .5) / TIA, g = t * 2.399963 + (rr() - .5) * .25, q = Math.sqrt(1 - y * y), k = .9 + rr() * .12; CAU.push([Math.cos(g) * q * k, y * k, Math.sin(g) * q * k, rr()]); }
+  for (let o = 0, i = 0; o < O; o++) for (let t = 0; t < TIA; t++) for (let l = 0; l < L; l++, i++) aS.set([o, t, l / L, CAU[t][3]], i * 4);
+  const anh = (w, h) => { const t = new THREE.DataTexture(new Float32Array(w * h * 4), w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
+  const tS = anh(5, O), tD = anh(TIA, O * 2), S = tS.image.data, D = tD.image.data; for (let o = 0; o < O; o++) S[o * 20 + 3] = -99;
+  // tS, mỗi quả 5 ô : [chỗ nổ, tuổi (< 0 : đang bay lên)] [phần đuôi mỗi tia, bán kính, giây sáng, hạt] [rơi, cản, đuôi, nhấp nháy] [màu 1, độ sáng] [màu 2, lách tách]
+  // tD, mỗi tia 2 ô : [hướng, phần nguyên = chỗ trên tia x 100, phần lẻ = pha màu 2] [hướng tách lúc sau, đổi sang màu 2 lúc sau]
+  const DOC = 'uniform highp sampler2D tS, tD; uniform float uH, uC, uT; vec4 o4(int o, int k) { return texelFetch(tS, ivec2(k, o), 0); }\n', UP = { ...U, tS: { value: tS }, tD: { value: tD }, uNhe: { value: nhe ? 1.25 : 1 } };
+  const diem = (ten, kich, data, vs, fs, thuTu) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(data.length / kich * 3), 3)); g.setAttribute('aS', new THREE.BufferAttribute(data, kich)); const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: UP, vertexShader: DOC + vs, fragmentShader: fs })); m.name = ten; m.frustumCulled = false; m.renderOrder = thuTu; nhom.add(m); return m; };
+  const DOM = 'varying vec3 vC; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p, p); gl_FragColor = vec4(vC * max(0.0, exp(-d * 3.2) - .04) * 1.25 + dot(vC, vec3(.4)) * exp(-d * 16.0) * step(d, 1.0), 1.0); }';
+  const CUOI = 'vec4 v = viewMatrix * vec4(w, 1.0); float px = sz * uNhe * uH * projectionMatrix[1][1] * 1.5 / max(10.0, -v.z); s *= min(1.0, px / 2.2 + .15) * step(v.z, -10.0); gl_PointSize = clamp(px, 2.0, 46.0); vC = c * s * uC; gl_Position = s > .003 ? projectionMatrix * v : vec4(2.0, 2.0, 2.0, 1.0); }';
+  const phao = diem('phao', 4, aS, `uniform float uNhe; attribute vec4 aS; varying vec3 vC; float hat(float n) { return fract(sin(n * 91.345) * 47453.5453); }
       void main() {
-        int o = int(aS.x + .5); vec4 P = uP[o], K = uK[o], Q = uQ[o], A = uA[o]; float a = P.w, ty = K.x, t = aS.y, h = aS.w, tia = t / ${TIA}.0, s = 0.0, sz = 32.0; vec3 w = P.xyz, c = A.rgb;
-        gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vC = vec3(0.0);
-        if (t < -.5) {   // vệt sáng bay từ mặt hồ lên
-          if (ty > 8.5 && ty < 9.5 || a > .1 || a < -1.6) return; float u = 1.0 + (a - aS.z * .34) / 1.6; if (u < 0.0 || u > 1.0) return; float e = 1.0 - (1.0 - u) * (1.0 - u);
-          w = vec3(P.x + (K.w - .5) * 500.0 * (1.0 - e), mix(-23.0, P.y, e), P.z + (hat(K.w) - .5) * 700.0 * (1.0 - e)) + position * 40.0 * aS.z; s = (1.0 - aS.z) * .8 * (.7 + .3 * hat(h + floor(uT * 30.0))); c = vec3(1.0, .75, .4); sz = 20.0;
-        } else {
-          if (a < 0.0 || a > K.z) return; float lag = aS.z * Q.z * (1.0 + a * 1.3), b = a - lag; if (b < 0.0) return;
-          vec3 d = position; float R = K.y, k = Q.y, long_ = aS.z;
-          if (ty > 2.5 && ty < 3.5) { float n = mod(t, 9.0), g = n * .698 + K.w * 6.28; d = normalize(vec3(cos(g), .28 + .5 * hat(n + K.w * 9.0), sin(g))) * (1.0 - .1 * h); long_ = (floor(t / 9.0) + aS.z) / ${Math.ceil(TIA / 9)}.0; b = a - long_ * Q.z * 1.4; if (b < 0.0) return; d += position * .035; sz = 42.0 * (1.0 - .6 * long_); }
-          else if (ty > 3.5 && ty < 4.5) { if (tia < .5) { float g = tia * 2.0 * 6.2832; d = xoay(vec3(cos(g), 0.0, sin(g)) * 1.08, K.w * 6.28, .5 + K.w * .5); c = uB[o]; } else d *= .55; }
-          else if (ty > 4.5 && ty < 5.5) { if (mod(t, 2.0) < .5) { d *= .52; c = uB[o]; } }
-          else if (ty > 5.5 && ty < 6.5) { float g = tia * 6.2832; vec2 q = vec2(16.0 * pow(sin(g), 3.0), 13.0 * cos(g) - 5.0 * cos(2.0 * g) - 2.0 * cos(3.0 * g) - cos(4.0 * g)) / 16.0; float y = (K.w - .5) * .6; if (mod(t, 4.0) < .5) { q *= .6; c = uB[o]; } d = vec3(q.x * sin(y), q.y, q.x * cos(y)); }
-          else if (ty > 8.5 && ty < 9.5) { float g = (tia - .5) * 1.5; d = normalize(vec3((h - .5) * .16, 1.0, g)) * (.72 + .3 * hat(t)); }
-          else if (ty > 9.5 && ty < 10.5) { float g = tia * 5.0, i = floor(g), f = fract(g), a0 = i * 1.25664, a1 = a0 + .62832, a2 = a0 + 1.25664; vec2 p0 = vec2(sin(a0), cos(a0)), p1 = vec2(sin(a1), cos(a1)) * .4, p2 = vec2(sin(a2), cos(a2)); vec2 q = f < .5 ? mix(p0, p1, f * 2.0) : mix(p1, p2, f * 2.0 - 1.0); if (mod(t, 5.0) < .5) { q *= .45; c = uB[o]; } d = vec3(0.0, q.y, q.x); }
-          else if (ty > 11.5) { float g = tia * 6.2832 * 3.0 + K.w * 6.28, q = .25 + .75 * tia; d = xoay(vec3(cos(g) * q, (tia - .5) * .5, sin(g) * q), K.w * 9.0, .4); c = mix(c, uB[o], tia); }
-          float e = 1.0 - exp(-k * b); vec3 di = d * R * e; if (ty > 8.5 && ty < 9.5) di = d * R * (1.0 - exp(-k * b)) / k * 1.35;
-          if (ty > 7.5 && ty < 8.5 && b > .75) { float g = floor(h * 4.0) * 1.5708 + K.w * 3.0; vec3 n = normalize(d + .001), x = normalize(cross(n, vec3(.31, .9, .2))), y = cross(n, x); float m = floor(t / 4.0) * 4.0; di += (x * cos(mod(t, 4.0) * 1.5708) + y * sin(mod(t, 4.0) * 1.5708)) * R * .32 * (1.0 - exp(-3.0 * (b - .75))); c = uB[o]; }
-          w += di; w.y -= Q.x * (b / k - e / (k * k));
-          if (ty > 8.5 && ty < 9.5 && w.y < -24.0) return; w.y = max(w.y, -22.0);
-          float u = a / K.z; s = pow(1.0 - u, .85) * 1.25 * mix(1.35, .22, long_) * (1.0 + 2.2 * exp(-a * 7.0)); sz *= mix(1.0, .55, long_);
-          c = mix(c, vec3(1.0), .75 * exp(-a * 6.0)); if (ty > .5 && ty < 1.5) c = mix(c, uB[o], smoothstep(.3, .55, u + long_ * .05)); if (ty < .5) c = mix(c, uB[o], smoothstep(.55, .8, u) * step(.5, K.w));
-          float nh = hat(h * 13.0 + t + floor(uT * (ty > 10.5 && ty < 11.5 ? 9.0 : 22.0) + h * 7.0)); s *= mix(1.0, step(.55, nh) * 2.0, Q.w * smoothstep(.12, .35, u));
-          if (ty > 6.5 && ty < 7.5 && u > .5) { float z = step(.78, hat(t * 3.1 + aS.z * 17.0 + floor(uT * 24.0))); s = z * 1.7 * (1.0 - u) * 1.8; w += (vec3(hat(t + aS.z), hat(t + 2.0 + aS.z), hat(t + 5.0 + aS.z)) - .5) * 260.0; c = mix(vec3(1.0, .95, .85), uB[o], .25); }
-        }
-        vec4 v = viewMatrix * vec4(w, 1.0); if (v.z > -10.0) return; float px = sz * uNhe * uH * projectionMatrix[1][1] * 1.5 / -v.z; s *= min(1.0, px / 2.2 + .15); gl_PointSize = clamp(px, 2.0, 46.0); vC = c * s * A.a * uC; gl_Position = projectionMatrix * v; }`,
-    fragmentShader: 'varying vec3 vC; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p, p), g = exp(-d * 3.2) - .04, l = exp(-d * 16.0); if (g < 0.0) discard; gl_FragColor = vec4(vC * g * 1.25 + dot(vC, vec3(.4)) * l, 1.0); }' }));
-  phao.frustumCulled = false; phao.renderOrder = 2; nhom.add(phao);
+        int o = int(aS.x + .5), t = int(aS.y + .5); vec4 P = o4(o, 0), K = o4(o, 1), Q = o4(o, 2), A = o4(o, 3), B = o4(o, 4), d = texelFetch(tD, ivec2(t, o * 2), 0), d2 = texelFetch(tD, ivec2(t, o * 2 + 1), 0);
+        float a = P.w, h = aS.w, dai = floor(d.w) * .01 + aS.z * K.x, b0 = a - dai * Q.z * (1.0 + a * 1.3), b = max(0.0, b0), u = clamp(a / K.z, 0.0, 1.0), k = Q.y, e = 1.0 - exp(-k * b);
+        vec3 w = P.xyz + (d.xyz * e + d2.xyz * (1.0 - exp(-3.0 * max(0.0, b - .75)))) * K.y; w.y -= Q.x * (b / k - e / (k * k));
+        float s = step(0.0, a) * step(a, K.z) * step(0.0, b0) * step(-24.0, w.y) * pow(1.0 - u, .85) * 1.25 * mix(1.35, .22, dai) * (1.0 + 2.2 * exp(-max(0.0, a) * 7.0));
+        vec3 c = mix(mix(A.rgb, B.rgb, clamp(fract(d.w) * 1.02 + d2.w * smoothstep(.3, .55, u + dai * .05), 0.0, 1.0)), vec3(1.0), .75 * exp(-max(0.0, a) * 6.0));
+        s *= mix(1.0, step(.55, hat(h * 13.0 + aS.y + floor(uT * 15.0 + h * 7.0))) * 2.0, Q.w * smoothstep(.12, .35, u));
+        float r = B.w * step(.5, u), z = step(.78, hat(aS.y * 3.1 + aS.z * 17.0 + floor(uT * 24.0))); s = mix(s, z * 3.0 * (1.0 - u) * step(a, K.z), r); w += (vec3(hat(aS.y + aS.z), hat(aS.y + 2.0 + aS.z), hat(aS.y + 5.0 + aS.z)) - .5) * 260.0 * r; c = mix(c, vec3(1.0, .95, .85), r * .75);
+        s *= A.a; float sz = (K.x < .5 ? 40.0 : 32.0) * mix(1.0, .55, dai); ` + CUOI, DOM, 2);
+  // vệt sáng bay từ mặt hồ lên
+  const aB = new Float32Array(O * LEN * 4); for (let o = 0, i = 0; o < O; o++) for (let l = 0; l < LEN; l++, i++) aB.set([o, l / LEN, rr(), rr()], i * 4);
+  const bay = diem('bay', 4, aB, `uniform float uNhe; attribute vec4 aS; varying vec3 vC; void main() { int o = int(aS.x + .5); vec4 P = o4(o, 0), K = o4(o, 1); float a = P.w, u = 1.0 + (a - aS.y * .34) / 1.6, v0 = 1.0 - clamp(u, 0.0, 1.0), e = 1.0 - v0 * v0;
+        vec3 w = vec3(P.x + (K.w - .5) * 500.0 * (1.0 - e), mix(-23.0, P.y, e), P.z + (fract(K.w * 37.0) - .5) * 700.0 * (1.0 - e)) + (vec3(aS.z, aS.w, fract(aS.z * 7.0)) - .5) * 40.0 * aS.y, c = vec3(1.0, .75, .4); float sz = 20.0, s = step(0.0, u) * step(u, 1.0) * step(a, .1) * step(40.0, P.y) * (1.0 - aS.y) * (.55 + .3 * fract(aS.z * 9.0 + uT * 11.0)); ` + CUOI, DOM, 2);
   // chớp sáng lúc nổ và quầng khói sáng nhẹ
-  const gC = new THREE.BufferGeometry(), sC = new Float32Array(O * 3); for (let o = 0; o < O; o++) sC[o * 3] = o; gC.setAttribute('position', new THREE.BufferAttribute(sC, 3));
-  const chop = new THREE.Points(gC, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: UP,
-    vertexShader: KHAI + 'varying vec3 vC; void main() { int o = int(position.x + .5); vec4 P = uP[o], K = uK[o]; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vC = vec3(0.0); if (P.w < 0.0 || P.w > K.z) return; float phun = step(8.5, K.x) * step(K.x, 9.5), s = (exp(-P.w * 8.0) * .75 + .2 * exp(-P.w * .9)) * mix(1.0, .35, phun); vec4 v = viewMatrix * vec4(P.xyz - vec3(0.0, uQ[o].x * P.w * .12, 0.0), 1.0); if (v.z > -10.0) return; gl_PointSize = clamp(K.y * 2.1 * mix(1.0, .4, phun) * uH * projectionMatrix[1][1] * .5 / -v.z, 8.0, 900.0); vC = mix(uA[o].rgb, vec3(1.0), .35 * exp(-P.w * 8.0)) * s * uC; gl_Position = projectionMatrix * v; }',
-    fragmentShader: 'varying vec3 vC; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p, p); if (d > 1.0) discard; gl_FragColor = vec4(vC * (exp(-d * 5.0) - .0067), 1.0); }' })); chop.frustumCulled = false; chop.renderOrder = 1.9; nhom.add(chop);
+  const chop = diem('chop', 1, Float32Array.from({ length: O }, (_, o) => o), `attribute float aS; varying vec3 vC; void main() { int o = int(aS + .5); vec4 P = o4(o, 0), K = o4(o, 1), Q = o4(o, 2), A = o4(o, 3); float a = max(0.0, P.w), nho = P.y < 40.0 ? .35 : 1.0, s = step(0.0, P.w) * step(P.w, K.z) * (exp(-a * 8.0) * .75 + .2 * exp(-a * .9)) * nho;
+        vec4 v = viewMatrix * vec4(P.xyz - vec3(0.0, Q.x * a * .12, 0.0), 1.0); gl_PointSize = clamp(K.y * 2.1 * nho * uH * projectionMatrix[1][1] * .5 / max(10.0, -v.z), 8.0, 640.0); vC = mix(A.rgb, vec3(1.0), .35 * exp(-a * 8.0)) * s * uC; gl_Position = s > .003 && v.z < -10.0 ? projectionMatrix * v : vec4(2.0, 2.0, 2.0, 1.0); }`,
+    'varying vec3 vC; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p, p); gl_FragColor = vec4(vC * max(0.0, exp(-d * 5.0) - .0067), 1.0); }', 1.9);
+
+  // hướng của từng tia, theo mẫu
+  const bamS = v => { v = Math.sin(v * 91.345) * 47453.5453; return v - Math.floor(v); }, pi2 = Math.PI * 2;
+  const xoay = ([x, y, z], a, b) => { let c = Math.cos(a), s = Math.sin(a); [x, z] = [c * x + s * z, c * z - s * x]; c = Math.cos(b); s = Math.sin(b); return [c * x + s * y, c * y - s * x, z]; };
+  const chuan = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, tich = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function huong(i, ten, hs) {
+    for (let t = 0; t < TIA; t++) {
+      const tia = t / TIA, h = CAU[t][3], c0 = CAU[t]; let d = [c0[0], c0[1], c0[2]], cho = 0, m = 0, d2 = [0, 0, 0], sau = 0;
+      if (ten === 'cuc') sau = 1; else if (ten === 'mauDon') sau = hs > .5 ? 1 : 0;
+      else if (ten === 'dua') { const n = t % 9, g = n * .698 + hs * 6.28; d = chuan([Math.cos(g), .28 + .5 * bamS(n + hs * 9), Math.sin(g)]).map((x, j) => x * (1 - .1 * h) + c0[j] * .035); cho = Math.floor(t / 9) / Math.ceil(TIA / 9); }
+      else if (ten === 'vong') { if (tia < .5) { const g = tia * 2 * pi2; d = xoay([Math.cos(g) * 1.08, 0, Math.sin(g) * 1.08], hs * 6.28, .5 + hs * .5); m = 1; } else d = CAU[Math.floor((tia - .5) * 2 * TIA)].slice(0, 3).map(x => x * .55); }
+      else if (ten === 'haiLop') { if (t % 2 === 0) { d = d.map(x => x * .52); m = 1; } }
+      else if (ten === 'tim') { const g = tia * pi2, y = (hs - .5) * .6; let a = Math.sin(g) ** 3, b = (13 * Math.cos(g) - 5 * Math.cos(2 * g) - 2 * Math.cos(3 * g) - Math.cos(4 * g)) / 16; if (t % 4 === 0) { a *= .6; b *= .6; m = 1; } d = [a * Math.sin(y), b, a * Math.cos(y)]; }
+      else if (ten === 'phun') { const q = .72 + .3 * bamS(t); d = chuan([(h - .5) * .16, 1, (tia - .5) * 1.5]).map(x => x * q); }
+      else if (ten === 'sao') { const g = tia * 5, k = Math.floor(g), f = g - k, a0 = k * 1.25664, p = (a, r) => [Math.sin(a) * r, Math.cos(a) * r], A = f < .5 ? p(a0, 1) : p(a0 + .62832, .4), B = f < .5 ? p(a0 + .62832, .4) : p(a0 + 1.25664, 1), v = f * 2 % 1; let a = A[0] + (B[0] - A[0]) * v, b = A[1] + (B[1] - A[1]) * v; if (t % 5 === 0) { a *= .45; b *= .45; m = 1; } d = [0, b, a]; }
+      else if (ten === 'xoan') { const g = tia * pi2 * 3 + hs * 6.28, q = .25 + .75 * tia; d = xoay([Math.cos(g) * q, (tia - .5) * .5, Math.sin(g) * q], hs * 9, .4); m = tia; }
+      else if (ten === 'chuThap') { const x = chuan(tich(chuan(d), [.31, .9, .2])), y = tich(chuan(d), x), g = t % 4 * Math.PI / 2; d2 = x.map((v, j) => (v * Math.cos(g) + y[j] * Math.sin(g)) * .32); sau = 1; }
+      D.set([...d, Math.round(cho * 100) + m * .98], (i * 2 * TIA + t) * 4); D.set([...d2, sau], ((i * 2 + 1) * TIA + t) * 4);
+    }
+    tD.needsUpdate = true;
+  }
 
   let manNay = null, hang = [], o = 0; const dang = Array(O).fill(null), loe = new THREE.Color(0, 0, 0); let khiNo = null, batPhao = true;
   const cong = h => _c.setHSL(...h);
   function phong(q, T) {
-    const M = MAU[q.ten], i = o; o = (o + 1) % O; dang[i] = { ...q, song: M.song, no: false }; const p = H2T(q.x, q.y, q.z); UP.uP.value[i].set(p.x, p.y, p.z, T - q.T); UP.uK.value[i].set(M.id, q.R, M.song, q.hat); UP.uQ.value[i].set(M.roi, M.can, M.duoi, M.nhay || 0);
-    cong(q.a); UP.uA.value[i].set(_c.r, _c.g, _c.b, M.sang); cong(q.b); UP.uB.value[i].set(_c.r, _c.g, _c.b);
+    const M = MAU[q.ten], i = o, dua = q.ten === 'dua', phun = q.ten === 'phun'; o = (o + 1) % O; dang[i] = { ...q, song: M.song, no: false }; const p = H2T(q.x, q.y, q.z); huong(i, q.ten, q.hat);
+    cong(q.a); const a = [_c.r, _c.g, _c.b]; cong(q.b); const b = [_c.r, _c.g, _c.b];
+    S.set([p.x, p.y, p.z, T - q.T, dua ? 1 / Math.ceil(TIA / 9) : 1, phun ? q.R * 1.35 / M.can : q.R, M.song, q.hat, M.roi, M.can, dua ? M.duoi * 1.4 : M.duoi, M.nhay || 0, ...a, M.sang, ...b, q.ten === 'lachTach' ? 1 : 0], i * 20);
   }
   return {
     nhom, U, loe, dang, get bat() { return batPhao; }, set bat(v) { batPhao = v; if (!v) hang = []; else manNay = null; }, set khiNo(f) { khiNo = f; },
@@ -150,11 +157,11 @@ export function taoDem({ scene, H2T, nhe = false }) {
     image(dt, T, nhip, k, cao) {
       nhom.visible = k > .02; if (!nhom.visible) return; U.uT.value = T % 1000; U.uC.value = k; U.uH.value = cao; U.uNhip.value = nhip; chieuTroi(T % 100000, nhip);
       const i = Math.floor(T / DAI_MAN);
-      if (batPhao && i !== manNay) { const moi = j => manPhao(j).map(q => ({ ...q, T: j * DAI_MAN + q.t })); if (manNay == null || i !== manNay + 1) { hang = [...moi(i - 1), ...moi(i)].filter(q => q.T + MAU[q.ten].song * .6 > T); for (const p of UP.uP.value) p.w = -99; dang.fill(null); } else hang.push(...moi(i)); manNay = i; }
+      if (batPhao && i !== manNay) { const moi = j => manPhao(j).map(q => ({ ...q, T: j * DAI_MAN + q.t })); if (manNay == null || i !== manNay + 1) { hang = [...moi(i - 1), ...moi(i)].filter(q => q.T + MAU[q.ten].song * .6 > T); for (let j = 0; j < O; j++) S[j * 20 + 3] = -99; dang.fill(null); } else hang.push(...moi(i)); manNay = i; }
       while (hang.length && hang[0].T - 1.65 <= T) phong(hang.shift(), T);
       loe.setRGB(0, 0, 0);
-      for (let j = 0; j < O; j++) { const q = dang[j]; if (!q) continue; const a = T - q.T; UP.uP.value[j].w = a; if (a >= 0 && !q.no) { q.no = true; if (a < .5) khiNo?.(q); } if (a > q.song) { dang[j] = null; UP.uP.value[j].w = -99; } else if (a >= 0) { const s = Math.exp(-a * 2.2) * q.R / 2000 * (q.ten === 'phun' ? .4 : 1); cong(q.a); loe.r += (_c.r * .7 + .3) * s; loe.g += (_c.g * .7 + .3) * s; loe.b += (_c.b * .7 + .3) * s; } }
-      phao.visible = chop.visible = dang.some(Boolean);
+      for (let j = 0; j < O; j++) { const q = dang[j]; if (!q) continue; const a = T - q.T; S[j * 20 + 3] = a; if (a >= 0 && !q.no) { q.no = true; if (a < .5) khiNo?.(q); } if (a > q.song) { dang[j] = null; S[j * 20 + 3] = -99; } else if (a >= 0) { const s = Math.exp(-a * 2.2) * q.R / 2000 * (q.ten === 'phun' ? .4 : 1); cong(q.a); loe.r += (_c.r * .7 + .3) * s; loe.g += (_c.g * .7 + .3) * s; loe.b += (_c.b * .7 + .3) * s; } }
+      tS.needsUpdate = true; phao.visible = bay.visible = chop.visible = dang.some(Boolean);
       const m = Math.max(loe.r, loe.g, loe.b); if (m > 1.2) loe.multiplyScalar(1.2 / m);
     },
   };
