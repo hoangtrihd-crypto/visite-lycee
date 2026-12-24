@@ -218,7 +218,8 @@ function veCua(x, b, nan, truoc) {   // ghi khung và các cánh của một c�
     if (!truoc && x.o.loai === 'D' && b === 'gan') ghiBong(x, c);
   });
 }
-function ve() {
+let kDCu = -1;
+function ve() {   // v36 (anh LE) : đang có chương trình trên sân khấu thì mọi cửa, gần hay xa, đều là ảnh
   chupSan(); PC.uPC.value = PC.tPC.value && G.PERF.kinh ? 1 : 0; if (PC.kI) PC.uPCk.value = G.LM.kI.value / PC.kI;
   const now = performance.now(), dt = Math.min(.1, (now - luc) / 1000); luc = now;
   for (const x of VAT) if (x.dich) {
@@ -227,12 +228,13 @@ function ve() {
     if (xong) { x.dich = null; chupLai = true; } xoay(x); moi = true;
   }
   G.camera.getWorldPosition(cam); G.camera.getWorldDirection(huong);
-  const gan = Math.min(XA_GAN, window.__lod?.uLodR.value ?? XA_GAN), coAnh = G.PERF.anh, xaAnh = (+G.PERF.xacua || 50) * M; let dau = '';
+  const gan = Math.min(XA_GAN, window.__lod?.uLodR.value ?? XA_GAN), show = !!G.SK?.ct && G.SK.ct !== 'chup', coAnh = G.PERF.anh || show, xaAnh = (+G.PERF.xacua || 50) * M; let dau = '';
   for (const x of VAT) {
     const d = cam.distanceTo(x.tam), truoc = _q.copy(x.tam).sub(cam).dot(huong);
-    x.muc = truoc < -120 || d > 9000 ? 0 : d < gan ? (d < XA_NAN && G.PERF.nan ? 3 : 2) : coAnh && d > xaAnh && !x.dich ? 4 : 1; dau += x.muc;   // sau lưng thì khỏi vẽ
+    x.muc = truoc < -120 || d > 9000 ? 0 : show ? 4 : d < gan ? (d < XA_NAN && G.PERF.nan ? 3 : 2) : coAnh && d > xaAnh && !x.dich ? 4 : 1; dau += x.muc;   // sau lưng thì khỏi vẽ
   }
-  if (coAnh && (chupLai || Math.abs(G.LM.kD.value - ANH.kD) > .15) && dau.includes('4')) chupCua();   // nắng đổi (hoàng hôn) thì cũng chụp lại
+  const kD = G.LM.kD.value, yen = show && kD === kDCu && Math.abs(kD - ANH.kD) > .01; kDCu = kD;   // yen : trời vừa tối hẳn, chụp lại lần cuối cho đúng ánh sáng
+  if (coAnh && (chupLai || yen || Math.abs(kD - ANH.kD) > .15) && dau.includes('4')) chupCua();   // nắng đổi (hoàng hôn) thì cũng chụp lại
   ANH.uSang.value = G.LM.kI.value / ANH.kI;
   if (dau === dauCu && !moi) return; dauCu = dau; moi = false;
   for (const k in PHAN) PHAN[k].count = 0; bongDat.count = ANH.im.count = 0;
