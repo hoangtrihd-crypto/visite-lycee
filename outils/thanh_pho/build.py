@@ -9,7 +9,9 @@ T=Transformer.from_crs(4326,CRS,always_xy=True); U=Transformer.from_crs(CRS,3264
 arr=lambda gs: shapely.transform(gs,lambda c: np.column_stack(T.transform(c[:,0],c[:,1])))
 zone=arr(np.array([Polygon(json.load(open(D+'zone.json')))]))[0].buffer(0)
 # --- roads
-DEF={'trunk':(12,20),'primary':(10.5,15),'secondary':(9,13),'tertiary':(7.5,9)}
+# phố nhỏ : chỉ quanh trường (RNHO mét, gốc = trường)
+RNHO=900; NHO={'residential':(4.5,5.5),'living_street':(4,4.5),'unclassified':(5,6)}
+DEF={**NHO,'trunk':(12,20),'primary':(10.5,15),'secondary':(9,13),'tertiary':(7.5,9)}
 seg=[s for s in pq.read_table(D+'segment.parquet').to_pylist() if s['class'] in DEF]
 G=arr(shapely.from_wkb([s['geometry'] for s in seg]))
 b=pq.read_table(D+'building.parquet',columns=['id','geometry','sources','names','num_floors']).to_pylist()
@@ -17,7 +19,7 @@ BG=arr(shapely.from_wkb([x['geometry'] for x in b])); ok=shapely.intersects(BG,z
 b=[x for x,o in zip(b,ok) if o]; BG=BG[ok]; BT=STRtree(BG); print('buildings in zone',len(b))
 roads=[]; nw=collections.Counter()
 for s,g in zip(seg,G):
-  c=g.intersection(zone)
+  c=g.intersection(zone.intersection(Point(0,0).buffer(RNHO,quad_segs=24)) if s['class'] in NHO else zone)
   if c.is_empty: continue
   one=any((r.get('access_type')=='denied' and (r.get('when') or {}).get('heading')=='backward') for r in s['access_restrictions'] or [])
   w=DEF[s['class']][0 if one else 1]
@@ -30,7 +32,7 @@ for s,g in zip(seg,G):
     if l.length>12:
       P=shapely.line_interpolate_point(l,np.arange(3,l.length-2,6)); 
       i,d=BT.query_nearest(P,return_distance=True,all_matches=False)
-      free=np.percentile(d,12); w2=max(.75*w,min(w,2*free-3)); nw['narrowed']+=w2<w-.5
+      free=np.percentile(d,12); w2=max(4.5 if s['class']!='living_street' else 3.5,min(w,2*free-.6)) if s['class'] in NHO else max(.75*w,min(w,2*free-3)); nw['narrowed']+=w2<w-.5
     else: w2=w
     roads.append(dict(l=l,w=w2,c=s['class'],n=(s['names'] or {}).get('primary'),one=one,i=s['id']))
 print('roads',len(roads),sum(r['l'].length for r in roads)/1000,nw)
@@ -42,7 +44,7 @@ for k,r in enumerate(roads):
   if not len(t): continue
   p=shapely.get_coordinates(shapely.line_interpolate_point(l,t)); q=shapely.get_coordinates(shapely.line_interpolate_point(l,np.minimum(t+.5,l.length))); q0=shapely.get_coordinates(shapely.line_interpolate_point(l,np.maximum(t-.5,0)))
   v=q-q0; v/=np.linalg.norm(v,axis=1)[:,None]+1e-9; n=np.column_stack([-v[:,1],v[:,0]])
-  for sg in(1,-1): o.append(p); e.append(p+sg*n*(r['w']/2+45)); rid+= [k]*len(p)
+  for sg in(1,-1): o.append(p); e.append(p+sg*n*(r['w']/2+(18 if r['c'] in NHO else 45))); rid+= [k]*len(p)
 o=np.vstack(o);e=np.vstack(e);rid=np.array(rid)
 rays=shapely.linestrings(np.stack([o,e],1)); ri,bi=BT.query(rays,predicate='intersects')
 d=shapely.distance(shapely.points(o[ri]),shapely.intersection(rays[ri],BG[bi]))
