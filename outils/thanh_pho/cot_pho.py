@@ -72,7 +72,27 @@ VAO=[]      # dây vào nhà : cột gần nhất, cùng bên tối đa 24 m, kh
 for l,b,o,X,w in NHA:
   Q=[(math.hypot(C[i][1]-X[0],C[i][2]-X[1])/M,i) for i in H]; Q=[(d,i) for d,i in Q if d<(24 if (R[i]['ben']=='tây')==(b>0) else 13)]
   if Q: d,i=min(Q); c=HT.interpolate(l*M); v=(X-np.array([c.x,c.y])); v/=np.hypot(*v); Y=X-v*.05*M; VAO.append([i,round(Y[0]),round(Y[1]),4.1+(int(l*7)%5)*.12])
+# ---- vạch sơn Quang Trung, đọc trên ảnh 040, 048, 049, 064, 077 và góc Trần Hưng Đạo : mép đường trắng, tim đường vàng đứt, vạch sang đường, ô giảm tốc vàng
+SON=dict(t=[],v=[])
+def o_son(m,s0,s1,a,b):      # hình bình hành : dọc phố s0 → s1 (đơn vị map), ngang a → b (mét tính từ tim ; bên trái dương), chia khúc 4 m để theo đường cong
+  n=max(1,math.ceil((s1-s0)/160))
+  for i in range(n):
+    u,v=s0+(s1-s0)*i/n,s0+(s1-s0)*(i+1)/n; f=lambda s,o:QT.diem(s,noi(QT.c['tim'],s)+o); SON[m].append([round(w,1) for q in(f(u,a),f(v,a),f(v,b),f(u,b)) for w in q])
+W=QT.c['long']; NGA=[(3880,4520),(7430,7880)]; QUA=[810,3900,4500,7440,7870]; DAU,CUOI=760,11640      # hai ngã tư ; vạch sang đường
+for a,b in zip([DAU]+[e for _,e in NGA],[e for e,_ in NGA]+[CUOI]):
+  for q in(1,-1): x=sorted((q*(W-.4),q*(W-.55))); o_son('t',a,b,*x)
+o_son('t',7430,7880,-(W-.4),-(W-.55))      # Đô Lương chỉ có ở phía tây
+for s in QUA:
+  o=-W+.75
+  while o+.4<W-.6: o_son('t',s-60,s+60,o,o+.4); o+=1
+o_son('v',900,1500,-.08,.08); s=1620
+while s<CUOI-60:
+  if not any(a-90<s<b+30 for a,b in NGA) and not any(abs(s-c)<110 for c in QUA): o_son('v',s,s+60,-.08,.08)
+  s+=60+177
+for c,a,b in((3330,-W+.7,W-.7),(5420,.25,W-.7)):      # ô vạch ngang giảm tốc trước số 29 và 38
+  for i in range(6): o_son('v',c+i*32,c+i*32+5,a,b)
+  for o in(a,b-.12): o_son('v',c,c+165,o,o+.12)
 print('HBT',[(C[i][1],C[i][2]) for i in H])
-json.dump(dict(cot=C,day=D,nha=VAO),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
+json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))

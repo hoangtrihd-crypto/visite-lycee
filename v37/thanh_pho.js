@@ -195,6 +195,10 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
       du = (du + L) % D2; } }
     const m = vl(new THREE.MeshBasicMaterial(), .9, -1); m.userData.mau = new THREE.Color('#d8d4c8'); phang(a, PHO + .5, m); }
 
+  for (const [k, mau] of [['t', '#b7b5ae'], ['v', '#b8944a']]) if (COT?.son?.[k]?.length) {   // vạch sơn từng phố đo trên ảnh (cot_pho.py) : t trắng, v vàng
+    const a = []; for (const q of COT.son[k]) a.push(q[0], q[1], q[2], q[3], q[4], q[5], q[0], q[1], q[4], q[5], q[6], q[7]);
+    for (let i = 0; i < a.length; i += 6) if ((a[i + 2] - a[i]) * (a[i + 5] - a[i + 1]) - (a[i + 3] - a[i + 1]) * (a[i + 4] - a[i]) < 0) [a[i + 2], a[i + 3], a[i + 4], a[i + 5]] = [a[i + 4], a[i + 5], a[i + 2], a[i + 3]];
+    const m = vl(new THREE.MeshBasicMaterial(), .9, -1); m.userData.mau = new THREE.Color(mau); phang(a, PHO + .5, m); }
   for (const m of dungCanhNong(CN, vl, maxAniso)) { nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); }
 
   // đất ngoài rìa thành phố, chỉ thấy khi nhìn từ trên cao
