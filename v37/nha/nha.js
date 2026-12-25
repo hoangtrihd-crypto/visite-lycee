@@ -16,13 +16,18 @@ export function moKhoi(sang) {
   const P = [], M1 = [], M2 = [], U = [], I = [], C = [];
   const b = { chu: C, anh: [], xe: [], doi: null, l: (t, c) => b.doi ? b.doi(t, c) : t, k: 1, toi: null, goc: [0, 0, 0], rs: [1, 0, 0], ro: [0, 0, 1], tl: 1,
     datKhung(goc, rs, ro, tl) { Object.assign(b, { goc, rs, ro, tl }); },
-    ra: (s, z, o) => [b.goc[0] + (b.rs[0] * s + b.ro[0] * o) * b.tl, b.goc[1] + z * b.tl, b.goc[2] + (b.rs[2] * s + b.ro[2] * o) * b.tl],
+    ra: (s, z, o) => { const p = [b.goc[0] + (b.rs[0] * s + b.ro[0] * o) * b.tl, b.goc[1] + z * b.tl, b.goc[2] + (b.rs[2] * s + b.ro[2] * o) * b.tl]; return b.cong ? b.cong.uon(p) : p; },
+    cong: null,   // mặt tiền uốn theo góc phố, xem uonCong ; cac = các lát cắt đứng trên lưới chung để các mặt liền nhau
+    cac(A, B) { const f = q => b.cong.s([b.goc[0] + (b.rs[0] * q[0] + b.ro[0] * q[2]) * b.tl, 0, b.goc[2] + (b.rs[2] * q[0] + b.ro[2] * q[2]) * b.tl]), a = f(A), e = f(B), d = e - a, t = [0], g = .6; if (Math.abs(d) > g * .5) for (let k = Math.floor(Math.min(a, e) / g) + 1; k * g < Math.max(a, e) - .02; k++) { const v = (k * g - a) / d; if (v > .02 && v < .98) t.push(v); } return [...t.sort((x, y) => x - y), 1]; },
     // bốn góc ngược chiều kim đồng hồ khi nhìn từ ngoài ; vl = [vật liệu, màu, màu phụ] ; uv : null = trải theo mét
-    mat(A, B, D, E, [l, c1, c2], uv, sm = 1) {
+    mat(A, B, D, E, [l, c1, c2], uv, sm = 1, lat) {
+      if (b.cong && !lat) {
+        const tr = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), doc = Math.abs(B[0] - A[0]) + Math.abs(D[0] - E[0]) < Math.abs(E[0] - A[0]) + Math.abs(D[0] - B[0]), t = doc ? b.cac(A, E) : b.cac(A, B);
+        if (t.length > 2) { for (let i = 0; i + 1 < t.length; i++) { const [p, q] = [t[i], t[i + 1]], cat = ([a, e, d, c]) => doc ? [tr(a, c, p), tr(e, d, p), tr(e, d, q), tr(a, c, q)] : [tr(a, e, p), tr(a, e, q), tr(c, d, q), tr(c, d, p)]; b.mat(...cat([A, B, D, E]), [l, c1, c2], uv && cat(uv), sm, 1); } return; } }
       const l0 = l; l = b.l(l, c1); if (l !== l0 && l !== 'son' && uv && HINH[l0]?.[1]) uv = null; const V = VAT[l]; if (V) c1 = V[2] ? c1 || V[2] : '#ffffff';
       let ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2]; const vx = E[0] - A[0], vy = E[1] - A[1], vz = E[2] - A[2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz); if (L < 1e-7) return; nx /= L; ny /= L; nz /= L;
-      const lop = LOP(l), a = mau3(c1), d = c2 ? mau3(c2) : a, h = HINH[l === 'son' ? 'tron' : l] || HINH.tron, [mx, mz] = b.uon ? b.uon((A[0] + B[0] + D[0] + E[0]) / 4, nx, nz) : [nx, nz], S = sang(b.rs[0] * mx + b.ro[0] * mz, ny, b.rs[2] * mx + b.ro[2] * mz), k0 = P.length / 3;
+      const lop = LOP(l), a = mau3(c1), d = c2 ? mau3(c2) : a, h = HINH[l === 'son' ? 'tron' : l] || HINH.tron, [ma, mb] = b.uon ? b.uon((A[0] + B[0] + D[0] + E[0]) / 4, nx, nz) : [nx, nz], [mx, mz] = b.cong ? b.cong.quay(b.goc, b.rs, b.ro, b.tl, (A[0] + D[0]) / 2, (A[2] + D[2]) / 2, ma, mb) : [ma, mb], S = sang(b.rs[0] * mx + b.ro[0] * mz, ny, b.rs[2] * mx + b.ro[2] * mz), k0 = P.length / 3;
       if (!uv && h[0]) { const lu = Math.hypot(ux, uy, uz) || 1; ux /= lu; uy /= lu; uz /= lu; const wx = ny * uz - nz * uy, wy = nz * ux - nx * uz, wz = nx * uy - ny * ux, to = l0 === 'hong' && V ? 1.8 : 1, th = (h[1] || 1) * to; uv = [A, B, D, E].map(q => [(q[0] * ux + q[1] * uy + q[2] * uz) / h[0] / to, (q[0] * wx + q[1] * wy + q[2] * wz) / th]); }
       if (uv && b.tangZ && l[0] === 's' && l[1] === '_' && Math.abs(ny) < .3) { const [y0, y1] = b.tangZ, u0 = (b.hat || 0) * .137 % 1; uv = [A, B, D, E].map((q, i) => [uv[i][0] + u0, kep((q[1] - y0) / (y1 - y0), 0, 1)]); }   // vết bẩn theo chiều cao tầng
       uv ||= [[0, 0], [1, 0], [1, 1], [0, 1]]; if (!h[1]) { const e = V ? .018 : .006, g = v => kep(v, e, 1 - e); uv = uv.map(([x, y]) => [V && !h[0] && !uv.some(q => q[0] > 1) ? g(x) : x, g(y)]); }   // hình một lần : không để mép trên dính mép dưới
@@ -42,10 +47,10 @@ export function moKhoi(sang) {
     tam(s0, s1, z0, z1, o, m, uv, sm) { b.mat([s0, z0, o], [s1, z0, o], [s1, z1, o], [s0, z1, o], m, uv, sm); },   // tấm đứng nhìn ra phố
     tru(s, o, z0, z1, r, m, n = 8) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, e = (i + 1) / n * 6.2832; b.mat([s + Math.sin(a) * r, z0, o + Math.cos(a) * r], [s + Math.sin(e) * r, z0, o + Math.cos(e) * r], [s + Math.sin(e) * r, z1, o + Math.cos(e) * r], [s + Math.sin(a) * r, z1, o + Math.cos(a) * r], m); } },
     // chữ : để vào danh sách, vẽ chung một tờ (xem veChu)
-    viet(A, B, D, E, t) { C.push({ q: [A, B, D, E].map(q => b.ra(...q)), w: Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), h: Math.hypot(E[0] - A[0], E[1] - A[1], E[2] - A[2]), ...t }); },
+    viet(A, B, D, E, t) { const chia = b.cong && b.cac(A, B).map(k => [k, b.ra(...A.map((v, i) => v + (B[i] - v) * k)), b.ra(...E.map((v, i) => v + (D[i] - v) * k))]); C.push({ chia, q: [A, B, D, E].map(q => b.ra(...q)), w: Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), h: Math.hypot(E[0] - A[0], E[1] - A[1], E[2] - A[2]), ...t }); },
     // ảnh chụp nguyên màu : vào danh sách, vẽ chung một lần (xem veAnh) ; n = lặp ngang mấy lần, lật xen kẽ
     hinh4(G, ten, sm = 1) { const u = G[1].map((v, i) => v - G[0][i]), v = G[3].map((v, i) => v - G[0][i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(b.rs[0] * n[0] / L + b.ro[0] * n[2] / L, n[1] / L, b.rs[2] * n[0] / L + b.ro[2] * n[2] / L).map(q => q * sm); b.anh.push({ ten, lat: 0, q: G.map(q => b.ra(...q)), S: G.map(() => S) }); },   // tấm ảnh nghiêng (mái bạt)
-    hinh(s0, s1, z0, z1, o, ten, n = 1) { const S = sang(b.ro[0], 0, b.ro[2]); for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, e = s0 + (s1 - s0) * (i + 1) / n, G = [[a, z0, o], [e, z0, o], [e, z1, o], [a, z1, o]]; b.anh.push({ ten, lat: i & 1, q: G.map(q => b.ra(...q)), S: G.map(q => { const k = b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1); return S.map(v => v * k); }) }); } },
+    hinh(s0, s1, z0, z1, o, ten, n = 1) { const S = sang(b.ro[0], 0, b.ro[2]); for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, e = s0 + (s1 - s0) * (i + 1) / n; if (b.cong) { const t = b.cac([a, z0, o], [e, z0, o]); for (let j = 0; j + 1 < t.length; j++) { const [x, y] = [t[j], t[j + 1]].map(k => a + (e - a) * k), G = [[x, z0, o], [y, z0, o], [y, z1, o], [x, z1, o]], [mx, mz] = b.cong.quay(b.goc, b.rs, b.ro, b.tl, (x + y) / 2, o, 0, 1), S = sang(b.rs[0] * mx + b.ro[0] * mz, 0, b.rs[2] * mx + b.ro[2] * mz); b.anh.push({ ten, lat: i & 1, u: [t[j], t[j + 1]], q: G.map(q => b.ra(...q)), S: G.map(q => { const k = b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1); return S.map(v => v * k); }) }); } continue; } const G = [[a, z0, o], [e, z0, o], [e, z1, o], [a, z1, o]]; b.anh.push({ ten, lat: i & 1, q: G.map(q => b.ra(...q)), S: G.map(q => { const k = b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1); return S.map(v => v * k); }) }); } },
     // tường có lỗ : lo = [[s0, s1, z0, z1]…]
     tuong(s0, s1, z0, z1, o, m, lo = [], day = .18) {
       const X = [...new Set([s0, s1, ...lo.flatMap(l => [l[0], l[1]])])].filter(s => s >= s0 && s <= s1).sort((a, c) => a - c);
@@ -54,6 +59,16 @@ export function moKhoi(sang) {
     } };
   b.xong = () => ({ pos: new Float32Array(P), m1: new Uint8Array(M1), m2: new Uint8Array(M2), uv: new Float32Array(U), idx: P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I) });
   return b;
+}
+
+// nhà góc phố có mặt tiền uốn cong : dựng nhà thẳng rồi uốn. f = điểm mặt tiền đi từ trái sang phải khi nhìn từ ngoài phố, sau = [góc sau trái, góc sau phải] (toạ độ hình), sâu = độ sâu lúc còn thẳng (m)
+export function uonCong(goc, u, r, tl, f, sau, sau_m) {
+  const D = [0], n = f.length; for (let i = 1; i < n; i++) D.push(D[i - 1] + Math.hypot(f[i][0] - f[i - 1][0], f[i][1] - f[i - 1][1]) / tl); const w = D[n - 1];
+  const doan = s => { let i = 0; while (i < n - 2 && D[i + 1] < s) i++; const k = (s - D[i]) / (D[i + 1] - D[i]); return [i, k]; }, tt = i => { const a = f[Math.max(0, i - 1)], b = f[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const tiep = s => { const [i, k] = doan(s), e = kep(k, 0, 1), a = tt(i), b = tt(i + 1), v = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e], l = Math.hypot(...v); return [v[0] / l, v[1] / l]; }, S = p => ((p[0] - goc[0]) * u[0] + (p[2] - goc[2]) * u[2]) / tl;
+  return { w, s: S,
+    uon(p) { const s = S(p), o = ((p[0] - goc[0]) * r[0] + (p[2] - goc[2]) * r[2]) / tl, [i, k] = doan(s), P = [f[i][0] + (f[i + 1][0] - f[i][0]) * k, f[i][1] + (f[i + 1][1] - f[i][1]) * k], t = tiep(s); if (o >= 0) return [P[0] - t[1] * o * tl, p[1], P[1] + t[0] * o * tl]; const q = s / w, e = -o / sau_m; return [0, 1].map(j => P[j] + (sau[0][j] + (sau[1][j] - sau[0][j]) * q - P[j]) * e).flatMap((v, j) => j ? [p[1], v] : [v]); },
+    quay(g, rs, ro, m, s, o, nx, nz) { const t = tiep(S([g[0] + (rs[0] * s + ro[0] * o) * m, 0, g[2] + (rs[2] * s + ro[2] * o) * m])), c = t[0] * u[0] + t[1] * u[2], d = t[0] * r[0] + t[1] * r[2]; return [nx * c - nz * d, nz * c + nx * d]; } };
 }
 
 // ---- đường viền ban công : điểm [s, o], đi từ trái sang phải
@@ -575,6 +590,7 @@ export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
   const veHet = () => { g.clearRect(0, 0, rong, cao); for (const { t, x, y, w, h } of xep) veTam(g, t, x, y, w, h, HINH_BIEN); }; veHet();
   for (const e of xep) { const { t, y, h } = e, x0 = e.x, w0 = e.w;
     const [A, B, C, D] = t.q, u = B.map((v, i) => v - A[i]), v = D.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(n[0] / L, n[1] / L, n[2] / L), uv = [[x0 + .5, y + h - .5], [x0 + w0 - .5, y + h - .5], [x0 + w0 - .5, y + .5], [x0 + .5, y + .5]].map(([a, b]) => [a / rong, 1 - b / cao]);
+    if (t.chia) { for (let i = 0; i + 1 < t.chia.length; i++) { const [a, a0, a1] = t.chia[i], [c, c0, c1] = t.chia[i + 1], X = k => uv[0][0] + (uv[1][0] - uv[0][0]) * k, W = [[a0, X(a), uv[0][1]], [c0, X(c), uv[0][1]], [c1, X(c), uv[2][1]], [a1, X(a), uv[2][1]]]; for (const k of [0, 1, 2, 0, 2, 3]) { P.push(...W[k][0]); U.push(W[k][1], W[k][2]); M.push(...S.map(v => Math.min(255, v * 255 * .95))); } } continue; }
     for (const k of [0, 1, 2, 0, 2, 3]) { P.push(...t.q[k]); U.push(...uv[k]); M.push(...S.map(v => Math.min(255, v * 255 * .95))); } }
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; if (!CHU_XONG) taiChu.then(() => { veHet(); tx.needsUpdate = true; document.dispatchEvent(new Event('nha_hinh')); }); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(M), 3, true)); geo.computeBoundingSphere();
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
@@ -585,7 +601,7 @@ const TOS = []; export const tachAnh = ds => Array.from({ length: TO_ANH2.length
 export function veAnh(ds, maxAniso = 4) {
   if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = TOS[to]; if (!TO) { TO = TOS[to] = new THREE.TextureLoader().load(new URL(to ? TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, () => document.dispatchEvent(new Event('nha_hinh'))); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; }
   const n = ds.length, P = new Float32Array(n * 12), U = new Float32Array(n * 8), M = new Uint8Array(n * 12), I = new Uint32Array(n * 6);
-  ds.forEach(({ q, ten, S, lat }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [u0, u1] = lat ? [e, a] : [a, e]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set([u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
+  ds.forEach(({ q, ten, S, lat, u: cat }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [v0, v1] = lat ? [e, a] : [a, e], [u0, u1] = cat ? cat.map(k => v0 + (v1 - v0) * k) : [v0, v1]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set([u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(M, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TO, vertexColors: true, ...(to ? { alphaTest: .5, side: THREE.DoubleSide } : {}), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
 }

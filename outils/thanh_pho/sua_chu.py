@@ -33,6 +33,7 @@ def bien32(I):   # biển sơn tường nhà 32 : nền giữ vết ố, chữ t
 SUA={
  'Q11B':[('xoa',(465,944,620,976),'p'),('chu',(41,1089,198,1108),'11B QUANG TRUNG','montserrat','#d6a856')],
  'Q12A':[('chu',(62,1416,166,1443),'May Skin','oswald','#26282a'),('chu',(250,1416,350,1441),'0987 689','oswald','#26282a'),('chu',(433,1414,606,1444),'12A Quang Trung','oswald','#26282a'),('chu',(68,1484,558,1510),'MAKEUP - SKINCARE - HEALTHCARE','montserrat','#35302a'),('chu',(588,1620,613,1644),'12A','oswald','#33363a')],
+ 'Q2':[('xoa',(863,714,878,872),'n'),('xoa',(812,659,923,721))],
  'Q10':[('chu',(411,1120,456,1146),'GAP','slab','#20201e')],
  'Q15B':[('chu',(36,898,270,926),'Add: 15B Quang Trung','oswald','#2c2a26','trai'),('chu',(36,929,214,952),'Tel: 0934 255 220','oswald','#2c2a26','trai'),('chu',(530,911,750,938),'Fanpage: pingponggift','oswald','#2c2a26')],
  'Q17':[('chu',(12,1561,95,1580),'Quang Trung','montserrat','#dcdad2')],

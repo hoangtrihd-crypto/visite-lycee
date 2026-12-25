@@ -86,3 +86,8 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - Nhập ảnh : `python3 chatgpt.py nhap <thư mục> quang_trung_10_mat_tien_sau=Q10_tuong quang_trung_10_lan_can_nen_trang=Q10_lc quang_trung_10_ban_cong_phan_dac=Q10_dac …`
 - Thêm một dòng trong `cg_nha.py` (bề rộng, các hàng cắt, cao từng tầng, ban công), rồi `python3 chatgpt.py <v37/nha> xem.jpg` : ghi anh2.webp, anh3.webp…, anh2.js (`TO_ANH2` : danh sách tờ ảnh) và mau_cg.js (mẫu nhà `cg_<mã>`, có ngay trong trang sửa nhà).
 - Trong bảng phố (quang_trung.mjs) đổi thông số nhà thành `mau('cg_<mã>', 1)`, chạy lại `node quang_trung.mjs <v37>`.
+
+## Góc phố cong và chiều cao tầng (26/12/2026)
+- `goc_do.json` : bó vỉa từng góc phố (đo trên ảnh nắn xuống mặt đất hoặc ĐOÁN, xem `nguon`, `sai_so_m`) ; `via.py` bo góc theo đó và báo « nhà lấn đường ». Chưa áp dụng cho Nguyễn Văn Tố / Canh Nông / Đoàn Thị Điểm (phải dời cả phố).
+- Nhà uốn cong : tham số `cong: { f, s }` trong bảng nhà (f = mặt tiền trái → phải nhìn từ phố, s = hai góc sau) ; `goc_nha.py` tính sẵn cho nhà góc thẳng cạnh (`goc_nha.json`) ; `uonCong` trong `nha.js` uốn cả tường, ảnh, chữ, lan can.
+- `tang.mjs` : chiều cao tầng theo loại nhà cho nhà chưa đo ; Hai Bà Trưng chạy `node tang.mjs v37`.

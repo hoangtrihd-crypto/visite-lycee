@@ -5,7 +5,7 @@ import { taiCanhNong, dungCanhNong, langTru } from './canh_nong.js';
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
 import { taiCot, khoiCot, dungCot } from './cot.js';
 import { veXe } from './nha/xe_dung.js';
-import { moKhoi, dungNha, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
+import { moKhoi, dungNha, uonCong, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
 // phần cũ của map phải bỏ để mở đường ra : phố ngang giả, rào chắn, phông nền ở các đầu phố [x0, x1, y0, y1]
@@ -73,7 +73,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
 const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'tran_hung_dao'];
 function datNha(e, N, truc, bo) {
-  N = chuan(N); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
+  N = chuan(N); if (e.f) return datCong(e, N, bo); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
     let tot = -1; e.p.forEach((A, i) => { const B = e.p[(i + 1) % n], l = Math.hypot(B[0] - A[0], B[1] - A[1]), mx = (A[0] + B[0]) / 2 - g[0], my = (A[1] + B[1]) / 2 - g[1]; let u = (B[1] - A[1]) / l, v = (A[0] - B[0]) / l; if (u * mx + v * my < 0) { u = -u; v = -v; } const k = (u * t[0] + v * t[1]) / gan * (l < 50 ? .3 : 1); if (k > tot) { tot = k; hay = [...A, ...B]; } }); }
   let [ax, ay, bx, by] = hay; const L = Math.hypot(bx - ax, by - ay); let ux = (bx - ax) / L, uy = (by - ay) / L; if (uy * (g[0] - ax) - ux * (g[1] - ay) > 0) { [ax, ay] = [bx, by]; ux = -ux; uy = -uy; }   // đứng ngoài phố nhìn vào : A bên trái, (uy, -ux) hướng ra phố
@@ -84,6 +84,20 @@ function datNha(e, N, truc, bo) {
   if (bo) { const mx = ax + ux * L / 2, my = ay + uy * L / 2; let gan = 160; for (const [x, y] of bo) { const s = (x - mx) * ux + (y - my) * uy, d = (x - mx) * rx + (y - my) * ry; if (Math.abs(s) < L / 2 + 20 && d > 8 && d < gan) gan = d; } N.he = gan / MET; }   // bề rộng vỉa hè trước nhà, để bày đồ
   let z = zn + h[0]; (N.l || []).forEach((F, i) => { if (i + 1 >= h.length) return; if (F.k !== 'tuong') { const ra = Math.max(.08, F.ra ?? 1); K.push(hopN(0, e.w, -lui, -lui + ra, z - .3, z + (F.k === 'kinh' ? h[i + 1] : 1))); } z += h[i + 1]; });
   for (let i = 0, nb = N.t1?.bac ?? 1; i < nb; i++) K.push(hopN(.1, e.w - .1, -lui, -lui + .02 + (i + 1) * .27, -1, (nb - i) * .16));
+  return K;
+}
+
+// nhà góc phố, mặt tiền uốn cong : e.f = đường mặt tiền, từ trái sang phải khi nhìn từ ngoài phố ; e.s = hai góc sau
+function datCong(e, N, bo) {
+  const f = []; e.f.forEach((p, i) => { const q = e.f[i + 1]; if (!q) { f.push(p); return; } const a = e.f[i - 1] || p.map((v, j) => 2 * v - q[j]), c = e.f[i + 2] || q.map((v, j) => 2 * v - p[j]), n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 24)); for (let k = 0; k < n; k++) { const t = k / n; f.push([0, 1].map(j => .5 * (2 * p[j] + (q[j] - a[j]) * t + (2 * a[j] - 5 * p[j] + 4 * q[j] - c[j]) * t * t + (3 * p[j] - a[j] - 3 * q[j] + c[j]) * t * t * t))); } });
+  const L = f.reduce((s, p, i) => i ? s + Math.hypot(p[0] - f[i - 1][0], p[1] - f[i - 1][1]) : 0, 0), A = f[0], B = f[f.length - 1], l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], r = [u[1], -u[0]], w = L / MET, sau = 12, h = caoTang(N), zn = (N.t1?.bac ?? 1) * .16;
+  e.N = N; e.w = w; e.h = (h.reduce((s, v) => s + v, zn) + .3) * MET; e.K = { a: A, u, r, than: [[0, 0], [w, 0], [w, -sau], [0, -sau]], cong: [f.map(([x, y]) => [x, -y]), e.s.map(([x, y]) => [x, -y]), sau] };
+  if (bo) { const m = f[f.length >> 1]; let gan = 200; for (const [x, y] of bo) gan = Math.min(gan, Math.hypot(x - m[0], y - m[1])); N.he = gan / MET; }
+  const n = Math.max(2, Math.round(w / 1.5)), P = Array.from({ length: n + 1 }, (_, i) => f[Math.round(i * (f.length - 1) / n)]), S = Array.from({ length: n + 1 }, (_, i) => e.s[0].map((v, j) => v + (e.s[1][j] - v) * i / n)), K = [], lui = N.t1?.lui || 0; let z = zn + h[0];
+  const lat = (o0, o1, z0, z1) => { for (let i = 0; i < n; i++) { const [a, b] = [P[i], P[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), v = [(b[1] - a[1]) / d * MET, (a[0] - b[0]) / d * MET], q = (p, o) => [p[0] + v[0] * o, p[1] + v[1] * o]; K.push(langTru({ p: [q(a, o0), q(b, o0), q(b, o1), q(a, o1)], z: [HE + z0 * MET, HE + z1 * MET] })); } };
+  for (let i = 0; i < n; i++) K.push(langTru({ p: [P[i], P[i + 1], S[i + 1], S[i]], z: [-50, HE + e.h] }));
+  (N.l || []).forEach((F, i) => { if (i + 1 >= h.length) return; if (F.k !== 'tuong' || F.ra) lat(-lui, -lui + Math.max(.08, F.ra ?? 1), z - .3, z + (F.k === 'kinh' ? h[i + 1] : 1)); z += h[i + 1]; });
+  for (let i = 0, nb = N.t1?.bac ?? 1; i < nb; i++) lat(0, .02 + (i + 1) * .27, -1, (nb - i) * .16);
   return K;
 }
 
@@ -166,7 +180,7 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
     // nhà dựng theo thông số : cứ 18 nhà gần nhau một lưới
     const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vC = vl(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [], xeD = [];
     const them = m => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); };
-    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT); for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); dungNha(B, e.N, { w: e.w, than }); } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN); m.name = 'nha'; them(m); }
+    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT); for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; dungNha(B, e.N, { w: e.w, than }); B.cong = null; } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN); m.name = 'nha'; them(m); }
     for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso), v = vl(new THREE.MeshBasicMaterial({ vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); }
     veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }
@@ -188,10 +202,10 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
     for (const t of J.lung) { const u = [t[3] - t[0], t[4] - t[1], t[5] - t[2]], v = [t[6] - t[0], t[7] - t[1], t[8] - t[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1, s = sang(n[0] / l, n[1] / l, n[2] / l), k = G.p.length / 3, lg = T[t[9] % T.length];
       for (let i = 0; i < 9; i += 3) { G.p.push(t[i], t[i + 2], -t[i + 1]); for (let j = 0; j < 3; j++) G.c.push(Math.min(255, lg[j] * s[j] * 255)); } G.ix.push(k, k + 1, k + 2); }
     G.xong(); }
-  { // vạch đứt giữa đường hai chiều : 3 m vạch, 6 m trống
+  { // vạch đứt giữa đường hai chiều : 3 m vạch, 6 m trống ; bỏ trong lòng ngã tư Quang Trung – Trần Hưng Đạo
     const a = [], D1 = 118, D2 = 354;
     for (const p of J.vach) { let du = 0; for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1], L = Math.hypot(dx, dy); if (!L) continue; const ux = dx / L, uy = dy / L, nx = -uy * 3, ny = ux * 3;
-      for (let s = -du; s < L; s += D2) { const b = Math.max(s, 0), e = Math.min(s + D1, L); if (e <= b) continue; const x0 = p[i] + ux * b, y0 = p[i + 1] + uy * b, x1 = p[i] + ux * e, y1 = p[i + 1] + uy * e; a.push(x0 - nx, y0 - ny, x1 - nx, y1 - ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 + nx, y1 + ny, x0 + nx, y0 + ny); }
+      for (let s = -du; s < L; s += D2) { const b = Math.max(s, 0), e = Math.min(s + D1, L); if (e <= b) continue; const x0 = p[i] + ux * b, y0 = p[i + 1] + uy * b, x1 = p[i] + ux * e, y1 = p[i + 1] + uy * e; if (Math.hypot((x0 + x1) / 2 + 12383, (y0 + y1) / 2 + 10571) < 560) continue; a.push(x0 - nx, y0 - ny, x1 - nx, y1 - ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 + nx, y1 + ny, x0 + nx, y0 + ny); }
       du = (du + L) % D2; } }
     const m = vl(new THREE.MeshBasicMaterial(), .9, -1); m.userData.mau = new THREE.Color('#d8d4c8'); phang(a, PHO + .5, m); }
 

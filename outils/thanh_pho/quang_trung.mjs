@@ -4,13 +4,14 @@
 // Số nhà đọc trên biển. Kiểu nhà gần giống (số tầng, màu, ban công, mái che) ; chữ trên biển là chữ chung chung. Từ d ≈ 11900 trở lên bắc là dãy nhà v6 đã có sẵn, không vẽ lại.
 import { resolve } from 'node:path'; import { dayPho, matCat } from './day_pho.mjs';
 const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
-const TRUC = [[-12400, -10631], [-11234, -6542], [-10417, -3240], [-9487, 755], [-8992, 2510]], CACH = matCat('QT');   // tim đường (nút đã dời trong ghep.py), khoảng cách tim đường → mặt tiền
+const TRUC = [[-12400, -10631], [-11234, -6542], [-10417, -3240], [-9487, 755], [-8992, 2510]], CACH = matCat('QT'), NT = (...L) => L.map(([x, y]) => [-12164.24 + x * 39.37, -10273.76 + y * 39.37]);   // tim đường (nút đã dời trong ghep.py), khoảng cách tim đường → mặt tiền
 // [bên, mã hoặc số nhà, vách nam, vách bắc (đơn vị map, dọc theo tim đường), sâu (m), thông số]
+// ngã tư Trần Hưng Đạo : mặt nhà uốn theo vòng cung của vỉa hè, đo trên ảnh 017 và 023 nắn xuống mặt đất (NT : mét tính từ 20.93895, 106.33345)
 const NHA = [
   // ---- phía tây, Trần Hưng Đạo → Phạm Hồng Thái
-  ['W', 'QT_G1', 439, 755, 14, { ...mau('cg_QG1', 1), goc: { v: 'trai', n: 4, k: 'kinh', m: '#3a3e42' } }],
-  ['W', '3', 755, 936, 13, mau('cg_Q3', 1)],
-  ['W', '5', 936, 1119, 13, mau('cg_Q5', 1)],
+  ['W', 'QT_G1', 439, 755, 14, { t: 4, cao: [3.7, 2.9, 3, 2.8], mau: '#e4dccb', cu: .35, t1: { op: son('#e4dccb'), cua: { ...mo, r: .4 }, bien: bien('TẠP HÓA', '#b8323a', '#ffffff', { cao: .7 }) }, l: lap(3, () => kinh('#d8d2c4', '#23282c', { ra: .1 })), mai: { k: 'bang' }, cong: { f: NT([-23.6, 9.9], [-20.4, 9.4], [-17.2, 9.8], [-14.8, 10.6], [-12.9, 11.8], [-10.9, 13.7]), s: NT([-18.8, 21.9], [-17.5, 19.5]) } }],
+  ['W', '3', 755, 936, 13, { ...mau('cg_Q3', 1), cong: { f: NT([-10.9, 13.7], [-9.4, 15.25], [-7.9, 16.7]), s: NT([-17.5, 19.5], [-16.5, 22.3]) } }],
+  ['W', '5', 936, 1119, 13, { ...mau('cg_Q5', 1), cong: { f: NT([-7.9, 16.7], [-6.9, 18.6], [-6.3, 20.6]), s: NT([-16.5, 22.3], [-17, 23.6]) } }],
   ['W', '7', 1119, 1254, 13, mau('cg_Q7', 1)],
   ['W', '9', 1254, 1389, 13, mau('cg_Q9', 1)],
   ['W', '11', 1389, 1518, 14, mau('cg_Q11', 1)],
@@ -57,9 +58,9 @@ const NHA = [
   ['W', '53B', 11626, 11755, 13, { t: 2, mau: '#dfe4e2', cu: .4, t1: { cua: mo, mai: { k: 'cang', m: '#2f66b4', ra: 2 }, bien: bien('QUẦN ÁO', '#1f1f24', '#f4f2ea'), hang: 'vai' }, l: [bc('inox', '#d8dcde', 'go_kinh', '#7a4526')], mai: ton('#8a9498', .5) }],
   ['W', '55', 11755, 11896, 10, mau('cg_Q55', 1)],
   // ---- phía đông, Trần Hưng Đạo → Phạm Hồng Thái
-  ['E', '2', 442, 997, 13, { ...mau('cg_Q2', 1), goc: { v: 'phai', n: 4, k: 'kinh', m: '#9aa0a2', vong: 1, dai: 8 } }],
-  ['E', 'QT_2B', 997, 1197, 14, mau('cg_Q2B', 1)],
-  ['E', '4', 1197, 1336, 13, { t: 3, mau: '#dcd2ba', cu: .7, t1: { cua: { k: 'go', m: '#6b3a24' }, bien: bien('BÁN NHÀ', '#f4f4f0', '#c0282c', { tho: 1, cao: .6 }) }, l: lap(2, () => bc('tien', '#e4dcc4', 'go', '#6b3a24')), mai: ton('#8a5a4a', .5) }],
+  ['E', '2', 442, 997, 13, { ...mau('cg_Q2', 1), cong: { f: NT([8, 10.4], [8.15, 8], [8.55, 5.5], [9.2, 3.3], [10.2, 1.1], [11.4, -.9], [12.8, -2.9], [14.4, -5], [16.1, -6.6]), s: NT([21, 6.7], [21.2, 5.3]) } }],
+  ['E', 'QT_2B', 997, 1197, 14, { ...mau('cg_Q2B', 1), cong: { f: NT([8.95, 16.2], [8.4, 13.3], [8, 10.4]), s: NT([22, 12.4], [21, 6.7]) } }],
+  ['E', '4', 1197, 1336, 13, { t: 3, mau: '#dcd2ba', cu: .7, t1: { cua: { k: 'go', m: '#6b3a24' }, bien: bien('BÁN NHÀ', '#f4f4f0', '#c0282c', { tho: 1, cao: .6 }) }, l: lap(2, () => bc('tien', '#e4dcc4', 'go', '#6b3a24')), mai: ton('#8a5a4a', .5), cong: { f: NT([9.6, 21.8], [9.3, 19], [8.95, 16.2]), s: NT([22.1, 18.2], [22, 12.4]) } }],
   ['E', '6', 1336, 1457, 13, mau('cg_Q6', 1)],
   ['E', '8', 1457, 1763, 14, mau('cg_Q8', 1)],
   ['E', '10', 1763, 2027, 14, mau('cg_Q10', 1)],

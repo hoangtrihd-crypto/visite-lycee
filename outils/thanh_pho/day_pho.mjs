@@ -2,7 +2,8 @@
 // const { mau, bc, …, dung } = await dayPho(V) ; dung({ ten, tep, dau, TRUC, CACH, NHA, VIA })
 // TRUC : tim đường ; CACH : tim đường → mặt tiền (đơn vị map), một số hoặc hàm (d, bên), xem matCat ; dau : chữ đầu của mã nhà ; NHA : [bên, mã hoặc số nhà, vách đầu, vách cuối, sâu (m), thông số] ; VIA : { bên: [[từ, đến], …] }
 // Bên : W hoặc B = bên trái khi đi theo chiều TRUC, E hoặc N = bên phải.
-import { readFileSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import { caoTheoLoai } from './tang.mjs';
+const GOC_NHA = existsSync(new URL('./goc_nha.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./goc_nha.json', import.meta.url), 'utf8')) : {};   // nhà góc phố đẩy khỏi đường ngang (goc_nha.py)
 const M = 39.37, phia = { W: 1, B: 1, E: -1, N: -1 }, tron = q => q.map(v => +v.toFixed(1));
 const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
 // mặt cắt ngang đo trên ảnh (mat_cat.json) → hàm CACH của một phố
@@ -24,13 +25,17 @@ export async function dayPho(V) {
     const cach = (d, ben) => typeof CACH === 'function' ? CACH(d, ben) : CACH, D = doc('/tp/khoi_do.json'), J = doc('/tp/thanh_pho.json'); D.da = D.da.filter(e => !(e.ma || '').startsWith(dau));
     const H = D.heDay ||= D.heQT ? { QT: D.heQT } : {}; delete D.heQT;   // heDay : đoạn của từng phố trong D.he
     if (H[dau]) { const [i, n] = H[dau]; D.he.splice(i, n); delete H[dau]; for (const e of Object.values(H)) if (e[0] > i) e[0] -= n; }
+    // N.cong = { f, s } : nhà góc phố uốn cong, toạ độ map ; f = mặt tiền từ trái sang phải khi đứng ngoài phố nhìn vào, s = [góc sau trái, góc sau phải]
     const da = NHA.map(([ben, ten, d0, d1, sau, N]) => {
+      const goc = GOC_NHA[/^\d/.test(ten) ? dau + ten : ten]; if (goc && !N.cong) { N.cong = goc; delete N.goc; }
+      if (N.cong) { const { f, s } = N.cong, so = /^\d/.test(ten) ? ten : null; delete N.cong; N.ma = so ? dau + so : ten; N.rong = +(f.reduce((t, p, i) => i ? t + Math.hypot(p[0] - f[i - 1][0], p[1] - f[i - 1][1]) : 0, 0) / M).toFixed(2); return { p: [...f, s[1], s[0]].map(tron), f: f.map(tron), s: s.map(tron), h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so } : {}), ph: 1, N }; }
       const A = diem(d0, cach(d0 + 1, ben), ben), B = diem(d1, cach(d1 - 1, ben), ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (phia[ben] < 0) P.reverse();
       const so = /^\d/.test(ten) ? ten : null; N.ma = so ? dau + so : ten; N.rong = +(l / M).toFixed(2); return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
     });
+    for (const k of [1, -1]) caoTheoLoai(NHA.map((e, i) => [e, da[i].N]).filter(([e]) => phia[e[0]] === k).sort((x, y) => x[0][2] - y[0][2]).map(q => q[1]), N => dau + N.ma);
     const he = []; for (const ben of Object.keys(VIA)) for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, cach(e, ben) + 14, ben), diem(d, cach(d, ben) + 14, ben)]; if (phia[ben] < 0) q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
     H[dau] = [D.he.length, he.length]; D.he.push(...he);
-    for (const e of da) for (const f of D.da) { let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
+    for (const e of da) for (const f of D.da) { if (e.f) continue; let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
     // khối thô bị thay : nằm trong nhà mới hoặc trên vỉa hè
     const VH = []; for (let i = 0; i < he.length; i += 12) VH.push([[he[i], he[i + 1]], [he[i + 2], he[i + 3]], [he[i + 4], he[i + 5]], [he[i + 10], he[i + 11]]]); const bo = new Set(D.bo), cu = bo.size;
     const hop = k => [Math.min(...TRUC.map(p => p[k])) - 1500, Math.max(...TRUC.map(p => p[k])) + 1500], [x0, x1] = hop(0), [y0, y1] = hop(1);

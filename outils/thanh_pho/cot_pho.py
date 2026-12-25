@@ -78,14 +78,14 @@ def o_son(m,s0,s1,a,b):      # hình bình hành : dọc phố s0 → s1 (đơn 
   n=max(1,math.ceil((s1-s0)/160))
   for i in range(n):
     u,v=s0+(s1-s0)*i/n,s0+(s1-s0)*(i+1)/n; f=lambda s,o:QT.diem(s,noi(QT.c['tim'],s)+o); SON[m].append([round(w,1) for q in(f(u,a),f(v,a),f(v,b),f(u,b)) for w in q])
-W=QT.c['long']; NGA=[(3880,4520),(7430,7880)]; QUA=[810,3900,4500,7440,7870]; DAU,CUOI=760,11640      # hai ngã tư ; vạch sang đường
+W=QT.c['long']; NGA=[(3880,4520),(7430,7880)]; QUA=[810,3900,4500,7440,7870]; DAU,CUOI=900,11640      # hai ngã tư ; vạch sang đường
 for a,b in zip([DAU]+[e for _,e in NGA],[e for e,_ in NGA]+[CUOI]):
   for q in(1,-1): x=sorted((q*(W-.4),q*(W-.55))); o_son('t',a,b,*x)
 o_son('t',7430,7880,-(W-.4),-(W-.55))      # Đô Lương chỉ có ở phía tây
 for s in QUA:
   o=-W+.75
   while o+.4<W-.6: o_son('t',s-60,s+60,o,o+.4); o+=1
-o_son('v',900,1500,-.08,.08); s=1620
+o_son('t',930,942,0,W-.6); o_son('v',942,1500,-.08,.08); s=1620   # vạch dừng ở làn vào ngã tư Trần Hưng Đạo
 while s<CUOI-60:
   if not any(a-90<s<b+30 for a,b in NGA) and not any(abs(s-c)<110 for c in QUA): o_son('v',s,s+60,-.08,.08)
   s+=60+177
@@ -93,6 +93,11 @@ for c,a,b in((3330,-W+.7,W-.7),(5420,.25,W-.7)):      # ô vạch ngang giảm t
   for i in range(6): o_son('v',c+i*32,c+i*32+5,a,b)
   for o in(a,b-.12): o_son('v',c,c+165,o,o+.12)
 print('HBT',[(C[i][1],C[i][2]) for i in H])
+# vạch mép trắng uốn theo bó vỉa ở ngã tư Trần Hưng Đạo
+for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'goc_do.json'))):
+  if g.get('nga_tu')=='Quang Trung x Trần Hưng Đạo' and g['goc'] in('NE','NW'):
+    l=LineString(g['bo_via']).segmentize(24); l=LineString([l.interpolate(i*24) for i in range(int(l.length//24)+1)]); nha=Point(g['mat_nha'][len(g['mat_nha'])//2]); a,b=[max((l.offset_curve(q*d*39.37) for q in(1,-1)),key=lambda k:k.distance(nha)) for d in(.4,.55)]
+    P=[[k.interpolate(i/30,normalized=True).coords[0] for i in range(31)] for k in(a,b)]; SON['t']+=[[round(w,1) for q in(P[0][i],P[0][i+1],P[1][i+1],P[1][i]) for w in q] for i in range(30)]
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))

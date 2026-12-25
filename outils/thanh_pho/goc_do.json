@@ -1,0 +1,2191 @@
+[
+{
+"nga_tu": "Quang Trung x Trần Hưng Đạo",
+"goc": "SE",
+"ban_kinh_bo_via_m": 5,
+"bo_via": [
+[
+-12504,
+-10949
+],
+[
+-12480,
+-10919
+],
+[
+-12451,
+-10894
+],
+[
+-12417,
+-10875
+],
+[
+-12380,
+-10864
+],
+[
+-12341,
+-10860
+],
+[
+-12303,
+-10863
+],
+[
+-12266,
+-10874
+]
+],
+"mat_nha": [
+[
+-12570,
+-11164
+],
+[
+-12526,
+-11093
+],
+[
+-12483,
+-11018
+],
+[
+-12436,
+-10978
+],
+[
+-12361,
+-10986
+],
+[
+-12247,
+-11034
+]
+],
+"vat_goc": "tron",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN theo ảnh 014"
+},
+{
+"nga_tu": "Quang Trung x Trần Hưng Đạo",
+"goc": "SW",
+"ban_kinh_bo_via_m": 6,
+"bo_via": [
+[
+-12882,
+-10617
+],
+[
+-12830,
+-10647
+],
+[
+-12787,
+-10688
+],
+[
+-12756,
+-10738
+],
+[
+-12739,
+-10795
+],
+[
+-12736,
+-10854
+],
+[
+-12748,
+-10912
+],
+[
+-12774,
+-10966
+]
+],
+"mat_nha": [
+[
+-13274,
+-10612
+],
+[
+-12979,
+-10730
+],
+[
+-12908,
+-10762
+],
+[
+-12853,
+-10797
+],
+[
+-12830,
+-10852
+],
+[
+-12841,
+-10915
+],
+[
+-12908,
+-11034
+],
+[
+-12987,
+-11164
+]
+],
+"vat_goc": "tron",
+"sai_so_m": 2,
+"nguon": "ĐOÁN theo ảnh 014"
+},
+{
+"nga_tu": "Quang Trung x Trần Hưng Đạo",
+"goc": "NW",
+"ban_kinh_bo_via_m": 5,
+"bo_via": [
+[
+-12385,
+-9782
+],
+[
+-12412,
+-9849
+],
+[
+-12452,
+-9908
+],
+[
+-12499,
+-9951
+],
+[
+-12558,
+-9986
+],
+[
+-12621,
+-10010
+],
+[
+-12696,
+-10026
+],
+[
+-12794,
+-10038
+],
+[
+-12912,
+-10038
+],
+[
+-13030,
+-10026
+]
+],
+"mat_nha": [
+[
+-12412,
+-9463
+],
+[
+-12475,
+-9616
+],
+[
+-12593,
+-9734
+],
+[
+-12672,
+-9809
+],
+[
+-12747,
+-9856
+],
+[
+-12841,
+-9888
+],
+[
+-12967,
+-9904
+],
+[
+-13093,
+-9884
+]
+],
+"vat_goc": "tron",
+"sai_so_m": 0.5,
+"nguon": "ảnh 017 nắn xuống mặt đất"
+},
+{
+"nga_tu": "Quang Trung x Trần Hưng Đạo",
+"goc": "NE",
+"ban_kinh_bo_via_m": 9,
+"bo_via": [
+[
+-12034,
+-9762
+],
+[
+-12030,
+-9880
+],
+[
+-12026,
+-9978
+],
+[
+-12019,
+-10057
+],
+[
+-12001,
+-10136
+],
+[
+-11973,
+-10211
+],
+[
+-11940,
+-10274
+],
+[
+-11898,
+-10341
+],
+[
+-11845,
+-10419
+],
+[
+-11786,
+-10494
+],
+[
+-11723,
+-10557
+],
+[
+-11652,
+-10612
+],
+[
+-11554,
+-10664
+]
+],
+"mat_nha": [
+[
+-11812,
+-9636
+],
+[
+-11849,
+-9864
+],
+[
+-11843,
+-9959
+],
+[
+-11828,
+-10057
+],
+[
+-11802,
+-10144
+],
+[
+-11763,
+-10230
+],
+[
+-11715,
+-10309
+],
+[
+-11660,
+-10388
+],
+[
+-11597,
+-10471
+],
+[
+-11530,
+-10534
+]
+],
+"vat_goc": "tron",
+"sai_so_m": 0.4,
+"nguon": "ảnh 023 nắn xuống mặt đất"
+},
+{
+"nga_tu": "Quang Trung x Phạm Hồng Thái",
+"goc": "NW",
+"ban_kinh_bo_via_m": 3.1,
+"bo_via": [
+[
+-11313,
+-6101
+],
+[
+-11358,
+-6249
+],
+[
+-11405,
+-6405
+],
+[
+-11419,
+-6436
+],
+[
+-11439,
+-6457
+],
+[
+-11474,
+-6481
+],
+[
+-11517,
+-6491
+],
+[
+-11584,
+-6501
+],
+[
+-11671,
+-6503
+]
+],
+"mat_nha": [
+[
+-11388,
+-5971
+],
+[
+-11470,
+-6223
+],
+[
+-11510,
+-6318
+],
+[
+-11561,
+-6357
+],
+[
+-11643,
+-6349
+],
+[
+-11734,
+-6325
+]
+],
+"vat_goc": "tron",
+"hien_nay": "góc vuông nhọn, bó vỉa phía Phạm Hồng Thái nằm quá xa về bắc 1,0 – 1,4 m ; nhà QT_G2 góc vuông, thật ra góc cong nhiều cạnh",
+"sai_so_m": 0.4,
+"nguon": "ảnh khảo sát 043 + 040, nắn xuống mặt đất"
+},
+{
+"nga_tu": "Quang Trung x Phạm Hồng Thái",
+"goc": "SW",
+"ban_kinh_bo_via_m": 1.1,
+"bo_via": [
+[
+-11699,
+-6682
+],
+[
+-11640,
+-6680
+],
+[
+-11573,
+-6684
+],
+[
+-11533,
+-6692
+],
+[
+-11514,
+-6703
+],
+[
+-11504,
+-6719
+],
+[
+-11502,
+-6739
+],
+[
+-11514,
+-6778
+],
+[
+-11573,
+-6983
+]
+],
+"mat_nha": [
+[
+-11703,
+-6975
+],
+[
+-11640,
+-6786
+],
+[
+-11651,
+-6751
+],
+[
+-11659,
+-6717
+],
+[
+-11785,
+-6684
+]
+],
+"vat_goc": "vat",
+"hien_nay": "bó vỉa Phạm Hồng Thái lấn ra đường 1,5 – 1,8 m, để hở ở góc ; nhà 33 thật ra vát khoảng 1,8 m ở góc",
+"sai_so_m": 0.5,
+"nguon": "ảnh khảo sát 043, 044, 040, nắn xuống mặt đất ; mép bắc nhà 33 (điểm cuối) đoán"
+},
+{
+"nga_tu": "Quang Trung x Phạm Hồng Thái",
+"goc": "SE",
+"ban_kinh_bo_via_m": 3.7,
+"bo_via": [
+[
+-11269,
+-6991
+],
+[
+-11203,
+-6756
+],
+[
+-11184,
+-6728
+],
+[
+-11157,
+-6707
+],
+[
+-11124,
+-6691
+],
+[
+-11077,
+-6682
+],
+[
+-11025,
+-6688
+],
+[
+-10919,
+-6698
+]
+],
+"mat_nha": [
+[
+-11057,
+-6822
+],
+[
+-11021,
+-6692
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ở (1,8 ; -2,4), thật ra lùi về nam 1,3 m và bo tròn ; nhà 28 đúng chỗ, sai < 0,8 m",
+"sai_so_m": 0.5,
+"nguon": "ảnh khảo sát 040, 045, nắn xuống mặt đất"
+},
+{
+"nga_tu": "Quang Trung x Phạm Hồng Thái",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2.4,
+"bo_via": [
+[
+-11029,
+-6235
+],
+[
+-11086,
+-6424
+],
+[
+-11093,
+-6472
+],
+[
+-11063,
+-6504
+],
+[
+-11021,
+-6522
+],
+[
+-10969,
+-6538
+],
+[
+-10860,
+-6554
+],
+[
+-10726,
+-6572
+]
+],
+"mat_nha": [
+[
+-10750,
+-6188
+],
+[
+-10848,
+-6388
+],
+[
+-10848,
+-6451
+],
+[
+-10722,
+-6465
+],
+[
+-10553,
+-6477
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ; thật ra bó vỉa Phạm Hồng Thái ở nam hơn 1,2 – 1,8 m, bo tròn ; nhà 30 lấn ra vỉa hè khoảng 2 – 3 m ở góc",
+"sai_so_m": 0.8,
+"nguon": "ảnh khảo sát 040, nắn xuống mặt đất (chỉ một ảnh, nhìn xa 13 m)"
+},
+{
+"nga_tu": "Quang Trung x Đô Lương",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2.8,
+"bo_via": [
+[
+-10791,
+-3142
+],
+[
+-10631,
+-3192
+],
+[
+-10582,
+-3203
+],
+[
+-10539,
+-3175
+],
+[
+-10509,
+-3115
+],
+[
+-10452,
+-2913
+],
+[
+-10393,
+-2697
+]
+],
+"mat_nha": [
+[
+-10740,
+-3079
+],
+[
+-10677,
+-3083
+],
+[
+-10645,
+-3031
+],
+[
+-10571,
+-2693
+]
+],
+"vat_goc": "tron",
+"hien_nay": "góc vuông ở (-2,7 ; 3,5) ; bó vỉa Đô Lương phía bắc phải dời về nam 2,6 – 3 m ; tường rào khu cơ quan bo góc và cũng ở nam hơn khoảng 3 m",
+"sai_so_m": 0.5,
+"nguon": "ảnh khảo sát 077, 054, 055, nắn xuống mặt đất ; đoạn phía tây x < -5,5 m đoán theo hướng phố"
+},
+{
+"nga_tu": "Quang Trung x Đô Lương",
+"goc": "SW",
+"ban_kinh_bo_via_m": 1.0,
+"bo_via": [
+[
+-10657,
+-3724
+],
+[
+-10616,
+-3561
+],
+[
+-10603,
+-3492
+],
+[
+-10602,
+-3475
+],
+[
+-10610,
+-3464
+],
+[
+-10621,
+-3457
+],
+[
+-10693,
+-3433
+],
+[
+-10767,
+-3405
+]
+],
+"mat_nha": [
+[
+-10807,
+-3669
+],
+[
+-10767,
+-3545
+],
+[
+-10740,
+-3464
+],
+[
+-10968,
+-3405
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ở (-4,1 ; -1,8) ; bó vỉa Đô Lương phải dời về nam khoảng 3 m ; góc nhà 43 của ta quá xa về bắc 1,7 m",
+"sai_so_m": 0.6,
+"nguon": "ảnh khảo sát 077, 054, nắn xuống mặt đất ; đoạn sau tủ điện và mép bắc nhà 43 (điểm cuối) đoán"
+},
+{
+"nga_tu": "Quang Trung x Nguyễn Văn Tố / Canh Nông",
+"goc": "SW",
+"ban_kinh_bo_via_m": 1.5,
+"bo_via": [
+[
+-9295,
+1880
+],
+[
+-9246,
+2044
+],
+[
+-9226,
+2131
+],
+[
+-9218,
+2155
+],
+[
+-9232,
+2197
+],
+[
+-9273,
+2219
+],
+[
+-9312,
+2224
+],
+[
+-9464,
+2234
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "đoạn này là đường của map v6 (không có trong via.json) ; so với tim phố của ta, bó vỉa nam Nguyễn Văn Tố ở nam tim 7 m",
+"sai_so_m": 1.5,
+"nguon": "ảnh khảo sát 064, nắn xuống mặt đất ; theo dọc phố có thể sai 1,5 m, theo ngang 0,4 m"
+},
+{
+"nga_tu": "Quang Trung x Nguyễn Văn Tố / Canh Nông",
+"goc": "SE",
+"ban_kinh_bo_via_m": 4.6,
+"bo_via": [
+[
+-9016,
+1801
+],
+[
+-8962,
+1973
+],
+[
+-8933,
+2061
+],
+[
+-8917,
+2119
+],
+[
+-8901,
+2167
+],
+[
+-8868,
+2217
+],
+[
+-8829,
+2233
+],
+[
+-8677,
+2223
+]
+],
+"mat_nha": [
+[
+-8748,
+1931
+],
+[
+-8661,
+2207
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "như góc SW ; ở góc này là quảng trường nhỏ có chậu cây, sau là hàng rào, không có nhà",
+"sai_so_m": 1.5,
+"nguon": "ảnh khảo sát 064, nắn xuống mặt đất ; vệ tinh cũng thấy một vệt cong nhưng lệch 4 m, không khớp được"
+},
+{
+"nga_tu": "Quang Trung x Nguyễn Văn Tố / Canh Nông",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-9064,
+2802
+],
+[
+-9128,
+2575
+],
+[
+-9137,
+2555
+],
+[
+-9150,
+2539
+],
+[
+-9168,
+2527
+],
+[
+-9188,
+2519
+],
+[
+-9209,
+2518
+],
+[
+-9445,
+2532
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "xem SW",
+"sai_so_m": 2.5,
+"nguon": "ảnh khảo sát 064, nắn xuống mặt đất, nhìn xa 23 m : vị trí ước chừng, bán kính ĐOÁN"
+},
+{
+"nga_tu": "Quang Trung x Nguyễn Văn Tố / Canh Nông",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-8697,
+2776
+],
+[
+-8761,
+2549
+],
+[
+-8763,
+2521
+],
+[
+-8756,
+2494
+],
+[
+-8740,
+2471
+],
+[
+-8717,
+2456
+],
+[
+-8690,
+2449
+],
+[
+-8454,
+2435
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "xem SW",
+"sai_so_m": 2.5,
+"nguon": "ảnh khảo sát 064, nắn xuống mặt đất, nhìn xa 23 m : vị trí ước chừng, bán kính ĐOÁN"
+},
+{
+"nga_tu": "Hai Bà Trưng x Trần Hưng Đạo",
+"goc": "NW",
+"ban_kinh_bo_via_m": 3.5,
+"bo_via": [
+[
+-7244,
+-12105
+],
+[
+-7257,
+-12220
+],
+[
+-7278,
+-12298
+],
+[
+-7293,
+-12342
+],
+[
+-7305,
+-12369
+],
+[
+-7328,
+-12391
+],
+[
+-7379,
+-12418
+],
+[
+-7429,
+-12428
+],
+[
+-7586,
+-12365
+]
+],
+"mat_nha": [
+[
+-7297,
+-11943
+],
+[
+-7336,
+-12345
+],
+[
+-7566,
+-12325
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "bó vỉa của ta vuông, nhô ra đông và nam khoảng 1,5 m so với thật ; mat_nha = nhà 77 của ta, không đo lại",
+"sai_so_m": 1.2,
+"nguon": "ảnh khảo sát 097 (6/2019), nắn xuống mặt đất ; giả sử điểm chụp là « hi » trong sv_pho.py và bó vỉa nam ở 5,2 – 6 m"
+},
+{
+"nga_tu": "Hai Bà Trưng x Trần Hưng Đạo",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-7089,
+-12249
+],
+[
+-7106,
+-12484
+],
+[
+-7105,
+-12504
+],
+[
+-7099,
+-12523
+],
+[
+-7088,
+-12540
+],
+[
+-7074,
+-12553
+],
+[
+-7056,
+-12563
+],
+[
+-6837,
+-12650
+]
+],
+"mat_nha": [
+[
+-6934,
+-12152
+],
+[
+-6974,
+-12546
+],
+[
+-6529,
+-12589
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "bó vỉa của ta vuông ở (2,6 ; 5,4) ; thật ra vỉa hè ra xa hơn về tây khoảng 1,5 m. Mái nhà 79 trên vệ tinh có góc vuông, đúng chỗ của ta",
+"sai_so_m": 1.8,
+"nguon": "ảnh khảo sát 097, nắn xuống mặt đất : chỉ thấy gốc cây và cọc biển, xe che bó vỉa ; bán kính ĐOÁN"
+},
+{
+"nga_tu": "Hai Bà Trưng x Phạm Hồng Thái",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-6544,
+-6288
+],
+[
+-6572,
+-6522
+],
+[
+-6578,
+-6544
+],
+[
+-6590,
+-6563
+],
+[
+-6607,
+-6578
+],
+[
+-6628,
+-6588
+],
+[
+-6651,
+-6591
+],
+[
+-6887,
+-6591
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Phạm Hồng Thái",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-6365,
+-6279
+],
+[
+-6394,
+-6514
+],
+[
+-6393,
+-6539
+],
+[
+-6384,
+-6563
+],
+[
+-6368,
+-6582
+],
+[
+-6346,
+-6596
+],
+[
+-6322,
+-6602
+],
+[
+-6086,
+-6621
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Phạm Hồng Thái",
+"goc": "SE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-6461,
+-7082
+],
+[
+-6432,
+-6848
+],
+[
+-6426,
+-6824
+],
+[
+-6413,
+-6804
+],
+[
+-6394,
+-6789
+],
+[
+-6372,
+-6780
+],
+[
+-6348,
+-6779
+],
+[
+-6112,
+-6797
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo ; mái nhà 52 trên vệ tinh vuông, khớp",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Phạm Hồng Thái",
+"goc": "SW",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-6643,
+-7091
+],
+[
+-6615,
+-6857
+],
+[
+-6616,
+-6830
+],
+[
+-6626,
+-6806
+],
+[
+-6644,
+-6786
+],
+[
+-6667,
+-6773
+],
+[
+-6693,
+-6769
+],
+[
+-6929,
+-6769
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Thi Sách",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-5839,
+-1721
+],
+[
+-5867,
+-1956
+],
+[
+-5866,
+-1981
+],
+[
+-5857,
+-2005
+],
+[
+-5841,
+-2024
+],
+[
+-5820,
+-2038
+],
+[
+-5795,
+-2044
+],
+[
+-5560,
+-2063
+]
+],
+"mat_nha": [
+[
+-5751,
+-1778
+],
+[
+-5798,
+-1864
+],
+[
+-5794,
+-1911
+],
+[
+-5763,
+-1947
+],
+[
+-5656,
+-1959
+]
+],
+"vat_goc": "tron",
+"hien_nay": "góc vuông ; vệ tinh thấy mái / bậc thềm nhà góc (số 86) uốn cong rõ, bán kính khoảng 2 – 3 m",
+"sai_so_m": 1.5,
+"nguon": "vệ tinh cho nhà ; bó vỉa ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Thi Sách",
+"goc": "SE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-5950,
+-2536
+],
+[
+-5921,
+-2301
+],
+[
+-5915,
+-2278
+],
+[
+-5902,
+-2258
+],
+[
+-5883,
+-2243
+],
+[
+-5861,
+-2234
+],
+[
+-5837,
+-2232
+],
+[
+-5601,
+-2251
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo ; mái nhà góc vuông",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Đoàn Thị Điểm",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-5496,
+1120
+],
+[
+-5524,
+886
+],
+[
+-5524,
+862
+],
+[
+-5515,
+839
+],
+[
+-5501,
+819
+],
+[
+-5481,
+806
+],
+[
+-5458,
+798
+],
+[
+-5224,
+763
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ; ngoài ra cả đoạn phố lệch về tây khoảng 2,7 m (xem mục đường), đã cộng vào bo_via",
+"sai_so_m": 1.8,
+"nguon": "vị trí theo vệt xe Street View ; bán kính ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Đoàn Thị Điểm",
+"goc": "SE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-5587,
+274
+],
+[
+-5559,
+509
+],
+[
+-5552,
+533
+],
+[
+-5538,
+554
+],
+[
+-5518,
+569
+],
+[
+-5494,
+577
+],
+[
+-5469,
+577
+],
+[
+-5236,
+542
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "như góc NE",
+"sai_so_m": 1.8,
+"nguon": "vị trí theo vệt xe Street View ; bán kính ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Canh Nông",
+"goc": "SW",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-5767,
+1817
+],
+[
+-5739,
+2051
+],
+[
+-5740,
+2077
+],
+[
+-5749,
+2101
+],
+[
+-5766,
+2120
+],
+[
+-5788,
+2134
+],
+[
+-5813,
+2139
+],
+[
+-6048,
+2153
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.8,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Hai Bà Trưng x Canh Nông",
+"goc": "SE",
+"ban_kinh_bo_via_m": 2,
+"bo_via": [
+[
+-5555,
+1792
+],
+[
+-5526,
+2026
+],
+[
+-5519,
+2050
+],
+[
+-5505,
+2071
+],
+[
+-5485,
+2086
+],
+[
+-5461,
+2094
+],
+[
+-5436,
+2095
+],
+[
+-5203,
+2060
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.8,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Tô Hiệu",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-17461,
+-7889
+],
+[
+-17524,
+-8145
+],
+[
+-17533,
+-8197
+],
+[
+-17539,
+-8226
+],
+[
+-17553,
+-8250
+],
+[
+-17585,
+-8268
+],
+[
+-17618,
+-8261
+],
+[
+-17673,
+-8240
+],
+[
+-17839,
+-8173
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ở (-1,3 ; 7,0) ; vệ tinh thấy đầu vỉa hè tròn, bó vỉa Trần Hưng Đạo ở nam hơn của ta khoảng 1,6 m ; nhà THD_NH của ta lấn 5 m² vào lòng Tô Hiệu",
+"sai_so_m": 1.0,
+"nguon": "vệ tinh (thấy rõ dải bó vỉa) + ảnh 118 (R khoảng 2,5 – 3 m)"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Tô Hiệu",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2.7,
+"bo_via": [
+[
+-17283,
+-8024
+],
+[
+-17334,
+-8254
+],
+[
+-17337,
+-8284
+],
+[
+-17331,
+-8313
+],
+[
+-17317,
+-8340
+],
+[
+-17296,
+-8361
+],
+[
+-17271,
+-8376
+],
+[
+-17052,
+-8465
+]
+],
+"mat_nha": [
+[
+-17240,
+-8008
+],
+[
+-17260,
+-8134
+],
+[
+-17213,
+-8200
+],
+[
+-17028,
+-8275
+]
+],
+"vat_goc": "tron",
+"hien_nay": "góc vuông ; ảnh 118 : bó vỉa bo tròn R 2,5 – 3 m, nhà góc (THD_NN) có góc nhiều cạnh gần tròn, không vuông",
+"sai_so_m": 1.3,
+"nguon": "ảnh 118 cho hình và bán kính ; vị trí suy ra từ góc NW ; mat_nha ước chừng"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Bắc Sơn / Sơn Hòa",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-18580,
+-7374
+],
+[
+-18580,
+-7610
+],
+[
+-18588,
+-7648
+],
+[
+-18610,
+-7681
+],
+[
+-18643,
+-7702
+],
+[
+-18682,
+-7708
+],
+[
+-18720,
+-7699
+],
+[
+-18935,
+-7600
+]
+],
+"mat_nha": [
+[
+-18588,
+-7288
+],
+[
+-18604,
+-7603
+],
+[
+-18840,
+-7500
+]
+],
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ; cạnh bên nhà THD_GB vẽ vuông góc với Trần Hưng Đạo nên đè 12 m² lên lòng Bắc Sơn, phải chạy dọc Bắc Sơn",
+"sai_so_m": 1.5,
+"nguon": "vệ tinh cho nhà ; bán kính ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Bắc Sơn / Sơn Hòa",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-18399,
+-7552
+],
+[
+-18399,
+-7788
+],
+[
+-18397,
+-7811
+],
+[
+-18389,
+-7833
+],
+[
+-18375,
+-7852
+],
+[
+-18358,
+-7868
+],
+[
+-18338,
+-7879
+],
+[
+-18119,
+-7968
+]
+],
+"mat_nha": [
+[
+-18332,
+-7445
+],
+[
+-18332,
+-7662
+],
+[
+-18281,
+-7760
+],
+[
+-18132,
+-7831
+]
+],
+"vat_goc": "tron",
+"hien_nay": "góc vuông ; mái hiên nhà góc THD_SD uốn cong rõ trên vệ tinh",
+"sai_so_m": 1.5,
+"nguon": "vệ tinh cho nhà ; bán kính ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Bắc Sơn / Sơn Hòa",
+"goc": "SW",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-18593,
+-8589
+],
+[
+-18586,
+-8353
+],
+[
+-18588,
+-8330
+],
+[
+-18596,
+-8308
+],
+[
+-18608,
+-8288
+],
+[
+-18624,
+-8272
+],
+[
+-18643,
+-8260
+],
+[
+-18858,
+-8161
+]
+],
+"mat_nha": [
+[
+-18899,
+-8272
+],
+[
+-18734,
+-8347
+],
+[
+-18651,
+-8465
+],
+[
+-18667,
+-8744
+]
+],
+"vat_goc": "vat",
+"hien_nay": "góc vuông ; nhà góc (THD_YF) thật ra vát khoảng 3,5 m trên vệ tinh",
+"sai_so_m": 1.3,
+"nguon": "vệ tinh cho nhà ; bán kính ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Bắc Sơn / Sơn Hòa",
+"goc": "SE",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-18419,
+-8744
+],
+[
+-18411,
+-8508
+],
+[
+-18403,
+-8471
+],
+[
+-18382,
+-8440
+],
+[
+-18350,
+-8419
+],
+[
+-18313,
+-8412
+],
+[
+-18276,
+-8419
+],
+[
+-18057,
+-8508
+]
+],
+"mat_nha": [
+[
+-18384,
+-8744
+],
+[
+-18384,
+-8595
+],
+[
+-18344,
+-8544
+],
+[
+-18132,
+-8614
+]
+],
+"vat_goc": "vat",
+"hien_nay": "nhà THD_HHT của ta nằm đè 22 m² lên lòng Sơn Hòa : mép tây phải dời về đông 2 – 5 m và chạy dọc Sơn Hòa",
+"sai_so_m": 1.3,
+"nguon": "vệ tinh cho nhà (có bóng) ; bán kính ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Lê Lợi",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-15029,
+-8905
+],
+[
+-15088,
+-9134
+],
+[
+-15091,
+-9162
+],
+[
+-15086,
+-9189
+],
+[
+-15073,
+-9215
+],
+[
+-15054,
+-9235
+],
+[
+-15030,
+-9249
+],
+[
+-14811,
+-9338
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Lê Lợi",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-15223,
+-8793
+],
+[
+-15282,
+-9022
+],
+[
+-15296,
+-9052
+],
+[
+-15319,
+-9076
+],
+[
+-15349,
+-9091
+],
+[
+-15382,
+-9095
+],
+[
+-15414,
+-9088
+],
+[
+-15633,
+-9000
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Nhà Thờ",
+"goc": "NE",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-9452,
+-11264
+],
+[
+-9466,
+-11500
+],
+[
+-9465,
+-11524
+],
+[
+-9457,
+-11547
+],
+[
+-9444,
+-11568
+],
+[
+-9426,
+-11585
+],
+[
+-9405,
+-11597
+],
+[
+-9186,
+-11686
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Nhà Thờ",
+"goc": "NW",
+"ban_kinh_bo_via_m": 2.5,
+"bo_via": [
+[
+-9622,
+-11123
+],
+[
+-9636,
+-11359
+],
+[
+-9645,
+-11395
+],
+[
+-9667,
+-11425
+],
+[
+-9698,
+-11445
+],
+[
+-9734,
+-11451
+],
+[
+-9771,
+-11444
+],
+[
+-9990,
+-11356
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông, chưa bo",
+"sai_so_m": 1.5,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Phạm Sư Mệnh",
+"goc": "NW",
+"ban_kinh_bo_via_m": 3,
+"bo_via": [
+[
+-2006,
+-13258
+],
+[
+-1997,
+-13494
+],
+[
+-2002,
+-13534
+],
+[
+-2020,
+-13569
+],
+[
+-2048,
+-13597
+],
+[
+-2085,
+-13613
+],
+[
+-2124,
+-13617
+],
+[
+-2360,
+-13598
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ; thật ra là sân lát rộng trước ngân hàng, vỉa hè liền sân",
+"sai_so_m": 2,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"nga_tu": "Trần Hưng Đạo x Phạm Sư Mệnh",
+"goc": "NE",
+"ban_kinh_bo_via_m": 3,
+"bo_via": [
+[
+-1828,
+-13303
+],
+[
+-1818,
+-13539
+],
+[
+-1812,
+-13572
+],
+[
+-1797,
+-13603
+],
+[
+-1773,
+-13627
+],
+[
+-1743,
+-13644
+],
+[
+-1710,
+-13652
+],
+[
+-1474,
+-13671
+]
+],
+"mat_nha": null,
+"vat_goc": "vuong",
+"hien_nay": "góc vuông ; trên vệ tinh mặt lát mở rộng ở góc, không thấy rõ bó vỉa",
+"sai_so_m": 2,
+"nguon": "ĐOÁN : vệ tinh bị bóng và cây che, không có ảnh khảo sát ; góc của ta được bo tròn theo bán kính hay gặp ở các góc đo được"
+},
+{
+"duong": "Phạm Hồng Thái",
+"doan": "tại Quang Trung, từ 12 m phía tây đến 9 m phía đông",
+"loi": "tim đường",
+"dich_m": {
+"dong": 0,
+"bac": -1.3
+},
+"rong_that_m": "4,6 – 5,0 (tây), khoảng 3,7 – 4 (đông)",
+"sai_so_m": 0.5,
+"nguon": "ảnh 043, 040",
+"ghi_chu": "tim thật ở nam tim của ta 1,2 m (tây) đến 1,5 m (đông)"
+},
+{
+"duong": "Đô Lương",
+"doan": "tại Quang Trung",
+"loi": "tim đường",
+"dich_m": {
+"dong": 0,
+"bac": -2.9
+},
+"rong_that_m": "khoảng 5,5 – 6 ở cửa phố",
+"sai_so_m": 0.6,
+"nguon": "ảnh 077, 054"
+},
+{
+"duong": "Nguyễn Văn Tố / Canh Nông",
+"doan": "tại Quang Trung",
+"loi": "tim đường",
+"dich_m": {
+"dong": 0,
+"bac": -3.0
+},
+"rong_that_m": "khoảng 7",
+"sai_so_m": 1.8,
+"nguon": "ảnh 064 (-3,6) và vệ tinh (khoảng -1,5 đến -2)",
+"ghi_chu": "đường của map v6 : chỉ sửa sau khi kiểm lại"
+},
+{
+"duong": "Hai Bà Trưng",
+"doan": "giữa Thi Sách và Canh Nông (s mét từ Trần Hưng Đạo)",
+"loi": "sai độ cong : phố thật phình về đông, của ta thẳng",
+"lech_dong_m": {
+"267": 0.2,
+"276": 0.7,
+"285": 1.3,
+"296": 1.8,
+"306": 2.5,
+"316": 3.2,
+"326": 3.0,
+"336": 2.6,
+"344": 2.9,
+"352": 1.4,
+"362": -0.3,
+"373": -1.0
+},
+"sai_so_m": 1,
+"nguon": "10 điểm chụp Street View 2019 trong sv_pho.py ; vệ tinh cũng lệch 3 – 4 m về đông ở đoạn này",
+"ghi_chu": "vệt xe không phải tim phố, xe có thể chạy lệch 0,5 – 1 m ; dời phố thì phải dời cả nhà và chỗ nối Canh Nông"
+},
+{
+"duong": "Hai Bà Trưng",
+"doan": "s 79 – 58",
+"loi": "lệch nhẹ",
+"lech_dong_m": {
+"88": 0.9,
+"79": 1.0,
+"68": 1.0,
+"58": 1.1
+},
+"sai_so_m": 1,
+"nguon": "sv_pho.py",
+"ghi_chu": "ở mức sai số"
+},
+{
+"duong": "Hai Bà Trưng",
+"doan": "đầu nam, s 0 – 20",
+"loi": "tim đường",
+"lech_dong_m": {
+"17": -0.9,
+"10": -1.5
+},
+"rong_that_m": "khoảng 4 – 4,5",
+"sai_so_m": 1.2,
+"nguon": "sv_pho.py + ảnh 097"
+},
+{
+"duong": "Trần Hưng Đạo",
+"doan": "tại Tô Hiệu, phía bắc",
+"loi": "bề rộng : bó vỉa bắc cách tim khoảng 4,2 m, mat_cat ghi 6",
+"sai_so_m": 1,
+"nguon": "vệ tinh",
+"ghi_chu": "một chỗ đo duy nhất ; cả phố hướng và độ cong khớp vệ tinh trong 1 m, bó vỉa nam hầu như không thấy"
+},
+{
+"duong": "Quang Trung",
+"doan": "Trần Hưng Đạo → Nguyễn Văn Tố",
+"loi": "không thấy lỗi trên 0,5 m ở ba ngã đã đo",
+"rong_that_m": 7.7,
+"sai_so_m": 0.5,
+"nguon": "ảnh 040, 043, 045, 055, 077, 064"
+}
+]
