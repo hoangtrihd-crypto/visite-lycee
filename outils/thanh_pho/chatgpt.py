@@ -79,6 +79,7 @@ def tach_bien(ma,H,I,GOC):   # biển, bạt vẽ trên ảnh : cắt ra thành 
       else: a[y0:y1,e:f,:3]=np.clip(mau*sang+r.normal(0,3,(y1-y0,f-e,1)),0,255)
       a[y0:y1,e:f,3]=255
     I=Image.fromarray(a)
+  if BB: BB['bw']=H['rong']
   return I,BB
 for ma,H in NHA.items():
   I=mo(ma+'_tuong')

@@ -26,7 +26,7 @@ export async function dayPho(V) {
     if (H[dau]) { const [i, n] = H[dau]; D.he.splice(i, n); delete H[dau]; for (const e of Object.values(H)) if (e[0] > i) e[0] -= n; }
     const da = NHA.map(([ben, ten, d0, d1, sau, N]) => {
       const A = diem(d0, cach(d0 + 1, ben), ben), B = diem(d1, cach(d1 - 1, ben), ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (phia[ben] < 0) P.reverse();
-      const so = /^\d/.test(ten) ? ten : null; N.ma = so ? dau + so : ten; return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
+      const so = /^\d/.test(ten) ? ten : null; N.ma = so ? dau + so : ten; N.rong = +(l / M).toFixed(2); return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
     });
     const he = []; for (const ben of Object.keys(VIA)) for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, cach(e, ben) + 14, ben), diem(d, cach(d, ben) + 14, ben)]; if (phia[ben] < 0) q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
     H[dau] = [D.he.length, he.length]; D.he.push(...he);

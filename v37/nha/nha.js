@@ -356,7 +356,7 @@ function bayHang(b, k, w, lui) {
 }
 
 // ---- biển hiệu, mái bạt dựng khối, mặt ngoài là ảnh thật. B = {a ảnh, s [từ, đến] m, z [dưới, trên] m, o cách tường, d dày, m màu cạnh}
-// M = {a ảnh mặt mái, r ảnh diềm, s, z mép trên, sut phần dốc, h cao diềm, ra, m màu cạnh}
+// M = {a ảnh mặt mái, r ảnh diềm, s, z mép trên, sut phần dốc, h cao diềm, ra, m màu cạnh} ; s đo trên bề rộng N.bw của ảnh, tự co theo nhà
 function bienAnh(b, B, zn) { if (!ANH[B.a]) return; const [s0, s1] = B.s, z0 = zn + B.z[0], z1 = zn + B.z[1], o = B.o || 0, d = B.d || .15; if (B.m) b.hop(s0, s1, z0, z1, o, o + d, ['son', B.m]); b.hinh(s0, s1, z0, z1, o + d + .012, B.a); }
 function maiAnh(b, M, zn) {
   if (!ANH[M.a]) return; const [s0, s1] = M.s, z1 = zn + M.z, z0 = z1 - M.sut, o1 = M.ra, day = M.h || .08, m = ['son', M.m || '#8a8a86'];
@@ -546,7 +546,7 @@ export function dungNha(b, N, { w, sau = 12, than }) {
   const chiaTren = PH?.some(p => p.l || p.mau), LF = i => L[i] || L[L.length - 1] || { k: 'tuong' };
   let z = zn + h[0]; for (let i = 1; i < h.length; i++) { b.toi = null; b.k = 1; b.tangZ = [z, z + h[i]]; const F = LF(i - 1); if (chiaTren) chia((p, W) => tang(b, { ...N, mau: p.mau || N.mau }, p.l?.[i - 1] || F, W, z, h[i], i, L[i] && (p.l?.[i] || L[i]))); else tang(b, N, F, w, z, h[i], i, L[i]); z += h[i]; }
   if (N.khung) veKhung(b, N, w, zn + h[0], Z);
-  if (N.bia || N.bam) { const g = b.goc; b.goc = goc; b.toi = null; b.k = 1; (N.bam || []).forEach(M => maiAnh(b, M, zn)); (N.bia || []).forEach(B => bienAnh(b, B, zn)); b.goc = g; }
+  if (N.bia || N.bam) { b.toi = null; b.k = 1; const k = w / (N.bw || w), co = B => k === 1 ? B : { ...B, s: B.s.map(v => v * k) }; (N.bam || []).forEach(M => maiAnh(b, co(M), zn)); (N.bia || []).forEach(B => bienAnh(b, co(B), zn)); }
   if (PH?.some(p => p.nhon)) chia((p, W) => p.nhon && maiChe(b, { k: 'chop', m: p.nhon === 1 ? N.mai?.m || '#a8503a' : p.nhon, ra: 1 }, W, Z + .3, 0)); b.vong = null;
   b.goc = goc; b.toi = null; b.k = 1; b.tangZ = [Z - .3, Z + 1.6]; const top = mai(b, N, w, Z, -oMin + lui < 1 ? 1 - lui : -oMin, 0 + lui, cat);
   const cu = tuoiNha(N, b.hat); b.doi = null; b.tangZ = null; return { cao: Z, dinh: top, tang: h, nen: zn, cu };
