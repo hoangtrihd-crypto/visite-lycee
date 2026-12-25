@@ -1,0 +1,69 @@
+"""Cột đèn, cột điện, tủ, biển báo, bồn cây và dây điện từng phố, đọc trên ảnh khảo sát 25/12/2026 (không phải tự rải).
+python3 cot_pho.py <v37/tp/> <thư mục bảng>  →  tp/cot.json (v37/cot.js đọc), bang_cot.csv
+Quang Trung : chân cột tính từ điểm ảnh (mắt máy ảnh cao 2,5 m, ngẩng 14°), sai khoảng 1 m. Trần Hưng Đạo, Hai Bà Trưng : đặt theo nhà đứng sau cột, sai 3 - 5 m. Dây : nối các cột thấy có dây ; số sợi và độ võng áng chừng."""
+import sys,json,math,csv,os,re
+import numpy as np
+from shapely.geometry import LineString,Point
+TP,RA=sys.argv[1:3]; G=os.path.dirname(os.path.abspath(__file__)); M=39.37
+K=4353300.;kx=K*math.cos(math.radians(20.9418));th=math.radians(2.43); MC=json.load(open(G+'/mat_cat.json'))
+def xy(la,lo): e=(lo-106.3366481)*kx;n=(la-20.941861)*K; return 1364+e*math.cos(th)+n*math.sin(th),1836-e*math.sin(th)+n*math.cos(th)
+def inv(x,y): a,b=x-1364,y-1836; e=a*math.cos(th)-b*math.sin(th); n=a*math.sin(th)+b*math.cos(th); return round(20.941861+n/K,6),round(106.3366481+e/kx,6)
+P=dict(P1=(20.9390301,106.3334189),P2=(20.9392278,106.3334642),P3=(20.9393121,106.333486),P4=(20.9394775,106.3335299),P4b=(20.9395603,106.3335516),P5=(20.9397335,106.3335948),P6=(20.9399987,106.3336659),P6b=(20.940087,106.3336901),P7=(20.9402788,106.3337313),P8=(20.9404584,106.3337687),P9=(20.9407195,106.3338402),P10=(20.9409892,106.333898),P11=(20.9412606,106.3339553),P11b=(20.9413495,106.3339698),P12=(20.9415268,106.3340081),P13=(20.9417092,106.3340513))
+ANH={17:('P1',283),22:('P3',283),23:('P1',103),25:('P4',103),35:('P6',280),43:('P5',320),45:('P5',103),46:('P7',100),55:('P8',100),56:('P9',101),57:('P9',281),58:('P10',281),59:('P10',101),60:('P11',281),62:('P12',282),63:('P12',102),67:('P6b',325),68:('P13',103),72:('P11b',101),73:('P11b',281),75:('P7',310),76:('P4b',283)}
+noi=lambda t,s: float(np.interp(s,*zip(*t)))
+class Pho:
+  def __init__(q,k): q.c=MC[k]; q.t=LineString(q.c['truc'])
+  def u(q,s): a,b=q.t.interpolate(max(0,s-40)),q.t.interpolate(min(q.t.length,s+40)); v=np.array([b.x-a.x,b.y-a.y]); return v/np.hypot(*v)
+  def diem(q,s,o): p=q.t.interpolate(s);u=q.u(s); return p.x-u[1]*o*M,p.y+u[0]*o*M      # o : mét, dương = bên trái
+  def go(q,s,b): return noi(q.c['tim'],s)+b*q.c['long']
+  def nha(q,s,b): return noi(q.c['tim'],s)+b*noi(q.c['trai' if b>0 else 'phai'],s)
+  def ra(q,s,b): u=q.u(s); return (u[1]*b,-u[0]*b)      # hướng từ vỉa hè bên b ra lòng đường
+QT,TH=Pho('QT'),Pho('THD'); C=[]; R=[]; TEN={}
+for k,t in re.findall(r"^  (\w+): \{ ten: '([^']+)'",open(TP+'/../cot.js').read(),re.M): TEN[k]=t
+def dat(pho,ten,k,s,b,o=None,q=None,anh='',chac='rõ',gc=''):
+  """o : cách bó vỉa bao nhiêu mét"""
+  L=abs(pho.nha(s,b)-pho.go(s,b)); o=min(max(o if o is not None else .55,.45),max(.5,L-.35)); x,y=pho.diem(s,pho.go(s,b)+b*o); r=pho.ra(s,b)
+  if k.startswith('bien') and k!='bien_pho': r=(-r[0],-r[1])      # mặt biển quay về phía xe chạy tới
+  if TEN.get(k) is None: raise SystemExit('không có mẫu '+k)
+  C.append([k,round(x),round(y),round(r[0],3),round(r[1],3)]+([q] if q else [])); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho=ten,ben=({1:'tây',-1:'đông'} if ten=='Quang Trung' else {1:'bắc',-1:'nam'})[b],mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m=round(o,1),chac=chac,anh=anh,ghi_chu=gc)); return len(C)-1
+def tu_anh(k,x,y):
+  q,h=ANH[k];o=np.array(xy(*P[q]));p=math.radians(14);f=380*math.cos(p)-(380-y)*math.sin(p);u=(380-y)*math.cos(p)+380*math.sin(p);d=2.5*M*math.hypot(x-600,f)/-u;a=math.radians(h+2.43)+math.atan2(x-600,f);X=o+d*np.array([math.sin(a),math.cos(a)]); s=QT.t.project(Point(X));c=QT.t.interpolate(s);v=QT.u(s); return s,(v[0]*(X[1]-c.y)-v[1]*(X[0]-c.x))/M,d/M
+# ---- Quang Trung : [mẫu, ảnh, x, y chân, ghi chú]
+den=[(17,565,640,'góc Trần Hưng Đạo'),(22,345,740,'trước số 13 - 15'),(76,1090,740,'cạnh số 29'),(43,615,700,'góc Phạm Hồng Thái'),(35,475,745,'trước số 35D'),(67,850,562,'gần số 35I'),(75,1185,540,'sau nhà vàng kiểu Pháp'),(57,990,735,'cạnh chòi gác'),(58,120,590,''),(73,555,735,'cạnh số 49')]
+for a,x,y,g in den:
+  s,o,d=tu_anh(a,x,y); dat(QT,'Quang Trung','den_xanh',s,1,.55,anh=f'{a:03d}',chac='rõ' if d<8 else 'khá chắc',gc=g)
+khac=[('den_tin_hieu',17,675,700,'góc Trần Hưng Đạo'),('tu_nho',17,624,690,'góc Trần Hưng Đạo'),('tu_lon',23,163,640,''),('bien_lung',23,524,626,'chỉ thấy lưng biển'),('bien_pho',23,597,635,'biển « Phố Quang Trung »'),('bien_lung',25,960,683,'chỉ thấy cọc'),('tu_lon',43,557,695,'nhãn TC1.6'),('bon_hoa',43,640,656,''),('bien_di_bo',43,877,599,'góc Phạm Hồng Thái'),('bien_cam_coi',45,645,714,'biển tròn sau cây'),
+('bon_hoa',46,768,712,''),('tu_nho',55,413,662,''),('tu_nho',56,432,714,'nhãn TC2.6'),('bon_hoa',56,365,652,''),('bien_lung',56,1138,710,'chỉ thấy cọc'),('bon_hoa',57,382,748,''),('bon_hoa',57,1082,720,''),('bon_hoa',58,768,737,''),
+('bon_hoa',59,263,670,''),('bon_hoa',59,499,683,''),('bon_hoa',59,745,685,''),('bon_hoa',59,1007,672,''),('bon_hoa',60,75,660,''),('bon_hoa',60,263,662,''),('bon_hoa',60,430,662,''),('bon_hoa',60,654,662,''),('bon_hoa',60,798,656,''),('bon_hoa',60,1005,662,''),
+('bon_hoa',62,873,735,''),('bon_hoa',63,493,697,''),('tu_nho',63,580,687,'nhãn TC2.2'),('bon_hoa',68,384,702,''),('bien_go',72,100,610,'biển gờ giảm tốc'),('bien_cam_coi',73,236,609,'biển cấm bóp còi'),('tu_nho',73,658,712,'tủ cao'),('tu_lon',73,800,727,'nhãn TC1.3')]
+da=[]
+for k,a,x,y,g in khac:
+  s,o,d=tu_anh(a,x,y); b=1 if o>0 else -1; q=abs(o-QT.go(s,b)); 
+  if (o-QT.go(s,b))*b<0: q=.5
+  X=np.array(QT.diem(s,QT.go(s,b)+b*q))
+  if any(k==e[0] and np.hypot(*(X-e[1]))<1.3*M for e in da): continue
+  da.append((k,X)); u=QT.u(s); dat(QT,'Quang Trung',k,s,b,q,anh=f'{a:03d}',chac='rõ' if d<8 else 'khá chắc',gc=g)
+s,o,d=tu_anh(72,335,710); QTd=dat(QT,'Quang Trung','cot_den',s,-1,.6,anh='072',chac='khá chắc',gc='cột xám sau tán cây, không rõ có đèn')
+# ---- Trần Hưng Đạo : [mẫu, dọc phố, bên (1 bắc, -1 nam), tuỳ chọn, ảnh, ghi chú]
+T=[('cot_vuong',2290,-1,{'hop':2},'123','cạnh ngân hàng, dây về hai phía'),('cot_tron',3960,-1,{'hop':0},'121','góc Sơn Hòa, có cần đèn'),('den_kem',3990,-1,None,'121','đèn LED phía trên cột'),('den_kem',4600,-1,None,'119','cột mảnh giữa hai tiệm vàng, đồng hồ'),('cot_tron',5560,-1,{'hop':1},'113','cột có tủ dưới chân'),
+('den_xanh_can',8960,-1,None,'117','trước ngã tư Quang Trung'),('den_xanh',9150,-1,None,'117','cột có vành trống đồng'),('den_tin_hieu',9330,-1,None,'117',''),('den_kem',9240,1,None,'116','cột mạ kẽm cạnh tủ'),('tu_lon',9280,1,None,'116',''),('bien_di_bo',8480,-1,None,'111','trước Yody'),('den_tin_hieu',10980,1,None,'084',''),
+('cot_tron',10700,-1,{'hop':0},'087','cạnh nhà thuốc 74'),('den_kem',10740,-1,None,'087',''),('cot_tron',11140,1,{'hop':1},'086','thân ố, vòng dây ngang ngọn'),('den_kem',11420,1,None,'086',''),('cot_den',11700,-1,None,'098','giữa hai cửa hàng thời trang'),('den_kem',11720,-1,None,'098',''),
+('cot_den',13480,-1,None,'102','trước hàng hoàng nam'),('den_kem',14560,1,None,'094','cạnh nhà nước hoa'),('den_kem',15230,1,None,'094','góc Hai Bà Trưng'),('bien_di_bo',15330,1,None,'097','góc Hai Bà Trưng'),('cot_vuong',16350,-1,{'hop':0,'loa':1},'107','có loa truyền thanh'),('bien_lung',16440,-1,None,'107','hai cọc đỏ trắng'),('bien_lung',16470,-1,None,'107','hai cọc đỏ trắng'),
+('den_kem',18300,1,None,'101',''),('tu_nho',18330,1,None,'101',''),('den_kem',20250,1,None,'106','góc Phạm Sư Mệnh'),('bon_hoa',13620,-1,None,'102',''),('bon_hoa',16200,-1,None,'107',''),('bon_hoa',16900,-1,None,'107',''),('bon_hoa',18300,-1,None,'109',''),('bon_hoa',18900,-1,None,'109',''),('bien_cam_do',4890,1,None,'118','góc Tô Hiệu, cấm đỗ và sang đường'),('tu_nho',4560,1,None,'118','góc Tô Hiệu'),('bien_di_bo',1330,1,None,'126','')]
+i0={}
+for k,s,b,q,a,g in T: i0[(k,s)]=dat(TH,'Trần Hưng Đạo',k,s,b,.6,q,a,'khá chắc',g)
+D=[]; day=lambda *w:[D.append([a,b,k]) for a,b,k in zip(w[:-2],w[1:-1],[w[-1]]*9)]
+day(i0[('cot_vuong',2290)],i0[('cot_tron',3960)],'cap'); day(i0[('cot_tron',3960)],i0[('cot_tron',5560)],'cap'); day(i0[('cot_tron',10700)],i0[('cot_tron',11140)],'cap'); day(i0[('cot_tron',10700)],i0[('cot_den',11700)],'cap'); day(i0[('cot_den',11700)],i0[('cot_den',13480)],'cap'); day(i0[('cot_den',13480)],i0[('cot_vuong',16350)],'cap')
+# ---- Hai Bà Trưng : cột đứng trước nhà [mẫu, số nhà bên trái cột, tuỳ chọn, ảnh, ghi chú]
+KD=json.load(open(TP+'/khoi_do.json'))['da']; SO={e['so']:e for e in KD if e.get('so') and not e.get('ma') and e.get('mt')}
+HB=json.load(open(TP+'/../nha/hai_ba_trung.json'))['truc']; HT=LineString(HB)
+def hbt(k,so,q,a,g,lech=0):
+  e=SO.get(so)
+  if not e: print('không thấy nhà',so); return None
+  ax,ay,bx,by=e['mt']; X=np.array([(ax+bx)/2,(ay+by)/2]); s=HT.project(Point(X)); c=HT.interpolate(s); r=np.array([c.x,c.y])-X; l=np.hypot(*r); r/=l; t=np.array([-r[1],r[0]]); X=X+r*min(1.9*M,l*.45)+t*lech*M
+  C.append([k,round(X[0]),round(X[1]),round(r[0],3),round(r[1],3)]+([q] if q else [])); la,lo=inv(*X); R.append(dict(stt=len(C)-1,pho='Hai Bà Trưng',ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='khá chắc',anh=a,ghi_chu=f'trước số {so}'+('. '+g if g else ''))); return len(C)-1
+H=[hbt('cot_vuong','105',{'hop':4},'HBT052','hộp công tơ ghi số'),hbt('cot_tron','59',{'hop':5},'HBT060','có đèn'),hbt('cot_goc','52',None,'HBT134','góc phố, tủ cáp'),hbt('cot_vuong','24',{'hop':4},'HBT098','có đèn'),hbt('cot_tron','11',{'hop':3},'HBT096','')]
+print('HBT',[(C[i][1],C[i][2]) for i in H if i is not None])
+json.dump(dict(cot=C,day=D,nha=[]),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
+os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
+from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))

@@ -13,6 +13,9 @@ const gach = (g, w) => {
   for (let j = 0; j < ny; j++) for (let i = -1; i < nx + 1; i++) { const x = (i + (j & 1) / 2) * a, y = j * b, xam = (j % 10 === 0 || j % 10 === 1), s = .86 + .24 * (Math.sin(((i + nx) % nx) * 91.7 + j * 47.3) * .5 + .5), [r, v, l] = xam ? [150, 146, 138] : [168, 112, 98]; g.fillStyle = `rgb(${r * s | 0},${v * s | 0},${l * s | 0})`; g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + a * .3, y + 2); g.lineTo(x + a * .38, y + 5); g.lineTo(x + a * .62, y + 5); g.lineTo(x + a * .7, y + 2); g.lineTo(x + a - 2, y + 2); g.lineTo(x + a - 2, y + b - 1); g.lineTo(x + 2, y + b - 1); g.fill(); }
   mo(g, w, w, 26, 90, 'rgba(60,52,44,.2)'); mo(g, w, w, 14, 60, 'rgba(210,200,185,.16)'); hat(g, w, w, 9000, .16);
 };
+// đá xám của Quang Trung, Trần Hưng Đạo : viên 40 cm, 3,2 m × 3,2 m ; dải vàng nổi gờ cho người khiếm thị
+const daXam = (g, w) => { g.fillStyle = '#5f6467'; g.fillRect(0, 0, w, w); const n = 8, a = w / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const s = .86 + .26 * R(); g.fillStyle = `rgb(${132 * s | 0},${137 * s | 0},${142 * s | 0})`; g.fillRect(i * a + 1.5, j * a + 1.5, a - 3, a - 3); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(i * a + 1.5, j * a + 1.5, a - 3, 2); } mo(g, w, w, 30, 90, 'rgba(48,46,42,.2)'); mo(g, w, w, 14, 60, 'rgba(206,200,188,.14)'); hat(g, w, w, 12000, .13); };
+const daiVang = (g, w, c) => { g.fillStyle = '#b08a3c'; g.fillRect(0, 0, w, c); for (let i = 0; i < 4; i++) { const x = i * w / 4; g.fillStyle = ['#c49a45', '#b98f3f', '#c8a052', '#bd9443'][i]; g.fillRect(x + 1.5, 1.5, w / 4 - 3, c - 3); for (let k = 0; k < 4; k++) { const y = c * (k + .5) / 4; g.fillStyle = 'rgba(240,214,150,.6)'; g.fillRect(x + 10, y - 5, w / 4 - 20, 6); g.fillStyle = 'rgba(80,58,20,.45)'; g.fillRect(x + 10, y + 1, w / 4 - 20, 4); } } mo(g, w, c, 10, 60, 'rgba(60,50,36,.28)'); hat(g, w, c, 3000, .16); };
 // nhựa đường 12 m × 12 m : hạt đá, vệt dầu, miếng vá, vết nứt
 const nhua = (g, w) => {
   g.fillStyle = '#74736f'; g.fillRect(0, 0, w, w); mo(g, w, w, 40, 190, 'rgba(150,146,136,.13)'); mo(g, w, w, 34, 130, 'rgba(40,40,42,.13)'); hat(g, w, w, 60000, .13);
@@ -53,7 +56,7 @@ export async function taiVia() {
 // va chạm : vỉa hè (từng tam giác, nhấc lên 10 cm) và thân cây
 export function khoiVia(V) {
   const K = [];
-  for (const t of Object.values(V.he)) for (let i = 0; i < t.length; i += 6) { const p = [[t[i], t[i + 1]], [t[i + 2], t[i + 3]], [t[i + 4], t[i + 5]]], X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+  for (const t of [...Object.values(V.he), ...(V.xam || []).map(e => e[1])]) for (let i = 0; i < t.length; i += 6) { const p = [[t[i], t[i + 1]], [t[i + 2], t[i + 3]], [t[i + 4], t[i + 5]]], X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
     K.push([[x0, y0, PHO - 20], [x1, y1, HE], [...p.map(([a, b], j) => { const [c, d] = p[(j + 1) % 3], l = Math.hypot(c - a, d - b) || 1, u = (d - b) / l, v = (a - c) / l; return [u, v, 0, u * a + v * b]; }), [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, HE], [0, 0, -1, 20 - PHO]]]); }
   for (const [x, y] of [...V.cay, ...(V.that || []).filter(c => c[3] > 2)]) K.push([[x - 6, y - 6, PHO], [x + 6, y + 6, 130], [[1, 0, 0, x + 6], [-1, 0, 0, 6 - x], [0, 1, 0, y + 6], [0, -1, 0, 6 - y], [0, 0, 1, 130], [0, 0, -1, -PHO]]]);
   return K;
@@ -63,6 +66,10 @@ export const hinhDuong = an => to(1024, 1024, nhua, an);
 export function dungVia(V, { vl, phang, luoi, them, maxAniso, O }) {
   const mHe = vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, gach, maxAniso) }), .92), mGo = vl(new THREE.MeshBasicMaterial({ map: to(512, 128, goBo, maxAniso) }), .92, -1);
   for (const t of Object.values(V.he)) phang(t, HE, mHe, 3 * M);
+  // phố lát đá xám : [góc của phố, tam giác] ; vang : dải dẫn đường, từng đoạn [x0, y0, x1, y1]
+  if (V.xam?.length) { const mXam = vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, daXam, maxAniso) }), .92), mVang = vl(new THREE.MeshBasicMaterial({ map: to(512, 128, daiVang, maxAniso) }), .92, -1);
+    for (const [goc, t] of V.xam) { const c = Math.cos(goc), s = Math.sin(goc), n = t.length / 2, p = new Float32Array(n * 3), u = new Float32Array(n * 2), T = 3.2 * M; for (let i = 0; i < n; i++) { const x = t[i * 2], y = t[i * 2 + 1]; p.set([x, HE, -y], i * 3); u.set([(x * c + y * s) / T, (y * c - x * s) / T], i * 2); } luoi(p, mXam, u); }
+    const p = [], u = [], r = .2 * M; for (const [x, y, X, Y] of V.vang) { const l = Math.hypot(X - x, Y - y) || 1, a = -(Y - y) / l * r, b = (X - x) / l * r, w = l / (1.6 * M); for (const [e, f, g, h] of [[x - a, y - b, 0, 0], [X - a, Y - b, w, 0], [X + a, Y + b, w, 1], [x - a, y - b, 0, 0], [X + a, Y + b, w, 1], [x + a, y + b, 0, 1]]) { p.push(e, HE + .25, -f); u.push(g, h); } } if (p.length) luoi(new Float32Array(p), mVang, new Float32Array(u)); }
   // gờ : ba dải dọc theo đường, gộp theo ô ; đi từng đoạn, nối góc
   const oGo = new Map(), RONG = [[-11, PHO + .5, 0], [0, PHO + .6, .4], [GO, HE + .3, .74], [GO + 7, HE + .3, 1]];
   for (const p of V.bo) { const n = p.length / 2, kin = Math.hypot(p[0] - p[n * 2 - 2], p[1] - p[n * 2 - 1]) < 1, D = []; for (let i = 0; i + 1 < n; i++) { const dx = p[i * 2 + 2] - p[i * 2], dy = p[i * 2 + 3] - p[i * 2 + 1], l = Math.hypot(dx, dy) || 1; D.push([-dy / l, dx / l, l]); }

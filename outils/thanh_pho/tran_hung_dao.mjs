@@ -1,9 +1,9 @@
 // Phố Trần Hưng Đạo, từ quảng trường phía tây đến Phạm Sư Mệnh và khu cơ quan phía đông, hai bên. node tran_hung_dao.mjs <v37> : ghi nha/tran_hung_dao.json, thêm khối và vỉa hè vào tp/khoi_do.json (chạy lại được, sau ghep.py, trước via.py).
 // Đo : một lượt xem ảnh 360° của người dùng (9/2022, 11/2023, 2/2024) và hai ảnh Google 6/2025 ở đầu phố Quang Trung. GPS của ảnh người dùng lệch tới 40 m, nên vị trí từng dãy neo theo các ngã ba trên ảnh vệ tinh ; bề ngang từng nhà theo ảnh phố, sai khoảng 0,5 – 1 m.
 // Mỗi dãy có vài đoạn cây che hoặc không có ảnh : nhà ở đó là mẫu gần giống (hàm « doan »), đủ số mái đếm được trên vệ tinh. Số nhà chỉ ghi khi đọc được trên biển. Chữ trên biển là chữ chung chung.
-import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
+import { resolve } from 'node:path'; import { dayPho, matCat } from './day_pho.mjs';
 const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
-const TRUC = [[-21823, -6482], [-18486, -8075], [-17500, -8480], [-15267, -9410], [-12383, -10571], [-9573, -11783], [-7153, -12774], [-5226, -13578], [-1893, -13844], [-1100, -13913]], CACH = 350;   // tim đường (nút đã dời trong ghep.py), đi từ tây sang đông
+const TRUC = [[-21823, -6482], [-18486, -8075], [-17500, -8480], [-15267, -9410], [-12383, -10571], [-9573, -11783], [-7153, -12774], [-5226, -13578], [-1893, -13844], [-1100, -13913]], CACH = matCat('THD');   // tim đường (nút đã dời trong ghep.py), đi từ tây sang đông
 // đoạn không thấy rõ : chia đều cho các mẫu [kiểu, hạt, thông số thêm]
 let dem = 0; const doan = (ben, a, b, sau, ds) => { const W = ds.map(e => e[3] || 1), T = W.reduce((x, y) => x + y); let d = a; return ds.map(([k, h, q], i) => { const e = d + (b - a) * W[i] / T, r = [ben, 'THD_' + ben + ++dem, Math.round(d), Math.round(e), sau, mau(k, h, q)]; d = e; return r; }); };
 const bang = { k: 'bang' }, san = { k: 'san', lc: 'sat' }, kc = m => ({ op: ['alu', m], cua: cuaK(m) });

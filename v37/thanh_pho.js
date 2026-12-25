@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { taiCanhNong, dungCanhNong, langTru } from './canh_nong.js';
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
+import { taiCot, khoiCot, dungCot } from './cot.js';
 import { veXe } from './nha/xe_dung.js';
 import { moKhoi, dungNha, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
 
@@ -87,14 +88,14 @@ function datNha(e, N, truc, bo) {
 }
 
 export async function taiThanhPho() {
-  const [r, V, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCanhNong(), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+  const [r, V, COT, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCot().catch(e => { console.warn('cột', e); return null; }), taiCanhNong(), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
   const nhaTS = DO.da.filter(e => TS.has(e.ma || e.so)), trongP = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
   DO.da = DO.da.filter(e => { if (!e.cua) return true; const n = e.p.length, x = e.p.reduce((s, q) => s + q[0], 0) / n, y = e.p.reduce((s, q) => s + q[1], 0) / n; return !nhaTS.some(q => trongP(x, y, q.p)); });   // tum cũ của nhà đã có thông số
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) o.push([p[i] + (p[i + 2] - p[i]) * j / n, p[i + 1] + (p[i + 3] - p[i + 1]) * j / n]); } return o; }).filter(([x, y]) => PN.some(q => q.truc.some(([a, b], i) => { const [c, d] = q.truc[Math.min(i + 1, q.truc.length - 1)]; return x > Math.min(a, c) - 900 && x < Math.max(a, c) + 900 && y > Math.min(b, d) - 900 && y < Math.max(b, d) + 900; })));   // điểm trên gờ, gần phố có nhà theo thông số
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
-  const J = await r.json(), khoi = [...khoiVia(V), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
+  const J = await r.json(), khoi = [...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
   for (const b of DO.bo) CN.bo.add(b);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
@@ -103,14 +104,14 @@ export async function taiThanhPho() {
   // mặt đất phẳng ngoài map trường (map trường giữ sàn riêng của nó) : ít khối mà rất rộng nên để riêng, lúc nào cũng xét
   const san = (x0, y0, x1, y1) => hop((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0, -400, PHO);
   const luon = [san(bx0, by0, -3526, by1), ...J.san.map(e => san(...e)), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
-  return { J, V, khoi, luon, CN, DO };
+  return { J, V, COT, khoi, luon, CN, DO };
 }
 
 const TUONG = ['#e6d8b8', '#dcc698', '#e8e4da', '#d0d8d4', '#dcbca2', '#bfccba', '#c4cfd8', '#e2cdc0', '#d4cebc', '#e0d9c0'], MAI = ['#9a4e38', '#a85f45', '#80878a', '#989c9a', '#637d73', '#6c8294', '#b0aca0', '#87482f'];
 const MAI_DO = { xanh: '#8ea3ad', xanh2: '#6d8fae', tim: '#8b8494', cam: '#c9744f', hong: '#b06a62', do: '#8e4038', kem: '#cfcdb4', xam: '#9a9a9c', trang: '#e4e9e4', be: '#b9b7ad', mo: '#7d7a78' };
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
-export function dungThanhPho({ J, V, CN, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
+export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom); let xeDung = null;
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
@@ -129,6 +130,7 @@ export function dungThanhPho({ J, V, CN, DO }, { DOI, world, texSeule, patchPost
   };
   phang(V.dat, DAT, mDat, 128); phang(V.duong, PHO, mDuong, 12 * MET);   // lấp dải hở ở đầu phố Chu Văn An
   dungVia(V, { vl, phang, luoi, maxAniso, O: J.o, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });
+  if (COT) dungCot(COT, { vl, sang, maxAniso, HE, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });   // cột, biển báo, dây điện
   // hình khối : nhà, kè bờ nước, tường rào, lưng nhà của map ; gộp theo ô, màu tính sẵn theo hướng nắng
   function gom() {
     const p = [], c = [], ix = [];

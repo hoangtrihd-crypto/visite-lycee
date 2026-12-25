@@ -10,6 +10,15 @@ road=hop(sum((c['r'] for c in J['cells'].values()),[])); walk=hop(sum((c['h'] fo
 # chỗ nối với map trường : đầu phố Chu Văn An hở một dải 65 đơn vị (va = tam giác đường và đất lấp vào) ; hai đầu Quang Trung, mặt đường của map rộng hơn nên vỉa hè dừng ở mép
 CVA=box(-2345,-836,-2143,-764); road=road.union(CVA); walk=shapely.union_all([walk,box(-2391,-836,-2345,-764),box(-2143,-836,-2099,-764)])
 QT=shapely.union_all([Polygon([(-9200,3900),(-8000,3900),(-8000,4113),(-9200,4432)]),Polygon([(-10100,854),(-8892,533),(-8892,1100),(-10100,1100)])])
+# lòng đường đo trên ảnh khảo sát (mat_cat.json) : rộng và lệch hơn dữ liệu OSM ; phần thêm được vẽ bằng « duong »
+MC=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mat_cat.json')); LONG=[]
+for k,c in MC.items():
+  if k=='ghi_chu': continue
+  t=LineString(c['truc']); L,P_=[],[]
+  for s in np.arange(c['tu'],min(c['den'],t.length-30)+1,60):
+    q=t.interpolate(s); a,b=t.interpolate(max(0,s-60)),t.interpolate(min(t.length,s+60)); u=np.array([b.x-a.x,b.y-a.y]); u/=np.hypot(*u); m=np.interp(s,*zip(*c['tim'])); L.append((q.x-u[1]*(m+c['long'])*39.37,q.y+u[0]*(m+c['long'])*39.37)); P_.append((q.x-u[1]*(m-c['long'])*39.37,q.y+u[0]*(m-c['long'])*39.37))
+  LONG.append(Polygon(L+P_[::-1]).buffer(0))
+road0=road; road=shapely.union_all([road,*LONG])
 # vòng xoay, dải phân cách : lỗ nhỏ của mặt đường cũng có gờ
 he0=walk.difference(road).difference(QT); he=shapely.union_all([p for p in he0.geoms if p.area>4000 and p.buffer(-14).area>500])
 he=he.buffer(-6,join_style='round',quad_segs=4).buffer(6,quad_segs=4)
@@ -31,7 +40,28 @@ def tri(g):
       if abs(s)<40: continue
       V+=np.round(c if s>0 else c[::-1]).astype(int).ravel().tolist()
   return V
-ps=list(mat.geoms); T=STRtree(ps); HE=collections.defaultdict(list); x0,y0,x1,y1=mat.bounds
+# phố lát đá xám (mat_cat.json) : tách riêng, xoay viên theo phố ; dải vàng cách mặt tiền 1,15 m
+XAM=[];VANG=[];con=mat
+for k,c in MC.items():
+  if k=='ghi_chu': continue
+  t=LineString(c['truc']); q=c['truc']
+  for a,b in zip(q,q[1:]):
+    z=con.intersection(LineString([a,b]).buffer(max(e[1] for e in c['trai']+c['phai'])*39.37+75,cap_style='flat')); con=con.difference(z.buffer(.01))
+    if z.is_empty: continue
+    goc=math.atan2(b[1]-a[1],b[0]-a[0]); x0,y0,x1,y1=z.bounds
+    for i in range(int(x0//NHO),int(x1//NHO)+1):
+      for j in range(int(y0//NHO),int(y1//NHO)+1):
+        v=tri(z.intersection(box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO)))
+        if v: XAM.append([round(goc,4),v])
+  for b,ben in((1,'trai'),(-1,'phai')):
+    L=[]
+    for s in np.arange(c['tu'],min(c['den'],t.length-30)+1,60):
+      p=t.interpolate(s); e,f=t.interpolate(max(0,s-60)),t.interpolate(min(t.length,s+60)); u=np.array([f.x-e.x,f.y-e.y]); u/=np.hypot(*u); o=(np.interp(s,*zip(*c['tim']))+b*(np.interp(s,*zip(*c[ben]))-1.15))*39.37; L.append((p.x-u[1]*o,p.y+u[0]*o))
+    g=LineString(L).simplify(1).intersection(mat.buffer(-12))
+    for l in getattr(g,'geoms',[g]):
+      if l.length>60: w=np.round(shapely.get_coordinates(l)).astype(int).tolist(); VANG+=[[*m,*n] for m,n in zip(w,w[1:])]
+mat=con
+ps=[p for p in mat.geoms if p.geom_type=='Polygon' and p.area>1]; T=STRtree(ps); HE=collections.defaultdict(list); x0,y0,x1,y1=mat.bounds
 for i in range(int(x0//NHO),int(x1//NHO)+1):
   for j in range(int(y0//NHO),int(y1//NHO)+1):
     b=box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO); k=T.query(b,'intersects')
@@ -64,4 +94,4 @@ if os.path.exists(F):
     that.append([round(x),round(y),m,h,t,d])
   XY=np.array([t[:2] for t in that]); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
 print('cây thật',len(that),'cây tự rải',len(cay),'tam giác vỉa hè',sum(map(len,HE.values()))//6)
-json.dump(dict(duong=tri(CVA),dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay,that=that),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')
+json.dump(dict(duong=tri(CVA)+tri(road.difference(road0)),xam=XAM,vang=VANG,dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay,that=that),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')

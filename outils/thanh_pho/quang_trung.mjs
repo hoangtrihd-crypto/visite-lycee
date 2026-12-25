@@ -2,9 +2,9 @@
 // Thứ tự : ghep.py → do_anh.py → do_pho.py → chi_tiet.py → quang_trung.mjs → via.py → le_thanh_nghi.mjs
 // Đo : một lượt Street View (16 điểm chụp 6/2025), góc nhìn từng vách chung → vị trí dọc phố ; nơi một vách thấy từ hai điểm thì hai số đo lệch nhau dưới 0,5 m, trừ vài vách (tới 1,5 m).
 // Số nhà đọc trên biển. Kiểu nhà gần giống (số tầng, màu, ban công, mái che) ; chữ trên biển là chữ chung chung. Từ d ≈ 11900 trở lên bắc là dãy nhà v6 đã có sẵn, không vẽ lại.
-import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
+import { resolve } from 'node:path'; import { dayPho, matCat } from './day_pho.mjs';
 const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
-const TRUC = [[-12400, -10631], [-11234, -6542], [-10417, -3240], [-9487, 755], [-8992, 2510]], CACH = 280;   // tim đường (nút đã dời trong ghep.py), khoảng cách tim đường → mặt tiền
+const TRUC = [[-12400, -10631], [-11234, -6542], [-10417, -3240], [-9487, 755], [-8992, 2510]], CACH = matCat('QT');   // tim đường (nút đã dời trong ghep.py), khoảng cách tim đường → mặt tiền
 // [bên, mã hoặc số nhà, vách nam, vách bắc (đơn vị map, dọc theo tim đường), sâu (m), thông số]
 const NHA = [
   // ---- phía tây, Trần Hưng Đạo → Phạm Hồng Thái

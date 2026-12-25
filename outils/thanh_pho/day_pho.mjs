@@ -1,10 +1,15 @@
 // Dựng một phố hai bên từ bảng nhà : ghi v37/nha/<tep>.json, thêm khối và vỉa hè vào v37/tp/khoi_do.json (chạy lại được, thứ tự các phố tuỳ ý).
 // const { mau, bc, …, dung } = await dayPho(V) ; dung({ ten, tep, dau, TRUC, CACH, NHA, VIA })
-// TRUC : tim đường ; CACH : tim đường → mặt tiền (đơn vị map) ; dau : chữ đầu của mã nhà ; NHA : [bên, mã hoặc số nhà, vách đầu, vách cuối, sâu (m), thông số] ; VIA : { bên: [[từ, đến], …] }
+// TRUC : tim đường ; CACH : tim đường → mặt tiền (đơn vị map), một số hoặc hàm (d, bên), xem matCat ; dau : chữ đầu của mã nhà ; NHA : [bên, mã hoặc số nhà, vách đầu, vách cuối, sâu (m), thông số] ; VIA : { bên: [[từ, đến], …] }
 // Bên : W hoặc B = bên trái khi đi theo chiều TRUC, E hoặc N = bên phải.
 import { readFileSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
 const M = 39.37, phia = { W: 1, B: 1, E: -1, N: -1 }, tron = q => q.map(v => +v.toFixed(1));
 const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
+// mặt cắt ngang đo trên ảnh (mat_cat.json) → hàm CACH của một phố
+export function matCat(pho) {
+  const C = JSON.parse(readFileSync(new URL('./mat_cat.json', import.meta.url), 'utf8'))[pho], noi = (t, d) => { let i = 0; while (i < t.length - 1 && t[i + 1][0] <= d) i++; const [a, b] = [t[i], t[i + 1]]; return !b || d <= a[0] ? a[1] : a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); };
+  return (d, ben) => (phia[ben] * noi(C.tim, d) + noi(phia[ben] > 0 ? C.trai : C.phai, d)) * M;
+}
 export async function dayPho(V) {
   const { mauNha } = await import(pathToFileURL(V + '/nha/mau.js')), doc = f => JSON.parse(readFileSync(V + f, 'utf8'));
   const mau = (k, h, q = {}) => { const { w, ...N } = mauNha(k, h); return { ...N, ...q }; };
@@ -16,14 +21,14 @@ export async function dayPho(V) {
     const doan = d => L.find(e => d <= e.d + e.l) || L.at(-1), tim = d => { const e = doan(d); return e.a.map((v, i) => v + e.u[i] * (d - e.d)); };
     const huong = (d, k = 60) => { const a = tim(Math.max(0, d - k)), b = tim(Math.min(tong, d + k)), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
     const diem = (d, xa, ben) => { const p = tim(d), u = huong(d), k = phia[ben] * xa; return [p[0] - u[1] * k, p[1] + u[0] * k]; };
-    const D = doc('/tp/khoi_do.json'), J = doc('/tp/thanh_pho.json'); D.da = D.da.filter(e => !(e.ma || '').startsWith(dau));
+    const cach = (d, ben) => typeof CACH === 'function' ? CACH(d, ben) : CACH, D = doc('/tp/khoi_do.json'), J = doc('/tp/thanh_pho.json'); D.da = D.da.filter(e => !(e.ma || '').startsWith(dau));
     const H = D.heDay ||= D.heQT ? { QT: D.heQT } : {}; delete D.heQT;   // heDay : đoạn của từng phố trong D.he
     if (H[dau]) { const [i, n] = H[dau]; D.he.splice(i, n); delete H[dau]; for (const e of Object.values(H)) if (e[0] > i) e[0] -= n; }
     const da = NHA.map(([ben, ten, d0, d1, sau, N]) => {
-      const A = diem(d0, CACH, ben), B = diem(d1, CACH, ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (phia[ben] < 0) P.reverse();
+      const A = diem(d0, cach(d0 + 1, ben), ben), B = diem(d1, cach(d1 - 1, ben), ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (phia[ben] < 0) P.reverse();
       const so = /^\d/.test(ten) ? ten : null; N.ma = so ? dau + so : ten; return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
     });
-    const he = []; for (const ben of Object.keys(VIA)) for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, CACH + 14, ben), diem(d, CACH + 14, ben)]; if (phia[ben] < 0) q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
+    const he = []; for (const ben of Object.keys(VIA)) for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, cach(e, ben) + 14, ben), diem(d, cach(d, ben) + 14, ben)]; if (phia[ben] < 0) q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
     H[dau] = [D.he.length, he.length]; D.he.push(...he);
     for (const e of da) for (const f of D.da) { let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
     // khối thô bị thay : nằm trong nhà mới hoặc trên vỉa hè
