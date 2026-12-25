@@ -14,3 +14,8 @@ Hai Bà Trưng thật ở x ≈ -5650. Dãy nhà v6 (Canh Nông → Quang Trung 
 `python3 nha_canh_nong.py <repo> <v37/tp/> <cstrike/>` (cần `pip install embreex trimesh shapely` ; khoảng 15 giây, chạy sau ghep.py).
 33 nhà (17 phía bắc, 16 phía nam), vẽ bằng bộ công cụ của v5/v6, xuất thành lưới riêng `tp/canh_nong*` do `v37/canh_nong.js` đọc.
 `canh_nong.json` giữ `bo` = mã các khối thô được thay ; các mã này vẫn còn trong ma_khoi.json và thanh_pho.json, trò chơi chỉ không vẽ chúng.
+
+## Khối đa giác theo từng ô phố (v37)
+`python3 do_anh.py <repo> o_pho/<ô phố>.json <v37/tp/khoi_do.json>` (vài giây, chạy sau ghep.py). Mỗi nhà là một đa giác lồi, có số tầng, màu mái, màu tường.
+Theo lời anh LE : ảnh vệ tinh chụp chéo nên mái nhà cao bị lệch xa đường ; nhà mặt phố được dời nguyên khối cho mặt tiền thẳng hàng, song song với phố, thò thụt tối đa 20 cm.
+Bề rộng vỉa hè và số tầng áng chừng theo Street View (chỉ nhìn, không lấy ảnh). `bo` = mã các khối thô được thay, mã vẫn giữ trong ma_khoi.json.

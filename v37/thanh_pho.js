@@ -1,7 +1,7 @@
 // v37 (anh LE) : cả thành phố Hải Dương nối liền với map trường, từ trường chạy ra được mọi phố chính và các phố nhỏ quanh trường.
 // Dữ liệu tp/thanh_pho.json do outils/thanh_pho/ghep.py làm ra (toạ độ Hammer) ; mỗi mái nhà là một khối, có mã riêng để sau này gắn ảnh.
 import * as THREE from 'three';
-import { taiCanhNong, dungCanhNong } from './canh_nong.js';
+import { taiCanhNong, dungCanhNong, langTru } from './canh_nong.js';
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
 // phần cũ của map phải bỏ để mở đường ra : phố ngang giả, rào chắn, phông nền ở các đầu phố [x0, x1, y0, y1]
@@ -63,8 +63,9 @@ function hop(x, y, w, d, a, z0, z1) {
 const canh = ([a, b, c, d], day, z0, z1) => hop((a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) + day, day, Math.atan2(d - b, c - a), z0, z1);
 
 export async function taiThanhPho() {
-  const [r, CN] = await Promise.all([fetch('tp/thanh_pho.json'), taiCanhNong()]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
-  const J = await r.json(), khoi = [...CN.khoi], [bx0, by0, bx1, by1] = J.bien;
+  const [r, CN, DO] = await Promise.all([fetch('tp/thanh_pho.json'), taiCanhNong(), fetch('tp/khoi_do.json').then(r => r.json())]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+  const J = await r.json(), khoi = [...CN.khoi, ...DO.da.map(e => langTru({ p: e.p, z: [-50, PHO + e.h] }))], [bx0, by0, bx1, by1] = J.bien;
+  for (const b of DO.bo) CN.bo.add(b);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const e of J.chan) khoi.push(canh(e, 16, -300, 400));
@@ -72,13 +73,14 @@ export async function taiThanhPho() {
   // mặt đất phẳng ngoài map trường (map trường giữ sàn riêng của nó) : ít khối mà rất rộng nên để riêng, lúc nào cũng xét
   const san = (x0, y0, x1, y1) => hop((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0, -400, PHO);
   const luon = [san(bx0, by0, -3526, by1), ...J.san.map(e => san(...e)), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
-  return { J, khoi, luon, CN };
+  return { J, khoi, luon, CN, DO };
 }
 
 const TUONG = ['#e6d8b8', '#dcc698', '#e8e4da', '#d0d8d4', '#dcbca2', '#bfccba', '#c4cfd8', '#e2cdc0', '#d4cebc', '#e0d9c0'], MAI = ['#9a4e38', '#a85f45', '#80878a', '#989c9a', '#637d73', '#6c8294', '#b0aca0', '#87482f'];
+const MAI_DO = { xanh: '#8ea3ad', xanh2: '#6d8fae', tim: '#8b8494', cam: '#c9744f', hong: '#b06a62', do: '#8e4038', kem: '#cfcdb4', xam: '#9a9a9c', trang: '#e4e9e4', be: '#b9b7ad', mo: '#7d7a78' };
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
-export function dungThanhPho({ J, CN }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
+export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom);
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
@@ -113,6 +115,18 @@ export function dungThanhPho({ J, CN }, { DOI, world, texSeule, patchPost, HO_BO
     }
     G.xong();
   }
+  { // khối đo theo ảnh vệ tinh (outils/thanh_pho/do_anh.py) : đáy là đa giác lồi bất kì, mái bằng hoặc mái dốc hai bên (nóc chạy theo chiều dài)
+    const G = gom(), tam = (A, B, C, m, n) => G.mat4(A, B, C, C, m, n), phap = (A, B, C) => { const u = B.map((v, i) => v - A[i]), v = C.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return n.map(q => q / l); };
+    phang(DO.he, PHO - .5, mHe, 128);   // vỉa hè kéo đến chân nhà
+    DO.da.forEach(({ p, h, m: mau, g, w }, i) => {
+      const t = w ? rgb(w) : T[i * 7 % T.length], m = rgb(MAI_DO[mau]), z1 = PHO + h, n = p.length; let dai = 0, ux = 1, uy = 0;
+      p.forEach(([x, y], j) => { const [a, b] = p[(j + 1) % n], l = Math.hypot(a - x, b - y); if (l > dai) { dai = l; ux = (a - x) / l; uy = (b - y) / l; } });
+      const ngang = p.map(([x, y]) => -uy * x + ux * y), v0 = Math.min(...ngang), v1 = Math.max(...ngang), vg = (v0 + v1) / 2, cao = g ? Math.min(70, (v1 - v0) * .24) : 0, z = v => z1 + cao * (1 - Math.abs(v - vg) / ((v1 - v0) / 2));
+      const q = []; p.forEach((A, j) => { const B = p[(j + 1) % n], a = ngang[j], b = ngang[(j + 1) % n]; q.push([...A, z(a), a]); if (g && (a - vg) * (b - vg) < 0) { const k = (vg - a) / (b - a); q.push([A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, z(vg), vg]); } });
+      q.forEach((A, j) => { const B = q[(j + 1) % q.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; G.mat4([A[0], A[1], PHO - 12], [B[0], B[1], PHO - 12], [B[0], B[1], B[2]], [A[0], A[1], A[2]], t, [(B[1] - A[1]) / l, (A[0] - B[0]) / l, 0]); });
+      for (const ben of g ? [q.filter(e => e[3] >= vg - .01), q.filter(e => e[3] <= vg + .01)] : [q]) for (let j = 1; j + 1 < ben.length; j++) { const n3 = phap(ben[0], ben[j], ben[j + 1]); tam(ben[0].slice(0, 3), ben[j].slice(0, 3), ben[j + 1].slice(0, 3), m, n3); }
+    });
+    G.xong(); }
   { const G = gom(), da = rgb('#a9a59a'), tr = rgb('#cfc4a4'), H = (e, z0, z1, m) => { const [a, b, c, d] = e, l = Math.hypot(c - a, d - b) || 1, n = [(d - b) / l, (a - c) / l, 0]; G.mat4([a, b, z0], [c, d, z0], [c, d, z1], [a, b, z1], m, n); G.mat4([c, d, z0], [a, b, z0], [a, b, z1], [c, d, z1], m, [-n[0], -n[1], 0]); };
     for (const e of J.bo) H(e, NUOC - 10, PHO, da);
     for (const e of J.rao) H(e, 0, PHO + 100, tr);

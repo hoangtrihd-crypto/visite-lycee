@@ -4,14 +4,16 @@ import * as THREE from 'three';
 
 const anh = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' : ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }); };
 
-export async function taiCanhNong() {
-  const [J, bin, tex, sang] = await Promise.all([fetch('tp/canh_nong.json').then(r => r.json()), fetch('tp/canh_nong.bin').then(r => r.arrayBuffer()), anh('tp/canh_nong_tex.webp'), anh('tp/canh_nong_sang.webp')]);
-  // khối va chạm : lăng trụ đứng, đáy là tứ giác lồi → [mins, maxs, các mặt]
-  const khoi = J.khoi.map(({ p, z: [z0, z1] }) => {
+// lăng trụ đứng, đáy là đa giác lồi bất kì → [mins, maxs, các mặt] cho hàm trace
+export function langTru({ p, z: [z0, z1] }) {
     const X = p.map(q => q[0]), Y = p.map(q => q[1]), lo = [Math.min(...X), Math.min(...Y), z0], hi = [Math.max(...X), Math.max(...Y), z1], cx = X.reduce((a, b) => a + b) / p.length, cy = Y.reduce((a, b) => a + b) / p.length;
     const mat = p.map(([ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length], l = Math.hypot(bx - ax, by - ay); let u = (by - ay) / l, v = (ax - bx) / l; if (u * (cx - ax) + v * (cy - ay) > 0) { u = -u; v = -v; } return [u, v, 0, u * ax + v * ay]; });
     return [lo, hi, [...mat, [1, 0, 0, hi[0]], [-1, 0, 0, -lo[0]], [0, 1, 0, hi[1]], [0, -1, 0, -lo[1]], [0, 0, 1, z1], [0, 0, -1, -z0]]];
-  });
+}
+
+export async function taiCanhNong() {
+  const [J, bin, tex, sang] = await Promise.all([fetch('tp/canh_nong.json').then(r => r.json()), fetch('tp/canh_nong.bin').then(r => r.arrayBuffer()), anh('tp/canh_nong_tex.webp'), anh('tp/canh_nong_sang.webp')]);
+  const khoi = J.khoi.map(langTru);
   return { J, bin, tex, sang, khoi, bo: new Set(J.bo) };
 }
 
