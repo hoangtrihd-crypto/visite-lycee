@@ -52,18 +52,27 @@ T=[('cot_vuong',2290,-1,{'hop':2},'123','cạnh ngân hàng, dây về hai phía
 ('den_kem',18300,1,None,'101',''),('tu_nho',18330,1,None,'101',''),('den_kem',20250,1,None,'106','góc Phạm Sư Mệnh'),('bon_hoa',13620,-1,None,'102',''),('bon_hoa',16200,-1,None,'107',''),('bon_hoa',16900,-1,None,'107',''),('bon_hoa',18300,-1,None,'109',''),('bon_hoa',18900,-1,None,'109',''),('bien_cam_do',4890,1,None,'118','góc Tô Hiệu, cấm đỗ và sang đường'),('tu_nho',4560,1,None,'118','góc Tô Hiệu'),('bien_di_bo',1330,1,None,'126','')]
 i0={}
 for k,s,b,q,a,g in T: i0[(k,s)]=dat(TH,'Trần Hưng Đạo',k,s,b,.6,q,a,'khá chắc',g)
-D=[]; day=lambda *w:[D.append([a,b,k]) for a,b,k in zip(w[:-2],w[1:-1],[w[-1]]*9)]
+D=[]; day=lambda *w:[D.append([a,b,w[-1]]) for a,b in zip(w[:-2],w[1:-1])]
 day(i0[('cot_vuong',2290)],i0[('cot_tron',3960)],'cap'); day(i0[('cot_tron',3960)],i0[('cot_tron',5560)],'cap'); day(i0[('cot_tron',10700)],i0[('cot_tron',11140)],'cap'); day(i0[('cot_tron',10700)],i0[('cot_den',11700)],'cap'); day(i0[('cot_den',11700)],i0[('cot_den',13480)],'cap'); day(i0[('cot_den',13480)],i0[('cot_vuong',16350)],'cap')
 # ---- Hai Bà Trưng : cột đứng trước nhà [mẫu, số nhà bên trái cột, tuỳ chọn, ảnh, ghi chú]
-KD=json.load(open(TP+'/khoi_do.json'))['da']; SO={e['so']:e for e in KD if e.get('so') and not e.get('ma') and e.get('mt')}
+KD=json.load(open(TP+'/khoi_do.json'))['da']
 HB=json.load(open(TP+'/../nha/hai_ba_trung.json'))['truc']; HT=LineString(HB)
-def hbt(k,so,q,a,g,lech=0):
-  e=SO.get(so)
-  if not e: print('không thấy nhà',so); return None
-  ax,ay,bx,by=e['mt']; X=np.array([(ax+bx)/2,(ay+by)/2]); s=HT.project(Point(X)); c=HT.interpolate(s); r=np.array([c.x,c.y])-X; l=np.hypot(*r); r/=l; t=np.array([-r[1],r[0]]); X=X+r*min(1.9*M,l*.45)+t*lech*M
-  C.append([k,round(X[0]),round(X[1]),round(r[0],3),round(r[1],3)]+([q] if q else [])); la,lo=inv(*X); R.append(dict(stt=len(C)-1,pho='Hai Bà Trưng',ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='khá chắc',anh=a,ghi_chu=f'trước số {so}'+('. '+g if g else ''))); return len(C)-1
-H=[hbt('cot_vuong','105',{'hop':4},'HBT052','hộp công tơ ghi số'),hbt('cot_tron','59',{'hop':5},'HBT060','có đèn'),hbt('cot_goc','52',None,'HBT134','góc phố, tủ cáp'),hbt('cot_vuong','24',{'hop':4},'HBT098','có đèn'),hbt('cot_tron','11',{'hop':3},'HBT096','')]
-print('HBT',[(C[i][1],C[i][2]) for i in H if i is not None])
-json.dump(dict(cot=C,day=D,nha=[]),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
+def cot_hbt(k,m,b,q,a,g,chac):      # m : mét dọc phố từ đầu bắc ; b : 1 tây, -1 đông ; cột cách mặt nhà 1,9 m
+  N=min((e for e in NHA if e[1]==b),key=lambda e:abs(e[0]-m)); c=HT.interpolate(m*M); d=HT.interpolate(m*M+30); u=np.array([d.x-c.x,d.y-c.y]); u/=np.hypot(*u); n=np.array([-u[1],u[0]])*b; X=np.array([c.x,c.y])+n*(N[2]-1.9*M); r=-n
+  C.append([k,round(X[0]),round(X[1]),round(r[0],3),round(r[1],3)]+([q] if q else [])); la,lo=inv(*X); R.append(dict(stt=len(C)-1,pho='Hai Bà Trưng',ben={1:'tây',-1:'đông'}[b],mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac=chac,anh=a,ghi_chu=g)); return len(C)-1
+NHA=[]      # (mét dọc phố, bên, cách tim đường, giữa mặt tiền)
+for e in KD:
+  if e.get('so') and not e.get('ma') and e.get('mt'):
+    ax,ay,bx,by=e['mt']; X=np.array([(ax+bx)/2,(ay+by)/2]); l=HT.project(Point(X)); c,d=HT.interpolate(l),HT.interpolate(l+30); NHA.append((l/M,1 if (d.x-c.x)*(X[1]-c.y)-(d.y-c.y)*(X[0]-c.x)>0 else -1,HT.distance(Point(X)),X,np.hypot(bx-ax,by-ay)))
+UD='ước đoán, thêm cho đủ nhịp dây khoảng 40 m'
+H=[cot_hbt('cot_vuong',24,-1,{'hop':4},'HBT052','trước số 105, hộp công tơ ghi số','khá chắc'),cot_hbt('cot_vuong',63.5,-1,{'hop':3},'',UD,'ước đoán'),cot_hbt('cot_tron',104,-1,{'hop':5},'HBT060','trước số 59, có đèn','khá chắc'),cot_hbt('cot_tron',143,-1,{'hop':2},'',UD,'ước đoán'),cot_hbt('cot_vuong',179,-1,{'hop':3},'',UD,'ước đoán'),cot_hbt('cot_tron',208,-1,{'hop':2},'',UD,'ước đoán'),
+cot_hbt('cot_goc',239.5,1,None,'HBT134','trước số 52, góc phố, tủ cáp','khá chắc'),cot_hbt('cot_tron',273,1,{'hop':3},'',UD,'ước đoán'),cot_hbt('cot_vuong',311,1,{'hop':4},'HBT098','trước số 24, có đèn','khá chắc'),cot_hbt('cot_tron',314,-1,{'hop':3},'HBT096','trước số 11','khá chắc'),cot_hbt('cot_tron',348,1,{'hop':3},'',UD,'ước đoán')]
+day(*H[:9],'ha'); day(H[8],H[9],'cap'); day(H[8],H[10],'ha')
+VAO=[]      # dây vào nhà : cột gần nhất, cùng bên tối đa 24 m, khác bên tối đa 12 m
+for l,b,o,X,w in NHA:
+  Q=[(math.hypot(C[i][1]-X[0],C[i][2]-X[1])/M,i) for i in H]; Q=[(d,i) for d,i in Q if d<(24 if (R[i]['ben']=='tây')==(b>0) else 13)]
+  if Q: d,i=min(Q); c=HT.interpolate(l*M); v=(X-np.array([c.x,c.y])); v/=np.hypot(*v); Y=X-v*.05*M; VAO.append([i,round(Y[0]),round(Y[1]),4.1+(int(l*7)%5)*.12])
+print('HBT',[(C[i][1],C[i][2]) for i in H])
+json.dump(dict(cot=C,day=D,nha=VAO),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))
