@@ -72,3 +72,8 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - `via.py <v37/tp/>` (sau ghep.py, do_anh.py, do_pho.py) → `via.json` : vỉa hè đã trừ lòng đường, gờ bó vỉa, chỗ trồng cây. `v37/via_he.js` vẽ : gạch con sâu, đá bó vỉa vát, rãnh nước, nhựa đường, 3 loại cây (InstancedMesh, thấy trong 230 m). Vỉa hè cao hơn đường 10 cm, có va chạm.
 - Phố đã xem trên Street View để làm thư viện (không đi lại) : Lê Thanh Nghị, Trần Cảnh, Hoàng Ngân, Tự Đông, Phạm Ngũ Lão, Nguyễn Chí Thanh, Nhữ Đình Hiền, Ngô Quyền, Nguyễn Lương Bằng, Quyết Thắng, Phạm Hồng Thái, Quang Trung (Trần Hưng Đạo → Nguyễn Văn Tố).
 - Vữa, sơn (v_*) : `vat_lieu.py` bớt màu của ảnh gốc, để mảng bong không thành xanh tím khi nhuộm màu khác.
+
+## Xe máy, xe đạp dựng trước nhà (v37/nha/xe_dung.js)
+- `do_dac.js` chỉ ghi chỗ đặt (`xe_may`, `xe_dap` → `moKhoi().xe`) ; `veXe()` đặt mô hình Tripo `v37/nha/xe/*.glb` bằng InstancedMesh, hai lưới : `gan` (≤ 14 m) và `xa` (≤ 90 m), quá 90 m không vẽ.
+- Làm file cho một xe mới : `node xe_dung.mjs vao.glb v37/nha/xe/<ten>.glb <dài m> <góc quay độ để đầu xe hướng +z> <tỉ lệ lưới xa, vd 0.16> $PWD/rebake.py` (cần @gltf-transform/{core,extensions,functions}, meshoptimizer, sharp, gltfpack ; python : numpy, scipy, pillow), rồi thêm tên vào `LOAI_XE`.
+- wave, lead, vespa : Tripo từ hình cắt xe thật ; xe_ga, xe_dap : Tripo từ chữ (đã có từ trước). Hình cắt không đưa vào kho.

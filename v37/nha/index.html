@@ -29,6 +29,7 @@ import { COT_VL } from './vat_lieu.js';
 import { ANH, CO_ANH } from './anh.js';
 import { CO_ANH2 } from './anh2.js';
 import { MAU, mauNha } from './mau.js';
+import { veXe } from './xe_dung.js';
 const $ = i => document.getElementById(i), PHO = /^\w+$/.exec(new URLSearchParams(location.search).get('pho') || '')?.[0] || 'hai_ba_trung', KHOA = 'lycee-nha', D = await (await fetch(PHO + '.json')).json(), GOC = new Map(D.nha.map(n => [n.ma || n.so, n])), ID = [...GOC.keys()], chep = o => JSON.parse(JSON.stringify(o));
 const docNhap = () => { try { return JSON.parse(localStorage.getItem(KHOA) || '{}'); } catch { return {}; } }; let nhap = docNhap();
 let id = ID.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : ID.includes('92') ? '92' : ID[0], N, day = false; const mo = new Set(['Nhà', 'Tầng 1']);
@@ -44,10 +45,11 @@ const khung = () => { const { clientWidth: w, clientHeight: h } = $('xem'); r.se
 // bản lưu cũ trên máy : đổi « lùi » và cổng của tầng 1 sang mục « Cả nhà lùi vào »
 const capNhat = n => { const t = n.t1 || {}; if (t.lui && !n.san) { const c = t.cong; n.san = { lui: t.lui, ...(c ? { k: c[0] === 'sat_hoa' ? 'sat_hoa' : 'sat', m: c[1], ...(c[2] ? { mt: c[2] } : {}) } : { k: 'khong' }) }; delete t.lui; delete t.cong; } for (const F of n.l || []) if (Array.isArray(F.mang)) F.mang = { m: F.mang[0], r: F.mang[1], v: 'phai' }; return n; };
 const lay = i => nhap[PHO]?.[i] || GOC.get(i);
+let LAN = 0;
 function dung(vua) {
-  nha.children.slice().forEach(m => { m.geometry.dispose(); if (m.material !== vl) { m.material.map.dispose(); m.material.dispose(); } nha.remove(m); });
+  nha.children.slice().forEach(m => { if (!m.isMesh) return nha.remove(m); m.geometry.dispose(); if (m.material !== vl) { m.material.map.dispose(); m.material.dispose(); } nha.remove(m); });
   const b = moKhoi(sang), k = ID.indexOf(id), ds = day ? ID.slice(Math.max(0, k - 5), k + 6) : [id]; let s = 0, q, g = 0; for (const i of ds) { const n = i === id ? N : lay(i); b.datKhung([s, 0, 0], [1, 0, 0], [0, 0, 1], 1); const w = 4.3, e = dungNha(b, n, { w, sau: 12 }); if (i === id) { q = e; g = s + w / 2; } s += w; }
-  const K = b.xong(); nha.add(luoiNha(K, vl)); const c = veChu(b.chu, sang, 1024, 8); if (c) nha.add(c); for (const ds of tachAnh(b.anh)) nha.add(veAnh(ds, 8)); tamX = g; if (vua) { tamZ = q.dinh * .46; xa = day ? 34 : Math.max(13, q.dinh * 1.75); } $('tin').textContent = `${/^\d/.test(id) ? 'Nhà số ' : ''}${id} · ${q.tang.length} tầng · cao ${q.dinh.toFixed(1)} m · nền cao ${Math.round(q.nen * 100)} cm · ${(K.idx.length / 3).toLocaleString('vi')} tam giác`; ve();
+  const K = b.xong(); nha.add(luoiNha(K, vl)); const c = veChu(b.chu, sang, 1024, 8); if (c) nha.add(c); for (const ds of tachAnh(b.anh)) nha.add(veAnh(ds, 8)); const lan = ++LAN; veXe(b.xe, { nang: nang.toArray() }).then(x => { if (lan === LAN) { nha.add(x); ve(); } }); tamX = g; if (vua) { tamZ = q.dinh * .46; xa = day ? 34 : Math.max(13, q.dinh * 1.75); } $('tin').textContent = `${/^\d/.test(id) ? 'Nhà số ' : ''}${id} · ${q.tang.length} tầng · cao ${q.dinh.toFixed(1)} m · nền cao ${Math.round(q.nen * 100)} cm · ${(K.idx.length / 3).toLocaleString('vi')} tam giác`; ve();
 }
 { const P = new Map(); let kc = 0; const e = r.domElement; e.addEventListener('pointerdown', v => { e.setPointerCapture(v.pointerId); P.set(v.pointerId, [v.clientX, v.clientY]); kc = 0; }); const bo = v => { P.delete(v.pointerId); kc = 0; }; e.addEventListener('pointerup', bo); e.addEventListener('pointercancel', bo);
   e.addEventListener('pointermove', v => { const p = P.get(v.pointerId); if (!p) return; const dx = v.clientX - p[0], dy = v.clientY - p[1]; P.set(v.pointerId, [v.clientX, v.clientY]); if (P.size === 1) { xoay -= dx * .006; len = Math.max(-.2, Math.min(1.4, len + dy * .005)); } else { const [a, b] = [...P.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (kc) xa = Math.max(3, Math.min(90, xa * kc / l)); kc = l; } ve(); });

@@ -14,7 +14,7 @@ const dam = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString(),
 // ---- gom hình : mỗi mặt có lớp vật liệu, màu chính, màu phụ ; ánh sáng tính sẵn theo hướng
 export function moKhoi(sang) {
   const P = [], M1 = [], M2 = [], U = [], I = [], C = [];
-  const b = { chu: C, anh: [], doi: null, l: (t, c) => b.doi ? b.doi(t, c) : t, k: 1, toi: null, goc: [0, 0, 0], rs: [1, 0, 0], ro: [0, 0, 1], tl: 1,
+  const b = { chu: C, anh: [], xe: [], doi: null, l: (t, c) => b.doi ? b.doi(t, c) : t, k: 1, toi: null, goc: [0, 0, 0], rs: [1, 0, 0], ro: [0, 0, 1], tl: 1,
     datKhung(goc, rs, ro, tl) { Object.assign(b, { goc, rs, ro, tl }); },
     ra: (s, z, o) => [b.goc[0] + (b.rs[0] * s + b.ro[0] * o) * b.tl, b.goc[1] + z * b.tl, b.goc[2] + (b.rs[2] * s + b.ro[2] * o) * b.tl],
     // bốn góc ngược chiều kim đồng hồ khi nhìn từ ngoài ; vl = [vật liệu, màu, màu phụ] ; uv : null = trải theo mét

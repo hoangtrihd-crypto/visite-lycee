@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { taiCanhNong, dungCanhNong, langTru } from './canh_nong.js';
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
+import { veXe } from './nha/xe_dung.js';
 import { moKhoi, dungNha, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
@@ -110,7 +111,7 @@ const MAI_DO = { xanh: '#8ea3ad', xanh2: '#6d8fae', tim: '#8b8494', cam: '#c9744
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
 export function dungThanhPho({ J, V, CN, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
-  const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom);
+  const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom); let xeDung = null;
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
   const vl = (m, k, lui) => { m.toneMapped = false; if (lui) { m.polygonOffset = true; m.polygonOffsetFactor = lui; m.polygonOffsetUnits = lui * 4; } patchPost(m); m.userData.k = k; HO_BO.push(m); return m; };
@@ -161,10 +162,11 @@ export function dungThanhPho({ J, V, CN, DO }, { DOI, world, texSeule, patchPost
     });
     G.xong();
     // nhà dựng theo thông số : cứ 18 nhà gần nhau một lưới
-    const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vC = vl(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [];
+    const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vC = vl(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [], xeD = [];
     const them = m => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); };
-    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT); for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); dungNha(B, e.N, { w: e.w, than }); } chu.push(...B.chu); anh.push(...B.anh); const m = luoiNha(B.xong(), vN); m.name = 'nha'; them(m); }
+    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT); for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); dungNha(B, e.N, { w: e.w, than }); } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN); m.name = 'nha'; them(m); }
     for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso), v = vl(new THREE.MeshBasicMaterial({ vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); }
+    veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }
     // biển số nhà xanh trên mặt tiền : một tấm ảnh chung cho cả dãy
     const bien = DO.da.filter(e => e.mt), O = 128, C = 64, cot = 8, cv = document.createElement('canvas'); cv.width = O * cot; cv.height = C * Math.ceil(bien.length / cot);
@@ -211,7 +213,7 @@ export function dungThanhPho({ J, V, CN, DO }, { DOI, world, texSeule, patchPost
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
   const TPh = { k: 0, nhom, tenPho, J, o, SO,
     khung(cao) {   // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
-      ngoai.visible = !!cao; if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
+      ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));
       const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t);
       const xa = Math.min(12000, PERF.xa) * (1 + 2 * TPh.k);
