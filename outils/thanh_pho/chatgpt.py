@@ -5,15 +5,15 @@ import sys,os,json,numpy as np
 from PIL import Image
 from scipy import ndimage as N
 KHO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg')
-def tach(I,lo=0):   # nền trắng → trong suốt ; lo = 1 : cả các lỗ trắng bên trong (lan can)
-  a=np.asarray(I.convert('RGB')).astype(int); w=a.min(-1)>(249 if lo else 246); l,_=N.label(w); n=np.bincount(l.ravel()); b=set(l[0])|set(l[-1])|set(l[:,0])|set(l[:,-1])
-  if lo: b|=set(np.where(n>400)[0])
+def tach(I,lo=0,nguong=0):   # nền trắng → trong suốt ; lo = 1 : cả các lỗ trắng bên trong (lan can)
+  a=np.asarray(I.convert('RGB')).astype(int); w=a.min(-1)>(nguong or (249 if lo else 246)); l,_=N.label(w); n=np.bincount(l.ravel()); b=set(l[0])|set(l[-1])|set(l[:,0])|set(l[:,-1])
+  if lo: b|=set(np.where(n>(120 if nguong else 400))[0])
   b.discard(0); m=N.binary_opening(~np.isin(l,list(b)),iterations=1); y=np.where(m.sum(1)>8)[0]; x=np.where(m.sum(0)>8)[0]
-  k=N.binary_erosion(m,iterations=2,border_value=1) if not lo else N.binary_erosion(m); j=N.distance_transform_edt(~k,return_indices=True)[1]; c=a[j[0],j[1]].astype(np.uint8)      # viền trắng : lấy màu của phần bên trong
+  k=N.binary_erosion(m,iterations=2+(nguong>0),border_value=1) if not lo or nguong else N.binary_erosion(m); j=N.distance_transform_edt(~k,return_indices=True)[1]; c=a[j[0],j[1]].astype(np.uint8)      # viền trắng : lấy màu của phần bên trong
   return Image.fromarray(np.dstack([c,(m*255).astype(np.uint8)])).crop((x[0],y[0],x[-1]+1,y[-1]+1))
 if sys.argv[1]=='nhap':
   for q in sys.argv[3:]:
-    f,t=q.split('='); tach(Image.open(f'{sys.argv[2]}/{f}.png'),'lan_can' in f and 'dac' not in f).save(f'{KHO}/{t}.webp',quality=92,method=6,exact=True); print(t,Image.open(f'{KHO}/{t}.webp').size)
+    f,t=q.split('='); tach(Image.open(f'{sys.argv[2]}/{f}.png'),('lan_can' in f and 'dac' not in f) or t=='chua',238 if t=='chua' else 0).save(f'{KHO}/{t}.webp',quality=92,method=6,exact=True); print(t,Image.open(f'{KHO}/{t}.webp').size)
   sys.exit()
 mo=lambda t:Image.open(f'{KHO}/{t}.webp').convert('RGBA')
 def ghep(w,h,*ds):   # tấm mặt trước ban công : ds = (ảnh, x, y, rộng, cao)
@@ -25,7 +25,16 @@ D={}
 F=mo('F_tuong'); cat=lambda I,a,b:I.crop((0,a,I.width,b)); D['cg_F_tret']=cat(F,1318,1752); D['cg_F_2']=cat(F,806,1268); D['cg_F_3']=cat(F,330,806); D['cg_F_dinh']=cat(F,0,330)
 san,song,dac,tay=mo('F_san'),mo('F_song'),mo('F_dac'),mo('F_tay'); r=1056
 D['cg_F_lc2']=ghep(r,278,(song,0,0,r//2,184),(song,r//2,0,r//2,184),(san,0,182,r,96)); k=r/dac.width; hd=round(dac.height*k); D['cg_F_lc3']=ghep(r,hd+10,(tay,round(406*k),0,round(1345*k),round(hd*.54)+8),(dac,0,10,r,hd))
-S=2048; T=Image.new('RGBA',(S,4096)); x=y=hang=0; O={}
+# nhà 95, A, D, Lê Thanh Nghị : lan can lặp hai lần cho đúng cỡ con tiện, thanh sắt
+B=mo('95_tuong'); D['cg_95_tret']=cat(B,1194,B.height); D['cg_95_2']=cat(B,682,998); D['cg_95_3']=cat(B,438,682); D['cg_95_4']=cat(B,152,438); D['cg_95_dinh']=cat(B,0,152)
+r=1400; lc=mo('95_lc'); D['cg_95_lc']=ghep(r,398,(lc,0,0,r//2,130),(lc,r//2,0,r//2,130),(cat(B,998,1194),0,126,r,272))
+A=mo('A_tuong'); D['cg_A_tret']=cat(A,1186,A.height); D['cg_A_2']=cat(A,842,1186); D['cg_A_3']=cat(A,522,842); D['cg_A_4']=cat(A,204,522); D['cg_A_dinh']=cat(A,0,204)
+lc=mo('A_lc'); D['cg_A_lc']=ghep(r,270,(lc,0,0,r//2,178),(lc,r//2,0,r//2,178),(mo('A_san'),0,176,r,94))
+N_=mo('D_tuong'); D['cg_D_tret']=cat(N_,1155,N_.height); D['cg_D_2']=cat(N_,824,1155); D['cg_D_3']=cat(N_,0,824)
+# cổng chùa Thiên Phúc : ảnh vẽ lại mang tên hư cấu, viết lại tên thật của chùa
+from PIL import ImageDraw,ImageFont
+C=mo('chua'); d=ImageDraw.Draw(C); nen=tuple(np.median(np.asarray(C.crop((695,285,960,330))).reshape(-1,4),0).astype(int)); d.rectangle((700,278,970,334),fill=nen); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',24); d.text((835,309),'CHÙA THIÊN PHÚC',font=f,fill=(38,34,30,255),anchor='mm'); D['cg_chua']=C
+S=4096; T=Image.new('RGBA',(S,4096)); x=y=hang=0; O={}
 for t,J in sorted(D.items(),key=lambda e:-e[1].height):
   w,h=J.size
   if x+w+8>S: x=0; y+=hang+8; hang=0
