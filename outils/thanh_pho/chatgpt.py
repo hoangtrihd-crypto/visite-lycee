@@ -96,7 +96,7 @@ for ma,H in NHA.items():
     if B and 'rem' in B: t['rem']=B['rem']
     if B and B.get('hop'): t={'k':'tuong','cua':{'k':'khong'},'ra':B['ra'],'vien':['son',B['vien']],'lca':{'a':ten,'z':0,'cao':H['cao'][i]+.05,'san':H['cao'][i]}}
     elif B:
-      f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q46_lc','Q48_lc') else L; t1=f'{k}_lc{f}{hd}'
+      f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q11_lc','Q48_lc') else L; t1=f'{k}_lc{f}{hd}'
       for t0,q in E.items():
         if t0.startswith(k+'_lc') and MAU.get(t0)==t1: break
       else:
