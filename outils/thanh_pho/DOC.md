@@ -78,7 +78,7 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 ## Xe máy, xe đạp dựng trước nhà (v37/nha/xe_dung.js)
 - `do_dac.js` chỉ ghi chỗ đặt (`xe_may`, `xe_dap` → `moKhoi().xe`) ; `veXe()` đặt mô hình Tripo `v37/nha/xe/*.glb` bằng InstancedMesh, hai lưới : `gan` (≤ 14 m) và `xa` (≤ 90 m), quá 90 m không vẽ.
 - Làm file cho một xe mới : `node xe_dung.mjs vao.glb v37/nha/xe/<ten>.glb <dài m> <góc quay độ để đầu xe hướng +z> <tỉ lệ lưới xa, vd 0.16> $PWD/rebake.py` (cần @gltf-transform/{core,extensions,functions}, meshoptimizer, sharp, gltfpack ; python : numpy, scipy, pillow), rồi thêm tên vào `LOAI_XE`.
-- wave, lead, vespa : Tripo từ hình cắt xe thật ; xe_ga, xe_dap : Tripo từ chữ (đã có từ trước). Hình cắt không đưa vào kho.
+- wave, lead : Tripo từ hình cắt xe thật (bỏ xe nào ảnh gốc mờ, ý của người đặt hàng) ; bảng `SON` trong xe_dung.js đổi màu phần sơn đỏ cho mỗi xe ; xe_ga, xe_dap : Tripo từ chữ (đã có từ trước). Hình cắt không đưa vào kho.
 
 ## Nhà ChatGPT vẽ lại, từ đợt 3 (cg_nha.py)
 - Nhập ảnh : `python3 chatgpt.py nhap <thư mục> quang_trung_10_mat_tien_sau=Q10_tuong quang_trung_10_lan_can_nen_trang=Q10_lc quang_trung_10_ban_cong_phan_dac=Q10_dac …`

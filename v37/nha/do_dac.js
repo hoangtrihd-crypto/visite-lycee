@@ -62,5 +62,6 @@ export function xepDo(b, ds, w, lui, co = 0, he = 4) {
 // nhà chưa ghi đồ : chọn theo nghề và số ngẫu nhiên của nhà
 export function doNgau(hat, chu = '') {
   const r = i => HN(hat, i + 200), H = [[/PHỞ|BÚN|CƠM|LẨU|ỐC|BIA|BÁNH CUỐN/, ['ban_nhua', 'xe_kinh', 'ban_inox', 'ket_bia', 'binh_gas']], [/CÀ PHÊ|TRÀ|NƯỚC/, ['ban_nhua', 'xe_nuoc_mia', 'tra_da', 'du']], [/XE|LỐP|PHỤ TÙNG|ẮC QUY/, ['lop', 'xe_may', 'xe_may', 'bom_xe', 'bien_dung']], [/THỜI TRANG|QUẦN|ÁO|SHOP|MAY|TRẺ/, ['gia_ao', 'ke_giay', 'xe_may']], [/TẠP|BÁNH|GẠO|SỮA|ĐẶC SẢN/, ['tu_kinh', 'thung', 'ket_bia', 'bao', 'xe_may']], [/ĐIỆN|SƠN|VẬT LIỆU|NHÔM|INOX/, ['thung', 'thang', 'thung_phuy', 'xe_may']]].find(h => h[0].test(chu))?.[1] || ['xe_may', 'xe_dap', 'chau_canh', 'thung', 'xe_may', 'tra_da', 'thung_rac', 'thung_phuy', 'phu_bat', 'co'];
-  const n = [0, 1, 2, 2, 3][Math.floor(r(0) * 5)], o = []; for (let i = 0; i < n; i++) { const k = H[Math.floor(r(i + 1) * H.length)]; o.push(k === 'phu_bat' ? 'xe_may' : k); } return o;
+  const n = [0, 1, 2, 2, 3][Math.floor(r(0) * 5)], o = []; for (let i = 0; i < n; i++) { const k = H[Math.floor(r(i + 1) * H.length)]; o.push(k === 'phu_bat' ? 'xe_may' : k); }
+  if (r(9) < .45) o.push('xe_may'); if (r(10) < .2) o.push(r(11) < .75 ? 'xe_may' : 'xe_dap'); return o;   // vỉa hè nhiều xe
 }

@@ -1,6 +1,6 @@
 """Bảng các nhà ChatGPT vẽ lại, từ đợt 3 : mỗi nhà một dòng, chatgpt.py đọc để cắt ảnh và ghi mẫu nhà (v37/nha/mau_cg.js).
 rong : bề rộng nhà (m) ; cat : các hàng cắt của ảnh mặt tiền (điểm ảnh, từ trên xuống ; khúc đầu là đỉnh nhà, khúc cuối là tầng trệt) ; cao : [trệt, tầng 2, …] (m) ; dinh : cao phần đỉnh (m, 0 = bỏ)
-l : từng tầng từ tầng 2 lên ; lc = (ảnh lan can, lặp mấy lần, cao m), dac = (ảnh mép sàn, hàng đầu, hàng cuối, cao m), ra = nhô ra (m), s = [từ, đến] phần bề rộng có ban công, t1.mai.z = mái che gắn ở độ cao nào (m, tính từ nền) ; hop = hộp nhô ra cả tầng ; None = tầng phẳng."""
+l : từng tầng từ tầng 2 lên ; lc = (ảnh lan can, lặp mấy lần, cao m), dac = (ảnh mép sàn, hàng đầu, hàng cuối, cao m), ra = nhô ra (m), s = [từ, đến] phần bề rộng có ban công, t1.mai.z = mái che gắn ở độ cao nào (m, tính từ nền) ; hop = hộp nhô ra cả tầng ; None = tầng phẳng ; gm = cao gờ tường mái (m, mặc định .7) ; lcm = lan can sân thượng (ảnh, cao, ảnh mép, cao)."""
 bat=lambda m,ra=1.4,**q:{'k':'bat','m':m,'ra':ra,**q}
 NHA={
  'Q10':dict(ten='Nhà phố cổ vàng, đỉnh đắp hoa',rong=6.7,mau='#dcb978',lieu='v_vang',cu=.6,cat=[0,268,880,1446],cao=[4,4.2],dinh=1.9,chan=.42,t1={'mai':bat('#e6dccb',1.5),'do':['cay_canh','xe_may']},l=[dict(lc=('Q10_lc',2,.95),dac=('Q10_dac',0,100,.3),ra=.7,vien='#c9a86a',song='#6f8a74')]),
@@ -14,4 +14,20 @@ NHA={
  'Q15A':dict(ten='Tiệm hai tầng trắng, chữ vàng',rong=3,mau='#eeede9',cu=.12,cat=[0,86,841,1717],cao=[4,3.7],dinh=.4,chan=.95,l=[None]),
  'Q17':dict(ten='Tiệm ốp đen, kính hai tầng',rong=4.25,mau='#1f2126',cu=.05,cat=[0,367,1274,2061],cao=[4.8,5.2],dinh=2,chan=.95,l=[None]),
  'Q19':dict(ten='Nhà ống viền xanh, ban công con tiện',rong=4.2,mau='#dfe6d2',cu=.3,cat=[0,225,768,1480,2133],cao=[4.1,4.2,3.6],dinh=1.4,chan=.95,t1={'mai':bat('#e3c04a',1.2,soc=1,m2='#9fb0a4',z=3.55)},l=[dict(lc=('Q19_lc',1,1),dac=('Q19_dac',95,165,.28),ra=1,vien='#7f9f86',song='#e6e8e0')]*2),
+ 'Q2':dict(ten='Dãy nhà trắng góc phố, mái tôn',rong=14.1,mau='#f3f3f1',cu=.12,cat=[0,72,425,701],cao=[3.9,3.4],gm=0.12,dinh=.5,chan=.45,t1={'do':['xe_may']},l=[dict(lc=('Q2_lc',1,1),dac=('Q2_dac',0,60,.35),ra=1,vien='#eceae4',song='#a8acae')]),
+ 'Q3':dict(ten='Tiệm mỹ phẩm biển lớn, cửa cuốn',rong=4.6,mau='#dcdedc',cu=.2,cat=[0,190,778,1365],cao=[3.4,3.3],gm=0.5,dinh=.9,chan=.9,l=[None]),
+ 'Q5':dict(ten='Nhà ống kem, sân thượng lưới',rong=4.65,mau='#e8dfc8',cu=.35,cat=[0,0,500,1195,2093],cao=[4.5,4.1,2.8],gm=0.15,dinh=0,l=[dict(lc=('Q5_lc',1,1),dac=('Q5_dac',0,110,.25),ra=.8,vien='#d8ccb0',song='#a8acae'),None]),
+ 'Q6':dict(ten='Nhà ống kem viền đỏ, kính đen',rong=3.07,mau='#eadcc4',cu=.12,cat=[0,150,680,1305,2133],cao=[4,3.4,3.3],dinh=.9,chan=.9,l=[dict(lc=('Q6_lc',1,.95),dac=('Q6_dac',0,60,.25),ra=.9,vien='#8f2430',song='#b8bcbe')]*2),
+ 'Q7':dict(ten='Nhà ống xám, biển kem, sân thượng lưới',rong=3.43,mau='#b9bcc2',cu=.25,cat=[0,0,325,722,1205,1885],cao=[3.9,2.8,2.5,1.9],gm=0.15,dinh=0,l=[None,dict(lc=('Q7_lc',1,.95),dac=('Q7_dac',0,110,.35),ra=.7,vien='#dcdcd4',song='#a8acae'),None]),
+ 'Q8':dict(ten='Nhà trắng mái xanh, sân thượng lưới đỏ',rong=7.77,mau='#eeefec',cu=.2,cat=[0,0,385,935,1469],cao=[4,3.9,2.9],gm=0.15,dinh=0,l=[None,None]),
+ 'Q12A':dict(ten='Nhà ống cũ ố rêu, con tiện trắng',rong=2.82,mau='#d9d8d2',cu=.65,lieu='s_mua',cat=[0,190,1095,1540,2171],cao=[3.4,2.3,3.7],dinh=.8,chan=.8,l=[None,dict(lc=('Q12A_lc',1,.95),dac=('Q12A_dac',0,120,.35),ra=.35,vien='#c8c4ba',song='#dcdad2')]),
+ 'Q15B':dict(ten='Tiệm quà tặng vàng hồng',rong=3.63,mau='#f2df86',cu=.05,cat=[0,40,790,1541],cao=[3.8,3.5],gm=0.15,dinh=.25,chan=.25,l=[None]),
+ 'Q28A':dict(ten='Nhà trắng rèm xanh, mái tôn xanh',rong=4.19,mau='#eef0f0',cu=.08,cat=[0,0,575,1165,1789],cao=[3.9,3.3,3.2],gm=0.15,dinh=0,t1={'mai':{'k':'ton','m':'#7fa9cc','ra':.9,'z':3.75}},l=[None,None]),
+ 'Q35E':dict(ten='Nhà trắng cửa kính đen, tiệm đỏ',rong=4.7,mau='#efefed',cu=.05,cat=[0,195,760,1060,1721],cao=[3.7,1.8,3.2],dinh=.9,chan=.9,l=[None,dict(lc=('Q35E_lc',1,.95),dac=('Q35E_dac',0,85,.4),ra=.9,vien='#e6e6e4',song='#2a2b2e')]),
+ 'Q35F':dict(ten='Nhà trắng cửa chớp nâu, tiệm cam',rong=2.92,mau='#f0f0ee',cu=.1,cat=[0,45,838,1762],cao=[4.1,3.5],gm=0.12,dinh=.3,chan=.3,l=[dict(lc=('Q35F_lc',1,.95),dac=('Q35F_dac',0,95,.38),ra=.9,vien='#e6e6e4',song='#2a2b2e')]),
+ 'Q35G':dict(ten='Thẩm mỹ viện mái nhọn, song sắt thoi',rong=3.84,mau='#e2ddd2',cu=.35,cat=[0,215,765,1747],cao=[4.8,3],gm=0.3,dinh=1.1,chan=.4,l=[None]),
+ 'Q35H':dict(ten='Tiệm giày biển trắng, cửa cuốn xanh',rong=3.99,mau='#e8e6e2',cu=.25,cat=[0,0,825,1461],cao=[3.4,3.8],gm=0.1,dinh=0,l=[dict(hop=1,ra=.3,vien='#2a2b2e')]),
+ 'Q41':dict(ten='Nhà ốp gạch men xanh, con tiện rêu',rong=5.44,mau='#c8dfd0',cu=.4,lieu='gach_men',cat=[0,0,500,1299],cao=[4.3,2.9],gm=0.25,dinh=1.3,chan=.3,lcm=('Q41_lc',1,'Q41_dac',.3),l=[None]),
+ 'Q43':dict(ten='Nhà xám mái ngói, cửa xếp xanh',rong=6.15,mau='#9a9b9f',cu=.25,cat=[0,85,503,1189],cao=[3.9,3.4],gm=0.12,dinh=.5,chan=.45,l=[dict(lc=('Q43_lc',1,.95),dac=('Q43_dac',0,75,.25),ra=1.1,vien='#d6cdc0',song='#a8acae')]),
+ 'Q55':dict(ten='Hiệu sách cũ xanh ngọc tróc vôi',rong=3.58,mau='#7fc4b0',cu=.7,cat=[0,90,1141],cao=[3.5],gm=0.12,dinh=.4,chan=.35,t1={'do':['sach']},l=[]),
 }

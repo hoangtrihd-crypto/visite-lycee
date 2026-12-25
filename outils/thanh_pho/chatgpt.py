@@ -52,7 +52,8 @@ def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát 
   a[:,:,3]=m*255; return Image.fromarray(a)
 for ma,H in NHA.items():
   I=mo(ma+'_tuong'); W=round(H['rong']*DPM); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m:cat(I,y0,y1).resize((W,round(m*DPM)),Image.LANCZOS)
-  if H['dinh']: E[k+'_dinh']=tam(c[0],c[1],H['dinh'])
+  if 'lcm' in H: f,hl,g,hd=H['lcm']; E[k+'_dinh']=ghep(W,round((hl+hd)*DPM),(mo(f),0,0,W,round(hl*DPM)),(mo(g),0,round(hl*DPM)-2,W,round(hd*DPM)))   # lan can trên sân thượng
+  elif H['dinh']: E[k+'_dinh']=tam(c[0],c[1],H['dinh'])
   l=[]
   for i in range(n):
     ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=tam(c[n-i],c[n-i+1],H['cao'][i])
@@ -70,7 +71,7 @@ for ma,H in NHA.items():
         E[t0]=ghep(w,round((hl+hd)*DPM),*ds); MAU[t0]=t1
       t['lca']={'a':t0,'z':-hd,'cao':round(hl+hd,2),**({'s':s} if s else {}),**({'song':B['song']} if 'song' in B else {})}
     l.append(t)
-  MAU[k]=[H['ten']+', Quang Trung (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},'l':l,'mai':{'k':'bang','vien':H['mau'],**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+', Quang Trung (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 def xep(D,cao_max):   # xếp các ảnh vào tờ, từ cao xuống thấp ; hết chỗ thì mở tờ mới
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0

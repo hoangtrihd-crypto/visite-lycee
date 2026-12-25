@@ -478,7 +478,7 @@ function mai(b, N, w, Z, sau, truoc, cat, tren) {
     if (k === 'gian') { for (const s of [.2, w - .2]) for (const o of [t0 - .2, t0 - 2.4]) b.hop(s - .05, s + .05, Z, Z + 2.3, o - .05, o + .05, ['go', '#8a7a62'], 'td'); for (let o = t0 - .1; o > t0 - 2.6; o -= .4) b.hop(0, w, Z + 2.3, Z + 2.38, o - .04, o + .04, ['go', '#8a7a62'], ''); b.mat([0, Z + 2.45, t0 + .2], [w, Z + 2.5, t0 + .2], [w, Z + 2.5, t0 - 2.6], [0, Z + 2.45, t0 - 2.6], ['la', '#4c8a3a'], [[0, 0], [2, 0], [2, 1.5], [0, 1.5]]); b.tam(0, w, Z + 1.9, Z + 2.6, t0 + .2, ['la_hoa', '#4c8a3a', '#d2307c'], [[0, 0], [3, 0], [3, 1], [0, 1]]); }
     if (M.luoi) b.tam(.05, w - .05, zr, Z + 2.4, t0 - .05, ['luoi', M.luoi]); if (M.cay) cayBanCong(b, M.cay, [[.1, t0], [.1, t0], [w - .1, t0], [w - .1, t0]], Z, zr); return Z + (M.ton ? 3 : 1);
   }
-  chanMai(M.bien ? 1.2 : .7); quanh(.45); if (M.cay) cayBanCong(b, M.cay, [[.1, t0], [.1, t0], [w - .1, t0], [w - .1, t0]], Z, Z + .7); if (M.lc) { b.hop(0, w, Z + .7, Z + .74, t0 - .1, t0, ['son', vm], ''); } return Z + .76;
+  chanMai(M.bien ? 1.2 : M.cao ?? .7); quanh(Math.min(.45, M.cao ?? 1)); if (M.cay) cayBanCong(b, M.cay, [[.1, t0], [.1, t0], [w - .1, t0], [w - .1, t0]], Z, Z + .7); if (M.lc) { b.hop(0, w, Z + .7, Z + .74, t0 - .1, t0, ['son', vm], ''); } return Z + .76;
 }
 
 // ---- tự chọn vật liệu thật cho từng nhà : hợp tuổi nhà, hợp màu, mỗi nhà một khác nhưng lần nào cũng ra như nhau
