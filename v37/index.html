@@ -644,6 +644,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <button id="btnAide" type="button" title="Phím F1">❓ Hướng dẫn</button>
 </div>
 <div id="cot">
+  <button id="btnTrenCao" type="button" title="Nhìn từ trên cao (phím 0)" aria-label="Nhìn từ trên cao">🗺</button>
   <button id="btnChat" type="button" title="Tin nhắn (Enter)" aria-label="Tin nhắn">💬<span class="badge" id="chatBadge"></span></button>
   <button id="btnChiaSe" type="button" title="Chia sẻ ảnh, video (U)" aria-label="Chia sẻ">📤</button>
   <button id="btnFs" type="button" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsHinh" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -663,6 +664,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
 <div id="vueMenu" role="menu" aria-label="Cách nhìn">
   <button type="button" data-vue="mat" role="menuitem">👁 Bằng mắt<small>nhìn như chính mình</small></button>
   <button type="button" data-vue="lung" role="menuitem">🧍 Sau lưng<small>thấy nhân vật của mình (phím B)</small></button>
+  <button type="button" data-vue="cao" role="menuitem">🗺 Từ trên cao<small>thấy cả thành phố, phóng to thu nhỏ (phím 0)</small></button>
   <button type="button" data-vue="vr" role="menuitem">🥽 Kính VR<small></small></button>
   <button type="button" data-vue="kinh" role="menuitem">📱 Kính điện thoại<small></small></button>
 </div>
@@ -896,6 +898,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     <p>Đi dạo trong trường, tìm các điểm tham quan (hình thoi vàng), để lại kỷ niệm, gặp bạn bè và chơi cùng nhau. Ra cổng rẽ trái (về phía bắc) là 100 m phố Thanh Niên dọc hồ, hoặc bấm phím 7.</p>
     <p><b>Mới (v32): bầu trời xanh, mây trắng.</b> Đổi kiểu trời trong <b>⚙️ Cài đặt → Cài đặt đồ họa → Bầu trời</b>. Ảnh trời: <a href="https://polyhaven.com" target="_blank" rel="noopener" style="color:#ffd277">Poly Haven</a> (CC0).</p>
     <p><b>v31: hồ Bạch Đằng đúng kích thước thật</b> (365 m × 726 m), bờ bên kia đứng đúng mép nước, bầu trời nét từ ảnh gốc.</p>
+    <p><b>Mới (v37): nhìn từ trên cao.</b> Nút 🗺 bên phải (phím <kbd>0</kbd>, hoặc <b>☰ → 👁 Nhìn → Từ trên cao</b>) cho thấy cả thành phố. Kéo để di chuyển, lăn chuột hoặc chụm hai ngón để phóng to thu nhỏ, chuột phải hoặc xoay hai ngón để xoay. Bấm vào một chỗ rồi <b>Xuống đây</b> là đứng ở phố đó.</p>
     <p><b>Mới (v37): chạy ra cả thành phố.</b> Ra khỏi trường, đi hết phố Thanh Niên, Nguyễn Văn Tố, Quang Trung hay Chu Văn An là vào thành phố Hải Dương: mỗi mái nhà là một khối. Tên phố hiện ở phía trên. Bấm <b>R</b> để về trường.</p>
     <p><b>v36: show ánh sáng trên tòa nhà.</b> <b>☰ → 🎮 Game → 🎵 Ca nhạc</b>: dây đèn dọc cột, lan can, mép sàn, mép mái chạy sóng theo nhịp nhạc. Mở bảng bên dưới để chọn <b>🏫 Đèn tòa nhà</b> (tự đổi màn hoặc giữ một kiểu), <b>🌫 Khói sân khấu</b> và <b>💨 Khói pháo hoa</b>.</p>
     <p><b>v35: kéo co và cầu lông.</b> <b>☰ → 🎮 Game → 🏅 Hội thao</b>. <b>🪢 Kéo co</b>: cả đội hô « dô… ta! », bấm phím cách, chuột hoặc chạm màn hình đúng tiếng « ta ». Càng đúng nhịp lực càng lớn, bấm bừa thì trượt chân và mất sức ; kéo được 2 m là thắng một hiệp, hai hiệp thắng là thắng trận. <b>🏸 Cầu lông</b>: nhân vật tự chạy tới cầu, bạn bấm đánh khi cầu tới tầm ; giữ trái, phải để chọn hướng, giữ tới để bỏ nhỏ, giữ lui để đánh sâu. Người khác trong trường thấy trận đấu và bấm một nút là vào chơi cùng.</p>

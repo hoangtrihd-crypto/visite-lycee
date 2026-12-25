@@ -27,7 +27,8 @@ import { initBai } from './bai/bai_map.js';
 import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chiếu lên bản đồ
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
-import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';   // v37
+import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';
+import { initTrenCao } from './tren_cao.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
 import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
 
@@ -424,7 +425,8 @@ function makeWater(geo, main) {
     fait = numImage; faitPos.copy(cp);
     if (hoKhuat(cp)) return;   // v36 : mặt hồ bị nhà che hết, khỏi vẽ lại cảnh cho bóng phản chiếu
     mat.uniforms.uR.value = PERF.refl === 'tat' ? 0 : 1;
-    if (cp.y <= h || PERF.refl === 'tat') return;
+    if (TC?.on) mat.uniforms.uR.value = 0;   // v37 : nhìn từ trên cao thì không cần bóng phản chiếu
+    if (cp.y <= h || PERF.refl === 'tat' || TC?.on) return;
     // caméra miroir sous le plan de l'eau
     const view = P0.clone().sub(cp).reflect(N).negate().add(P0);
     rot.extractRotation(cam.matrixWorld);
@@ -695,12 +697,13 @@ function visLigne(x, y, z) {   // repère three.js
   return VIS.index[(b * VIS.nz + c) * VIS.nx + a];
 }
 const _cam = new THREE.Vector3();
+let TC = null;   // v37 : nhìn từ trên cao (tren_cao.js)
 function majVisibles() {
-  _cam.copy(camPos);
-  TPh.khung(); const xa = PERF.xa * (1 + 2 * TPh.k);   // v37 : ra khỏi map trường thì nhìn xa hơn
+  _cam.copy(camPos); const cao = !!TC?.on;
+  TPh.khung(cao); const xa = cao ? 1e9 : PERF.xa * (1 + 2 * TPh.k);   // v37 : ra khỏi map trường thì nhìn xa hơn
   for (const m of HO_REM) m.visible = TPh.k < .6;
   let ligne = null;
-  if (VIS && PERF.vis) { const r = visLigne(_cam.x, _cam.y, _cam.z); if (r >= 0) ligne = VIS.rows.subarray(r * VIS.bytes, (r + 1) * VIS.bytes); }
+  if (VIS && PERF.vis && !cao) { const r = visLigne(_cam.x, _cam.y, _cam.z); if (r >= 0) ligne = VIS.rows.subarray(r * VIS.bytes, (r + 1) * VIS.bytes); }
   CULL.ok = !!ligne;
   let vus = 0, tris = 0;
   for (const ch of CHUNKS) {
@@ -708,7 +711,8 @@ function majVisibles() {
     let v = d < Math.min(xa, ch.dmax);
     if (v && ch.lod === 'pres' && d >= U_LOD.uLodR.value) v = false;
     if (v && ch.kind === 'herbe' && !PERF.herbe) v = false;
-    if (v && ch.kind === 'arbre' && !PERF.cay) v = false;   // tắt hết cây (để đo)
+    if (v && ch.kind === 'arbre' && (!PERF.cay || (cao && d > 40000))) v = false;
+    if (cao && ch.r < TC.d * .003) v = false;   // chỉ còn nhỏ hơn một điểm ảnh   // tắt hết cây (để đo)
     if (v && ligne && ch.bit >= 0 && !(ligne[ch.bit >> 3] & (1 << (ch.bit & 7)))) v = false;
     ch.mesh.visible = v;
     if (v) { vus++; tris += ch.mesh.geometry.attributes.position.count / 3; }
@@ -720,6 +724,7 @@ function majVisibles() {
   // brume : finit avant la limite de tầm nhìn, pour que les morceaux lointains ne disparaissent pas d'un coup
   // (le brouillard de three.js travaille dans le repère de la caméra : divisé par l'agrandissement du rig en VR / đá cầu)
   const ech = camera.matrixWorld.getMaxScaleOnAxis() || 1;
+  if (cao) { scene.fog.near = TC.d * 3; scene.fog.far = TC.d * 8; for (const e of EAUX) { e.material.uniforms.uFogN.value = TC.d * 3; e.material.uniforms.uFogF.value = TC.d * 8; } return; }
   const fF = Math.min(12000 * (1 + 2 * TPh.k), xa), fN = Math.min(3000 * (1 + 2 * TPh.k), xa * 0.3);
   scene.fog.far = fF / ech; scene.fog.near = fN / ech;
   // v31 : mặt hồ không chìm vào sương (trước đây mép nước bên kia thành một vệt trắng) : bờ bên kia là ảnh thật, đã có sẵn sương
@@ -1115,7 +1120,8 @@ for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () 
     const o = e.target.closest('[data-vue]'); if (!o || o.disabled) return;
     fermer();
     const v = o.dataset.vue;
-    if (v === 'mat') setVue3(false);
+    if (v === 'cao') TC.vao();
+    else if (v === 'mat') setVue3(false);
     else if (v === 'lung') setVue3(true);
     else if (v === 'vr') startVR().catch(err => { indice('Không vào được kính VR trên máy này.', 3000); console.warn(err); });
     else if (v === 'kinh') startCardboard();
@@ -1812,6 +1818,11 @@ const GIU = initGiu({
   nguoi: (x, y) => MU?.chercher(x, y), tenNguoi: uid => MU?.autres.get(uid)?.d?.nom, moNguoi: uid => MU?.ouvrirMenu(uid),
   banCo: p => CT?.posee && !CT.actif && CT.distance(p) < 1.2, ngoiCo: () => batDauCoTuong(),
 });
+// ---------- v37 (anh LE) : nhìn cả thành phố từ trên cao (tren_cao.js) ----------
+TC = initTrenCao({ camera, canvas, P, EXT, TPh, trace, FX, LOIN_CAM, indice: (t, ms) => indice(t, ms), teleporter: muCtx.teleporter,
+  duoc: () => playing && !modal && !TT?.khoa && !SK?.actif && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
+  vao: () => { libererSouris(); fermerMenu(); keys.clear(); touch.mx = touch.my = 0; P.vel = [0, 0, 0]; playing = false; }, ra: () => { playing = true; reprendreSouris(); } });
+$('btnTrenCao').addEventListener('click', () => { $('btnTrenCao').blur(); TC.vao(); });
 function indice(t, ms = 2500) { const h = $('hint'); h.textContent = t; h.style.display = 'block'; clearTimeout(indice.t); indice.t = setTimeout(() => { h.style.display = 'none'; }, ms); }
 function batDauCoTuong() {
   if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }
@@ -1856,6 +1867,7 @@ function syncCamera() {
     camera.updateMatrixWorld(true);
     camera.getWorldDirection(tmpDir);              // le regard décide de la direction de marche
     P.yaw = Math.atan2(-tmpDir.z, tmpDir.x) * 180 / Math.PI;
+  } else if (TC?.on) { TC.datMay(rig, H2T); AV.dist = 100;   // v37
   } else if (TT?.may || SK?.may) {   // v30 : máy quay của sân khấu (mở màn, chụp ảnh chung)
     const m = TT?.may || SK.may; rig.rotation.set(0, 0, 0); rig.position.copy(H2T(...m.p)); camera.position.set(0, 0, 0);
     camera.rotation.set(m.pitch * Math.PI / 180, (m.yaw - 90) * Math.PI / 180, 0); AV.dist = 100;
@@ -1871,6 +1883,7 @@ function frame(now) {
   TS.moiKhung();
   now = now || performance.now();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frameDt = dt;
+  if (TC?.on && !TC.khung(dt)) return;   // v37 : nhìn từ trên cao mà không có gì đổi thì khỏi vẽ lại
   if ((playing || vr.on) && !modal && !DC?.actif && !CT?.actif && !BAI?.actif) { if (TT?.khoa) NG.tf = 0; else nghieng(dt); if (!SK?.khoa && !TT?.khoa) { const cu = [...P.pos]; for (let s = 0; s < 2; s++) update(dt / 2); tachNguoi(dt); SK?.chan(cu); HT?.chan(); } if (!SK?.actif && !TT?.khoa) { checkPoi(); checkSouv(); } } else NG.tf = 0;
   ngEtat();
   const t = now / 1000;
@@ -1920,7 +1933,7 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { trace, choTrong, SK, HT, TT, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
+window.__game = { TC, trace, choTrong, SK, HT, TT, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
   scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, DO_HO, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)

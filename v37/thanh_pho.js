@@ -143,6 +143,9 @@ export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, H
 
   for (const m of dungCanhNong(CN, vl, maxAniso)) { nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); }
 
+  // đất ngoài rìa thành phố, chỉ thấy khi nhìn từ trên cao
+  const ngoai = new THREE.Mesh(new THREE.PlaneGeometry(6e6, 6e6).rotateX(-Math.PI / 2).translate(0, -60, 0), vl(new THREE.MeshBasicMaterial(), .75)); ngoai.material.userData.mau = new THREE.Color('#4a563d'); ngoai.visible = false; ngoai.renderOrder = -1; nhom.add(ngoai);
+
   // tên phố đang đứng
   const DP = J.duong.map(([t, r, p]) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); } return { t, r, p, x0, y0, x1, y1 }; });
   function tenPho(x, y) {
@@ -155,7 +158,8 @@ export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, H
   const VUNG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]], VT = [-13840, -2877, 1000, 2700], vePhep = phepDoi(DOI).ve;   // VT : dãy nhà đã lùi, tính theo toạ độ cũ
   const bang = document.getElementById('tenPho'); let luc = 0, cuTen = '';
   const TPh = { k: 0, nhom, tenPho, J, o,
-    khung() {
+    khung(cao) {   // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
+      ngoai.visible = !!cao; if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));
       const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t);
       const xa = Math.min(12000, PERF.xa) * (1 + 2 * TPh.k);

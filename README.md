@@ -196,3 +196,5 @@ Dans `v36/` : code de la v35 + ☰ → 🎮 Game → 🎵 Ca nhạc. Données to
 ### v37 : toute la ville de Hải Dương autour de l'école
 
 Dans `v37/` : code de la v36 + `thanh_pho.js` et `tp/thanh_pho.json` (2,5 Mo, produit par `outils/thanh_pho/ghep.py`). Les murs invisibles des bouts de rue sont retirés, on sort de la map par Thanh Niên (nord, sud), Canh Nông → Hai Bà Trưng, Quang Trung, Nguyễn Văn Tố, et Chu Văn An. La map de l'école est à l'échelle ; la rangée de maisons de la v6 (Canh Nông, Quang Trung, Nguyễn Văn Tố), posée par erreur juste après la ruelle, est reculée au chargement d'environ 70 m vers l'ouest, derrière la vraie rue Hai Bà Trưng (`tp/doi.json`, `outils/thanh_pho/doi.py`). Un bloc par toit, sol plat à z = 24, eau bordée de murs invisibles. Hors de l'école la vue porte trois fois plus loin.
+
+Vue d'en haut (`v37/tren_cao.js`, bouton 🗺, touche 0) : toute la ville, glisser = se déplacer, molette / deux doigts = zoom, clic droit = tourner et incliner, clic sur un endroit puis « Xuống đây » = y descendre. L'image n'est redessinée que si quelque chose change ; de loin, les rues sont repassées au trait sur un calque 2D.
