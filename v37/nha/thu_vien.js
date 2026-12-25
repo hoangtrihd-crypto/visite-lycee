@@ -1,14 +1,14 @@
 // Thư viện của module dựng nhà : các kiểu bộ phận (tên tiếng Việt cho trang chọn) và hình vẽ của từng kiểu.
-// Mỗi hình 256 × 256, tự vẽ bằng canvas, không lấy ảnh ở đâu : đỏ = trộn màu chính → màu phụ, lục = sáng tối, alpha = chỗ trống. Màu do thông số quyết định.
+// Mỗi hình 256 × 256, đỏ = trộn màu chính → màu phụ, lục = sáng tối, lam = vết bẩn, alpha = chỗ trống. Vẽ bằng canvas ; các hình trong HINH_WAD được thay bằng tờ wad.webp (vữa, bê tông, cửa cuốn chụp thật Poly Haven CC0 + cửa của map CS 1.6, xem outils/thanh_pho/hinh_wad.py). Màu do thông số quyết định.
 export const KIEU = {
   lieu: { son: 'Sơn', gach_men: 'Gạch men', gach_hoa: 'Gạch hoa', gach: 'Gạch thẻ', da: 'Đá hoa cương', da_che: 'Đá chẻ', alu: 'Tấm alu', be_tong: 'Bê tông thô', ngoi: 'Ngói', go: 'Gỗ' },
   tang: { bc: 'Có ban công', kinh: 'Bịt kính', tuong: 'Tường phẳng' },
   hinh: { thang: 'Chữ nhật', vat: 'Vát góc', cong: 'Vòng cung', cong_giua: 'Lượn ở giữa', song: 'Hai múi', lech: 'Lệch một bên', phang: 'Kính phẳng' },
-  lan_can: { tien: 'Con tiện cao', tien_lun: 'Con tiện bụng tròn', sat: 'Sắt song đứng', sat_hoa: 'Sắt uốn hoa', inox: 'Inox thanh ngang', ngang: 'Thanh ngang sơn', ngang_cong: 'Thanh ngang cong', kinh: 'Kính', cheo: 'Bê tông chữ X', be_tong: 'Bê tông kín', be_tong_hoa: 'Bê tông kín có gờ', be_tong_lo: 'Bê tông có lỗ', ban_lon: 'Bê tông khoét, song sắt', khong: 'Không có' },
+  lan_can: { tien: 'Con tiện cao', tien_lun: 'Con tiện bụng tròn', sat: 'Sắt song đứng', sat_hoa: 'Sắt uốn hoa', inox: 'Inox thanh ngang', ngang: 'Thanh ngang sơn', ngang_cong: 'Thanh ngang cong', kinh: 'Kính', cheo: 'Bê tông chữ X', be_tong: 'Bê tông kín', be_tong_hoa: 'Bê tông kín có gờ', be_tong_lo: 'Bê tông có lỗ', ban_lon: 'Bê tông khoét, song sắt', lc_xoan: 'Sắt hoa xoắn', lc_hoi: 'Sắt chữ hồi', lc_vong: 'Sắt vòng tròn đôi', lc_song: 'Sắt lượn sóng', lc_nhon: 'Sắt chữ V', lc_vong_la: 'Sắt vòng lớn', khong: 'Không có' },
   tay_vin: { be_tong: 'Bê tông', inox: 'Inox', go: 'Gỗ' },
   hoa_van: { thoi: 'Hình thoi', khung: 'Khung chỉ', tron: 'Vòng tròn', hoa: 'Bông hoa', o_vuong: 'Ô vuông', phao: 'Phào quanh cửa' },
-  cua1: { keo: 'Cửa sắt xếp', cuon: 'Cửa cuốn', kinh: 'Cửa kính', sat: 'Cửa sắt pa nô', sat_hoa: 'Cửa sắt hoa', go: 'Cửa gỗ', go_kinh: 'Cửa gỗ kính', chop: 'Cửa chớp', mo: 'Mở toang (cửa hàng)', vom: 'Cửa vòm', vom3: 'Ba vòm', cong_chua: 'Cổng chùa', tuong: 'Không có cửa' },
-  cua2: { go: 'Cửa gỗ', kinh: 'Cửa kính', go_kinh: 'Gỗ kính', chop: 'Cửa chớp', vom: 'Cửa vòm', cuaso: 'Cửa sổ', khong: 'Không có cửa' },
+  cua1: { keo: 'Cửa sắt xếp', cuon: 'Cửa cuốn', kinh: 'Cửa kính', sat: 'Cửa sắt pa nô', sat_hoa: 'Cửa sắt hoa', go: 'Cửa gỗ', go_kinh: 'Cửa gỗ kính', chop: 'Cửa chớp', go6: 'Cửa gỗ kính 6 cánh, ô kính trên', go_hoa: 'Cửa gỗ, ô hoa chữ hồi', nua_chop: 'Nửa kính nửa chớp', lach: 'Cửa gỗ, chớp hai bên', mo: 'Mở toang (cửa hàng)', vom: 'Cửa vòm', vom_kinh: 'Vòm lớn, kính ô nhỏ', vom_go: 'Vòm gỗ, kính nan quạt', vom3: 'Ba vòm', cong_chua: 'Cổng chùa', tuong: 'Không có cửa' },
+  cua2: { go: 'Cửa gỗ', kinh: 'Cửa kính', go_kinh: 'Gỗ kính', chop: 'Cửa chớp', go6: 'Gỗ kính 6 cánh', go_hoa: 'Cửa gỗ, ô hoa chữ hồi', nua_chop: 'Nửa kính nửa chớp', vom: 'Cửa vòm', vom_kinh: 'Vòm lớn, kính ô nhỏ', vom_go: 'Vòm gỗ, kính nan quạt', cuaso: 'Cửa sổ', khong: 'Không có cửa' },
   thoang: { kinh: 'Ô kính', o_nho: 'Ô thoáng nhỏ', vat: 'Ô kính vát góc', vom: 'Ô vòm', hoa_sat: 'Hoa sắt', nan: 'Nan chớp', tam_giac: 'Tam giác' },
   mai_che: { bat: 'Bạt', ton: 'Tôn', nhua: 'Tôn nhựa', ngoi: 'Ngói', chop: 'Chóp ngói', chop_be_tong: 'Chóp bê tông', mu_tam_giac: 'Mũ tam giác', phang: 'Tấm bê tông ngang' },
   phong: { dam: 'Chữ đậm', manh: 'Chữ mảnh', co_chan: 'Chữ có chân', viet_tay: 'Chữ viết tay', tron: 'Chữ tròn' },
@@ -34,6 +34,8 @@ const song = (y0, y1, n, w, s) => { for (let i = 0; i < n; i++) { const x = (i +
 const canh = f => { for (let i = 0; i < 4; i++) { g.save(); g.translate(i * 64, 0); f(i); R(0, 0, 1.5, S, .45); R(62.5, 0, 1.5, S, .55); g.restore(); } };
 const kinh = (x, y, w, h) => { R(x, y, w, h, .8, 1); g.fillStyle = mau(1.15, 1, .5); g.beginPath(); g.moveTo(x, y + h * .5); g.lineTo(x + w, y + h * .1); g.lineTo(x + w, y + h * .32); g.lineTo(x, y + h * .75); g.fill(); };
 const tienCon = (n, day) => { for (let i = 0; i < n; i++) { const x = (i + .5) * S / n, b = S / n; for (const [d, s] of [[1, .72], [.62, 1.02], [.25, 1.12]]) { g.fillStyle = mau(s); g.beginPath(); const P = [[.24, 0], [.24, .07], [.12, .1], [.13, .2], [day * .7, .34], [day, .5], [day * .75, .66], [.13, .82], [.12, .9], [.24, .93], [.24, 1]]; P.forEach(([r, y], j) => g[j ? 'lineTo' : 'moveTo'](x - (.5 - .5 * d) * b * .1 - r * b * d, y * S)); [...P].reverse().forEach(([r, y]) => g.lineTo(x + r * b * d - (1 - d) * b * .12, y * S)); g.fill(); } } };
+const khungSat = X => { R(0, 0, S, 13, 1.05); R(0, 13, S, 4, .6); R(0, 236, S, 12, .95); R(0, 248, S, 4, .6); for (const x of X) { R(x, 0, 10, S, 1); R(x + 7, 0, 3, S, .65); } };
+const xoan = (x, y, k, l) => { N(1, 0, 9); g.beginPath(); for (let a = 0; a < 9.4; a += .15) g.lineTo(x + k * Math.cos(a) * (6 + a * 4), y + l * Math.sin(a) * (6 + a * 3.6)); g.stroke(); };
 // [tên, bề rộng thật (m) của một hình, chiều cao thật] ; 0 = kéo vừa khít ô cửa
 export const HINH = {
   tron: [2.4, 2.4, () => { R(0, 0, S, S, 1); nhieu(60, .035, 60, 40); }],
@@ -48,7 +50,7 @@ export const HINH = {
   ngoi: [1.2, 1.2, () => { R(0, 0, S, S, .8); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const s = .8 + rnd() * .3; R(i * 32 + 1, j * 32, 30, 32, s); R(i * 32 + 6, j * 32, 8, 32, s * 1.15); R(i * 32, j * 32 + 26, 32, 6, .45); R(i * 32, j * 32, 3, 32, .55); } }],
   ton: [1, 2, () => { for (let i = 0; i < 8; i++) { R(i * 32, 0, 32, S, .95); R(i * 32, 0, 6, S, 1.15); R(i * 32 + 6, 0, 5, S, .62); } nhieu(40, .1, 20, 60); }],
   fibro: [1, 1.4, () => { for (let i = 0; i < 8; i++) { R(i * 32, 0, 32, S, .9); R(i * 32 + 4, 0, 10, S, 1.05); R(i * 32 + 22, 0, 8, S, .55); } nhieu(600, .3, 12, 10); R(0, 0, S, 6, .4); }],
-  cuon: [2, 1.6, () => { for (let j = 0; j < 16; j++) { R(0, j * 16, S, 16, 1); R(0, j * 16, S, 3, 1.14); R(0, j * 16 + 12, S, 4, .66); } }],
+  cuon: [3.4, 3, () => { for (let j = 0; j < 16; j++) { R(0, j * 16, S, 16, 1); R(0, j * 16, S, 3, 1.14); R(0, j * 16 + 12, S, 4, .66); } }],
   soc: [.8, 2, () => { for (let i = 0; i < 4; i++) { R(i * 64, 0, 34, S, 1); R(i * 64 + 34, 0, 30, S, 1, 1); R(i * 64 + 44, 0, 4, S, 1); } nhieu(25, .08, 60, 50); }],
   bat: [2, 2, () => { R(0, 0, S, S, 1); nhieu(70, .09, 70, 26); }],
   vai: [.9, 2.4, () => { for (let x = 0; x < S; x++) R(x, 0, 1.5, S, .82 + .24 * Math.sin(x / S * 6.283 * 4 + Math.sin(x / S * 6.283) * 1.4)); }],
@@ -83,6 +85,15 @@ export const HINH = {
   nan: [0, 0, () => { for (let j = 0; j < 8; j++) { R(0, j * 32, S, 32, 1); R(0, j * 32 + 20, S, 12, .4); } }],
   dieu_hoa: [0, 0, () => { R(0, 0, S, S, 1.05); tron(92, 128, 82, 98, .3); N(.9, 0, 5); for (const r of [24, 48, 72]) { g.beginPath(); g.ellipse(92, 128, r, r * 1.2, 0, 0, 7); g.stroke(); } D([92, 20], [92, 236]); D([8, 128], [176, 128]); for (let i = 0; i < 9; i++) R(196, 36 + i * 22, 48, 7, .7); N(.7, 0, 6); g.strokeRect(2, 2, 252, 252); }],
   ke_hang: [2.4, 2.2, () => { R(0, 0, S, S, .5); for (let j = 0; j < 4; j++) { let x = 3; const y = j * 64 + 58; while (x < 246) { const w = 14 + rnd() * 26, h = 22 + rnd() * 28, t = rnd(), k = .7 + rnd() * .45; if (t < .3) tron(x + w / 2, y - h / 2, w / 2, h / 2, k, rnd()); else { R(x, y - h, w - 3, h, k, rnd()); R(x + 2, y - h * .6, w - 7, h * .25, 1.15, 0); } x += w; } R(0, y, S, 6, .95); } }],
+  // cửa cả bộ, hình thật ở wad.webp ; vẽ tạm trong lúc chờ tải
+  cua_go6: [0, 0, () => HINH.cua_go_kinh[2]()], cua_go_hoa: [0, 0, () => HINH.cua_go_kinh[2]()], cua_nua_chop: [0, 0, () => HINH.cua_chop[2]()], cua_lach: [0, 0, () => HINH.cua_go[2]()], cua_vom_kinh: [0, 0, () => HINH.cua_go_kinh[2]()], cua_vom_go: [0, 0, () => HINH.cua_go[2]()],
+  // lan can sắt theo họa tiết của garde_corps.wad
+  lc_xoan: [1, 0, () => { khungSat([0]); for (const [x, y, k, l] of [[74, 82, 1, 1], [182, 82, -1, 1], [74, 176, 1, -1], [182, 176, -1, -1]]) xoan(x, y, k, l); N(1, 0, 8); D([128, 12], [128, 240]); tron(128, 128, 15, 15, 1.05); }],
+  lc_hoi: [.85, 0, () => { khungSat([]); N(1, 0, 13); D([0, 128], [40, 128], [40, 46], [214, 46], [214, 206], [84, 206], [84, 92], [168, 92], [168, 160], [124, 160]); D([214, 128], [256, 128]); }],
+  lc_vong: [.8, 0, () => { khungSat([0, 128]); N(1, 0, 9); for (const x of [64, 192]) for (const y of [76, 178]) cung(x, y, 44, 0, 7); }],
+  lc_song: [1.6, 0, () => { khungSat([0, 128]); for (const d of [84, 164]) for (const [w, s, o] of [[13, 1, 0], [4, 1.15, -3]]) { N(s, 0, w); g.beginPath(); for (let x = -4; x <= 260; x += 4) g.lineTo(x, d + o + 26 * Math.sin(x / S * 6.283)); g.stroke(); } }],
+  lc_nhon: [1.1, 0, () => { khungSat([0, 128]); N(1, 0, 8); for (const x of [0, 128]) { D([x, 40], [x + 64, 186], [x + 128, 40]); cung(x + 64, 40, 28, 0, Math.PI); } }],
+  lc_vong_la: [1, 0, () => { khungSat([0, 34]); N(1, 0, 10); cung(145, 112, 70, 0, 7); N(1, 0, 7); cung(145, 112, 54, 0, 7); for (const [x, a] of [[74, -1.4], [216, 1.75]]) cung(x, 206, 27, a, a + 3.1); }],
   // hoa văn dán lên mặt ban công
   tt_thoi: [0, 0, () => { N(1, 0, 9); for (const x of [58, 128, 198]) D([x - 54, 128], [x, 70], [x + 54, 128], [x, 186], [x - 54, 128]); }],
   tt_khung: [0, 0, () => { N(1, 0, 8); D([26, 60], [40, 36], [216, 36], [230, 60], [244, 66], [244, 190], [230, 196], [216, 220], [40, 220], [26, 196], [12, 190], [12, 66], [26, 60]); }],
@@ -117,5 +128,13 @@ export function veHinh() {
   const cv = document.createElement('canvas'); cv.width = cv.height = S; g = cv.getContext('2d', { willReadFrequently: true }); const ra = new Uint8Array(S * S * 4 * LOP.length); hat = 1;
   LOP.forEach((k, i) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); g.lineCap = 'butt'; HINH[k][2](); const d = g.getImageData(0, 0, S, S).data; for (let j = 0; j < d.length; j += 4) if (d[j + 3] < 8) d[j + 1] = 170; for (let y = 0; y < S; y++) ra.set(d.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), (i * S + y) * S * 4); });
   return { data: ra, S, n: LOP.length };
+}
+// các ô của wad.webp, đúng thứ tự của hinh_wad.py ; vết bẩn của vữa rắc thêm nhẹ lên các lớp ở BAN
+export const HINH_WAD = ['tron', 'be_tong', 'cuon', 'cua_go', 'cua_go_kinh', 'cua_chop', 'cua_go6', 'cua_vom_kinh', 'cua_vom_go', 'cua_go_hoa', 'cua_nua_chop', 'cua_lach'];
+const BAN = { tien: 1, tien_lun: 1, cheo: 1, be_tong_hoa: 1, be_tong_lo: 1, ban_lon: 1, ngoi: 1.4, fibro: 1.6, ton: .8, gach: .8, gach_men: .5, bat: .5, soc: .5 };
+export function thayWad(ra, anh) {
+  const cv = document.createElement('canvas'); cv.width = S; cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true });
+  HINH_WAD.forEach((k, i) => { c.clearRect(0, 0, S, S); c.drawImage(anh, i * S, 0, S, S, 0, 0, S, S); const d = c.getImageData(0, 0, S, S).data; for (let j = 0; j < d.length; j += 4) if (d[j + 3] < 8) { d[j] = d[j + 2] = 0; d[j + 1] = 170; } for (let y = 0; y < S; y++) ra.set(d.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), (SO_LOP[k] * S + y) * S * 4); });
+  const v = SO_LOP.tron * S * S * 4; for (const k in BAN) { const o = SO_LOP[k] * S * S * 4; for (let j = 2; j < S * S * 4; j += 4) ra[o + j] = Math.min(255, ra[v + j] * BAN[k]); }
 }
 export const PHONG = { dam: '900 {}px "Arial Black",Arial,sans-serif', manh: '400 {}px Arial,sans-serif', co_chan: '700 {}px Georgia,"Times New Roman",serif', viet_tay: 'italic 700 {}px "Segoe Script","Brush Script MT",Georgia,serif', tron: '700 {}px "Trebuchet MS",Verdana,sans-serif' };

@@ -1,7 +1,7 @@
 // Module dựng nhà phố : đưa vào một bộ thông số (xem thu_vien.js và README.md), máy dựng ra cả ngôi nhà.
 // Trục riêng của nhà, tính bằng mét : s từ trái sang phải khi đứng ngoài phố nhìn vào, z lên trên (0 = vỉa hè), o từ mặt tiền ra phố (âm = vào trong).
 import * as THREE from 'three';
-import { HINH, SO_LOP, PHONG, veHinh } from './thu_vien.js';
+import { HINH, SO_LOP, PHONG, veHinh, thayWad } from './thu_vien.js';
 
 const lin = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; }, NHO = new Map(), mau3 = c => { let v = NHO.get(c); if (!v) NHO.set(c, v = lin(c)); return v; };
 const dam = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString(), kep = (v, a, b) => Math.max(a, Math.min(b, v)), LOP = l => SO_LOP[l === 'son' ? 'tron' : l] ?? SO_LOP.tron;
@@ -96,11 +96,11 @@ function cayDat(b, ds, w, bac) {   // trước nhà, trên vỉa hè
 }
 
 // ---- cửa
-const CUA = { keo: 'keo', cuon: 'cuon', kinh: 'cua_kinh', go: 'cua_go', go_kinh: 'cua_go_kinh', sat: 'cua_sat', sat_hoa: 'cua_sat_hoa', chop: 'cua_chop', cuaso: 'cua_kinh', vom: 'cua_vom' }, TOI = '#2a2826', KINH = '#55636b';
-const phu = (k, m, kinh) => k === 'kinh' || k === 'cuaso' || k === 'go_kinh' || k === 'vom' ? kinh || KINH : k === 'keo' ? dam(m, .28) : TOI;
+const CUA = { keo: 'keo', cuon: 'cuon', kinh: 'cua_kinh', go: 'cua_go', go_kinh: 'cua_go_kinh', sat: 'cua_sat', sat_hoa: 'cua_sat_hoa', chop: 'cua_chop', cuaso: 'cua_kinh', vom: 'cua_vom', go6: 'cua_go6', go_hoa: 'cua_go_hoa', nua_chop: 'cua_nua_chop', lach: 'cua_lach', vom_kinh: 'cua_vom_kinh', vom_go: 'cua_vom_go' }, CA_BO = { go6: 3.2, nua_chop: 3, lach: 3, vom_kinh: 3.2, vom_go: 1.9, go_hoa: 1.8 }, TOI = '#2a2826', KINH = '#55636b';
+const phu = (k, m, kinh) => k === 'kinh' || k === 'cuaso' || k === 'go_kinh' || /^(vom|go6|go_hoa|nua_chop)/.test(k) ? kinh || KINH : k === 'keo' ? dam(m, .28) : TOI;
 function cua(b, k, s0, s1, z0, z1, o, m, kinh) {
   const l = CUA[k] || 'cua_go', w = s1 - s0; if (k === 'cuon') return b.tam(s0, s1, z0, z1, o, [l, m]);
-  const u = k === 'keo' ? Math.max(1, Math.round(w / 2.4)) : k === 'vom' ? Math.max(1, Math.round(w / 1.4)) / 2 : Math.max(1, Math.round(w / .75)) / 4;
+  const u = k === 'keo' ? Math.max(1, Math.round(w / 2.4)) : CA_BO[k] ? Math.max(1, Math.round(w / CA_BO[k])) : k === 'vom' ? Math.max(1, Math.round(w / 1.4)) / 2 : Math.max(1, Math.round(w / .75)) / 4;
   b.tam(s0, s1, z0, z1, o, [l, m, phu(k, m, kinh)], [[0, 0], [u, 0], [u, 1], [0, 1]]);
 }
 const DH = (b, s, z, o) => { b.hop(s - .4, s + .4, z, z + .56, o, o + .3, ['son', '#dcdcd6'], 'bf'); b.tam(s - .4, s + .4, z, z + .56, o + .3, ['dieu_hoa', '#dedfda', '#4a4a48']); b.hop(s - .34, s - .3, z - .05, z, o, o + .3, ['son', '#777'], 'b'); b.hop(s + .3, s + .34, z - .05, z, o, o + .3, ['son', '#777'], 'b'); };
@@ -165,8 +165,8 @@ function tang(b, N, F, w, z, H, i, tren) {
   const lo = [], ve = []; let kc = C.k || 'kinh'; const cs = C.cs || kc === 'cuaso', n = C.n || (cs ? 1 : 2), rong = kep(n * (kc === 'vom' ? 1.35 : kc === 'kinh' ? 1.05 : .82), .7, w - .5), zs = z + (F.k === 'bc' ? .05 : .02), za = cs || (F.k === 'tuong' && kc === 'kinh') ? zs + .85 : zs, zh = zs + 2.35 + (kc === 'vom' ? .35 : 0);
   let vc = C.v || 'giua', giua = viTri(vc, w, rong + .3); const mg = F.mang && F.mang[1] < .9 ? F.mang[1] * w : 0; if (mg) giua = Math.min(giua, w - mg - rong / 2 - .15); if (F.hopm) giua = kep(F.hopm[2] === 'trai' ? w - rong / 2 - .2 : rong / 2 + .2, .4, w - .4);
   const s0 = giua - rong / 2, s1 = giua + rong / 2, mc = C.m || '#5a4a42';
-  if (kc !== 'khong') { if (kc === 'vom') ve.push(() => { b.tam(s0 - .1, s1 + .1, zs, zh + .1, .02, ['cua_vom', dam(mc, 1.5)], [[0, 0], [n / 2, 0], [n / 2, 1], [0, 1]], .8); cua(b, 'vom', s0, s1, zs, zh, .035, mc); }); else { lo.push([s0, s1, za, zh]); ve.push(() => cua(b, kc, s0, s1, za, zh, -.18, mc, F.kinhm)); }
-    if (F.thoang && kc !== 'vom') { lo.push([s0, s1, zh + .1, zh + .5]); ve.push(() => b.tam(s0, s1, zh + .1, zh + .5, -.18, ['o_kinh', mc, KINH], [[0, 0], [n, 0], [n, 1], [0, 1]])); } }
+  if (kc !== 'khong') { if (/^vom_/.test(kc)) ve.push(() => cua(b, kc, s0, s1, zs, zh + .25, .035, mc, F.kinhm)); else if (kc === 'vom') ve.push(() => { b.tam(s0 - .1, s1 + .1, zs, zh + .1, .02, ['cua_vom', dam(mc, 1.5)], [[0, 0], [n / 2, 0], [n / 2, 1], [0, 1]], .8); cua(b, 'vom', s0, s1, zs, zh, .035, mc); }); else { lo.push([s0, s1, za, zh]); ve.push(() => cua(b, kc, s0, s1, za, zh, -.18, mc, F.kinhm)); }
+    if (F.thoang && !/^vom/.test(kc)) { lo.push([s0, s1, zh + .1, zh + .5]); ve.push(() => b.tam(s0, s1, zh + .1, zh + .5, -.18, ['o_kinh', mc, KINH], [[0, 0], [n, 0], [n, 1], [0, 1]])); } }
   const bn = F.r ? w * F.r[0] : .02, be = F.r ? w * F.r[1] : w - .02;
   for (let j = 0; j < (F.so_ || 0); j++) { const x = j ? s1 + .3 : s0 - .3, a = j ? x : x - .7, e = a + .7; if (a > .1 && e < w - .1) { lo.push([a, e, zs + .85, zs + 2.35]); ve.push(() => cua(b, kc === 'vom' ? 'go_kinh' : kc, a, e, zs + .85, zs + 2.35, -.18, mc)); } }
   if (F.lo) { const a = F.lo.v === 'phai' ? w - 1.1 : .3; lo.push([a, a + .8, z + 1.2, z + 2.1]); ve.push(() => b.tam(a, a + .8, z + 1.2, z + 2.1, -.18, ['nan', F.lo.m || '#777'])); }
@@ -217,14 +217,14 @@ function trem(b, N, w, H, zn, tren) {
   const lo = [], ve = [], tr = G.tru ? .3 : .16, trong = w - 2 * tr; let W = trong * (C.r || (k === 'go' && !C.n ? .6 : 1)); if (C.n && C.r === undefined && k !== 'sat') W = Math.min(trong, C.n * .95);
   let g = C.v === 'trai' ? tr + W / 2 : C.v === 'phai' ? w - tr - W / 2 : w / 2; const Q = G.cuaphu; if ((Q || G.so_) && !C.v) g = Q?.v === 'trai' || G.so_ ? w - tr - W / 2 : tr + W / 2; const s0 = g - W / 2, s1 = g + W / 2, m = C.m || '#7a7672', o = lui - .22;
   if (k !== 'tuong') {
-    lo.push([s0, s1, zn, zc]); const mo = k === 'mo' ? 1 : C.mo || 0, trongNha = C.trong || (k === 'mo' ? 'mo' : 'mo');
+    if (!/^vom_/.test(k)) lo.push([s0, s1, zn, zc]); const mo = k === 'mo' ? 1 : C.mo || 0, trongNha = C.trong || (k === 'mo' ? 'mo' : 'mo');
     ve.push(() => {
       if (mo) { const e = k === 'cuon' ? 0 : W * mo; const [a, c, y0, y1] = k === 'cuon' ? [s0, s1, zn, zn + (zc - zn) * mo] : [s1 - e, s1, zn, zc];
         if (trongNha === 'mo') { const d = o - 2.2, tm = ['son', '#8f8a80'], cu = b.toi; b.toi = (s, y, q) => .3 + .4 * kep((q - d) / 2.2, 0, 1); b.tam(a, c, y0, y1, d, ['ke_hang', ...HANG[Math.round(w * 97) % HANG.length]]); b.mat([a, y0, o], [a, y0, d], [a, y1, d], [a, y1, o], tm); b.mat([c, y0, d], [c, y0, o], [c, y1, o], [c, y1, d], tm); b.mat([a, y0, o], [c, y0, o], [c, y0, d], [a, y0, d], ['gach_men', '#b0a898']); b.mat([a, y1, d], [c, y1, d], [c, y1, o], [a, y1, o], tm); b.toi = cu; }
         else cua(b, trongNha === 'go' ? 'go' : 'kinh', a, c, y0, y1, o - .25, trongNha === 'go' ? '#6b3a24' : '#b8bcbe', '#4a565c');
         if (k === 'cuon') { if (mo < 1) b.tam(a, c, y1, zc, o, ['cuon', m]); } else if (mo < 1) cua(b, k, s0, a, zn, zc, o, m); }
       else if (k === 'cong_chua' || k === 'vom3') { const n = 3; for (let i = 0; i < n; i++) { const a = s0 + W * i / n + .15, e = s0 + W * (i + 1) / n - .15; b.tam(a - .15, e + .15, zn, zc, o + .1, ['vom', op[1]], [[0, 0], [1, 0], [1, 1], [0, 1]]); cua(b, 'go', a, e, zn, zc, o, m); } }
-      else cua(b, k, s0, s1, zn, zc, o, m);
+      else cua(b, k, s0, s1, zn, zc, /^vom_/.test(k) ? lui + .03 : o, m);
       if (k === 'cuon') b.hop(s0, s1, zc - .02, zc + .001, o, o + .12, ['son', dam(m, .7)], '');
       if (k === 'keo') b.hop(s0, s1, zn, zn + .05, o, o + .1, ['son', dam(m, .6)], 'b');
     });
@@ -311,12 +311,13 @@ export function dungNha(b, N, { w, sau = 12, than }) {
 
 // ---- vật liệu chung : một tập hình xếp lớp, trộn hai màu
 let TEX; export function vatLieu(maxAniso = 4) {
-  if (!TEX) { const h = veHinh(); TEX = new THREE.DataArrayTexture(h.data, h.S, h.S, h.n); TEX.format = THREE.RGBAFormat; TEX.wrapS = TEX.wrapT = THREE.RepeatWrapping; TEX.magFilter = THREE.LinearFilter; TEX.minFilter = THREE.LinearMipmapLinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = Math.min(4, maxAniso); TEX.needsUpdate = true; TEX.onUpdate = () => { TEX.image.data = null; }; }
+  if (!TEX) { const h = veHinh(), anh = new Image(); let xong = 0; TEX = new THREE.DataArrayTexture(h.data, h.S, h.S, h.n); TEX.format = THREE.RGBAFormat; TEX.wrapS = TEX.wrapT = THREE.RepeatWrapping; TEX.magFilter = THREE.LinearFilter; TEX.minFilter = THREE.LinearMipmapLinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = Math.min(4, maxAniso); TEX.needsUpdate = true; TEX.onUpdate = () => { if (xong) TEX.image.data = null; };
+    anh.onload = () => { thayWad(h.data, anh); xong = 1; TEX.needsUpdate = true; document.dispatchEvent(new Event('nha_hinh')); }; anh.onerror = () => { xong = 1; TEX.needsUpdate = true; }; anh.src = new URL('wad.webp', import.meta.url); }
   const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, alphaTest: .4 });
   m.onBeforeCompile = sh => { sh.uniforms.tNha = { value: TEX };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 m1; attribute vec4 m2; attribute vec2 uvn; varying vec3 vN1; varying vec3 vN2; varying vec3 vNu;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvN1 = m1.rgb; vN2 = m2.rgb; vNu = vec3(uvn, floor(m1.a * 255. + .5));');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray tNha; varying vec3 vN1; varying vec3 vN2; varying vec3 vNu;')
-      .replace('#include <map_fragment>', 'vec3 nhaUv = vec3(vNu.xy, floor(vNu.z + .5)); vec4 nh = texture(tNha, nhaUv); vec2 nhD = max(abs(dFdx(vNu.xy)), abs(dFdy(vNu.xy))) * 256.; float nhL = max(0., log2(max(max(nhD.x, nhD.y), 1e-4))); diffuseColor *= vec4(mix(vN1 * vN1, vN2 * vN2, nh.r) * nh.g * 1.25, min(1., nh.a * (1. + .3 * nhL)));'); };
+      .replace('#include <map_fragment>', 'vec3 nhaUv = vec3(vNu.xy, floor(vNu.z + .5)); vec4 nh = texture(tNha, nhaUv); vec2 nhD = max(abs(dFdx(vNu.xy)), abs(dFdy(vNu.xy))) * 256.; float nhL = max(0., log2(max(max(nhD.x, nhD.y), 1e-4))); diffuseColor *= vec4(mix(vN1 * vN1, vN2 * vN2, nh.r) * nh.g * 1.25 * mix(vec3(1.), vec3(.52, .47, .38), nh.b), min(1., nh.a * (1. + .3 * nhL)));'); };
   m.customProgramCacheKey = () => 'nha_tham_so'; return m;
 }
 export function luoiNha(K, vl) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(K.pos, 3)); g.setAttribute('m1', new THREE.BufferAttribute(K.m1, 4, true)); g.setAttribute('m2', new THREE.BufferAttribute(K.m2, 4, true)); g.setAttribute('uvn', new THREE.BufferAttribute(K.uv, 2)); g.setIndex(new THREE.BufferAttribute(K.idx, 1)); g.computeBoundingSphere(); return new THREE.Mesh(g, vl); }

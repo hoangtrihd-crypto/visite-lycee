@@ -30,7 +30,7 @@ const cam = new THREE.PerspectiveCamera(40, 1, .1, 600), canh = new THREE.Scene(
 const tam = (w, d, x, y, z, m) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y, z), new THREE.MeshBasicMaterial({ color: m })); canh.add(g); }; tam(900, 3, 0, 0, 1.5, '#a5938a'); tam(900, 300, 0, -.02, -150, '#9a9c92'); tam(900, 300, 0, -.12, 150, '#6f7072');
 const nang = new THREE.Vector3(.45, .6, .65).normalize(), sang = (x, y, z) => { const k = Math.max(0, x * nang.x + y * nang.y + z * nang.z); return [.5 + .5 * k, .53 + .44 * k, .58 + .33 * k]; }, vl = vatLieu(8);
 let xoay = -.45, len = .16, xa = 20, tamZ = 5.5, tamX = 0, cho = 0;
-const ve = () => { if (cho) return; cho = requestAnimationFrame(() => { cho = 0; const c = Math.cos(len); cam.position.set(tamX + Math.sin(xoay) * c * xa, Math.max(.4, tamZ + Math.sin(len) * xa), Math.cos(xoay) * c * xa); cam.lookAt(tamX, tamZ, 0); r.render(canh, cam); }); };
+document.addEventListener('nha_hinh', () => ve()); const ve = () => { if (cho) return; cho = requestAnimationFrame(() => { cho = 0; const c = Math.cos(len); cam.position.set(tamX + Math.sin(xoay) * c * xa, Math.max(.4, tamZ + Math.sin(len) * xa), Math.cos(xoay) * c * xa); cam.lookAt(tamX, tamZ, 0); r.render(canh, cam); }); };
 const khung = () => { const { clientWidth: w, clientHeight: h } = $('xem'); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ve(); }; new ResizeObserver(khung).observe($('xem'));
 const lay = i => nhap[PHO]?.[i] || GOC.get(i);
 function dung(vua) {
