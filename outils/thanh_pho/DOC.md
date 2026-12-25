@@ -40,7 +40,9 @@ Nhà 92 Hai Bà Trưng : sàn ban công ở 4,75 m và 8,8 m, chân mái 13,1 m,
 ### Module dựng nhà theo thông số (2026-12-25, lời anh LE : điền thông số, máy tự dựng)
 `v37/nha/nha.js` (dựng hình), `v37/nha/thu_vien.js` (các kiểu bộ phận, hình vẽ vật liệu, danh sách ô phải điền), `v37/nha/hai_ba_trung.json` (141 nhà, quan sát một lượt trên Street View), `v37/nha/index.html` (trang chọn thông số).
 Trong map, `datNha` (v37/thanh_pho.js) lấy đáy nhà và mặt tiền từ khoi_do.json, còn chiều cao, hình và va chạm lấy từ thông số ; khối cũ, tum cũ và khối chi tiết `ct` của nhà 92 không vẽ nữa.
-Hình thật : `v37/nha/wad.webp` (12 ô 256 × 256, thứ tự `HINH_WAD`) thay các hình vẽ tay cùng tên khi tải xong ; làm lại bằng `python3 outils/thanh_pho/hinh_wad.py <rue_HaiBaTrung> v37/nha/wad.webp`. Nguồn : ảnh Poly Haven (CC0) và cửa vẽ lại (`04_textures/portes`) của map CS 1.6 « rue_HaiBaTrung ». Không lấy `nha_pho.wad`, `ph_*`, `portes_photo` : là ảnh chụp Google Street View. Lan can `lc_*` vẽ lại theo họa tiết của `garde_corps.wad`.
+Hình thật : `v37/nha/wad.webp` (12 ô 256 × 256, thứ tự `HINH_WAD`) thay các hình vẽ tay cùng tên khi tải xong ; làm lại bằng `python3 outils/thanh_pho/hinh_wad.py <rue_HaiBaTrung> v37/nha/wad.webp`. Nguồn : ảnh Poly Haven (CC0) và cửa vẽ lại (`04_textures/portes`) của map CS 1.6 « rue_HaiBaTrung ». Lan can `lc_*` vẽ lại theo họa tiết của `garde_corps.wad`.
+
+Ảnh cửa nguyên màu : `v37/nha/anh.webp` + `anh.js` (làm bằng `python3 outils/thanh_pho/anh_cua.py <rue_HaiBaTrung> v37/nha`) : 8 mặt tiền tầng trệt đúng nhà (`t1.anh`), 47 cửa. Cửa nào không ghi `anh` thì máy tự chọn ảnh cùng loại, gần màu, gần tỉ lệ (`chonAnh` trong nha.js) ; `anh: "khong"` = hình vẽ. Ảnh gốc là Google Street View, anh LE quyết định dùng ngày 25/12/2026 ; biển có số điện thoại và người thì cắt hoặc làm mờ.
 
 Thêm một phố : viết `v37/nha/<phố>.json` = {ten, truc, nha:[…]} (khóa `so` / `ma` trùng với khoi_do.json, `truc` = tim đường) rồi thêm tên tệp vào `PHO_NHA`.
 Thông số để trống = mặc định : tầng 1 cao 4,4 m, tầng trên 3,7 m (nhà 92 đo được 4,75 / 4,05 / 4,3), một bậc 16 cm. `trai` / `phai` : đứng ngoài phố nhìn vào.
