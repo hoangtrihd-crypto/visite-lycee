@@ -29,7 +29,7 @@ import { COT_VL } from './vat_lieu.js';
 import { ANH, CO_ANH } from './anh.js';
 import { CO_ANH2 } from './anh2.js';
 import { MAU, mauNha } from './mau.js';
-const $ = i => document.getElementById(i), PHO = 'hai_ba_trung', KHOA = 'lycee-nha', D = await (await fetch(PHO + '.json')).json(), GOC = new Map(D.nha.map(n => [n.ma || n.so, n])), ID = [...GOC.keys()], chep = o => JSON.parse(JSON.stringify(o));
+const $ = i => document.getElementById(i), PHO = /^\w+$/.exec(new URLSearchParams(location.search).get('pho') || '')?.[0] || 'hai_ba_trung', KHOA = 'lycee-nha', D = await (await fetch(PHO + '.json')).json(), GOC = new Map(D.nha.map(n => [n.ma || n.so, n])), ID = [...GOC.keys()], chep = o => JSON.parse(JSON.stringify(o));
 const docNhap = () => { try { return JSON.parse(localStorage.getItem(KHOA) || '{}'); } catch { return {}; } }; let nhap = docNhap();
 let id = ID.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : '92', N, day = false; const mo = new Set(['Nhà', 'Tầng 1']);
 

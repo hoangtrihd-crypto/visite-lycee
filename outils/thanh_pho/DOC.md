@@ -58,6 +58,9 @@ Thông số thêm sau khi đi phố Phạm Hồng Thái trên Street View (ảnh
 
 Thêm một phố : viết `v37/nha/<phố>.json` = {ten, truc, nha:[…]} (khóa `so` / `ma` trùng với khoi_do.json, `truc` = tim đường) rồi thêm tên tệp vào `PHO_NHA`.
 Lê Thanh Nghị (phía đông, 11 nhà quanh số 95 và 113) : `node outils/thanh_pho/le_thanh_nghi.mjs v37`, chạy sau cùng (sau `via.py`). Mã LTN… ; LTN_A, LTN95, LTN_F, LTN_D là nhà ChatGPT vẽ lại, các nhà xen giữa là mẫu gần giống.
+Quang Trung (Trần Hưng Đạo → Nguyễn Văn Tố, hai bên, 84 nhà + 6 khối của các cơ quan sau tường rào) : `node outils/thanh_pho/quang_trung.mjs v37`, chạy lại được. Thứ tự : `ghep.py` → … → `quang_trung.mjs` → `via.py` → `le_thanh_nghi.mjs`. Bảng `NHA` trong tệp = [bên, số nhà, vách nam, vách bắc dọc tim đường, sâu, thông số] ; vỉa hè `heQT` trong khoi_do.json.
+Đo bằng 16 điểm chụp chính thức 6/2025 (một lượt, cả hai bên). Tim đường OSM lệch về phía đông tới 3 m ở đầu nam : `SUA` trong ghep.py dời nút Trần Hưng Đạo và Phạm Hồng Thái. Mặt tiền hai bên cách nhau 14,2 m. QT_50B, QT_52B là nhà đoán (đoạn 50 – 54 không đọc hết số) ; các trụ sở, cổng, sân vẽ đơn giản. Từ khoảng 20.9415 trở lên bắc là dãy nhà v6 có sẵn.
+Trang sửa nhà mở phố khác : `v37/nha/?pho=quang_trung`. Địa chỉ trên biển lấy theo `ten` của phố (`N.pho`).
 Thông số để trống = mặc định : tầng 1 cao 4,4 m, tầng trên 3,7 m (nhà 92 đo được 4,75 / 4,05 / 4,3), một bậc 16 cm. `trai` / `phai` : đứng ngoài phố nhìn vào.
 Chữ trên biển là tên chung chung, không phải tên cửa hàng thật  ; ảnh cửa trong kho : xem trên. `xe`, `chan`, `bien` của mái (vài nhà) có ghi nhưng chưa vẽ.
 Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`, chỉ máy đó thấy ; muốn mọi người thấy thì chép thông số vào hai_ba_trung.json.
@@ -67,5 +70,5 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - `v37/nha/do_dac.js` : 24 món để ngoài (`t1.do = ['xe_may', …]`, `['khong']` = không để gì). Để trống thì `doNgau()` chọn theo nghề. `N.he` = bề rộng vỉa hè (v37 tự đo) : hẹp thì xe dựng dọc gờ, quầy to bị bỏ.
 - Lam chắn nắng `F.lam = {k, v, r, m, d, s, ca}`, thanh ngang trên ban công `F.gian`, lô gia `F.lui`, ảnh cả tầng `F.anh` (tg_…), khung mặt tiền `N.khung`, mái `khung`.
 - `via.py <v37/tp/>` (sau ghep.py, do_anh.py, do_pho.py) → `via.json` : vỉa hè đã trừ lòng đường, gờ bó vỉa, chỗ trồng cây. `v37/via_he.js` vẽ : gạch con sâu, đá bó vỉa vát, rãnh nước, nhựa đường, 3 loại cây (InstancedMesh, thấy trong 230 m). Vỉa hè cao hơn đường 10 cm, có va chạm.
-- Phố đã xem trên Street View để làm thư viện (không đi lại) : Lê Thanh Nghị, Trần Cảnh, Hoàng Ngân, Tự Đông, Phạm Ngũ Lão, Nguyễn Chí Thanh, Nhữ Đình Hiền, Ngô Quyền, Nguyễn Lương Bằng, Quyết Thắng, Phạm Hồng Thái.
+- Phố đã xem trên Street View để làm thư viện (không đi lại) : Lê Thanh Nghị, Trần Cảnh, Hoàng Ngân, Tự Đông, Phạm Ngũ Lão, Nguyễn Chí Thanh, Nhữ Đình Hiền, Ngô Quyền, Nguyễn Lương Bằng, Quyết Thắng, Phạm Hồng Thái, Quang Trung (Trần Hưng Đạo → Nguyễn Văn Tố).
 - Vữa, sơn (v_*) : `vat_lieu.py` bớt màu của ảnh gốc, để mảng bong không thành xanh tím khi nhuộm màu khác.

@@ -69,7 +69,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
   return langTru({ p: [A[0], B[0], B[1], A[1]].map(q => q.slice(0, 2)), z: [PHO + Math.min(...z), PHO + Math.max(...z)] }); };
 
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
-const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi'];
+const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung'];
 function datNha(e, N, truc, bo) {
   N = chuan(N); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
@@ -88,7 +88,7 @@ function datNha(e, N, truc, bo) {
 export async function taiThanhPho() {
   const [r, V, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCanhNong(), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
-  const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [nhap[PHO_NHA[i]]?.[N.ma || N.so] || N, q.truc]]))), KN = new Map();
+  const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
   const nhaTS = DO.da.filter(e => TS.has(e.ma || e.so)), trongP = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
   DO.da = DO.da.filter(e => { if (!e.cua) return true; const n = e.p.length, x = e.p.reduce((s, q) => s + q[0], 0) / n, y = e.p.reduce((s, q) => s + q[1], 0) / n; return !nhaTS.some(q => trongP(x, y, q.p)); });   // tum cũ của nhà đã có thông số
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) o.push([p[i] + (p[i + 2] - p[i]) * j / n, p[i + 1] + (p[i + 3] - p[i + 1]) * j / n]); } return o; }).filter(([x, y]) => PN.some(q => q.truc.some(([a, b], i) => { const [c, d] = q.truc[Math.min(i + 1, q.truc.length - 1)]; return x > Math.min(a, c) - 900 && x < Math.max(a, c) + 900 && y > Math.min(b, d) - 900 && y < Math.max(b, d) + 900; })));   // điểm trên gờ, gần phố có nhà theo thông số

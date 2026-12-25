@@ -151,7 +151,7 @@ const anhTuong = (m, d) => Array.isArray(m) ? [m[0], m[1] || d] : ['tuong', m ||
 
 // biển hiệu : hộp nhô ra khỏi tường, chữ ở mặt trước
 function bienHieu(b, B, s0, s1, z0, z1, o, ra = .16) {
-  const cr = z1 - z0; B = lamDay(B, b.hat || 0, b.soNha, cr); const nen = B.nen || '#e8e8e4';
+  const cr = z1 - z0; B = lamDay(B, b.hat || 0, b.soNha, cr, b.pho); const nen = B.nen || '#e8e8e4';
   if (B.l === 'lam') { b.hop(s0, s1, z0, z1, o, o + ra, ['son', nen], 'bf'); b.tam(s0, s1, z0, z1, o + ra, ['lam', nen]); }
   else b.hop(s0, s1, z0, z1, o, o + ra, [B.l === 'alu' ? 'alu' : 'son', nen]);
   if (B.vien) { const m = ['son', B.vien], q = o + ra; for (const [a, c, d, e] of [[s0, s1, z1 - .06, z1], [s0, s1, z0, z0 + .06], [s0, s0 + .06, z0, z1], [s1 - .06, s1, z0, z1]]) b.hop(a, c, d, e, q, q + .03, m); }
@@ -523,7 +523,7 @@ export function dungNha(b, N, { w, sau = 12, than }) {
   const oMin = Math.min(...than.map(p => p[1])), cat = o => { let a = 1e9, e = -1e9; const y = kep(o, oMin + .02, lui - .001); than.forEach((p, i) => { const q = than[(i + 1) % than.length]; if ((p[1] - y) * (q[1] - y) <= 0 && Math.abs(p[1] - q[1]) > 1e-6) { const s = p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); a = Math.min(a, s); e = Math.max(e, s); } }); return [a, e]; };
   const Z = h.reduce((s, v) => s + v, zn);
   let dt = 0; than.forEach((p, i) => { const q = than[(i + 1) % than.length]; dt += p[0] * q[1] - q[0] * p[1]; }); const T = dt > 0 ? than : [...than].reverse();   // s sang phải, o ra phố
-  b.soNha = N.so && /^\d/.test(N.so) ? N.so : ''; b.hat = [...String(N.ma || N.so || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); b.doi = N.ve ? chiVe(N) : tuChon(N, b.hat);
+  b.pho = N.pho; b.soNha = N.so && /^\d/.test(N.so) ? N.so : ''; b.hat = [...String(N.ma || N.so || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); b.doi = N.ve ? chiVe(N) : tuChon(N, b.hat);
   const ben = (N.goc ? [].concat(N.goc) : []).map(M => matBen(b, N, M, T, h, zn)).filter(Boolean);
   b.tangZ = [0, Z]; T.forEach((p, i) => { const q = T[(i + 1) % T.length]; if (p[1] > lui - .01 && q[1] > lui - .01 || ben.some(e => e.p === p)) return; b.mat([q[0], -.3, q[1]], [p[0], -.3, p[1]], [p[0], Z, p[1]], [q[0], Z, q[1]], ['hong', hong]); });
   b.tangZ = [0, zn + h[0]]; const goc = b.goc, vong = ben.map(e => e.V), hat = b.hat, PH = N.phan?.length > 1 ? N.phan : null, tong = PH && PH.reduce((s, p) => s + (p.r || 1), 0); b.vong = vong;

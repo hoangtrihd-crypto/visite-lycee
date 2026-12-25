@@ -43,10 +43,10 @@ export const NGHE = [
 const nho = (h, i) => { let x = Math.imul((h | 0) + 1013, 374761393) ^ Math.imul(i + 77, 668265263); x = Math.imul(x ^ x >>> 13, 1274126177); x = Math.imul(x ^ x >>> 16, 2246822519); return ((x ^ x >>> 15) >>> 0) / 4294967296; }, boc = (a, h, i) => a[Math.floor(nho(h, i) * a.length)];
 const sangMau = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255); return .3 * v[0] + .59 * v[1] + .11 * v[2]; };
 // biển chỉ ghi chữ và hai màu : thêm dòng trên, dòng dưới, dải địa chỉ, phông, viền chữ hợp nghề. B.tho = để nguyên
-export function lamDay(B, hat, so, cr) {
+export function lamDay(B, hat, so, cr, pho = 'HAI BÀ TRƯNG') {
   if (B.tho || B.mt || B.tren !== undefined || B.hinh || !B.chu) return B; const g = NGHE.find(n => n[0].test(B.chu)); if (!g) return B; const R = i => nho(hat, i), C = { ...B }, nen = B.nen || '#e8e8e4', toi = sangMau(nen) < .5;
   const phong = g[6].split(' '); if (!B.giuPhong) C.font = R(1) < .62 ? phong[0] : phong[1] || phong[0]; if (g[1] && R(2) < .55 && cr > .6) C.tren = g[1]; if (!C.phu && R(3) < .7 && cr > .55) C.phu = g[3];
-  if (so && R(4) < .5 && cr > .75) C.chan = 'ĐC : SỐ ' + so + ' HAI BÀ TRƯNG - HẢI DƯƠNG'; C.mt = toi ? boc(['#ffe04a', '#ffffff', '#ffffff'], hat, 5) : boc([B.m || '#c0282c', '#1d3f9c', '#2a2a2c'], hat, 5); C.mc = toi ? '#ffffff' : C.mt;
+  if (so && R(4) < .5 && cr > .75) C.chan = 'ĐC : SỐ ' + so + ' ' + pho + ' - HẢI DƯƠNG'; C.mt = toi ? boc(['#ffe04a', '#ffffff', '#ffffff'], hat, 5) : boc([B.m || '#c0282c', '#1d3f9c', '#2a2a2c'], hat, 5); C.mc = toi ? '#ffffff' : C.mt;
   if (C.chan && R(6) < .5) { C.nc = B.m && sangMau(B.m) < .55 ? B.m : '#c8161d'; C.mc = '#ffffff'; } if (toi && sangMau(B.m || '#ffffff') < .5) C.vc = '#ffffff'; else if (R(7) < .3) C.bong = 1; if (R(8) < .28) C.khung = toi ? '#ffffff' : B.m; if (g[4] && R(9) < .4) C.hinh = g[4]; return C;
 }
 // cả bộ biển cho một cửa hàng đặt ra : {bien, doc, led}
