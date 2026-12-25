@@ -44,13 +44,18 @@ function cayMau(kieu) {
   return [luoi(P, C), luoi(L, LC, LU)];
 }
 
-export async function taiVia() { const r = await fetch('tp/via.json'); if (!r.ok) throw new Error('via.json : ' + r.status); return r.json(); }
+// via.json : that = cây thật đã khảo sát [x, y, mẫu, cao m, tán m, độ dày 0-2] ; mẫu cây trong tp/cay_mau.json + cay.bin + cay_la.webp (outils/thanh_pho/cay)
+export async function taiVia() {
+  const lay = async (f, k) => { const r = await fetch('tp/' + f); if (!r.ok) throw new Error(f + ' : ' + r.status); return r[k](); }, V = await lay('via.json', 'json');
+  if (V.that?.length) try { const [mau, bin, la] = await Promise.all([lay('cay_mau.json', 'json'), lay('cay.bin', 'arrayBuffer'), new THREE.TextureLoader().loadAsync('tp/cay_la.webp')]); V.mauThat = { mau, bin, la }; } catch (e) { console.warn('cây thật', e); }
+  return V;
+}
 // va chạm : vỉa hè (từng tam giác, nhấc lên 10 cm) và thân cây
 export function khoiVia(V) {
   const K = [];
   for (const t of Object.values(V.he)) for (let i = 0; i < t.length; i += 6) { const p = [[t[i], t[i + 1]], [t[i + 2], t[i + 3]], [t[i + 4], t[i + 5]]], X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
     K.push([[x0, y0, PHO - 20], [x1, y1, HE], [...p.map(([a, b], j) => { const [c, d] = p[(j + 1) % 3], l = Math.hypot(c - a, d - b) || 1, u = (d - b) / l, v = (a - c) / l; return [u, v, 0, u * a + v * b]; }), [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, HE], [0, 0, -1, 20 - PHO]]]); }
-  for (const [x, y] of V.cay) K.push([[x - 6, y - 6, PHO], [x + 6, y + 6, 130], [[1, 0, 0, x + 6], [-1, 0, 0, 6 - x], [0, 1, 0, y + 6], [0, -1, 0, 6 - y], [0, 0, 1, 130], [0, 0, -1, -PHO]]]);
+  for (const [x, y] of [...V.cay, ...(V.that || []).filter(c => c[3] > 2)]) K.push([[x - 6, y - 6, PHO], [x + 6, y + 6, 130], [[1, 0, 0, x + 6], [-1, 0, 0, 6 - x], [0, 1, 0, y + 6], [0, -1, 0, 6 - y], [0, 0, 1, 130], [0, 0, -1, -PHO]]]);
   return K;
 }
 export const hinhDuong = an => to(1024, 1024, nhua, an);
@@ -71,4 +76,14 @@ export function dungVia(V, { vl, phang, luoi, them, maxAniso, O }) {
   for (const c of V.cay) { const k = Math.floor(c[0] / O_CAY) + ',' + Math.floor(c[1] / O_CAY) + ',' + c[2]; (oCay.get(k) || oCay.set(k, []).get(k)).push(c); }
   for (const ds of oCay.values()) { const T = ds.map(([x, y, , r]) => { const k = .82 + (r % 37) / 37 * .42; return m4.clone().compose(new THREE.Vector3(x, HE, -y), q4.setFromAxisAngle(truc, r * .63), new THREE.Vector3(k, k * (.92 + (r % 11) / 60), k)); });
     for (const [j, g] of mau[ds[0][2]].entries()) { const m = new THREE.InstancedMesh(g, j ? mLa : mThan, ds.length); T.forEach((t, i) => m.setMatrixAt(i, t)); if (j) ds.forEach(([, , , r], i) => { const s = .86 + (r % 23) / 80; m.setColorAt(i, c3.setRGB(s * (1 + (r % 7) / 50), s, s * .95)); }); m.computeBoundingSphere(); m.geometry = g; m.name = j ? 'la_cay' : 'than_cay'; them(m, XA_CAY, m.boundingSphere); } }
+  if (V.mauThat) cayThat(V, vl, them, maxAniso);
+}
+// cây thật : mỗi loài, mỗi độ dày, mỗi ô một cặp lưới lặp ; cây thưa dùng ít tấm lá hơn
+function cayThat(V, vl, them, maxAniso) {
+  const { mau, bin, la } = V.mauThat; la.flipY = false; la.colorSpace = THREE.SRGBColorSpace; la.anisotropy = Math.min(4, maxAniso); la.needsUpdate = true;
+  const mThan = vl(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 1), mLa = vl(new THREE.MeshBasicMaterial({ map: la, vertexColors: true, alphaTest: .35, side: THREE.DoubleSide }), 1.1), kho = {}, nhom = new Map(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), truc = new THREE.Vector3(0, 1, 0), c3 = new THREE.Color();
+  const luoi = ([p, ...r], n) => { const G = new THREE.BufferGeometry(), [u, c] = r.length > 1 ? r : [null, r[0]]; G.setAttribute('position', new THREE.BufferAttribute(new Int16Array(bin, p, n * 3), 3, true)); if (u !== null) G.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bin, u, n * 2), 2, true)); G.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(bin, c, n * 3), 3, true)); return G; };
+  const lay = (k, d) => kho[k + d] ||= (() => { const m = mau[k], nT = m.than[2], nL = m.la[3], t = luoi(m.than.slice(0, 2), nT), l = luoi(m.la.slice(0, 3), nL); l.setDrawRange(0, k === 'cau_vua' ? nL : Math.round(nL / 12 * [.45, .72, 1][d]) * 12); return [t, l]; })();
+  for (const c of V.that) { if (!mau[c[2]]) continue; const k = [Math.floor(c[0] / O_CAY), Math.floor(c[1] / O_CAY), c[2], c[5]].join(); (nhom.get(k) || nhom.set(k, []).get(k)).push(c); }
+  for (const ds of nhom.values()) { const [, , k, , , d] = ds[0], m = mau[k]; for (const [j, g] of lay(k, d).entries()) { const I = new THREE.InstancedMesh(g, j ? mLa : mThan, ds.length); ds.forEach(([x, y, , cao, tan], i) => { const h = Math.abs(x * 7 + y * 13) % 628 / 100, sy = m.D * M * cao / m.cao, sx = m.D * M * tan / m.tan; I.setMatrixAt(i, m4.compose(new THREE.Vector3(x, HE - 1, -y), q4.setFromAxisAngle(truc, h), new THREE.Vector3(sx, sy, sx))); if (j) { const s = .92 + (Math.abs(x + y) % 17) / 100; I.setColorAt(i, c3.setRGB(s, s, s * .97)); } }); I.computeBoundingSphere(); I.name = j ? 'la_cay_that' : 'than_cay_that'; them(I, XA_CAY * 1.3, I.boundingSphere); } }
 }
