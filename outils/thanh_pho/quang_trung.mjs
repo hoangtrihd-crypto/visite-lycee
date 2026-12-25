@@ -21,9 +21,9 @@ const NHA = [
   ['W', '17', 2182, 2349, 14, mau('cg_Q17', 1)],
   ['W', '19', 2349, 2515, 13, mau('cg_Q19', 1)],
   ['W', '21', 2515, 2698, 14, mau('cg_Q21', 1)],
-  ['W', '23', 2698, 2837, 11, { t: 2, cao: [3.6, 3], mau: '#dfe8dc', cu: .4, t1: { op: ['alu', '#2f9a4c'], cua: mo, bien: bien('SỮA TƯƠI', '#2f9a4c', '#ffffff') }, l: [tuong('cuaso', '#8a8f90')], mai: ton('#8a9498', .5) }],
+  ['W', '23', 2698, 2837, 11, mau('cg_Q23', 1)],
   ['W', '25', 2837, 3009, 15, mau('cg_Q25', 1)],
-  ['W', '27', 3009, 3238, 14, { t: 3, mau: '#e8e6e0', cu: .2, san: { lui: 1.5, k: 'khong' }, t1: { op: ['da', '#cfc6b6'], cua: cuaK('#c8ccce'), bien: bien('NGÂN HÀNG', '#c0282c', '#ffffff', { cao: 1.2 }), cay: ['chau', 'cau_chau'] }, l: [kinh('#e8eaea', '#4a5a64'), bc('inox', '#d8dcde', 'kinh', '#6a6e70')], mai: { k: 'san_mai', lc: 'inox' } }],
+  ['W', '27', 3009, 3238, 14, { ...mau('cg_Q27', 1), san: { lui: 1.5, k: 'khong' } }],
   ['W', '29', 3238, 3551, 14, { t: 3, mau: '#c9c9c4', cu: .3, t1: { op: ['gach_men', '#d8d8d2'], cua: keo('#4f7a64'), bien: bien('TRÀ SỮA', '#17864f', '#ffffff', { led: 'TRÀ SỮA  -  KEM  -  SINH TỐ', cao: 1.1 }) }, l: lap(2, () => tuong('cuaso', '#6a6e70', { cuaso: { n: 2, k: 'kinh', m: '#6a6e70', van: 1 } })), mai: { k: 'bang' } }],
   ['W', '31', 3551, 3721, 12, { t: 3, mau: '#b9bab6', cu: .5, t1: { cua: mo, bien: bien('ĂN VẶT', '#ea7a1c', '#ffffff'), mai: { k: 'cang', m: '#3f7ac4', ra: 2 }, hang: 'ban' }, l: lap(2, () => bc('inox', '#cfd2d2', 'go_kinh', '#6b3a24', { ra: .8 })), mai: { k: 'bang' } }],
   ['W', '33', 3721, 3984, 13, mau('cg_Q33', 1, { goc: { v: 'phai', n: 4, k: 'cuaso', m: '#6b3a24', vong: 1, dai: 8, vongm: 1 } })],
@@ -58,7 +58,7 @@ const NHA = [
   ['W', '55', 11755, 11896, 10, mau('cg_Q55', 1)],
   // ---- phía đông, Trần Hưng Đạo → Phạm Hồng Thái
   ['E', '2', 442, 997, 13, { ...mau('cg_Q2', 1), goc: { v: 'phai', n: 4, k: 'kinh', m: '#9aa0a2', vong: 1, dai: 8 } }],
-  ['E', 'QT_2B', 997, 1197, 14, { t: 4, mau: '#f0f0ec', cu: .25, t1: { cua: cuon(), mai: bat('#2a68c0'), bien: bien('BÁNH MÌ', '#2a68c0', '#ffffff') }, l: lap(3, () => bc('tien', '#f4f2ea', 'go_kinh', '#7a4526', { h: 'cong' })), mai: { k: 'bang' } }],
+  ['E', 'QT_2B', 997, 1197, 14, mau('cg_Q2B', 1)],
   ['E', '4', 1197, 1336, 13, { t: 3, mau: '#dcd2ba', cu: .7, t1: { cua: { k: 'go', m: '#6b3a24' }, bien: bien('BÁN NHÀ', '#f4f4f0', '#c0282c', { tho: 1, cao: .6 }) }, l: lap(2, () => bc('tien', '#e4dcc4', 'go', '#6b3a24')), mai: ton('#8a5a4a', .5) }],
   ['E', '6', 1336, 1457, 13, mau('cg_Q6', 1)],
   ['E', '8', 1457, 1763, 14, mau('cg_Q8', 1)],
@@ -71,16 +71,16 @@ const NHA = [
   ['E', '18', 2672, 3042, 15, mau('cg_Q18', 1)],
   ['E', '20', 3042, 3194, 13, { t: 3, mau: '#ece6da', cu: .35, t1: { op: son('#f4f4f0'), cua: { k: 'vom_kinh', m: '#f4f4f0' }, bien: bien('SALON TÓC', '#f4f4f0', '#8a2a6a', { hinh: 'keo' }) }, l: lap(2, () => bc('tien_lun', '#8a5a40', 'go_kinh', '#6b3a24', { h: 'cong' })), mai: { k: 'chop_nho', m: '#d8cba8' } }],
   ['E', '22', 3194, 3446, 15, { t: 4, mau: '#eceae2', cu: .05, t1: { op: ['alu', '#c0282c'], cua: cuaK('#c8ccce'), bien: bien('NGÂN HÀNG', '#c0282c', '#ffe14a', { cao: 1.3 }) }, l: lap(3, () => kinh('#c8ccce', '#3f5a6a')), mai: { k: 'bang' } }],
-  ['E', '24', 3446, 3687, 13, { t: 2, mau: '#e6dcc8', cu: .5, l: [bc('tien', '#8a5a40', 'go_kinh', '#6b3a24', { rem: { k: 'vai', m: '#7a4a9a', cao: .5 }, cuaso: { n: 1, k: 'go_kinh', m: '#6b3a24' } })], t1: { cua: mo }, mai: ton('#8a5a4a', .6), phan: [{ r: .46, t1: { op: son('#c0282c'), cua: mo, doc: [{ v: 'trai', chu: 'TẠP HÓA', nen: '#c0282c', m: '#ffe14a' }] } }, { r: .54, t1: { op: son('#2a8fc8'), cua: cuaK('#2a8fc8'), doc: [{ v: 'phai', chu: 'TRÀ SỮA', nen: '#2a8fc8', m: '#ffffff' }] } }] }],
-  ['E', '26', 3687, 3837, 13, { t: 2, mau: '#dcc070', cu: .7, t1: { cua: mo, mai: bat('#3f7a58'), hang: 'ban' }, l: [bc('tien', '#e8dcb4', 'go', '#6b3a24', { cay: ['bui'] })], mai: { k: 'ngoi', huong: 'ngang', m: '#8a4a3a' } }],
+  ['E', '24', 3446, 3687, 13, mau('cg_Q24', 1)],
+  ['E', '26', 3687, 3837, 13, mau('cg_Q26', 1)],
   ['E', '28A', 3837, 4002, 13, mau('cg_Q28A', 1)],
   ['E', '28', 4002, 4137, 11, { t: 2, mau: '#e4e0d2', cu: .45, t1: { cua: keo('#7a8a8e'), mai: bat('#3f7a58'), hang: 'rau' }, l: [kinh('#d8dcdc', '#5f7478')], mai: ton('#8a9498', .6), goc: { v: 'trai', n: 4, k: 'kinh', m: '#8a8f90', mai: 'bat', mm: '#3f7a58' } }],
   // ---- phía đông, Phạm Hồng Thái → ngõ cạnh số 54
   ['E', '30', 4422, 4655, 12, { t: 2, cao: [3.6, 2.8], mau: '#e8dcb0', cu: .6, t1: { cua: mo, mai: ton('#8a9498', 1.6), bien: bien('DỪA XIÊM', '#f2d21c', '#17864f'), hang: 'rau' }, l: [tuong('cuaso', '#8a8f90')], mai: ton('#7a8a8e', .8), goc: { v: 'phai', n: 3, k: 'cuaso', m: '#8a8f90', mai: 'ton', mm: '#8a9498' } }],
-  ['E', '32', 4655, 4883, 13, { t: 2, cao: [3.7, 3.2], mau: '#d8ccb0', cu: .85, t1: { cua: { k: 'go', m: '#6b3a24' }, bien: bien('NHÀ HÀNG', '#1c5fae', '#ffffff', { cao: 1.2 }) }, l: [tuong('chop', '#5f6f66', { cuaso: { n: 1, k: 'chop', m: '#5f6f66' } })], mai: { k: 'ngoi', huong: 'ngang', m: '#8a4a3a' } }],
+  ['E', '32', 4655, 4883, 13, mau('cg_Q32', 1)],
   ['E', '32B', 4883, 5040, 14, mau('cg_Q32B', 1)],
-  ['E', '34', 5040, 5175, 13, { t: 3, mau: '#a8a49a', cu: .6, lieu: 'be_tong', t1: { cua: { k: 'go', m: '#eceae2' } }, l: lap(2, () => bc('khong', '#a8a49a', 'go', '#eceae2', { vien: ['be_tong', '#a8a49a'] })), mai: { k: 'bang' } }],
-  ['E', '36', 5175, 5328, 13, { t: 4, mau: '#e9e6de', cu: .35, t1: { cua: mo, mai: bat('#2a68c0'), bien: bien('DỤNG CỤ Y KHOA', '#2a68c0', '#ffffff') }, l: lap(3, () => bc('tien', '#f4f2ea', 'go_kinh', '#7a4526', { cay: ['chau'] })), mai: { k: 'bang' } }],
+  ['E', '34', 5040, 5175, 13, mau('cg_Q34', 1)],
+  ['E', '36', 5175, 5328, 13, mau('cg_Q36', 1)],
   ['E', '38', 5328, 5470, 13, { t: 3, mau: '#ecdcc0', cu: .3, t1: { cua: cuaK('#8e2f28'), bien: bien('YẾN SÀO', '#a8201e', '#ffe14a', { cao: 1.1, font: 'co_chan' }) }, l: lap(2, () => bc('sat_hoa', '#2a2a2c', 'go_kinh', '#7a4526')), mai: { k: 'bang' } }],
   ['E', '38A', 5470, 5579, 13, { t: 2, mau: '#dfe4dc', cu: .5, t1: { cua: { k: 'go', m: '#3f7a58' }, bien: bien('KHÓA CỬA', '#1c5fae', '#ffffff', { cao: .7 }) }, l: [bc('sat', '#3f7a58', 'go', '#3f7a58', { ra: .7 })], mai: ton('#8a9498', .5) }],
   ['E', '40', 5579, 5721, 14, { t: 4, mau: '#f0f0ec', cu: .05, t1: { op: ['da', '#8a8c8e'], cua: cuaK(), bien: bien('PHÒNG KHÁM', '#f4f4f0', '#1c5fae') }, l: lap(3, () => kinh('#f0f0ec', '#55707a')), mai: { k: 'bang' } }],
@@ -101,9 +101,9 @@ const NHA = [
   ['E', '62', 10930, 11081, 12, { t: 2, cao: [3.6, 2.8], mau: '#dfe4d6', cu: .45, t1: { op: ['alu', '#17864f'], cua: mo, bien: bien('SÁCH GIÁO KHOA', '#17864f', '#ffffff'), hang: 1 }, l: [tuong('cuaso', '#8a8f90')], mai: ton('#7a8a8e', .8), goc: { v: 'trai', n: 2, k: 'cuaso', m: '#8a8f90' } }],
   ['E', '64', 11159, 11274, 12, { t: 2, mau: '#a8bfa4', cu: .95, lieu: 's_den', t1: { cua: { k: 'go', m: '#5a4a3a' } }, l: [bc('be_tong_lo', '#a8b8a0', 'chop', '#5a6a58', { phoi: 1 })], mai: { k: 'ngoi', huong: 'ngang', m: '#6a4a3e' } }],
   ['E', '64B', 11274, 11386, 13, { t: 3, mau: '#eceae2', cu: .3, t1: { cua: cuaK(), bien: bien('NHÀ THUỐC', '#17864f', '#ffffff', { hinh: 'thuoc' }) }, l: lap(2, () => bc('inox', '#d8dcde', 'go_kinh', '#6b3a24')), mai: { k: 'bang' } }],
-  ['E', '64C', 11386, 11556, 13, { t: 3, mau: '#e6dcc4', cu: .4, t1: { cua: mo, bien: bien('ẢNH KỸ THUẬT SỐ', '#c0282c', '#fff27a') }, l: lap(2, () => bc('tien', '#f0e8d4', 'go_kinh', '#6b3a24', { dh: ['phai'] })), mai: { k: 'bang' } }],
-  ['E', 'QT_64E', 11556, 11682, 6, { t: 3, mau: '#ece8dc', cu: .35, t1: { cua: keo('#8e2f28'), tru: son('#3f6fb8') }, l: lap(2, () => bc('tien', '#f4f2ea', 'chop', '#8e2f28')), mai: { k: 'bang' } }],
-  ['E', '64D', 11682, 11865, 5.5, { t: 3, mau: '#ece8dc', cu: .35, t1: { cua: keo('#8e2f28'), tru: son('#3f6fb8'), mai: bat('#2a68c0'), bien: bien('ĐỒ SƠ SINH', '#2a68c0', '#ffffff') }, l: lap(2, () => bc('tien', '#f4f2ea', 'chop', '#8e2f28')), mai: { k: 'bang' } }]];
+  ['E', '64C', 11386, 11556, 13, mau('cg_Q64C', 1)],
+  ['E', 'QT_64E', 11556, 11682, 6, mau('cg_Q64E', 1)],
+  ['E', '64D', 11682, 11865, 5.5, mau('cg_Q64D', 1)]];
 const VIA = { W: [[330, 4040], [4330, 7500], [7815, 11900]], E: [[330, 4150], [4360, 11690]] };   // vỉa hè lát đến chân nhà (chừa phố ngang)
 
 dung({ ten: 'Quang Trung', tep: 'quang_trung', dau: 'QT', TRUC, CACH, NHA, VIA });
