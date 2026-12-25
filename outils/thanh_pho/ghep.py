@@ -79,8 +79,14 @@ TRUONG=shapely.union_all([box(-3425,-830,1100,1690),box(-2872,1690,1100,3392)]);
 zone=shapely.transform(dens(B['zone'],30),Hm).buffer(0)
 rs=[]; cnW=lui((-3072,1836)); CNL=LineString([(-3000,1836),(-3072,1836),tuple(cnE),tuple(cnW),tuple(lui((-3400,1836)))])
 rs.append((CNL,296.,dict(n='Phố Canh Nông',c='residential',w=296/U_,one=False)))   # đoạn từ ngõ đến Hai Bà Trưng : thẳng, đúng bề rộng của map
+# Hai Bà Trưng, đoạn Thị Sách → Trần Hưng Đạo : trục OSM lệch tới 5 m, dời các nút về giữa hai dãy mặt tiền đo trên Street View (hai_ba_trung/sv_pho.py), các phố ngang đi theo
+SUA=[((-6253,-5535),(-6379,-5686)),((-6315,-6859),(-6502,-6678)),((-6694,-8883),(-6767,-8874)),((-7032,-11743),(-7085,-11743))]
+def sua(c):
+  c=c.copy()
+  for a,b in SUA: c[np.hypot(*(c-np.array(a)).T)<25]=b
+  return c
 for r in B['roads']:
-  l=tr(dens(r['l'],12)); l=l.simplify(4)
+  l=tr(dens(r['l'],12)); l=shapely.transform(l.simplify(4),sua)
   if r['n']=='Phố Canh Nông': l=l.difference(box(-6400,1000,-2900,3300))
   if l.is_empty: continue
   if r['n']=='Đường Thanh Niên':   # hai làn đông, tây nhập vào con phố một làn của map

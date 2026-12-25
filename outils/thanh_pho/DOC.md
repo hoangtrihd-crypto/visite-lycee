@@ -24,3 +24,11 @@ Bề rộng vỉa hè và số tầng áng chừng theo Street View (chỉ nhìn
 Ảnh vệ tinh hay làm dính hai nhà vào nhau hoặc bỏ sót nhà bị bóng che. Vì vậy mỗi dãy mặt phố phải được đi đếm trên Street View : số nhà (biển xanh), số tầng, màu.
 `sv_tuong.py` ghi điểm ảnh của từng vách chung nhìn từ nhiều điểm chụp rồi giao hội ra bề ngang (Hai Bà Trưng 86 → 114 : 15 nhà, 3,7 – 5,0 m, sai số vài chục cm).
 Nhà có `so` = số nhà thật, có biển trên mặt tiền ; nhà có `ma` (N…) = mã tạm, mới đo trên ảnh vệ tinh, chưa đi đếm.
+
+### Cả phố Hai Bà Trưng, hai bên (2026-12-25)
+Chạy : `ghep.py` → `do_anh.py` (viết mới khoi_do.json) → `do_pho.py <repo> o_pho/hai_ba_trung.json <v37/tp/khoi_do.json>` (thêm vào, không chạy hai lần liền).
+Đo : `hai_ba_trung/sv_pho.py` (37 điểm chụp 2019, góc nhìn từng vách → vị trí), `nha.py` (số nhà, tầng, màu), `mai_lan1.py` (mái đọc trên vệ tinh, chưa biết Street View), `sosanh.py` (so hai cách), `xuat.py` (→ o_pho). `chieu.py` : so trục OSM với đường xe chụp.
+126 nhà + 15 nhà 86 → 114. Có `so` = số nhà (đọc trên biển, hoặc số Google ghi / suy ra từ hai nhà bên cạnh : 8, 28, 30, 34, 48, 72) ; `ma` HT… (tây) / HĐ… (đông) = chưa đọc được số.
+Trục OSM lệch tới 5 m ở Phạm Hồng Thái và Chợ Con : `SUA` trong ghep.py dời 4 nút. Mã khối giữ nguyên.
+Bài học cho cách vệ tinh : 113 mái cho 128 nhà ; 18 mái gộp hai nhà, 4 nhà bỏ sót (nhà thấp hoặc bị cây, bóng che) ; bề ngang sai khoảng 0,6 – 0,8 m ; độ lệch mái mỗi tầng khoảng 0,9 m nhưng nhiễu 1,7 m nên không dùng để đếm tầng được.
+Phố sau : một lượt Street View duy nhất, mỗi điểm chụp cả hai bên (LE).
