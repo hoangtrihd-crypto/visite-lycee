@@ -93,6 +93,7 @@ for ma,H in NHA.items():
     if not i: continue
     B=H['l'][i-1]; t={'k':'tuong','anh':ten}
     if B: t.update(ra=B['ra'],vien=['son',B['vien']])
+    if B and 'rem' in B: t['rem']=B['rem']
     if B and B.get('hop'): t={'k':'tuong','cua':{'k':'khong'},'ra':B['ra'],'vien':['son',B['vien']],'lca':{'a':ten,'z':0,'cao':H['cao'][i]+.05,'san':H['cao'][i]}}
     elif B:
       f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q46_lc','Q48_lc') else L; t1=f'{k}_lc{f}{hd}'
@@ -104,7 +105,7 @@ for ma,H in NHA.items():
         E[t0]=ghep(w,round((hl+hd)*DPM),*ds); MAU[t0]=t1
       t['lca']={'a':t0,'z':-hd,'cao':round(hl+hd,2),**({'s':s} if s else {}),**({'song':B['song']} if 'song' in B else {})}
     l.append(t)
-  MAU[k]=[H['ten']+', Quang Trung (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+(', Trần Hưng Đạo' if ma[0]=='T' else ', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 def xep(D,cao_max):   # xếp các ảnh vào tờ, từ cao xuống thấp ; hết chỗ thì mở tờ mới
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
