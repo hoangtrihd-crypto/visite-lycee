@@ -1,17 +1,17 @@
-// Đoạn Lê Thanh Nghị (phía đông) có 4 nhà vẽ lại bằng ChatGPT. node le_thanh_nghi.mjs <v37> : ghi nha/le_thanh_nghi.json, thêm khối vào tp/khoi_do.json (chạy lại được ; chạy sau do_pho.py, chi_tiet.py, via.py)
+// Đoạn Lê Thanh Nghị (phía đông) có 9 nhà vẽ lại bằng ChatGPT. node le_thanh_nghi.mjs <v37> : ghi nha/le_thanh_nghi.json, thêm khối vào tp/khoi_do.json (chạy lại được ; chạy sau do_pho.py, chi_tiet.py, via.py)
 // Vị trí : góc nhìn từ 3 điểm chụp Street View 6/2025 (20.9344748,106.3206713 ; 20.9342874,106.3206816 ; 20.9335445,106.3207372), sai số khoảng 1–2 m theo chiều dọc phố và chiều sâu.
-// cg_A, cg_95, cg_F, cg_D đúng chỗ, đúng thứ tự ; các nhà xen giữa chỉ là mẫu gần giống (số tầng, bề ngang nhìn trên ảnh), chưa đo kỹ.
+// cg_A, cg_95, cg_F, cg_D đúng chỗ, đúng thứ tự ; cg_NV, cg_91, cg_NK, cg_113, cg_KD (đợt 2) đặt vào các ô còn lại, bề ngang chưa đo kỹ ; LTN1, LTN7 vẫn là mẫu gần giống.
 import { readFileSync, writeFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
 const V = resolve(process.argv[2]), { mauNha } = await import(pathToFileURL(V + '/nha/mau.js')), doc = f => JSON.parse(readFileSync(V + f, 'utf8')), M = 39.37;
 const TRUC = [[-64744, -26562], [-64697, -28261], [-64684, -28552], [-64669, -28909], [-64640, -31438], [-64627, -32639]];
 // [mã, vách bắc y, vách nam y, mặt tiền x, sâu (m), thông số]
 const tua = (k, h, q = {}) => { const { w, ...N } = mauNha(k, h); return { ...N, ...q }; }, cg = k => tua(k, 1);
 const NHA = [
-  ['LTN1', -26888, -27070, -64345, 11, tua('ong_moi', 4)], ['LTN2', -27070, -27251, -64342, 11, tua('bien_lon', 5, { t: 2, mau: '#e0cf86', mai: { k: 'ton', m: '#9a4038' } })],
-  ['LTN_A', -27252, -27559, -64340, 12, cg('cg_A')], ['LTN4', -27560, -27765, -64336, 12, tua('quay_ton', 6, { t: 3, mau: '#e4d8bc', mai: { k: 'san', ton: '#9a4038' } })], ['LTN5', -27766, -27970, -64333, 12, tua('cua_hang', 2, { t: 3, mau: '#d8d8d4' })],
+  ['LTN1', -26888, -27070, -64345, 11, tua('ong_moi', 4)], ['LTN2', -27070, -27251, -64342, 11, cg('cg_NV')],
+  ['LTN_A', -27252, -27559, -64340, 12, cg('cg_A')], ['LTN4', -27560, -27765, -64336, 12, cg('cg_91')], ['LTN5', -27766, -27970, -64333, 12, cg('cg_NK')],
   ['LTN95', -27971, -28317, -64330, 14, { so: '95', ...cg('cg_95') }],
-  ['LTN7', -31253, -31410, -64112, 9, tua('mot_tang', 3)], ['LTN113', -31411, -31569, -64112, 11, { so: '113', ...tua('quay_ton', 3, { t: 3, mau: '#e6e4dc' }) }],
-  ['LTN_F', -31570, -31719, -64112, 12, cg('cg_F')], ['LTN_D', -31720, -31861, -64111, 12, cg('cg_D')], ['LTN11', -31862, -32001, -64110, 12, tua('bit_kinh', 2, { t: 3, mau: '#e6e6e0' })]];
+  ['LTN7', -31253, -31410, -64112, 9, tua('mot_tang', 3)], ['LTN113', -31411, -31569, -64112, 11, { so: '113', ...cg('cg_113') }],
+  ['LTN_F', -31570, -31719, -64112, 12, cg('cg_F')], ['LTN_D', -31720, -31861, -64111, 12, cg('cg_D')], ['LTN11', -31862, -32001, -64110, 12, cg('cg_KD')]];
 const BO = ['EZVV7C', 'RKY2KK', 'EX2HPR', 'J5MBDC', 'WCY6LJ', 'CXE55W', 'FBPXWZ'];
 const D = doc('/tp/khoi_do.json'); D.da = D.da.filter(e => !/^LTN/.test(e.ma || ''));
 for (const [ma, y0, y1, x, sau, N] of NHA) {   // mặt tiền song song với tim đường

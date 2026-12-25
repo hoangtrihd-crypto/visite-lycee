@@ -31,10 +31,19 @@ r=1400; lc=mo('95_lc'); D['cg_95_lc']=ghep(r,398,(lc,0,0,r//2,130),(lc,r//2,0,r/
 A=mo('A_tuong'); D['cg_A_tret']=cat(A,1186,A.height); D['cg_A_2']=cat(A,842,1186); D['cg_A_3']=cat(A,522,842); D['cg_A_4']=cat(A,204,522); D['cg_A_dinh']=cat(A,0,204)
 lc=mo('A_lc'); D['cg_A_lc']=ghep(r,270,(lc,0,0,r//2,178),(lc,r//2,0,r//2,178),(mo('A_san'),0,176,r,94))
 N_=mo('D_tuong'); D['cg_D_tret']=cat(N_,1155,N_.height); D['cg_D_2']=cat(N_,824,1155); D['cg_D_3']=cat(N_,0,824)
-# cổng chùa Thiên Phúc : ảnh vẽ lại mang tên hư cấu, viết lại tên thật của chùa
+# đợt 2 : năm nhà Lê Thanh Nghị, ba nhà cũ phía bắc số 19 Hai Bà Trưng (tầng trệt, các tầng, đỉnh hoặc hộp nhô ra)
 from PIL import ImageDraw,ImageFont
+PHONG='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+I=mo('113'); I.paste(I.crop((3,1410,52,1455)),(3,1350)); D['cg_113_tret']=cat(I,1095,I.height); D['cg_113_2']=cat(I,508,1050); D['cg_113_3']=cat(I,0,460)   # biển số trên ảnh vẽ sai (111) : xóa, trò chơi tự gắn 113
+I=mo('NK'); D['cg_NK_tret']=cat(I,1322,I.height); D['cg_NK_2']=cat(I,935,1268); D['cg_NK_3']=cat(I,555,880); D['cg_NK_4']=cat(I,0,548)
+I=mo('91'); d=ImageDraw.Draw(I); d.rectangle((3,948,692,1062),fill=(10,92,66,255)); d.text((347,1005),'GIA DỤNG TỔNG HỢP',font=ImageFont.truetype(PHONG,52),fill=(255,255,255,255),anchor='mm')   # biển trên ảnh có tên thật : thay bằng tên chung
+D['cg_91_tret']=cat(I,940,I.height); D['cg_91_2']=cat(I,655,935); D['cg_91_3']=cat(I,322,608); D['cg_91_4']=cat(I,0,315)
+I=mo('KD'); D['cg_KD_tret']=cat(I,1255,I.height); D['cg_KD_2']=cat(I,1002,1255); D['cg_KD_3']=cat(I,0,1000)
+I=mo('NV'); D['cg_NV_tret']=cat(I,830,I.height); D['cg_NV_2']=cat(I,235,830); D['cg_NV_dinh']=cat(I,0,235)
+D['cg_HT40']=mo('HT40'); D['cg_HT42']=mo('HT42'); I=mo('HT41'); D['cg_HT41']=I.crop((1180,0,I.width,I.height))
+# cổng chùa Thiên Phúc : ảnh vẽ lại mang tên hư cấu, viết lại tên thật của chùa
 C=mo('chua'); d=ImageDraw.Draw(C); nen=tuple(np.median(np.asarray(C.crop((695,285,960,330))).reshape(-1,4),0).astype(int)); d.rectangle((700,278,970,334),fill=nen); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',24); d.text((835,309),'CHÙA THIÊN PHÚC',font=f,fill=(38,34,30,255),anchor='mm'); D['cg_chua']=C
-S=4096; T=Image.new('RGBA',(S,4096)); x=y=hang=0; O={}
+S=4096; T=Image.new('RGBA',(S,8192)); x=y=hang=0; O={}
 for t,J in sorted(D.items(),key=lambda e:-e[1].height):
   w,h=J.size
   if x+w+8>S: x=0; y+=hang+8; hang=0
