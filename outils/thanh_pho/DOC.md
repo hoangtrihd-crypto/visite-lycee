@@ -57,6 +57,7 @@ Mẫu nhà : `v37/nha/mau.js`, 15 mẫu, `mauNha(mẫu, số hạt)` luôn ra c�
 Thông số thêm sau khi đi phố Phạm Hồng Thái trên Street View (ảnh 7/2017, từ số 58 đến 145) : bạt căng dài có cọc (`mai.k: 'cang'`), ban công quây tôn (`quay`), bạt phủ lan can (`phu`), hàng bày vỉa hè (`hang: 'vai' | 'ban' | 'rau'`). Phố Trần Hưng Đạo không có Street View của Google (chỉ vài ảnh người dùng).
 
 Thêm một phố : viết `v37/nha/<phố>.json` = {ten, truc, nha:[…]} (khóa `so` / `ma` trùng với khoi_do.json, `truc` = tim đường) rồi thêm tên tệp vào `PHO_NHA`.
+Lê Thanh Nghị (phía đông, 11 nhà quanh số 95 và 113) : `node outils/thanh_pho/le_thanh_nghi.mjs v37`, chạy sau cùng (sau `via.py`). Mã LTN… ; LTN_A, LTN95, LTN_F, LTN_D là nhà ChatGPT vẽ lại, các nhà xen giữa là mẫu gần giống.
 Thông số để trống = mặc định : tầng 1 cao 4,4 m, tầng trên 3,7 m (nhà 92 đo được 4,75 / 4,05 / 4,3), một bậc 16 cm. `trai` / `phai` : đứng ngoài phố nhìn vào.
 Chữ trên biển là tên chung chung, không phải tên cửa hàng thật  ; ảnh cửa trong kho : xem trên. `xe`, `chan`, `bien` của mái (vài nhà) có ghi nhưng chưa vẽ.
 Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`, chỉ máy đó thấy ; muốn mọi người thấy thì chép thông số vào hai_ba_trung.json.
