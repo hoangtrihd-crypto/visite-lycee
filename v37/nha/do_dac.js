@@ -22,7 +22,7 @@ const ghe = (b, x, o, c, k) => { for (const [dx, dz] of [[0, 1], [1, 0], [0, -1]
 const banhXe = (b, o, r, w = .05) => { lang(b, tron(o, r, r), -w, w, DEN); lang(b, tron(o, r, r * .55, 8), -w - .006, w + .006, THEP); };
 const duMai = (b, r, z, c) => { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832, e = (i + 1) / 8 * 6.2832, A = [Math.sin(a) * r, z, Math.cos(a) * r], E = [Math.sin(e) * r, z, Math.cos(e) * r], T = [0, z + r * .33, 0], m = son(c[i & 1]); b.mat(A, E, T, T, m); b.mat(E, A, T, T, m, null, .6); hai(b, m, [A[0], z - .14, A[2]], [E[0], z - .14, E[2]], E, A); } };
 
-const ghiXe = (b, k, r) => b.xe?.push({ k, p: b.ra(0, 0, 0), q: b.ra(0, 0, 1), r: r(1) });   // xe là mô hình 3D, xe_dung.js đặt vào
+const ghiXe = (b, k, r) => b.xe?.push({ k, p: b.ra(0, 0, 0), q: b.ra(0, 0, r(2) < .35 ? -1 : 1), r: r(1) });   // xe là mô hình 3D, xe_dung.js đặt vào
 
 // [tên, rộng, hàng 0 sát tường / 1 ngoài vỉa hè, góc xoay, vẽ(b, r)] ; r(i) = số ngẫu nhiên 0–1 riêng của món
 export const DO = {
@@ -62,5 +62,5 @@ export function xepDo(b, ds, w, lui, co = 0, he = 4) {
 // nhà chưa ghi đồ : chọn theo nghề và số ngẫu nhiên của nhà
 export function doNgau(hat, chu = '') {
   const r = i => HN(hat, i + 200), H = [[/PHỞ|BÚN|CƠM|LẨU|ỐC|BIA|BÁNH CUỐN/, ['ban_nhua', 'xe_kinh', 'ban_inox', 'ket_bia', 'binh_gas']], [/CÀ PHÊ|TRÀ|NƯỚC/, ['ban_nhua', 'xe_nuoc_mia', 'tra_da', 'du']], [/XE|LỐP|PHỤ TÙNG|ẮC QUY/, ['lop', 'xe_may', 'xe_may', 'bom_xe', 'bien_dung']], [/THỜI TRANG|QUẦN|ÁO|SHOP|MAY|TRẺ/, ['gia_ao', 'ke_giay', 'xe_may']], [/TẠP|BÁNH|GẠO|SỮA|ĐẶC SẢN/, ['tu_kinh', 'thung', 'ket_bia', 'bao', 'xe_may']], [/ĐIỆN|SƠN|VẬT LIỆU|NHÔM|INOX/, ['thung', 'thang', 'thung_phuy', 'xe_may']]].find(h => h[0].test(chu))?.[1] || ['xe_may', 'xe_dap', 'chau_canh', 'thung', 'xe_may', 'tra_da', 'thung_rac', 'thung_phuy', 'phu_bat', 'co'];
-  const n = [0, 1, 2, 2, 3][Math.floor(r(0) * 5)], o = []; for (let i = 0; i < n; i++) o.push(H[Math.floor(r(i + 1) * H.length)]); return o;
+  const n = [0, 1, 2, 2, 3][Math.floor(r(0) * 5)], o = []; for (let i = 0; i < n; i++) { const k = H[Math.floor(r(i + 1) * H.length)]; o.push(k === 'phu_bat' ? 'xe_may' : k); } return o;
 }

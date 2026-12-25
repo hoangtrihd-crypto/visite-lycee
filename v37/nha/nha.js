@@ -2,8 +2,8 @@
 // Trục riêng của nhà, tính bằng mét : s từ trái sang phải khi đứng ngoài phố nhìn vào, z lên trên (0 = vỉa hè), o từ mặt tiền ra phố (âm = vào trong).
 import * as THREE from 'three';
 import { ANH, CO_ANH } from './anh.js';
-import { ANH2, CO_ANH2 } from './anh2.js';
-Object.assign(ANH, ANH2);   // tờ thứ hai : mặt tiền ChatGPT vẽ lại, có chỗ trong suốt
+import { ANH2, TO_ANH2 } from './anh2.js';
+Object.assign(ANH, ANH2);   // các tờ sau : mặt tiền ChatGPT vẽ lại, có chỗ trong suốt
 import { lamDay, veBien as veTam, taiChu, CHU_XONG } from './bien.js';
 import { xepDo, doNgau } from './do_dac.js';
 import { HINH, SO_LOP, VAT, veHinh, thayWad, thayVat, thuNho } from './thu_vien.js';
@@ -299,9 +299,9 @@ function tang(b, N, F, w, z, H, i, tren) {
 
   troLai(); if (F.k === 'tuong' && F.lam) { const [a, e] = lamKhuc(F.lam, .03, w - .06); lamChan(b, F.lam, a, e, F.lam.ca ? z : z + .15, F.lam.ca ? zt : zt - .15, (F.lam.s || .15) + .08); }
   if (ANH[F.lca?.a]) {   // mặt trước ban công là một tấm ảnh (mép sàn + lan can) : sàn, hai má bên dựng khối
-    const ra = F.ra ?? 1, A = ANH[F.lca.a], y0 = zt - H + (F.lca.z ?? -.3), y1 = y0 + (F.lca.cao || (w - .04) / A[4]), m = F.vien || ['son', dam(ma, 1)], r = ra - .01, z = zt - H + (F.lca.san || 0);   // san : sàn cao hơn chân tầng (biển lớn dưới ban công, hộp kính kín)
-    b.toi = null; b.hop(.02, w - .02, y0 + .02, z + .03, 0, r, m, 'bf'); b.hinh(.02, w - .02, y0, y1, ra, F.lca.a);
-    for (const [s, e] of [[.02, .1], [w - .1, w - .02]]) if (F.lca.song) { for (let o = .12; o < r; o += .13) b.hop(s, s + .03, z, z + .86, o - .012, o + .012, ['son', F.lca.song], 'td'); for (const q of [.05, .8]) b.hop(s, s + .03, z + q, z + q + .03, 0, r, ['son', F.lca.song], 'bf'); } else b.hop(s, e, z, y0 + (y1 - y0) * (F.lca.ma ?? .95), 0, r, m, 'bd'); b.mat([.02, z + .035, r], [w - .02, z + .035, r], [w - .02, z + .035, 0], [.02, z + .035, 0], ['gach_men', '#b8a894'], null, .9);
+    const ra = F.ra ?? 1, [sa, sb] = F.lca.s ? F.lca.s.map(v => v * w) : [.02, w - .02], A = ANH[F.lca.a], y0 = zt - H + (F.lca.z ?? -.3), y1 = y0 + (F.lca.cao || (sb - sa) / A[4]), m = F.vien || ['son', dam(ma, 1)], r = ra - .01, z = zt - H + (F.lca.san || 0);   // s : [từ, đến] phần bề rộng có ban công ; san : sàn cao hơn chân tầng (biển lớn dưới ban công, hộp kính kín)
+    b.toi = null; b.hop(sa, sb, y0 + .02, z + .03, 0, r, m, 'bf'); b.hinh(sa, sb, y0, y1, ra, F.lca.a);
+    for (const [s, e] of [[sa, sa + .08], [sb - .08, sb]]) if (F.lca.song) { for (let o = .12; o < r; o += .13) b.hop(s, s + .03, z, z + .86, o - .012, o + .012, ['son', F.lca.song], 'td'); for (const q of [.05, .8]) b.hop(s, s + .03, z + q, z + q + .03, 0, r, ['son', F.lca.song], 'bf'); } else b.hop(s, e, z, y0 + (y1 - y0) * (F.lca.ma ?? .95), 0, r, m, 'bd'); b.mat([sa, z + .035, r], [sb, z + .035, r], [sb, z + .035, 0], [sa, z + .035, 0], ['gach_men', '#b8a894'], null, .9);
   }
   if (F.gian) lamNgang(b, .05, w - .05, zt - .18, F.k === 'bc' ? 0 : 0, F.gian.ra || 1, F.gian.m || '#eceeee', F.gian.go ? 'go' : 'son');
 
@@ -360,7 +360,7 @@ function trem(b, N, w, H, zn, tren) {
   const G = N.t1 || {}, C = G.cua || {}, op = G.op ? anhTuong(G.op[0] === 'son' ? ['tuong', G.op[1]] : G.op, N.mau) : ['tuong', N.mau], ra = tren && tren.k !== 'tuong' ? tren.ra || 0 : 0, lui = -(G.lui || 0), day = H - (tren?.vd && tren.k !== 'tuong' ? tren.vd - .05 : 0), B = G.bien || G.cho, cb = B ? kep(B.cao || .7, .3, 1.6) : 0;
   b.toi = (s, y, o) => o < .4 ? .6 + .4 * kep((H - .4 - y) / 2.6, 0, 1) : 1;
   const zb = Math.min(H - .12, day - .02) - (G.ha || 0) - cb, tran = B ? zb - .06 : Math.min(H - .35, day - .15), k = C.k || 'cuon', T = G.thoang, ht = T ? kep(tran - zn - 2.45, .3, .65) : 0, zc = Math.min(tran - (T ? ht + .1 : 0), zn + (k === 'cuon' || k === 'keo' ? 3.1 : 2.75));
-  const treoMai = () => { const M = G.mai, z = (G.cao0 ? day - .02 : B ? zb : Math.min(tran + .25, day - .02)) - (/^(bat|ton)$/.test(M.k) ? .02 : 0) + (/chop|mu/.test(M.k) ? .1 : 0), o = lui + (B ? .02 : 0); if (B && /chop|mu_/.test(M.k)) maiChe(b, { ...M, duoi: 1 }, w, zb - .25, lui, ra); else { maiChe(b, M, w, z, o, ra); maiVong(b, M, w, z, o); } };
+  const treoMai = () => { const M = G.mai, z = (M.z ? zn + M.z : G.cao0 ? day - .02 : B ? zb : Math.min(tran + .25, day - .02)) - (/^(bat|ton)$/.test(M.k) ? .02 : 0) + (/chop|mu/.test(M.k) ? .1 : 0), o = lui + (B ? .02 : 0); if (B && /chop|mu_/.test(M.k)) maiChe(b, { ...M, duoi: 1 }, w, zb - .25, lui, ra); else { maiChe(b, M, w, z, o, ra); maiVong(b, M, w, z, o); } };
   const veBien = () => { const r = G.bien.r || [0, 1]; bienHieu(b, G.bien, w * r[0] + .04, w * r[1] - .04, zb, zb + cb, Math.max(0, ra > .9 && B?.l !== 'alu' ? .05 : .02) + lui, .18); };
   const bayDo = () => { if (G.phan) return; const d = G.do || doNgau(b.hat, B?.chu); if (!d.includes('khong') && !(G.lui > 1)) xepDo(b, d, w, lui, G.hang || G.cay?.length > 1, N.he); };
   if (G.chung) { b.toi = null; if (G.bien) veBien(); if (G.mai) treoMai(); if (/vai|ban|rau/.test(G.hang)) bayHang(b, G.hang, w, lui); if (G.lui && G.cong) congRao(b, G.cong, w, G.lui, N.mau); if (G.cay) cayDat(b, G.cay, w, zn); bayDo(); return; }   // phần chung của mặt tiền chia nhiều gian
@@ -569,9 +569,9 @@ export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
 }
 
 // ---- ảnh cửa, ảnh mặt tiền : một tờ anh.webp, một lần vẽ
-const TOS = []; export const tachAnh = ds => [0, 1].map(t => ds.filter(e => (ANH[e.ten][7] || 0) === t)).filter(q => q.length);   // mỗi tờ ảnh vẽ riêng một lần
+const TOS = []; export const tachAnh = ds => Array.from({ length: TO_ANH2.length + 1 }, (_, t) => ds.filter(e => (ANH[e.ten][7] || 0) === t)).filter(q => q.length);   // mỗi tờ ảnh vẽ riêng một lần
 export function veAnh(ds, maxAniso = 4) {
-  if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, CO = to ? CO_ANH2 : CO_ANH; let TO = TOS[to]; if (!TO) { TO = TOS[to] = new THREE.TextureLoader().load(new URL(to ? 'anh2.webp' : 'anh.webp', import.meta.url).href, () => document.dispatchEvent(new Event('nha_hinh'))); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; }
+  if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = TOS[to]; if (!TO) { TO = TOS[to] = new THREE.TextureLoader().load(new URL(to ? TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, () => document.dispatchEvent(new Event('nha_hinh'))); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; }
   const n = ds.length, P = new Float32Array(n * 12), U = new Float32Array(n * 8), M = new Uint8Array(n * 12), I = new Uint32Array(n * 6);
   ds.forEach(({ q, ten, S, lat }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [u0, u1] = lat ? [e, a] : [a, e]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set([u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(M, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();

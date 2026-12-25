@@ -77,3 +77,8 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - `do_dac.js` chỉ ghi chỗ đặt (`xe_may`, `xe_dap` → `moKhoi().xe`) ; `veXe()` đặt mô hình Tripo `v37/nha/xe/*.glb` bằng InstancedMesh, hai lưới : `gan` (≤ 14 m) và `xa` (≤ 90 m), quá 90 m không vẽ.
 - Làm file cho một xe mới : `node xe_dung.mjs vao.glb v37/nha/xe/<ten>.glb <dài m> <góc quay độ để đầu xe hướng +z> <tỉ lệ lưới xa, vd 0.16> $PWD/rebake.py` (cần @gltf-transform/{core,extensions,functions}, meshoptimizer, sharp, gltfpack ; python : numpy, scipy, pillow), rồi thêm tên vào `LOAI_XE`.
 - wave, lead, vespa : Tripo từ hình cắt xe thật ; xe_ga, xe_dap : Tripo từ chữ (đã có từ trước). Hình cắt không đưa vào kho.
+
+## Nhà ChatGPT vẽ lại, từ đợt 3 (cg_nha.py)
+- Nhập ảnh : `python3 chatgpt.py nhap <thư mục> quang_trung_10_mat_tien_sau=Q10_tuong quang_trung_10_lan_can_nen_trang=Q10_lc quang_trung_10_ban_cong_phan_dac=Q10_dac …`
+- Thêm một dòng trong `cg_nha.py` (bề rộng, các hàng cắt, cao từng tầng, ban công), rồi `python3 chatgpt.py <v37/nha> xem.jpg` : ghi anh2.webp, anh3.webp…, anh2.js (`TO_ANH2` : danh sách tờ ảnh) và mau_cg.js (mẫu nhà `cg_<mã>`, có ngay trong trang sửa nhà).
+- Trong bảng phố (quang_trung.mjs) đổi thông số nhà thành `mau('cg_<mã>', 1)`, chạy lại `node quang_trung.mjs <v37>`.
