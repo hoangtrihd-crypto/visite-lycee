@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { taiCanhNong, dungCanhNong, langTru } from './canh_nong.js';
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
 import { taiCot, khoiCot, dungCot } from './cot.js';
+import { ganBong, taoBong } from './bong_pho.js';
 import { veXe } from './nha/xe_dung.js';
 import { moKhoi, dungNha, uonCong, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
 
@@ -125,11 +126,11 @@ const TUONG = ['#e6d8b8', '#dcc698', '#e8e4da', '#d0d8d4', '#dcbca2', '#bfccba',
 const MAI_DO = { xanh: '#8ea3ad', xanh2: '#6d8fae', tim: '#8b8494', cam: '#c9744f', hong: '#b06a62', do: '#8e4038', kem: '#cfcdb4', xam: '#9a9a9c', trang: '#e4e9e4', be: '#b9b7ad', mo: '#7d7a78' };
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
-export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
+export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso, renderer, MOBILE }) {
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom); let xeDung = null;
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
-  const vl = (m, k, lui) => { m.toneMapped = false; if (lui) { m.polygonOffset = true; m.polygonOffsetFactor = lui; m.polygonOffsetUnits = lui * 4; } patchPost(m); m.userData.k = k; HO_BO.push(m); return m; };
+  const vl = (m, k, lui) => { m.toneMapped = false; if (lui) { m.polygonOffset = true; m.polygonOffsetFactor = lui; m.polygonOffsetUnits = lui * 4; } ganBong(m); patchPost(m); m.userData.k = k; HO_BO.push(m); return m; };
   const mDat = vl(new THREE.MeshBasicMaterial({ map: texSeule('MILGROUND002') }), .75, 3), mDuong = vl(new THREE.MeshBasicMaterial({ map: hinhDuong(maxAniso) }), .92, 1), mNuoc = vl(new THREE.MeshBasicMaterial(), 1), mKhoi = vl(new THREE.MeshBasicMaterial({ vertexColors: true }), 1);
   mNuoc.userData.mau = new THREE.Color('#6d93a3');
   const luoi = (pos, mat, uv, mau, idx) => {
@@ -231,8 +232,9 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
   const bang = document.getElementById('tenPho'); let luc = 0, cuTen = '';
   // tên từng nhà để đọc khi nhìn từ trên cao : số nhà thật (đã đếm trên Street View) hoặc mã tạm N…
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
-  const TPh = { k: 0, nhom, tenPho, J, o, SO,
-    khung(cao) {   // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
+  const DAT_PHANG = new Set([mDat, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, MOBILE, bo: m => DAT_PHANG.has(m.material) || m === ngoai || m.material.transparent });
+  const TPh = { k: 0, nhom, bong, tenPho, J, o, SO,
+    khung(cao) { bong.khung(PERF.bong);   // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));
       const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t);
