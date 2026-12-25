@@ -108,4 +108,13 @@ export const VAT = {
   c_cung: [0, 0, "#b09f9b", "chi", "Vòm cung trắng", 0, "#b09f9b"],
   c_tet: [0, 0, null, "chi", "Băng rôn Tết", 0, "#a7615e"],
   c_dang: [0, 0, null, "chi", "Cờ đôi", 0, "#a72611"],
+  s_nhe: [5, 0, "#ddd6c6", "lieu", "Tường sạch, bụi dưới mái", 0.25, "#ddd6c6"],
+  s_mua: [5, 0, "#d8cfbc", "lieu", "Vệt nước mưa từ mái", 0.5, "#d8cfbc"],
+  s_chan: [4.6, 0, "#d6cbb0", "lieu", "Ẩm mốc chân tường", 0.55, "#d6cbb0"],
+  s_va: [5, 0, "#d2c8b4", "lieu", "Vá xi măng, nứt", 0.65, "#d2c8b4"],
+  s_troc: [4.4, 0, "#cfc6b0", "lieu", "Sơn bong mảng, lộ vữa", 0.75, "#cfc6b0"],
+  s_den: [5, 0, "#c9c0ac", "lieu", "Mốc đen từ mái xuống", 0.85, "#c9c0ac"],
+  s_reu: [4.6, 0, "#b8b89c", "lieu", "Rêu xanh và mốc", 0.95, "#b8b89c"],
+  s_gach: [4, 0, "#cfc6b0", "lieu", "Vữa rụng, lộ gạch chân tường", 0.95, "#cfc6b0"],
+  s_hong: [7, 0, "#b4aea2", "lieu", "Tường hông xi măng, vệt đen", 0.7, "#b4aea2"],
 };

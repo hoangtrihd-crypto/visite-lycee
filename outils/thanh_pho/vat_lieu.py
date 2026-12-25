@@ -79,6 +79,8 @@ if __name__ == '__main__':
     O, B = [], {}
     for nhom, ds in D.items():
         for ten, viet, src, cat, w, h, cach, tuoi in ds: a, to, m = hinh(W, src, cat, w, h, cach, nhom); O.append(a); B[ten] = [w, h, m if to else None, nhom, viet, tuoi, m]
+    from tuong_ve import tat_ca
+    for ten, v, a in tat_ca(): O.append(a); B[ten] = v                                                             # tường cũ tự vẽ, vết bẩn theo chiều cao tầng
     cot = 10; hang = -(-len(O) // cot); T = np.zeros((hang * S, cot * S, 4), np.uint8)
     for i, a in enumerate(O): T[i // cot * S:i // cot * S + S, i % cot * S:i % cot * S + S] = a
     Image.fromarray(T).save(RA + '/vat_lieu.webp', quality=82, alpha_quality=90, method=6, exact=True)

@@ -20,6 +20,7 @@ export function moKhoi(sang) {
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz); if (L < 1e-7) return; nx /= L; ny /= L; nz /= L;
       const lop = LOP(l), a = mau3(c1), d = c2 ? mau3(c2) : a, h = HINH[l === 'son' ? 'tron' : l] || HINH.tron, [mx, mz] = b.uon ? b.uon((A[0] + B[0] + D[0] + E[0]) / 4, nx, nz) : [nx, nz], S = sang(b.rs[0] * mx + b.ro[0] * mz, ny, b.rs[2] * mx + b.ro[2] * mz), k0 = P.length / 3;
       if (!uv && h[0]) { const lu = Math.hypot(ux, uy, uz) || 1; ux /= lu; uy /= lu; uz /= lu; const wx = ny * uz - nz * uy, wy = nz * ux - nx * uz, wz = nx * uy - ny * ux, to = l0 === 'hong' && V ? 1.8 : 1, th = (h[1] || 1) * to; uv = [A, B, D, E].map(q => [(q[0] * ux + q[1] * uy + q[2] * uz) / h[0] / to, (q[0] * wx + q[1] * wy + q[2] * wz) / th]); }
+      if (uv && b.tangZ && l[0] === 's' && l[1] === '_' && Math.abs(ny) < .3) { const [y0, y1] = b.tangZ, u0 = (b.hat || 0) * .137 % 1; uv = [A, B, D, E].map((q, i) => [uv[i][0] + u0, kep((q[1] - y0) / (y1 - y0), 0, 1)]); }   // vết bẩn theo chiều cao tầng
       uv ||= [[0, 0], [1, 0], [1, 1], [0, 1]]; if (!h[1]) { const e = V ? .018 : .006, g = v => kep(v, e, 1 - e); uv = uv.map(([x, y]) => [V && !h[0] && !uv.some(q => q[0] > 1) ? g(x) : x, g(y)]); }   // hình một lần : không để mép trên dính mép dưới
       [A, B, D, E].forEach((q, i) => { P.push(...b.ra(...q)); const k = sm * b.k * (b.toi ? b.toi(...q) : 1); for (let j = 0; j < 3; j++) { M1.push(Math.min(255, Math.sqrt(a[j] * S[j] * k) * 255)); M2.push(Math.min(255, Math.sqrt(d[j] * S[j] * k) * 255)); } M1.push(lop); M2.push(V ? 255 : 0); U.push(uv[i][0], uv[i][1]); });
       I.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3);
@@ -56,7 +57,7 @@ function vien(h, a, e, ra) {
   if (h === 'vat') { const c = Math.min(.55 * ra + .1, w * .22); return [[a, 0], [a, ra - c], [a + c, ra], [e - c, ra], [e, ra - c], [e, 0]]; }
   if (h === 'cong') return [[a, 0], ...D(12, t => ra * (.45 + .55 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)))), [e, 0]];
   if (h === 'cong_giua') return [[a, 0], [a, ra * .6], ...Array.from({ length: 11 }, (_, i) => [a + w * (.2 + .06 * i), ra * (.6 + .4 * Math.sin(Math.PI * i / 10) ** .7)]), [e, ra * .6], [e, 0]];
-  if (h === 'song') return [[a, 0], ...D(16, t => ra * (.6 + .4 * Math.abs(Math.sin(t * Math.PI * 2)) ** .7)), [e, 0]];
+  if (h === 'song') return [[a, 0], ...D(16, t => ra * (.42 + .58 * Math.abs(Math.sin(t * Math.PI * 2)) ** .6)), [e, 0]];
   if (h === 'lech') return [[a, 0], [a, ra], [a + w * .5, ra], [a + w * .64, ra * .55], [e, ra * .55], [e, 0]];
   return [[a, 0], [a, ra], [e, ra], [e, 0]];
 }
@@ -150,8 +151,19 @@ function bienHieu(b, B, s0, s1, z0, z1, o, ra = .16) {
   if (B.l === 'lam') { b.hop(s0, s1, z0, z1, o, o + ra, ['son', nen], 'bf'); b.tam(s0, s1, z0, z1, o + ra, ['lam', nen]); }
   else b.hop(s0, s1, z0, z1, o, o + ra, [B.l === 'alu' ? 'alu' : 'son', nen]);
   if (B.vien) { const m = ['son', B.vien], q = o + ra; for (const [a, c, d, e] of [[s0, s1, z1 - .06, z1], [s0, s1, z0, z0 + .06], [s0, s0 + .06, z0, z1], [s1 - .06, s1, z0, z1]]) b.hop(a, c, d, e, q, q + .03, m); }
-  if (B.chu) b.viet([s0, z0, o + ra + .01], [s1, z0, o + ra + .01], [s1, z1, o + ra + .01], [s0, z1, o + ra + .01], { chu: B.chu, phu: B.phu, nen, m: B.m || '#c0282c', font: B.font, cr });
+  if (B.chu) b.viet([s0, z0, o + ra + .01], [s1, z0, o + ra + .01], [s1, z1, o + ra + .01], [s0, z1, o + ra + .01], { chu: B.chu, phu: B.phu, nen, m: B.m || '#c0282c', font: B.font, cr, hinh: B.hinh, nen2: B.nen2 });
 }
+// hình vẽ trên biển lớn, khung 100 × 100, gốc ở góc trên bên trái
+const duong = (g, c, r, ...P) => { g.strokeStyle = c; g.lineWidth = r; g.beginPath(); P.forEach((p, i) => i ? (p.length > 2 ? g.quadraticCurveTo(...p) : g.lineTo(...p)) : g.moveTo(...p)); g.stroke(); }, mang = (g, c, ...P) => { g.fillStyle = c; g.beginPath(); P.forEach((p, i) => i ? (p.length > 2 ? g.quadraticCurveTo(...p) : g.lineTo(...p)) : g.moveTo(...p)); g.closePath(); g.fill(); }, dia = (g, c, x, y, r, q = r, a = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, q, a, 0, 7); g.fill(); };
+const HINH_BIEN = {
+  xe: g => { for (const x of [20, 80]) { dia(g, '#1c1c20', x, 74, 16); dia(g, '#c8ccd2', x, 74, 10); dia(g, '#3a3c42', x, 74, 4); } mang(g, '#2a2c32', [18, 66], [52, 62], [56, 74], [30, 78]); mang(g, '#f4f4f2', [10, 52], [30, 42, 50, 50], [54, 66], [38, 68], [26, 58, 8, 62]); mang(g, '#26262a', [12, 46], [28, 38, 50, 44], [50, 50], [14, 52]); mang(g, '#f4f4f2', [54, 72], [58, 60, 66, 56], [68, 28], [76, 26], [84, 58], [74, 62, 70, 76]); mang(g, '#c8282c', [70, 34], [75, 33], [80, 54], [73, 56]); duong(g, '#26262a', 4, [70, 24], [60, 20]); duong(g, '#26262a', 4, [70, 24], [80, 70]); dia(g, '#ffe9a0', 77, 30, 5); dia(g, '#26262a', 60, 12, 5); duong(g, '#26262a', 2, [64, 20], [60, 13]); },
+  hoa: g => { for (const [x, y, s, c] of [[42, 44, 1, '#e888b8'], [70, 68, .7, '#f0a8cc'], [24, 76, .55, '#d868a4']]) { for (let i = 0; i < 6; i++) { const a = i * 1.047; dia(g, c, x + Math.cos(a) * 17 * s, y + Math.sin(a) * 17 * s, 15 * s, 9 * s, a); } dia(g, '#f8e070', x, y, 7 * s); } duong(g, '#5a9a58', 3, [42, 62], [44, 84, 58, 96]); mang(g, '#6aa860', [46, 84], [62, 74, 74, 86], [60, 96, 46, 84]); },
+  lau: g => { mang(g, '#8a2a20', [12, 48], [88, 48], [80, 82, 62, 84], [38, 84], [20, 82, 12, 48]); dia(g, '#e8662c', 50, 48, 38, 11); for (const [x, y, c] of [[34, 46, '#f8e0b0'], [52, 51, '#5a9a40'], [66, 45, '#f8e0b0'], [46, 43, '#c82c24']]) dia(g, c, x, y, 7, 4); for (const x of [34, 50, 66]) duong(g, '#fff4e0', 3, [x, 34], [x - 8, 26, x, 20], [x + 8, 14, x, 6]); },
+  ao: g => { mang(g, '#e0407a', [36, 12], [44, 22, 56, 22], [64, 12], [70, 32], [60, 44], [84, 92], [50, 98, 16, 92], [40, 44], [30, 32]); duong(g, '#ffd8e8', 4, [40, 44], [60, 44]); },
+  kinh: g => { for (const x of [28, 72]) { dia(g, '#1c2430', x, 50, 22, 18); dia(g, '#5a8ab8', x, 50, 17, 13); } duong(g, '#1c2430', 5, [48, 46], [50, 40, 52, 46]); },
+  thuoc: g => { dia(g, '#ffffff', 50, 50, 44); g.fillStyle = '#1f9a50'; g.fillRect(40, 20, 20, 60); g.fillRect(20, 40, 60, 20); },
+  ca_phe: g => { mang(g, '#ffffff', [18, 42], [74, 42], [72, 82, 58, 84], [34, 84], [20, 82, 18, 42]); duong(g, '#ffffff', 6, [74, 50], [94, 52, 70, 72]); dia(g, '#5a3420', 46, 42, 27, 6); for (const x of [36, 54]) duong(g, '#f4e8d8', 3, [x, 32], [x - 7, 24, x, 18], [x + 7, 12, x, 5]); },
+};
 
 const khit = (l, w, v = 1) => { const n = Math.max(1, Math.round(w / HINH[l][0])); return [[0, 0], [n, 0], [n, v], [0, v]]; };
 // ---- mái che tầng trệt
@@ -364,7 +376,7 @@ function congRao(b, g, w, L, ma) {
 function matBen(b, N, M, T, h, zn) {
   const ph = M.v !== 'trai'; let q = null, tot = 0; T.forEach((p, i) => { const t = T[(i + 1) % T.length], ds = t[0] - p[0], d = t[1] - p[1], l = Math.hypot(ds, d), nx = d / l; if ((ph ? nx > .7 : nx < -.7) && l > tot) { tot = l; q = [p, t]; } }); if (!q || tot < 1.5) return null;
   const [p, t] = q, L = tot, u = [(t[0] - p[0]) / L, (t[1] - p[1]) / L]; let n = [-u[1], u[0]]; if ((n[0] > 0) !== ph) n = [-n[0], -n[1]]; const x = [n[1], -n[0]], A = x[0] * u[0] + x[1] * u[1] > 0 ? p : t;
-  const cu = [b.goc, b.rs, b.ro], X = ([s, o]) => [b.rs[0] * s + b.ro[0] * o, 0, b.rs[2] * s + b.ro[2] * o]; b.goc = b.ra(A[0], 0, A[1]); const rs = X(x), ro = X(n); b.rs = rs; b.ro = ro;
+  const cu = [b.goc, b.rs, b.ro], X = ([s, o]) => [b.rs[0] * s + b.ro[0] * o, 0, b.rs[2] * s + b.ro[2] * o]; b.goc = b.ra(A[0], 0, A[1]); b.tangZ = [0, h.reduce((x, y) => x + y, zn)]; const rs = X(x), ro = X(n); b.rs = rs; b.ro = ro;
   const V = { g: ph ? 1 : -1, K: (p[1] > t[1] ? p : t)[0], th: Math.acos(kep(n[1], -1, 1)), D: Math.min(M.dai || 8, L - .05), bc: !!M.vong, mai: !!M.vongm && MAI_VONG.test(N.t1?.mai?.k) }; const W = (M.n || Math.max(1, Math.round(L / 3.4))), S = { n: W, k: M.k || 'cuaso', m: M.m, hoa: M.hoa, van: M.van, phao: M.phao }, lop = ['tuong', N.mau]; let z = 0;
   h.forEach((H, i) => { const lo = [], ve = [], z0 = i ? z : 0, z1 = z + H + (i ? 0 : zn), nen = i ? z : zn; let kh = [[.3, L - .3]];
     if (!i && M.cua && M.cua !== 'khong') { const r = M.cua === 'cuon' || M.cua === 'keo' ? Math.min(3, L * .45) : 1, c = ph ? .5 + r / 2 : L - .5 - r / 2; lo.push([c - r / 2, c + r / 2, nen, nen + (r > 1 ? 2.8 : 2.4)]); ve.push(() => cua(b, M.cua, c - r / 2, c + r / 2, nen, nen + (r > 1 ? 2.8 : 2.4), -.18, M.cm || M.m || '#7a5a44')); kh = ph ? [[c + r / 2 + .3, L - .3]] : [[.3, c - r / 2 - .3]]; }
@@ -420,8 +432,8 @@ function tuChon(N, hat) {
   const cu = tuoiNha(N, hat), nh = new Map(), R = t => { let h = hat * 7 + 11; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 99991; return (Math.sin(h * 78.233) * 43758.5453 % 1 + 1) % 1; };
   const boc = (ds, tuoi, mau, ve, phat, la = .5) => { let g = ve, d = ve ? phat : 1e9; for (const k of ds) { const V = VAT[k]; if (!V) continue; const v = Math.abs(V[5] - tuoi) + (mau && !V[2] ? cachMau(mau, V[6]) : 0) + R(k) * la; if (v < d) { d = v; g = k; } } return g; };
   const chon = (t, c) => {
-    if (t === 'tuong') return N.lieu && N.lieu !== 'son' ? N.lieu : cu < .3 ? 'son' : boc(NHOM.v_.filter(k => cu > .8 || !/reu|troc/.test(k)), cu, null, 'son', cu < .5 ? .3 : .9, .4);
-    if (t === 'hong') return boc([...NHOM.v_, 'bt_xam', 'bt_loang', 'bt_moi'].filter(k => cu > .6 || !/reu/.test(k)), Math.min(1, cu + .25), null, 'be_tong', .42);
+    if (t === 'tuong') return N.lieu && N.lieu !== 'son' ? N.lieu : cu < .16 ? 'son' : boc([...NHOM.v_, ...NHOM.s_, ...NHOM.s_.map(k => k + ' ')].map(k => k.trim()).filter(k => k !== 's_hong' && (cu > .8 || !/reu|troc|gach/.test(k))), cu, null, 'son', cu < .3 ? .26 : cu < .5 ? .3 : .9, .4);
+    if (t === 'hong') return boc([...NHOM.v_, 'bt_xam', 'bt_loang', 'bt_moi', 's_hong', 's_mua', 's_den', 's_va'].filter(k => !/reu|troc/.test(k)), Math.min(1, cu + .25), null, 'be_tong', .42);
     if (t === 'vien') return cu < .42 ? 'son' : boc(NHOM.m_, cu, null, 'son', .35, .4);
     if (t === 'gach_men') return boc(['o_trang', 'o_xam', 'o_vuong', 'o_hong', 'd_hong'], .2, null, 'gach_men', .3, .6);
     if (t === 'gach_hoa') return boc(NHOM.h_.filter(k => k !== 'h_day'), .2, c, null, 0, .6);
@@ -447,18 +459,18 @@ export function dungNha(b, N, { w, sau = 12, than }) {
   let dt = 0; than.forEach((p, i) => { const q = than[(i + 1) % than.length]; dt += p[0] * q[1] - q[0] * p[1]; }); const T = dt > 0 ? than : [...than].reverse();   // s sang phải, o ra phố
   b.hat = [...String(N.ma || N.so || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); b.doi = N.ve ? chiVe(N) : tuChon(N, b.hat);
   const ben = (N.goc ? [].concat(N.goc) : []).map(M => matBen(b, N, M, T, h, zn)).filter(Boolean);
-  T.forEach((p, i) => { const q = T[(i + 1) % T.length]; if (p[1] > lui - .01 && q[1] > lui - .01 || ben.some(e => e.p === p)) return; b.mat([q[0], -.3, q[1]], [p[0], -.3, p[1]], [p[0], Z, p[1]], [q[0], Z, q[1]], ['hong', hong]); });
-  const goc = b.goc, vong = ben.map(e => e.V), hat = b.hat, PH = N.phan?.length > 1 ? N.phan : null, tong = PH && PH.reduce((s, p) => s + (p.r || 1), 0); b.vong = vong;
+  b.tangZ = [0, Z]; T.forEach((p, i) => { const q = T[(i + 1) % T.length]; if (p[1] > lui - .01 && q[1] > lui - .01 || ben.some(e => e.p === p)) return; b.mat([q[0], -.3, q[1]], [p[0], -.3, p[1]], [p[0], Z, p[1]], [q[0], Z, q[1]], ['hong', hong]); });
+  b.tangZ = [0, zn + h[0]]; const goc = b.goc, vong = ben.map(e => e.V), hat = b.hat, PH = N.phan?.length > 1 ? N.phan : null, tong = PH && PH.reduce((s, p) => s + (p.r || 1), 0); b.vong = vong;
   // mặt tiền chia nhiều phần cạnh nhau : mỗi phần vẽ như một nhà hẹp ; góc phố chỉ thuộc phần ngoài cùng
   const chia = ve => { const g = b.goc; let x = 0; PH.forEach((p, i) => { const W = w * (p.r || 1) / tong; b.goc = [g[0] + b.rs[0] * x * b.tl, g[1], g[2] + b.rs[2] * x * b.tl]; b.vong = vong.filter(v => i === (v.g < 0 ? 0 : PH.length - 1)).map(v => ({ ...v, K: v.K - x })); b.hat = hat + i * 131; ve(p, W); x += W; }); b.goc = g; b.vong = vong; b.hat = hat; }, T1 = N.t1 || {}, caoMai = !!T1.mai && !T1.bien && !!PH?.some(p => p.t1?.bien);   // mái che chung nằm trên các biển riêng
   if (PH?.some(p => p.t1 || p.mau)) { chia((p, W) => trem(b, { ...N, mau: p.mau || N.mau, t1: { ...(p.t1 || { ...T1, bien: undefined, mai: undefined, cay: undefined, hang: undefined, cong: undefined }), lui: T1.lui, cao: T1.cao, bac: T1.bac, cho: T1.bien, ha: caoMai ? .35 : 0 } }, W, zn + h[0], zn, p.l?.[0] || L[0])); trem(b, { ...N, t1: { ...T1, chung: 1, cao0: caoMai } }, w, zn + h[0], zn, L[0]); }
   else trem(b, N, w, zn + h[0], zn, L[0]);
   if (lui) b.goc = [goc[0] + b.ro[0] * lui * b.tl, goc[1], goc[2] + b.ro[2] * lui * b.tl];   // cả thân nhà lùi vào, các tầng trên theo mặt tiền mới
   const chiaTren = PH?.some(p => p.l || p.mau), LF = i => L[i] || L[L.length - 1] || { k: 'tuong' };
-  let z = zn + h[0]; for (let i = 1; i < h.length; i++) { b.toi = null; b.k = 1; const F = LF(i - 1); if (chiaTren) chia((p, W) => tang(b, { ...N, mau: p.mau || N.mau }, p.l?.[i - 1] || F, W, z, h[i], i, L[i] && (p.l?.[i] || L[i]))); else tang(b, N, F, w, z, h[i], i, L[i]); z += h[i]; }
+  let z = zn + h[0]; for (let i = 1; i < h.length; i++) { b.toi = null; b.k = 1; b.tangZ = [z, z + h[i]]; const F = LF(i - 1); if (chiaTren) chia((p, W) => tang(b, { ...N, mau: p.mau || N.mau }, p.l?.[i - 1] || F, W, z, h[i], i, L[i] && (p.l?.[i] || L[i]))); else tang(b, N, F, w, z, h[i], i, L[i]); z += h[i]; }
   if (PH?.some(p => p.nhon)) chia((p, W) => p.nhon && maiChe(b, { k: 'chop', m: p.nhon === 1 ? N.mai?.m || '#a8503a' : p.nhon, ra: 1 }, W, Z + .3, 0)); b.vong = null;
-  b.goc = goc; b.toi = null; b.k = 1; const top = mai(b, N, w, Z, -oMin + lui < 1 ? 1 - lui : -oMin, 0 + lui, cat);
-  const cu = tuoiNha(N, b.hat); b.doi = null; return { cao: Z, dinh: top, tang: h, nen: zn, cu };
+  b.goc = goc; b.toi = null; b.k = 1; b.tangZ = [Z - .3, Z + 1.6]; const top = mai(b, N, w, Z, -oMin + lui < 1 ? 1 - lui : -oMin, 0 + lui, cat);
+  const cu = tuoiNha(N, b.hat); b.doi = null; b.tangZ = null; return { cao: Z, dinh: top, tang: h, nen: zn, cu };
 }
 
 // ---- vật liệu chung : một tập hình xếp lớp, trộn hai màu
@@ -482,10 +494,11 @@ export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
   for (const e of xep) { if (x + e.w + 4 > rong) { x = 0; y += hang + 4; hang = 0; } e.x = x; e.y = y; x += e.w + 4; hang = Math.max(hang, e.h); } const cao = Math.ceil((y + hang) / 4) * 4, cv = document.createElement('canvas'); cv.width = rong; cv.height = cao; const g = cv.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
   const dat = (c, x, y, w, h, m, f) => { let s = h; g.fillStyle = m; g.font = PHONG[f || 'dam'].replace('{}', s = Math.round(s)); const r = g.measureText(c).width; if (r > w) { const k = Math.max(.62, w / r); s = Math.floor(s * (w / r) / k); g.font = PHONG[f || 'dam'].replace('{}', s); g.save(); g.translate(x, y); g.scale(k * .995, 1); g.fillText(c, 0, 0); g.restore(); } else g.fillText(c, x, y); };
   const P = [], U = [], M = [];
-  for (const { t, x, y, w, h } of xep) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = t.nen || '#eee'; g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  for (const e of xep) { const { t, y, h } = e; let { x, w } = e; const x0 = x, w0 = w; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = t.nen || '#eee'; g.fillRect(x - 1, y - 1, w + 2, h + 2); if (t.nen2) { const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, t.nen); G.addColorStop(1, t.nen2); g.fillStyle = G; g.fillRect(x, y, w, h); }
+    if (t.hinh && HINH_BIEN[t.hinh]) { const c = Math.min(h * .86, w * .4); g.save(); g.translate(x + w * .03, y + (h - c) / 2); g.scale(c / 100, c / 100); g.lineCap = g.lineJoin = 'round'; HINH_BIEN[t.hinh](g); g.restore(); x += c + w * .03; w -= c + w * .04; }
     if (t.doc) { const c = [...t.chu].filter(c => c !== '-'), b = h * .94 / Math.max(c.length, 5), s = Math.min(b * .92, w * .8); c.forEach((q, j) => { if (q !== ' ') dat(q, x + w / 2, y + h * .03 + b * (j + .55) + (h * .94 - b * c.length) / 2, w * .9, s, t.m, t.font); }); }
     else if (t.phu) { dat(t.chu, x + w / 2, y + h * .38, w * .92, h * .5, t.m, t.font); dat(t.phu, x + w / 2, y + h * .8, w * .86, h * .24, t.m, 'tron'); } else dat(t.chu, x + w / 2, y + h * .54, w * .92, Math.min(h * .66, 200), t.m, t.font);
-    g.restore(); const [A, B, C, D] = t.q, u = B.map((v, i) => v - A[i]), v = D.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(n[0] / L, n[1] / L, n[2] / L), uv = [[x + .5, y + h - .5], [x + w - .5, y + h - .5], [x + w - .5, y + .5], [x + .5, y + .5]].map(([a, b]) => [a / rong, 1 - b / cao]);
+    g.restore(); const [A, B, C, D] = t.q, u = B.map((v, i) => v - A[i]), v = D.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(n[0] / L, n[1] / L, n[2] / L), uv = [[x0 + .5, y + h - .5], [x0 + w0 - .5, y + h - .5], [x0 + w0 - .5, y + .5], [x0 + .5, y + .5]].map(([a, b]) => [a / rong, 1 - b / cao]);
     for (const k of [0, 1, 2, 0, 2, 3]) { P.push(...t.q[k]); U.push(...uv[k]); M.push(...S.map(v => Math.min(255, v * 255 * .95))); } }
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(M), 3, true)); geo.computeBoundingSphere();
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
