@@ -232,12 +232,12 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
   const bang = document.getElementById('tenPho'); let luc = 0, cuTen = '';
   // tên từng nhà để đọc khi nhìn từ trên cao : số nhà thật (đã đếm trên Street View) hoặc mã tạm N…
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
-  const DAT_PHANG = new Set([mDat, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, MOBILE, bo: m => DAT_PHANG.has(m.material) || m === ngoai || m.material.transparent });
+  const DAT_PHANG = new Set([mDat, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, camPos, MOBILE, bo: m => DAT_PHANG.has(m.material) || m === ngoai || m.material.transparent });
   const TPh = { k: 0, nhom, bong, tenPho, J, o, SO,
-    khung(cao) { bong.khung(PERF.bong);   // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
+    khung(cao) {    // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));
-      const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t);
+      const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t); bong.khung(PERF.bong, d < 6e4);
       const xa = Math.min(12000, PERF.xa) * (1 + 2 * TPh.k);
       for (const c of o) c.m.visible = c.c.distanceTo(camPos) - c.r < Math.min(xa, c.xa || xa);
       const gio = performance.now();

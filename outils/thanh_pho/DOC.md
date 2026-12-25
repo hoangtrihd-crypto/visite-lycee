@@ -92,5 +92,5 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - Nhà uốn cong : tham số `cong: { f, s }` trong bảng nhà (f = mặt tiền trái → phải nhìn từ phố, s = hai góc sau) ; `goc_nha.py` tính sẵn cho nhà góc thẳng cạnh (`goc_nha.json`) ; `uonCong` trong `nha.js` uốn cả tường, ảnh, chữ, lan can.
 - `tang.mjs` : chiều cao tầng theo loại nhà cho nhà chưa đo ; Hai Bà Trưng chạy `node tang.mjs v37`.
 
-## Bóng nắng trên phố (v37/bong_pho.js, thử ở Quang Trung)
-Một bản đồ bóng nhìn từ mặt trời, vẽ một lần khi tải xong ảnh (vẽ lại khi có sự kiện `nha_hinh`), dài theo phố, 8192 điểm (điện thoại 4096). Mọi vật liệu của thành phố đi qua `vl()` nên đều nhận bóng ; xe máy chỉ nhận, không đổ. Thêm phố khác : thêm một `TRUC`. Nắng ngoài phố đặt lúc 9 giờ 30 (trong trường ánh sáng đã tính sẵn lúc 7 giờ : giờ đó cả phố Quang Trung nằm trong bóng nhà phía đông) ; xem giờ khác : `/v37/?nang=7`. Tắt cùng nút « bóng » trong Hiệu năng.
+## Bóng nắng trên phố (v37/bong_pho.js, cả thành phố)
+Một bản đồ bóng nhìn từ mặt trời, vuông 274 m quanh người chơi, 4096 điểm (điện thoại 2048), mờ dần ở mép ; chỉ vẽ lại khi đi khỏi tâm 25 m hoặc khi ảnh nhà tải xong (sự kiện `nha_hinh`). Mọi vật liệu của thành phố đi qua `vl()` nên đều nhận bóng ; xe máy chỉ nhận, không đổ. Nắng ngoài phố lúc 9 giờ 30 (anh LE chọn ; trong trường ánh sáng tính sẵn lúc 7 giờ) ; thử giờ khác : `/v37/?nang=7`. Tắt cùng nút « bóng » trong Hiệu năng.
