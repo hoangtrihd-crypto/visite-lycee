@@ -32,3 +32,7 @@ Chạy : `ghep.py` → `do_anh.py` (viết mới khoi_do.json) → `do_pho.py <r
 Trục OSM lệch tới 5 m ở Phạm Hồng Thái và Chợ Con : `SUA` trong ghep.py dời 4 nút. Mã khối giữ nguyên.
 Bài học cho cách vệ tinh : 113 mái cho 128 nhà ; 18 mái gộp hai nhà, 4 nhà bỏ sót (nhà thấp hoặc bị cây, bóng che) ; bề ngang sai khoảng 0,6 – 0,8 m ; độ lệch mái mỗi tầng khoảng 0,9 m nhưng nhiễu 1,7 m nên không dùng để đếm tầng được.
 Phố sau : một lượt Street View duy nhất, mỗi điểm chụp cả hai bên (LE).
+
+### Nhà vẽ hình khối chi tiết (2026-12-25)
+`python3 chi_tiet.py <v37/tp/khoi_do.json>`, chạy sau cùng (sau `do_pho.py`), chạy lại được. Số đo từng khối ở `o_pho/nha_chi_tiet.py` (m, đo trên Street View) ; thêm nhà mới = thêm một mục vào `NHA`.
+Nhà 92 Hai Bà Trưng : sàn ban công ở 4,75 m và 8,8 m, chân mái 13,1 m, nóc 14,8 m. Bạt xanh và cục nóng máy lạnh không vẽ. Các nhà khác vẫn dùng 3,9 m + 3,3 m mỗi tầng, thấp hơn số đo ở nhà 92 (khoảng 4 – 4,8 m).

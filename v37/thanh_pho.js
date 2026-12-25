@@ -62,9 +62,13 @@ function hop(x, y, w, d, a, z0, z1) {
 }
 const canh = ([a, b, c, d], day, z0, z1) => hop((a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) + day, day, Math.atan2(d - b, c - a), z0, z1);
 
+// khối của nhà vẽ chi tiết (outils/thanh_pho/chi_tiet.py) : va chạm bằng lăng trụ đứng bao quanh
+const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) => (q[0] - a[0][0]) * (a[1][0] - a[0][0]) + (q[1] - a[0][1]) * (a[1][1] - a[0][1]), c = [...s].sort((x, y) => d(x) - d(y)), [A, B] = [c[0], c[c.length - 1]], z = a.map(q => q[2]);
+  return langTru({ p: [A[0], B[0], B[1], A[1]].map(q => q.slice(0, 2)), z: [PHO + Math.min(...z), PHO + Math.max(...z)] }); };
+
 export async function taiThanhPho() {
   const [r, CN, DO] = await Promise.all([fetch('tp/thanh_pho.json'), taiCanhNong(), fetch('tp/khoi_do.json').then(r => r.json())]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
-  const J = await r.json(), khoi = [...CN.khoi, ...DO.da.map(e => langTru({ p: e.p, z: [-50, PHO + e.h] }))], [bx0, by0, bx1, by1] = J.bien;
+  const J = await r.json(), khoi = [...CN.khoi, ...DO.da.flatMap(e => e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })])], [bx0, by0, bx1, by1] = J.bien;
   for (const b of DO.bo) CN.bo.add(b);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
@@ -118,7 +122,10 @@ export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, H
   { // khối đo theo ảnh vệ tinh (outils/thanh_pho/do_anh.py) : đáy là đa giác lồi bất kì, mái bằng hoặc mái dốc hai bên (nóc chạy theo chiều dài)
     const G = gom(), tam = (A, B, C, m, n) => G.mat4(A, B, C, C, m, n), phap = (A, B, C) => { const u = B.map((v, i) => v - A[i]), v = C.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return n.map(q => q / l); };
     phang(DO.he, PHO - .5, mHe, 128);   // vỉa hè kéo đến chân nhà
-    DO.da.forEach(({ p, h, m: mau, g, w }, i) => {
+    DO.da.forEach(({ p, h, m: mau, g, w, ct }, i) => {
+      if (ct) { for (const [m, a, b] of ct) { const G3 = [0, 1, 2].map(i => [...a, ...b].reduce((s, q) => s + q[i], 0) / a.length / 2), c = rgb(m);
+        const mat = q => { let n = phap(q[0], q[1], q[2]); if (n.reduce((s, v, i) => s + v * (q[0][i] - G3[i]), 0) < 0) { q = [...q].reverse(); n = n.map(v => -v); } q = q.map(([x, y, z]) => [x, y, z + PHO]); for (let j = 1; j + 1 < q.length; j++) tam(q[0], q[j], q[j + 1], n[2] < -.5 ? c.map(v => v * .62) : c, n); };
+        mat(a); mat(b); a.forEach((A, j) => { const k = (j + 1) % a.length; mat([A, a[k], b[k], b[j]]); }); } return; }
       const t = w ? rgb(w) : T[i * 7 % T.length], m = rgb(MAI_DO[mau]), z1 = PHO + h, n = p.length; let dai = 0, ux = 1, uy = 0;
       p.forEach(([x, y], j) => { const [a, b] = p[(j + 1) % n], l = Math.hypot(a - x, b - y); if (l > dai) { dai = l; ux = (a - x) / l; uy = (b - y) / l; } });
       const ngang = p.map(([x, y]) => -uy * x + ux * y), v0 = Math.min(...ngang), v1 = Math.max(...ngang), vg = (v0 + v1) / 2, cao = g ? Math.min(70, (v1 - v0) * .24) : 0, z = v => z1 + cao * (1 - Math.abs(v - vg) / ((v1 - v0) / 2));
@@ -133,7 +140,7 @@ export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, H
     bien.forEach((e, i) => {
       const X = i % cot * O, Y = Math.floor(i / cot) * C; b.fillStyle = '#17479e'; b.fillRect(X, Y, O, C); b.strokeStyle = '#fff'; b.lineWidth = 4; b.strokeRect(X + 5, Y + 5, O - 10, C - 10); b.fillStyle = '#fff'; b.fillText(e.so, X + O / 2, Y + C / 2 + 3);
       const [ax, ay, bx, by] = e.mt, l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, tx = e.p.reduce((s, q) => s + q[0], 0) / e.p.length - (ax + bx) / 2, ty = e.p.reduce((s, q) => s + q[1], 0) / e.p.length - (ay + by) / 2, d = -uy * tx + ux * ty > 0 ? 1 : -1;
-      const vx = ux * d, vy = uy * d, nx = vy * 1.5, ny = -vx * 1.5, mx = (ax + bx) / 2 + nx, my = (ay + by) / 2 + ny, z = PHO + 118;   // (vx, vy) : từ trái sang phải khi đứng ngoài phố nhìn vào
+      const vx = ux * d, vy = uy * d, no = 1.5 + (e.bz ? e.bz[1] : 0), nx = vy * no, ny = -vx * no, mx = (ax + bx) / 2 + nx, my = (ay + by) / 2 + ny, z = PHO + (e.bz ? e.bz[0] : 118);   // (vx, vy) : từ trái sang phải khi đứng ngoài phố nhìn vào
       const q = [[-24, 0], [24, 0], [24, 24], [-24, 24]].map(([s, h]) => [mx + vx * s, z + h, -(my + vy * s)]), uv = [[X, Y + C], [X + O, Y + C], [X + O, Y], [X, Y]].map(([s, h]) => [s / cv.width, 1 - h / cv.height]);
       for (const k of [0, 1, 2, 0, 2, 3]) { p.push(...q[k]); u.push(...uv[k]); }
     });
