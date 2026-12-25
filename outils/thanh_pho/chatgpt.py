@@ -1,7 +1,7 @@
 """Mặt tiền do ChatGPT (ImageGen) vẽ lại theo ảnh đường phố, anh LE để trong Dropbox Jeu_web/anh_chatgpt → v37/nha/anh2.webp, anh2.js (tờ ảnh thứ hai, có chỗ trong suốt).
 python3 chatgpt.py <v37/nha/> [xem.png]      ảnh nguồn đã cắt lề nằm sẵn trong tu_lieu_cg/ ; thêm ảnh mới : python3 chatgpt.py nhap <thư mục anh_chatgpt> tên_file=mã …
 Mỗi mặt tiền cắt theo tầng ; ghép sẵn mép sàn + lan can thành một tấm cho mặt trước ban công."""
-import sys,os,json,numpy as np
+import sys,os,json,math,numpy as np
 from PIL import Image
 from scipy import ndimage as N
 KHO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg')
@@ -50,13 +50,45 @@ def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát 
   a=np.asarray(I).copy(); m=a[:,:,3]>128; t=a[:,:,:3].min(-1)>205; h,w=m.shape
   for _ in range(14): m&=~(t&N.binary_dilation(~m)&(np.arange(w)>w*.03)&(np.arange(w)<w*.97)&(np.arange(h)[:,None]<h*.84))
   a[:,:,3]=m*255; return Image.fromarray(a)
+from sua_chu import sua_chu
+def hang(H,i): n=len(H['cao']); c=H['cat']; return H['hang'][i] if 'hang' in H else (c[n-i],c[n-i+1])   # hàng điểm ảnh [trên, dưới] của tầng i (0 = trệt) ; hang : ghi riêng từng tầng khi ảnh thiếu hoặc thừa tầng
+def tach_bien(ma,H,I,GOC):   # biển, bạt vẽ trên ảnh : cắt ra thành tấm riêng để dựng khối, chỗ cũ trên tường tô màu tường (có ảnh nhà trống _trong thì dùng ảnh đó)
+  BB={}; c=H['cat']; cao=H['cao']; n=len(cao); P=1.4*H.get('dpm',DPM); W=I.width; x0=H.get('cat_x',(0,))[0]; k='cg_'+ma
+  def z(y):   # hàng điểm ảnh → độ cao trên nền nhà (m)
+    q=0
+    for i in range(n):
+      b,a=hang(H,i)
+      if y>=b or i==n-1: return q+(a-y)/(a-b)*cao[i]
+      q+=cao[i]
+  sx=lambda x:round((x-x0)/W*H['rong'],3); tb=lambda J:'#%02x%02x%02x'%tuple(np.median(np.asarray(J.convert('RGB')).reshape(-1,3),0).astype(int))
+  def luu(t,J,w,h): E[t]=J.resize((max(8,round(w*P)),max(8,round(h*P))),Image.LANCZOS)
+  trong=os.path.exists(f'{KHO}/{ma}_trong.webp'); xoa=[]   # _trong : cùng nhà, không mái bạt ; chỉ lấy phần nằm sau biển, bạt (chỗ khác giữ ảnh có đủ đồ thật)
+  for i,B in enumerate(H.get('bien',[])):   # (x0,y0,x1,y1, cách tường, dày[, (x0,y0,x1,y1) chỗ đặt])
+    q=B[6] if len(B)>6 else B[:4]; J=GOC.crop(B[:4]); s=[sx(q[0]),sx(q[2])]; h=[round(z(q[3]),3),round(z(q[1]),3)]; luu(f'{k}_b{i}',J,s[1]-s[0],h[1]-h[0]); BB.setdefault('bia',[]).append({'a':f'{k}_b{i}','s':s,'z':h,'o':B[4],'d':B[5],'m':tb(J)}); xoa.append((B[:4],1))
+  for i,M in enumerate(H.get('bat',[])):   # (x0,y0,x1,y1, hàng gãy giữa mặt mái và diềm, nhô ra)
+    a,y0,b,y1,yv,ra=M; s=[sx(a),sx(b)]; g=round((b-a)*.035); J=GOC.crop((a+g,y0,b-g,yv)); z1=z(y0); sut=max(z1-z(yv),ra*.35); t={'a':f'{k}_m{i}','s':s,'z':round(z1,3),'sut':round(sut,3),'ra':ra,'m':tb(J)}; luu(t['a'],J,s[1]-s[0],math.hypot(sut,ra))
+    if y1-yv>6: t['r']=f'{k}_r{i}'; t['h']=round(z(yv)-z(y1),3); luu(t['r'],GOC.crop((a+4,yv,b-4,y1)),s[1]-s[0],t['h'])
+    BB.setdefault('bam',[]).append(t); xoa.append(((a,y0,b,y1),.62))
+  xoa+=[(o,1) for o in H.get('xoa',[])]
+  if xoa:
+    a=np.asarray(I).copy(); mau=np.array([int(H['mau'][j:j+2],16) for j in(1,3,5)]); r=np.random.default_rng(5); T=np.asarray(mo(ma+'_trong').resize(GOC.size,Image.LANCZOS)) if trong else None
+    for (u,y0,v,y1),sang in xoa:
+      e,f=max(0,u-x0),min(W,v-x0)
+      if f<=e: continue
+      if trong: a[y0:y1,e:f]=T[y0:y1,e+x0:f+x0]
+      else: a[y0:y1,e:f,:3]=np.clip(mau*sang+r.normal(0,3,(y1-y0,f-e,1)),0,255)
+      a[y0:y1,e:f,3]=255
+    I=Image.fromarray(a)
+  return I,BB
 for ma,H in NHA.items():
-  I=mo(ma+'_tuong'); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
+  I=mo(ma+'_tuong')
+  if 'cat_x' in H: I=I.crop((H['cat_x'][0],0,H['cat_x'][1],I.height))
+  GOC=sua_chu(ma,mo(ma+'_tuong')); I,BB=tach_bien(ma,H,I,GOC); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
   if 'lcm' in H: f,hl,g,hd=H['lcm']; E[k+'_dinh']=ghep(W,round((hl+hd)*DPM),(mo(f),0,0,W,round(hl*DPM)),(mo(g),0,round(hl*DPM)-2,W,round(hd*DPM)))   # lan can trên sân thượng
   elif H['dinh']: E[k+'_dinh']=tam(c[0],c[1],H['dinh'])
   l=[]; nen=Image.new('RGBA',I.size,H['mau']); nen.alpha_composite(I)   # thân nhà : chỗ trong suốt lấy màu tường
   for i in range(n):
-    ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=tam(c[n-i],c[n-i+1],H['cao'][i],nen)
+    ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=tam(*hang(H,i),H['cao'][i],nen)
     if not i: continue
     B=H['l'][i-1]; t={'k':'tuong','anh':ten}
     if B: t.update(ra=B['ra'],vien=['son',B['vien']])
@@ -71,7 +103,7 @@ for ma,H in NHA.items():
         E[t0]=ghep(w,round((hl+hd)*DPM),*ds); MAU[t0]=t1
       t['lca']={'a':t0,'z':-hd,'cao':round(hl+hd,2),**({'s':s} if s else {}),**({'song':B['song']} if 'song' in B else {})}
     l.append(t)
-  MAU[k]=[H['ten']+', Quang Trung (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+', Quang Trung (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 def xep(D,cao_max):   # xếp các ảnh vào tờ, từ cao xuống thấp ; hết chỗ thì mở tờ mới
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0

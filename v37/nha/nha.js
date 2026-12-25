@@ -44,6 +44,7 @@ export function moKhoi(sang) {
     // chữ : để vào danh sách, vẽ chung một tờ (xem veChu)
     viet(A, B, D, E, t) { C.push({ q: [A, B, D, E].map(q => b.ra(...q)), w: Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), h: Math.hypot(E[0] - A[0], E[1] - A[1], E[2] - A[2]), ...t }); },
     // ảnh chụp nguyên màu : vào danh sách, vẽ chung một lần (xem veAnh) ; n = lặp ngang mấy lần, lật xen kẽ
+    hinh4(G, ten, sm = 1) { const u = G[1].map((v, i) => v - G[0][i]), v = G[3].map((v, i) => v - G[0][i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(b.rs[0] * n[0] / L + b.ro[0] * n[2] / L, n[1] / L, b.rs[2] * n[0] / L + b.ro[2] * n[2] / L).map(q => q * sm); b.anh.push({ ten, lat: 0, q: G.map(q => b.ra(...q)), S: G.map(() => S) }); },   // tấm ảnh nghiêng (mái bạt)
     hinh(s0, s1, z0, z1, o, ten, n = 1) { const S = sang(b.ro[0], 0, b.ro[2]); for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, e = s0 + (s1 - s0) * (i + 1) / n, G = [[a, z0, o], [e, z0, o], [e, z1, o], [a, z1, o]]; b.anh.push({ ten, lat: i & 1, q: G.map(q => b.ra(...q)), S: G.map(q => { const k = b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1); return S.map(v => v * k); }) }); } },
     // tường có lỗ : lo = [[s0, s1, z0, z1]…]
     tuong(s0, s1, z0, z1, o, m, lo = [], day = .18) {
@@ -354,6 +355,16 @@ function bayHang(b, k, w, lui) {
   }
 }
 
+// ---- biển hiệu, mái bạt dựng khối, mặt ngoài là ảnh thật. B = {a ảnh, s [từ, đến] m, z [dưới, trên] m, o cách tường, d dày, m màu cạnh}
+// M = {a ảnh mặt mái, r ảnh diềm, s, z mép trên, sut phần dốc, h cao diềm, ra, m màu cạnh}
+function bienAnh(b, B, zn) { if (!ANH[B.a]) return; const [s0, s1] = B.s, z0 = zn + B.z[0], z1 = zn + B.z[1], o = B.o || 0, d = B.d || .15; if (B.m) b.hop(s0, s1, z0, z1, o, o + d, ['son', B.m]); b.hinh(s0, s1, z0, z1, o + d + .012, B.a); }
+function maiAnh(b, M, zn) {
+  if (!ANH[M.a]) return; const [s0, s1] = M.s, z1 = zn + M.z, z0 = z1 - M.sut, o1 = M.ra, day = M.h || .08, m = ['son', M.m || '#8a8a86'];
+  b.hinh4([[s0, z0, o1], [s1, z0, o1], [s1, z1, .02], [s0, z1, .02]], M.a); b.mat([s0, z1 - .03, .02], [s1, z1 - .03, .02], [s1, z0 - .03, o1], [s0, z0 - .03, o1], m, null, .6);
+  if (M.r) { b.hinh4([[s0, z0 - day, o1 + .01], [s1, z0 - day, o1 + .01], [s1, z0, o1 + .01], [s0, z0, o1 + .01]], M.r); b.mat([s1, z0 - day, o1 - .01], [s0, z0 - day, o1 - .01], [s0, z0, o1 - .01], [s1, z0, o1 - .01], m, null, .7); } else b.hop(s0, s1, z0 - .07, z0 + .01, o1 - .06, o1 + .01, m, '');
+  for (const s of [s0 + .06, s1 - .06]) b.mat([s - .015, z0 - .5, .02], [s + .015, z0 - .5, .02], [s + .015, z0 - .03, o1 - .04], [s - .015, z0 - .03, o1 - .04], ['son', '#77777a']);
+}
+
 // ---- tầng trệt
 const HANG = [['#e6dcc8', '#b0503c'], ['#d8e0e4', '#4a7aa8'], ['#ecd9a0', '#4f8a58'], ['#e4c4c8', '#5a4a78']];
 function trem(b, N, w, H, zn, tren) {
@@ -535,6 +546,7 @@ export function dungNha(b, N, { w, sau = 12, than }) {
   const chiaTren = PH?.some(p => p.l || p.mau), LF = i => L[i] || L[L.length - 1] || { k: 'tuong' };
   let z = zn + h[0]; for (let i = 1; i < h.length; i++) { b.toi = null; b.k = 1; b.tangZ = [z, z + h[i]]; const F = LF(i - 1); if (chiaTren) chia((p, W) => tang(b, { ...N, mau: p.mau || N.mau }, p.l?.[i - 1] || F, W, z, h[i], i, L[i] && (p.l?.[i] || L[i]))); else tang(b, N, F, w, z, h[i], i, L[i]); z += h[i]; }
   if (N.khung) veKhung(b, N, w, zn + h[0], Z);
+  if (N.bia || N.bam) { const g = b.goc; b.goc = goc; b.toi = null; b.k = 1; (N.bam || []).forEach(M => maiAnh(b, M, zn)); (N.bia || []).forEach(B => bienAnh(b, B, zn)); b.goc = g; }
   if (PH?.some(p => p.nhon)) chia((p, W) => p.nhon && maiChe(b, { k: 'chop', m: p.nhon === 1 ? N.mai?.m || '#a8503a' : p.nhon, ra: 1 }, W, Z + .3, 0)); b.vong = null;
   b.goc = goc; b.toi = null; b.k = 1; b.tangZ = [Z - .3, Z + 1.6]; const top = mai(b, N, w, Z, -oMin + lui < 1 ? 1 - lui : -oMin, 0 + lui, cat);
   const cu = tuoiNha(N, b.hat); b.doi = null; b.tangZ = null; return { cao: Z, dinh: top, tang: h, nen: zn, cu };

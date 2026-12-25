@@ -81,6 +81,8 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - wave, lead : Tripo từ hình cắt xe thật (bỏ xe nào ảnh gốc mờ, ý của người đặt hàng) ; bảng `SON` trong xe_dung.js đổi màu phần sơn đỏ cho mỗi xe ; xe_ga, xe_dap : Tripo từ chữ (đã có từ trước). Hình cắt không đưa vào kho.
 
 ## Nhà ChatGPT vẽ lại, từ đợt 3 (cg_nha.py)
+- Biển, bạt : không vẽ hai lần. `bien`, `bat` trong cg_nha.py là các ô cắt từ ảnh mặt tiền, chatgpt.py tách thành ảnh riêng, nha.js (`bienAnh`, `maiAnh`) dựng hộp lồi và mái dốc có diềm ; chỗ cũ trên tường lấy từ `<mã>_trong.webp` (ảnh không mái bạt) nếu có, không thì tô màu tường. Không đặt thêm `t1.mai` cho nhà đã có `bat`.
+- Chữ sai trên ảnh (dấu Google, địa chỉ nơi khác) : `sua_chu.py`, xem thử `python3 sua_chu.py ra.jpg Q60 …`. Tên, địa chỉ, số điện thoại không cần đúng, chỉ cần trông thật.
 - Nhập ảnh : `python3 chatgpt.py nhap <thư mục> quang_trung_10_mat_tien_sau=Q10_tuong quang_trung_10_lan_can_nen_trang=Q10_lc quang_trung_10_ban_cong_phan_dac=Q10_dac …`
 - Thêm một dòng trong `cg_nha.py` (bề rộng, các hàng cắt, cao từng tầng, ban công), rồi `python3 chatgpt.py <v37/nha> xem.jpg` : ghi anh2.webp, anh3.webp…, anh2.js (`TO_ANH2` : danh sách tờ ảnh) và mau_cg.js (mẫu nhà `cg_<mã>`, có ngay trong trang sửa nhà).
 - Trong bảng phố (quang_trung.mjs) đổi thông số nhà thành `mau('cg_<mã>', 1)`, chạy lại `node quang_trung.mjs <v37>`.

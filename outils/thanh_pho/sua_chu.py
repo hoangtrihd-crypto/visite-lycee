@@ -1,0 +1,78 @@
+"""Chữ ảnh ChatGPT vẽ sai so với ảnh khảo sát : xóa rồi viết lại đúng, chỗ nào ảnh khảo sát không đọc được thì làm mờ, không bịa.
+SUA[mã] = [việc, …] ; tọa độ (x0, y0, x1, y1) là điểm ảnh trong <mã>_tuong.webp
+('xoa', ô[, 'n' | 'p']) xóa, lấp bằng nền trên dưới ('n' : nền hai bên ; 'p' : một màu) ; ('mo', ô) làm mờ ; ('chu', ô, chữ, phông, màu[, 'trai' | 'giua']) xóa rồi viết"""
+import io,os,numpy as np
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from fontTools.ttLib import TTFont
+CHU=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../v37/nha/chu'); _p={}
+def phong(t):   # phông của trò chơi chia hai tệp (chữ thường, chữ Việt) : chọn tệp có chữ đó
+  if t not in _p:
+    _p[t]=[]
+    for q in('vietnamese','latin'):
+      f=TTFont(f'{CHU}/{t}-{q}.woff2'); f.flavor=None; b=io.BytesIO(); f.save(b); b.seek(0); _p[t].append((set(f.getBestCmap()),ImageFont.truetype(b,120)))
+  return _p[t]
+def ve_chu(s,t,mau):
+  J=Image.new('RGBA',(140*len(s)+80,300),mau+'00'); d=ImageDraw.Draw(J); x=30
+  for c in s:
+    F=next((f for m,f in phong(t) if ord(c) in m),phong(t)[1][1]); d.text((x,200),c,font=F,fill=mau+'ff',anchor='ls'); x+=F.getlength(c)
+  return J.crop(J.getchannel('A').getbbox())
+def xoa(a,o,ngang=0):
+  x0,y0,x1,y1=o; g=5; r=np.random.default_rng(x0*7+y0)
+  if ngang: A=a[y0:y1,max(0,x0-g):x0,:3].mean(1)[:,None]; B=a[y0:y1,x1:x1+g,:3].mean(1)[:,None]; k=np.linspace(0,1,x1-x0)[None,:,None]
+  else: A=a[max(0,y0-g):y0,x0:x1,:3].mean(0)[None]; B=a[y1:y1+g,x0:x1,:3].mean(0)[None]; k=np.linspace(0,1,y1-y0)[:,None,None]
+  a[y0:y1,x0:x1,:3]=np.clip(A*(1-k)+B*k+r.normal(0,2.5,(y1-y0,x1-x0,1)),0,255)
+def phang(a,o):   # nền một màu (mặt biển) : tô bằng màu chiếm nhiều nhất trong ô
+  x0,y0,x1,y1=o; q=a[y0:y1,x0:x1,:3].reshape(-1,3).astype(int); k=(q//12)@np.array([1,40,1600]); v,n=np.unique(k,return_counts=True); m=q[k==v[n.argmax()]].mean(0); r=np.random.default_rng(x0*7+y0); a[y0:y1,x0:x1,:3]=np.clip(m+r.normal(0,2.5,(y1-y0,x1-x0,1)),0,255)
+def viet(I,o,s,t,mau,can='giua'):
+  J=ve_chu(s,t,mau); w,h=o[2]-o[0],o[3]-o[1]; k=h/J.height; b=min(w,round(J.width*k)); J=J.resize((max(1,b),h),Image.LANCZOS); J.putalpha(J.getchannel('A').point(lambda v:round(v*.94))); I.alpha_composite(J,(o[0]+(0 if can=='trai' else (w-b)//2),o[1]))
+def bien32(I):   # biển sơn tường nhà 32 : nền giữ vết ố, chữ theo ảnh khảo sát
+  o=(338,108,1032,487); N=I.crop(o).convert('RGB'); a=np.asarray(N).astype(int); sat=a.max(-1)-a.min(-1); t=np.array([214,212,204]); a=np.where((sat>26)[...,None]|(a.min(-1)<165)[...,None],t,a).astype(np.uint8); I.paste(Image.fromarray(a).filter(ImageFilter.MedianFilter(15)).filter(ImageFilter.GaussianBlur(2)),o[:2])
+  viet(I,(560,140,800,205),'Xin chào!','lobster','#d0709a'); viet(I,(400,240,1000,295),'DỊCH VỤ CHUYỂN PHÁT NHANH','oswald','#3f6ea8'); viet(I,(400,322,1000,377),'DỊCH VỤ ĐƯA ĐÓN KHÁCH TẬN NƠI','oswald','#3f6ea8')
+  d=ImageDraw.Draw(I); d.polygon([(862,196),(872,176),(892,172),(910,152),(958,152),(978,172),(1000,178),(1004,196)],fill='#46505a'); d.polygon([(896,172),(913,157),(932,157),(932,172)],fill='#a9bac4'); d.polygon([(937,172),(937,157),(955,157),(970,172)],fill='#a9bac4')
+  for x in(888,976): d.ellipse((x-13,184,x+13,210),fill='#26282b'); d.ellipse((x-6,191,x+6,203),fill='#9a9ea2')
+SUA={
+ 'Q11B':[('xoa',(465,944,620,976),'p'),('chu',(41,1089,198,1108),'11B QUANG TRUNG','montserrat','#d6a856')],
+ 'Q12A':[('chu',(62,1416,166,1443),'May Skin','oswald','#26282a'),('chu',(250,1416,350,1441),'0987 689','oswald','#26282a'),('chu',(433,1414,606,1444),'12A Quang Trung','oswald','#26282a'),('chu',(68,1484,558,1510),'MAKEUP - SKINCARE - HEALTHCARE','montserrat','#35302a'),('chu',(588,1620,613,1644),'12A','oswald','#33363a')],
+ 'Q10':[('chu',(411,1120,456,1146),'GAP','slab','#20201e')],
+ 'Q15B':[('chu',(36,898,270,926),'Add: 15B Quang Trung','oswald','#2c2a26','trai'),('chu',(36,929,214,952),'Tel: 0934 255 220','oswald','#2c2a26','trai'),('chu',(530,911,750,938),'Fanpage: pingponggift','oswald','#2c2a26')],
+ 'Q17':[('chu',(12,1561,95,1580),'Quang Trung','montserrat','#dcdad2')],
+ 'Q18':[('xoa',(682,1556,740,1572))],
+ 'Q21':[('chu',(97,1199,296,1220),'CS 2: 21 Quang Trung - TPHD','montserrat','#e6bf62','trai')],
+ 'Q23':[('chu',(48,823,334,852),'Đ/C: 23 QUANG TRUNG - TPHD','oswald','#e8f2e4','trai'),('chu',(62,1085,160,1100),'QUANG TRUNG','montserrat','#eef2ea'),('mo',(44,1141,101,1154)),('mo',(728,1141,785,1154))],
+ 'Q24':[('xoa',(98,824,514,846),'p'),('chu',(98,846,508,894),'THÁI DƯƠNG','slab','#b3211f'),('mo',(70,904,490,931))],
+ 'Q25':[('mo',(40,1431,545,1454))],
+ 'Q26':[('chu',(33,1381,57,1398),'26','oswald','#f0f2f4')],
+ 'Q28A':[('mo',(455,1309,670,1328))],
+ 'Q2B':[('xoa',(50,1948,94,1986))],
+ 'Q32':[('ham',bien32),('xoa',(28,720,64,756))],
+ 'Q32B':[('chu',(24,1483,300,1510),'THẠCH DỪA - BÁN BUÔN, BÁN LẺ','oswald','#eef2ea','trai'),('mo',(18,1524,575,1546)),('xoa',(270,1275,322,1311))],
+ 'Q33':[('xoa',(704,624,806,650)),('xoa',(764,1232,862,1300),'p'),('chu',(768,1235,856,1253),'elyby.com','montserrat','#26221c','trai'),('chu',(768,1259,856,1275),'0912 666 399','montserrat','#26221c','trai'),('chu',(768,1281,856,1298),'33 Quang Trung','montserrat','#26221c','trai')],
+ 'Q34':[('xoa',(34,1454,84,1498))],
+ 'Q35E':[('xoa',(820,1205,868,1233))],
+ 'Q35G':[('chu',(50,1047,226,1080),'35G Quang Trung','montserrat','#2a2b2c','trai')],
+ 'Q35H':[('chu',(524,1231,744,1253),'35H QUANG TRUNG - TP HẢI DƯƠNG','oswald','#202224','trai'),('mo',(215,1230,305,1254)),('xoa',(632,1480,680,1512))],
+ 'Q36':[('chu',(138,883,352,904),'36 QUANG TRUNG - TPHD','oswald','#e8ecf2','trai'),('mo',(500,880,726,908)),('xoa',(3,1212,54,1259)),('chu',(12,1222,42,1249),'36','oswald','#e8ecf2')],
+ 'Q47':[('xoa',(617,684,676,716),'p')],
+ 'Q3':[('chu',(171,262,862,370),'Quang Nguyệt','chan','#a89a80'),('chu',(773,727,998,752),'Tel: 0986.702.055','montserrat','#e6e6e4','trai'),('mo',(28,826,100,870)),('mo',(24,935,98,1190))],
+ 'Q27':[('xoa',(388,844,542,876)),('xoa',(545,1300,690,1330))],
+ 'Q60':[('xoa',(1300,448,1330,458),'p'),('chu',(1119,460,1486,536),'PHÁT HÀNH SÁCH HẢI DƯƠNG','oswald','#e2c06a'),('xoa',(1115,559,1490,589),'p'),('chu',(1127,564,1322,583),'60 QUANG TRUNG - TPHD','oswald','#e6c878','trai')],
+ 'Q2':[('xoa',(808,658,926,722),'n'),('xoa',(858,712,882,868),'n')],
+}
+def sua_chu(ma,I):
+  for v in SUA.get(ma,[]):
+    if v[0]=='ham': v[1](I); continue
+    o=v[1]
+    if v[0]=='mo': I.paste(I.crop(o).filter(ImageFilter.GaussianBlur(5)),o[:2]); continue
+    a=np.asarray(I).copy(); g=4 if v[0]=='chu' else 0; O=(max(0,o[0]-g),o[1]-g,min(I.width,o[2]+g),o[3]+g); phang(a,O) if g or v[2:]==('p',) else xoa(a,O,v[2:]==('n',)); I=Image.fromarray(a)
+    if v[0]=='chu': viet(I,o,*v[2:])
+  return I
+if __name__=='__main__':   # xem thử : python3 sua_chu.py ra.jpg mã …  (trái : ảnh ChatGPT, phải : đã sửa)
+  import sys
+  K=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg'); R=[]
+  for m in sys.argv[2:]:
+    A=Image.open(f'{K}/{m}_tuong.webp').convert('RGBA'); B=sua_chu(m,A.copy()); o=[v[1] for v in SUA[m] if v[0]!='ham'] or [(0,0,A.width,A.height)]; b=(max(0,min(q[0] for q in o)-30),max(0,min(q[1] for q in o)-30),min(A.width,max(q[2] for q in o)+30),min(A.height,max(q[3] for q in o)+30)); R+=[(A.crop(b),B.crop(b))]
+  k=lambda q:min(1.4,960/q.width,420/q.height); T=Image.new('RGB',(1960,sum(round(a.height*k(a))+8 for a,_ in R)),'#555'); y=0
+  for a,b in R:
+    for i,q in enumerate((a,b)): T.paste(q.convert('RGB').resize((round(q.width*k(q)),round(q.height*k(q)))),(i*980,y))
+    y+=round(a.height*k(a))+8
+  T.save(sys.argv[1],quality=90); print(T.size)
