@@ -51,12 +51,12 @@ def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát 
   for _ in range(14): m&=~(t&N.binary_dilation(~m)&(np.arange(w)>w*.03)&(np.arange(w)<w*.97)&(np.arange(h)[:,None]<h*.84))
   a[:,:,3]=m*255; return Image.fromarray(a)
 for ma,H in NHA.items():
-  I=mo(ma+'_tuong'); W=round(H['rong']*DPM); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m:cat(I,y0,y1).resize((W,round(m*DPM)),Image.LANCZOS)
+  I=mo(ma+'_tuong'); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
   if 'lcm' in H: f,hl,g,hd=H['lcm']; E[k+'_dinh']=ghep(W,round((hl+hd)*DPM),(mo(f),0,0,W,round(hl*DPM)),(mo(g),0,round(hl*DPM)-2,W,round(hd*DPM)))   # lan can trên sân thượng
   elif H['dinh']: E[k+'_dinh']=tam(c[0],c[1],H['dinh'])
-  l=[]
+  l=[]; nen=Image.new('RGBA',I.size,H['mau']); nen.alpha_composite(I)   # thân nhà : chỗ trong suốt lấy màu tường
   for i in range(n):
-    ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=tam(c[n-i],c[n-i+1],H['cao'][i])
+    ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=tam(c[n-i],c[n-i+1],H['cao'][i],nen)
     if not i: continue
     B=H['l'][i-1]; t={'k':'tuong','anh':ten}
     if B: t.update(ra=B['ra'],vien=['son',B['vien']])
