@@ -11,4 +11,7 @@ NHA={
  'Q60':dict(ten='Nhà sách hai tầng, bạt sọc xanh',rong=10.1,mau='#e8d49a',cu=.35,cat=[0,95,545,988],cao=[3.9,3.6],dinh=.7,chan=.95,t1={'mai':bat('#2f6fb8',1.6,soc=1,m2='#f2efe6'),'do':['sach','xe_may']},l=[None]),
  'Qbiet_thu':dict(ten='Biệt thự kem viền cam, ba vòm',rong=10,mau='#efe0c4',cu=.25,t1={'do':['chau']},cat=[0,215,690,1314],cao=[4.7,4.3],dinh=1.6,chan=.5,l=[dict(lc=('Qbiet_thu_lc',1,1),dac=('Qbiet_thu_dac',60,160,.35),ra=1.2,s=[.3,.7],vien='#e2a050',song='#efe0c4')]),
  'Q47':dict(ten='Dinh thự kem, cầu thang đôi',rong=16.5,mau='#e9dcbc',cu=.3,cat=[0,132,572,1222],cao=[6.4,4.6],dinh=1.4,chan=.1,l=[None]),
+ 'Q15A':dict(ten='Tiệm hai tầng trắng, chữ vàng',rong=3,mau='#eeede9',cu=.12,cat=[0,86,841,1717],cao=[4,3.7],dinh=.4,chan=.95,l=[None]),
+ 'Q17':dict(ten='Tiệm ốp đen, kính hai tầng',rong=4.25,mau='#1f2126',cu=.05,cat=[0,367,1274,2061],cao=[4.8,5.2],dinh=2,chan=.95,l=[None]),
+ 'Q19':dict(ten='Nhà ống viền xanh, ban công con tiện',rong=4.2,mau='#dfe6d2',cu=.3,cat=[0,225,768,1480,2133],cao=[4.1,4.2,3.6],dinh=1.4,chan=.95,t1={'mai':bat('#e3c04a',1.2,soc=1,m2='#9fb0a4',z=3.55)},l=[dict(lc=('Q19_lc',1,1),dac=('Q19_dac',95,165,.28),ra=1,vien='#7f9f86',song='#e6e8e0')]*2),
 }
