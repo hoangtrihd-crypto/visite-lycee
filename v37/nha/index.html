@@ -12,14 +12,22 @@ button,select,input{font:inherit;color:inherit}button,#tren select{background:#f
 .d input[type=range]{width:132px;vertical-align:middle}.d output{display:inline-block;width:42px;text-align:right;font-variant-numeric:tabular-nums}.d input[type=color]{width:46px;height:28px;padding:0;border:1px solid #c3c9c6;border-radius:5px;background:#fff}.d input[type=checkbox]{width:20px;height:20px}
 .doi{display:flex;gap:6px;align-items:center}.nh{border-left:3px solid #dfe5ee;margin:2px 0 6px;padding-left:10px}.the{display:flex;flex-wrap:wrap;gap:4px}.the button{padding:2px 7px;min-height:28px;font-size:13px}.the select{width:auto}
 #nut{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:12px 0 10px;border-bottom:1px solid #e3e7e4;z-index:2}
+.d .hinh{width:34px;height:34px;min-height:0;padding:0;flex:none;border-radius:5px}.hinh,.o i{background-size:cover;background-repeat:no-repeat}
+#kho{width:min(980px,94vw);height:min(760px,88vh);padding:0;border:0;border-radius:10px;color:inherit}#kho::backdrop{background:#0007}#kho header{position:sticky;top:0;background:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e3e7e4;z-index:1}#kho h2{font-size:17px;margin:0}
+.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:14px 16px 24px}.o{display:block;padding:5px;text-align:left;font-size:13px;line-height:1.25}.o i{display:block;height:96px;border-radius:4px;margin-bottom:5px}.o[aria-pressed=true]{outline:3px solid #17479e}
+#mauhang{display:flex;gap:6px;width:100%}#mauhang select{flex:1;min-width:0;border:1px solid #c3c9c6;border-radius:6px;background:#fff;padding:0 6px}
 @media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:46vh 1fr}#bang{border-left:0;border-top:1px solid #d5dad7}}
 </style></head><body>
 <div id="xem"><div id="tren"><select id="nha" aria-label="Chọn nhà"></select><button id="truoc" aria-label="Nhà trước">◀</button><button id="sau" aria-label="Nhà sau">▶</button><button id="pho">Xem cả dãy</button></div><div id="tin" aria-live="polite">Đang tải…</div></div>
-<div id="bang"><div id="nut"><button id="luu" class="chinh">Lưu vào map (máy này)</button><button id="goc">Về bản gốc</button><button id="lan">Thử ngẫu nhiên</button><button id="chep">Chép thông số</button></div><div id="o"></div></div>
+<div id="bang"><div id="nut"><button id="luu" class="chinh">Lưu vào map (máy này)</button><button id="goc">Về bản gốc</button><button id="chep">Chép thông số</button><div id="mauhang"><select id="mau" aria-label="Mẫu nhà"></select><button id="lan">Tạo nhà khác</button></div></div><div id="o"></div></div>
+<dialog id="kho" aria-labelledby="khoten"><header><h2 id="khoten"></h2><button id="khodong">Đóng</button></header><div class="luoi" id="khoo"></div></dialog>
 <script type="module">
 import * as THREE from 'three';
 import { moKhoi, dungNha, vatLieu, luoiNha, veChu, veAnh } from './nha.js';
-import { KIEU, O_NHA, O_TREM, O_TANG, O_MAI } from './thu_vien.js';
+import { KIEU, VAT, O_NHA, O_TREM, O_TANG, O_MAI } from './thu_vien.js';
+import { COT_VL } from './vat_lieu.js';
+import { ANH, CO_ANH } from './anh.js';
+import { MAU, mauNha } from './mau.js';
 const $ = i => document.getElementById(i), PHO = 'hai_ba_trung', KHOA = 'lycee-nha', D = await (await fetch(PHO + '.json')).json(), GOC = new Map(D.nha.map(n => [n.ma || n.so, n])), ID = [...GOC.keys()], chep = o => JSON.parse(JSON.stringify(o));
 const docNhap = () => { try { return JSON.parse(localStorage.getItem(KHOA) || '{}'); } catch { return {}; } }; let nhap = docNhap();
 let id = ID.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : '92', N, day = false; const mo = new Set(['Nhà', 'Tầng 1']);
@@ -45,17 +53,32 @@ function dung(vua) {
 // ---- bảng thông số, tự vẽ theo danh sách ô trong thu_vien.js
 const E = (t, a = {}, ...c) => { const e = Object.assign(document.createElement(t), a); e.append(...c); return e; }; let dem = 0;
 const dong = (ten, ...c) => { const i = 'o' + dem++; const co = c[0]; if (co.matches?.('input,select')) co.id = i; return E('div', { className: 'd' }, E('label', { textContent: ten, htmlFor: i }), c.length > 1 ? E('div', { className: 'doi' }, ...c) : co); };
+// hình nhỏ của một vật liệu, lan can, bạt hoặc cửa ; bấm vào thì mở cả kho hình
+const DS_VL = Object.keys(VAT), HANG_VL = Math.ceil(DS_VL.length / COT_VL), CO_HINH = { lieu: 1, lan_can: 1, bat_che: 1, anh: 1, mat: 1, thong_gio: 1, quay: 1, chop_hoa: 1 };
+function toHinh(e, k) {
+  const i = DS_VL.indexOf(k), S = e.style; S.cssText = '';
+  if (i >= 0) { const h = Math.floor(i / COT_VL), V = VAT[k]; S.backgroundImage = 'url(vat_lieu.webp)'; S.backgroundSize = `${COT_VL * 100}% ${HANG_VL * 100}%`; S.backgroundPosition = `${i % COT_VL / (COT_VL - 1) * 100}% ${h / (HANG_VL - 1) * 100}%`; if (V[3] === 'lan_can') { S.backgroundColor = '#8fa3b3'; S.filter = 'brightness(1.3)'; } else { S.backgroundColor = V[2] || '#ffffff'; S.backgroundBlendMode = 'multiply'; S.filter = 'brightness(1.4)'; } }
+  else if (ANH[k]) { const [x, y, w, h] = ANH[k], [W, H] = CO_ANH; S.backgroundImage = 'url(anh.webp)'; S.backgroundSize = `${W / w * 100}% ${H / h * 100}%`; S.backgroundPosition = `${x / (W - w) * 100}% ${y / (H - h) * 100}%`; }
+  else { S.background = 'repeating-linear-gradient(45deg,#e3e7e4 0 6px,#f3f5f3 6px 12px)'; return false; } return true;
+}
+function moKho(loai, v, f) {
+  const O = $('khoo'); O.textContent = ''; $('khoten').textContent = 'Kho hình : bấm để chọn'; const K = Object.entries(KIEU[loai]), co = k => DS_VL.includes(k) || ANH[k];
+  for (const [k, t] of [['', 'Tự chọn'], ...K.filter(([k]) => co(k)), ...K.filter(([k]) => !co(k))]) { const i = E('i'); toHinh(i, k); O.append(E('button', { className: 'o', ariaPressed: String((v || '') === k), onclick: () => { $('kho').close(); f(k || undefined); } }, i, t + (k && !co(k) ? ' (vẽ)' : ''))); }
+  $('kho').showModal();
+}
+$('khodong').onclick = () => $('kho').close(); $('kho').onclick = v => { if (v.target === $('kho')) $('kho').close(); };
 const chon = (loai, v, f, trong = '(không)') => { const s = E('select'); if (trong) s.append(E('option', { value: '', textContent: trong })); for (const [k, t] of Object.entries(KIEU[loai])) s.append(E('option', { value: k, textContent: t })); s.value = v ?? ''; s.onchange = () => f(s.value || undefined); return s; };
+const nutHinh = (loai, v, f) => { const e = E('button', { className: 'hinh', title: 'Mở kho hình', ariaLabel: 'Mở kho hình', onclick: () => moKho(loai, v, f) }); toHinh(e, v); return e; };
 const mauO = (v, f) => { const c = E('input', { type: 'color', value: v || '#cccccc' }); c.oninput = () => f(c.value); return c; }, bat = (v, f) => { const c = E('input', { type: 'checkbox', checked: !!v }); c.onchange = () => f(c.checked); return c; };
 const gan = (o, k, v) => { if (v === undefined || v === '' || v === false) delete o[k]; else o[k] = v; dung(); };
 function oNhap(o, [k, ten, kieu, ...t]) {
   const v = o[k];
   if (kieu === 'mau') return dong(ten, mauO(v, x => { o[k] = x; b.checked = true; dung(); }), Object.assign(b0(v, x => gan(o, k, x ? '#cccccc' : undefined)))); 
   if (kieu === 'so') { const [a, z, b, m] = t, i = E('input', { type: 'range', min: a, max: z, step: b, value: v ?? m }), u = E('output', { textContent: v ?? m }); i.oninput = () => { u.textContent = i.value; gan(o, k, +i.value); }; return dong(ten, i, u); }
-  if (kieu === 'chon') return dong(ten, chon(t[0], v, x => { gan(o, k, x); veBang(); }, '(mặc định)'));
+  if (kieu === 'chon') { const f = x => { gan(o, k, x); veBang(); }, s = chon(t[0], v, f, '(mặc định)'); return CO_HINH[t[0]] ? dong(ten, s, nutHinh(t[0], v, f)) : dong(ten, s); }
   if (kieu === 'bat') return dong(ten, bat(v, x => gan(o, k, x ? 1 : undefined)));
   if (kieu === 'chu') { const i = E('input', { type: 'text', value: v || '', maxLength: 40 }); i.oninput = () => gan(o, k, i.value); return dong(ten, i); }
-  if (kieu === 'lm') { const p = Array.isArray(v) ? v : null; return dong(ten, chon(k === 'cot' ? 'cot' : 'lieu', p?.[0], x => { gan(o, k, x && [x, p?.[1] || N.mau]); veBang(); }), ...(p ? [mauO(p[1], x => { o[k] = [o[k][0], x]; dung(); })] : [])); }
+  if (kieu === 'lm') { const p = Array.isArray(v) ? v : null; return dong(ten, chon(k === 'cot' ? 'cot' : 'lieu', p?.[0], x => { gan(o, k, x && [x, p?.[1] || N.mau]); veBang(); }), ...(k === 'cot' ? [] : [nutHinh('lieu', p?.[0], x => { gan(o, k, x && [x, p?.[1] || N.mau]); veBang(); })]), ...(p ? [mauO(p[1], x => { o[k] = [o[k][0], x]; dung(); })] : [])); }
   if (kieu === 'tay') return E('div', {}, dong(ten, chon('tay_vin', v?.[0], x => { gan(o, k, x && [x, v?.[1] || '#e6e0d0', v?.[2] || .1]); veBang(); }), ...(v ? [mauO(v[1], x => { v[1] = x; dung(); })] : [])), ...(v ? [oNhap({ get d() { return v[2] ?? .1; }, set d(x) { v[2] = x; } }, ['d', 'Độ dày (m)', 'so', .03, .25, .01, .1])] : []));
   if (kieu === 'ds') { const a = v || [], h = E('div', { className: 'the' }), dat = x => { gan(o, k, x.length ? x : undefined); veBang(); }; a.forEach((x, i) => h.append(E('button', { textContent: KIEU[t[0]][x] + ' ✕', title: 'Bỏ', onclick: () => dat(a.filter((_, j) => j !== i)) }))); h.append(chon(t[0], '', x => x && dat([...a, x]), '+ thêm')); return dong(ten, h); }
   if (kieu === 'nhom_cong') return dong(ten, bat(v, x => { gan(o, k, x ? ['sat_hoa', '#1f4f42'] : undefined); veBang(); }), ...(v ? [mauO(v[1], x => { v[1] = x; dung(); })] : []));
@@ -79,7 +102,8 @@ $('nha').onchange = () => sang2($('nha').value); $('truoc').onclick = () => sang
 $('pho').onclick = () => { day = !day; $('pho').textContent = day ? 'Xem một nhà' : 'Xem cả dãy'; dung(true); };
 $('luu').onclick = () => { nhap = docNhap(); (nhap[PHO] ||= {})[id] = chep(N); try { localStorage.setItem(KHOA, JSON.stringify(nhap)); mucNha(); bao('Đã lưu trên máy này. Mở lại map v37 là thấy.'); } catch { bao('Trình duyệt không cho lưu. Bấm « Chép thông số ».'); } };
 $('goc').onclick = () => { nhap = docNhap(); if (nhap[PHO]) delete nhap[PHO][id]; try { localStorage.setItem(KHOA, JSON.stringify(nhap)); } catch { /* không lưu được thì thôi */ } sang2(id); };
-$('lan').onclick = () => { const boc = a => a[Math.floor(Math.random() * a.length)], X = () => chep(boc(D.nha)), t = 2 + Math.floor(Math.random() * 3), m = X(), l = D.nha.flatMap(n => n.l || []), F = chep(boc(l)); N = { ...(/^\d/.test(id) || GOC.get(id).so ? { so: id } : { ma: id }), t, mau: m.mau, t1: X().t1, l: Array.from({ length: t - 1 }, () => chep(Math.random() < .7 ? F : boc(l))), mai: X().mai }; veBang(); dung(true); };
+const taoMau = () => { const k = $('mau').value || Object.keys(MAU)[Math.floor(Math.random() * Object.keys(MAU).length)], M = mauNha(k, 1 + Math.floor(Math.random() * 99999)); N = JSON.parse(JSON.stringify({ ...(/^\d/.test(id) || GOC.get(id).so ? { so: id } : { ma: id }), ...M })); N.l.length = Math.min(N.l.length, N.t - 1); veBang(); dung(true); };
+$('mau').append(E('option', { value: '', textContent: 'Mẫu nhà : bất kỳ' }), ...Object.entries(MAU).map(([k, [t]]) => E('option', { value: k, textContent: t }))); $('mau').onchange = $('lan').onclick = taoMau;
 $('chep').onclick = async () => { const t = JSON.stringify(N); try { await navigator.clipboard.writeText(t); bao('Đã chép thông số. Dán vào tin nhắn gửi Claude là được.'); } catch { prompt('Chép dòng này :', t); } };
 khung(); sang2(id); window.__nha = { sang2, get N() { return N; } };
 </script></body></html>

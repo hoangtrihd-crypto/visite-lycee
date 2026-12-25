@@ -44,7 +44,11 @@ Hình thật : `v37/nha/wad.webp` (12 ô 256 × 256, thứ tự `HINH_WAD`) thay
 
 Ảnh cửa nguyên màu : `v37/nha/anh.webp` + `anh.js` (làm bằng `python3 outils/thanh_pho/anh_cua.py <rue_HaiBaTrung> v37/nha`) : 8 mặt tiền tầng trệt đúng nhà (`t1.anh`), 47 cửa. Cửa nào không ghi `anh` thì máy tự chọn ảnh cùng loại, gần màu, gần tỉ lệ (`chonAnh` trong nha.js) ; `anh: "khong"` = hình vẽ. Ảnh gốc là Google Street View, anh LE quyết định dùng ngày 25/12/2026 ; biển có số điện thoại và người thì cắt hoặc làm mờ.
 
+Thư viện vật liệu (25/12/2026) : `v37/nha/vat_lieu.webp` + `vat_lieu.js`, 107 hình (tường, gạch, gạch hoa, đá, ngói, tôn, viền sàn, lan can, bạt, chi tiết) lấy từ mọi WAD của map CS 1.6, làm bằng `python3 outils/thanh_pho/vat_lieu.py <rue_HaiBaTrung> v37/nha/`. Hình có màu tự nhiên (cột 3) được chia cho màu trung bình để nhuộm theo màu nhà ; null = giữ màu ảnh. Máy tự chọn hình theo tuổi nhà (`cu`, 0 mới → 1 mốc), màu và mã nhà (`tuChon`) ; `ve: 1` = chỉ hình vẽ, `lieu` = ép vật liệu tường. Điện thoại dùng hình nửa cỡ (`thuNho`).
+Mẫu nhà : `v37/nha/mau.js`, 15 mẫu, `mauNha(mẫu, số hạt)` luôn ra cùng một nhà với cùng số hạt ; dùng ở trang sửa nhà, sẵn để điền các phố chưa đo.
+Thông số thêm sau khi đi phố Phạm Hồng Thái trên Street View (ảnh 7/2017, từ số 58 đến 145) : bạt căng dài có cọc (`mai.k: 'cang'`), ban công quây tôn (`quay`), bạt phủ lan can (`phu`), hàng bày vỉa hè (`hang: 'vai' | 'ban' | 'rau'`). Phố Trần Hưng Đạo không có Street View của Google (chỉ vài ảnh người dùng).
+
 Thêm một phố : viết `v37/nha/<phố>.json` = {ten, truc, nha:[…]} (khóa `so` / `ma` trùng với khoi_do.json, `truc` = tim đường) rồi thêm tên tệp vào `PHO_NHA`.
 Thông số để trống = mặc định : tầng 1 cao 4,4 m, tầng trên 3,7 m (nhà 92 đo được 4,75 / 4,05 / 4,3), một bậc 16 cm. `trai` / `phai` : đứng ngoài phố nhìn vào.
-Chữ trên biển là tên chung chung, không phải tên cửa hàng thật ; không có ảnh Google nào trong kho. `xe`, `chan`, `bien` của mái (vài nhà) có ghi nhưng chưa vẽ.
+Chữ trên biển là tên chung chung, không phải tên cửa hàng thật  ; ảnh cửa trong kho : xem trên. `xe`, `chan`, `bien` của mái (vài nhà) có ghi nhưng chưa vẽ.
 Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`, chỉ máy đó thấy ; muốn mọi người thấy thì chép thông số vào hai_ba_trung.json.
