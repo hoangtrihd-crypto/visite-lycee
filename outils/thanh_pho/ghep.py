@@ -81,7 +81,9 @@ rs=[]; cnW=lui((-3072,1836)); CNL=LineString([(-3000,1836),(-3072,1836),tuple(cn
 rs.append((CNL,296.,dict(n='Phố Canh Nông',c='residential',w=296/U_,one=False)))   # đoạn từ ngõ đến Hai Bà Trưng : thẳng, đúng bề rộng của map
 # Hai Bà Trưng, đoạn Thị Sách → Trần Hưng Đạo : trục OSM lệch tới 5 m, dời các nút về giữa hai dãy mặt tiền đo trên Street View (hai_ba_trung/sv_pho.py), các phố ngang đi theo
 SUA=[((-6253,-5535),(-6379,-5686)),((-6315,-6859),(-6502,-6678)),((-6694,-8883),(-6767,-8874)),((-7032,-11743),(-7085,-11743)),
-  ((-12292,-10661),(-12400,-10631)),((-11163,-6624),(-11234,-6542))]   # hai nút cuối : Quang Trung ở Trần Hưng Đạo, Phạm Hồng Thái (quang_trung.mjs)
+  ((-12292,-10661),(-12383,-10571)),((-11163,-6624),(-11234,-6542)),
+  ((-18512,-8129),(-18486,-8075)),((-17292,-8631),(-17500,-8480)),((-16728,-6346),(-17050,-6340)),((-15290,-9466),(-15267,-9410)),((-9605,-11856),(-9573,-11783)),((-7196,-12875),(-7153,-12774)),((-5250,-13696),(-5226,-13578)),((-1902,-13964),(-1893,-13844)),((-1108,-14023),(-1100,-13913))]   # hai nút cuối : Quang Trung ở Trần Hưng Đạo, Phạm Hồng Thái (quang_trung.mjs)
+# dòng cuối : tim đường Trần Hưng Đạo dời 1,5 – 3 m lên bắc, đầu phố Tô Hiệu dời 6 m sang tây (đo trên ảnh vệ tinh, tran_hung_dao.mjs)
 def sua(c):
   c=c.copy()
   for a,b in SUA: c[np.hypot(*(c-np.array(a)).T)<25]=b
@@ -98,6 +100,7 @@ for r in B['roads']:
           k=np.clip((abs(y-1300)-(6300 if y>0 else 6664))/(3400),0,1); k=k*k*(3-2*k); c[i,0]=1450+(x-1450)*k
       return c
     l=shapely.transform(dens(l,300),nhap)
+  if 'Trần Hưng Đạo' in (r['n'] or '') and l.intersects(box(-21700,-14500,-1000,-6400)): r=dict(r,w=10.4)   # mặt đường 10,4 m, đo trên ảnh vệ tinh (tran_hung_dao.mjs)
   rs.append((l,float(r['w'])*U_,r))
 surf=shapely.union_all([l.buffer(w/2,quad_segs=4) for l,w,_ in rs]).intersection(zone)
 wk=shapely.union_all([l.buffer(w/2+(104 if r['n']=='Phố Canh Nông' else 100 if r['c'] not in('residential','living_street','unclassified') else 45),quad_segs=4) for l,w,r in rs]).intersection(zone)

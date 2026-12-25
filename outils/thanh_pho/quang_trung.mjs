@@ -1,14 +1,10 @@
-// Phố Quang Trung, đoạn Trần Hưng Đạo → Nguyễn Văn Tố, hai bên. node quang_trung.mjs <v37> : ghi nha/quang_trung.json, thêm khối và vỉa hè vào tp/khoi_do.json (chạy lại được).
+// Phố Quang Trung, đoạn Trần Hưng Đạo → Nguyễn Văn Tố, hai bên. node quang_trung.mjs <v37> : ghi nha/quang_trung.json, thêm khối và vỉa hè vào tp/khoi_do.json (chạy lại được). Phần dựng chung cho mọi phố : day_pho.mjs.
 // Thứ tự : ghep.py → do_anh.py → do_pho.py → chi_tiet.py → quang_trung.mjs → via.py → le_thanh_nghi.mjs
 // Đo : một lượt Street View (16 điểm chụp 6/2025), góc nhìn từng vách chung → vị trí dọc phố ; nơi một vách thấy từ hai điểm thì hai số đo lệch nhau dưới 0,5 m, trừ vài vách (tới 1,5 m).
 // Số nhà đọc trên biển. Kiểu nhà gần giống (số tầng, màu, ban công, mái che) ; chữ trên biển là chữ chung chung. Từ d ≈ 11900 trở lên bắc là dãy nhà v6 đã có sẵn, không vẽ lại.
-import { readFileSync, writeFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
-const V = resolve(process.argv[2]), { mauNha } = await import(pathToFileURL(V + '/nha/mau.js')), doc = f => JSON.parse(readFileSync(V + f, 'utf8')), M = 39.37;
+import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
+const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
 const TRUC = [[-12400, -10631], [-11234, -6542], [-10417, -3240], [-9487, 755], [-8992, 2510]], CACH = 280;   // tim đường (nút đã dời trong ghep.py), khoảng cách tim đường → mặt tiền
-const mau = (k, h, q = {}) => { const { w, ...N } = mauNha(k, h); return { ...N, ...q }; };
-const bc = (lc, lm, k, m, q = {}) => ({ k: 'bc', h: 'thang', ra: .9, lc, lm, cua: { k, n: 2, m }, ...q }), tuong = (k, m, q = {}) => ({ k: 'tuong', cua: { k, n: 2, m, cs: 1 }, ...q }), kinh = (m, kinhm, q = {}) => ({ k: 'kinh', h: 'phang', ra: .35, m, kinhm, ...q });
-const keo = (m, q = {}) => ({ k: 'keo', m, ...q }), cuon = (m = '#a4a8a6', q = {}) => ({ k: 'cuon', m, ...q }), cuaK = (m = '#4a4e52') => ({ k: 'kinh', m }), mo = { k: 'mo', m: '#5a4a42' }, bien = (chu, nen, m, q = {}) => ({ chu, nen, m, font: 'dam', cao: .9, ...q }), bat = (m, m2, ra = 1.4) => ({ k: 'bat', m, ra, ...(m2 ? { soc: 1, m2 } : {}) }), ton = (m, ra = 1.4) => ({ k: 'ton', m, ra });
-const son = m => ['son', m], lap = (n, f) => Array.from({ length: n }, (_, i) => f(i)), deu = (n, q = () => ({})) => lap(n, i => ({ r: 1, ...q(i) }));
 // [bên, mã hoặc số nhà, vách nam, vách bắc (đơn vị map, dọc theo tim đường), sâu (m), thông số]
 const NHA = [
   // ---- phía tây, Trần Hưng Đạo → Phạm Hồng Thái
@@ -110,24 +106,4 @@ const NHA = [
   ['E', '64D', 11682, 11865, 5.5, { t: 3, mau: '#ece8dc', cu: .35, t1: { cua: keo('#8e2f28'), tru: son('#3f6fb8'), mai: bat('#2a68c0'), bien: bien('ĐỒ SƠ SINH', '#2a68c0', '#ffffff') }, l: lap(2, () => bc('tien', '#f4f2ea', 'chop', '#8e2f28')), mai: { k: 'bang' } }]];
 const VIA = { W: [[330, 4040], [4330, 7500], [7815, 11900]], E: [[330, 4150], [4360, 11690]] };   // vỉa hè lát đến chân nhà (chừa phố ngang)
 
-const L = []; let tong = 0; for (let i = 0; i + 1 < TRUC.length; i++) { const [a, b] = [TRUC[i], TRUC[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); L.push({ a, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], d: tong, l }); tong += l; }
-const doan = d => L.find(e => d <= e.d + e.l) || L.at(-1), tron = q => q.map(v => +v.toFixed(1)), phia = { W: 1, E: -1 };
-const tim = d => { const e = doan(d); return e.a.map((v, i) => v + e.u[i] * (d - e.d)); }, huong = (d, k = 60) => { const a = tim(Math.max(0, d - k)), b = tim(Math.min(tong, d + k)), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-const diem = (d, xa, ben) => { const p = tim(d), u = huong(d), k = phia[ben] * xa; return [p[0] - u[1] * k, p[1] + u[0] * k]; };
-const D = doc('/tp/khoi_do.json'), J = doc('/tp/thanh_pho.json'); D.da = D.da.filter(e => !/^QT/.test(e.ma || '')); if (D.heQT) D.he.splice(...D.heQT);
-const da = NHA.map(([ben, ten, d0, d1, sau, N]) => {
-  const A = diem(d0, CACH, ben), B = diem(d1, CACH, ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (ben === 'E') P.reverse();
-  const so = /^\d/.test(ten) ? ten : null; N.ma = so ? 'QT' + so : ten; return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
-});
-const he = []; for (const ben of 'WE') for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, CACH + 14, ben), diem(d, CACH + 14, ben)]; if (ben === 'E') q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
-D.heQT = [D.he.length, he.length]; D.he.push(...he);
-// khối thô bị thay : nằm trong nhà mới hoặc trên vỉa hè
-const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
-const VH = []; for (let i = 0; i < he.length; i += 12) VH.push([[he[i], he[i + 1]], [he[i + 2], he[i + 3]], [he[i + 4], he[i + 5]], [he[i + 10], he[i + 11]]]); const bo = new Set(D.bo), cu = bo.size;
-for (const o of Object.values(J.cells)) for (const [x, y, w, s, a, , , ma] of o.k) {
-  if (x < -13500 || x > -7500 || y < -11500 || y > 3000) continue; let n = 0, m = 0; const c = Math.cos(a), k = Math.sin(a);
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const p = (i + .5) / 12 - .5, q = (j + .5) / 12 - .5, X = x + p * w * c - q * s * k, Y = y + p * w * k + q * s * c; if (da.some(e => trong(X, Y, e.p))) n++; else if (VH.some(e => trong(X, Y, e))) m++; }
-  if (n > 14 || m > 2) bo.add(ma); }
-D.bo = [...bo].sort(); D.da.push(...da.map(({ N, ...e }) => e)); writeFileSync(V + '/tp/khoi_do.json', JSON.stringify(D));
-writeFileSync(V + '/nha/quang_trung.json', '{"ten":"Quang Trung","truc":' + JSON.stringify(TRUC) + ',"nha":[\n' + da.map(({ N: { ma, ...N }, so }) => JSON.stringify({ ma, ...(so ? { so } : {}), ...N }).replace(/(ĐC ?: ?)[^"]*?( - )/gi, '$1Quang Trung$2')).join(',\n') + '\n]}\n');
-console.log(NHA.length, 'nhà,', da.filter(e => e.so).length, 'có số ; thay thêm', bo.size - cu, 'khối thô ; dài', Math.round(tong / M), 'm');
+dung({ ten: 'Quang Trung', tep: 'quang_trung', dau: 'QT', TRUC, CACH, NHA, VIA });
