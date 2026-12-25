@@ -2,7 +2,7 @@
 // Dữ liệu tp/thanh_pho.json do outils/thanh_pho/ghep.py làm ra (toạ độ Hammer) ; mỗi mái nhà là một khối, có mã riêng để sau này gắn ảnh.
 import * as THREE from 'three';
 import { taiCanhNong, dungCanhNong, langTru } from './canh_nong.js';
-import { moKhoi, dungNha, caoTang, vatLieu, luoiNha, veChu, veAnh } from './nha/nha.js';
+import { moKhoi, dungNha, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh } from './nha/nha.js';
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
 // phần cũ của map phải bỏ để mở đường ra : phố ngang giả, rào chắn, phông nền ở các đầu phố [x0, x1, y0, y1]
@@ -70,7 +70,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
 const MET = 39.37, PHO_NHA = ['hai_ba_trung'];
 function datNha(e, N, truc) {
-  const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
+  N = chuan(N); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
     let tot = -1; e.p.forEach((A, i) => { const B = e.p[(i + 1) % n], l = Math.hypot(B[0] - A[0], B[1] - A[1]), mx = (A[0] + B[0]) / 2 - g[0], my = (A[1] + B[1]) / 2 - g[1]; let u = (B[1] - A[1]) / l, v = (A[0] - B[0]) / l; if (u * mx + v * my < 0) { u = -u; v = -v; } const k = (u * t[0] + v * t[1]) / gan * (l < 50 ? .3 : 1); if (k > tot) { tot = k; hay = [...A, ...B]; } }); }
   let [ax, ay, bx, by] = hay; const L = Math.hypot(bx - ax, by - ay); let ux = (bx - ax) / L, uy = (by - ay) / L; if (uy * (g[0] - ax) - ux * (g[1] - ay) > 0) { [ax, ay] = [bx, by]; ux = -ux; uy = -uy; }   // đứng ngoài phố nhìn vào : A bên trái, (uy, -ux) hướng ra phố
@@ -78,7 +78,7 @@ function datNha(e, N, truc) {
   e.N = N; e.w = L / MET; e.K = { a: [ax, ay], u: [ux, uy], r: [rx, ry], than: e.p.map(T) }; const h = caoTang(N), zn = (N.t1?.bac ?? 1) * .16; e.h = (h.reduce((s, v) => s + v, zn) + .3) * MET;
   const V = (s, o) => [ax + (ux * s + rx * o) * MET, ay + (uy * s + ry * o) * MET], hopN = (s0, s1, o0, o1, z0, z1) => langTru({ p: [V(s0, o0), V(s1, o0), V(s1, o1), V(s0, o1)], z: [PHO + z0 * MET, PHO + z1 * MET] }), K = [], lui = N.t1?.lui || 0;
   if (lui) { const q = e.p.map(p => { const [s, o] = T(p); return o > -lui ? V(s, -lui) : p; }); K.push(langTru({ p: q, z: [-50, PHO + e.h] })); if (N.t1.cong) K.push(hopN(0, e.w, -.3, 0, -1, 2)); } else K.push(langTru({ p: e.p, z: [-50, PHO + e.h] }));
-  let z = zn + h[0]; (N.l || []).forEach((F, i) => { if (i + 1 >= h.length) return; if (F.k !== 'tuong') { const ra = Math.max(.08, F.ra ?? 1); K.push(hopN(0, e.w, 0, ra, z - .3, z + (F.k === 'kinh' ? h[i + 1] : 1))); } z += h[i + 1]; });
+  let z = zn + h[0]; (N.l || []).forEach((F, i) => { if (i + 1 >= h.length) return; if (F.k !== 'tuong') { const ra = Math.max(.08, F.ra ?? 1); K.push(hopN(0, e.w, -lui, -lui + ra, z - .3, z + (F.k === 'kinh' ? h[i + 1] : 1))); } z += h[i + 1]; });
   for (let i = 0, nb = N.t1?.bac ?? 1; i < nb; i++) K.push(hopN(.1, e.w - .1, -lui, -lui + .02 + (i + 1) * .27, -1, (nb - i) * .16));
   return K;
 }

@@ -40,6 +40,8 @@ const nang = new THREE.Vector3(.45, .6, .65).normalize(), sang = (x, y, z) => { 
 let xoay = -.45, len = .16, xa = 20, tamZ = 5.5, tamX = 0, cho = 0;
 document.addEventListener('nha_hinh', () => ve()); const ve = () => { if (cho) return; cho = requestAnimationFrame(() => { cho = 0; const c = Math.cos(len); cam.position.set(tamX + Math.sin(xoay) * c * xa, Math.max(.4, tamZ + Math.sin(len) * xa), Math.cos(xoay) * c * xa); cam.lookAt(tamX, tamZ, 0); r.render(canh, cam); }); };
 const khung = () => { const { clientWidth: w, clientHeight: h } = $('xem'); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ve(); }; new ResizeObserver(khung).observe($('xem'));
+// bản lưu cũ trên máy : đổi « lùi » và cổng của tầng 1 sang mục « Cả nhà lùi vào »
+const capNhat = n => { const t = n.t1 || {}; if (t.lui && !n.san) { const c = t.cong; n.san = { lui: t.lui, ...(c ? { k: c[0] === 'sat_hoa' ? 'sat_hoa' : 'sat', m: c[1], ...(c[2] ? { mt: c[2] } : {}) } : { k: 'khong' }) }; delete t.lui; delete t.cong; } for (const F of n.l || []) if (Array.isArray(F.mang)) F.mang = { m: F.mang[0], r: F.mang[1], v: 'phai' }; return n; };
 const lay = i => nhap[PHO]?.[i] || GOC.get(i);
 function dung(vua) {
   nha.children.slice().forEach(m => { m.geometry.dispose(); if (m.material !== vl) { m.material.map.dispose(); m.material.dispose(); } nha.remove(m); });
@@ -81,7 +83,6 @@ function oNhap(o, [k, ten, kieu, ...t]) {
   if (kieu === 'lm') { const p = Array.isArray(v) ? v : null; return dong(ten, chon(k === 'cot' ? 'cot' : 'lieu', p?.[0], x => { gan(o, k, x && [x, p?.[1] || N.mau]); veBang(); }), ...(k === 'cot' ? [] : [nutHinh('lieu', p?.[0], x => { gan(o, k, x && [x, p?.[1] || N.mau]); veBang(); })]), ...(p ? [mauO(p[1], x => { o[k] = [o[k][0], x]; dung(); })] : [])); }
   if (kieu === 'tay') return E('div', {}, dong(ten, chon('tay_vin', v?.[0], x => { gan(o, k, x && [x, v?.[1] || '#e6e0d0', v?.[2] || .1]); veBang(); }), ...(v ? [mauO(v[1], x => { v[1] = x; dung(); })] : [])), ...(v ? [oNhap({ get d() { return v[2] ?? .1; }, set d(x) { v[2] = x; } }, ['d', 'Độ dày (m)', 'so', .03, .25, .01, .1])] : []));
   if (kieu === 'ds') { const a = v || [], h = E('div', { className: 'the' }), dat = x => { gan(o, k, x.length ? x : undefined); veBang(); }; a.forEach((x, i) => h.append(E('button', { textContent: KIEU[t[0]][x] + ' ✕', title: 'Bỏ', onclick: () => dat(a.filter((_, j) => j !== i)) }))); h.append(chon(t[0], '', x => x && dat([...a, x]), '+ thêm')); return dong(ten, h); }
-  if (kieu === 'nhom_cong') return dong(ten, bat(v, x => { gan(o, k, x ? ['sat_hoa', '#1f4f42'] : undefined); veBang(); }), ...(v ? [mauO(v[1], x => { v[1] = x; dung(); })] : []));
   if (kieu === 'nhom') { const [ds, mac] = t, h = E('div', {}, dong(ten, bat(v, x => { gan(o, k, x ? chep(mac) : undefined); veBang(); }))); if (v) h.append(E('div', { className: 'nh' }, ...ds.map(q => oNhap(v, q)))); return h; }
   return E('div');
 }
@@ -96,7 +97,7 @@ function veBang() {
   O.append(muc('Mái', ...O_MAI.map(q => oNhap(N.mai, q)))); $('bang').scrollTop = cu;
 }
 const mucNha = () => { $('nha').textContent = ''; for (const i of ID) $('nha').append(E('option', { value: i, textContent: (/^\d/.test(i) ? 'Số ' : '') + i + (nhap[PHO]?.[i] ? ' (đã sửa)' : '') })); $('nha').value = id; };
-function sang2(i) { id = i; N = chep(lay(i)); history.replaceState(null, '', '#' + encodeURIComponent(i)); mucNha(); veBang(); dung(true); }
+function sang2(i) { id = i; N = capNhat(chep(lay(i))); history.replaceState(null, '', '#' + encodeURIComponent(i)); mucNha(); veBang(); dung(true); }
 const bao = t => { $('tin').textContent = t; };
 $('nha').onchange = () => sang2($('nha').value); $('truoc').onclick = () => sang2(ID[(ID.indexOf(id) + ID.length - 1) % ID.length]); $('sau').onclick = () => sang2(ID[(ID.indexOf(id) + 1) % ID.length]);
 $('pho').onclick = () => { day = !day; $('pho').textContent = day ? 'Xem một nhà' : 'Xem cả dãy'; dung(true); };

@@ -8,6 +8,8 @@ export function mauNha(kieu, hat = 1) {
   const cua = p => co(p) ? { k: 'keo', m: boc(['#8a7f74', '#6f7a78', '#b59a5a', '#7a4a3c', '#4f8f84']) } : { k: 'cuon', m: boc(['#a09a90', '#b9b29a', '#8f9aa0']) }, caoT = t => [so(3.9, 4.5), ...lap(t - 1, () => so(3.4, 3.8))], cay = p => co(p) ? { cay: lap(1 + Math.floor(R() * 2), () => boc(['bui', 'chau', 'bong_giay', 'leo', 'mai'])) } : {};
   const N = MAU[kieu][1]({ R, boc, cot, co, so, lap, bien, cua, cay }); N.cao ||= caoT(N.t);
   if (N.cu > .3 && co(.14)) { const F = N.l.find(F => F.k === 'bc' && F.lc !== 'khong'); if (F) F.phu = { m: boc(['#2a62b8', '#3a78c8', '#2f7a68', '#c4602c']), v: boc(['trai', 'phai']), r: so(.4, .85) }; }   // bạt phủ lan can, hay gặp ở phố Phạm Hồng Thái
+  if (co(.45)) { const v = boc(['trai', 'phai']); for (const F of N.l) if (F.k === 'bc' && /^(go|chop|go_kinh)$/.test(F.cua?.k) && F.cua.n === 2) { F.cua = { ...F.cua, n: 1, v }; F.cuaso = { n: 1, ...(co(.3) ? { hoa: 1 } : {}) }; } }   // cửa đi một bên, cửa sổ một bên
+  if (/phap|hai_tang_ngoi|tan_co_dien|mot_tang/.test(kieu) && co(.35)) N.san = { lui: so(2, 4, 1), k: boc(['sat_hoa', 'sat', 'l_hoavang', 'l_vomtrang', 'ton']), m: boc(['#1f4f42', '#2a2a2c', '#e4e4de', '#3a4f7a']), rao: boc(['sat', 'sat', 'kin', 'tien']), mai: co(.3) ? 1 : 0 };
   return N;
 }
 const them = (o, ...k) => Object.assign(o, ...k);
