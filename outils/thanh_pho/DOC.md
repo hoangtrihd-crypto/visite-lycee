@@ -58,3 +58,11 @@ Thêm một phố : viết `v37/nha/<phố>.json` = {ten, truc, nha:[…]} (khó
 Thông số để trống = mặc định : tầng 1 cao 4,4 m, tầng trên 3,7 m (nhà 92 đo được 4,75 / 4,05 / 4,3), một bậc 16 cm. `trai` / `phai` : đứng ngoài phố nhìn vào.
 Chữ trên biển là tên chung chung, không phải tên cửa hàng thật  ; ảnh cửa trong kho : xem trên. `xe`, `chan`, `bien` của mái (vài nhà) có ghi nhưng chưa vẽ.
 Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`, chỉ máy đó thấy ; muốn mọi người thấy thì chép thông số vào hai_ba_trung.json.
+
+## Biển hiệu, đồ ngoài vỉa hè, lòng đường (2026-12-25)
+- `v37/nha/bien.js` : phông có dấu tiếng Việt (`v37/nha/chu/`, giấy phép OFL), 14 bảng màu, 24 nghề. Biển có `chu`, `tren`, `phu`, `chan` (dải địa chỉ), `m mt mc nen nc vc khung bong hinh font`, thêm `led`. Biển chỉ ghi `chu` + hai màu thì `lamDay()` tự thêm dòng hợp nghề (`tho: 1` = giữ đơn giản). `bienNgau(hạt, số nhà)` = cả bộ biển đặt ra. Tên tiệm đặt chung chung, không số điện thoại.
+- `v37/nha/do_dac.js` : 25 món để ngoài (`t1.do = ['xe_may', …]`, `['khong']` = không để gì). Để trống thì `doNgau()` chọn theo nghề. `N.he` = bề rộng vỉa hè (v37 tự đo) : hẹp thì xe dựng dọc gờ, quầy to bị bỏ.
+- Lam chắn nắng `F.lam = {k, v, r, m, d, s, ca}`, thanh ngang trên ban công `F.gian`, lô gia `F.lui`, ảnh cả tầng `F.anh` (tg_…), khung mặt tiền `N.khung`, mái `khung`.
+- `via.py <v37/tp/>` (sau ghep.py, do_anh.py, do_pho.py) → `via.json` : vỉa hè đã trừ lòng đường, gờ bó vỉa, chỗ trồng cây. `v37/via_he.js` vẽ : gạch con sâu, đá bó vỉa vát, rãnh nước, nhựa đường, 3 loại cây (InstancedMesh, thấy trong 230 m). Vỉa hè cao hơn đường 10 cm, có va chạm.
+- Phố đã xem trên Street View để làm thư viện (không đi lại) : Lê Thanh Nghị, Trần Cảnh, Hoàng Ngân, Tự Đông, Phạm Ngũ Lão, Nguyễn Chí Thanh, Nhữ Đình Hiền, Ngô Quyền, Nguyễn Lương Bằng, Quyết Thắng, Phạm Hồng Thái.
+- Vữa, sơn (v_*) : `vat_lieu.py` bớt màu của ảnh gốc, để mảng bong không thành xanh tím khi nhuộm màu khác.

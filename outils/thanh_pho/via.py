@@ -1,0 +1,54 @@
+"""Vỉa hè, gờ bó vỉa và chỗ trồng cây cho v37, tính từ thanh_pho.json và khoi_do.json (chạy lại sau ghep.py, do_anh.py, do_pho.py).
+python3 -I via.py <v37/tp/>   →  via.json : he (tam giác vỉa hè theo ô), bo (gờ : đường gấp khúc, vỉa hè bên trái), cay ([x, y, loại, hạt])"""
+import json,math,sys,os,collections,numpy as np,shapely
+from shapely.geometry import Polygon,LineString,Point,box
+from shapely import STRtree
+O=sys.argv[1]; J=json.load(open(O+'/thanh_pho.json')); D=json.load(open(O+'/khoi_do.json')); O_=J['o']; GO=9; NHO=3072   # GO : bề ngang mặt vát của gờ ; NHO : cạnh ô nhỏ khi cắt tam giác (va chạm tìm nhanh)
+def hop(v):
+  t=shapely.polygons(np.array(v,float).reshape(-1,3,2)); return shapely.union_all(t[shapely.area(t)>1],grid_size=.5).buffer(2,join_style='mitre').buffer(-2,join_style='mitre')
+road=hop(sum((c['r'] for c in J['cells'].values()),[])); walk=hop(sum((c['h'] for c in J['cells'].values()),[])+D['he'])
+# chỗ nối với map trường : đầu phố Chu Văn An hở một dải 65 đơn vị (va = tam giác đường và đất lấp vào) ; hai đầu Quang Trung, mặt đường của map rộng hơn nên vỉa hè dừng ở mép
+CVA=box(-2345,-836,-2143,-764); road=road.union(CVA); walk=shapely.union_all([walk,box(-2391,-836,-2345,-764),box(-2143,-836,-2099,-764)])
+QT=shapely.union_all([Polygon([(-9200,3900),(-8000,3900),(-8000,4113),(-9200,4432)]),Polygon([(-10100,854),(-8892,533),(-8892,1100),(-10100,1100)])])
+# vòng xoay, dải phân cách : lỗ nhỏ của mặt đường cũng có gờ
+he0=walk.difference(road).difference(QT); he=shapely.union_all([p for p in he0.geoms if p.area>4000 and p.buffer(-14).area>500])
+he=he.buffer(-6,join_style='round',quad_segs=4).buffer(6,quad_segs=4)
+bien=box(*J['bien']); via=[]
+L=shapely.line_merge(road.boundary.intersection(he.buffer(3)))
+for l in getattr(L,'geoms',[L]):
+  if l.geom_type!='LineString' or l.length<60: continue
+  l=l.simplify(1.5); c=shapely.get_coordinates(l); k=len(c)//2; a,b=c[max(k-1,0)],c[max(k-1,0)+1]; m=(a+b)/2; d=(b-a)/np.hypot(*(b-a)); n=np.array([-d[1],d[0]])
+  if not he.contains(Point(m+n*6)): c=c[::-1]
+  via.append(c)
+mat=he.difference(road.buffer(GO,quad_segs=3)).simplify(1.5)
+print('gờ',len(via),'đoạn',round(sum(LineString(c).length for c in via)/39.37/1000,1),'km')
+def tri(g):
+  V=[]
+  for p in getattr(g,'geoms',[g]):
+    if p.geom_type!='Polygon' or p.area<150: continue
+    for t in shapely.constrained_delaunay_triangles(p).geoms:
+      c=shapely.get_coordinates(t)[:3]; s=(c[1,0]-c[0,0])*(c[2,1]-c[0,1])-(c[1,1]-c[0,1])*(c[2,0]-c[0,0])
+      if abs(s)<40: continue
+      V+=np.round(c if s>0 else c[::-1]).astype(int).ravel().tolist()
+  return V
+ps=list(mat.geoms); T=STRtree(ps); HE=collections.defaultdict(list); x0,y0,x1,y1=mat.bounds
+for i in range(int(x0//NHO),int(x1//NHO)+1):
+  for j in range(int(y0//NHO),int(y1//NHO)+1):
+    b=box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO); k=T.query(b,'intersects')
+    for q in k: HE[f'{i*NHO//O_},{j*NHO//O_}']+=tri(ps[q].intersection(b))
+# cây : cách gờ 1 m, cứ 8–10 m một cây ở phố có vỉa hè rộng ; tránh nhà, tránh góc phố
+nha=[]
+for c in J['cells'].values():
+  for x,y,w,d,a,*_ in c['k']:
+    s,k=math.sin(a),math.cos(a); nha.append(Polygon([(x+i*w/2*k-j*d/2*s,y+i*w/2*s+j*d/2*k) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))]))
+nha+=[Polygon(e['p']) for e in D['da']]; N=STRtree(nha); rng=np.random.default_rng(37); shapely.prepare(he); shapely.prepare(road); cay=[]
+for c in via:
+  l=LineString(c)
+  if l.length<500: continue
+  loai=int(rng.integers(3)); s=200+rng.uniform(0,200)
+  while s<l.length-180:
+    p,q=l.interpolate(s),l.interpolate(s+4); d=np.array([q.x-p.x,q.y-p.y]); d/=np.hypot(*d)+1e-9; o=np.array([p.x-d[1]*38,p.y+d[0]*38]); P=Point(o); xa=np.array([p.x-d[1]*62,p.y+d[0]*62])
+    if he.contains(P.buffer(22)) and he.contains(Point(xa)) and not len(N.query(P.buffer(46),'intersects')) and road.distance(P)>26: cay.append([round(o[0]),round(o[1]),loai if rng.random()<.8 else int(rng.integers(3)),int(rng.integers(1000))])
+    s+=rng.uniform(310,420)
+print('cây',len(cay),'tam giác vỉa hè',sum(map(len,HE.values()))//6)
+json.dump(dict(duong=tri(CVA),dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')
