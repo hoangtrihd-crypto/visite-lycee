@@ -1,6 +1,7 @@
 // v37 (anh LE) : cả thành phố Hải Dương nối liền với map trường, từ trường chạy ra được mọi phố chính và các phố nhỏ quanh trường.
 // Dữ liệu tp/thanh_pho.json do outils/thanh_pho/ghep.py làm ra (toạ độ Hammer) ; mỗi mái nhà là một khối, có mã riêng để sau này gắn ảnh.
 import * as THREE from 'three';
+import { taiCanhNong, dungCanhNong } from './canh_nong.js';
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
 // phần cũ của map phải bỏ để mở đường ra : phố ngang giả, rào chắn, phông nền ở các đầu phố [x0, x1, y0, y1]
@@ -62,21 +63,22 @@ function hop(x, y, w, d, a, z0, z1) {
 const canh = ([a, b, c, d], day, z0, z1) => hop((a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) + day, day, Math.atan2(d - b, c - a), z0, z1);
 
 export async function taiThanhPho() {
-  const r = await fetch('tp/thanh_pho.json'); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
-  const J = await r.json(), khoi = [], [bx0, by0, bx1, by1] = J.bien;
+  const [r, CN] = await Promise.all([fetch('tp/thanh_pho.json'), taiCanhNong()]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+  const J = await r.json(), khoi = [...CN.khoi], [bx0, by0, bx1, by1] = J.bien;
+  for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const e of J.chan) khoi.push(canh(e, 16, -300, 400));
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
   // mặt đất phẳng ngoài map trường (map trường giữ sàn riêng của nó) : ít khối mà rất rộng nên để riêng, lúc nào cũng xét
   const san = (x0, y0, x1, y1) => hop((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0, -400, PHO);
   const luon = [san(bx0, by0, -3526, by1), ...J.san.map(e => san(...e)), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
-  return { J, khoi, luon };
+  return { J, khoi, luon, CN };
 }
 
 const TUONG = ['#e6d8b8', '#dcc698', '#e8e4da', '#d0d8d4', '#dcbca2', '#bfccba', '#c4cfd8', '#e2cdc0', '#d4cebc', '#e0d9c0'], MAI = ['#9a4e38', '#a85f45', '#80878a', '#989c9a', '#637d73', '#6c8294', '#b0aca0', '#87482f'];
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
-export function dungThanhPho({ J }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, P }) {
+export function dungThanhPho({ J, CN }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso }) {
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom);
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
@@ -124,6 +126,8 @@ export function dungThanhPho({ J }, { DOI, world, texSeule, patchPost, HO_BO, su
       for (let s = -du; s < L; s += D2) { const b = Math.max(s, 0), e = Math.min(s + D1, L); if (e <= b) continue; const x0 = p[i] + ux * b, y0 = p[i + 1] + uy * b, x1 = p[i] + ux * e, y1 = p[i + 1] + uy * e; a.push(x0 - nx, y0 - ny, x1 - nx, y1 - ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 + nx, y1 + ny, x0 + nx, y0 + ny); }
       du = (du + L) % D2; } }
     const m = vl(new THREE.MeshBasicMaterial(), .9, -1); m.userData.mau = new THREE.Color('#d8d4c8'); phang(a, PHO + .5, m); }
+
+  for (const m of dungCanhNong(CN, vl, maxAniso)) { nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); }
 
   // tên phố đang đứng
   const DP = J.duong.map(([t, r, p]) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); } return { t, r, p, x0, y0, x1, y1 }; });

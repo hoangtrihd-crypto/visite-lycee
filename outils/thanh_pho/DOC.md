@@ -9,3 +9,8 @@ Thứ tự: `get2.py` (Overture 2026-12-16 : đường, nước, mái nhà), `zo
 Hai Bà Trưng thật ở x ≈ -5650. Dãy nhà v6 (Canh Nông → Quang Trung → Nguyễn Văn Tố) từng đặt nhầm ngay sau ngõ.
 1. `doi.py <repo> <v37/tp/>` : chọn tam giác, khối va chạm, cây của dãy nhà v6 và phép quay + dời → doi.json ; trò chơi dời chúng khi tải (`doiHinh`, `doiKhoi` trong v37/thanh_pho.js, `lui` trong xe.js).
 2. `ghep.py <repo> <v37/tp/>` : đổi thành phố sang toạ độ Hammer, chỉ nắn vài mét ở các mối nối (CT), cắt bỏ phần map đã có, không cho đường nào nằm trong hồ, tính nước, tường chặn bờ nước, « lưng » cho nhà của map cũ → thanh_pho.json.
+
+## Nhà vẽ từng căn : Canh Nông, đoạn Hai Bà Trưng → ngõ cạnh trường (v37)
+`python3 nha_canh_nong.py <repo> <v37/tp/> <cstrike/>` (cần `pip install embreex trimesh shapely` ; khoảng 15 giây, chạy sau ghep.py).
+33 nhà (17 phía bắc, 16 phía nam), vẽ bằng bộ công cụ của v5/v6, xuất thành lưới riêng `tp/canh_nong*` do `v37/canh_nong.js` đọc.
+`canh_nong.json` giữ `bo` = mã các khối thô được thay ; các mã này vẫn còn trong ma_khoi.json và thanh_pho.json, trò chơi chỉ không vẽ chúng.

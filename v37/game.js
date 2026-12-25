@@ -725,7 +725,7 @@ function majVisibles() {
   // v31 : mặt hồ không chìm vào sương (trước đây mép nước bên kia thành một vệt trắng) : bờ bên kia là ảnh thật, đã có sẵn sương
   for (const e of EAUX) { e.material.uniforms.uFogN.value = 40000; e.material.uniforms.uFogF.value = 90000; }
 }
-const TP = await tpHen, TPh = dungThanhPho(TP, { DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(FIXED_H ?? 7), camPos, PERF, scene });   // v37
+const TP = await tpHen, TPh = dungThanhPho(TP, { DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(FIXED_H ?? 7), camPos, PERF, scene, maxAniso });   // v37
 addEventListener('frame', majVisibles);
 addEventListener('frame', () => { for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
 
