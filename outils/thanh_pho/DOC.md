@@ -19,3 +19,8 @@ Hai Bà Trưng thật ở x ≈ -5650. Dãy nhà v6 (Canh Nông → Quang Trung 
 `python3 do_anh.py <repo> o_pho/<ô phố>.json <v37/tp/khoi_do.json>` (vài giây, chạy sau ghep.py). Mỗi nhà là một đa giác lồi, có số tầng, màu mái, màu tường.
 Theo lời anh LE : ảnh vệ tinh chụp chéo nên mái nhà cao bị lệch xa đường ; nhà mặt phố được dời nguyên khối cho mặt tiền thẳng hàng, song song với phố, thò thụt tối đa 20 cm.
 Bề rộng vỉa hè và số tầng áng chừng theo Street View (chỉ nhìn, không lấy ảnh). `bo` = mã các khối thô được thay, mã vẫn giữ trong ma_khoi.json.
+
+### Đếm nhà bằng Street View (dãy `day` trong o_pho/*.json)
+Ảnh vệ tinh hay làm dính hai nhà vào nhau hoặc bỏ sót nhà bị bóng che. Vì vậy mỗi dãy mặt phố phải được đi đếm trên Street View : số nhà (biển xanh), số tầng, màu.
+`sv_tuong.py` ghi điểm ảnh của từng vách chung nhìn từ nhiều điểm chụp rồi giao hội ra bề ngang (Hai Bà Trưng 86 → 114 : 15 nhà, 3,7 – 5,0 m, sai số vài chục cm).
+Nhà có `so` = số nhà thật, có biển trên mặt tiền ; nhà có `ma` (N…) = mã tạm, mới đo trên ảnh vệ tinh, chưa đi đếm.

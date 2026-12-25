@@ -126,7 +126,18 @@ export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, H
       q.forEach((A, j) => { const B = q[(j + 1) % q.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; G.mat4([A[0], A[1], PHO - 12], [B[0], B[1], PHO - 12], [B[0], B[1], B[2]], [A[0], A[1], A[2]], t, [(B[1] - A[1]) / l, (A[0] - B[0]) / l, 0]); });
       for (const ben of g ? [q.filter(e => e[3] >= vg - .01), q.filter(e => e[3] <= vg + .01)] : [q]) for (let j = 1; j + 1 < ben.length; j++) { const n3 = phap(ben[0], ben[j], ben[j + 1]); tam(ben[0].slice(0, 3), ben[j].slice(0, 3), ben[j + 1].slice(0, 3), m, n3); }
     });
-    G.xong(); }
+    G.xong();
+    // biển số nhà xanh trên mặt tiền : một tấm ảnh chung cho cả dãy
+    const bien = DO.da.filter(e => e.mt), O = 128, C = 64, cot = 8, cv = document.createElement('canvas'); cv.width = O * cot; cv.height = C * Math.ceil(bien.length / cot);
+    const b = cv.getContext('2d'), p = [], u = []; b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = '700 46px sans-serif';
+    bien.forEach((e, i) => {
+      const X = i % cot * O, Y = Math.floor(i / cot) * C; b.fillStyle = '#17479e'; b.fillRect(X, Y, O, C); b.strokeStyle = '#fff'; b.lineWidth = 4; b.strokeRect(X + 5, Y + 5, O - 10, C - 10); b.fillStyle = '#fff'; b.fillText(e.so, X + O / 2, Y + C / 2 + 3);
+      const [ax, ay, bx, by] = e.mt, l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, tx = e.p.reduce((s, q) => s + q[0], 0) / e.p.length - (ax + bx) / 2, ty = e.p.reduce((s, q) => s + q[1], 0) / e.p.length - (ay + by) / 2, d = -uy * tx + ux * ty > 0 ? 1 : -1;
+      const vx = ux * d, vy = uy * d, nx = vy * 1.5, ny = -vx * 1.5, mx = (ax + bx) / 2 + nx, my = (ay + by) / 2 + ny, z = PHO + 118;   // (vx, vy) : từ trái sang phải khi đứng ngoài phố nhìn vào
+      const q = [[-24, 0], [24, 0], [24, 24], [-24, 24]].map(([s, h]) => [mx + vx * s, z + h, -(my + vy * s)]), uv = [[X, Y + C], [X + O, Y + C], [X + O, Y], [X, Y]].map(([s, h]) => [s / cv.width, 1 - h / cv.height]);
+      for (const k of [0, 1, 2, 0, 2, 3]) { p.push(...q[k]); u.push(...uv[k]); }
+    });
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; if (p.length) luoi(new Float32Array(p), vl(new THREE.MeshBasicMaterial({ map: tx }), 1), new Float32Array(u)); }
   { const G = gom(), da = rgb('#a9a59a'), tr = rgb('#cfc4a4'), H = (e, z0, z1, m) => { const [a, b, c, d] = e, l = Math.hypot(c - a, d - b) || 1, n = [(d - b) / l, (a - c) / l, 0]; G.mat4([a, b, z0], [c, d, z0], [c, d, z1], [a, b, z1], m, n); G.mat4([c, d, z0], [a, b, z0], [a, b, z1], [c, d, z1], m, [-n[0], -n[1], 0]); };
     for (const e of J.bo) H(e, NUOC - 10, PHO, da);
     for (const e of J.rao) H(e, 0, PHO + 100, tr);
@@ -157,7 +168,9 @@ export function dungThanhPho({ J, CN, DO }, { DOI, world, texSeule, patchPost, H
   // k = 0 trong map trường (tầm nhìn như cũ), → 1 khi ra xa hơn 60 m : nhìn xa gấp ba, vì thành phố chỉ là khối đơn giản
   const VUNG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]], VT = [-13840, -2877, 1000, 2700], vePhep = phepDoi(DOI).ve;   // VT : dãy nhà đã lùi, tính theo toạ độ cũ
   const bang = document.getElementById('tenPho'); let luc = 0, cuTen = '';
-  const TPh = { k: 0, nhom, tenPho, J, o,
+  // tên từng nhà để đọc khi nhìn từ trên cao : số nhà thật (đã đếm trên Street View) hoặc mã tạm N…
+  const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
+  const TPh = { k: 0, nhom, tenPho, J, o, SO,
     khung(cao) {   // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));

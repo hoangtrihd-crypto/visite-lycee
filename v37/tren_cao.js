@@ -64,7 +64,7 @@ export function initTrenCao({ camera, canvas, P, EXT, TPh, trace, FX, LOIN_CAM, 
     const m = may(o), a = (sx / rong() * 2 - 1) * T2 * rong() / cao(), b = (1 - sy / cao() * 2) * T2, D = m.F.map((f, i) => f + m.R[i] * a + m.U[i] * b);
     if (D[2] > -0.05) return null; const k = (DAT - m.p[2]) / D[2]; return [m.p[0] + D[0] * k, m.p[1] + D[1] * k];
   };
-  const chieu = (m, x, y) => { const X = x - m.p[0], Y = y - m.p[1], Z = DAT - m.p[2], s = X * m.F[0] + Y * m.F[1] + Z * m.F[2]; if (s < 50) return null; const k = cao() / 2 / T2 / s; return [rong() / 2 + (X * m.R[0] + Y * m.R[1] + Z * m.R[2]) * k, cao() / 2 - (X * m.U[0] + Y * m.U[1] + Z * m.U[2]) * k]; };
+  const chieu = (m, x, y, z = DAT) => { const X = x - m.p[0], Y = y - m.p[1], Z = z - m.p[2], s = X * m.F[0] + Y * m.F[1] + Z * m.F[2]; if (s < 50) return null; const k = cao() / 2 / T2 / s; return [rong() / 2 + (X * m.R[0] + Y * m.R[1] + Z * m.R[2]) * k, cao() / 2 - (X * m.U[0] + Y * m.U[1] + Z * m.U[2]) * k]; };
   // phóng to nhưng giữ nguyên chỗ đang trỏ
   function phong(k, sx = rong() / 2, sy = cao() / 2, ngay) {
     const a = xuongDat(g, sx, sy); g.d *= k; giu(g); const b = xuongDat(g, sx, sy); if (a && b) { g.x += a[0] - b[0]; g.y += a[1] - b[1]; } giu(g); if (ngay) c = { ...g };
@@ -103,6 +103,10 @@ export function initTrenCao({ camera, canvas, P, EXT, TPh, trace, FX, LOIN_CAM, 
       for (const [ox, oy] of [[0, -20], [0, 22], [w / 2 + 14, 0], [-w / 2 - 14, 0]]) if (chiem(q[0] + ox, q[1] + oy, w + 12, 24)) { chu(s, q[0] + ox, q[1] + oy, 0, '#fff'); break; }
     };
     bang('Trường', ...TRUONG, '#d63a2e'); bang('Mình ở đây', P.pos[0], P.pos[1], '#2f7de0');
+    if (px > .07) for (const e of TPh.SO) {   // số nhà, khi đã đến gần
+      const q = chieu(m, e.x, e.y, e.z); if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) continue; ve.font = `700 ${e.that ? 14 : 11}px "Be Vietnam Pro",sans-serif`; const w = ve.measureText(e.s).width; if (!chiem(q[0], q[1], w + 8, 16)) continue;
+      if (e.that) { ve.fillStyle = '#17479e'; ve.fillRect(q[0] - w / 2 - 4, q[1] - 9, w + 8, 18); ve.fillStyle = '#fff'; ve.fillText(e.s, q[0], q[1] + 1); } else chu(e.s, q[0], q[1], 0, '#ffe9a8');
+    }
     { const q = chieu(m, ...HO); if (q && 14000 * px > 90) { ve.font = 'italic 600 14px "Be Vietnam Pro",sans-serif'; if (chiem(q[0], q[1], 120, 24)) chu('Hồ Bạch Đằng', q[0], q[1], 0, '#cfeaff'); } }
     ve.font = '600 13px "Be Vietnam Pro",sans-serif'; let so = 0;
     for (const e of DS) { if (so > (W < 620 ? 16 : 40)) break; const w = e.w ||= ve.measureText(e.ten).width; if (e.dai * px < w * 1.1) continue;
