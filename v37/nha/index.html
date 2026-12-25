@@ -24,7 +24,7 @@ button,select,input{font:inherit;color:inherit}button,#tren select{background:#f
 <script type="module">
 import * as THREE from 'three';
 import { moKhoi, dungNha, vatLieu, luoiNha, veChu, veAnh } from './nha.js';
-import { KIEU, VAT, O_NHA, O_TREM, O_TANG, O_MAI } from './thu_vien.js';
+import { KIEU, VAT, O_NHA, O_TREM, O_TANG, O_MAI, O_PHAN } from './thu_vien.js';
 import { COT_VL } from './vat_lieu.js';
 import { ANH, CO_ANH } from './anh.js';
 import { MAU, mauNha } from './mau.js';
@@ -94,6 +94,11 @@ function veBang() {
   const st = E('input', { type: 'range', min: 1, max: 7, step: 1, value: N.t }), so = E('output', { textContent: N.t }); st.oninput = () => { N.t = +st.value; so.textContent = N.t; while (N.l.length < N.t - 1) N.l.push(chep(N.l.at(-1) || TANG0)); N.l.length = N.t - 1; dung(true); veBang(); };
   O.append(muc('Nhà', dong('Mấy tầng', st, so), ...O_NHA.map(q => oNhap(N, q))), muc('Tầng 1', ...O_TREM.map(q => oNhap(N.t1, q))));
   N.l.forEach((F, i) => { const c = { get c() { return N.cao?.[i + 1] ?? 3.7; }, set c(v) { const a = N.cao || Array.from({ length: N.t }, (_, j) => j ? 3.7 : N.t1.cao || 4.4); a[i + 1] = v; N.cao = a; } }; O.append(muc('Tầng ' + (i + 2), oNhap(c, ['c', 'Chiều cao (m)', 'so', 2.6, 5, .05, 3.7]), ...O_TANG.map(q => oNhap(F, q)), i ? E('button', { textContent: 'Giống tầng dưới', onclick: () => { N.l[i] = chep(N.l[i - 1]); dung(); veBang(); } }) : '')); });
+  // chia mặt tiền : nhiều cửa hàng cạnh nhau, hoặc hai nửa khác nhau
+  const PH = N.phan || [], doi = () => { if (PH.length > 1) N.phan = PH; else delete N.phan; dung(); veBang(); }, nut = (t, f) => E('button', { textContent: t, onclick: f });
+  O.append(muc('Chia mặt tiền', E('div', { className: 'd' }, PH.length ? `${PH.length} phần, từ trái sang phải` : 'Cả nhà một mặt tiền', nut(PH.length ? '+ Thêm một phần' : 'Chia làm hai', () => { PH.push({ r: 1 }); if (PH.length < 2) PH.push({ r: 1 }); doi(); })),
+    ...PH.map((p, i) => muc('Phần ' + (i + 1), ...O_PHAN.map(q => oNhap(p, q)), dong('Tầng 1 riêng', bat(p.t1, x => { if (x) { const { bien, mai, cay, hang, cong, lui, cao, bac, ...t } = chep(N.t1); p.t1 = t; } else delete p.t1; doi(); })), ...(p.t1 ? [E('div', { className: 'nh' }, ...O_TREM.filter(q => !/^(cao|bac|cay|hang)$/.test(q[0])).map(q => oNhap(p.t1, q)))] : []),
+      ...(N.l.length ? [dong('Các tầng trên riêng', bat(p.l, x => { if (x) p.l = chep(N.l); else delete p.l; doi(); }))] : []), ...(p.l ? N.l.map((F, j) => muc(`Phần ${i + 1}, tầng ${j + 2}`, ...O_TANG.map(q => oNhap(p.l[j] ||= chep(F), q)))) : []), nut('Bỏ phần này', () => { PH.splice(i, 1); doi(); })))));
   O.append(muc('Mái', ...O_MAI.map(q => oNhap(N.mai, q)))); $('bang').scrollTop = cu;
 }
 const mucNha = () => { $('nha').textContent = ''; for (const i of ID) $('nha').append(E('option', { value: i, textContent: (/^\d/.test(i) ? 'Số ' : '') + i + (nhap[PHO]?.[i] ? ' (đã sửa)' : '') })); $('nha').value = id; };
