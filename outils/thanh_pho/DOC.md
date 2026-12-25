@@ -36,3 +36,11 @@ Phố sau : một lượt Street View duy nhất, mỗi điểm chụp cả hai 
 ### Nhà vẽ hình khối chi tiết (2026-12-25)
 `python3 chi_tiet.py <v37/tp/khoi_do.json>`, chạy sau cùng (sau `do_pho.py`), chạy lại được. Số đo từng khối ở `o_pho/nha_chi_tiet.py` (m, đo trên Street View) ; thêm nhà mới = thêm một mục vào `NHA`.
 Nhà 92 Hai Bà Trưng : sàn ban công ở 4,75 m và 8,8 m, chân mái 13,1 m, nóc 14,8 m. Bạt xanh và cục nóng máy lạnh không vẽ. Các nhà khác vẫn dùng 3,9 m + 3,3 m mỗi tầng, thấp hơn số đo ở nhà 92 (khoảng 4 – 4,8 m).
+
+### Module dựng nhà theo thông số (2026-12-25, lời anh LE : điền thông số, máy tự dựng)
+`v37/nha/nha.js` (dựng hình), `v37/nha/thu_vien.js` (các kiểu bộ phận, hình vẽ vật liệu, danh sách ô phải điền), `v37/nha/hai_ba_trung.json` (141 nhà, quan sát một lượt trên Street View), `v37/nha/index.html` (trang chọn thông số).
+Trong map, `datNha` (v37/thanh_pho.js) lấy đáy nhà và mặt tiền từ khoi_do.json, còn chiều cao, hình và va chạm lấy từ thông số ; khối cũ, tum cũ và khối chi tiết `ct` của nhà 92 không vẽ nữa.
+Thêm một phố : viết `v37/nha/<phố>.json` = {ten, truc, nha:[…]} (khóa `so` / `ma` trùng với khoi_do.json, `truc` = tim đường) rồi thêm tên tệp vào `PHO_NHA`.
+Thông số để trống = mặc định : tầng 1 cao 4,4 m, tầng trên 3,7 m (nhà 92 đo được 4,75 / 4,05 / 4,3), một bậc 16 cm. `trai` / `phai` : đứng ngoài phố nhìn vào.
+Chữ trên biển là tên chung chung, không phải tên cửa hàng thật ; không có ảnh Google nào trong kho. `xe`, `chan`, `bien` của mái (vài nhà) có ghi nhưng chưa vẽ.
+Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`, chỉ máy đó thấy ; muốn mọi người thấy thì chép thông số vào hai_ba_trung.json.

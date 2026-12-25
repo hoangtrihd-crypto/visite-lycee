@@ -32,7 +32,7 @@ for n, e in enumerate(o['nha']):
     for k in da_co:                                  # nhà góc đã vẽ ở phố ngang : thu chiều sâu
         while P.intersection(k).area > 400 and sau > 5 * U: sau -= 10; P = q(tho, sau).difference(MAT); P = max(getattr(P, 'geoms', [P]), key=lambda g: g.area).convex_hull
         if P.intersection(k).area > 400: print('CÒN ĐÈ', e.get('so') or e['ma'], round(P.intersection(k).area / U / U, 1), 'm²')
-    h = TANG1 + TANG * (e['t'] - 1); ten = {'so': e['so']} if 'so' in e else {'ma': e['ma']}
+    h = TANG1 + TANG * (e['t'] - 1); ten = {k: e[k] for k in ('so', 'ma') if k in e}
     da.append(dict(p=vong(P), h=round(h * U + n % 7 * 1.5, 1), g=e.get('g', 0), m=e['m'], w=e['w'], **ten, ph=1, **({'mt': [round(float(x), 1) for k in (P0 + v * tho, P1 + v * tho) for x in k]} if 'so' in e else {}))); khoi.append(P)
     if e.get('tum'): da.append(dict(p=vong(q(sau * .3, sau * .75)), h=round((h + 2.7) * U, 1), g=0, m='xam', w=e['w'], cua=1, ph=1))
 for i, a in enumerate(khoi):
