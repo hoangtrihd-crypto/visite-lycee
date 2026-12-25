@@ -3,18 +3,21 @@
 Làm sau khi xong đợt 4 (Quang Trung). Làm lần lượt từ trên xuống, càng nhiều càng tốt, không cần hỏi lại giữa chừng. Xong nhà nào lưu file nhà đó ngay (Claude lấy dần để lắp vào game).
 
 ## Cách làm mỗi nhà
-1. Mở link Street View. Phố này ít ảnh chính thức của Google, phần lớn là ảnh 360° của người dùng, **vị trí có thể lệch 10 đến 40 m và hướng có thể lệch**. Hãy xoay, dò tới lui để tìm đúng nhà theo mô tả (số tầng, màu tường, loại hàng và màu biển, nhà hai bên trong danh sách). Chụp vào thư mục `nguon/`, chỉ để tham khảo.
+1. Mở link Street View. Phố này ít ảnh chính thức của Google, phần lớn là ảnh 360° của người dùng, **vị trí có thể lệch 10 đến 40 m và hướng có thể lệch**. Hãy xoay, dò tới lui để tìm đúng nhà theo mô tả (số tầng, màu tường, loại hàng và màu biển (loại hàng ghi dưới đây chỉ để nhận ra nhà, không phải chữ trên biển), nhà hai bên trong danh sách). Chụp vào thư mục `nguon/`, chỉ để tham khảo.
 2. Vẽ lại mặt tiền sạch, nhìn thẳng chính diện, vuông góc, không phối cảnh, ánh sáng đều, không bóng đổ ngang, đủ từ mép vỉa hè đến đỉnh nhà, sát hai mép nhà (không có nhà bên cạnh, trời, đường, cây, dây điện, xe, người).
-3. Đúng số tầng, tỉ lệ rộng / cao, màu, loại cửa, mái che, độ cũ. Bề rộng là số đo gần đúng.
+3. Bề rộng trong danh sách là số đo gần đúng ; nếu ảnh thật cho tỉ lệ khác thì theo ảnh thật.
 
 ## File cho mỗi nhà (lưu trong thư mục `anh_chatgpt`)
 - `tran_hung_dao_<mã>_mat_tien_sau.png` : tường phía sau, KHÔNG có lan can, thấy trọn cửa ban công ; nền trong suốt.
 - `tran_hung_dao_<mã>_lan_can_nen_trang.png` : riêng một lan can nhìn thẳng, nền trắng (bỏ qua nếu không có ban công).
 - `tran_hung_dao_<mã>_ban_cong_phan_dac.png` : riêng mép sàn / phần đặc của ban công, nhìn thẳng, nền trắng (bỏ qua nếu không có).
 
-## Biển hiệu
-- Chữ chung chung (THỜI TRANG, CÀ PHÊ, ĐIỆN MÁY…). Không tên cửa hàng thật, logo, tên ngân hàng, số điện thoại, biển số xe, mặt người.
-- Đặt biển thấp hơn mép sàn ban công, để lan can không che chữ.
+## Trung thực với thực tế (quan trọng nhất)
+- Đây là di sản chung : vẽ lại Y NHƯ THẬT, càng chuẩn càng tốt, không bao giờ thay đổi, thêm, bớt hay làm đẹp.
+- Biển hiệu : chép đúng nguyên văn chữ trên biển thật (tên cửa hàng, logo, số nhà, địa chỉ, số điện thoại), đúng dấu tiếng Việt, đúng kiểu chữ, màu, cỡ và vị trí. KHÔNG dùng chữ chung chung.
+- Chữ nào không đọc được : đổi góc hoặc phóng to để đọc ; vẫn không đọc được thì để mờ đúng như ảnh, không bịa chữ, và ghi lại trong `Trang-thai.md`.
+- Giữ đúng số tầng, số cửa, vị trí cửa, tỉ lệ rộng / cao, màu, vật liệu, mái che, vết ố, hư hỏng. Phần bị cây che : xem thêm góc khác hoặc năm khác, không tự nghĩ ra ; ghi trong `Trang-thai.md` phần nào chưa chắc.
+- Chỉ bỏ những gì không thuộc ngôi nhà : cây, xe, người, dây điện, nhà bên cạnh.
 
 ## Nếu không nhìn rõ
 - Bị che quá nửa hoặc không tìm ra đúng nhà : bỏ qua, ghi mã vào `Trang-thai.md`, làm nhà tiếp theo. Không đoán.
