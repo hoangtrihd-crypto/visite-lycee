@@ -56,14 +56,23 @@ const LOAI = [
   { f: 'xe_may_kem', kieu: 'may', v: [5.5, 8] }, { f: 'xe_may_den', kieu: 'may', v: [6, 8.5] },
   { f: 'xe_dap_do', kieu: 'dap', v: [2.8, 3.8] }, { f: 'xe_dap_xanh', kieu: 'dap', v: [2.8, 3.8] },
   { f: 'o_to', kieu: 'oto', v: [6, 7.5] },
+  // 2026-12-26 : 10 xe từ ảnh phố anh LE gửi (Tripo, bánh dựng lại bằng phép quay), để trong v37/xe/
+  ...['01', '02', '04', '06', '07', '08', '09', '10', '11'].map(s => ({ f: 'xe2612_' + s, kieu: 'may', v: [5.5, 8], d: 'xe/' })),
+  { f: 'xe2612_03', kieu: 'dap', v: [2.8, 3.8], d: 'xe/' },
 ];
 const KICH = { may: [0.75, 1.95], dap: [0.6, 1.75], oto: [1.75, 4.0] };   // rộng, dài (m)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 await Promise.all(LOAI.map(async L => {
-  const g = await loader.loadAsync('../v27/xe/' + L.f + '_chay.glb');
+  const g = await loader.loadAsync((L.d || '../v27/xe/') + L.f + '_chay.glb');
   L.scene = g.scene;
   L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
 }));
+// xe chở lồng gà (ảnh 05) : anh LE muốn xe đứng yên, chân chống xuống đường, sát mép phố Thanh Niên
+loader.loadAsync('xe/xe2612_05_dung.glb').then(g => {
+  const o = g.scene; o.scale.setScalar(M); o.position.set(1364 - 344 / 2 + 26, Y_DUONG, -1150); o.rotation.y = Math.PI; o.name = 'xe_long_ga';
+  o.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
+  G.world.parent.add(o);
+}).catch(e => console.warn('xe lồng gà', e));
 
 // ---------- bóng (anh LE) : bóng mờ sát đất dưới gầm xe + bóng nắng đúng dáng xe và người ----------
 // Bóng nắng : nhìn xe từ phía mặt trời, vẽ hình đen của xe lên một ảnh nhỏ, rồi trải ảnh đó xuống mặt đường.
