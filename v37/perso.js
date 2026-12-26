@@ -9,19 +9,19 @@ import { clone as skClone } from '../lib/addons/SkeletonUtils.js';
 import { vongLap, chuanBiNhay } from './hoat_hinh.js';
 
 // v37 (anh LE) : thêm 7 người mẫu (5 bạn nam, 2 bạn nữ áo dài) + chú ; 20 000 tam giác, texture 1024, rig kiểu « tripo ».
-// base : thư mục riêng của mô hình (mặc định : base truyền vào chargerBiblio, tức ../v9/perso/)
+// base : thư mục riêng của mô hình, tính từ file perso.js này (mặc định : base truyền vào chargerBiblio, tức ../v9/perso/)
 export const MODELES = {
   garcon:  { nom: 'Nam, sơ mi trắng',        fichier: 'garcon' },
   garcon2: { nom: 'Nam, sơ mi, quần jean',   fichier: 'garcon2' },
   fille:   { nom: 'Nữ, áo dài',              fichier: 'fille' },
-  ban1:    { nom: 'Nam, sơ mi dài tay',      fichier: 'ban1', base: '../v37/perso/' },
-  ban2:    { nom: 'Nam, sơ mi caro',         fichier: 'ban2', base: '../v37/perso/' },
-  ban3:    { nom: 'Nam, áo trắng có logo',   fichier: 'ban3', base: '../v37/perso/' },
-  ban4:    { nom: 'Nam, áo sơ vin, quần đen', fichier: 'ban4', base: '../v37/perso/' },
-  ban5:    { nom: 'Nam, áo trắng, quần jean', fichier: 'ban5', base: '../v37/perso/' },
-  fille3:  { nom: 'Nữ, áo dài, đeo kính',    fichier: 'fille3', base: '../v37/perso/' },
-  fille4:  { nom: 'Nữ, áo dài, tóc dài',     fichier: 'fille4', base: '../v37/perso/' },
-  chu:     { nom: 'Chú, áo phông',           fichier: 'chu', base: '../v37/perso/' },
+  ban1:    { nom: 'Nam, sơ mi dài tay',      fichier: 'ban1', base: './perso/' },
+  ban2:    { nom: 'Nam, sơ mi caro',         fichier: 'ban2', base: './perso/' },
+  ban3:    { nom: 'Nam, áo trắng có logo',   fichier: 'ban3', base: './perso/' },
+  ban4:    { nom: 'Nam, áo sơ vin, quần đen', fichier: 'ban4', base: './perso/' },
+  ban5:    { nom: 'Nam, áo trắng, quần jean', fichier: 'ban5', base: './perso/' },
+  fille3:  { nom: 'Nữ, áo dài, đeo kính',    fichier: 'fille3', base: './perso/' },
+  fille4:  { nom: 'Nữ, áo dài, tóc dài',     fichier: 'fille4', base: './perso/' },
+  chu:     { nom: 'Chú, áo phông',           fichier: 'chu', base: './perso/' },
 };
 // v37 : danh sách cho bot (máy) chọn hình : học sinh nam, nữ, người lớn
 export const HS_NAM = ['garcon', 'garcon2', 'ban1', 'ban2', 'ban3', 'ban4', 'ban5'], NU = ['fille', 'fille3', 'fille4'], NGUOI_LON = ['chu'];
@@ -52,7 +52,7 @@ export async function chargerBiblio(base, onProg, baseClips, baseNhay, fileRepos
   let fait = 0; const total = Object.keys(MODELES).length + 1;
   const prog = () => onProg?.(++fait / total);
   await Promise.all(Object.entries(MODELES).map(async ([id, m]) => {
-    const [g, lab] = await Promise.all([L.loadAsync((m.base || base) + m.fichier + '.glb'), fetch((m.base || base) + m.fichier + '.labels.json').then(r => r.json())]);
+    const [g, lab] = await Promise.all([L.loadAsync((m.base ? new URL(m.base, import.meta.url).href : base) + m.fichier + '.glb'), fetch((m.base ? new URL(m.base, import.meta.url).href : base) + m.fichier + '.labels.json').then(r => r.json())]);
     lib.modeles[id] = prepModele(g, lab); prog();
   }));
   // v15 : đi bộ, chạy, đứng yên = vòng lặp liền mạch (hoat_hinh.js) ; nhảy = clip một lần, đã bỏ đường bay

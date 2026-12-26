@@ -2,17 +2,18 @@
 <script type="module">
 // Nướng khán giả : mỗi kiểu người ngồi ghế đẩu, 4 tư thế (nghỉ, vỗ tay mở, vỗ tay khép, giơ tay), lấy từ nhân vật của game (v30/perso.js)
 import * as THREE from 'three';
-import { chargerBiblio, construire, DEFAUT } from '../../v30/perso.js';
-import { T, xuong, tay, ngoi, xoayOs, TRAI, LEN } from '../../v30/tu_the.js';
-const lib = await chargerBiblio('../../v9/perso/', null, '../../v16/perso/');
+// v37 : 11 người mẫu (atlas 2048 = 4 × 4 ô 512)
+import { chargerBiblio, construire, DEFAUT, MODELES } from '../../v37/perso.js';
+import { T, xuong, tay, ngoi, xoayOs, TRAI, LEN } from '../../v37/tu_the.js';
+const lib = await chargerBiblio('../../v9/perso/', null, '../../v15/perso/', '../../v15/perso/');
+const bo = (ten, id, them = {}) => ({ ten, corps: id, tete: id, haut: id, bas: id, chaussures: id, taille: 1.66, ...them });
 const KIEU = [
-  { ten: 'nam1', corps: 'garcon', tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.66 },
-  { ten: 'nam2', corps: 'garcon', tete: 'garcon2', haut: 'garcon', bas: 'garcon', chaussures: 'garcon2', taille: 1.68 },
-  { ten: 'nu1', corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.56, nu: true },
-  { ten: 'nu2', corps: 'fille', tete: 'fille', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.56, nu: true },
-  { ten: 'nam3', corps: 'garcon2', tete: 'garcon2', haut: 'garcon2', bas: 'garcon2', chaussures: 'garcon2', taille: 1.66 },
+  bo('nam1', 'garcon'), bo('nam2', 'garcon', { tete: 'garcon2', chaussures: 'garcon2', taille: 1.68 }), bo('nam3', 'garcon2'),
+  bo('ban1', 'ban1', { taille: 1.68 }), bo('ban2', 'ban2'), bo('ban3', 'ban3', { taille: 1.64 }), bo('ban4', 'ban4', { taille: 1.7 }), bo('ban5', 'ban5'), bo('chu', 'chu', { taille: 1.65 }),
+  bo('nu1', 'fille', { taille: 1.56, nu: true, trang: true }), bo('nu3', 'fille3', { taille: 1.56, nu: true, trang: true }), bo('nu4', 'fille4', { taille: 1.57, nu: true, trang: true }),
+  bo('nu2', 'fille', { haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.56, nu: true }),
 ];
-const BO = ['garcon', 'garcon2', 'fille'], GHE = 0.3;
+const BO = Object.keys(MODELES), GHE = 0.3;
 const TAY = {
   nam: [[[0.35, -1, 0.12], [0.75, -0.35, -0.35]], [[0.45, -0.85, 0.25], [0.8, 0.45, -0.12]], [[0.5, -0.85, 0.12], [0.75, 0.5, -0.42]], [[0.25, 0.9, 0.45], [0.1, 1, 0.12]]],
   nu: [[[0.25, -1, 0.05], [0.9, -0.3, -0.42]], [[0.4, -0.9, 0.2], [0.8, 0.5, -0.1]], [[0.45, -0.9, 0.08], [0.75, 0.55, -0.4]], [[0.3, 0.75, 0.4], [0.15, 1, 0.05]]],
@@ -40,7 +41,7 @@ window.nuong = () => KIEU.map(k => {
     if (!t) dau0 = dau.clone().invert(); else { const mt = dau.multiply(dau0); for (let i = 0; i < ao.length; i++) if (ao[i] === 0) { v.fromArray(pos[0], i * 3).applyMatrix4(mt); v.toArray(P, i * 3); } }
     pos.push(P);
   }
-  return { ten: k.ten, pos, uv, bo, ao, idx };
+  return { ten: k.ten, trang: !!k.trang, pos, uv, bo, ao, idx };
 });
 window.anh = () => BO.map(b => { const im = lib.modeles[b].map.image, c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 512, 512); return c.toDataURL('image/png'); });
 window.sanSang = true;

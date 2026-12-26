@@ -46,7 +46,7 @@ export function taoDenTay(U, max, dung) {
   return { mesh, uGay, xep(ds) { let n = 0; for (const x of ds) if ((x.m[3] * 53) % 1 < .72 && n < max) { g.attributes.iV.array.set(x.v, n * 4); g.attributes.iM.array.set(x.m, n * 4); n++; } g.instanceCount = n; g.attributes.iV.needsUpdate = g.attributes.iM.needsUpdate = true; } };
 }
 
-export async function taoKhanGia({ renderer, scene, patch, goc = '../v33/khan_gia/', nhe = false }) {
+export async function taoKhanGia({ renderer, scene, patch, goc = new URL('./khan_gia/', import.meta.url).href, nhe = false }) {
   const [b, tex] = await Promise.all([fetch(goc + 'nguoi.bin').then(r => { if (!r.ok) throw new Error('nguoi.bin ' + r.status); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(goc + 'nguoi.jpg')]);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const lt = new Uint32Array(b, 0, 1)[0], T = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, lt))), O = 4 + lt;
@@ -150,7 +150,7 @@ export async function taoKhanGia({ renderer, scene, patch, goc = '../v33/khan_gi
     const tong = AO.reduce((a, x) => a + x[1], 0);
     NG = ds.slice(0, MAX).map((d, i) => {
       let r = rnd() * tong, c = 0xffffff; for (const [m, w] of AO) if ((r -= w) < 0) { c = m; break; }
-      const k = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4][Math.floor(rnd() * 10)]; if (k === 2) c = 0xffffff; mau.set(c);
+      const k = Math.floor(rnd() * T.kieu.length); if (T.kieu[k].trang) c = 0xffffff;   // v37 : 13 kiểu, 11 người mẫu ; áo dài luôn trắng mau.set(c);
       let y = d.yaw + (rnd() - .5) * .35; y = ((y % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
       return { p: d.p, k, v: [d.p.x, d.p.y, d.p.z, Math.floor(y * 100) + (.42 + rnd() * .14)], m: [mau.r, mau.g, mau.b, .02 + rnd() * .96], d: 0 };
     });

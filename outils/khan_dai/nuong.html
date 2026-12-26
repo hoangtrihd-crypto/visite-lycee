@@ -3,23 +3,25 @@
 // Nướng khán giả đứng hành lang (v34) : mỗi bộ quần áo × vài dáng đứng bên lan can ;
 // mỗi dáng có 4 khung : nghỉ, vỗ tay mở, vỗ tay khép, giơ tay. Đơn vị : mét, nhìn về +X, tâm lan can ở x = DX, mặt trên lan can cao R.
 import * as THREE from 'three';
-import { chargerBiblio, construire, DEFAUT } from '../../v34/perso.js';
-import { T, xuong, tay, chi, xoayOs, TRAI, LEN } from '../../v34/tu_the.js';
+// v37 : 11 người mẫu, atlas chung với khán giả ngồi (v37/khan_gia/nguoi.jpg, 4 × 4 ô)
+import { chargerBiblio, construire, DEFAUT, MODELES } from '../../v37/perso.js';
+import { T, xuong, tay, chi, xoayOs, TRAI, LEN } from '../../v37/tu_the.js';
 const lib = await chargerBiblio('../../v9/perso/', null, '../../v15/perso/', '../../v15/perso/');
 const R = 1.016, DX = 0.36;
 const g = 'garcon', g2 = 'garcon2', f = 'fille';
+const bo = (id, them = {}) => ({ corps: id, tete: id, haut: id, bas: id, chaussures: id, taille: 1.68, ...them });
+// trang : luôn áo trắng (áo dài) ; hay : thường áo trắng
 const BO_AO = {
-  nam1: { corps: g, tete: g, haut: g, bas: g, chaussures: g, taille: 1.68 },
-  nam2: { corps: g, tete: g2, haut: g, bas: g2, chaussures: g2, taille: 1.7 },
-  nam3: { corps: g2, tete: g2, haut: g2, bas: g2, chaussures: g2, taille: 1.68 },
-  nu1: { corps: f, tete: f, haut: f, bas: f, chaussures: f, taille: 1.58, nu: true },
-  nu2: { corps: f, tete: f, haut: g, bas: g, chaussures: g, taille: 1.58, nu: true },
-  nu3: { corps: f, tete: f, haut: g2, bas: g2, chaussures: g2, taille: 1.6, nu: true },
+  nam1: bo(g), nam2: bo(g, { tete: g2, bas: g2, chaussures: g2, taille: 1.7 }), nam3: bo(g2, { hay: true }),
+  ban1: bo('ban1', { hay: true }), ban2: bo('ban2'), ban3: bo('ban3', { taille: 1.66 }), ban4: bo('ban4', { taille: 1.72, hay: true }), ban5: bo('ban5'),
+  nu1: bo(f, { taille: 1.58, nu: true, trang: true }), nu4: bo('fille3', { taille: 1.58, nu: true, trang: true }), nu5: bo('fille4', { taille: 1.6, nu: true, trang: true }),
+  nu2: bo(f, { haut: g, bas: g, chaussures: g, taille: 1.58, nu: true }),
 };
 // dáng nghỉ : tua = tì hai cẳng tay ; chong = đứng thẳng chống hai bàn tay ; cam = chống cằm ; quay = tì tay, quay sang bạn bên cạnh ;
-//             sau = hàng sau, buông tay, nhìn xuống ; khoanh = hàng sau, khoanh tay
-const DANG = { nam1: ['tua', 'chong', 'sau', 'quay'], nam2: ['tua', 'cam', 'khoanh'], nam3: ['tua', 'chong', 'sau'], nu1: ['tua', 'sau'], nu2: ['tua', 'chong', 'cam', 'sau', 'quay'], nu3: ['tua', 'quay', 'khoanh'] };
-const BO = [g, g2, f];
+//             sau = hàng sau, buông tay, nhìn xuống ; khoanh = hàng sau, khoanh tay   (tổng ≤ 24 kiểu : ảnh chụp sẵn phải nhỏ hơn 4096 px)
+const DANG = { nam1: ['tua', 'chong', 'sau'], nam2: ['tua', 'cam', 'khoanh'], nam3: ['tua', 'quay'], ban1: ['tua', 'sau'], ban2: ['tua', 'chong'], ban3: ['tua', 'quay'], ban4: ['cam', 'khoanh'], ban5: ['chong', 'sau'],
+  nu1: ['tua', 'sau'], nu4: ['tua', 'quay'], nu5: ['cam', 'sau'], nu2: ['tua', 'chong'] };
+const BO = Object.keys(MODELES);
 const _v = new THREE.Vector3(), w = (o, v = new THREE.Vector3()) => o.getWorldPosition(v);
 function dat(o, os, d, k) {
   const cui = a => { for (const [n, p] of [['Waist', .5], ['Spine01', .28], ['Spine02', .22]]) xoayOs(o, os[n], TRAI, a * p); };
@@ -88,7 +90,7 @@ window.nuong = () => Object.entries(DANG).map(([ten, ds]) => {
     for (const P of pos) for (let i = 0; i < P.length; i += 3) { P[i] += cx; P[i + 1] -= san; P[i + 2] += cz; }
     return { d, truoc, pos, co: [co[0] + cx, co[1] + cz], wd, tt: { toi: toi.map(x => +x.toFixed(3)), san: +san.toFixed(4), dauY: +dauY.toFixed(3), gan: +w(os.L_Foot).distanceTo(w(os.R_Foot)).toFixed(3) } };
   });
-  return { ten, uv, bo, ao, idx, dang };
+  return { ten, trang: !!k.trang, hay: !!k.hay, uv, bo, ao, idx, dang };
 });
 window.sanSang = true;
 </script>

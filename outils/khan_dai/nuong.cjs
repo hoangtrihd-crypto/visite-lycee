@@ -1,7 +1,7 @@
 // NODE_PATH=... MESHOPT=<meshoptimizer/index.js> node outils/khan_dai/nuong.cjs http://127.0.0.1:8123   (máy chủ tĩnh ở gốc kho mã)
-// Ra : v34/khan_dai/nguoi.bin (JSON + mảng). Texture dùng chung với khán giả ngồi : v33/khan_gia/nguoi.jpg
+// Ra : v37/khan_dai/nguoi.bin (JSON + mảng). Texture dùng chung với khán giả ngồi : v37/khan_gia/nguoi.jpg (bản v34 cũ vẫn ở v34/)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const URL0 = process.argv[2] || 'http://127.0.0.1:8123', RA = path.join(__dirname, '../../v34/khan_dai');
+const URL0 = process.argv[2] || 'http://127.0.0.1:8123', RA = path.join(__dirname, '../../v37/khan_dai');
 const MUC = [1900, 800];   // số tam giác : gần, vừa
 (async () => {
   const { MeshoptSimplifier: S } = await import(process.env.MESHOPT || 'meshoptimizer'); await S.ready;
@@ -18,13 +18,13 @@ const MUC = [1900, 800];   // số tam giác : gần, vừa
       const [ix, err] = S.simplifyWithAttributes(new Uint32Array(k.idx), P0, 3, attr, 3, [1, 1, 1], null, m * 3, 1, []);
       const moi = new Map(), out = new Uint16Array(ix.length); ix.forEach((v, i) => { let j = moi.get(v); if (j === undefined) moi.set(v, j = moi.size); out[i] = j; });
       const cu = [...moi.keys()], nv = cu.length, uvo = new Uint16Array(nv * 2), ao = new Uint8Array(nv);
-      cu.forEach((v, j) => { const b3 = k.bo[v]; uvo[j * 2] = Math.round(((b3 % 2) * .5 + Math.min(.999, Math.max(.001, uv[v * 2])) * .5) * 65535); uvo[j * 2 + 1] = Math.round(((b3 >> 1) * .5 + Math.min(.999, Math.max(.001, uv[v * 2 + 1])) * .5) * 65535); ao[j] = k.ao[v]; });
+      cu.forEach((v, j) => { const b3 = k.bo[v]; uvo[j * 2] = Math.round(((b3 % 4) * .25 + Math.min(.999, Math.max(.001, uv[v * 2])) * .25) * 65535); uvo[j * 2 + 1] = Math.round(((b3 >> 2) * .25 + Math.min(.999, Math.max(.001, uv[v * 2 + 1])) * .25) * 65535); ao[j] = k.ao[v]; });
       console.log(k.ten, k.idx.length / 3, '→', out.length / 3, 'đỉnh', nv, 'sai số', err.toFixed(4));
       return { cu, nv, out, o: { n: nv, i: out.length, uv: them(uvo), ao: them(ao), idx: them(out) } };
     });
     for (const d of k.dang) {
       console.log('  ', d.d, JSON.stringify(d.tt));
-      tete.kieu.push({ ten: k.ten, dang: d.d, truoc: d.truoc, muc: L.map(({ cu, nv, out, o }) => {
+      tete.kieu.push({ ten: k.ten, trang: k.trang, hay: k.hay, dang: d.d, truoc: d.truoc, muc: L.map(({ cu, nv, out, o }) => {
         // w của khung 1 và 2 = trục cổ (x, z), khung 3 = trọng số đầu (để quay đầu)
         const pos = d.pos.map((q, t) => { const a = new Int16Array(nv * 4); cu.forEach((v, j) => { for (let c = 0; c < 3; c++) a[j * 4 + c] = Math.round(q[v * 3 + c] * 12000); a[j * 4 + 3] = Math.round([0, d.co[0], d.co[1], d.wd[v]][t] * 12000); }); return a; });
         const N = new Map(), q0 = pos[0], kk = j => q0[j * 4] + ',' + q0[j * 4 + 1] + ',' + q0[j * 4 + 2];

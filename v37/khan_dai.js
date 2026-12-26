@@ -36,8 +36,8 @@ function choSan(xSau, muc, rnd) {
 const MUC_DONG = { dong: { buoc: .5, day: .97, sau: .88, nhom: 0 }, vua: { buoc: .56, day: .9, sau: .22, nhom: .38 }, thua: { buoc: .62, day: .85, sau: .04, nhom: .68 } };
 
 export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDir, nhe = false }) {
-  const goc = new URL('../v34/khan_dai/nguoi.bin', import.meta.url).href;
-  const [b, tex] = await Promise.all([fetch(goc).then(r => { if (!r.ok) throw new Error('nguoi.bin ' + r.status); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(new URL('../v33/khan_gia/nguoi.jpg', import.meta.url).href)]);
+  const goc = new URL('./khan_dai/nguoi.bin', import.meta.url).href;
+  const [b, tex] = await Promise.all([fetch(goc).then(r => { if (!r.ok) throw new Error('nguoi.bin ' + r.status); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(new URL('./khan_gia/nguoi.jpg', import.meta.url).href)]);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const lt = new Uint32Array(b, 0, 1)[0], T = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, lt))), O = 4 + lt, NK = T.kieu.length;
   const OW = nhe ? 56 : 80, OH = OW * CAO / RONG | 0;
@@ -136,9 +136,9 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
       if (trace([px, py, z + (L.them ? 44 : 24)], [px, py, z + 60], [6, 6, 20]).frac < 1 || !L.them && trace([px, py, z + 24], [px, py, z + 24], [5, 5, 18]).start) return false;   // vướng cột, tường
       if (trace([px, py, z + 60], [px + L.n[0] * (lui + 6), py + L.n[1] * (lui + 6), z + 60], [4, 4, 4]).frac < 1) return false;   // cột ngay trước mặt
       const san = trace([px, py, z + 20], [px, py, z - 12], [2, 2, 2]); if (san.frac >= 1) return false;
-      let k, thu = 0; do k = ds[Math.floor(rnd() * ds.length)]; while (++thu < 4 && (T.kieu[k].ten === 'nu1' && rnd() < .6 || NG.length && NG[NG.length - 1].k === k));
+      let k, thu = 0; do k = ds[Math.floor(rnd() * ds.length)]; while (++thu < 4 && (T.kieu[k].trang && rnd() < .3 || NG.length && NG[NG.length - 1].k === k));
       const K = T.kieu[k]; let r = rnd() * tong, c = 0xffffff; for (const [m, w] of AO) if ((r -= w) < 0) { c = m; break; }
-      if (K.ten === 'nu1' || (K.ten === 'nam3' || K.ten === 'nu3') && rnd() < .6) c = 0xffffff; mau.set(c);
+      if (K.trang || K.hay && rnd() < .6) c = 0xffffff; mau.set(c);
       const giua = Math.atan2(620 - py, -800 - px), y0 = Math.atan2(L.n[1], L.n[0]); let ve = giua - y0; ve = Math.atan2(Math.sin(ve), Math.cos(ve));
       let y = y0 + (rnd() - .5) * lechYaw + (K.truoc ? 0 : Math.max(-.45, Math.min(.45, ve * .5))); y = ((y % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
       const p = H2T(px, py, san.end[2] - 2), dau = [px + L.n[0] * 6, py + L.n[1] * 6, z + 58], h = 420 / Math.max(.05, Math.hypot(sunDir[0], sunDir[1]));
