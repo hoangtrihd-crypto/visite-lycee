@@ -84,7 +84,7 @@ def tach_bien(ma,H,I,GOC):   # biển, bạt vẽ trên ảnh : cắt ra thành 
     I=Image.fromarray(a)
   if BB: BB['bw']=H['rong']
   return I,BB
-CHU_TUONG={'TQT','TBNB','TNDU','TRG','TKG','TDD','TKXL','TQU','TSP','P14','P6','C19','C8'}   # chữ sửa nằm ngay trên tường (không trong ô « bien ») : sửa cả ảnh tường
+CHU_TUONG={'TQT','TBNB','TNDU','TRG','TKG','TDD','TKXL','TQU','TSP','P14','P6','C19','C8','B8','B46','B32A','B10A'}   # chữ sửa nằm ngay trên tường (không trong ô « bien ») : sửa cả ảnh tường
 for ma,H in NHA.items():
   I=mo(ma+'_tuong'); I=sua_chu(ma,I) if ma in CHU_TUONG else I
   if 'cat_x' in H: I=I.crop((H['cat_x'][0],0,H['cat_x'][1],I.height))

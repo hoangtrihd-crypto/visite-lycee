@@ -171,7 +171,7 @@ Tải trang : `hat()` (via_he.js) gom hạt theo màu ; cột cùng mẫu chép 
 - Bốn góc Bắc Sơn × Phạm Hồng Thái là BS_10A, BS_10 (sâu 3 m), BS_9A, BS_7. Hai góc bó vỉa phía nam trong vong3_so_do.json dời lên bắc 5,2 và 2,8 m cho khớp mặt nhà : số cũ để lòng đường ăn vào BS_7.
 - `goc` + mặt tiền xiên hoặc cong (`N.cong`) : nha.js dựng hông theo vách thật (PHT_16, PHT_32B).
 - Đoán : mọi chiều sâu, tầng trên bị cây che, một phần số nhà. Miệng Lê Lợi và Tô Hiệu trên map lệch ảnh 6 - 7 m (giữ đường của map, nhà 18 → 44B co giãn theo). PHT_10B bỏ vì trùng BS_10 và BS_8.
-- Góc đông Nguyễn Văn Tố : nhà cuối dãy cũ (canh_nong.bin) còn chiếm chỗ số 52 → 46, xem `GOC_NVT`.
+- Góc đông Nguyễn Văn Tố : nhà cuối dãy v6 cũ gỡ bỏ (`XOA` trong nan_pho.py, ghi vào `nan.xoa` của doi.json) để đặt số 52 → 46 đúng chỗ ; bốn nhà này sâu 6,5 m tới vách nhà cũ còn lại.
 
 ### Trần Hưng Đạo sửa lại theo ảnh chính thức 6/2025 (26/12/2026)
 Chỗ từng dựng nhầm là « Bia hơi » (anh LE chỉ ra) là công ty xổ số : THD_XS (5 tầng) và THD_BIA (dãy vàng cũ 2 tầng, mã giữ nguyên). Cùng lượt sửa : KM, RS, NN giữ, ND, GO, CP → CP + CP2, NT, MT (2 tầng xám trắng), BX, IN, XD, NH2, KTX → KTX + KTX2, TRG → TRG + TRG2, XDO, GN, VPG, DOR, 90. Bỏ SOC (không có nhà đó, IVY và NEM giáp nhau : vách chia ĐOÁN). Bề ngang và chiều cao các nhà này ước lượng theo tỉ lệ ảnh ; vị trí XD ít chắc nhất. V98 không có nhà thật, còn giữ nhà mẫu.

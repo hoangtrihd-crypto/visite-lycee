@@ -44,6 +44,7 @@ export function phepDoi({ goc: [gx, gy], toi: [tx, ty], quay, nan }) {
   const c = Math.cos(quay * Math.PI / 180), s = Math.sin(quay * Math.PI / 180), lui = (x, y) => [tx + c * (x - gx) - s * (y - gy), ty + s * (x - gx) + c * (y - gy)];
   return { c, s, lui, toi: (x, y) => { const p = lui(x, y); p[1] += nanDoi(nan, p[0], p[1]); return p; }, ve: (x, y) => [gx + c * (x - tx) + s * (y - ty), gy - s * (x - tx) + c * (y - ty)] };
 }
+const trongXoa = (DOI, x, y) => (DOI.nan?.xoa || []).some(([a, b, c, d]) => x > a && x < b && y > c && y < d);   // nhà v6 bỏ hẳn (XOA trong nan_pho.py)
 // dời hình vẽ ngay trong dữ liệu map vừa tải (cái gì phải bỏ thì bỏ trước, theo toạ độ cũ) ; trả về g → tam giác đã dời ?
 export function doiHinh(DOI, meta, buf) {
   const F = phepDoi(DOI), da = new Map(), dz = DOI.nan?.z || 0;
@@ -53,6 +54,7 @@ export function doiHinh(DOI, meta, buf) {
     const tam = t => { let k = 0; for (const [i, m] of g.runs) { if (t < k + m) { const c = meta.lodc[i], p = F.lui(c[0], -c[2]); return nanDoi(DOI.nan, p[0], p[1]); } k += m; } return 0; };
     for (let q = 0; q < r.length; q += 2) for (let t = r[q]; t < r[q] + r[q + 1]; t++) {
       if (!g.model && (boVe(g.tex, pos, t * 9) || DAT_V6.has(g.tex) && Math.max(pos[t * 9 + 1], pos[t * 9 + 4], pos[t * 9 + 7]) < 34)) { dau[t] = 2; continue; }
+      if (!g.lod && trongXoa(DOI, (pos[t * 9] + pos[t * 9 + 3] + pos[t * 9 + 6]) / 3, -(pos[t * 9 + 2] + pos[t * 9 + 5] + pos[t * 9 + 8]) / 3)) { dau[t] = 2; continue; }
       dau[t] = 1; const rieng = g.lod ? tam(t) : null;
       for (let v = t * 3; v < t * 3 + 3; v++) {
         const p = rieng === null ? F.toi(pos[v * 3], -pos[v * 3 + 2]) : F.lui(pos[v * 3], -pos[v * 3 + 2]); pos[v * 3] = p[0]; pos[v * 3 + 1] += dz; pos[v * 3 + 2] = -p[1] - (rieng || 0);
@@ -67,7 +69,7 @@ export function doiKhoi(DOI, bInfo, bInfoI, bStart, planes) {
   const F = phepDoi(DOI), [ox, oy] = F.lui(0, 0);
   for (const i of DOI.khoi) {
     const b = i * 7; if (bInfo[b] > bInfo[b + 3]) continue;   // đã bỏ
-    if (bInfo[b + 5] < 33.5) { bInfo[b] = 1e9; bInfo[b + 3] = -1e9; continue; }   // sàn đường, vỉa hè v6
+    if (bInfo[b + 5] < 33.5 || trongXoa(DOI, (bInfo[b] + bInfo[b + 3]) / 2, (bInfo[b + 1] + bInfo[b + 4]) / 2)) { bInfo[b] = 1e9; bInfo[b + 3] = -1e9; continue; }   // sàn đường, vỉa hè v6
     const tc = F.lui((bInfo[b] + bInfo[b + 3]) / 2, (bInfo[b + 1] + bInfo[b + 4]) / 2), dy = nanDoi(DOI.nan, tc[0], tc[1]), dz = DOI.nan?.z || 0;
     const q = [[0, 1], [3, 1], [3, 4], [0, 4]].map(([k, l]) => F.lui(bInfo[b + k], bInfo[b + l])), X = q.map(e => e[0]), Y = q.map(e => e[1]);
     bInfo[b] = Math.min(...X); bInfo[b + 3] = Math.max(...X); bInfo[b + 1] = Math.min(...Y) + dy; bInfo[b + 4] = Math.max(...Y) + dy; bInfo[b + 2] += dz; bInfo[b + 5] += dz;
@@ -223,7 +225,8 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
     for (const e of J.bo) H(e, NUOC - 10, PHO, da);
     for (const e of J.rao) H(e, 0, PHO + 100, tr);
     
-    for (const t of J.lung) { const u = [t[3] - t[0], t[4] - t[1], t[5] - t[2]], v = [t[6] - t[0], t[7] - t[1], t[8] - t[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1, s = sang(n[0] / l, n[1] / l, n[2] / l), k = G.p.length / 3, lg = T[t[9] % T.length];
+    const veCu = phepDoi(DOI).ve;
+    for (const t of J.lung) { if (trongXoa(DOI, ...veCu((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3))) continue; const u = [t[3] - t[0], t[4] - t[1], t[5] - t[2]], v = [t[6] - t[0], t[7] - t[1], t[8] - t[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1, s = sang(n[0] / l, n[1] / l, n[2] / l), k = G.p.length / 3, lg = T[t[9] % T.length];
       for (let i = 0; i < 9; i += 3) { G.p.push(t[i], t[i + 2], -t[i + 1]); for (let j = 0; j < 3; j++) G.c.push(Math.min(255, lg[j] * s[j] * 255)); } G.ix.push(k, k + 1, k + 2); }
     G.xong(); }
   { // vạch đứt giữa đường hai chiều : 3 m vạch, 6 m trống ; bỏ trong lòng ngã tư Quang Trung – Trần Hưng Đạo

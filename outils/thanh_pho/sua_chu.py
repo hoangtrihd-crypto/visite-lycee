@@ -85,6 +85,14 @@ SUA={
  'B15':[('xoa',(860,1003,1012,1040),'p'),('chu',(660,1040,1120,1122),'HÀN QUỐC','montserrat','#e8c020')],
  'B13':[('xoa',(238,1688,402,1756),'p'),('xoa',(424,1688,600,1756),'p'),('chu',(237,1698,405,1720),'RĂNG SỨ THẨM MỸ','oswald','#e04a48'),('chu',(237,1728,405,1750),'NIỀNG RĂNG','oswald','#e04a48'),('chu',(428,1698,594,1720),'RĂNG TRẺ EM','oswald','#e04a48'),('chu',(428,1728,594,1750),'TIỂU PHẪU','oswald','#e04a48')],
  'B49':[('xoa',(700,1446,820,1504),'p'),('chu',(712,1462,808,1492),'MAY ĐO','oswald','#b03a48')],
+ # Bắc Sơn, đợt 2 : biển Miền Bắc là của số 48, ảnh số 46 chép nhầm nên lát lại gạch hồng
+ 'B46':[('ham',lambda I:[I.paste(I.crop((0,676,417,752)).transpose(Image.FLIP_TOP_BOTTOM) if k%2 else I.crop((0,676,417,752)),(0,1284+k*71)) for k in range(4)])],
+ 'B48':[('xoa',(12,1445,572,1467),'p'),('chu',(150,1448,440,1464),'ĐC: BẮC SƠN - TP HẢI DƯƠNG','oswald','#e8f2f8')],
+ 'B38B':[('chu',(235,532,800,662),'RƯỢU MỰC','montserrat','#1c5a9c')],
+ 'B32A':[('xoa',(0,1510,506,1572))],
+ 'B8':[('chu',(170,1448,590,1465),'NHÀ PHÂN PHỐI ĐẬU XANH','slab','#58c070'),('chu',(262,1518,515,1532),'ĐẶC SẢN HẢI DƯƠNG','oswald','#f4d23c')],
+ 'B10A':[('xoa',(708,1630,808,1734)),('xoa',(676,1864,774,1968))],
+ 'B11Dg':[('xoa',(28,24,512,114),'p'),('chu',(90,30,450,50),'TRUNG TÂM Y TẾ THÀNH PHỐ HẢI DƯƠNG','oswald','#2a2f8c'),('chu',(48,62,492,104),'PHÒNG DÂN SỐ VÀ PHÁT TRIỂN','oswald','#d0302c'),('xoa',(28,121,512,142),'p'),('chu',(50,124,330,138),'ĐỊA CHỈ : 11D BẮC SƠN - TP HẢI DƯƠNG','oswald','#e8ecf4','trai')],
  'B40':[('xoa',(24,1596,134,1634),'p'),('chu',(26,1610,130,1631),'TẮM TRẮNG','oswald','#e4eaf2')],
  # Phạm Hồng Thái số chẵn : bỏ số điện thoại, tên người, mặt người, chữ vô nghĩa
  'H4':[('xoa',(300,1506,660,1668),'p'),('chu',(340,1536,630,1642),'Bống','lobster','#d8dadc')],

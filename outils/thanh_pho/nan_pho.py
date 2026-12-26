@@ -64,8 +64,9 @@ def bang():
     L.append([int(x),*(round(d+v) for v in(-s,-ks,kn,n))])
   return L
 # dãy nam Canh Nông (canh_nong.bin) : hồi nhà góc Hai Bà Trưng từng thò ra vỉa hè đông của Hai Bà Trưng ; đẩy sang đông sao cho song song và cách bó vỉa 2,2 m, tắt dần đến ngõ : [y mặt nhà, dời ở đó, thêm mỗi đơn vị về nam, tối đa, x đầu, x cuối]
+XOA=[[-13850,-13537.5,900,1650]]   # nhà cuối dãy Nguyễn Văn Tố của v6 bỏ hẳn, chỗ của số 52 → 46 Bắc Sơn : [x, x, y, y] theo toạ độ v6 (chưa dời), xét tâm tam giác và tâm khối va chạm
 DONG=[1994,42,.124,110,-5572,-3150]
-NAN=dict(dong=DONG,c=[list(p) for p in CU],m=[-252,-148,148,252],b=bang(),f=[650,1500],z=-3.5,dau=[-17600,-16700])
+NAN=dict(dong=DONG,xoa=XOA,c=[list(p) for p in CU],m=[-252,-148,148,252],b=bang(),f=[650,1500],z=-3.5,dau=[-17600,-16700])
 def dich_cn(x,y):
   """phần dời bắc nam (dãy nhà Nguyễn Văn Tố, Canh Nông), giống hệt nanDoi trong v37/thanh_pho.js"""
   if x>-3072 or x<NAN['dau'][0]: return 0.
