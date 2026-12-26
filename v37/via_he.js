@@ -6,7 +6,9 @@ const M = 39.37, GO = 9, O_CAY = 4096, XA_CAY = 9000;
 let h = 7; const R = () => (h = h * 16807 % 2147483647) / 2147483647;
 const to = (w, c, ve, an, tra) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = c; h = 7; ve(cv.getContext('2d'), w, c); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, an); return t; };
 const mo = (g, w, c, n, r, mau) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * c, q = r * (.4 + R()); for (const dx of [-w, 0, w]) for (const dy of [-c, 0, c]) { if (x + dx + q < 0 || x + dx - q > w || y + dy + q < 0 || y + dy - q > c) continue; const G = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, q); G.addColorStop(0, mau); G.addColorStop(1, mau.replace(/[\d.]+\)$/, '0)')); g.fillStyle = G; g.fillRect(x + dx - q, y + dy - q, q * 2, q * 2); } } };
-const hat = (g, w, c, n, a) => { for (let i = 0; i < n; i++) { const v = R() < .5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${a * R()})`; g.fillRect(R() * w, R() * c, 1 + R() * 2, 1 + R() * 2); } };
+// hạt li ti : gom theo màu và 8 mức đậm rồi tô một lượt (đổi fillStyle từng hạt làm tải trang chậm hơn một giây)
+const hat = (g, w, c, n, a) => { const Q = Array.from({ length: 16 }, () => []); for (let i = 0; i < n; i++) { const v = R() < .5 ? 0 : 8; Q[v + Math.min(7, Math.floor(R() * 8))].push(R() * w, R() * c, 1 + R() * 2, 1 + R() * 2); }
+  Q.forEach((q, k) => { const v = k < 8 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${a * ((k & 7) + .5) / 8})`; for (let i = 0; i < q.length; i += 4) g.fillRect(q[i], q[i + 1], q[i + 2], q[i + 3]); }); };
 // gạch con sâu : 3 m × 3 m
 const gach = (g, w) => {
   g.fillStyle = '#6a625c'; g.fillRect(0, 0, w, w); const nx = 15, ny = 30, a = w / nx, b = w / ny;

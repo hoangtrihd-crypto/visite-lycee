@@ -55,10 +55,10 @@ function toAnh(an) {
 }
 
 // khối dựng : gộp mọi thứ vào một lưới theo ô ; sang(nx, ny, nz) = ánh sáng ban ngày theo hướng (toạ độ map)
-function moKhoi(sang) {
+function moKhoi(sang, ghi) {      // ghi : mảng nhận đỉnh thô [vị trí, uv, pháp tuyến, màu] để chép lại nhiều lần bằng chep()
   const P = [], U = [], C = []; let g = [0, 0], r = [1, 0], z0 = 0, ti = 1;
   const pt = ([x, y, z]) => [g[0] + (x * r[0] + z * r[1]) * M * ti, g[1] + (x * r[1] - z * r[0]) * M * ti, z0 + y * M * ti], hu = ([x, y, z]) => [x * r[0] + z * r[1], x * r[1] - z * r[0], y];
-  const dinh = (p, uv, n, m, k = 1) => { const q = pt(p), s = sang(...hu(n)); P.push(q[0], q[2], -q[1]); U.push(uv[0] / W, 1 - uv[1] / H); for (let i = 0; i < 3; i++) C.push(m[i] * s[i] * k); };
+  const dinh = (p, uv, n, m, k = 1) => { if (ghi) { ghi.push(p[0], p[1], p[2], uv[0], uv[1], n[0], n[1], n[2], m[0] * k, m[1] * k, m[2] * k); return; } const q = pt(p), s = sang(...hu(n)); P.push(q[0], q[2], -q[1]); U.push(uv[0] / W, 1 - uv[1] / H); for (let i = 0; i < 3; i++) C.push(m[i] * s[i] * k); };
   const T = [1, 1, 1], sub = (a, b) => a.map((v, i) => v - b[i]), cg = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), nh = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dv = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
   const uv = (k, s, t) => { const [x, y, w, h] = O[k]; return [x + 1 + s * (w - 2), y + 1 + t * (h - 2)]; };
   // tấm phẳng tâm c, pháp tuyến n, hướng lên v ; k = ô ảnh
@@ -73,7 +73,8 @@ function moKhoi(sang) {
   const quay = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
   // hộp tâm (x, y, z), kích thước w (x) h (y) d (z), xoay a ; mat : ảnh mặt trước (+x), sau, hai bên (±z), trên / dưới
   const hop = ([x, y, z], w, h, d, { t = 'trang', s = t, b = t, tr = b, a = 0, m = T } = {}) => { const q = (n, w1, h1, dd, k, v = [0, 1, 0]) => { const [nx, nz] = quay(n[0], n[2], a), N = [nx, n[1], nz], [vx, vz] = quay(v[0], v[2], a); tam(cg([x, y, z], N, dd / 2), N, [vx, v[1], vz], w1, h1, k, m); }; q([1, 0, 0], d, h, w, t); q([-1, 0, 0], d, h, w, s); q([0, 0, 1], w, h, d, b); q([0, 0, -1], w, h, d, b); q([0, 1, 0], d, w, h, tr, [-1, 0, 0]); q([0, -1, 0], d, w, h, tr, [1, 0, 0]); };
-  return { P, U, C, tam, ong, hop, dinh, pt, datKhung(x, y, z, rx, ry, k = 1) { g = [x, y]; z0 = z; r = [rx, ry]; ti = k; } };
+  const chep = G => { const a = r[0], b = r[1], t = M * ti; for (let i = 0; i < G.length; i += 11) { const x = G[i], z = G[i + 2], nx = G[i + 5], nz = G[i + 7], s = sang(nx * a + nz * b, nx * b - nz * a, G[i + 6]); P.push(g[0] + (x * a + z * b) * t, z0 + G[i + 1] * t, -(g[1] + (x * b - z * a) * t)); U.push(G[i + 3] / W, 1 - G[i + 4] / H); C.push(G[i + 8] * s[0], G[i + 9] * s[1], G[i + 10] * s[2]); } };
+  return { P, U, C, chep, tam, ong, hop, dinh, pt, datKhung(x, y, z, rx, ry, k = 1) { g = [x, y]; z0 = z; r = [rx, ry]; ti = k; } };
 }
 const mau = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; }, DEN = mau('#222223'), DEN2 = mau('#2e2f33'), SAT = mau('#6f7476'), SU = mau('#6b3426'), XAM = mau('#8b8e8c'), KEM = mau('#c9cccb'), XL = mau('#2f7fd0'), XN = mau('#7cc4d0');
 const cung = (c, r, a0, a1, n, f) => Array.from({ length: n + 1 }, (_, i) => { const t = a0 + (a1 - a0) * i / n; return f(c, r, Math.cos(t), Math.sin(t)); });
@@ -167,11 +168,13 @@ export const taiCot = () => fetch('tp/cot.json').then(r => { if (!r.ok) throw ne
 export const khoiCot = (D, day) => D.cot.map(([k, x, y]) => { const r = k === 'cot_song' ? 170 : k === 'kiosk' ? 60 : k === 'bia_da' ? 40 : k === 'kiosk_nho' || k === 'tu_nuoc' ? 28 : k === 'led_lon' ? 16 : k === 'rao_mui_ten' ? 20 : k === 'tu_lon' || k === 'tu_nho' || k === 'bon_hoa' ? 13 : 6, z = Math.min(day + 150, day + MAU[k].cao * M); return [[x - r, y - r, day], [x + r, y + r, z], [[1, 0, 0, x + r], [-1, 0, 0, r - x], [0, 1, 0, y + r], [0, -1, 0, r - y], [0, 0, 1, z], [0, 0, -1, -day]]]; });
 // một mẫu riêng, cho trang xem mẫu
 export function dungMau(k, sang, an, o = {}) { const B = moKhoi(sang); gieo(77); B.datKhung(0, 0, 0, 0, -1, 1); MAU[k].dung(B, o); return [luoi(B), toAnh(an)]; }
-const luoi = B => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.U, 2)); g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(B.C, v => Math.min(255, v * 170)), 3, true)); g.computeBoundingSphere(); return g; };
+const mauDinh = C => { const o = new Uint8Array(C.length); for (let i = 0; i < o.length; i++) o[i] = Math.min(255, C[i] * 170); return o; };
+const luoi = B => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.U, 2)); g.setAttribute('color', new THREE.BufferAttribute(mauDinh(B.C), 3, true)); g.computeBoundingSphere(); return g; };
 // D.cot = [mẫu, x, y, hướng ra đường rx, ry, {hop, loa}], D.day = [cột i, cột j, kiểu] : 'ha' (dây hạ thế + cáp), 'cap' (chỉ cáp), 'trung' ; D.nha = [cột, x, y, cao m] : dây vào nhà
 export function dungCot(D, { vl, them, sang, maxAniso, HE }) {
   const vat = vl(new THREE.MeshBasicMaterial({ map: toAnh(maxAniso), vertexColors: true, alphaTest: .4, side: THREE.DoubleSide }), 1.5), O4 = 4096, o = new Map(), lay = (x, y, day) => { const k = Math.floor(x / O4) + ',' + Math.floor(y / O4) + (day ? 'd' : ''); let B = o.get(k); if (!B) { o.set(k, B = moKhoi(sang)); B.day = day; } return B; };
-  const mac = D.cot.map(([k, x, y, rx, ry, q = {}]) => { const B = lay(x, y); if (k === 'cot_song') B.xa = 1; gieo(x * 31 + y * 17); B.datKhung(x, y, HE, rx, ry); const d = MAU[k].dung(B, q); return (d || []).map(p => { const v = B.pt(p); return [v[0] / M, v[2] / M, -v[1] / M]; }); });
+  const khuon = new Map();      // mỗi mẫu cột dựng tối đa bốn kiểu dây rối, các cột khác chép lại
+  const mac = D.cot.map(([k, x, y, rx, ry, q = {}]) => { const B = lay(x, y); if (k === 'cot_song') B.xa = 1; B.datKhung(x, y, HE, rx, ry); const kb = Math.abs(Math.round(x * 31 + y * 17)) % 4, kk = k + kb + JSON.stringify(q); let K = khuon.get(kk); if (!K) { const G = []; gieo(77 + kb * 1009); const d = MAU[k].dung(moKhoi(sang, G), q); khuon.set(kk, K = [G, d || []]); } B.chep(K[0]); return K[1].map(p => { const v = B.pt(p); return [v[0] / M, v[2] / M, -v[1] / M]; }); });
   const day = (a, b, r, vong, m = DEN) => { const X = (a[0] + b[0]) / 2 * M, Y = -(a[2] + b[2]) / 2 * M, B = lay(X, Y, 1); B.datKhung(0, 0, 0, 1, 0); const n = Math.max(5, Math.min(14, Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / 2.5))), ds = []; for (let i = 0; i <= n; i++) { const t = i / n; ds.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * vong * t * (1 - t), a[2] + (b[2] - a[2]) * t]); } B.ong(ds, r, r, 'trang', m, 3); };
   for (const [i, j, k] of D.day) { const a = mac[i], b = mac[j]; if (!a?.length || !b?.length) continue; gieo(i * 977 + j); const l = Math.hypot(a[0][0] - b[0][0], a[0][2] - b[0][2]), xoi = () => .8 + R() * .5;
     if (k === 'trung') { for (let q = 0; q < Math.min(a.length, b.length); q++) day(a[q], b[q], .009, l * .018); continue; }

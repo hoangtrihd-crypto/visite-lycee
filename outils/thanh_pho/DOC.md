@@ -156,3 +156,7 @@ Hoàng Văn Thụ, Lý Thường Kiệt (tên trên Google và trên ảnh giao 
 - Đoán : hai đoạn đầu và cuối Tuy Hòa, Ngân Sơn sau số 28 (x > -33400) ; Hoàng Văn Thụ từ số 9 tới Bạch Đằng ; Nguyễn Trãi phía nam số 77 (rộng 7,5 m, sai 1,5 m) ; góc bệnh viện ở ngã năm (theo mảng cây trên vệ tinh) ; miệng Mạc Thị Bưởi, Nguyễn Thái Học và Lý Thường Kiệt quá Tuy Hòa chỉ là đoạn cụt vài mét ; Tuệ Tĩnh giữ tim cũ (thật lệch bắc khoảng 2 m ở miệng ngã năm).
 - Dữ liệu nhà khối gần như trống giữa Tuy Hòa, Ngân Sơn và phía nam : hai phố này đang chạy giữa bãi cỏ.
 - Chưa vẽ : nắp cống, song thu nước, hàng rào trường Võ Thị Sáu, ô chợ, băng rôn.
+
+## Vòng 6 và tải nhanh hơn (26/12/2026)
+`vong6_so_do.json` : Võ Thị Sáu (phố mới, 95 m) và Chương Dương (bờ nam sông, từ đầu cầu Hồng Quang tới x -10388 ; `san` : khoảng nhựa đầu cầu, bãi đỗ bên sông). Đoán : hai góc Võ Thị Sáu - Nguyễn Trãi, cạnh tây đầu cầu, hai đoạn Chương Dương bị cây che.
+Tải trang : `hat()` (via_he.js) gom hạt theo màu ; cột cùng mẫu chép lại từ bốn kiểu dây rối (`chep` trong cot.js) ; điểm gờ chỉ chia nhỏ ở gần phố có nhà theo thông số (thanh_pho.js).
