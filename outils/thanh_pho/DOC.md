@@ -233,3 +233,10 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - `bien.r` của mặt tiền phải là một đoạn [đầu, cuối] ; ghi một con số thì cả lưới 18 nhà cùng nhóm biến mất (NaN).
 - Cây, cột, biển, tủ từ quảng trường tới số 24 (vong4_so_do.json) : đọc trên ảnh 6/2025 trải lên mặt phẳng hàng cây, mỗi vật thấy từ hai điểm chụp nên suy ra được cả khoảng cách tới tim đường. Mẫu mới `bot_xanh` (bốt gác cạnh số 93) trong v37/cot.js.
 - Chưa giống : mặt bên số 24 quay ra Trần Bình Trọng còn trống (ngoài thật là quán cà phê), sân hai bên còn là cỏ.
+
+## Đại lộ Hồ Chí Minh, đoạn phía tây : Trần Bình Trọng → Ngã Sáu (27/12/2026)
+- `ho_chi_minh_tay.mjs` (25 nhà dân, mã HCT_) : chạy sau ho_chi_minh.mjs, trước nan_pho.py. Công trình lớn là hình riêng trong `v37/cong_trinh/ho_chi_minh_tay.js` : cổng công ty bơm, công an, điện lực, nhà thờ Tin Lành, viện kiểm sát, nhà vàng kiểu Pháp, nhà kem tường trắng, trường Võ Thị Sáu, tường sân vận động, chùa Đông Thuần, Trường Hạ. File này tự bỏ khối thô trong các khu đất (DAT_RIENG), tự mở lối xe (LOI), tự trồng cây trong sân (CAY).
+- Chỗ đứng khối nhà : ảnh vệ tinh trải theo tim đường, chân tường = mái + 0,24 lần chiều cao theo d. Hình dáng : ảnh Street View 9/2022 (không có ảnh Google chính thức ở đoạn này), toạ độ GPS của ảnh lệch 8 - 32 m nên vị trí lấy theo vệ tinh.
+- Cây, cột, biển : pho `ho_chi_minh` trong vong4_so_do.json, d > 124, sai khoảng 1,5 m.
+- Đoán : số tầng và mặt nhà công an (cây che), mặt sau các toà nhà, tháp chuông nhà thờ Tin Lành, bề rộng nhà ống (± 0,5 m). Trong sân vận động chỉ có cỏ : anh LE chỉ cần tường.
+- Chờ ảnh ChatGPT mã W…, S….

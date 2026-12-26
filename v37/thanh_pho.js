@@ -12,6 +12,7 @@ import { moKhoi, dungNha, uonCong, caoTang, chuan, vatLieu, luoiNha, veChu, veAn
 
 import * as NT from './cong_trinh/nha_tho.js';   // nhà thờ Hải Dương
 import * as HS from './cong_trinh/hieu_sach.js';   // hiệu sách Nhân dân, 19 Trần Hưng Đạo
+import * as HT from './cong_trinh/ho_chi_minh_tay.js';   // đại lộ Hồ Chí Minh đoạn tây : điện lực, công an, nhà thờ Tin Lành, trường Võ Thị Sáu, tường sân vận động, chùa
 import * as TN from './cong_trinh/thanh_nien.js';   // 19 nhà đường Thanh Niên (mô hình ChatGPT dựng)
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
@@ -93,7 +94,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
   return langTru({ p: [A[0], B[0], B[1], A[1]].map(q => q.slice(0, 2)), z: [PHO + Math.min(...z), PHO + Math.max(...z)] }); };
 
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
-const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'le_loi', 'thanh_nien', 'ho_chi_minh'];
+const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'le_loi', 'ho_chi_minh_tay', 'thanh_nien', 'ho_chi_minh'];
 function datNha(e, N, truc, bo) {
   N = chuan(N); if (e.f) return datCong(e, N, bo); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
@@ -128,6 +129,7 @@ export async function taiThanhPho() {
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   HS.boNha(DO);   // số 19 : dựng riêng
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
+  const khoiHT = HT.chuanBi({ V });
   const khoiUB = chuanBiUyBan({ V, COT, DO });   // [UY_BAN] bỏ nhà tạm, cây đứng vào chỗ, trả khối va chạm
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
@@ -136,12 +138,13 @@ export async function taiThanhPho() {
   const HOP = PN.flatMap(q => q.truc.map(([a, b], i) => { const [c, d] = q.truc[Math.min(i + 1, q.truc.length - 1)]; return [Math.min(a, c) - 900, Math.max(a, c) + 900, Math.min(b, d) - 900, Math.max(b, d) + 900]; }));
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const [x0, y0, x1, y1] = p.slice(i, i + 4), hop = HOP.filter(([a, b, c, d]) => Math.max(x0, x1) > a && Math.min(x0, x1) < b && Math.max(y0, y1) > c && Math.min(y0, y1) < d); if (!hop.length) continue; const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n; if (hop.some(([a, b, c, d]) => x > a && x < b && y > c && y < d)) o.push([x, y]); } } return o; });   // điểm trên gờ, gần phố có nhà theo thông số
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
-  const J = await r.json(), khoi = [...khoiUB, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
+  const J = await r.json(), khoi = [...khoiUB, ...khoiHT, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
   khoi.push(...HS.khoi());
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   for (const b of DO.bo) CN.bo.add(b);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
+  HT.boThua(J);
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const e of J.chan) khoi.push(canh(e, 16, -300, 400));
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
@@ -217,6 +220,7 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
     veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
     chu.push(...NT.dung({ V, sang: sangT, vN, vl, them, maxAniso }).chu);   // nhà thờ : hình
+    chu.push(...HT.dung({ V, sang: sangT, vN, vl, them, maxAniso }));
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }
     // biển số nhà xanh trên mặt tiền : một tấm ảnh chung cho cả dãy
     const bien = DO.da.filter(e => e.mt), O = 128, C = 64, cot = 8, cv = document.createElement('canvas'); cv.width = O * cot; cv.height = C * Math.ceil(bien.length / cot);
