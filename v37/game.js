@@ -28,6 +28,7 @@ import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chi�
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
 import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';
+import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';   // cây đứng trong nền nhà mới
 import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng 2 : khu đang sửa thành lớp học
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
@@ -559,7 +560,7 @@ function ajouterChunk(geo, mat, kind, nom, cle) {
 // chỗ nào, độ cao nào nhìn sang thì chân cây cũng trùng mặt nước, và soi bóng đúng xuống hồ. Đất hai bán đảo : kè đá + cỏ.
 function boHo(wy) {
   const pos = [], uv = [], idx = [], mau = [];
-  for (const b of HO.bo) b.forEach(([x, y, u, h, mo = 1], i) => {   // mo : mép ảnh mờ dần
+  for (const b of HO.bo) if (!b.every(([x]) => x <= 3000)) b.forEach(([x, y, u, h, mo = 1], i) => {   // mo : mép ảnh mờ dần ; v37 : bỏ hai tấm chắn ngang đường Thanh Niên (bắc y 7970, nam y -7010), đã có phố thật
     mau.push(1, 1, 1, mo, 1, 1, 1, mo);
     const k = pos.length / 3, a = H2T(x, y, wy);
     pos.push(a.x, a.y, a.z, a.x, a.y + h, a.z); uv.push(u, 0, u, 1);
@@ -626,7 +627,7 @@ meta.groups.forEach((g, gi) => {
     if (g.tex === 'OPT_BON_HOA' && laTruCu(pos, t * 9)) continue;   // v28 : hai trụ cổng cũ, thay bằng tru_cong.js
     if (g.model && baoXiMang(pos, t * 9)) continue;
     if (!g.model && laCuaCu(g.tex, pos, t * 9)) continue;   // v29
-    const dd = DA_DOI.get(g)?.[t]; if (dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9))) continue;   // v37 : rào, phông nền ở các đầu phố
+    const dd = DA_DOI.get(g)?.[t]; if (dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && TN_boCay(meta.lodc[inst[t]]))) continue;   // v37 : rào, phông nền ở các đầu phố
     const i = t * 9, x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
     const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}${dd ? '|doi' : ''}`;
     let l = LOTS.get(k); if (!l) LOTS.set(k, l = { cle: k, kind, lod: g.lod, tab: pt.tab, alpha: ti.alpha, model: g.model, parts: [], n: 0 });

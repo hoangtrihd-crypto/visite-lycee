@@ -197,3 +197,9 @@ Toạ độ mét (s sang tây, o ra phố, z cao), gốc `GOC` = giữa chân m�
 - `moLoiXe(V, E, W)` khoét gạch vỉa hè giữa hai cung gờ, trải nhựa vào cổng, dốc lên ở đoạn cuối ; gọi trước khi tính va chạm. `dungCayGia` : cây thật lấy mẫu trong cay_mau, thân to, nghiêng, vỏ riêng.
 - Cột, cây, biển, tủ, ô che trước nhà thờ khai trong `DV` và `CAY_GIA` của nha_tho.js ; `sua(DO, V, COT)` chỉ dời cột tại chỗ hoặc thêm cuối bảng. Không bao giờ xoá phần tử của `COT.cot` : `day` và `nha` gọi cột theo số thứ tự (bản trước xoá ba bồn hoa trong uy_ban.js nên dây các phố sau bị lệch ba cột).
 - Theo ảnh : thứ tự cây già, cột tủ viễn thông, cột camera, biển, tủ, ô ; góc gờ hai cổng Uỷ ban ; bồn cỏ sao (`VUON`). Đoán : khoảng cách từng món (sai khoảng 1 m), chỗ cột bê tông giữa hai cổng Uỷ ban, loài thông trong vườn (dùng mẫu hoàng nam), chữ trên biển đồng.
+
+## 19 nhà đường Thanh Niên (26/12/2026)
+Mô hình GLB anh LE nhờ ChatGPT dựng (nhà 01 - 17, 19, 20 ; nhà 18 anh bỏ). `thanh_nien_nha/lay.mjs` giải mã nhà 03, 19 ; `dong.py v37/cong_trinh/thanh_nien` gom mỗi nhà một ảnh webp + nha.bin ; `dat.py v37` ghi dat.json và nha/thanh_nien.json (năm cửa hàng thấp xen giữa). Trong game : `v37/cong_trinh/thanh_nien.js`.
+- Vị trí : giao tia nhìn từ 2 - 6 ảnh, sai chừng 0,5 m ; bề rộng, chiều cao kéo theo số đo (GPT chỉ ước lượng). Số điện thoại trên biển nhà 01 đã che.
+- Đoán : chỗ nhà 01 (chỉ có một đường dẫn, không có ảnh), nhà 16 (bị cây che), mọi chiều sâu. Nhà bên cạnh chưa dựng vẫn là khối thô (TNK_…).
+- Nhà v5 ở y 6560-6755 và 6990-7600 bị thay. Tấm rèm bờ hồ chắn ngang Thanh Niên (y 7970 và -7010) đã bỏ.

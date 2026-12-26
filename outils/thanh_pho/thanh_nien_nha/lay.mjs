@@ -1,0 +1,8 @@
+import fs from 'fs';import {MeshoptDecoder} from '/home/user/visite-lycee/lib/addons/meshopt_decoder.module.js';
+const D='/mnt/user-data/uploads/Thanh-Nien-Rebuild/',O='/tmp/tn/g/';
+const s=fs.readFileSync(D+'All-Houses-Viewer/assets/house-03.js','utf8');const m=[...s.matchAll(/[A-Za-z0-9+/=]{2000,}/g)].sort((a,b)=>b[0].length-a[0].length)[0][0];fs.writeFileSync(O+'03.glb',Buffer.from(m,'base64'));
+await MeshoptDecoder.ready;const b=fs.readFileSync(D+'19-Gabled-Villa/Modele-fourni-par-Hoang/modern_house_khoi_164_nen.glb'),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);
+const V=j.bufferViews.map(v=>{const e=v.extensions?.EXT_meshopt_compression;if(!e)return [bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength),v.byteStride];const t=new Uint8Array(e.count*e.byteStride);MeshoptDecoder.decodeGltfBuffer(t,e.count,e.byteStride,bin.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength),e.mode,e.filter);return [t,e.byteStride];});
+const out={n:j.nodes,m:j.materials,t:j.textures,p:j.meshes[0].primitives[0],a:[]};const TY={5120:[Int8Array,127],5121:[Uint8Array,255],5122:[Int16Array,32767],5123:[Uint16Array,65535],5125:[Uint32Array,1],5126:[Float32Array,1]},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
+for(const a of j.accessors){const [T,q]=TY[a.componentType],c=NC[a.type],[u,st]=V[a.bufferView],sz=T.BYTES_PER_ELEMENT,r=[];const S=st||c*sz;for(let i=0;i<a.count;i++){const w=new T(u.slice((a.byteOffset||0)+i*S,(a.byteOffset||0)+i*S+c*sz).buffer);r.push([...w].map(x=>a.normalized?x/q:x));}out.a.push(r);}
+fs.writeFileSync(O+'19.json',JSON.stringify(out));const im=j.images[0];fs.writeFileSync(O+'19.img',V[im.bufferView][0]);console.log(JSON.stringify({n:out.n,m:out.m,t:out.t,p:out.p}));

@@ -11,6 +11,7 @@ import { chuanBiUyBan, dungUyBan } from './cong_trinh/uy_ban.js';   // [UY_BAN] 
 import { moKhoi, dungNha, uonCong, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
 
 import * as NT from './cong_trinh/nha_tho.js';   // nhà thờ Hải Dương
+import * as TN from './cong_trinh/thanh_nien.js';   // 19 nhà đường Thanh Niên (mô hình ChatGPT dựng)
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
 // phần cũ của map phải bỏ để mở đường ra : phố ngang giả, rào chắn, phông nền ở các đầu phố [x0, x1, y0, y1]
@@ -26,7 +27,7 @@ const BO_CHAM = [[-3462, -896, 1024, 2176, 3392, 1088], [1096, 6560, 0, 2400, 65
   [1104, 6560, 32, 1184, 6566, 72], [1210, 6560, 24, 1520, 6566, 72], [1552, 6560, 32, 1690, 6566, 72], [1096, -4711, 32, 1176, -4705, 72], [1210, -4711, 24, 1520, -4705, 72], [1552, -4711, 32, 1690, -4705, 72],
   [-6185.9, 3370, 32, -6106.3, 3391.8, 72], [-6074.2, 3307.4, 24, -5798.6, 3369.1, 72], [-5766.5, 3284.6, 32, -5686.9, 3306.5, 72], [-6803.1, 336.1, 32, -6723.5, 358, 72], [-6691.4, 273.5, 24, -6415.8, 335.2, 72], [-6383.7, 250.8, 32, -6304.1, 272.6, 72],
   [-6501, 3447, 0, -6426, 3744, 300], [-5388, 3220, 0, -5313, 3518, 300], [-7177, 125, 0, -7102, 422, 300], [-6064, -101, 0, -5989, 196, 300]];
-export const boVe = (tex, pos, i) => tex === 'R7_GRASS' || BO_VE.some(([x0, x1, y0, y1]) => {
+export const boVe = (tex, pos, i) => tex === 'R7_GRASS' || TN.boVe(pos, i) || BO_VE.some(([x0, x1, y0, y1]) => {
   for (let j = i; j < i + 9; j += 3) if (pos[j] < x0 || pos[j] > x1 || -pos[j + 2] < y0 || -pos[j + 2] > y1 || pos[j + 1] > NHO_CAO) return false; return true; });
 // dãy nhà phía tây (Canh Nông → Quang Trung → Nguyễn Văn Tố, dựng từ v6) từng đặt nhầm ngay sau cái ngõ : lùi về đúng chỗ thật,
 // sau Hai Bà Trưng (tp/doi.json do outils/thanh_pho/doi.py làm ra : tam giác, khối va chạm, tâm cây phải dời)
@@ -76,7 +77,7 @@ export function doiKhoi(DOI, bInfo, bInfoI, bStart, planes) {
     for (let j = bStart[i]; j < bStart[i] + bInfoI[b + 6]; j++) { const nx = planes[j * 4], ny = planes[j * 4 + 1], u = F.c * nx - F.s * ny, v = F.s * nx + F.c * ny; planes[j * 4] = u; planes[j * 4 + 1] = v; planes[j * 4 + 3] += u * ox + v * (oy + dy) + planes[j * 4 + 2] * dz; }
   }
 }
-export const boCham = (b, i) => BO_CHAM.some(h => h.every((v, k) => Math.abs(b[i * 7 + k] - v) < 1.2));
+export const boCham = (b, i) => TN.boCham(b, i) || BO_CHAM.some(h => h.every((v, k) => Math.abs(b[i * 7 + k] - v) < 1.2));
 
 // khối hộp xoay quanh trục đứng → [mins, maxs, các mặt] cho hàm trace (kèm các mặt vuông góc trục, để hộp người không vướng góc)
 function hop(x, y, w, d, a, z0, z1) {
@@ -91,7 +92,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
   return langTru({ p: [A[0], B[0], B[1], A[1]].map(q => q.slice(0, 2)), z: [PHO + Math.min(...z), PHO + Math.max(...z)] }); };
 
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
-const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai'];
+const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'thanh_nien'];
 function datNha(e, N, truc, bo) {
   N = chuan(N); if (e.f) return datCong(e, N, bo); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
@@ -123,6 +124,7 @@ function datCong(e, N, bo) {
 
 export async function taiThanhPho() {
   const [r, V, COT, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCot().catch(e => { console.warn('cột', e); return null; }), taiDoi().then(D => taiCanhNong((x, y) => { const [y0, s, k, max, x0, x1] = D.nan.dong, g = Math.max(0, Math.min(1, (x1 - x) / (x1 - x0))); return [y < noiB(x, D.nan.c, 1) - 200 ? g * Math.max(0, Math.min(max, s + (y0 - y) * k)) : 0, nanDoi(D.nan, x, y)]; }, D.nan.z)), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+  await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
   const khoiUB = chuanBiUyBan({ V, COT, DO });   // [UY_BAN] bỏ nhà tạm, cây đứng vào chỗ, trả khối va chạm
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
@@ -134,6 +136,7 @@ export async function taiThanhPho() {
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
   const J = await r.json(), khoi = [...khoiUB, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
+  khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   for (const b of DO.bo) CN.bo.add(b);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
@@ -187,6 +190,7 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
     }
     G.xong();
   }
+  TN.dung({ vl, sang, maxAniso, camPos, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });
   { // khối đo theo ảnh vệ tinh (outils/thanh_pho/do_anh.py) : đáy là đa giác lồi bất kì, mái bằng hoặc mái dốc hai bên (nóc chạy theo chiều dài)
     const G = gom(), tam = (A, B, C, m, n) => G.mat4(A, B, C, C, m, n), phap = (A, B, C) => { const u = B.map((v, i) => v - A[i]), v = C.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return n.map(q => q / l); };
     DO.da.forEach(({ p, h, m: mau, g, w, ct, N }, i) => {
