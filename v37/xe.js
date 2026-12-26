@@ -76,6 +76,9 @@ const LOAI = [
   // 2026-12-26 (đợt 2) : 3 xe máy điện / tay ga, 2 xe đạp
   ...['02', '03', '05'].map(s => ({ f: 'xeb_' + s, kieu: 'may', v: [5, 7.5], d: 'xe/' })),
   ...['01', '06'].map(s => ({ f: 'xeb_' + s, kieu: 'dap', v: [2.6, 3.6], d: 'xe/' })),
+  // 2026-12-26 (đợt 3) : 14 xe đạp ; 01, 02, 08 là xe trẻ em (đi chậm hơn)
+  ...['03', '04', '05', '06', '07', '09', '10', '11', '12', '13', '14'].map(s => ({ f: 'xec_' + s, kieu: 'dap', v: [2.6, 3.8], d: 'xe/' })),
+  ...['01', '02', '08'].map(s => ({ f: 'xec_' + s, kieu: 'dap', v: [2.2, 3.0], d: 'xe/' })),
 ];
 const KICH = { may: [0.75, 1.95], dap: [0.6, 1.75], oto: [1.75, 4.0] };   // rộng, dài (m)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
