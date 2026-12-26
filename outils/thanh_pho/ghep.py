@@ -135,6 +135,7 @@ def do_rong(l,w,r,them):
   if r['n']=='Phố Canh Nông' and l.centroid.x<-3000 or r['n'] in NP_.TEN and (r['n']!='Phố Thi Sách' or l.centroid.x<-2500):
     o,g=cat_dai(l,r['n'],1 if them else 0); u=shapely.union_all([*o,*(x.buffer(w/2+them,quad_segs=4) for x in g)]); return shapely.union_all([u.buffer(1).buffer(-1),*( [Point(p).buffer(w/2,quad_segs=4) for p in(l.coords[0],l.coords[-1])] if not them else [])])
   return l.buffer(w/2+them,quad_segs=4)
+V1.RONG=lambda l,w,r:do_rong(l,w,r,0)
 surf=shapely.union_all([do_rong(l,w,r,0) for l,w,r in rs]).intersection(zone)
 wk=shapely.union_all([do_rong(l,w,r,100 if r['c'] not in('residential','living_street','unclassified') else 45) for l,w,r in rs]).intersection(zone)
 surf=shapely.union_all([surf.difference(shapely.union_all([DLP.VUNG,V1.V])),DLP.DUONG,V1.long_duong(rs)]); wk=wk.difference(V1.NGO).union(DLP.VUNG).union(V1.V)      # hai chỗ giữ đúng hình đo : quảng trường Độc Lập, vòng 1 quanh trường

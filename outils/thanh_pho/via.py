@@ -36,6 +36,7 @@ def doc_goc():
   for g in json.load(open(os.path.dirname(os.path.abspath(__file__))+'/goc_do.json')):
     if 'bo_via' not in g or any(k in g['nga_tu'] for k in('Nguyễn Văn Tố','Canh Nông','Đoàn Thị Điểm','Thi Sách')): continue   # các ngã này đo theo tim phố cũ : nay góc bo tính từ tim mới (nan_pho.py, GOC)
     if V1.V.contains(Point(g['bo_via'][len(g['bo_via'])//2])): continue   # vòng 1 : đã đo lại
+    if any(np.hypot(*(g['bo_via'][len(g['bo_via'])//2]-h[1][len(h[1])//2]))<250 for h in V1.GOC): continue
     O_.append((g['nga_tu']+' '+g['goc'],np.array(g['bo_via'],float),g.get('mat_nha') or []))
   return O_+V1.GOC
 def noi_dau(c,bien,dai=0):   # dai : đoạn nối dài thêm khi bó vỉa cũ lệch nhiều
@@ -64,7 +65,7 @@ for l in getattr(L,'geoms',[L]):
   if phieu<0: c=c[::-1]
   via.append(c)
 CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),DLP.GIAI.buffer(-.35*39.37),*V1.co()]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
-V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
+V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI_MUI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
 manh=lambda g:[shapely.get_coordinates(q) for q in getattr(g,'geoms',[g]) if q.length>60]; V_=[]
 for c in via:
   l=LineString(c)
@@ -105,7 +106,7 @@ for k,goc,vg in V1.NEN():      # vòng 1 : gạch từng bên phố (vong1.py) ;
   elif k=='xam': chia(z,XAM,goc)
   else: chia(z,LAT,k,goc)
 for l in V1.dai_vang(): 
-  for q in (lambda g:getattr(g,'geoms',[g]))(l.intersection(he.buffer(-14))):
+  for q in (lambda g:getattr(g,'geoms',[g]))(l.intersection(he.buffer(-14)).difference(shapely.union_all([*V1.DAO,*V1.GIAI]))):
     if q.geom_type=='LineString' and q.length>60: w=np.round(shapely.get_coordinates(q)).astype(int).tolist(); VANG+=[[*a,*b] for a,b in zip(w,w[1:])]
 for k,c in MC.items():
   if k=='ghi_chu': continue

@@ -37,7 +37,7 @@ D_CVA=shapely.union_all([dai(vT,vP),Polygon([vT[-1],vP[-1],(-3042,-5760),(-2908,
 yB=np.arange(BAC,BAC2+1,50.); wB,eB=mep(yB); D_BAC=dai(np.c_[wB,yB],np.c_[eB,yB])
 yN=np.r_[np.arange(NAM,-12650,-50)]; wN,eN=mep(yN); g={q['goc']:[tuple(p) for p in q['bo_via']] for q in TNH['goc']}; tT,tP,*_=doc(THD)      # trái = nam, phải = bắc
 bac=[tuple(p) for p in tP if -2331<p[0]<150]; nam=[tuple(p) for p in tT if -1400<p[0]<-300]; cong={q['goc']:[tuple(p) for p in q['bo_via']] for q in THD['goc']}
-VIEN=[*zip(wN,yN),*g['NW'],*bac,(-3000,-13519),(-3000,-13992),*cong['SW'][::-1],*cong['SE'][::-1],*nam[::-1],*g['SW'],(1300,-17500),(1023,-17950),(2620,-17950),(2622,-17300),(2645,-17090),(2720,-17020),(2900,-17077),(4300,-17679),(4300,-17389),*g['SE'][::-1],(5935,-15045),(5935,-14169),*g['NE'][::-1],*zip(eN[::-1],yN[::-1])]
+VIEN=[*zip(wN,yN),*g['NW'],*bac,(-3000,-13519),(-3000,-13992),*cong['SW'][::-1],*cong['SE'][::-1],*nam[::-1],*g['SW'],(1300,-17500),(1023,-17950),(2620,-17950),(2622,-17300),(2645,-17090),(2720,-17020),(2850,-17000),(3050,-17060),(3240,-17130),(3400,-16860),*g['SE'][:-1][::-1],(5935,-15045),(5935,-14169),*g['NE'][::-1],*zip(eN[::-1],yN[::-1])]
 D_NAM=Polygon(VIEN).buffer(0)
 d_=lambda z:Polygon(z['poly']).buffer(0)
 VONG=d_(TNH['dai_phan_cach'][0]); TAM=[d_(z) for z in TNH['dai_phan_cach'][1:3]]+[Polygon([(1999,-16545),(2012,-16528),(2200,-16526),(2240,-16545),(2257,-16594),(2187,-16900),(2160,-17250),(2354,-17990),(2068,-17990),(2003,-17300)])]      # đảo tròn, ba đảo cỏ (đảo nam sau y = -17300 : nối về hình OSM, đoán)
@@ -53,7 +53,7 @@ def mieng(a,b,h=500):      # hình chữ nhật phía ngoài miệng phố, đi 
   a,b=np.array(a,float),np.array(b,float); u=(b-a)/np.hypot(*(b-a)); n=np.array([u[1],-u[0]]); return Polygon([a-u*260,b+u*260,b+u*260+n*h,a-u*260+n*h])
 HE_TN=box(1040,BAC,2160,BAC2); _hw=13.6*M
 HE_TN=shapely.union_all([dai(np.c_[np.minimum(tim(yB)-_hw,wB-60),yB],np.c_[np.interp(yB,[BAC,9000,10300,BAC2],[2060,2075,2090,2120]),yB]), dai(np.c_[np.where(yN>-6900,np.minimum(1132,wN-90),np.minimum(tim(yN)-_hw,wN-80)),yN],np.c_[np.maximum(eN+110,np.interp(-yN,[5302,5700,6300,7000,8000,8700,12700],[1640,1760,2060,2150,2330,2420,2650])),yN])])
-MIENG=[mieng((-3000,-13460),(-3000,-14050)),mieng((1000,-17950),(2700,-17950)),mieng((4300,-17750),(4300,-17330)),mieng((5935,-15120),(5935,-14090)),mieng((-6420,-5480),(-6420,-5960)),mieng((2200,BAC2),(1000,BAC2))]
+MIENG=[mieng((-3000,-13460),(-3000,-14050)),mieng((1000,-17950),(2700,-17950)),mieng((3270,-17200),(3450,-16820)),mieng((5935,-15120),(5935,-14090)),mieng((-6420,-5480),(-6420,-5960)),mieng((2200,BAC2),(1000,BAC2))]
 V=shapely.union_all([HE_TN,D_NAM.buffer(180,quad_segs=6),D_BAC,dai(ccT,ccP),dai(pcT,pcP),dai(vcT,vcP),D_CC.buffer(55),D_PSM.buffer(50),D_CVA.buffer(25)]).difference(shapely.union_all([*MIENG,TRUONG])).buffer(-1).buffer(1)
 DUONG=DUONG.difference(shapely.union_all([m.buffer(-1) for m in MIENG]))
 _ng=shapely.union_all(MIENG); GIAI=[g.difference(_ng) for g in GIAI]; DAO=[g.difference(_ng) for g in DAO]; TAM=DAO[1:]
@@ -233,7 +233,7 @@ def do_dac(mat,S_=None,GIAI=None):
       if k.startswith('moi:'): k=next((b for a,b in MAU if a in k),0)
       if k==0: raise SystemExit('vong1 : chưa có mẫu '+v['mau'])
       P_=Point(v['x'],v['y'])
-      if k is None or TRUONG.contains(P_) or P_.y<-17900: continue
+      if k is None or TRUONG.contains(P_) or goc and P_.y<-17900: continue
       if any(k==e[1] and math.hypot(e[2]-v['x'],e[3]-v['y'])<50 for e in o): IDX[ten,i]=next(j for j,e in enumerate(o) if k==e[1] and math.hypot(e[2]-v['x'],e[3]-v['y'])<50); continue
       if k=='bien_nguoc' and not any(g.buffer(60).contains(P_) for g in D0): continue      # biển cắm ở mũi dải phân cách, mà đoạn nối với map trường chưa có dải
       giua=next((g for g in D0 if g.buffer(60).contains(P_)),None); x,y=v['x'],v['y']

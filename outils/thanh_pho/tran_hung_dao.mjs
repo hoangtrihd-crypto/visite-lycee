@@ -36,9 +36,9 @@ const NHA = [
   ['B', 'THD_PA', 5680, 5775, 13, mau('cg_TPA', 1)],
   ['B', 'THD_TK', 5775, 5865, 13, mau('cg_TTK', 1)],
   ['B', 'THD_GO', 5865, 6060, 12, { t: 2, cao: [3.6, 3], mau: '#b8a488', cu: .8, t1: { cua: mo, mai: ton('#7a6a5a', 1.4), hang: 'ban' }, l: [bc('go', '#6a4a34', 'go', '#5a3a2c', { ra: .7 })], mai: { k: 'ngoi', huong: 'ngang', m: '#6a4a3e' } }],
-  ...doan('B', 6060, 6985, 13, [['cua_hang', 3], ['ong_90', 14, { t: 3 }], ['bit_kinh', 5, { t: 3 }], ['hai_tang_ngoi', 8], ['gach_hoa', 6, { t: 3 }]]),
+  ...doan('B', 6060, 6925, 13, [['cua_hang', 3], ['ong_90', 14, { t: 3 }], ['bit_kinh', 5, { t: 3 }], ['hai_tang_ngoi', 8], ['gach_hoa', 6, { t: 3 }]]),
   // ---- phía bắc, Lê Lợi → Quang Trung
-  ...doan('B', 7240, 8130, 13, [['ong_moi', 9, { t: 4 }], ['hai_tang_ngoi', 21, {}, 1.4], ['pho_cho', 12], ['bien_lon', 6, { t: 3 }]]),
+  ...doan('B', 7440, 8130, 13, [['ong_moi', 9, { t: 4 }], ['hai_tang_ngoi', 21, {}, 1.4], ['pho_cho', 12], ['bien_lon', 6, { t: 3 }]]),
   ['B', '23', 8130, 8373, 14, mau('cg_T23', 1)],
   ['B', '25A', 8373, 8511, 13, mau('cg_T25A', 1)],
   ['B', '25B', 8511, 8639, 13, mau('cg_T25B', 1)],

@@ -129,3 +129,13 @@ Vòng 2 : Vũ Trọng Phụng (nam, bắc, đoạn nối), Quang Trung phía b�
 - Quang Trung y 2510 → 4153 giữ tim cũ vì hai dãy nhà vẽ từ v6 đứng ở đó ; y 4153 → 5270 nối dần sang tim đo (tim đo nằm phía tây 1,3 - 1,7 m).
 - Đoán : hầu hết bán kính góc của Vũ Trọng Phụng ở ngã tư x -1400, góc Nhà Thờ x Phạm Hồng Thái, An Ninh x Tiền Phong ; Vũ Trọng Phụng nam x < -3000, nhánh bắc x -1300 → -3300 ; Hàn Giang đầu bắc (tới 2 m) và y 6250 → 3080 ; An Ninh sau (-15300, 16325) và Quang Trung sau y 13420 nối về OSM ; loài cây ; cột, biển ghi « ước đoán » trong cot/bang_cot.csv.
 - Chưa làm : nhà hai bên ngõ Hàn Giang (dữ liệu mái nhà không có khu này) ; THD_CP (góc đông bắc Nhà Thờ x Trần Hưng Đạo) đứng lấn hè đo được 8 m² ; không vẽ băng rôn, cờ phướn, cổng trang trí, chậu cây.
+
+### Vòng 3 (vong3_so_do.json, 26/12/2026)
+Lê Lợi, Tô Hiệu, Bắc Sơn, Xuân Đài, Sơn Hòa, Nguyễn Du (đảo cỏ tam giác, nhánh đông Bắc Kinh), Tam Giang, Bạch Đằng (tuyến chính và nhánh lên vòng xuyến).
+- Mục thêm trong vong.py : đảo có `do` (bó vỉa sơn đỏ trắng), lối đi cắt qua đảo, hàng cắt tỉa trên cỏ, `vung` (bề rộng dải hè), `rao_cay()`, `RONG` (ghep.py đưa bề rộng đường theo OSM cho phố chưa đo). Dải gạch vàng không chạy qua đảo. Góc phố đo hai lần (vòng 1 và vòng 3) : lấy góc của vòng mới, via.py bỏ góc cũ cách dưới 6 m.
+- Lê Lợi, Tô Hiệu : giữ tim theo ảnh vệ tinh, KHÔNG theo GPS của số đo (lệch 4 - 7 m, chạy lên mái nhà). Bề rộng thì theo số đo.
+- Bắc Sơn, 40 m đầu bắc : bẻ sang tây 1,5 - 3 m để tránh dãy nhà vẽ từ v6 ở góc Nguyễn Văn Tố ; đoạn này hẹp hơn thật.
+- Sơn Hòa cạnh THD_HHT hẹp còn 2,15 m phía đông ; đầu bắc Nguyễn Du dịch đông 1,5 m tránh THD_G1.
+- goc_nha.json : B5, B6 tính lại ; THD_HHT, THD32A, THD_GB sửa tay mặt sau để không đứng ra Sơn Hòa, Bắc Sơn. tran_hung_dao.mjs : hai dãy nhà bên miệng Lê Lợi lùi, miệng rộng 14 m.
+- Đoán : khúc giữa Lê Lợi và Tô Hiệu, gạch hè hai phố này ; Sơn Hòa phía nam Xuân Đài ; Nguyễn Du y -15200 → -16500 ; tim nhánh đông Bắc Kinh ; mép bắc Bạch Đằng x -14000 → -20000 và cả phía tây x -20500 ; góc không đo vẽ bằng cung tròn ; loài cây, vài cột.
+- Chưa vẽ : biển quảng cáo lớn, ô chợ Bắc Kinh, ghế đá, đồ tạm ; Tam Giang phía đông x 7440 ; Bạch Đằng phía đông cầu Hồng Quang ; dải cỏ phía sông của Bạch Đằng đang là gạch.

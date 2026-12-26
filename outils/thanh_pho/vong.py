@@ -8,12 +8,15 @@ import os,glob,json,math,numpy as np,shapely,shapely.ops
 from shapely.geometry import Polygon,LineString,Point,box
 import vong1 as V1
 M=39.37; D_=os.path.dirname(os.path.abspath(__file__)); TRUONG=V1.TRUONG
-LOAI=[('chậu',None),('bụi cỏ',None),('dây leo',None),('tre cảnh',None),('trụi lá','cay_non'),('non','cay_non'),('phượng','sau'),('bằng lăng','bang_lang_hoa'),('hoa tím','bang_lang_hoa'),('xà cừ','sau'),('sấu','sau'),('bàng','bang'),('lim xẹt','sau'),('lá to','bang'),('thân to','sau'),('cổ thụ','sau'),('tán rộng','sau'),('tán rậm','hoa_sua')]
+LOAI=[('chậu',None),('hoa giấy',None),('cau bụi','cau_vua'),('cắt phẳng','bang'),('bụi cỏ',None),('dây leo',None),('tre cảnh',None),('trụi lá','cay_non'),('non','cay_non'),('phượng','sau'),('bằng lăng','bang_lang_hoa'),('hoa tím','bang_lang_hoa'),('xà cừ','sau'),('sấu','sau'),('bàng','bang'),('lim xẹt','sau'),('lá to','bang'),('thân to','sau'),('cổ thụ','sau'),('tán rộng','sau'),('tán rậm','hoa_sua')]
+RONG=lambda l,w,r:l.buffer(w/2,quad_segs=4)      # lòng đường của phố ngang chưa đo ; ghep.py thay bằng bảng bề rộng của nó
 class Vong:
   def __init__(s,tep):
     d=json.load(open(tep)); s.S=d['pho']; s.nut=d.get('nut',[]); s.BO=[tuple(b) for b in d.get('bo',[])]; s.MEP={k:V1.doc(p) for k,p in s.S.items()}
     s.GIAI=[Polygon(z['poly']).buffer(0) for p in s.S.values() for z in p['dai_phan_cach']]
-    he=[]; long=[]
+    s.DAO=[Polygon(z['poly']).buffer(0) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('do')]      # đảo gờ sơn đỏ trắng cả vòng
+    s.LOI=[LineString(z['loi']).buffer(1.1*M,cap_style='flat') for p in s.S.values() for z in p['dai_phan_cach'] if z.get('loi')]; s.HANG=[LineString([h[:2],h[2:]]).intersection(Polygon(z['poly']).buffer(-1.6*M)) for p in s.S.values() for z in p['dai_phan_cach'] for h in z.get('hang',[])]      # lối đi, hàng bụi xén trên đảo
+    he=[*s.GIAI]; long=[]
     for k,p in s.S.items():
       tT,tP,nT,nP=s.MEP[k]; g=V1.dai(tT,tP); long.append(g); he.append(V1.dai(nT if p['gach'][0] else tT,nP if p['gach'][1] else tP))
     s.DUONG=shapely.union_all(long).difference(shapely.union_all(s.GIAI)).difference(TRUONG)
@@ -50,20 +53,21 @@ class Vong:
         L=LineString(e[0]); P=Point(q)
         if L.distance(P)<45 and min(math.hypot(q[0]-a,q[1]-b) for a,b in e[0])>1:
           t=L.project(P); k=sum(L.project(Point(z))<t for z in e[0]) if len(e[0])>2 else 1; e[0].insert(min(max(k,1),len(e[0])-1),q)
-    return [(LineString(c) if isinstance(c,list) else c,w,r) for c,w,r in [*o,*moi]]
+    gon=lambda c:[q for i,q in enumerate(c) if not i or math.hypot(q[0]-c[i-1][0],q[1]-c[i-1][1])>1]
+    return [(LineString(c) if isinstance(c,list) else c,w,r) for c,w,r in ([gon(c),w,r] if isinstance(c,list) else [c,w,r] for c,w,r in [*o,*moi]) if not isinstance(c,list) or len(c)>1]
   def ten_nhom(s,p):      # đoạn không ghi « osm » thuộc phố liền trước nó trong tệp
     t=None
     for q in s.S.values():
       if q.get('osm'): t=q['osm'][0]
       if q is p: return [t]
   def long_duong(s,rs):      # lòng đường trong vùng : hình đo, thêm miệng các phố ngang chưa đo
-    return shapely.union_all([s.DUONG,*(q.intersection(s.V) for l,w,r in rs if r['n'] not in s.ten and l.intersects(s.V) for q in[l.buffer(w/2,quad_segs=4)])]).difference(shapely.union_all(s.GIAI))
+    return shapely.union_all([s.DUONG,*(q.intersection(s.V) for l,w,r in rs if r['n'] not in s.ten and l.intersects(s.V) for q in[RONG(l,w,r)])]).difference(shapely.union_all(s.GIAI))
   def NEN(s):
     o=[]
     for k,p in s.S.items():
-      L=LineString(p['truc']); a,b=p['truc'][0],p['truc'][-1]; goc=round(math.atan2(b[1]-a[1],b[0]-a[0]),4)
+      L=LineString(p['truc']); R_=p.get('vung',460); a,b=p['truc'][0],p['truc'][-1]; goc=round(math.atan2(b[1]-a[1],b[0]-a[0]),4)
       for i,g in enumerate(p['gach']):
-        if g: o.append((g,goc,shapely.union_all([L.buffer(460*(1-2*i),single_sided=True),*(Point(q).buffer(330).difference(L.buffer(460*(2*i-1),single_sided=True)) for q in(a,b))])))
+        if g: o.append((g,goc,shapely.union_all([L.buffer(R_*(1-2*i),single_sided=True),*(Point(q).buffer(R_-130).difference(L.buffer(R_*(2*i-1),single_sided=True)) for q in(a,b))])))
     return o
   def NHUA(s):
     return [(p['nhua'],round(math.atan2(p['truc'][-1][1]-p['truc'][0][1],p['truc'][-1][0]-p['truc'][0][0]),4),V1.dai(*s.MEP[k][:2]).buffer(30)) for k,p in s.S.items()]
@@ -71,7 +75,7 @@ class Vong:
     o=[]
     for k,p in s.S.items():
       for i,m in enumerate(p.get('vang_m') or []):
-        o.append(LineString(s.MEP[k][i]).offset_curve((1-2*i)*m*M))
+        if m: o.append(LineString(s.MEP[k][i]).offset_curve((1-2*i)*m*M))
     return o
   def cay(s):
     o=[]
@@ -84,14 +88,21 @@ VS=[Vong(t) for t in sorted(glob.glob(D_+'/vong[2-9]_so_do.json'))]
 _gop=lambda ten:shapely.union_all([getattr(V1,ten),*(getattr(v,ten) for v in VS)])
 V=_gop('V'); VC=V.buffer(45); V_NGOAI=shapely.union_all([v.V for v in VS]); S={**V1.S,**{k:p for v in VS for k,p in v.S.items()}}; BO=[*V1.BO,*(b for v in VS for b in v.BO)]
 _do=[g for v in VS for g in v.GOC]; GOC=[g for g in V1.GOC if all(np.hypot(*(g[1][len(g[1])//2]-h[1][len(h[1])//2]))>250 for h in _do)]+_do      # góc đo ở hai vòng : lấy lần đo sau
-DAO=V1.DAO; GIAI=[*V1.GIAI,*(g for v in VS for g in v.GIAI)]; TUE=V1.TUE; hoa,rao_cay,bui=V1.hoa,V1.rao_cay,V1.bui
+DAO=[*V1.DAO,*(g for v in VS for g in v.DAO)]; GIAI=[*V1.GIAI,*(g for v in VS for g in v.GIAI)]; GIAI_MUI=V1.GIAI; TUE=V1.TUE; hoa,bui=V1.hoa,V1.bui
+def rao_cay():
+  o=V1.rao_cay()
+  for v in VS:
+    for l in v.HANG:
+      for q in getattr(l,'geoms',[l]):
+        if q.geom_type=='LineString' and q.length>120: o.append(np.round(shapely.get_coordinates(q.buffer(14,cap_style='flat').exterior),1).ravel().tolist())
+  return o
 NGO=shapely.union_all([g for v in VS for g in v.NGO])
-def co(): return [*V1.co(),*(g.buffer(-.4*M,quad_segs=4) for v in VS for g in v.GIAI)]
+def co(): return [*V1.co(),*(g.buffer(-.4*M,quad_segs=4).difference(shapely.union_all(v.LOI)) for v in VS for g in v.GIAI)]
 def nan_rs(rs):
   rs=V1.nan_rs(rs)
   for v in VS: rs=v.nan_rs(rs)
   return rs
-def long_duong(rs): return shapely.union_all([V1.long_duong(rs),*(v.long_duong(rs) for v in VS)])
+def long_duong(rs): return shapely.union_all([V1.long_duong(rs),*(v.long_duong(rs) for v in VS)]).difference(shapely.union_all([g for v in VS for g in v.GIAI]))
 def NEN(): return [*(e for v in VS for e in v.NEN()),*V1.NEN()]
 def NHUA(): return [*V1.NHUA(),*(e for v in VS for e in v.NHUA())]
 def dai_vang(): return [*V1.dai_vang(),*(e for v in VS for e in v.dai_vang())]
