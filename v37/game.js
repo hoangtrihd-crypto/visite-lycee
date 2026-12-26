@@ -28,6 +28,7 @@ import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chi�
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
 import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';
+import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
 import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
@@ -744,7 +745,7 @@ const CUA_HOP = CUA.o.map((o, i) => ({ o, i })).filter(({ o }) => o.loai === 'D'
   return { i, lo, hi, pl: [[nx, ny, 0, d], [-nx, -ny, 0, o.day - d], [-ny, nx, 0, e + o.w / 2], [ny, -nx, 0, o.w / 2 - e], [0, 0, 1, hi[2]], [0, 0, -1, -lo[2]],
     [1, 0, 0, hi[0]], [-1, 0, 0, -lo[0]], [0, 1, 0, hi[1]], [0, -1, 0, -lo[1]]] };
 });
-const KHOI_MOI = [...CUA.them, ...CUA_HOP.map(h => [h.lo, h.hi, h.pl]), ...TP.khoi, ...TP.luon], NB = C.count + KHOI_MOI.length;
+const KHOI_MOI = [...CUA.them, ...CUA_HOP.map(h => [h.lo, h.hi, h.pl]), ...KHOI_LOP, ...TP.khoi, ...TP.luon], NB = C.count + KHOI_MOI.length;
 const bInfo = new Float32Array(NB * 7), bInfoI = new Int32Array(bInfo.buffer);       // mins(3) maxs(3) nplanes(int)
 bInfoI.set(new Int32Array(mapBuf, C.offset, C.count * 7));
 const planes = new Float32Array((C.planes + KHOI_MOI.reduce((a, k) => a + k[2].length, 0)) * 4);
