@@ -12,6 +12,7 @@
 //   cửa ra vào tính hai lần, lúc đóng và lúc mở, trong game trộn theo góc. bong.png = bóng ở khe, mép ván (chung cho mỗi loại).
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
+import { dungTang2 } from './tang2.js';
 
 const G = await new Promise(r => { const f = () => window.__game ? r(window.__game) : setTimeout(f, 200); f(); });
 const M = 39.37, KHO = 'lycee-cua2', RAD = Math.PI / 180, XA_GAN = 20 * M, XA_NAN = 6 * M, O = G.CUA.o, N = O.length;
@@ -33,7 +34,7 @@ phong.scene.traverse(o => {
   const g = o.geometry; g.setAttribute('lmuv', g.attributes.uv1);
   o.material.map.anisotropy = aniso; o.material = G.lmMaterial(o.material.map, false, null, LMP(tD, tI)); o.material.customProgramCacheKey = () => 'truCong';
 });
-G.world.add(phong.scene);
+dungTang2(phong.scene); G.world.add(phong.scene);
 
 // ---------- ánh sáng tính sẵn của cửa ----------
 const S = G.CUA.sang, sang = LMP(cD, cI), KL = Object.keys(LOAI);

@@ -57,7 +57,7 @@ export function outilsAssis(ban, ghes) {
     const perso = construire(lib, cfg, { unite: 1 });
     const objet = perso.objet;
     const s = cote === 'r' ? 1 : -1;
-    const nu = cfg.corps === 'fille', dist = nu ? SIEGE_NU : SIEGE;
+    const nu = /^fille/.test(cfg.corps), dist = nu ? SIEGE_NU : SIEGE;
     (s > 0 ? gheDo : gheDen).position.z = s * dist;
     objet.position.set(0, 0, s * (dist + 0.06));
     objet.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2;   // le modèle regarde +X : vers la table

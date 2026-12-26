@@ -70,7 +70,7 @@ export function initAnhChung(ctx) {
   function capTuong() {
     if (!id || !kho[id]) return; const N = Object.entries(kho[id].nguoi).filter(([, d]) => so(d.x) && so(d.y) && so(d.z)).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, MAX), co = new Set();
     for (const [u, d] of N) { if (u === uid() && !chot) continue; const j = JSON.stringify([d.x, d.y, d.z, d.yaw, d.tt, d.cfg]); co.add(u); if (tuongs.get(u)?.j === j) continue; boTuong(u);
-      try { const cfg = ctx.MU()?.nettoyerCfg?.(d.cfg) || d.cfg || {}, p = ctx.construire(AV.lib, { corps: 'garcon', tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.65, ...cfg }, { unite: ctx.UNITE }), o = p.objet, san = H2T(d.x, d.y, matSan(d)); o.userData.perso = true; o.position.copy(san); o.rotation.y = (d.yaw || 0) * Math.PI / 180; scene.add(o); o.updateMatrixWorld(true); /* chưa có dòng này thì chân đo sai, người bay lên gần bằng một cái đầu */ p.maj(0.001 + ((d.t || 0) % 3000) / 1000, 0); datDang(o, xuong(o), d.tt, cfg.corps === 'fille'); tuongs.set(u, { p, j, d, ghe: d.tt === 'ngoi' ? taoGhe(san) : null }); } catch (e) { console.warn('ảnh chung :', e); } }
+      try { const cfg = ctx.MU()?.nettoyerCfg?.(d.cfg) || d.cfg || {}, p = ctx.construire(AV.lib, { corps: 'garcon', tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.65, ...cfg }, { unite: ctx.UNITE }), o = p.objet, san = H2T(d.x, d.y, matSan(d)); o.userData.perso = true; o.position.copy(san); o.rotation.y = (d.yaw || 0) * Math.PI / 180; scene.add(o); o.updateMatrixWorld(true); /* chưa có dòng này thì chân đo sai, người bay lên gần bằng một cái đầu */ p.maj(0.001 + ((d.t || 0) % 3000) / 1000, 0); datDang(o, xuong(o), d.tt, /^fille/.test(cfg.corps)); tuongs.set(u, { p, j, d, ghe: d.tt === 'ngoi' ? taoGhe(san) : null }); } catch (e) { console.warn('ảnh chung :', e); } }
     for (const u of [...tuongs.keys()]) if (!co.has(u)) boTuong(u);
   }
   const nguoiKhac = () => Object.keys(kho[id]?.nguoi || {}).filter(u => u !== uid()).length;
@@ -147,7 +147,7 @@ export function initAnhChung(ctx) {
   }
   function sau() {   // sau khi nhân vật đã được đặt : dáng của mình
     const p = AV.p; if (!id || !p || !p.objet.visible) { if (ghe) ghe.visible = false; return; } const o = p.objet, dungYen = Math.hypot(P.vel[0], P.vel[1]) < 12 && P.ground; if (osCua !== p) { os = xuong(o); osCua = p; }
-    const n = dang === 'ngoi' && dungYen; if (n) { ghe ||= taoGhe(o.position); ghe.position.copy(o.position); } if (ghe) ghe.visible = n; if (dungYen) datDang(o, os, dang, AV.cfg?.corps === 'fille');
+    const n = dang === 'ngoi' && dungYen; if (n) { ghe ||= taoGhe(o.position); ghe.position.copy(o.position); } if (ghe) ghe.visible = n; if (dungYen) datDang(o, os, dang, /^fille/.test(AV.cfg?.corps || ''));
   }
   function phim(e) { if (!id || xem) return false; if (e.code === 'Space' || e.code === 'Enter') { if (!chot && !e.repeat) chup(); return true; } const n = /^Digit([1-7])$/.exec(e.code); if (n && !chot) { dang = Object.keys(DANG)[n[1] - 1]; veNut(); return true; } return false; }
 

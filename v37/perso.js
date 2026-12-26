@@ -8,18 +8,28 @@ import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
 import { clone as skClone } from '../lib/addons/SkeletonUtils.js';
 import { vongLap, chuanBiNhay } from './hoat_hinh.js';
 
+// v37 (anh LE) : thêm 7 người mẫu (5 bạn nam, 2 bạn nữ áo dài) + chú ; 20 000 tam giác, texture 1024, rig kiểu « tripo ».
+// base : thư mục riêng của mô hình (mặc định : base truyền vào chargerBiblio, tức ../v9/perso/)
 export const MODELES = {
-  garcon:  { nom: 'Garçon (chemise blanche)', fichier: 'garcon' },
-  garcon2: { nom: 'Garçon (chemise, jean)',   fichier: 'garcon2' },
-  fille:   { nom: 'Fille (áo dài)',           fichier: 'fille' },
+  garcon:  { nom: 'Nam, sơ mi trắng',        fichier: 'garcon' },
+  garcon2: { nom: 'Nam, sơ mi, quần jean',   fichier: 'garcon2' },
+  fille:   { nom: 'Nữ, áo dài',              fichier: 'fille' },
+  ban1:    { nom: 'Nam, sơ mi dài tay',      fichier: 'ban1', base: '../v37/perso/' },
+  ban2:    { nom: 'Nam, sơ mi caro',         fichier: 'ban2', base: '../v37/perso/' },
+  ban3:    { nom: 'Nam, áo trắng có logo',   fichier: 'ban3', base: '../v37/perso/' },
+  ban4:    { nom: 'Nam, áo sơ vin, quần đen', fichier: 'ban4', base: '../v37/perso/' },
+  ban5:    { nom: 'Nam, áo trắng, quần jean', fichier: 'ban5', base: '../v37/perso/' },
+  fille3:  { nom: 'Nữ, áo dài, đeo kính',    fichier: 'fille3', base: '../v37/perso/' },
+  fille4:  { nom: 'Nữ, áo dài, tóc dài',     fichier: 'fille4', base: '../v37/perso/' },
+  chu:     { nom: 'Chú, áo phông',           fichier: 'chu', base: '../v37/perso/' },
 };
-export const PIECES = { tete: 'Tête', haut: 'Haut', bas: 'Bas', chaussures: 'Chaussures' };
+export const PIECES = { tete: 'Đầu', haut: 'Áo', bas: 'Quần', chaussures: 'Giày dép' };
 const CAT = { tete: 0, haut: 1, bas: 2, chaussures: 3 };
 export const NOMS_PIECES = {
-  tete: { garcon: 'Garçon, cheveux courts', garcon2: 'Garçon, cheveux mi-longs', fille: 'Fille, queue de cheval, lunettes' },
-  haut: { garcon: 'Chemise blanche', garcon2: 'Chemisette', fille: 'Áo dài (haut)' },
-  bas: { garcon: 'Pantalon noir', garcon2: 'Jean', fille: 'Áo dài (pans + pantalon)' },
-  chaussures: { garcon: 'Sandales', garcon2: 'Tongs', fille: 'Chaussures blanches' },
+  tete: { garcon: 'Tóc ngắn', garcon2: 'Tóc hơi dài', fille: 'Tóc đuôi ngựa, kính', ban1: 'Tóc ngắn 2', ban2: 'Tóc dài mái', ban3: 'Tóc ngắn 3', ban4: 'Tóc ngắn 4', ban5: 'Tóc ngắn 5', fille3: 'Tóc dài, kính', fille4: 'Tóc dài thẳng', chu: 'Chú, tóc ngắn' },
+  haut: { garcon: 'Sơ mi trắng', garcon2: 'Sơ mi ngắn tay', fille: 'Áo dài (thân trên)', ban1: 'Sơ mi trắng dài tay', ban2: 'Sơ mi caro xanh', ban3: 'Áo trắng có logo', ban4: 'Áo trắng sơ vin', ban5: 'Áo trắng ngắn tay', fille3: 'Áo dài trắng', fille4: 'Áo dài trắng 2', chu: 'Áo phông' },
+  bas: { garcon: 'Quần đen', garcon2: 'Quần jean', fille: 'Áo dài (tà + quần)', ban1: 'Quần đen 2', ban2: 'Quần xanh đậm', ban3: 'Quần xanh than', ban4: 'Quần đen có thắt lưng', ban5: 'Quần jean 2', fille3: 'Tà áo + quần trắng', fille4: 'Tà áo + quần trắng 2', chu: 'Quần dài (chú)' },
+  chaussures: { garcon: 'Dép quai hậu', garcon2: 'Dép tông', fille: 'Giày trắng', ban1: 'Dép quai hậu 2', ban2: 'Dép quai hậu 3', ban3: 'Dép quai hậu 4', ban4: 'Dép quai hậu 5', ban5: 'Dép quai hậu 6', fille3: 'Giày trắng 2', fille4: 'Giày trắng 3', chu: 'Dép (chú)' },
 };
 export const DEFAUT = {
   corps: 'garcon', taille: 1.65,
@@ -40,7 +50,7 @@ export async function chargerBiblio(base, onProg, baseClips, baseNhay, fileRepos
   let fait = 0; const total = Object.keys(MODELES).length + 1;
   const prog = () => onProg?.(++fait / total);
   await Promise.all(Object.entries(MODELES).map(async ([id, m]) => {
-    const [g, lab] = await Promise.all([L.loadAsync(base + m.fichier + '.glb'), fetch(base + m.fichier + '.labels.json').then(r => r.json())]);
+    const [g, lab] = await Promise.all([L.loadAsync((m.base || base) + m.fichier + '.glb'), fetch((m.base || base) + m.fichier + '.labels.json').then(r => r.json())]);
     lib.modeles[id] = prepModele(g, lab); prog();
   }));
   // v15 : đi bộ, chạy, đứng yên = vòng lặp liền mạch (hoat_hinh.js) ; nhảy = clip một lần, đã bỏ đường bay
@@ -235,7 +245,7 @@ export function construire(lib, cfg, opts = {}) {
   const repos = { q: {}, hip: os.Hip?.position.clone() }; for (const [n, b] of Object.entries(os)) repos.q[n] = b.quaternion.clone();
   const act = {}, info = {};
   // v16 : dáng đi theo nhân vật : nữ (áo dài) đi kiểu nữ, nam đi kiểu nam (không có thì dùng dáng đi cũ)
-  const diRieng = lib.clips[cfg.corps === 'fille' ? 'di_nu' : 'di_nam'];
+  const diRieng = lib.clips[/^fille/.test(cfg.corps) ? 'di_nu' : 'di_nam'];
   const clips = { ...lib.clips }; delete clips.di_nam; delete clips.di_nu;
   if (diRieng) clips.marche = diRieng;
   for (const [nom, c] of Object.entries(clips)) {

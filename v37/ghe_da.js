@@ -7,6 +7,7 @@
 // Hammer → Three : (x, y, z) → (x, z, -y), 1 m = 39,37 u.
 import * as THREE from 'three';
 import { taoGhe, CHU_DAU } from './ghe_da_mo_hinh.js';
+import { LOP } from './xep_lop.js';
 
 const M = 39.37, NGAY = 24 * 3600 * 1000, SUA = 10 * 60 * 1000, MAX = 80;
 const G = await new Promise(r => { const f = () => window.__game?.P ? r(window.__game) : setTimeout(f, 200); f(); });
@@ -29,6 +30,8 @@ const MAT = [
   { id: 'ghe23', sang: 0.7, loai: 'ban', ten: 'bàn tròn', icone: '✏️', c: [-2434, 60, -1405.5], r: X, u: TRU_Z, w: 22, h: 8, bien: 20 },
   { id: 'ghe24', sang: 0.85, loai: 'ban', ten: 'bàn nhựa', icone: '✏️', c: [28, 53, -1984], r: X, u: TRU_Z, w: 32, h: 32 },
   { id: 'ghe25', sang: 0.85, loai: 'ban', ten: 'bàn nhựa', icone: '✏️', c: [1155.1, 60, -4441.5], r: X, u: TRU_Z, w: 27, h: 27 },
+  // bảng của các phòng học mới xếp (ban_hoc.js dựng bảng ; ở đây chỉ là chữ)
+  ...LOP.map(({ bang: b }) => ({ id: b.id, sang: 0.42, loai: 'bang', ten: 'bảng', icone: '📝', nen: '#1d4f5c', muc_: '#f4f7f2', c: [b.x - 1.2, b.z, -b.y], r: Z, u: Y, w: b.w - 4, h: b.h - 4 })),
 ];
 
 // bóng mờ dưới ghế (bản đồ không có bóng thời gian thực)
@@ -55,7 +58,7 @@ G.world.parent.add(groupe);
 // chữ trên bảng, bàn : một tấm mỏng sát mặt, chỉ hiện khi đã có người viết
 const PHONG = '"Be Vietnam Pro","Segoe UI",sans-serif';
 function veMat(m) {
-  const chu = m.d?.chu; m.o.visible = !!chu; if (!chu) return;
+  const chu = m.d?.chu; m.o.visible = !!chu; if (!chu) return; taoTranh(m);
   const cv = m.o.material.map.image, g = cv.getContext('2d'), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
   if (m.nen) { g.fillStyle = m.nen; g.fillRect(0, 0, W, H); }
@@ -72,10 +75,14 @@ function veMat(m) {
   if (m.nen && m.d.ten) { g.font = `400 ${H * 0.065}px ${PHONG}`; g.textAlign = 'right'; g.globalAlpha = 0.75; g.fillText('— ' + m.d.ten, W * 0.97, H * 0.93, W * 0.8); g.globalAlpha = 1; }
   m.o.material.map.needsUpdate = true;
 }
-for (const m of MAT) {
+function taoTranh(m) {   // chỉ tạo khi mặt đã có chữ : có nhiều bảng
+  if (m.o.material.map) return;
   const cv = document.createElement('canvas'), k = 1024 / Math.max(m.w, m.h); cv.width = Math.round(m.w * k); cv.height = Math.round(m.h * k);
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
-  m.o = new THREE.Mesh(new THREE.PlaneGeometry(m.w, m.h), new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color().setScalar(m.sang), transparent: !m.nen, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.o.material.map = tx; m.o.material.needsUpdate = true;
+}
+for (const m of MAT) {
+  m.o = new THREE.Mesh(new THREE.PlaneGeometry(m.w, m.h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(m.sang), transparent: !m.nen, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const R3 = new THREE.Vector3(...m.r), U3 = new THREE.Vector3(...m.u); m.n = new THREE.Vector3().crossVectors(R3, U3);
   m.o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R3, U3, m.n));
   m.C = new THREE.Vector3(...m.c); m.o.position.copy(m.C).addScaledVector(m.n, 0.4); m.o.visible = false;

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { DEN } from './khan_gia.js';
 import { taiDoi, phepDoi } from './thanh_pho.js';
+import { luoiPho } from './xe_duong.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
 
@@ -27,28 +28,41 @@ const NUT = {
   ngo: [420, 2850, 'c'],
   cnLoi: [-2200, -1836], loi: [-2200, 700, 'c'],
   cnHBT: [-2880, -1836], hbt: [-2880, 128, 'b'],
-  cnE: luiDay(-2877, -1836), cnQT: luiDay(-6242, -1836), qtB: luiDay(-5887, -3580, 'b'), qtN: luiDay(-6603, -62, 'b'),
-  cnT: luiDay(-13800, -1836, 'b'),
+  cnW: [-3430, -1898, 'b'],   // mép tây map trường : từ đây nối vào Canh Nông của thành phố
 };
 // [a, b, bề rộng (u), chỉ xe hai bánh]
 const CANH = [
   ['tnB', 'tnCN', 344], ['tnCN', 'tnNgo', 344], ['tnNgo', 'tnN', 344], ['tnNgo', 'ngo', 236],
   ['tnCN', 'cnLoi', 296], ['cnLoi', 'cnHBT', 296], ['cnLoi', 'loi', 208, true], ['cnHBT', 'hbt', 384],
-  ['cnHBT', 'cnE', 296], ['cnE', 'cnQT', 296], ['cnQT', 'qtB', 320], ['cnQT', 'qtN', 320], ['cnQT', 'cnT', 296],
+  ['cnHBT', 'cnW', 296],
 ];
 const N = {};
 for (const [k, [x, z, t]] of Object.entries(NUT)) N[k] = { k, p: new THREE.Vector2(x, z), t: t || '', ra: [] };
-const E = CANH.map(([a, b, w, hep], i) => {
-  const e = { i, a: N[a], b: N[b], w, hep: !!hep };
-  e.len = e.a.p.distanceTo(e.b.p); N[a].ra.push(e); N[b].ra.push(e); return e;
-});
+const E = [];
+const themCanh = (a, b, w, hep) => { const e = { i: E.length, a: N[a], b: N[b], w, hep: !!hep }; e.len = e.a.p.distanceTo(e.b.p); N[a].ra.push(e); N[b].ra.push(e); E.push(e); return e; };
+for (const [a, b, w, hep] of CANH) themCanh(a, b, w, hep);
+// ---------- phố của thành phố (v37) : lưới đường đọc từ dữ liệu phố, bỏ phần trong map trường ----------
+const VUNG_TRUONG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]];   // Hammer [x0, x1, y0, y1], như thanh_pho.js
+try {
+  const TP = await (await fetch('tp/thanh_pho.json')).json(), LP = luoiPho(TP, VUNG_TRUONG);
+  for (const n of LP.nut) N[n.k] = { k: n.k, p: new THREE.Vector2(n.x, n.z), t: n.t, ra: [], pho: true };
+  for (const [a, b, w] of LP.canh) themCanh(a, b, w, w < 200);   // phố hẹp (< 5 m) : chỉ xe hai bánh
+  // nối đầu đường của map trường với đầu phố bị cắt ở mép map (cùng hướng, gần nhau)
+  const dauPho = LP.nut.filter(n => n.t === 'b').map(n => N[n.k]);
+  for (const n of Object.values(N)) {
+    if (n.pho || n.t !== 'b') continue;
+    const e = n.ra[0], ra = n.p.clone().sub((e.a === n ? e.b : e.a).p).normalize();
+    let tot = null, dTot = 1200;
+    for (const m of dauPho) { if (m.t !== 'b') continue; const v = m.p.clone().sub(n.p), d = v.length(); if (d < dTot && (d < 150 || v.dot(ra) / d > 0.85)) { tot = m; dTot = d; } }
+    if (tot) { themCanh(n.k, tot.k, e.w, e.hep); n.t = tot.t = ''; }
+  }
+} catch (e) { console.warn('xe : không đọc được phố thành phố', e); }
 // khoảng lùi trước tâm ngã rẽ : nửa bề rộng của đường cắt ngang rộng nhất
 const lui = (e, n) => {
   if (n.t === 'b') return 0;
-  if (n.t === 'c') return 60;
-  return Math.max(...n.ra.filter(f => f !== e).map(f => f.w / 2)) + 10;
+  if (n.t === 'c') return Math.min(60, 0.4 * e.len);
+  return Math.min(Math.max(...n.ra.filter(f => f !== e).map(f => f.w / 2)) + 10, 0.4 * e.len);   // cạnh ngắn (phố cong) : không lùi quá 40 %
 };
-const BIEN = Object.values(N).filter(n => n.t === 'b');
 
 // ---------- loại xe ----------
 const LOAI = [
@@ -56,14 +70,26 @@ const LOAI = [
   { f: 'xe_may_kem', kieu: 'may', v: [5.5, 8] }, { f: 'xe_may_den', kieu: 'may', v: [6, 8.5] },
   { f: 'xe_dap_do', kieu: 'dap', v: [2.8, 3.8] }, { f: 'xe_dap_xanh', kieu: 'dap', v: [2.8, 3.8] },
   { f: 'o_to', kieu: 'oto', v: [6, 7.5] },
+  // 2026-12-26 : 10 xe từ ảnh phố anh LE gửi (Tripo, bánh dựng lại bằng phép quay), để trong v37/xe/
+  ...['01', '02', '04', '06', '07', '08', '09', '10', '11'].map(s => ({ f: 'xe2612_' + s, kieu: 'may', v: [5.5, 8], d: 'xe/' })),
+  { f: 'xe2612_03', kieu: 'dap', v: [2.8, 3.8], d: 'xe/' },
+  // 2026-12-26 (đợt 2) : 3 xe máy điện / tay ga, 2 xe đạp
+  ...['02', '03', '05'].map(s => ({ f: 'xeb_' + s, kieu: 'may', v: [5, 7.5], d: 'xe/' })),
+  ...['01', '06'].map(s => ({ f: 'xeb_' + s, kieu: 'dap', v: [2.6, 3.6], d: 'xe/' })),
 ];
 const KICH = { may: [0.75, 1.95], dap: [0.6, 1.75], oto: [1.75, 4.0] };   // rộng, dài (m)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 await Promise.all(LOAI.map(async L => {
-  const g = await loader.loadAsync('../v27/xe/' + L.f + '_chay.glb');
+  const g = await loader.loadAsync((L.d || '../v27/xe/') + L.f + '_chay.glb');
   L.scene = g.scene;
   L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
 }));
+// xe chở lồng gà (ảnh 05) : anh LE muốn xe đứng yên, chân chống xuống đường, sát mép phố Thanh Niên
+loader.loadAsync('xe/xe2612_05_dung.glb').then(g => {
+  const o = g.scene; o.scale.setScalar(M); o.position.set(1364 - 344 / 2 + 26, Y_DUONG, -1150); o.rotation.y = Math.PI; o.name = 'xe_long_ga';
+  o.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
+  G.world.parent.add(o);
+}).catch(e => console.warn('xe lồng gà', e));
 
 // ---------- bóng (anh LE) : bóng mờ sát đất dưới gầm xe + bóng nắng đúng dáng xe và người ----------
 // Bóng nắng : nhìn xe từ phía mặt trời, vẽ hình đen của xe lên một ảnh nhỏ, rồi trải ảnh đó xuống mặt đường.
@@ -247,31 +273,33 @@ function viTri(c, s, out) {   // vị trí và hướng (nội suy mượt giữ
   return h0 + dh * t;
 }
 const trong = (p, r) => XE.every(y => !y.song || y.pos.distanceTo(p) > r);
-function xuatHien(x) {   // ở một đầu đường, đi vào bản đồ
-  const ds = BIEN.slice().sort(() => Math.random() - 0.5);
-  for (const n of ds) {
-    const e = n.ra[0]; if (e.hep && x.L.kieu === 'oto') continue;
-    const d = huong(e, n), p = n.p.clone().addScaledVector(phai(d), lechPhai(x, e));
-    if (!trong(p, 12 * M)) continue;
-    datLenCanh(x, e, n, 0); return true;
-  }
-  return false;
+// cả thành phố rất rộng (hơn 160 km đường) : xe chỉ chạy quanh người chơi, trong vòng GAN_MAX ; đi xa quá GAN_BO thì biến mất và hiện lại gần
+const GAN_MAX = 260 * M, GAN_BO = 330 * M, _cg = new THREE.Vector3();
+const _q = v2(0, 0);
+function khoangCach(e, c) {   // từ điểm c tới đoạn thẳng của cạnh e
+  const a = e.a.p, b = e.b.p, dx = b.x - a.x, dz = b.y - a.y, t = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(a.x + t * dx - c.x, a.y + t * dz - c.y);
 }
-function raiNgauNhien(x) {   // lúc đầu : rải xe trên khắp các đường
-  const tong = E.reduce((a, e) => a + e.len, 0);
-  for (let k = 0; k < 30; k++) {
-    let r = Math.random() * tong, e = E[0];
-    for (const f of E) { if ((r -= f.len) <= 0) { e = f; break; } }
-    if (e.hep && x.L.kieu === 'oto') continue;
+function raiGan(x, xaToiThieu) {   // đặt xe lên một đường gần người chơi (cách ít nhất xaToiThieu để không hiện ra ngay trước mắt)
+  G.camera.getWorldPosition(_cg); const c = v2(_cg.x, _cg.z);
+  const ds = E.filter(e => !(e.hep && x.L.kieu === 'oto') && khoangCach(e, c) < GAN_MAX);
+  if (!ds.length) return false;
+  const tong = ds.reduce((a, e) => a + Math.min(e.len, 60 * M), 0);
+  for (let k = 0; k < 20; k++) {
+    let r = Math.random() * tong, e = ds[0];
+    for (const f of ds) { if ((r -= Math.min(f.len, 60 * M)) <= 0) { e = f; break; } }
     const tu = Math.random() < 0.5 ? e.a : e.b;
     datLenCanh(x, e, tu, 0);
     const s = Math.random() * x.c.len, p = v2(0, 0); viTri(x.c, s, p);
     x.g.visible = false; x.song = false;
-    if (!trong(p, 10 * M)) continue;
-    x.s = s; x.song = true; x.g.visible = true; x.v = Math.min(vChoPhep(x), x.vmax * 0.6); dat(x, 0); return;
+    const d = p.distanceTo(c);
+    if (d > GAN_MAX || d < xaToiThieu || !trong(p, 10 * M)) continue;
+    x.s = s; x.song = true; x.g.visible = true; x.v = Math.min(vChoPhep(x), x.vmax * 0.6); dat(x, 0); return true;
   }
-  x.cho = 1;
+  return false;
 }
+const xuatHien = x => raiGan(x, 70 * M);
+function raiNgauNhien(x) { if (!raiGan(x, 0)) x.cho = 1; }
 const _p = v2(0, 0);
 function dat(x, dt) {
   const c = x.re ? x.cRe : x.c;
@@ -516,6 +544,7 @@ addEventListener('frame', () => {
   for (const x of XE) {
     if (!x.song) { x.bongNang.visible = false; x.cho -= dt; if (x.cho <= 0 && !xuatHien(x)) x.cho = 1; continue; }
     buoc(x, dt);
+    if (x.song && Math.hypot(x.pos.x - cam.x, x.pos.y - cam.z) > GAN_BO) { x.song = false; x.g.visible = false; x.cho = 0.3; }
     if (x.song) x.g.visible = Math.hypot(x.pos.x - cam.x, x.pos.y - cam.z) < XA;
     if (x.g.visible) datBongNang(x, dt); else x.bongNang.visible = false;
   }
