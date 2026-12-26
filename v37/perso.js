@@ -22,16 +22,35 @@ export const MODELES = {
   fille3:  { nom: 'Nữ, áo dài, đeo kính',    fichier: 'fille3', base: './perso/' },
   fille4:  { nom: 'Nữ, áo dài, tóc dài',     fichier: 'fille4', base: './perso/' },
   chu:     { nom: 'Chú, áo phông',           fichier: 'chu', base: './perso/' },
+  ban6: { nom: 'Nam, sơ mi xanh, kính', fichier: 'ban6', base: './perso/' },
+  fille5: { nom: 'Nữ, áo tứ thân vàng', fichier: 'fille5', base: './perso/' },
+  fille6: { nom: 'Nữ, áo len vàng, quần hồng', fichier: 'fille6', base: './perso/' },
+  fille7: { nom: 'Nữ, áo len đỏ, quần xanh', fichier: 'fille7', base: './perso/' },
+  fille8: { nom: 'Nữ, áo đỏ sẫm, quần tím', fichier: 'fille8', base: './perso/' },
+  fille9: { nom: 'Nữ, sơ mi trắng, quần cam', fichier: 'fille9', base: './perso/' },
+  ban7: { nom: 'Nam, mũ lưỡi trai, áo gió xám', fichier: 'ban7', base: './perso/' },
+  ban8: { nom: 'Nam, áo khoác nâu, quần jean', fichier: 'ban8', base: './perso/' },
+  ban9: { nom: 'Nam, áo khoác đen, khăn', fichier: 'ban9', base: './perso/' },
+  ban10: { nom: 'Nam, áo gió xanh than be', fichier: 'ban10', base: './perso/' },
+  ban11: { nom: 'Nam, áo khoác xanh, quần kaki', fichier: 'ban11', base: './perso/' },
+  ban12: { nom: 'Nam, áo bò', fichier: 'ban12', base: './perso/' },
+  ban13: { nom: 'Nam, áo khoác be, quần jean', fichier: 'ban13', base: './perso/' },
+  ban14: { nom: 'Nam, áo khoác be, áo len', fichier: 'ban14', base: './perso/' },
+  ban15: { nom: 'Nam, mũ, áo khoác xanh than', fichier: 'ban15', base: './perso/' },
+  ban16: { nom: 'Nam, áo gió đen be', fichier: 'ban16', base: './perso/' },
+  ban17: { nom: 'Nam, áo gió xanh, kính', fichier: 'ban17', base: './perso/' },
+  ban18: { nom: 'Nam, áo gió đen trắng xanh', fichier: 'ban18', base: './perso/' },
+  ban19: { nom: 'Nam, áo gió tím', fichier: 'ban19', base: './perso/' },
 };
 // v37 : danh sách cho bot (máy) chọn hình : học sinh nam, nữ, người lớn
-export const HS_NAM = ['garcon', 'garcon2', 'ban1', 'ban2', 'ban3', 'ban4', 'ban5'], NU = ['fille', 'fille3', 'fille4'], NGUOI_LON = ['chu'];
+export const HS_NAM = ['garcon', 'garcon2', 'ban1', 'ban2', 'ban3', 'ban4', 'ban5', 'ban6', 'ban7', 'ban8', 'ban9', 'ban10', 'ban11', 'ban12', 'ban13', 'ban14', 'ban15', 'ban16', 'ban17', 'ban18', 'ban19'], NU = ['fille', 'fille3', 'fille4', 'fille5', 'fille6', 'fille7', 'fille8', 'fille9'], NGUOI_LON = ['chu'];
 export const PIECES = { tete: 'Đầu', haut: 'Áo', bas: 'Quần', chaussures: 'Giày dép' };
 const CAT = { tete: 0, haut: 1, bas: 2, chaussures: 3 };
 export const NOMS_PIECES = {
-  tete: { garcon: 'Tóc ngắn', garcon2: 'Tóc hơi dài', fille: 'Tóc đuôi ngựa, kính', ban1: 'Tóc ngắn 2', ban2: 'Tóc dài mái', ban3: 'Tóc ngắn 3', ban4: 'Tóc ngắn 4', ban5: 'Tóc ngắn 5', fille3: 'Tóc dài, kính', fille4: 'Tóc dài thẳng', chu: 'Chú, tóc ngắn' },
-  haut: { garcon: 'Sơ mi trắng', garcon2: 'Sơ mi ngắn tay', fille: 'Áo dài (thân trên)', ban1: 'Sơ mi trắng dài tay', ban2: 'Sơ mi caro xanh', ban3: 'Áo trắng có logo', ban4: 'Áo trắng sơ vin', ban5: 'Áo trắng ngắn tay', fille3: 'Áo dài trắng', fille4: 'Áo dài trắng 2', chu: 'Áo phông' },
-  bas: { garcon: 'Quần đen', garcon2: 'Quần jean', fille: 'Áo dài (tà + quần)', ban1: 'Quần đen 2', ban2: 'Quần xanh đậm', ban3: 'Quần xanh than', ban4: 'Quần đen có thắt lưng', ban5: 'Quần jean 2', fille3: 'Tà áo + quần trắng', fille4: 'Tà áo + quần trắng 2', chu: 'Quần dài (chú)' },
-  chaussures: { garcon: 'Dép quai hậu', garcon2: 'Dép tông', fille: 'Giày trắng', ban1: 'Dép quai hậu 2', ban2: 'Dép quai hậu 3', ban3: 'Dép quai hậu 4', ban4: 'Dép quai hậu 5', ban5: 'Dép quai hậu 6', fille3: 'Giày trắng 2', fille4: 'Giày trắng 3', chu: 'Dép (chú)' },
+  tete: { garcon: 'Tóc ngắn', garcon2: 'Tóc hơi dài', fille: 'Tóc đuôi ngựa, kính', ban1: 'Tóc ngắn 2', ban2: 'Tóc dài mái', ban3: 'Tóc ngắn 3', ban4: 'Tóc ngắn 4', ban5: 'Tóc ngắn 5', fille3: 'Tóc dài, kính', fille4: 'Tóc dài thẳng', chu: 'Chú, tóc ngắn', ban6: 'Tóc ngắn, kính', fille5: 'Khăn mỏ quạ', fille6: 'Tóc ngắn mái bằng', fille7: 'Tóc ngang vai', fille8: 'Tóc buộc', fille9: 'Tóc buộc 2', ban7: 'Mũ lưỡi trai', ban8: 'Tóc ngắn 6', ban9: 'Tóc ngắn, kính 2', ban10: 'Tóc ngắn 7', ban11: 'Tóc ngắn 8', ban12: 'Tóc ngắn 9', ban13: 'Tóc ngắn 10', ban14: 'Tóc ngắn 11', ban15: 'Mũ lưỡi trai 2', ban16: 'Tóc dài mái 2', ban17: 'Tóc ngắn, kính 3', ban18: 'Tóc ngắn 12', ban19: 'Tóc ngắn 13' },
+  haut: { garcon: 'Sơ mi trắng', garcon2: 'Sơ mi ngắn tay', fille: 'Áo dài (thân trên)', ban1: 'Sơ mi trắng dài tay', ban2: 'Sơ mi caro xanh', ban3: 'Áo trắng có logo', ban4: 'Áo trắng sơ vin', ban5: 'Áo trắng ngắn tay', fille3: 'Áo dài trắng', fille4: 'Áo dài trắng 2', chu: 'Áo phông', ban6: 'Sơ mi xanh dài tay', fille5: 'Áo tứ thân vàng', fille6: 'Áo len vàng sọc', fille7: 'Áo len đỏ', fille8: 'Áo đỏ sẫm', fille9: 'Sơ mi trắng (nữ)', ban7: 'Áo gió xám đen', ban8: 'Áo khoác nâu', ban9: 'Áo khoác đen, khăn', ban10: 'Áo gió xanh than be', ban11: 'Áo khoác xanh', ban12: 'Áo khoác bò', ban13: 'Áo khoác be', ban14: 'Áo khoác be, áo len', ban15: 'Áo khoác, polo sọc', ban16: 'Áo gió đen be', ban17: 'Áo gió xanh dương', ban18: 'Áo gió đen trắng xanh', ban19: 'Áo gió tím' },
+  bas: { garcon: 'Quần đen', garcon2: 'Quần jean', fille: 'Áo dài (tà + quần)', ban1: 'Quần đen 2', ban2: 'Quần xanh đậm', ban3: 'Quần xanh than', ban4: 'Quần đen có thắt lưng', ban5: 'Quần jean 2', fille3: 'Tà áo + quần trắng', fille4: 'Tà áo + quần trắng 2', chu: 'Quần dài (chú)', ban6: 'Quần âu đen', fille5: 'Váy xanh, thắt lưng hồng', fille6: 'Quần hồng', fille7: 'Quần xanh rêu', fille8: 'Quần tím nhạt', fille9: 'Quần cam hồng', ban7: 'Quần kaki', ban8: 'Quần jean xanh đậm', ban9: 'Quần xám', ban10: 'Quần kaki be', ban11: 'Quần kaki nâu', ban12: 'Quần xanh than 2', ban13: 'Quần jean nhạt', ban14: 'Quần đen 3', ban15: 'Quần xanh than 3', ban16: 'Quần đen 4', ban17: 'Quần xanh than 4', ban18: 'Quần xanh than 5', ban19: 'Quần xanh than 6' },
+  chaussures: { garcon: 'Dép quai hậu', garcon2: 'Dép tông', fille: 'Giày trắng', ban1: 'Dép quai hậu 2', ban2: 'Dép quai hậu 3', ban3: 'Dép quai hậu 4', ban4: 'Dép quai hậu 5', ban5: 'Dép quai hậu 6', fille3: 'Giày trắng 2', fille4: 'Giày trắng 3', chu: 'Dép (chú)', ban6: 'Giày da đen', fille5: 'Giày vải đen', fille6: 'Dép quai hậu (nữ)', fille7: 'Giày trắng 4', fille8: 'Giày búp bê', fille9: 'Dép quai hậu (nữ) 2', ban7: 'Dép quai hậu 7', ban8: 'Dép quai hậu 8', ban9: 'Giày thể thao', ban10: 'Dép quai hậu 9', ban11: 'Giày da 2', ban12: 'Giày da 3', ban13: 'Giày da 4', ban14: 'Dép quai hậu 10', ban15: 'Giày da 5', ban16: 'Giày thể thao 2', ban17: 'Giày da 6', ban18: 'Giày thể thao 3', ban19: 'Giày thể thao 4' },
 };
 export const DEFAUT = {
   corps: 'garcon', taille: 1.65,
