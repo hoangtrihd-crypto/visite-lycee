@@ -620,9 +620,11 @@ export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
 }
 
 // ---- ảnh cửa, ảnh mặt tiền : một tờ anh.webp, một lần vẽ
+const DT_NHO = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);   // điện thoại : tờ ảnh thu còn một nửa, đỡ bốn lần bộ nhớ card hình
+function thuTo(t) { const I = t.image, c = document.createElement('canvas'); c.width = I.width >> 1; c.height = I.height >> 1; c.getContext('2d').drawImage(I, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; }
 const TOS = []; export const tachAnh = ds => Array.from({ length: TO_ANH2.length + 1 }, (_, t) => ds.filter(e => (ANH[e.ten][7] || 0) === t)).filter(q => q.length);   // mỗi tờ ảnh vẽ riêng một lần
 export function veAnh(ds, maxAniso = 4) {
-  if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = TOS[to]; if (!TO) { TO = TOS[to] = new THREE.TextureLoader().load(new URL(to ? TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, () => document.dispatchEvent(new Event('nha_hinh'))); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; }
+  if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = TOS[to]; if (!TO) { TO = TOS[to] = new THREE.TextureLoader().load(new URL(to ? TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, t => { if (DT_NHO) thuTo(t); document.dispatchEvent(new Event('nha_hinh')); }); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; }
   const n = ds.length, P = new Float32Array(n * 12), U = new Float32Array(n * 8), M = new Uint8Array(n * 12), I = new Uint32Array(n * 6);
   ds.forEach(({ q, ten, S, lat, u: cat }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [v0, v1] = lat ? [e, a] : [a, e], [u0, u1] = cat ? cat.map(k => v0 + (v1 - v0) * k) : [v0, v1]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set([u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(M, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
