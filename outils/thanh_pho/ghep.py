@@ -58,6 +58,7 @@ for i in LUI:   # khối của dãy nhà v6 : quay + dời
   nx,ny=cq*P[:,0]-sq*P[:,1],sq*P[:,0]+cq*P[:,1]; P[:,0],P[:,1]=nx,ny; P[:,3]+=nx*(tx-cq*gx+sq*gy+dn[0])+ny*(ty-sq*gx-cq*gy+dn[1])
 land=[];landD=[];wat=[]   # landD : dãy nhà v6 đã dời và nắn (mặt đất, đường, vỉa hè ở đó do ghep + via làm)
 DECO=[(-14184,-13840,1260,2410),(-6430,-5320,3512,3765),(-7170,-6060,-122,130)]   # phố ngang giả ở đầu NVT, QT : bỏ
+XOA_=shapely.union_all([Polygon(p) for p in NP_.XOA])
 def indeco(c): return any(c[0]>a and c[0]<b and c[1]>d and c[1]<e for a,b,d,e in DECO)
 for gi,g in enumerate(m['groups']):
   if g.get('model'): continue
@@ -67,9 +68,10 @@ for gi,g in enumerate(m['groups']):
   if g['tex']=='R7_GRASS': continue
   dd=np.array([indeco(a.mean(0)) for a in q]); mv=np.zeros(len(q),bool); rr=DOI['tam'].get(str(gi),[])
   for t0,n in zip(rr[::2],rr[1::2]): mv[t0:t0+n]=1
-  q=np.where(mv[:,None,None],lui(q),q)
+  q0=q; q=np.where(mv[:,None,None],lui(q),q)
+  cu_=q0[:,:,:].mean(1); bo_=mv&shapely.contains_xy(XOA_,cu_[:,0],cu_[:,1])   # nhà v6 đã bỏ : trả chỗ cho khối thô vệ tinh
   for i_ in np.nonzero(mv)[0]: q[i_]=[NP_.dich(*v) for v in q[i_]]
-  for a,zz,de,dm in zip(q[k],z[k],dd[k],mv[k]):
+  for a,zz,de,dm in zip(q[k],z[k],dd[k]|bo_[k],mv[k]):
     if g['tex']=='R4_WATER': wat.append(Polygon(a))
     elif zz.max()>=15 and not de and not(dm and g['tex'] in('PAVEMENT001','SOL_CARROUGE','OPT_CUGROUNDA','SILO2_WET1B','SOL_HEXGRIS')): (landD if dm else land).append(Polygon(a))
 mapland=shapely.union_all(land,grid_size=.25).buffer(60,join_style='mitre').buffer(-60,join_style='mitre').difference(shapely.union_all([box(-3526,1904,-3072,3392),box(-3072,1984,-2872,3392),box(-3240,1535,-3072,1690),box(-2960,3085,-1820,3392)])); wat=shapely.union_all(wat,grid_size=.25)
@@ -83,7 +85,7 @@ rs=[]; CNL=[LineString(NP_.CNT),LineString([*NP_.CND,(-3000,1836)])]
 rs+=[(l,w,dict(n='Phố Canh Nông',c='residential',w=w/U_,one=True)) for l,w in zip(CNL,(240.,242.))]   # từ ngõ đến Quang Trung : theo số đo (nan_pho.py)
 # Hai Bà Trưng, đoạn Thị Sách → Trần Hưng Đạo : trục OSM lệch tới 5 m, dời các nút về giữa hai dãy mặt tiền đo trên Street View (hai_ba_trung/sv_pho.py), các phố ngang đi theo
 SUA=[((-6253,-5535),(-6379,-5686)),((-6315,-6859),(-6502,-6678)),((-6694,-8883),(-6767,-8874)),((-7032,-11743),(-7085,-11743)),
-  ((-12292,-10661),(-12383,-10571)),((-11163,-6624),(-11234,-6542)),
+  ((-14332,2886),(-14442,2893)),((-12292,-10661),(-12383,-10571)),((-11163,-6624),(-11234,-6542)),
   ((-18512,-8129),(-18486,-8075)),((-17292,-8631),(-17338,-8547)),((-16728,-6346),(-17050,-6340)),((-15290,-9466),(-15267,-9410)),((-9605,-11856),(-9573,-11783)),((-7196,-12875),(-7153,-12774)),((-5250,-13696),(-5226,-13578)),((-1902,-13964),(-1893,-13844)),((-1108,-14023),(-1100,-13913))]   # hai nút cuối : Quang Trung ở Trần Hưng Đạo, Phạm Hồng Thái (quang_trung.mjs)
 # dòng cuối : tim đường Trần Hưng Đạo dời 1,5 – 3 m lên bắc, đầu phố Tô Hiệu theo ảnh Street View chính thức 6/2025 (bản trước dời nhầm 4,4 m sang tây : mảng xám trên vệ tinh là tường hông VPBank, không phải lòng đường)
 def sua(c):
@@ -108,6 +110,7 @@ for r in B['roads']:
     l=shapely.transform(dens(l,300),nhap)
   if 'Trần Hưng Đạo' in (r['n'] or '') and l.intersects(box(-21700,-14500,-1000,-6400)): r=dict(r,w=10.4)   # mặt đường 10,4 m, đo trên ảnh vệ tinh (tran_hung_dao.mjs)
   if r['n']=='Phố Hai Bà Trưng' and l.bounds[3]<-2000: r=dict(r,w=5.28)   # từ Thi Sách về Trần Hưng Đạo : lòng đường 5,28 m, đo trên 34 ảnh Street View 2019
+  if not l.is_empty and l.geom_type=='LineString' and min(np.hypot(*(shapely.get_coordinates(l)-np.array(q)).T).min() for q in((-14410,2891),(-4239,2036)))<40 and r['n'] not in('Phố Nguyễn Văn Tố','Phố Canh Nông'): r=dict(r,w=3.)   # hai ngõ phía bắc : khe giữa hai nhà đầu ngõ chỉ rộng 4 m (nguyen_van_to.mjs)
   rs.append((l,float(r['w'])*U_,r))
 def theo_nut(c,n):   # đầu phố khác nối vào phố vừa nắn
   c=c.copy()

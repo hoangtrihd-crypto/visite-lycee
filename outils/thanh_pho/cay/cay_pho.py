@@ -36,15 +36,22 @@ Q2=[('T',800,'sau',9,7,V,0,'thân sẫm, cong'),('T',2907,'cay_non',5,3.5,V,0,''
 ('T',12850,'sau',9,7,V,0,''),('T',13030,'sau',9,7,V,0,'nhiều thân mảnh'),('T',13270,'sau',8,5,V,0,'sát cột điện'),
 ('Đ',3920,'sau',5.5,5,D,1,'lá kép to, tán thấp'),('Đ',4010,'sau',5.5,5,D,1,'lá kép to, tán thấp'),('Đ',6220,'bang',9,7,V,1,'thân nghiêng'),('Đ',6980,'sau',8,6,D,0,''),('Đ',7350,'sau',7.5,5,V,0,''),('Đ',8175,'sau',7,5.5,D,0,'lá dài, có thể là xoài'),('Đ',8680,'sau',9,8,D,0,'tán dày trên quán nước'),('Đ',8800,'bang',9,7,D,1,'thân nghiêng ra đường'),('Đ',10960,'bang',8,6,V,1,''),('Đ',13250,'sau',8,5,D,0,'thân nghiêng'),('Đ',13600,'bang_lang',9,7,V,0,'vỏ nhẵn, lá sáng'),('Đ',13850,'cay_non',5,3,T_,0,'')]
 Q2=[(b,HL-d,None,m,h,t,k,'',ch,2019,g) for b,d,m,h,t,k,ch,g in Q2]
+# Nguyễn Văn Tố, Canh Nông (32 điểm chụp 6/2025, dãy ảnh dài) : [bên, dọc phố (nguyen_van_to.mjs), mẫu, cao, tán, độ thưa, chắc ?, ghi chú] ; cây trong sân các trụ sở nằm ở v37/cong_trinh/nguyen_van_to.js
+NC=json.load(open(G+'/nvt_cn.json')); NT=LineString([p for p in NP_.NVT if p[0]>=-17385]+NP_.CNT[1:]+NP_.CND[1:]+[(-2400,1836)]); BB,NN='B','N'
+Q3=[(BB,1340,'sau',7,6,V,1,'thân nghiêng, cạnh cọc sơn đỏ trắng'),(BB,1540,'sau',8,6,D,0,''),(BB,1920,'sau',9,7,D,1,''),(BB,2190,'bang',9,8,D,1,'tán che hai nhà'),(BB,2400,'sau',8,6,V,0,''),(BB,2570,'sau',8,6,V,0,''),(BB,3850,'sau',12,11,D,1,'cây to trước trường'),(BB,5090,'phuong',9,8,V,1,'cạnh cổng phụ trường'),(BB,5560,'sau',8,6,V,0,''),(BB,5710,'sau',9,7,D,0,'trước khoảnh đất đang xây'),(BB,6130,'bang',8,7,V,1,'trước trường mầm non'),(BB,6480,'sau',8,6,V,0,''),(BB,7200,'sau',8,6,D,0,''),(BB,7370,'hoa_sua',9,6,D,0,''),(BB,7620,'sau',9,7,D,0,''),(BB,7900,'hoa_sua',10,8,D,1,'gần góc Quang Trung'),
+(NN,1505,'sau',8,6,V,0,''),(NN,2150,'sau',9,7,D,1,'trước trụ sở'),(NN,2750,'sau',9,7,V,0,''),(NN,3040,'bang',11,10,D,2,'thân to'),(NN,3600,'sau',8,7,D,0,''),(NN,4250,'sau',9,7,V,0,''),(NN,5650,'sau',9,7,D,0,''),(NN,6000,'sau',8,6,V,0,''),(NN,6750,'sau',8,6,V,0,''),(NN,7340,'sau',8,6,D,0,''),(NN,8100,'hoa_sua',9,7,D,1,'góc Quang Trung')]
+Q4=[(BB,10070,'sau',8,6,V,0,''),(BB,10660,'sau',9,7,D,0,''),(BB,11720,'bang',9,8,D,1,''),(BB,11930,'sau',8,6,V,0,''),(BB,12100,'sau',8,6,V,0,''),(BB,12380,'sau',9,7,D,0,''),(BB,12600,'sau',8,6,V,0,''),(BB,12830,'bang_lang',7,5,V,0,''),(BB,13430,'sau',8,6,D,0,''),(BB,13900,'sau',9,7,D,0,''),(BB,14100,'sau',8,6,V,0,''),(BB,14330,'sau',8,6,V,0,''),
+(NN,9060,'hoa_sua',12,10,D,2,'thân to, gốc sùi'),(NN,9350,'hoa_sua',12,10,D,2,'thân to'),(NN,9920,'sau',9,7,V,0,''),(NN,11775,'sau',9,7,D,0,'góc Hai Bà Trưng'),(NN,12050,'sau',9,7,D,0,''),(NN,13150,'sau',8,6,V,0,''),(NN,14250,'sau',9,7,D,1,'')]
+Q3,Q4=[[(b,d,None,m,h,t,k,'',ch,2025,g) for b,d,m,h,t,k,ch,g in q] for q in(Q3,Q4)]
 def nha(f,so):
   s=open(f'{G}/{f}.mjs').read(); return [(b,n,int(a),int(c)) for b,n,a,c in re.findall(r"^\s*\['([WEBN])', '([^']+)', (\d+), (\d+)",s,re.M)]
 def truoc(L,b,d):
   k=[(max(a-d,d-c,0),n) for q,n,a,c in L if q==b]; k=min(k) if k else(1e9,''); n=re.sub('^(QT|THD)_','',k[1]); return n if k[0]<120 else ''
 R=[]; J=[]
-for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần Hưng Đạo',TH,H,nha('tran_hung_dao',0),'THD'),('Hai Bà Trưng',HB,Q2,[(e['ben'],e.get('so') or e['ma'],HL-e['d'][1],HL-e['d'][0]) for e in HO['nha']],'HBT')):
+for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần Hưng Đạo',TH,H,nha('tran_hung_dao',0),'THD'),('Nguyễn Văn Tố',NT,Q3,nha('nguyen_van_to',0),'NVT'),('Canh Nông',NT,Q4,nha('nguyen_van_to',0),'CNG'),('Hai Bà Trưng',HB,Q2,[(e['ben'],e.get('so') or e['ma'],HL-e['d'][1],HL-e['d'][0]) for e in HO['nha']],'HBT')):
   for i,(b,d,o,m,cao,tan,thua,hoa,ch,anh,gc) in enumerate(sorted(TAB,key=lambda r:r[1]),1):
     d=min(d,ax.length-1); c=ax.interpolate(d); e=ax.interpolate(min(ax.length,d+20)); a=ax.interpolate(max(0,d-20)); l=math.hypot(e.x-a.x,e.y-a.y); n=(-(e.y-a.y)/l,(e.x-a.x)/l); s=1 if b in 'TB' else -1
-    w=(o if o not in(None,-1) else s*{'QT':6,'THD':7,'HBT':3.6}[ma])*39.37; x,y=c.x+n[0]*w,c.y+n[1]*w
+    w=(o if o not in(None,-1) else s*{'QT':6,'THD':7,'HBT':3.6}.get(ma) if ma in('QT','THD','HBT') else s*(noi(NC['bo']['bac' if s>0 else 'nam'],d)+.75))*39.37; x,y=c.x+n[0]*w,c.y+n[1]*w
     if o==-1: x,y={410:(-12880,-10290),470:(-12640,-10390),283:(-11780,-10470),402:(-11900,-10420)}[d]
     if ma=='HBT': x+=NP_.dich_hbt(x,y)
     J.append([round(x),round(y),m,cao,tan,{D:2,V:1,T_:0}[thua],0 if o in(None,-1) or ma=='THD' and 'rào' not in gc else 1]); la,lo=inv(x,y)
@@ -52,8 +59,8 @@ for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần H�
 json.dump(J,open(TP+'/cay_pho.json','w'),separators=(',',':')); os.makedirs(RA,exist_ok=True)
 w=csv.DictWriter(open(RA+'/bang_cay.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter
-S=['# Bảng cây','','Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025 ; Hai Bà Trưng 2019). Độ cao và tán là ước lượng.','']
-for ph in('Quang Trung','Trần Hưng Đạo','Hai Bà Trưng'):
+S=['# Bảng cây','','Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025 ; Nguyễn Văn Tố, Canh Nông 6/2025 ; Hai Bà Trưng 2019). Độ cao và tán là ước lượng.','']
+for ph in('Quang Trung','Trần Hưng Đạo','Nguyễn Văn Tố','Canh Nông','Hai Bà Trưng'):
   L=[r for r in R if r['pho']==ph]; S+=[f'## {ph} : {len(L)} cây','',', '.join(f'{k} {n}' for k,n in Counter(r['loai'] for r in L).most_common())+'.','','| Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |','|---|---|---|---|---|---|---|---|---|---|---|']
   S+=['| '+' | '.join(str(r[k]) for k in('ma','ben','truoc_nha','loai','chac','cao_m','tan_m','do_thua','hoa','cho','ghi_chu'))+' |' for r in L]+['']
 open(RA+'/bang_cay.md','w').write('\n'.join(S)); print(len(R),Counter((r['pho'],r['chac']) for r in R)); print('\n'.join(S[:30]))

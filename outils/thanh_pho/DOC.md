@@ -255,3 +255,13 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Đi lại 36 điểm chụp, ghép dãy ảnh dài hai bên, vách chung đo từ hai điểm rồi so ảnh vệ tinh. `o_pho/hai_ba_trung.json` nay ghi vách và mặt nhà đã đo : KHÔNG chạy lại `hai_ba_trung/xuat.py` (sẽ ghi đè số đo).
 - Lòng đường 5,28 m, mặt nhà trơn theo phố (`MAT['hbt']`), 12 cột điện đo thật, 25 cây có tên loài (bảng Q2 trong cay_pho.py ; cây tự động trong 300 u quanh trục bị bỏ), vạch vàng đứt giữa đường, vạch sang đường, 5 biển.
 - Góc Trần Hưng Đạo : THD_79 có góc sau ghi tay để áp vào nhà 79A.
+
+## Nguyễn Văn Tố và Canh Nông làm lại (26/12/2026)
+- Dãy nhà v6 và `tp/canh_nong.*` cũ không dùng nữa (các tệp giữ lại vì `canh_nong.js` còn cho mượn `langTru`). Khối, cây, cột v6 nằm trong đa giác `XOA` (nan_pho.py) bị bỏ.
+- `nvt_cn.json` : tim → bó vỉa, tim → mặt nhà, hai bên, theo d (đơn vị map dọc tim đường kể từ x = -17385). nan_pho.py, cot_pho.py, cay_pho.py, nguyen_van_to.mjs cùng đọc.
+- `nguyen_van_to.mjs` : 49 nhà NVT_, 60 nhà CNG_, 6 nhà QB_ (góc Quang Trung, ĐOÁN). Đầu đông dãy bắc Canh Nông : vách xoay dần vì tim đường gãy 10°.
+- `v37/cong_trinh/nguyen_van_to.js` : trường Ngô Gia Tự, mầm non, chùa Phong Hanh, hai trụ sở, trung tâm vàng, đất đang xây ; `cong_cu.js` : hàm dựng dùng chung với ho_chi_minh_tay.js.
+- Hai ngõ phía bắc hẹp còn 3 m (ghep.py). Cây : Q3, Q4 trong cay_pho.py ; cột, dây, biển, tim đường : cot_pho.py (« ước đoán » trong bang_cot.csv là cột thêm cho đủ quãng dây).
+- Biển tên phố : ô `PHO` trong v37/cot.js, cot_pho.py tự ghi tên theo phố ; phố mới thì thêm tên vào `PHO`.
+- Chạy lại : ghep, do_anh, do_pho, chi_tiet, mọi bảng .mjs, nan_pho, cay_pho, via, le_thanh_nghi, cot_pho (khoảng 4 phút).
+- Đoán : mặt sau nhà, chiều cao và các tầng mái chùa, nhà lớp học mầm non ; vách khó thấy (±0,5 m) : NT25, NT33, NT20A, NT20D, CN13, CS08A, CS42, NT06.

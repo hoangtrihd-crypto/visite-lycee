@@ -3,10 +3,9 @@
 // Toạ độ [d, o] : d = mét dọc tim đường từ mép quảng trường, o = mét cách tim đường, dương = bên nam. Đứng ngoài phố nhìn vào : s sang phải, z lên, khung.o ra phía phố.
 // Đoán : mặt sau và hông khuất, sân trong, số tầng nhà công an (cây che), chiều cao tháp chuông.
 import * as THREE from 'three';
-import { luoiNha, moKhoi } from '../nha/nha.js';
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
-import { dungCu } from './nha_tho.js';
+import { congCu } from './cong_cu.js';
 import { cungGo, dungCayGia, moLoiXe } from './via_rieng.js';
 const M = 39.37, TRUC = [[-23985, -6815], [-24559, -7279], [-25191, -7764], [-26134, -8495], [-28300, -10190], [-29500, -11130], [-30050, -11560], [-30900, -12230], [-32250, -13305], [-34300, -14884], [-36000, -16230], [-37200, -17070], [-37750, -17420], [-38300, -17675]];
 const DAI = TRUC.reduce((r, p, i) => { r.push(i ? r[i - 1] + Math.hypot(p[0] - TRUC[i - 1][0], p[1] - TRUC[i - 1][1]) / M : 0); return r; }, []);
@@ -60,44 +59,7 @@ const TUONG = () => [[CAN.congan, 2.2], [CAN.bo_dl, 1.6], [CAN.bo_dl2, 1.6], [CA
 
 // ================ hình
 export function dung({ V, sang, vN, vl, them, maxAniso = 4 }) {
-  let b, D; const chu = [];
-  const mo = () => { b = moKhoi(sang); D = dungCu(b); }, dong = ten => { chu.push(...b.chu); const m = luoiNha(b.xong(), vN); m.name = ten; them(m); };
-  // khung đi từ P tới Q (điểm [d, o]) : trái sang phải khi đứng ngoài nhìn vào ; trả về bề dài (m)
-  const khung = (P, Q, z = 0) => { const A = W(...P), B = W(...Q), l = Math.hypot(B[0] - A[0], B[1] - A[1]), x = (B[0] - A[0]) / l, y = (B[1] - A[1]) / l; b.datKhung([A[0], HE + z * M, -A[1]], [x, 0, -y], [y, 0, x], M); return l / M; };
-  const luu = () => [b.goc, b.rs, b.ro, b.tl], tra = k => b.datKhung(...k);
-  // khung của bốn mặt một khối [0, w] × [-sau, 0] ; i = 0 trước, 1 phải, 2 sau, 3 trái
-  const xoay = (i, w, sau) => { const [g, r, n, t] = luu(), am = v => v.map(q => -q), P = (s, o) => g.map((v, k) => v + (r[k] * s + n[k] * o) * t); if (i === 1) b.datKhung(P(w, 0), am(n), r, t); else if (i === 2) b.datKhung(P(w, -sau), am(r), am(n), t); else if (i === 3) b.datKhung(P(0, -sau), n, am(r), t); return i % 2 ? sau : w; };
-  const son = m => ['son', m], bong = (z, m, s0, s1, o0, o1) => b.mat([s0, z, o1], [s1, z, o1], [s1, z, o0], [s0, z, o0], m);
-  const chuV = (s0, s1, z0, z1, o, t, mau, q = {}) => b.viet([s0, z0, o], [s1, z0, o], [s1, z1, o], [s0, z1, o], { chu: t, m: mau, font: 'dam', ...q });
-  const bienHop = (s0, s1, z0, z1, o, t, nen, mau, q = {}) => { b.hop(s0, s1, z0, z1, o - .14, o, son(nen), ''); chuV(s0, s1, z0, z1, o + .015, t, mau, { nen, ...q }); };
-  // một mặt nhà : tang = [[cao, kiểu, …]] ; kiểu 'cua' cửa sổ, 'hanh' hành lang có cột, 'dac' tường đặc, 'dai' cửa băng dài
-  const mat = (w, tang, { m, nhip = 3.6, vien = m, cot = vien, kinh = '#4c6a70', kCua = 'cua_kinh', khungC = '#e8e8e4', lc = 'dac', mLc = vien, sauH = 2, z0 = 0 }) => {
-    const n = Math.max(1, Math.round(w / nhip)), c = w / n; let z = z0;
-    tang.forEach(([h, k], f) => {
-      const z1 = z + h; b.tangZ = [z, z1];
-      if (k === 'dac') b.tam(0, w, z, z1, 0, m);
-      else if (k === 'dai') { const a = .4, e = w - .4; b.tuong(0, w, z, z1, 0, m, [[a, e, z + 1, z1 - .55]], .16); b.tam(a, e, z + 1, z1 - .55, -.15, ['kinh_o', khungC, kinh]); }
-      else if (k === 'cua') { const lo = Array.from({ length: n }, (_, i) => [c * i + c * .22, c * (i + 1) - c * .22, z + (f ? .95 : 1), z1 - .7]); b.tuong(0, w, z, z1, 0, m, lo, .16); for (const [a, e, p, q] of lo) { b.tam(a, e, p, q, -.15, [kCua, khungC, kinh]); b.hop(a - .1, e + .1, p - .1, p, 0, .1, vien, 'b'); b.hop(a - .12, e + .12, q, q + .1, 0, .3, vien, 'b'); } }
-      else {   // hành lang
-        const lo = []; for (let i = 0; i < n; i++) lo.push([c * i + .35, c * i + 1.3, z + .05, z + 2.25, 1], [c * i + 1.65, c * (i + 1) - .35, z + .95, z + 2.25, 0]); b.tuong(0, w, z, z1, -sauH, m, lo.map(q => q.slice(0, 4)), .12); for (const [a, e, p, q, d] of lo) b.tam(a, e, p, q, -sauH - .1, [d ? 'cua_go_kinh' : 'cua_kinh', d ? '#6a4a34' : khungC, kinh]);
-        b.mat([0, z1, -sauH], [0, z1, 0], [0, z, 0], [0, z, -sauH], m); b.mat([w, z, -sauH], [w, z, 0], [w, z1, 0], [w, z1, -sauH], m);
-        bong(z + .01, GACH_SAN, 0, w, -sauH, 0); b.mat([0, z1 - .14, -sauH], [w, z1 - .14, -sauH], [w, z1 - .14, .08], [0, z1 - .14, .08], son('#d8d2c2'), null, .7); b.hop(0, w, z1 - .42, z1, -.12, .1, vien, '');
-        for (let i = 0; i <= n; i++) { const x = Math.min(w - .18, Math.max(.18, c * i)); b.hop(x - .18, x + .18, z, z1 - .4, -.32, .04, cot, 'dt'); }
-        if (f || z0) { if (lc === 'dac') b.hop(0, w, z, z + .85, -.12, 0, mLc, ''); else { b.tam(0, w, z + .05, z + .92, -.05, [lc, mLc[1]]); b.hop(0, w, z + .9, z + .98, -.1, .02, mLc, ''); } }
-      }
-      z = z1;
-    }); return z;
-  };
-  const maiBon = (w, sau, z, h, m, ra = .7) => { const a = -ra, e = w + ra, p = ra, q = -sau - ra, k = Math.min((e - a), (p - q)) / 2, R = e - a > p - q ? [[a + k, z + h, (p + q) / 2], [e - k, z + h, (p + q) / 2]] : [[(a + e) / 2, z + h, q + k], [(a + e) / 2, z + h, p - k]], uv = (l, r) => [[0, 0], [l / 1.2, 0], [l / 1.2 - 1, r / 1.2], [1, r / 1.2]], d = Math.hypot(k, h);
-    b.hop(a, e, z - .25, z + .02, q, p, son('#dcd4c0'), ''); if (e - a > p - q) { b.mat([a, z, p], [e, z, p], R[1], R[0], m, uv(e - a, d)); b.mat([e, z, q], [a, z, q], R[0], R[1], m, uv(e - a, d)); b.mat([a, z, q], [a, z, p], R[0], R[0], m, uv(p - q, d)); b.mat([e, z, p], [e, z, q], R[1], R[1], m, uv(p - q, d)); } else { b.mat([a, z, p], [e, z, p], R[1], R[1], m, uv(e - a, d)); b.mat([e, z, q], [a, z, q], R[0], R[0], m, uv(e - a, d)); b.mat([a, z, q], [a, z, p], R[1], R[0], m, uv(p - q, d)); b.mat([e, z, p], [e, z, q], R[0], R[1], m, uv(p - q, d)); } };
-  const maiHoi = (w, sau, z, h, m, tuongM, ra = .5) => { const o = -sau / 2; b.mat([-ra, z, ra], [w + ra, z, ra], [w + ra, z + h, o], [-ra, z + h, o], m, [[0, 0], [w / 1.2, 0], [w / 1.2, sau / 2.4], [0, sau / 2.4]]); b.mat([w + ra, z, -sau - ra], [-ra, z, -sau - ra], [-ra, z + h, o], [w + ra, z + h, o], m, [[0, 0], [w / 1.2, 0], [w / 1.2, sau / 2.4], [0, sau / 2.4]]); b.mat([w, z, 0], [w, z, -sau], [w, z + h, o], [w, z + h, o], tuongM); b.mat([0, z, -sau], [0, z, 0], [0, z + h, o], [0, z + h, o], tuongM); };
-  const maiBang = (w, sau, z, m, h = .9, ra = .3) => { b.hop(-ra, w + ra, z - .3, z, -sau - ra, ra, m, ''); for (const [a, e, p, q] of [[-.05, w + .05, -.2, .05], [-.05, w + .05, -sau - .05, -sau + .2], [-.05, .2, -sau, 0], [w - .2, w + .05, -sau, 0]]) b.hop(a, e, z, z + h, p, q, m, 'd'); bong(z + .02, ['bt_loang', '#a8a498'], 0, w, -sau, 0); };
-  // cả khối nhà : mặt [trước, phải, sau, trái], mỗi mặt là danh sách kiểu tầng
-  const nha = (P, Q, sau, cao, k4, q) => { const w = khung(P, Q), K = luu(); let z = 0; k4.forEach((k, i) => { tra(K); const l = xoay(i, w, sau); z = mat(l, cao.map((h, f) => [h, k[Math.min(f, k.length - 1)]]), q); }); tra(K); return [w, z]; };
-  // tường rào chạy theo đường gãy, chia ô đều : ve(l, i, n)
-  const rao = (P, o, ve) => { for (let i = 0; i + 1 < P.length; i++) { const l0 = khung(P[i], P[i + 1]), n = Math.max(1, Math.round(l0 / o)), k = l0 / n, [g, r, ro, t] = luu(); for (let j = 0; j < n; j++) { b.datKhung(g.map((v, q) => v + r[q] * k * j * t), r, ro, t); ve(k, j, n, i); } } };
-  const tru = (s, r, h, m, mu = m) => { b.hop(s - r, s + r, 0, h, -r, r, m, 'd'); b.hop(s - r - .06, s + r + .06, h, h + .1, -r - .06, r + .06, mu, ''); };
-  const bui = (s, o, z, r, m = '#3f6a34') => D.tien(s, o, z, [[.5 * r, 0], [.92 * r, .3 * r], [r, .75 * r], [.82 * r, 1.3 * r], [.4 * r, 1.65 * r], [0, 1.72 * r]], son(m), 8);
+  const C = congCu({ W, sang, vN, them, gachSan: GACH_SAN }), { chu, dong, khung, luu, tra, xoay, son, bong, chuV, bienHop, mat, maiBon, maiHoi, maiBang, nha, rao, tru, bui } = C; let b, D; const mo = () => { [b, D] = C.mo(); };
   const la = (s0, s1, o, z, m = '#3f7038') => { const n = Math.round((s1 - s0) / .13); for (let i = 0; i < n; i++) { const s = s0 + (i + .5) * (s1 - s0) / n, e = ((i * 7) % 5 - 2) * .06, h = .42 + (i * 3 % 4) * .06, q = o + ((i * 5) % 3 - 1) * .13; b.mat([s - .05, z, q], [s + .05, z, q], [s + e * 2.2, z + h, q + .12], [s + e * 2.2, z + h, q + .12], son(m), null, .8 + (i % 3) * .12); } };
 
   // ================ BẮC 1 : cổng Công ty chế tạo bơm

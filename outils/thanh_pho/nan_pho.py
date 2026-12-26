@@ -32,7 +32,15 @@ MAT={
  'hbt':[(-2300,2.64,2.64,4.4,4.7),(-740,2.64,2.64,4.55,5.0),(60,2.64,2.64,5.4,5.2),(560,2.64,2.64,5.9,5.3),(2300,2.64,2.64,6.2,5.3)],   # đo 36 điểm chụp 2019 (cach trong o_pho/hai_ba_trung.json)
 }
 # góc phố bo tròn : (ngã tư), bán kính mét theo góc ; QT x NVT/CN phía nam đo (goc_do.json), còn lại ĐOÁN 2 m
-GOC=[((-9003,2470),dict(SW=1.5,SE=4.6,NW=2,NE=2)),((-5607,2207),2),((-5648,731),2),((-5971,-2124),2),((-4456,-2227),2),((-6379,-5686),2),((-6502,-6670),2),((-4819,-3956),2),((-2500,-2270),2),((-4239,2036),2),((-14332,2841),2),((-16545,2996),2)]
+GOC=[((-9003,2470),dict(SW=1.5,SE=4.6,NW=2,NE=2)),((-5607,2207),2),((-5648,731),2),((-5971,-2124),2),((-4456,-2227),2),((-6379,-5686),2),((-6502,-6670),2),((-4819,-3956),2),((-2500,-2270),2),((-4239,2036),2),((-14442,2848),2),((-16545,2996),2)]
+# Nguyễn Văn Tố, Canh Nông : bề rộng đo lại 26/12/2026, theo quãng đường dọc tim (nvt_cn.json) → theo x
+NC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'nvt_cn.json')))
+def _mat_nc(T,d0):
+  d=[d0]
+  for a,b in zip(T,T[1:]): d.append(d[-1]+math.dist(a,b))
+  v=lambda s:[round(float(np.interp(s,*zip(*NC[k][b]))),3) for k in('bo','nha') for b in('bac','nam')]
+  S=sorted(set(d)|{s for k in('bo','nha') for b in('bac','nam') for s,_ in NC[k][b] if d[0]<s<d[-1]}); return [(round(float(np.interp(s,d,[p[0] for p in T])),1),*v(s)) for s in S],d[-1]
+_T=[p for p in NVT if p[0]>=-17385]; MAT['nvt'],_d=_mat_nc(_T,0); MAT['cnt'],_d=_mat_nc(CNT,_d); MAT['cnd'],_d=_mat_nc(CND,_d); MAT['cnd'].append((-2980,3.76,3.76,6.4,6.4))
 def dl_xy(x,y):
   a=math.radians(-14.3); d=I(x,DL)*M; dy=-d/math.cos(a); return (0,dy) if x<-10700 else (-.2475*d/math.cos(a)*(x+10700)/283,dy)   # đầu đông trượt dọc Quang Trung
 TEN={'Phố Nguyễn Văn Tố':('nvt',0),'Phố Phạm Hồng Thái':('pht',0),'Phố Đô Lương':('dl',0),'Phố Thi Sách':('ts',0),'Phố Đoàn Thị Điểm':('dtd',1),'Phố Hai Bà Trưng':('hbt',1)}
@@ -56,17 +64,11 @@ def tim(ten,x,y):
 PHO_NAN=['Phố Nguyễn Văn Tố','Phố Canh Nông','Phố Phạm Hồng Thái','Phố Đô Lương','Phố Đoàn Thị Điểm','Phố Hai Bà Trưng']
 # ---- phép dời dãy nhà v6 (doi.json) và dãy Canh Nông : mặt cắt ngang cũ [-252, -148, 148, 252] (mặt nhà, bó vỉa quanh tim cũ c, đơn vị map) → mặt cắt đo được, theo x ; sau mặt nhà cả nhà đi theo mặt tiền rồi tắt dần (f)
 CU=[(-16626,3045),(-8993,2511),(-5632,2276),(-3072,1836)]      # tim cũ của hai dãy ấy
-def bang():
-  L=[]
-  for x in sorted({x for t in('nvt','cnt','cnd') for x,*_ in MAT[t] if x<=-3072}|{x for T in(NVT,CNT,CND) for x,_ in T}|{-9050,-8950,-5632}):
-    if x==-9003 or x<-16700: continue
-    t,T=('nvt',NVT) if x<-9000 else ('cnt',CNT) if x<-5607 else ('cnd',CND); kn,ks,n,s=[float(I(x,[(e[0],e[i]) for e in MAT[t]]))*M for i in(1,2,3,4)]; d=float(I(x,T)-I(x,CU))
-    L.append([int(x),*(round(d+v) for v in(-s,-ks,kn,n))])
-  return L
-# dãy nam Canh Nông (canh_nong.bin) : hồi nhà góc Hai Bà Trưng từng thò ra vỉa hè đông của Hai Bà Trưng ; đẩy sang đông sao cho song song và cách bó vỉa 2,2 m, tắt dần đến ngõ : [y mặt nhà, dời ở đó, thêm mỗi đơn vị về nam, tối đa, x đầu, x cuối]
-XOA=[[-13850,-13537.5,900,1650]]   # nhà cuối dãy Nguyễn Văn Tố của v6 bỏ hẳn, chỗ của số 52 → 46 Bắc Sơn : [x, x, y, y] theo toạ độ v6 (chưa dời), xét tâm tam giác và tâm khối va chạm
-DONG=[1994,42,.124,110,-5572,-3150]
-NAN=dict(dong=DONG,xoa=XOA,c=[list(p) for p in CU],m=[-252,-148,148,252],b=bang(),f=[650,1500],z=-3.5,dau=[-17600,-16700])
+# bảng dời giữ nguyên bản đo đầu tiên (không tính lại từ MAT) : chỉ còn vài nhà v6 trên phố Quang Trung đi theo nó
+BANG=[[-16600,-321,-169,95,199],[-16545,-327,-175,89,193],[-15341,-336,-177,87,191],[-14300,-283,-174,82,190],[-12927,-283,-176,80,187],[-11003,-277,-172,84,190],[-9700,-274,-170,86,191],[-9440,-284,-169,87,191],[-9050,-300,-170,86,191],[-8950,-231,-162,78,101],[-8584,-231,-162,78,109],[-8000,-259,-190,51,96],[-7381,-285,-216,20,89],[-6387,-272,-201,43,153],[-5632,-264,-188,53,163],[-5607,-264,-185,55,162],[-5200,-221,-142,98,205],[-4700,-203,-124,116,223],[-4100,-199,-120,120,227],[-3600,-223,-135,135,238],[-3500,-228,-138,138,240],[-3072,-252,-148,148,252]]
+# hai dãy nhà, cây, cột, đồ đạc v6 của Nguyễn Văn Tố, Canh Nông và bốn góc Quang Trung : bỏ hẳn (vẽ lại ở nguyen_van_to.mjs, cong_trinh/nguyen_van_to.js). Đa giác theo toạ độ v6 (chưa dời), xét tâm tam giác, tâm cây và tâm khối va chạm
+XOA=[[[-13900,3300],[-7005,3300],[-7005,2776],[-6900,2753],[-6330,2625],[-5790,2812],[-5230,2686],[-2880,2690],[-2880,1028],[-5170,1028],[-5170,790],[-6320,790],[-6600,718],[-7280,872],[-7317,1028],[-13900,1028]]]
+NAN=dict(xoa=XOA,c=[list(p) for p in CU],m=[-252,-148,148,252],b=BANG,f=[650,1500],z=-3.5,dau=[-17600,-16700])
 def dich_cn(x,y):
   """phần dời bắc nam (dãy nhà Nguyễn Văn Tố, Canh Nông), giống hệt nanDoi trong v37/thanh_pho.js"""
   if x>-3072 or x<NAN['dau'][0]: return 0.
@@ -92,7 +94,7 @@ if __name__=='__main__':
   for e in D['da']:   # góc sau nhà 33 Quang Trung (sâu ĐOÁN) nằm trên bó vỉa nam Phạm Hồng Thái vừa đo : lùi 1,5 m
     if e.get('ma')=='QT33': e['p0'],e['s0']=e['p'],e['s']; e['p'],e['s']=[[[q[0],q[1]-60] if q[0]<-12100 and q[1]>-6700 else q for q in e[k]] for k in('p','s')]
   for e in D['da']:
-    if (e.get('ma') or '')[:2] in('QT','TH','LT','BS'): continue
+    if (e.get('ma') or '')[:2] in('QT','TH','LT','BS','NV','CN','QB'): continue
     q=[[round(float(v),1) for v in dich(*p[:2])] for p in e['p']]; m=max(math.hypot(a[0]-b[0],a[1]-b[1]) for a,b in zip(q,e['p']))
     if m<1: continue
     e['p0'],e['p']=e['p'],q

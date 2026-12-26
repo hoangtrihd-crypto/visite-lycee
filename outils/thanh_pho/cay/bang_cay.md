@@ -1,6 +1,6 @@
 # Bảng cây
 
-Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025 ; Hai Bà Trưng 2019). Độ cao và tán là ước lượng.
+Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025 ; Nguyễn Văn Tố, Canh Nông 6/2025 ; Hai Bà Trưng 2019). Độ cao và tán là ước lượng.
 
 ## Quang Trung : 61 cây
 
@@ -189,6 +189,66 @@ sấu 67, hoàng nam 15, bàng 9, chưa rõ (cây non) 8, chưa rõ (lá to, r�
 | THD-C111 | bắc | KTX | chưa rõ (cây non) | rõ | 5 | 1.5 | thưa | không thấy | vỉa hè | góc phố, đã cắt trụi, trơ cành, không lá |
 | THD-C112 | nam |  | sấu | rõ | 10 | 6 | vừa | không thấy | vỉa hè | ngọn bị cắt trên ảnh, cao và tán ước lượng |
 | THD-C113 | bắc | KTX2 | chưa rõ (cây non) | rõ | 5.5 | 2.5 | vừa | không thấy | trong sân | góc phố, có cọc chống, trước hàng rào |
+
+## Nguyễn Văn Tố : 27 cây
+
+sấu 20, bàng 3, hoa sữa 3, phượng 1.
+
+| Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|---|
+| NVT-C01 | bắc |  | sấu | khá chắc | 7 | 6 | vừa | không thấy | vỉa hè | thân nghiêng, cạnh cọc sơn đỏ trắng |
+| NVT-C02 | nam |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C03 | bắc |  | sấu | chưa chắc | 8 | 6 | dày | không thấy | vỉa hè |  |
+| NVT-C04 | bắc |  | sấu | khá chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| NVT-C05 | nam |  | sấu | khá chắc | 9 | 7 | dày | không thấy | vỉa hè | trước trụ sở |
+| NVT-C06 | bắc |  | bàng | khá chắc | 9 | 8 | dày | không thấy | vỉa hè | tán che hai nhà |
+| NVT-C07 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C08 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C09 | nam |  | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè |  |
+| NVT-C10 | nam |  | bàng | rõ | 11 | 10 | dày | không thấy | vỉa hè | thân to |
+| NVT-C11 | nam |  | sấu | chưa chắc | 8 | 7 | dày | không thấy | vỉa hè |  |
+| NVT-C12 | bắc |  | sấu | khá chắc | 12 | 11 | dày | không thấy | vỉa hè | cây to trước trường |
+| NVT-C13 | nam |  | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè |  |
+| NVT-C14 | bắc |  | phượng | khá chắc | 9 | 8 | vừa | không thấy | vỉa hè | cạnh cổng phụ trường |
+| NVT-C15 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C16 | nam |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| NVT-C17 | bắc |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè | trước khoảnh đất đang xây |
+| NVT-C18 | nam |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C19 | bắc |  | bàng | khá chắc | 8 | 7 | vừa | không thấy | vỉa hè | trước trường mầm non |
+| NVT-C20 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C21 | nam |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| NVT-C22 | bắc |  | sấu | chưa chắc | 8 | 6 | dày | không thấy | vỉa hè |  |
+| NVT-C23 | nam |  | sấu | chưa chắc | 8 | 6 | dày | không thấy | vỉa hè |  |
+| NVT-C24 | bắc |  | hoa sữa | chưa chắc | 9 | 6 | dày | không thấy | vỉa hè |  |
+| NVT-C25 | bắc |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| NVT-C26 | bắc |  | hoa sữa | khá chắc | 10 | 8 | dày | không thấy | vỉa hè | gần góc Quang Trung |
+| NVT-C27 | nam |  | hoa sữa | khá chắc | 9 | 7 | dày | không thấy | vỉa hè | góc Quang Trung |
+
+## Canh Nông : 19 cây
+
+sấu 15, hoa sữa 2, bàng 1, bằng lăng 1.
+
+| Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CNG-C01 | nam |  | hoa sữa | rõ | 12 | 10 | dày | không thấy | vỉa hè | thân to, gốc sùi |
+| CNG-C02 | nam |  | hoa sữa | rõ | 12 | 10 | dày | không thấy | vỉa hè | thân to |
+| CNG-C03 | nam |  | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè |  |
+| CNG-C04 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| CNG-C05 | bắc |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| CNG-C06 | bắc |  | bàng | khá chắc | 9 | 8 | dày | không thấy | vỉa hè |  |
+| CNG-C07 | nam |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè | góc Hai Bà Trưng |
+| CNG-C08 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| CNG-C09 | nam |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| CNG-C10 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| CNG-C11 | bắc |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| CNG-C12 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| CNG-C13 | bắc |  | bằng lăng | chưa chắc | 7 | 5 | vừa | không thấy | vỉa hè |  |
+| CNG-C14 | nam |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| CNG-C15 | bắc |  | sấu | chưa chắc | 8 | 6 | dày | không thấy | vỉa hè |  |
+| CNG-C16 | bắc |  | sấu | chưa chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| CNG-C17 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| CNG-C18 | nam |  | sấu | khá chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
+| CNG-C19 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
 
 ## Hai Bà Trưng : 25 cây
 

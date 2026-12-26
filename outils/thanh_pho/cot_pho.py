@@ -77,6 +77,26 @@ VAO=[]      # dây vào nhà : cột gần nhất, cùng bên tối đa 24 m, kh
 for l,b,o,X,w in NHA:
   Q=[(math.hypot(C[i][1]-X[0],C[i][2]-X[1])/M,i) for i in H]; Q=[(d,i) for d,i in Q if d<(24 if (R[i]['ben']=='đông')==(b>0) else 13)]
   if Q: d,i=min(Q); c=HT.interpolate(l*M); v=(X-np.array([c.x,c.y])); v/=np.hypot(*v); Y=X-v*.05*M; VAO.append([i,round(Y[0]),round(Y[1]),4.1+(int(l*7)%5)*.12])
+# ---- Nguyễn Văn Tố, Canh Nông : cột, biển đọc trên dãy ảnh dài 6/2025 [mẫu, dọc phố (nguyen_van_to.mjs), bên, tuỳ chọn, cách bó vỉa m, ghi chú, chắc]
+NC=json.load(open(G+'/nvt_cn.json')); NL=LineString([p for p in NP_.NVT if p[0]>=-17385]+NP_.CNT[1:]+NP_.CND[1:]+[(-2400,1836)])
+def diem_nc(s,o): c,d=NL.interpolate(max(0,s-30)),NL.interpolate(s+30); u=np.array([d.x-c.x,d.y-c.y]); u/=np.hypot(*u); p=NL.interpolate(s); return np.array([p.x-u[1]*o*M,p.y+u[0]*o*M]),u
+def cot_nc(k,s,b,q=None,cach=.5,g='',chac='rõ',doc=0):      # b : 1 bắc, -1 nam ; doc : mặt biển quay dọc phố (1 đông, -1 tây)
+  o=b*(noi(NC['bo']['bac' if b>0 else 'nam'],s)+cach); X,u=diem_nc(s,o); r=u*doc if doc else -np.array([-u[1],u[0]])*b
+  if TEN.get(k) is None: raise SystemExit('không có mẫu '+k)
+  C.append([k,round(X[0]),round(X[1]),round(r[0],3),round(r[1],3)]+([q] if q else [])); la,lo=inv(*X); R.append(dict(stt=len(C)-1,pho='Nguyễn Văn Tố' if s<8500 else 'Canh Nông',ben='bắc' if b>0 else 'nam',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m=round(cach,1),chac=chac,anh='6/2025',ghi_chu=g)); return len(C)-1
+DO_='ước đoán'      # chỗ giữa hai cột đọc được mà quãng dây quá dài : thêm cột
+N1=[cot_nc(*e) for e in(('cot_tron',1135,-1,{'hop':3},.5,'',DO_),('cot_vuong',1880,-1,{'hop':3},.5,'có tủ điện dưới chân'),('cot_tron',2880,-1,{'hop':3},.5,''),('cot_tron',3700,-1,{'hop':4},.5,'',DO_),('cot_vuong',4640,-1,{'hop':2},.5,'cạnh chùa Phong Hanh',DO_),('cot_tron',5560,-1,{'hop':3},.5,'',DO_),('cot_vuong',6360,-1,{'hop':5},.5,'',DO_),('cot_vuong',7150,-1,{'hop':4},.5,'',DO_))]
+N2=[cot_nc(*e) for e in(('cot_vuong',8710,-1,{'hop':2},.45,'góc Quang Trung',DO_),('cot_goc',9510,-1,None,.45,'nhiều công tơ, trước trung tâm vàng'),('cot_vuong',10420,-1,{'hop':4},.45,'',DO_),('cot_tron',11370,-1,{'hop':4},.45,''),('cot_vuong',11850,-1,{'hop':3},.5,'góc Hai Bà Trưng'),('cot_tron',12750,-1,{'hop':3},.5,''),('cot_vuong',13130,-1,{'hop':6},.5,'nhiều công tơ'),('cot_tron',13850,-1,{'hop':3},.5,'',DO_),('cot_tron',14560,-1,{'hop':3},.5,''))]
+T_=cot_nc('tram',7968,-1,None,.75,'trạm biến áp hai cột trước số 22'); B1,B2=cot_nc('cot_goc',6915,1,None,.5,'nhiều công tơ'),cot_nc('cot_vuong',13110,1,{'hop':4},.5,'đầu ngõ 4')
+day(*N1,T_,*N2,'ha'); day(*N1[5:],T_,*N2,'cap'); day(N1[7],B1,'ha'); day(N2[6],B2,'ha')
+for e in(('bien_pho',8785,-1,None,.5,'biển « Phố Canh Nông »'),('bien_pho',8190,1,None,.5,'biển « Phố Nguyễn Văn Tố »','khá chắc'),('bien_do',8150,-1,None,.45,'','rõ',1),('bien_di_bo',11570,-1,None,.45,'trước ngã Hai Bà Trưng','rõ',-1),('bien_di_bo',11745,-1,None,.45,'','rõ',1),('thung_rac',5640,1,None,.7,'','khá chắc')): cot_nc(*e)
+VNC=[]
+for k_ in('nguyen_van_to','canh_nong'):      # dây vào nhà : cột gần nhất, sang đường được
+  for e in KD:
+    if str(e.get('ma') or '').startswith('NVT_' if k_[0]=='n' else 'CNG_'):
+      X=min((np.array([(a[0]+b[0])/2,(a[1]+b[1])/2]) for a,b in zip(e['p'],e['p'][1:]+e['p'][:1])),key=lambda q:NL.distance(Point(q))); Q=[(math.hypot(C[i][1]-X[0],C[i][2]-X[1])/M,i) for i in[*N1,*N2,B1,B2]]; d_,i=min(Q)
+      if d_<22: c=NL.interpolate(NL.project(Point(X))); v=np.array([X[0]-c.x,X[1]-c.y]); v/=np.hypot(*v); Y=X-v*.05*M; VNC.append([i,round(Y[0]),round(Y[1]),4.1+(int(X[0]*7)%5)*.12])
+VAO+=VNC; print('NVT, CN : dây vào nhà',len(VNC))
 # ---- vạch sơn Quang Trung, đọc trên ảnh 040, 048, 049, 064, 077 và góc Trần Hưng Đạo : mép đường trắng, tim đường vàng đứt, vạch sang đường, ô giảm tốc vàng
 SON=dict(t=[],v=[])
 def o_son(m,s0,s1,a,b):      # hình bình hành : dọc phố s0 → s1 (đơn vị map), ngang a → b (mét tính từ tim ; bên trái dương), chia khúc 4 m để theo đường cong
@@ -101,6 +121,12 @@ for c,a,b in((3330,-W+.7,W-.7),(5420,.25,W-.7)):      # ô vạch ngang giảm t
 for ma,T_,x in(('nvt',NP_.NVT,-9270),('cnt',NP_.CNT,-8790)):
   y=float(NP_.I(x,T_)); y2=float(NP_.I(x+50,T_)); u=np.array([50,y2-y]); u/=np.hypot(*u); n=np.array([-u[1],u[0]]); w=float(NP_.I(x,[(e[0],e[1]) for e in NP_.MAT[ma]])); o=-w+.45
   while o+.4<w-.3: SON['t'].append([round(float(v),1) for a,b in((-55,o),(55,o),(55,o+.4),(-55,o+.4)) for v in np.array([x,y])+u*a+n*b*M]); o+=.95
+# Nguyễn Văn Tố, Canh Nông : tim đường vàng đứt (ảnh 6/2025), chừa ngã Bắc Sơn, Quang Trung, Hai Bà Trưng
+s=900
+while s<14300:
+  if not any(a<s+30<b for a,b in((560,1080),(8060,9080),(11440,11900))):
+    P_=[(diem_nc(a,noi(NC['bo']['bac'],a)/2-noi(NC['bo']['nam'],a)/2+o)[0]) for a,o in((s,-.06),(s+60,-.06),(s+60,.06),(s,.06))]; SON['v'].append([round(float(w),1) for q in P_ for w in q])
+  s+=60+177
 # Hai Bà Trưng : tim đường vàng đứt suốt phố, vạch sang đường ở Thi Sách, Chợ Con, Phạm Hồng Thái, Trần Hưng Đạo (ảnh 2019)
 def hbt_son(m,s0,s1,a,b):
   Q=[]
@@ -151,6 +177,8 @@ for ten,k,x,y,a,b,q,doan in _c:
   if k not in TEN: raise SystemExit('không có mẫu '+k)
   C.append([k,x,y,a,b]+([q] if q else [])); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho=V1.S[ten]['ten'],ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='ước đoán' if doan else 'khá chắc',anh='vệ tinh, Street View',ghi_chu=''))
 D+=[[a+n0,b+n0,k] for a,b,k in _d]
+for i,c in enumerate(C):      # biển tên phố ghi đúng tên phố của nó (cot.js : PHO)
+  if c[0]=='bien_pho' and len(c)<6: c.append({'chu':re.sub('^(Phố|Đường) | —.*','',next(r['pho'] for r in R if r['stt']==i))})
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))

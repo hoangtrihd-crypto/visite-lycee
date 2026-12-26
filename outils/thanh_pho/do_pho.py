@@ -8,14 +8,14 @@ import numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point
 from shapely.ops import unary_union, substring
 REPO, VAO, RA = sys.argv[1:4]; U, TANG1, TANG, THO = 39.37, 3.9, 3.3, 7.8
-o = json.load(open(VAO)); D = json.load(open(RA)); J = json.load(open(REPO + '/v37/tp/thanh_pho.json')); CN = json.load(open(REPO + '/v37/tp/canh_nong.json')); rng = random.Random(86)
+o = json.load(open(VAO)); D = json.load(open(RA)); J = json.load(open(REPO + '/v37/tp/thanh_pho.json')); rng = random.Random(86)
 assert not any('ph' in e for e in D['da']), 'chạy lại do_anh.py trước'
 T = LineString(o['truc']); tim = {'W': -1, 'E': 1}
 duong = {}
 for t, r, p in J['duong']:
     l = LineString(np.array(p).reshape(-1, 2))
     if l.distance(T) < 1500: duong.setdefault(J['ten'][t], []).append(l.buffer(r, cap_style='flat', join_style='mitre'))
-MAT = unary_union([g for v in duong.values() for g in v]).buffer(1); da_co = [Polygon(e['p']) for e in D['da'] if 'cua' not in e] + [Polygon(k['p']) for k in CN['khoi']]
+MAT = unary_union([g for v in duong.values() for g in v]).buffer(1); da_co = [Polygon(e['p']) for e in D['da'] if 'cua' not in e]
 
 
 def diem(d, ben, xa):                                # điểm cách tim đường xa (u), tại vị trí d dọc phố
@@ -26,6 +26,7 @@ def vong(P): c = np.array(P.exterior.coords)[:-1].round(1); return (c if P.exter
 da = []; khoi = []
 for n, e in enumerate(o['nha']):
     b = e['ben']; xa = lambda d: np.interp(d, *zip(*o['cach'][b])); d0, d1 = e['d']; tho = rng.uniform(0, THO)
+    if e.get('bo'): continue                         # nhà góc nay thuộc phố ngang (nguyen_van_to.mjs) : chỉ giữ vỉa hè
     P0, P1 = diem(d0, b, xa(d0)), diem(d1, b, xa(d1)); u = (P1 - P0) / math.hypot(*(P1 - P0)); v = np.array([-u[1], u[0]]) * tim[b]; q = lambda a, c: Polygon([P0 + v * a, P1 + v * a, P1 + v * c, P0 + v * c])
     sau = e['sau'] * U; P = q(tho, sau); vuong = P.intersection(MAT).area / P.area
     if vuong > .001: cat = P.difference(MAT); P = max(getattr(cat, 'geoms', [cat]), key=lambda g: g.area).convex_hull; print('sát ngã tư, cắt', e.get('so') or e['ma'], f'{vuong:.0%}')
