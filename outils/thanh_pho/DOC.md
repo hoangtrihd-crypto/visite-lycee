@@ -270,3 +270,11 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - 37 nhà Quang Trung (Q…) và 24 nhà bên chẵn Hồ Chí Minh (M…) thêm vào `cg_nha.py`. Trong bảng nhà gọi `cg('<mã>', { cong, goc, xeo, theo, mai, t1 })` : giữ hình góc phố, thêm mái bạt 3D (`z` = độ cao mép trên, đặt dưới biển).
 - `chan` (phần đỉnh có tường đặc phía sau, 0 → 1) phải thấp hơn vai của trán tam giác, trán vòm, nếu không sẽ lộ một tấm chữ nhật.
 - Tờ `anhN.webp` xếp theo phố (chữ đầu của mã). Mỗi tờ có bản `anhN_nho.webp` (1/8). Trong thành phố, tờ bắt đầu bằng bản nhỏ ; `theoGan` (nha.js) tải bản nét khi người chơi tới gần 90 m, bỏ khi xa hơn 150 m, mỗi lúc một tờ. Trang chỉnh nhà vẫn tải bản nét.
+
+## Phố Bắc Sơn, quy hoạch lại (26/12/2026)
+- 27 điểm chụp (2017-07 đoạn bắc, 2019-06 còn lại), dãy ảnh dài hai bên, vệ tinh nắn theo phố. Phía nam số 40 và 59 : vách cũ đúng trong 0,3 m, giữ nguyên. Phía bắc : tim đường cũ lệch tây tới 5,6 m, vẽ lại (`truc` của bac_son trong vong3_so_do.json) ; nhà 42 - 52, 61 - 69 đo lại, thêm BS_71 ở góc ngõ Hàn Giang.
+- d trong bảng của `bac_son.mjs` tính từ 20 đơn vị sau nút Nguyễn Văn Tố, nên các d cũ ở phía nam không đổi ; `DAU` kéo tim thêm lên bắc cho nhà d âm.
+- Nguyễn Văn Tố ở phía tây Bắc Sơn chỉ là ngõ (rộng 3,6 - 3,8 m), nằm bắc hơn 3 m : `NVT` trong nan_pho.py bẻ ở (-16431, 2988). Bảng nhà, cây, cột NVT vẫn dùng tim cũ (d không đổi).
+- Nhà góc 52 : BS_52 là dải mặt tiền phía Bắc Sơn, NVT_NT50 là thân nhà phía Nguyễn Văn Tố ; cùng một căn.
+- `v37/cong_trinh/bac_son.js` : cơ quan số 30, 20, 16, 45 dựng riêng, bỏ khỏi bảng ; TRUC trong đó phải trùng `truc` ở trên. Đoán : mặt sau, cổng số 45, dãy ngang số 16.
+- Chụp nhanh dãy ảnh, cách đo : /mnt/project-files/Map-ecole/releve/day_mat_tien/bac_son/DOC.md.

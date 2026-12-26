@@ -7,7 +7,7 @@ const V = resolve(process.argv[2]), { bc, tuong, kinh, keo, cuon, cuaK, mo, bien
 const NC = JSON.parse(readFileSync(new URL('./nvt_cn.json', import.meta.url), 'utf8')), M = 39.37;
 const TRUC = [[-17385, 3146], [-16545, 2996], [-15341, 2910], [-12927, 2738], [-11003, 2608], [-9440, 2501], [-9003, 2470], [-8584, 2440], [-7381, 2300], [-6387, 2250], [-5607, 2207], [-5200, 2180], [-4700, 2112], [-4100, 2013], [-3600, 1927], [-3072, 1836], [-2600, 1836]];   // NVT, CNT, CND trong nan_pho.py
 const noi = (T, d) => { if (d <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (d <= T[i][0]) { const [a, b] = [T[i - 1], T[i]]; return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } return T.at(-1)[1]; };
-const CACH = (d, ben) => noi(NC.nha[ben === 'W' ? 'bac' : 'nam'], d) * M;
+const CACH = (d, ben) => noi(NC.nha[ben === 'W' ? 'bac' : 'nam'], Math.max(d, 1000)) * M;   // tây Bắc Sơn : NVT chỉ còn là ngõ, bề rộng riêng trong nvt_cn.json
 const bang = { k: 'bang' }, trong = { k: 'tuong' }, sm = (lc, lm) => ({ k: 'san_mai', lc, lm });
 const cs = (n, m, q = {}) => tuong('cuaso', m, { cuaso: { n, m }, ...q }), tien = (m, k = 'go_kinh', c = '#6b3a24', q = {}) => bc('tien', m, k, c, q), sat = (m, k = 'go_kinh', c = '#6b3a24', q = {}) => bc('sat', m, k, c, q), inox = (m = '#d8dcde', k = 'go_kinh', c = '#6b3a24', q = {}) => bc('inox', m, k, c, q);
 const go = (m = '#6b3a24') => ({ k: 'go', m }), goK = (m = '#6b3a24', n = 2) => ({ k: 'go_kinh', m, n }), satC = (m = '#6f7a78', q = {}) => ({ k: 'sat', m, ...q });
@@ -42,7 +42,7 @@ const BAC = [
 ];
 // ---- Nguyễn Văn Tố, nam (phải)
 const NAM = [
-  ['NT50', 1196, 1604, 10, { t: 4, cao: [3.8, 3.2, 3.2, 3], mau: '#9ab8cc', cu: .35, t1: { op: son('#8a9aa8'), cua: goK('#6a4a3e', 2), cuaso: { n: 1, k: 'cuaso', m: '#6a5a50' } }, l: [bc('ngang', '#eceef0', 'vom', '#a8503e', { ra: 1.1, vien: son('#a4c0d4'), cay: ['chau'] }), bc('ngang', '#eceef0', 'vom', '#a8503e', { ra: 1.1, vien: son('#a4c0d4') }), bc('ngang', '#eceef0', 'vom', '#a8503e', { ra: 1.1, vien: son('#a4c0d4') })], mai: bang, goc: { v: 'phai', n: 3, k: 'vom', m: '#a8503e', vong: 1 } }],
+  ['NT50', 1250, 1604, 3.4, { t: 4, cao: [3.8, 3.2, 3.2, 3], mau: '#9ab8cc', cu: .35, t1: { op: son('#8a9aa8'), cua: goK('#6a4a3e', 2), cuaso: { n: 1, k: 'cuaso', m: '#6a5a50' } }, l: [bc('ngang', '#eceef0', 'vom', '#a8503e', { ra: 1.1, vien: son('#a4c0d4'), cay: ['chau'] }), bc('ngang', '#eceef0', 'vom', '#a8503e', { ra: 1.1, vien: son('#a4c0d4') }), bc('ngang', '#eceef0', 'vom', '#a8503e', { ra: 1.1, vien: son('#a4c0d4') })], mai: bang }],
   ['NT52', 1604, 1737, 12, { t: 3, cao: [3.7, 4.2, 2.2], mau: '#e4e4de', cu: .35, lieu: 'gach_men', t1: { op: ['gach_men', '#eceae4'], cua: { k: 'sat_hoa', m: '#2f4a40' } }, l: [kinh('#e4e4de', '#6a7478', { ra: .7, h: 'cong' }), tuong('khong', '#888888', { vien: son('#d4d4cc') })], mai: bang }],
   ['NT00', 3038, 3193, 12, { t: 3, cao: [3.7, 3.2, 3], mau: '#3f86b8', cu: .3, lieu: 'gach_men', t1: { cua: go('#6a3424'), mai: bat('#e4e6e8', null, .9) }, l: [tien('#a8d0e8', 'go', '#7a4a2e', { vien: son('#2f6fa4') }), tien('#a8d0e8', 'go', '#7a4a2e', { vien: son('#2f6fa4') })], mai: ton('#3f7ac4', .7) }],
   ['NT02', 3193, 3357, 13, { t: 4, cao: [3.8, 3.4, 3.3, 3.2], mau: '#eceae6', cu: .1, t1: { op: ['da', '#b08a58'], cua: cuaK('#8a5a34'), mai: bat('#c8ccd8', '#eceef0', 1.3), bien: bien('BÁNH KẸO - TẠP PHẨM', '#f0ece4', '#b8242c', { cao: .6 }), hang: 'tap_hoa' }, l: lap(3, () => bc('kinh', '#d8dcdc', 'kinh', '#3a3e42', { ra: 1.1, vien: son('#f0f0ee') })), mai: bang }],
