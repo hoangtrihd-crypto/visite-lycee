@@ -186,7 +186,7 @@ Khối 3D riêng, nối vào thanh_pho.js bằng ba lời gọi `NT.sua`, `NT.kh
 - Bỏ : THD_NTH, THD_CQ1, THD_CQ2, khối 3XDTV6, 4 cây `hoang_nam` khảo sát cũ nằm trong sân.
 - Cây trong sân (đoán loài theo tán) : 4 sấu cao 7 - 8,5 m tán 6 - 8 m, 1 bằng lăng 6,5 m tán 5 m, 2 bàng Đài Loan 6 - 6,5 m tán 3 m ; tọa độ trong `sua`. Cây vỉa hè trước nhà thờ : tán thu còn 6,2 m, thưa hơn.
 - Dãy nhà bờ nam (TQT … V99) trong tran_hung_dao.mjs dừng cách cổng thật 18 m : mô-đun tạm giãn sáu nhà × 1,5 và V98 cho giáp cổng. Cần đếm và đo lại dãy này ; khi V99 đổi chỗ thì phần giãn tự tắt.
-- Khu mái đỏ chữ L phía đông (ủy ban cũ) chưa dựng ở đây.
+- Dãy DOR → V99 nới rộng ngày 26/12 trong tran_hung_dao.mjs (56 m từ VPG tới trụ cổng, đo trên vệ tinh) ; nhà mái đỏ chữ L phía đông nằm trong uy_ban.js.
 
 ## Trụ sở Uỷ ban cũ, 93 Trần Hưng Đạo (`v37/cong_trinh/uy_ban.js`)
 
