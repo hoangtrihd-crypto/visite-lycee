@@ -1,4 +1,4 @@
-// Đại lộ Hồ Chí Minh, đoạn phía tây : Trần Bình Trọng → Ngã Sáu, các nhà dân và nhà văn phòng nhỏ (27/12/2026). node ho_chi_minh_tay.mjs <v37> : ghi nha/ho_chi_minh_tay.json, thêm khối vào tp/khoi_do.json (sau ho_chi_minh.mjs, trước nan_pho.py).
+// Đại lộ Hồ Chí Minh, đoạn phía tây : Trần Bình Trọng → Ngã Sáu, các nhà dân và nhà văn phòng nhỏ (26/12/2026). node ho_chi_minh_tay.mjs <v37> : ghi nha/ho_chi_minh_tay.json, thêm khối vào tp/khoi_do.json (sau ho_chi_minh.mjs, trước nan_pho.py).
 // Công trình lớn (cổng công ty bơm, công an, điện lực, nhà thờ Tin Lành, viện kiểm sát, trường Võ Thị Sáu, tường sân vận động, chùa) dựng riêng : v37/cong_trinh/ho_chi_minh_tay.js.
 // Đo : chân tường trên ảnh vệ tinh trải theo tim đường (vet.py), ảnh Street View 9/2022 ; mét dọc tim đường, 0 = mép quảng trường, như ho_chi_minh.mjs. Bề rộng nhà ống S05 – S12, W14 – W20 : sai 0,5 m. Chờ ảnh ChatGPT (mã W…, S…).
 import { readFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';

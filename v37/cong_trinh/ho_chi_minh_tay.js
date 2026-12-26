@@ -1,4 +1,4 @@
-// Đại lộ Hồ Chí Minh đoạn phía tây, các công trình lớn dựng riêng (27/12/2026) : cổng công ty chế tạo bơm, công an tỉnh, điện lực, nhà thờ Tin Lành, viện kiểm sát, trường Võ Thị Sáu, tường sân vận động, chùa Đông Thuần.
+// Đại lộ Hồ Chí Minh đoạn phía tây, các công trình lớn dựng riêng (26/12/2026) : cổng công ty chế tạo bơm, công an tỉnh, điện lực, nhà thờ Tin Lành, viện kiểm sát, trường Võ Thị Sáu, tường sân vận động, chùa Đông Thuần.
 // Chỗ đứng của khối nhà : chân tường trên ảnh vệ tinh ; hình dáng, màu : ảnh Street View 9/2022. Nhà dân xen giữa nằm ở outils/thanh_pho/ho_chi_minh_tay.mjs.
 // Toạ độ [d, o] : d = mét dọc tim đường từ mép quảng trường, o = mét cách tim đường, dương = bên nam. Đứng ngoài phố nhìn vào : s sang phải, z lên, khung.o ra phía phố.
 // Đoán : mặt sau và hông khuất, sân trong, số tầng nhà công an (cây che), chiều cao tháp chuông.
