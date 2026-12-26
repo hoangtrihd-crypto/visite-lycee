@@ -26,31 +26,31 @@ hoa sữa 11, bàng 11, sấu 10, chưa rõ (lá to, rủ) 8, chưa rõ (cây no
 | QT-C16 | tây | 33 | chưa rõ (cây non) | chưa chắc | 4 | 2.5 | thưa | không thấy | vỉa hè | bên phố Phạm Hồng Thái, thân nghiêng |
 | QT-C17 | đông | 28 | bàng | rõ | 9 | 10 | dày | không thấy | vỉa hè | góc phố, thân nghiêng |
 | QT-C18 | tây |  | chưa rõ (lá to, rủ) | chưa chắc | 12 | 5 | dày | không thấy | vỉa hè | dáng tháp cao, góc bắc Phạm Hồng Thái ; có thể là ngọc lan |
-| QT-C19 | tây | 35B | bàng | rõ | 9 | 9 | vừa | không thấy | vỉa hè | thân quấn dây đèn |
+| QT-C19 | tây | 35C | bàng | rõ | 9 | 9 | vừa | không thấy | vỉa hè | thân quấn dây đèn |
 | QT-C20 | đông | 32B | sấu | chưa chắc | 9 | 7 | thưa | không thấy | vỉa hè | lá kép, tán thưa ; có thể là xoan |
 | QT-C21 | đông | 36 | bàng | rõ | 9 | 9 | vừa | không thấy | vỉa hè | thân nghiêng, quấn dây |
 | QT-C22 | đông | 38A | chưa rõ (lá to, rủ) | chưa chắc | 8 | 6 | dày | không thấy | vỉa hè | tán che kín hai tầng nhà |
 | QT-C23 | tây | 35I | bàng | rõ | 9 | 9 | dày | không thấy | vỉa hè | nhiều thân, bọc khung sắt |
 | QT-C24 | tây | 35L | sấu | chưa chắc | 7 | 5 | dày | không thấy | vỉa hè | lá kép to, có thể là nhãn |
-| QT-C25 | đông | CQ5 | chưa rõ (lá to, rủ) | chưa chắc | 8.2 | 6 | dày | không thấy | vỉa hè | cạnh cổng cơ quan |
+| QT-C25 | đông |  | chưa rõ (lá to, rủ) | chưa chắc | 8.2 | 6 | dày | không thấy | vỉa hè | cạnh cổng cơ quan |
 | QT-C26 | tây | 39 | phượng | rõ | 10 | 9 | vừa | đỏ, còn ít | vỉa hè | trước nhà vàng kiểu Pháp |
-| QT-C27 | đông | CQ6 | chưa rõ (cây non) | chưa chắc | 7 | 4.5 | thưa | không thấy | vỉa hè | thân mảnh, trước hàng rào |
+| QT-C27 | đông |  | chưa rõ (cây non) | chưa chắc | 7 | 4.5 | thưa | không thấy | vỉa hè | thân mảnh, trước hàng rào |
 | QT-C28 | tây | BT | phượng | rõ | 10 | 9 | vừa | đỏ, còn ít | vỉa hè | trước nhà vàng kiểu Pháp |
-| QT-C29 | đông | CQ6 | chưa rõ (lá to, rủ) | chưa chắc | 7.7 | 5.5 | dày | không thấy | vỉa hè |  |
+| QT-C29 | đông | 44 | chưa rõ (lá to, rủ) | chưa chắc | 7.7 | 5.5 | dày | không thấy | vỉa hè |  |
 | QT-C30 | đông | 48 | chưa rõ (cây non) | chưa chắc | 5 | 3.5 | dày | không thấy | vỉa hè | cây bụi thấp, cạnh tủ điện |
 | QT-C31 | đông | 50 | bằng lăng | chưa chắc | 11.4 | 7 | vừa | không thấy | vỉa hè | nhiều lá vàng cam |
 | QT-C32 | tây | 43 | hoa sữa | rõ | 11 | 8 | vừa | không thấy | vỉa hè | góc phố Đỗ Lương |
-| QT-C33 | tây | CQ1 | bàng | rõ | 9 | 9 | dày | không thấy | trong sân | trong sân cơ quan, sau tường |
+| QT-C33 | tây |  | bàng | rõ | 9 | 9 | dày | không thấy | trong sân | trong sân cơ quan, sau tường |
 | QT-C34 | đông | 52B | bàng | rõ | 10 | 9 | dày | không thấy | vỉa hè | lá rủ dày |
-| QT-C35 | tây | CQ1 | chưa rõ (cây non) | chưa chắc | 1.2 | 0.8 | thưa | không thấy | vỉa hè | cây mới trồng trong hố |
-| QT-C36 | tây | CQ1 | sấu | chưa chắc | 9 | 5 | vừa | không thấy | trong sân | trong sân cơ quan, hai thân ; loài chưa rõ |
-| QT-C37 | tây | CQ3 | bàng | rõ | 8 | 8 | vừa | không thấy | trong sân | trong sân, cạnh cổng gác |
+| QT-C35 | tây |  | chưa rõ (cây non) | chưa chắc | 1.2 | 0.8 | thưa | không thấy | vỉa hè | cây mới trồng trong hố |
+| QT-C36 | tây |  | sấu | chưa chắc | 9 | 5 | vừa | không thấy | trong sân | trong sân cơ quan, hai thân ; loài chưa rõ |
+| QT-C37 | tây |  | bàng | rõ | 8 | 8 | vừa | không thấy | trong sân | trong sân, cạnh cổng gác |
 | QT-C38 | đông | 58 | cau vua | rõ | 11 | 6 | vừa | không thấy | trong sân | trong sân cơ quan |
-| QT-C39 | tây | CQ3 | sấu | chưa chắc | 9 | 9 | dày | không thấy | trong sân | trong sân, sau tường ; loài chưa rõ |
-| QT-C40 | tây | CQ4 | sấu | chưa chắc | 9 | 9 | dày | không thấy | trong sân | trong sân, sau tường ; loài chưa rõ |
+| QT-C39 | tây |  | sấu | chưa chắc | 9 | 9 | dày | không thấy | trong sân | trong sân, sau tường ; loài chưa rõ |
+| QT-C40 | tây |  | sấu | chưa chắc | 9 | 9 | dày | không thấy | trong sân | trong sân, sau tường ; loài chưa rõ |
 | QT-C41 | đông | 58 | cau vua | rõ | 11 | 6 | vừa | không thấy | trong sân | trong sân cơ quan |
 | QT-C42 | đông | 58 | bằng lăng | khá chắc | 10 | 9 | dày | tím | vỉa hè | trước cổng cơ quan |
-| QT-C43 | tây | CQ4 | hoa sữa | rõ | 9 | 7 | dày | không thấy | vỉa hè | hố cây có viền |
+| QT-C43 | tây |  | hoa sữa | rõ | 9 | 7 | dày | không thấy | vỉa hè | hố cây có viền |
 | QT-C44 | đông | 58 | cau vua | rõ | 12 | 6 | vừa | không thấy | trong sân | trong sân cơ quan |
 | QT-C45 | đông | 58 | chưa rõ (cây non) | chưa chắc | 6.3 | 3 | thưa | không thấy | vỉa hè | có cọc chống |
 | QT-C46 | đông | 58 | cau vua | rõ | 11 | 6 | vừa | không thấy | trong sân | trong sân cơ quan |

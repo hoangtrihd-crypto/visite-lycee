@@ -240,3 +240,13 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Cây, cột, biển : pho `ho_chi_minh` trong vong4_so_do.json, d > 124, sai khoảng 1,5 m.
 - Đoán : số tầng và mặt nhà công an (cây che), mặt sau các toà nhà, tháp chuông nhà thờ Tin Lành, bề rộng nhà ống (± 0,5 m). Trong sân vận động chỉ có cỏ : anh LE chỉ cần tường.
 - Chờ ảnh ChatGPT mã W…, S….
+
+## Quang Trung quy hoạch lại (26/12/2026)
+- Đi lại 32 điểm chụp 6/2025, hai bên, ghép dãy ảnh dài ; vách chung đo từ hai điểm, khối so với vệ tinh (mái nhà cao ngả về đông chừng 0,4 m mỗi mét cao). Bảng cũ sai dưới 0,5 m gần hết ; sửa : thêm QT_2C và 35C, dời vách 5, 7, 9, 11, 15A, 28.
+- Nhà góc QT_G2 có hai mặt phố, đo tay trong `goc_nha.json` (goc_nha.py giữ nguyên mã này).
+- Khu cơ quan dựng riêng : `v37/cong_trinh/quang_trung.js` (tường trắng chữ thọ, cổng búp sen, nhà vàng, nhà ủy ban, cổng 47, rào xanh và biển Sở Tài chính, Sở Y tế, nhà văn hóa). Chân nhà ở bảng `NHA`, lối xe `LOI`, cây trong sân `CAY`. Nhà 47 và nhà chính Sở Tài chính vẫn là nhà có ảnh trong quang_trung.mjs.
+- Bồn cây vỉa hè khu cơ quan : dãy `BON` trong cot_pho.py.
+- Đoán : mặt sau, sân trong, chiều cao các nhà xa phố (nhà ủy ban, Sở Y tế).
+
+## Trần Hưng Đạo, 28 mặt tiền vẽ lại
+- Biển còn sót trên ảnh tường : phép `to` trong sua_chu.py tô lại đúng ô.

@@ -40,10 +40,14 @@ khac=[('den_tin_hieu',17,675,700,'góc Trần Hưng Đạo'),('tu_nho',17,624,69
 da=[]
 for k,a,x,y,g in khac:
   s,o,d=tu_anh(a,x,y); b=1 if o>0 else -1; q=abs(o-QT.go(s,b)); 
+  if k=='bon_hoa' and 6000<s<11000: continue      # đoạn này lấy số đo lại trên dãy ảnh dài, xem BON
   if (o-QT.go(s,b))*b<0: q=.5
   X=np.array(QT.diem(s,QT.go(s,b)+b*q))
   if any(k==e[0] and np.hypot(*(X-e[1]))<1.3*M for e in da): continue
   da.append((k,X)); u=QT.u(s); dat(QT,'Quang Trung',k,s,b,q,anh=f'{a:03d}',chac='rõ' if d<8 else 'khá chắc',gc=g)
+BON=[(1,2.,[7869,8164,9560,9863,10364,10587,10705,10784,10994]),(-1,1.7,[6210,6642,6788,8505,9041,9149,9379,9520,9755,9878,10004])]      # bồn cây khu cơ quan, dọc phố đo trên dãy ảnh dài 6/2025
+for b,q,L in BON:
+  for s in L: dat(QT,'Quang Trung','bon_hoa',s,b,q,anh='quang_trung/goc',chac='rõ')
 s,o,d=tu_anh(72,335,710); QTd=dat(QT,'Quang Trung','cot_den',s,-1,.6,anh='072',chac='khá chắc',gc='cột xám sau tán cây, không rõ có đèn')
 # ---- Trần Hưng Đạo : đồ vật đọc trên ảnh 6/2025 (thd_do.json) ; dây điện ở phố này đã đi ngầm
 TD=json.load(open(G+'/thd_do.json')); D=[]; day=lambda *w:[D.append([a,b,w[-1]]) for a,b in zip(w[:-2],w[1:-1])]

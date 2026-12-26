@@ -1,5 +1,5 @@
 """Nhà góc phố (thẳng cạnh) lấn ra đường ngang : đẩy góc vào sau bó vỉa đã bo tròn rồi bo góc nhà. Ghi goc_nha.json { mã: { f: mặt tiền trái → phải, s: hai góc sau } }, day_pho.mjs đọc.
-Chạy sau via.py ; chỉ cần chạy lại khi goc_do.json đổi : xóa goc_nha.json, dựng hai phố, via.py, rồi goc_nha.py <v37/tp>, rồi dựng lại từ đầu.
+Chạy sau via.py ; chỉ cần chạy lại khi goc_do.json đổi : xóa các mã trong bảng NHA khỏi goc_nha.json, dựng hai phố, via.py, rồi goc_nha.py <v37/tp>, rồi dựng lại từ đầu.
 Vị trí theo bó vỉa đo hoặc đoán trong goc_do.json ; bán kính góc nhà là đoán (ảnh chỉ cho thấy góc tròn hoặc vát)."""
 import json,sys,os,numpy as np
 from shapely.geometry import LineString,Point
@@ -13,10 +13,10 @@ def lui(p,q,g):   # đi từ p về q tới khi cách bó vỉa g mét
   return p+(q-p)*.97
 # nhà góc của Trần Hưng Đạo : `xeo`, `theo` trong tran_hung_dao.mjs
 # mã : (đầu sát phố ngang, khoảng cách bó vỉa, bán kính bo góc nhà)
-NHA={'QT33':('p',1,1.3),'QT43':('p',.9,1),'QT_G2':('t',1.8,2.4),'QT30':('p',1.1,1)}
-O={}
+NHA={'QT33':('p',1,1.3),'QT43':('p',.9,1),'QT30':('p',1.1,1)}
+O={'QT_G2':json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'goc_nha.json')))['QT_G2']}      # nhà này đo tay trên ảnh 6/2025 (hai mặt phố), giữ nguyên
 for ma,(ben,g,r) in NHA.items():
-  p=[np.array(q,float) for q in D[ma]['p']]; bac=ma[:2]=='QT' and ma in('QT33','QT43','QT_G2') or ma[:3]=='THD' and ma not in('THD_HHT','THD_NH2','THD_YF'); p=p if bac else p[2:]+p[:2]; T,P_,SP,ST=p   # trái, phải, sau phải, sau trái
+  p=[np.array(q,float) for q in D[ma]['p']]; bac=ma[:2]=='QT' and ma in('QT33','QT43') or ma[:3]=='THD' and ma not in('THD_HHT','THD_NH2','THD_YF'); p=p if bac else p[2:]+p[:2]; T,P_,SP,ST=p   # trái, phải, sau phải, sau trái
   if ben=='p': P_=lui(P_,T,g); SP=lui(SP,ST,g); a,b,c=T,P_,SP
   else: T=lui(T,P_,g); ST=lui(ST,SP,g); a,b,c=P_,T,ST
   def bo_goc(a,b,c,r):
