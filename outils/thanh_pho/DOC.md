@@ -231,3 +231,5 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Bên lẻ (39 - 93) : mặt tiền ảnh ChatGPT, khóa M trong cg_nha.py ; ảnh số 47 chép nhầm biển của 49 nên bỏ biển. Bên chẵn (64 - 24) : thông số, chờ ảnh.
 - Số 28 dựng thành sáu nhà nhỏ 28A - 28E theo ảnh 2019 và 2023 (nay là công trường). Số 66 là tường hông của nhà quảng trường, không dựng.
 - `bien.r` của mặt tiền phải là một đoạn [đầu, cuối] ; ghi một con số thì cả lưới 18 nhà cùng nhóm biến mất (NaN).
+- Cây, cột, biển, tủ từ quảng trường tới số 24 (vong4_so_do.json) : đọc trên ảnh 6/2025 trải lên mặt phẳng hàng cây, mỗi vật thấy từ hai điểm chụp nên suy ra được cả khoảng cách tới tim đường. Mẫu mới `bot_xanh` (bốt gác cạnh số 93) trong v37/cot.js.
+- Chưa giống : mặt bên số 24 quay ra Trần Bình Trọng còn trống (ngoài thật là quán cà phê), sân hai bên còn là cỏ.
