@@ -192,3 +192,8 @@ Khối 3D riêng, nối vào thanh_pho.js bằng ba lời gọi `NT.sua`, `NT.kh
 
 Dựng riêng bằng hình thật, không qua bảng thông số : `chuanBiUyBan` (gọi trong `taiThanhPho`) bỏ nhà tạm `BO_NHA` cùng cây, bồn hoa đứng vào chỗ rồi trả các khối va chạm ; `dungUyBan` (gọi trong `dungThanhPho`) dựng hai lưới gộp và cây. Chỗ móc vào `thanh_pho.js` có dấu `[UY_BAN]`.
 Toạ độ mét (s sang tây, o ra phố, z cao), gốc `GOC` = giữa chân mặt tiền, góc `A`. Chữ, tranh, quốc huy, gạch đều vẽ bằng canvas. Sửa một con số trong file là đủ.
+
+## Vỉa hè trước nhà thờ và Uỷ ban cũ (`v37/cong_trinh/via_rieng.js`)
+- `moLoiXe(V, E, W)` khoét gạch vỉa hè giữa hai cung gờ, trải nhựa vào cổng, dốc lên ở đoạn cuối ; gọi trước khi tính va chạm. `dungCayGia` : cây thật lấy mẫu trong cay_mau, thân to, nghiêng, vỏ riêng.
+- Cột, cây, biển, tủ, ô che trước nhà thờ khai trong `DV` và `CAY_GIA` của nha_tho.js ; `sua(DO, V, COT)` chỉ dời cột tại chỗ hoặc thêm cuối bảng. Không bao giờ xoá phần tử của `COT.cot` : `day` và `nha` gọi cột theo số thứ tự (bản trước xoá ba bồn hoa trong uy_ban.js nên dây các phố sau bị lệch ba cột).
+- Theo ảnh : thứ tự cây già, cột tủ viễn thông, cột camera, biển, tủ, ô ; góc gờ hai cổng Uỷ ban ; bồn cỏ sao (`VUON`). Đoán : khoảng cách từng món (sai khoảng 1 m), chỗ cột bê tông giữa hai cổng Uỷ ban, loài thông trong vườn (dùng mẫu hoàng nam), chữ trên biển đồng.

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { moKhoi, luoiNha } from '../nha/nha.js';
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
+import { moLoiXe, cungGo, dungCayGia } from './via_rieng.js';
 const M = 39.37, GOC = [-9465, -13031], GOC_A = -5.03 * Math.PI / 180, A = [Math.cos(GOC_A), Math.sin(GOC_A)], N = [-A[1], A[0]];
 const map = (a, n) => [GOC[0] + (A[0] * a + N[0] * n) * M, GOC[1] + (A[1] * a + N[1] * n) * M], ve = ([x, y]) => { const u = (x - GOC[0]) / M, v = (y - GOC[1]) / M; return [u * A[0] + v * A[1], u * N[0] + v * N[1]]; };
 // ---- số đo
@@ -215,6 +216,24 @@ function congRao(D) {
     for (const [s, e] of [[X[1] + .38, 1], [X[2] - .38, -1]]) { for (let i = 0; i < 17; i++) { const o = -.75 - i * .15; b.hop(s - .015, s + .015, .1, 2.45, o - .015, o + .015, SATX, 'd'); } for (const z of [.1, .85, 1.7, 2.35]) b.hop(s - .025, s + .025, z, z + .06, -3.25, -.6, SATX, ''); b.hop(s - .012, s + .012, .1, .85, -3.2, -.65, ['son', '#1c5743'], ''); b.hop(s - .03, s + .03, .05, 2.5, -.66, -.6, SATX, ''); b.hop(s - .03, s + .03, .05, 2.5, -3.28, -3.22, SATX, ''); } }
 }
 
+// ---------------- ĐỒ ĐẠC TRÊN VỈA HÈ trước nhà thờ (ảnh 2022, 2023, 2/2024) : s tính từ đầu đông hàng rào, o từ hàng rào ra phố
+const LC = RAO.dai - CONG, DV = { gia: [LC - 5.6, 2.1], vien: [LC - 8.4, 2.3], cam: [LC - 3, 2.35], bien: [LC - 2.1, 2.35], tu: [LC - 1.25, 2], o: [LC - .55, .95], tay: [LC + CONG + 2.6, 2.2], cotTay: [LC + CONG + 1.5, .55] };
+const CAY_GIA = () => { const [x, y] = RAO.V(...DV.gia), [X, Y] = RAO.V(...DV.tay); return [   // cây sấu già thân gần một mét, nghiêng ra phố ; cây nhỏ hơn nghiêng ở góc tây cổng
+  { x, y, mau: 'sau', cao: 14, tan: 13.5, day: 1, nghieng: [1.5, 1.3], than: 1.3, R: .5, dai: 4.6, vo: [.62, .58, .55], la: [.92, .95, .9], xoay: 1.1 }, { x: X, y: Y, mau: 'sau', cao: 10.5, tan: 7.6, day: 1, nghieng: [-1.1, .7], than: 1.15, vo: [.7, .66, .62], la: [1, 1, .95], xoay: 2.6 }]; };
+function doVia(D) {
+  const { b } = D; b.datKhung([RAO.P[0], HE, -RAO.P[1]], [RAO.u[0], 0, -RAO.u[1]], [RAO.r[0], 0, -RAO.r[1]], M); b.tangZ = null; const X = ['son', '#8d9596'], X2 = ['son', '#747c7e'], VOI = ['s_loang', '#dcdad2'], DAT = ['bt_loang', '#6e5844'];
+  // cột có tủ viễn thông xám cao trên đầu, tủ nhỏ phía dưới ; chân quét vôi trắng
+  { const [s, o] = DV.vien; D.tien(s, o, 0, [[.185, 0], [.18, 1.15]], VOI, 12); b.hop(s - .2, s + .2, 4.3, 6.9, o + .16, o + .46, X, ''); b.hop(s - .16, s + .16, 4.4, 6.8, o + .46, o + .475, X2, ''); b.hop(s - .25, s + .25, 2.55, 3.75, o + .14, o + .42, X, ''); b.hop(s - .2, s + .2, 2.65, 3.65, o + .42, o + .435, X2, ''); for (const z of [2.7, 3.6, 4.5, 6.7]) b.hop(s - .19, s + .19, z, z + .05, o - .19, o + .2, SAT, ''); D.tien(s + .1, o + .2, 0, [[.03, 0], [.03, 2.6]], X2, 6); }
+  { const [s, o] = DV.cam; D.tien(s, o, 0, [[.185, 0], [.18, .9]], VOI, 12); b.hop(s + .1, s + .38, 2.6, 3.3, o - .16, o + .16, ['son', '#6d6a61'], ''); b.hop(s + .05, s + 2.2, 4.62, 4.67, o - .025, o + .025, X, ''); D.tien(s + 2.15, o, 4.2, [[.02, 0], [.09, .06], [.1, .2], [.06, .3], [.03, .42]], ['son', '#e3e5e3'], 10); }   // hộp điện cũ, cần camera
+  { const [s, o] = DV.bien; for (let i = 0; i < 9; i++) D.tien(s, o, i * .3, [[.045, 0], [.045, .3]], ['son', i & 1 ? '#e8e6df' : '#c4302a'], 8); b.mat([s - .06, 1.25, o - .36], [s - .06, 1.25, o + .36], [s - .06, 1.86, o], [s - .06, 1.86, o], ['son', '#e07a28']); b.mat([s + .06, 1.25, o + .36], [s + .06, 1.25, o - .36], [s + .06, 1.86, o], [s + .06, 1.86, o], ['son', '#e07a28']); }
+  { const [s, o] = DV.o; b.hop(s - .5, s + .25, .1, .82, o - .3, o + .25, ['son', '#b5322a'], ''); b.hop(s - .54, s + .29, .82, .88, o - .34, o + .29, ['son', '#d9d5ca'], ''); for (const e of [-.4, .15]) b.hop(s + e - .03, s + e + .03, 0, .1, o - .25, o + .2, SAT, ''); }   // quầy hàng đỏ dưới ô xanh vàng
+  // hố đất quanh gốc cây, viền gạch bông mặt nạ
+  const ho = (s0, s1, o0, o1) => { b.mat([s0, .02, o1], [s1, .02, o1], [s1, .02, o0], [s0, .02, o0], DAT); const G = ['bt_loang', '#a39c8f']; b.hop(s0, s1, 0, .05, o0 - .08, o0, G, ''); for (const s of [s0, s1]) b.hop(s - .04, s + .04, 0, .05, o0, o1, G, ''); }; ho(LC - 9.4, LC - 3.9, 1.35, 2.92); for (const s of [20.3, 12.8, 5.2]) ho(s - .75, s + .75, 1.45, 2.92); ho(DV.tay[0] - .9, DV.tay[0] + .9, 1.35, 2.92);
+  // biển đồng trên trụ cổng phía đông ; hai huy hiệu xanh tròn trên cánh cổng
+  { const s = LC + 1.95; b.viet([s - .26, 1.35, .075], [s + .26, 1.35, .075], [s + .26, 1.75, .075], [s - .26, 1.75, .075], { chu: 'NHÀ THỜ HẢI DƯƠNG', nen: '#a98a45', m: '#3a2a12', font: 'co_chan' }); }
+  for (const [s, e] of [[LC + 2.33, 1], [LC + 7.37, -1]]) for (const [r, m, d] of [[.36, '#d9dcd8', .03], [.31, '#2456a0', .036], [.07, '#e8e6df', .042]]) for (const k of [-1, 1]) { const q = i => [s + k * d, 1.32 + Math.sin(i * Math.PI / 8) * r, -1.95 + Math.cos(i * Math.PI / 8) * r * (r < .1 ? 2.6 : 1)]; for (let i = 1; i < 15; i++) b.mat(...(k > 0 ? [q(0), q(i + 1), q(i), q(i)] : [q(0), q(i), q(i + 1), q(i + 1)]), ['son', m]); }
+}
+
 // ---------------- NHÀ PHỤ : Sacristia, nhà hành lang vòm, nhà xứ, tường sân, hòn non bộ
 const SAC = { a0: 29.6, a1: 34.4, n0: -RONG, n1: -15.6 }, HL = { a0: 25.1, a1: 33, n0: -15.6, n1: -44.4 }, XU = { a0: -59.3, a1: -46.8, n0: -9.2, n1: -31.6 };
 function maiDoc(D, s0, s1, o0, o1, z, cao, m, hoi = VUA_XAM) { const { b } = D, g = (o0 + o1) / 2; b.mat([s0, z, o1], [s1, z, o1], [s1, z + cao, g], [s0, z + cao, g], m); b.mat([s1, z, o0], [s0, z, o0], [s0, z + cao, g], [s1, z + cao, g], m); b.mat([s1, z, o1], [s1, z, o0], [s1, z + cao, g], [s1, z + cao, g], hoi); b.mat([s0, z, o0], [s0, z, o1], [s0, z + cao, g], [s0, z + cao, g], hoi); }
@@ -263,11 +282,21 @@ function gachSan(maxAniso) {
 // ================= NỐI VÀO THÀNH PHỐ =================
 // bỏ nhà tạm đứng chỗ nhà thờ, khối thô trong sân, cây khảo sát cũ mọc giữa sân ; dãy phố ngay trước cổng dời cho sát trụ cổng
 const BO_MA = new Set(['THD_NTH', 'THD_CQ1', 'THD_CQ2']), BO_KHOI = ['3XDTV6'], DAY = ['THD_TQT', 'THD_NGH', 'THD_SUN', 'THD_PN', 'THD_GT', 'THD_V99'];
-export function sua(DO, V) {
+let KHOI_DOC = [];
+export function sua(DO, V, COT) {
+  // lối xe trải nhựa vào cổng, gờ uốn hai bên
+  KHOI_DOC = moLoiXe(V, cungGo(RAO.V(LC - 1, 3.2), RAO.V(LC + 1.4, 3.2), RAO.V(LC + 1.4, -.12)), cungGo(RAO.V(LC + 11, 3.18), RAO.V(LC + 8.5, 3.18), RAO.V(LC + 8.5, -.12)));
+  // cây trên vỉa hè : bỏ hai cây đứng giữa cổng, ba cây trẻ trước nhà thờ dời theo ảnh ; hai cây già dựng riêng ở CAY_GIA
+  { const S = c => ((c[0] - RAO.P[0]) * RAO.u[0] + (c[1] - RAO.P[1]) * RAO.u[1]) / M, H = c => ((c[0] - RAO.P[0]) * RAO.r[0] + (c[1] - RAO.P[1]) * RAO.r[1]) / M; V.that = (V.that || []).filter(c => !(S(c) > 28 && S(c) < 47.5 && H(c) > 0 && H(c) < 4)); V.cay = V.cay.filter(c => !(S(c) > 28 && S(c) < 47.5 && H(c) > 0 && H(c) < 4));
+    const ds = V.that.filter(c => S(c) > 0 && S(c) < 28 && H(c) > 0 && H(c) < 4).sort((a, c) => S(c) - S(a)); [[20.3, 8.2, 5.4], [12.8, 7.6, 5.6], [5.2, 9.4, 7]].forEach(([s, cao, tan], i) => { if (ds[i]) { [ds[i][0], ds[i][1]] = RAO.V(s, 2.25); ds[i][3] = cao; ds[i][6] = tan; } }); }
+  if (COT) { const C = COT.cot, r = RAO.r.map(v => +v.toFixed(3)), dat = (k, v, q, h = r) => C.push([k, ...RAO.V(...v).map(Math.round), ...h, ...(q ? [q] : [])]) - 1, gan = (k, x, y) => C.findIndex(c => c[0] === k && Math.hypot(c[1] - x, c[2] - y) < 60);   // chỉ dời tại chỗ hoặc thêm cuối bảng : dây điện gọi cột theo số thứ tự
+    const a = gan('cot_den', -9553, -12072), z = gan('bon_hoa', -9423, -12125), d = COT.day.findIndex(e => e[0] === a && C[e[1]][0] === 'cot_vuong'); if (a >= 0) [C[a][1], C[a][2]] = RAO.V(...DV.cotTay).map(Math.round); if (z >= 0) [C[z][1], C[z][2]] = RAO.V(LC + CONG + 5, 2.4).map(Math.round);
+    const p = dat('cot_tron', DV.cam, { hop: 0 }), q = dat('cot_tron', DV.vien, { hop: 0 }); if (d >= 0) { const b = COT.day[d][1]; COT.day[d][1] = p; COT.day.push([p, q, 'cap'], [q, b, 'cap']); }
+    dat('bien_cam_do', DV.bien); dat('tu_nho', DV.tu); dat('o_cho', DV.o, { mau: 4 }); }
   DO.da = DO.da.filter(e => !BO_MA.has(e.ma)); DO.bo.push(...BO_KHOI);
   const trong = ([x, y]) => { const [a, n] = ve([x, y]); return a > -3 && a < DAI + 1 && Math.abs(n) < RONG + 8 && y < pho(x) - 20; }; V.that = (V.that || []).filter(c => !trong(c)); V.cay = V.cay.filter(c => !trong(c));
   V.that.push([-10850, -13400, 'sau', 8.5, 8, 2], [-11180, -13900, 'sau', 7.5, 6, 2], [-10720, -13930, 'bang_lang', 6.5, 5, 1], [-10430, -14250, 'sau', 7, 6, 2], [-8860, -13800, 'bang_dai_loan', 6, 3, 1], [-8880, -14180, 'bang_dai_loan', 6.5, 3.2, 1], [-10480, -12560, 'sau', 7, 6, 2]);
-  for (const c of V.that) if (c[1] < pho(c[0]) + 260 && c[1] > pho(c[0]) && c[0] > -9100 && c[0] < -8150) { c[4] = 6.2; c[5] = 1; }   // hàng cây trẻ, tán thưa trước nhà thờ (ảnh 2/2024) : phải nhìn thấy nhà thờ qua tán
+  for (const c of V.that) if (c[1] < pho(c[0]) + 260 && c[1] > pho(c[0]) && c[0] > -9100 && c[0] < -8150) { c[4] = c[6] || 6.2; c[5] = 1; }   // hàng cây trẻ, tán thưa trước nhà thờ (ảnh 2/2024) : phải nhìn thấy nhà thờ qua tán
   // V99 trên ảnh giáp trụ cổng, số đo cũ dừng cách cổng 18 m : giãn sáu nhà cho kín (chỉ làm khi tran_hung_dao.mjs còn vị trí cũ)
   const c = DO.da.find(e => e.ma === 'THD_V99'), d = DO.da.find(e => e.ma === 'THD_TQT'), m = DO.da.find(e => e.ma === 'THD_V98'); if (!c || !d || !m || Math.abs(c.p[2][0] + 10446.6) > 3) return;
   const u = RAO.u.map(v => -v), t = q => (q[0] - RAO.P[0]) * u[0] + (q[1] - RAO.P[1]) * u[1], tt = [...d.p, ...c.p].map(t), t0 = Math.min(...tt), t1 = Math.max(...tt), T1 = -RAO.dai * M - 6, T0 = T1 - (t1 - t0) * 1.5, day = (e, f) => { e.p = e.p.map(q => { const k = f(t(q)) - t(q); return [q[0] + u[0] * k, q[1] + u[1] * k]; }); };
@@ -275,6 +304,7 @@ export function sua(DO, V) {
 }
 export function khoi() {
   const K = [], lt = (a0, a1, n0, n1, z0, z1) => K.push(langTru({ p: [map(a0, n0), map(a1, n0), map(a1, n1), map(a0, n1)], z: [HE + z0 * M, HE + z1 * M] })), rao = (s0, s1, o0, o1, z1, z0 = -1) => K.push(langTru({ p: [RAO.V(s0, o0), RAO.V(s1, o0), RAO.V(s1, o1), RAO.V(s0, o1)], z: [HE + z0 * M, HE + z1 * M] }));
+  K.push(...KHOI_DOC); for (const [v, r] of [[DV.gia, .55], [DV.tay, .25]]) rao(v[0] - r, v[0] + r, v[1] - r, v[1] + r, 2.6); { const [s, o] = DV.o; rao(s - .5, s + .25, o - .3, o + .25, .88); }
   for (const p of SAN) K.push(langTru({ p, z: [-50, HE] }));
   lt(0, DAI, -RONG, RONG, -1, 5.6); lt(.8, DAI, -GIUA, GIUA, 5, 8); lt(.8, DAI, -GIUA * .6, GIUA * .6, 8, 9); lt(.8, DAI, -GIUA * .25, GIUA * .25, 9, NOC); lt(0, .85, -5.7, 5.7, 5, 8.2); lt(0, .85, -4.2, 4.2, 8, 11.5); lt(0, .85, -2, 2, 11, 13); lt(30, 34.2, -5.7, -1.5, 5, 16);
   for (const a of KHOANG.slice(1)) for (const e of [-1, 1]) lt(a - .3, a + .3, e * RONG, e * (RONG + .7), -1, 5);
@@ -286,9 +316,9 @@ export function khoi() {
   { const p = ve([-11190, -12590]); lt(p[0] - 3.5, p[0] + 3.5, p[1] - 12, p[1] + 12, -1, 8); } { const [a, n] = ve(RAO.P); lt(a - .1, a + .1, RONG, n, -1, 2.2); }
   return K;
 }
-export function dung({ sang, vN, vl, them, maxAniso }) {
+export function dung({ V, sang, vN, vl, them, maxAniso }) {
   const B = moKhoi(sang), D = dungCu(B); matTien(D); suon(D, 1); suon(D, -1); matDong(D); thap(D); const m1 = luoiNha(B.xong(), vN); m1.name = 'nha_tho'; them(m1);
-  const B2 = moKhoi(sang), D2 = dungCu(B2); congRao(D2); nhaPhu(D2);
+  const B2 = moKhoi(sang), D2 = dungCu(B2); congRao(D2); doVia(D2); nhaPhu(D2); dungCayGia(V, CAY_GIA(), { vl, them, maxAniso });
   { const [a, n] = ve(RAO.P); khung(B2, a, n, 'D'); D2.tang(0, 2.3); B2.hop(-(n - RONG), 0, 0, 2.1, -.15, .15, ['s_reu', '#b5b0a2'], 'd'); }   // bức tường ngắn nối góc đông bắc nhà thờ với hàng rào
   const m2 = luoiNha(B2.xong(), vN); m2.name = 'nha_tho_san'; them(m2);
   const P = [], U = []; for (const p of SAN) for (let i = 1; i + 1 < p.length; i++) { let q = [p[0], p[i], p[i + 1]]; if ((q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) < 0) q = [q[0], q[2], q[1]]; for (const [x, y] of q) { P.push(x, HE + .3, -y); const [a, n] = ve([x, y]); U.push(a / 1.6, n / 1.6); } }
