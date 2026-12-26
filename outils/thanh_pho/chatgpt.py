@@ -50,6 +50,8 @@ def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát 
   a=np.asarray(I).copy(); m=a[:,:,3]>128; t=a[:,:,:3].min(-1)>205; h,w=m.shape
   for _ in range(14): m&=~(t&N.binary_dilation(~m)&(np.arange(w)>w*.03)&(np.arange(w)<w*.97)&(np.arange(h)[:,None]<h*.84))
   a[:,:,3]=m*255; return Image.fromarray(a)
+KINH_TRONG={'TNH_lc':150,'TSD_lc':150,'TTK_lc':232}   # lan can kính : bỏ mặt kính, giữ tay vịn, trụ, kẹp ; TTK : lỗ trắng nhỏ giữa hoa sắt
+def soi_kinh(I,n): a=np.asarray(I).copy(); a[:,:,3]=np.where(a[:,:,:3].min(-1)>n,0,a[:,:,3]); return Image.fromarray(a)
 from sua_chu import sua_chu
 def hang(H,i): n=len(H['cao']); c=H['cat']; return H['hang'][i] if 'hang' in H else (c[n-i],c[n-i+1])   # hàng điểm ảnh [trên, dưới] của tầng i (0 = trệt) ; hang : ghi riêng từng tầng khi ảnh thiếu hoặc thừa tầng
 def tach_bien(ma,H,I,GOC):   # biển, bạt vẽ trên ảnh : cắt ra thành tấm riêng để dựng khối, chỗ cũ trên tường tô màu tường (có ảnh nhà trống _trong thì dùng ảnh đó)
@@ -96,7 +98,7 @@ for ma,H in NHA.items():
     if B and 'rem' in B: t['rem']=B['rem']
     if B and B.get('hop'): t={'k':'tuong','cua':{'k':'khong'},'ra':B['ra'],'vien':['son',B['vien']],'lca':{'a':ten,'z':0,'cao':H['cao'][i]+.05,'san':H['cao'][i]}}
     elif B:
-      f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q11_lc','Q48_lc') else L; t1=f'{k}_lc{f}{hd}'
+      f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q11_lc','Q48_lc') else L; L=soi_kinh(L,KINH_TRONG[f]) if f in KINH_TRONG else L; t1=f'{k}_lc{f}{hd}'
       for t0,q in E.items():
         if t0.startswith(k+'_lc') and MAU.get(t0)==t1: break
       else:

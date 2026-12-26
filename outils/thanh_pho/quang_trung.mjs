@@ -88,7 +88,7 @@ const NHA = [
   ['E', '42', 5721, 6018, 14, { t: 4, mau: '#ecd0c0', cu: .3, t1: { op: ['alu', '#c0282c'], cua: mo, bien: bien('VẬT TƯ Y TẾ', '#c0282c', '#ffffff', { cao: 1.1 }) }, l: lap(3, () => bc('tien', '#f4e6dc', 'go_kinh', '#7a4526', { ra: 1.1, cay: ['bui', 'bong_giay'], cuaso: { n: 1, k: 'go_kinh', m: '#7a4526' } })), mai: { k: 'san_mai', lc: 'tien', lm: '#f4e6dc' } }],
   ['E', 'QT_CQ5', 6018, 6529, 28, { t: 5, mau: '#f0f0ec', cu: .1, san: { lui: 13, k: 'sat', m: '#c8ccce', r: 5, v: 'trai', rao: 'kin', mt: '#eceae6' }, t1: { cua: { k: 'kinh', m: '#5a5f62', r: .7 }, bac: 4 }, l: lap(4, () => tuong('kinh', '#5a5f62')), mai: { k: 'bang' }, phan: deu(4) }],
   ['E', 'QT_CQ6', 6529, 6991, 14, { t: 2, mau: '#e6cc7a', cu: .35, san: { lui: 2.5, k: 'sat', m: '#2a2a2c', r: 1.2, v: 'phai', rao: 'sat', mt: '#c98a5a', op: 'gach' }, t1: { cua: { k: 'go_kinh', m: '#6b3a24', r: .5 } }, l: [tuong('go_kinh', '#6b3a24', { cuaso: { n: 1, k: 'go_kinh', m: '#6b3a24' } })], mai: { k: 'ngoi', huong: 'ngang', m: '#9a4a35' }, phan: deu(5) }],
-  ['E', '44', 6991, 7099, 13, { t: 3, mau: '#bfe0d0', cu: .35, t1: { cua: { k: 'go', m: '#6b3a24' }, mai: bat('#3f7a58'), bien: bien('ẢNH VIỆN', '#17864f', '#ffffff') }, l: lap(2, () => bc('inox', '#d8dcde', 'go_kinh', '#6b3a24')), mai: { k: 'bang' } }],
+  ['E', '44', 6991, 7099, 13, mau('cg_Q44', 1)],
   ['E', '46', 7099, 7202, 13, mau('cg_Q46', 1)],
   ['E', '48', 7202, 7354, 13, mau('cg_Q48', 1)],
   ['E', '50', 7354, 7534, 13, { t: 3, mau: '#e2dcc8', cu: .65, t1: { cua: mo, mai: bat('#2a68c0', null, 1.8), bien: bien('CÀ PHÊ - BI-A', '#2a68c0', '#ffffff'), hang: 'ban' }, l: lap(2, () => bc('tien', '#e8e2d0', 'go', '#6b3a24')), mai: { k: 'fibro', m: '#8d8a82' } }],
