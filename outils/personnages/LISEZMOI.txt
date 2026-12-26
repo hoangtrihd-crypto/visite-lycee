@@ -17,3 +17,10 @@ Personnages des joueurs (v7) — comment les pièces ont été fabriquées
    repos.glb. v7/perso.js les transfère sur les autres corps (rotation de chaque os en repère monde).
 6. v7/perso.js assemble un personnage : les pièces d'un autre modèle suivent les os du corps choisi
    (décalées de l'écart entre articulations), couleur au choix, photo du visage projetée de face.
+
+v37 (2026-12-26) : thêm người mẫu mới, không cần tripo_segment_model
+1. Tripo : mô hình ~20 000 tam giác (smart_low_poly face_limit 20000 nếu quá nặng), rig_model biped, spec « tripo ».
+2. Xuất glb, rồi : node alleger2.mjs rig.glb <id>.glb   (bỏ PBR, texture màu 1024 JPEG, meshopt)
+3. Nhãn : labels2.html (xương + màu áo/quần quanh thắt lưng), chạy trên file ĐÃ làm nhẹ → <id>.labels.json
+4. Chép vào v37/perso/, thêm vào MODELES (base: '../v37/perso/') và NOMS_PIECES trong v37/perso.js.
+Nữ : đặt id bắt đầu bằng « fille » (ghế ngồi, dáng ngồi dùng /^fille/).

@@ -1089,7 +1089,7 @@ $('sf').addEventListener('submit', async e => {
 try { $('sf-a').value = localStorage.getItem('lycee-auteur') || ''; } catch {}
 let lieuSouv = null;   // v24 : chỗ đã bấm giữ (Hammer, mặt đất) ; null = ngay trước mặt
 function newSouvenir(lieu = null) { lieuSouv = lieu; openModal('sfm'); setTimeout(() => $('sf-t').focus(), 50); }
-for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = '../v7/personnage.html'; });
+for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = './personnage.html'; });
 // menu chính khi đang chơi đá cầu, cờ, bài (anh LE) : nút « ☰ Menu chính » hiện lại thanh dưới
 {
   const b = $('btnMenuJeu');
