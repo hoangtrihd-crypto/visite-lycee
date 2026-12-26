@@ -160,3 +160,7 @@ Hoàng Văn Thụ, Lý Thường Kiệt (tên trên Google và trên ảnh giao 
 ## Vòng 6 và tải nhanh hơn (26/12/2026)
 `vong6_so_do.json` : Võ Thị Sáu (phố mới, 95 m) và Chương Dương (bờ nam sông, từ đầu cầu Hồng Quang tới x -10388 ; `san` : khoảng nhựa đầu cầu, bãi đỗ bên sông). Đoán : hai góc Võ Thị Sáu - Nguyễn Trãi, cạnh tây đầu cầu, hai đoạn Chương Dương bị cây che.
 Tải trang : `hat()` (via_he.js) gom hạt theo màu ; cột cùng mẫu chép lại từ bốn kiểu dây rối (`chep` trong cot.js) ; điểm gờ chỉ chia nhỏ ở gần phố có nhà theo thông số (thanh_pho.js).
+
+## Phạm Sư Mệnh và Chợ Con : nhà theo thông số (26/12/2026)
+`pham_su_menh.mjs` (31 nhà, 4 tường rào, mã PSM_) và `cho_con.mjs` (44 nhà, mã CC_, từ Hai Bà Trưng tới Phạm Sư Mệnh) chạy sau quang_truong.mjs, trước nan_pho.py. Vỉa hè do vong1 vẽ nên `VIA` rỗng. Ảnh gốc : Street View tháng 7/2017 (lưu riêng). Chợ Con phía đông x -2150 không có Street View : giữ nhà khối.
+Đoán : một phần số nhà (có chữ B, K…), chiều sâu các cơ quan bên đông Phạm Sư Mệnh, tầng trên bị cây che, tường tây nhà CC_29 (nới 1 m cho lòng đường Chu Văn An). Danh sách giao ChatGPT : 21 + 33 mặt tiền.
