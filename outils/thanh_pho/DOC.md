@@ -116,3 +116,9 @@ Thanh Niên ngoài map trường, Chu Văn An, Chợ Con, Phạm Sư Mệnh, vò
 - Khối nhà thô lấn vỉa hè đã đo thì ghep.py đẩy lùi vào trong, tối đa 4,9 m ; nhà đã vẽ kỹ không dời.
 - Đoán : Chu Văn An y 1200 → -5100 (không có Street View), Chợ Con x -2100 → 1200, góc tây nam vòng xuyến (± 1,5 m), Thanh Niên phía nam y -17300 và phía bắc y 13330, đoạn nối Trần Hưng Đạo x -2330 → -3000, loài cây. Chà là cảnh đang dùng mẫu cau vua ; muồng, phượng không hoa dùng mẫu sấu.
 - Tấm ảnh bờ hồ xa của map (`bo_kia`, v31/ho) cắt ngang Thanh Niên ở y khoảng 7950 và -7010, mờ đi khi ra xa ; thuộc map trường nên để nguyên.
+
+## Trần Hưng Đạo, đợt 5 : 60 mặt tiền ChatGPT
+Mỗi ảnh đã so với ảnh khảo sát trước khi dán. `cg_nha.py` : khóa `T<mã>` (`dpm=85` cho nhẹ), hàm `lo()` khai ban công (mảnh lan can, mép sàn, nhô ra) ; tên ảnh « tên@x0,y0,x1,y1 » lấy một mảnh trong tấm có nhiều lan can. `CHU_TUONG` (`chatgpt.py`) : nhà có chữ sửa nằm ngay trên tường, ngoài ô `bien`.
+- Bỏ : MT (Siêu Việt), ChatGPT vẽ nhầm sang nhà gỗ vàng bên cạnh ; giữ nhà dựng bằng tham số.
+- Dùng một phần : BK và YF chỉ lấy tầng trệt, SP chỉ lấy một tầng trên (các tầng còn lại ChatGPT tự thêm).
+- Tầng bị cây che trong ảnh khảo sát (NH3, VT, QT, BC, NK) là phần ChatGPT đoán.

@@ -15,7 +15,8 @@ if sys.argv[1]=='nhap':
   for q in sys.argv[3:]:
     f,t=q.split('='); tach(Image.open(f'{sys.argv[2]}/{f}.png'),('lan_can' in f and 'dac' not in f) or t=='chua',238 if t=='chua' else 0).save(f'{KHO}/{t}.webp',quality=92,method=6,exact=True); print(t,Image.open(f'{KHO}/{t}.webp').size)
   sys.exit()
-mo=lambda t:Image.open(f'{KHO}/{t}.webp').convert('RGBA')
+def mo(t):   # « tên@x0,y0,x1,y1 » : chỉ lấy một mảnh của tấm ảnh có nhiều mảnh
+  t,_,o=t.partition('@'); I=Image.open(f'{KHO}/{t}.webp').convert('RGBA'); return I.crop(tuple(map(int,o.split(',')))) if o else I
 def ghep(w,h,*ds):   # tấm mặt trước ban công : ds = (ảnh, x, y, rộng, cao)
   T=Image.new('RGBA',(w,h)); 
   for I,x,y,a,b in ds: J=I.resize((a,b),Image.LANCZOS); T.alpha_composite(J,(x,y))
@@ -83,8 +84,9 @@ def tach_bien(ma,H,I,GOC):   # biển, bạt vẽ trên ảnh : cắt ra thành 
     I=Image.fromarray(a)
   if BB: BB['bw']=H['rong']
   return I,BB
+CHU_TUONG={'TQT','TBNB','TNDU','TRG','TKG','TDD','TKXL','TQU','TSP'}   # chữ sửa nằm ngay trên tường (không trong ô « bien ») : sửa cả ảnh tường
 for ma,H in NHA.items():
-  I=mo(ma+'_tuong')
+  I=mo(ma+'_tuong'); I=sua_chu(ma,I) if ma in CHU_TUONG else I
   if 'cat_x' in H: I=I.crop((H['cat_x'][0],0,H['cat_x'][1],I.height))
   GOC=sua_chu(ma,mo(ma+'_tuong')); I,BB=tach_bien(ma,H,I,GOC); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
   if 'lcm' in H: f,hl,g,hd=H['lcm']; E[k+'_dinh']=ghep(W,round((hl+hd)*DPM),(mo(f),0,0,W,round(hl*DPM)),(mo(g),0,round(hl*DPM)-2,W,round(hd*DPM)))   # lan can trên sân thượng

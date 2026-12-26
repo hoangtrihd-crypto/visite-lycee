@@ -31,6 +31,15 @@ def bien32(I):   # biển sơn tường nhà 32 : nền giữ vết ố, chữ t
   d=ImageDraw.Draw(I); d.polygon([(862,196),(872,176),(892,172),(910,152),(958,152),(978,172),(1000,178),(1004,196)],fill='#46505a'); d.polygon([(896,172),(913,157),(932,157),(932,172)],fill='#a9bac4'); d.polygon([(937,172),(937,157),(955,157),(970,172)],fill='#a9bac4')
   for x in(888,976): d.ellipse((x-13,184,x+13,210),fill='#26282b'); d.ellipse((x-6,191,x+6,203),fill='#9a9ea2')
 SUA={
+ 'TQT':[('chu',(50,1251,620,1319),'KÍNH THUỐC - THỜI TRANG','oswald','#f4f0ee'),('chu',(178,1424,490,1466),'KÍNH MẮT','montserrat','#ee1c12'),('xoa',(24,1670,98,1880),'p'),('chu',(28,1700,94,1745),'KÍNH','oswald','#ee1c12'),('chu',(28,1762,94,1807),'MẮT','oswald','#ee1c12'),('xoa',(570,1670,641,1880),'p'),('chu',(574,1700,638,1745),'KÍNH','oswald','#ee1c12'),('chu',(574,1762,638,1807),'MẮT','oswald','#ee1c12')],
+ 'TBNB':[('chu',(164,1458,656,1517),'BÁNH NGỌT NHẬT BẢN','oswald','#ffffff'),('chu',(214,1529,610,1571),'BÁNH MÌ - CÀ PHÊ','montserrat','#1c2f86'),('chu',(52,1839,154,1893),'Bánh Nhật','oswald','#5a2a1c')],
+ 'TNDU':[('chu',(62,1545,630,1646),'ĐIỆN THOẠI','montserrat','#e01818')],
+ 'TRG':[('chu',(28,1608,506,1673),'TRỒNG RĂNG GIẢ','oswald','#23272c'),('chu',(530,1588,620,1678),'NHA KHOA','oswald','#12301a'),('chu',(34,1726,592,1778),'NIỀNG RĂNG - TẨY TRẮNG','oswald','#f0e6e0')],
+ 'TKG':[('chu',(26,1178,472,1290),'Rồng Vàng','lobster','#f6e2b0'),('chu',(34,1292,458,1352),'BÁNH ĐẬU XANH','oswald','#f5c518'),('chu',(28,1447,467,1486),'ĐẶC SẢN HẢI DƯƠNG','oswald','#f0dcae')],
+ 'TDD':[('chu',(215,1684,425,1748),'GIA DỤNG','slab','#e0d4c4')],
+ 'TKXL':[('chu',(372,1640,443,1671),'ĐIỆN','oswald','#c0282c')],
+ 'TQU':[('xoa',(244,1398,508,1520),'p'),('chu',(270,1415,500,1500),'ẮC QUY','montserrat','#f4ece8')],
+ 'TSP':[('chu',(90,1400,403,1470),'SHOPOLIVE','montserrat','#e4e8ec')],
  'Q11B':[('xoa',(465,944,620,976),'p'),('chu',(41,1089,198,1108),'11B QUANG TRUNG','montserrat','#d6a856')],
  'Q12A':[('chu',(62,1416,166,1443),'May Skin','oswald','#26282a'),('chu',(250,1416,350,1441),'0987 689','oswald','#26282a'),('chu',(433,1414,606,1444),'12A Quang Trung','oswald','#26282a'),('chu',(68,1484,558,1510),'MAKEUP - SKINCARE - HEALTHCARE','montserrat','#35302a'),('chu',(588,1620,613,1644),'12A','oswald','#33363a')],
  'Q2':[('xoa',(863,714,878,872),'n'),('xoa',(812,659,923,721))],
