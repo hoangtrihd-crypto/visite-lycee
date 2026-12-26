@@ -1,6 +1,6 @@
 """Chữ ảnh ChatGPT vẽ sai so với ảnh khảo sát : xóa rồi viết lại đúng, chỗ nào ảnh khảo sát không đọc được thì làm mờ, không bịa.
 SUA[mã] = [việc, …] ; tọa độ (x0, y0, x1, y1) là điểm ảnh trong <mã>_tuong.webp
-('xoa', ô[, 'n' | 'p']) xóa, lấp bằng nền trên dưới ('n' : nền hai bên ; 'p' : một màu) ; ('mo', ô) làm mờ ; ('chu', ô, chữ, phông, màu[, 'trai' | 'giua']) xóa rồi viết"""
+('xoa', ô[, 'n' | 'p']) xóa, lấp bằng nền trên dưới ('n' : nền hai bên ; 'p' : một màu) ; ('mo', ô) làm mờ ; ('chu', ô, chữ, phông, màu[, 'trai' | 'giua']) xóa rồi viết ; ('to', ô, màu) tô lại nền biển"""
 import io,os,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from fontTools.ttLib import TTFont
@@ -94,6 +94,16 @@ SUA={
  'B10A':[('xoa',(708,1630,808,1734)),('xoa',(676,1864,774,1968))],
  'B11Dg':[('xoa',(28,24,512,114),'p'),('chu',(90,30,450,50),'TRUNG TÂM Y TẾ THÀNH PHỐ HẢI DƯƠNG','oswald','#2a2f8c'),('chu',(48,62,492,104),'PHÒNG DÂN SỐ VÀ PHÁT TRIỂN','oswald','#d0302c'),('xoa',(28,121,512,142),'p'),('chu',(50,124,330,138),'ĐỊA CHỈ : 11D BẮC SƠN - TP HẢI DƯƠNG','oswald','#e8ecf4','trai')],
  'B40':[('xoa',(24,1596,134,1634),'p'),('chu',(26,1610,130,1631),'TẮM TRẮNG','oswald','#e4eaf2')],
+ # Trần Hưng Đạo vẽ lại : biển ChatGPT chép nhầm của nhà bên, viết lại theo ảnh Street View 2025
+ 'T93':[('to',(4,1540,472,1706),'#4fb596'),('chu',(14,1552,462,1626),'BẾP VƯƠNG 2H','montserrat','#ffffff'),('chu',(14,1642,462,1692),'BÚN BÒ HUẾ - BÚN CÁ HẢI DƯƠNG','oswald','#1f4a86')],
+ 'T95':[('to',(50,1530,378,1638),'#e4e4e6'),('chu',(50,1575,366,1635),'CHUNG TRẦN','montserrat','#1c1c1e')],
+ 'TLCD':[('to',(8,1548,508,1596),'#1f8a4a'),('chu',(24,1552,492,1590),'KHÁM CHỮA BỆNH','oswald','#f0f4f0')],
+ 'T48':[('to',(14,1588,628,1634),'#c8201f')],
+ 'T50':[('to',(16,748,1402,1088),'#f2be18'),('chu',(60,770,1356,826),'ĐẶC SẢN HẢI DƯƠNG','montserrat','#1f4f9a'),('chu',(60,850,1356,995),'HỮU BÌNH','slab','#c8242c'),('chu',(60,1020,1356,1076),'BÁNH ĐẬU XANH','montserrat','#1f4f9a'),('to',(14,1118,1402,1294),'#0b5a30'),('chu',(50,1160,1366,1254),'BÁNH ĐẬU XANH - BÁNH KHẢO - BÁNH GAI','oswald','#f4d21e')],
+ 'THAN':[('xoa',(14,1478,186,1652),'p'),('chu',(18,1535,180,1580),'THỜI TRANG','oswald','#2a2c30')],
+ 'TNGH':[('to',(34,1022,1766,1342),'#e2dbd2'),('chu',(150,1040,1010,1200),'Nguyễn Store','lobster','#c0282c'),('chu',(120,1235,1040,1325),'THỜI TRANG NỮ','oswald','#c0282c')],
+ 'TSUN':[('to',(94,1090,1764,1392),'#f0682a'),('chu',(420,1125,1440,1285),'SUNFLY','montserrat','#ffffff'),('chu',(560,1312,1300,1360),'HOME WEAR - PYJAMAS','oswald','#ffffff')],
+ 'TPN':[('to',(540,1096,1441,1438),'#1a1a1c'),('chu',(620,1140,1380,1250),'PHỤ KIỆN','montserrat','#f0f0ee'),('chu',(620,1300,1380,1360),'ĐIỆN THOẠI - SIÊU CẤP','oswald','#c8a860')],
  # Phạm Hồng Thái số chẵn : bỏ số điện thoại, tên người, mặt người, chữ vô nghĩa
  'H4':[('xoa',(300,1506,660,1668),'p'),('chu',(340,1536,630,1642),'Bống','lobster','#d8dadc')],
  'H8':[('xoa',(110,1568,520,1590),'p')],
@@ -110,6 +120,7 @@ def sua_chu(ma,I):
   for v in SUA.get(ma,[]):
     if v[0]=='ham': v[1](I); continue
     o=v[1]
+    if v[0]=='to': a=np.asarray(I).copy(); m=np.array([int(v[2][j:j+2],16) for j in(1,3,5)]); a[o[1]:o[3],o[0]:o[2],:3]=np.clip(m+np.random.default_rng(o[0]+o[1]).normal(0,3,(o[3]-o[1],o[2]-o[0],1))+np.linspace(5,-7,o[3]-o[1])[:,None,None],0,255); I=Image.fromarray(a); continue
     if v[0]=='mo': I.paste(I.crop(o).filter(ImageFilter.GaussianBlur(5)),o[:2]); continue
     a=np.asarray(I).copy(); g=4 if v[0]=='chu' else 0; O=(max(0,o[0]-g),o[1]-g,min(I.width,o[2]+g),o[3]+g); phang(a,O) if g or v[2:]==('p',) else xoa(a,O,v[2:]==('n',)); I=Image.fromarray(a)
     if v[0]=='chu': viet(I,o,*v[2:])
