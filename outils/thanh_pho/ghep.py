@@ -7,7 +7,7 @@ from scipy.interpolate import RBFInterpolator
 from scipy.spatial import HalfspaceIntersection,ConvexHull
 from scipy.optimize import linprog
 from pyproj import Transformer
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP
 import pyarrow.parquet as pq,shapely.ops
 REPO,O=sys.argv[1:3]; D='/home/user/hd/data/'; os.makedirs(O,exist_ok=True)
 B=pickle.load(open(D+'built2.pkl','rb')); U_=39.37
@@ -115,6 +115,7 @@ def theo_nut(c,n):   # đầu phố khác nối vào phố vừa nắn
       if np.hypot(*(c[i]-u))<30: c[i]=v; break
   return c
 rs=[(l if r['n'] in NP_.PHO_NAN or r['n'] in('Phố Quang Trung','Phố Canh Nông') or l.geom_type!='LineString' else shapely.transform(l,lambda c:theo_nut(c,r['n'])),w,r) for l,w,r in rs]
+rs=DLP.nan_rs(rs)   # quảng trường Độc Lập : vòng xoay, đầu các phố (doc_lap.py)
 # phố đã đo : lòng đường và vỉa hè theo bảng bề rộng (nan_pho.py), hai bên không đều nhau ; chỗ ngoài bảng giữ bề rộng của OSM
 def cat_dai(l,n,kieu):
   if n=='Phố Canh Nông': ma,tr=('cnt' if l.centroid.x<-5607 else 'cnd'),0
@@ -136,6 +137,7 @@ def do_rong(l,w,r,them):
   return l.buffer(w/2+them,quad_segs=4)
 surf=shapely.union_all([do_rong(l,w,r,0) for l,w,r in rs]).intersection(zone)
 wk=shapely.union_all([do_rong(l,w,r,100 if r['c'] not in('residential','living_street','unclassified') else 45) for l,w,r in rs]).intersection(zone)
+surf=shapely.union_all([surf.difference(DLP.VUNG),DLP.DUONG]); wk=wk.union(DLP.VUNG)
 # ---- sông hồ khác
 w=[shapely.from_wkb(x) for x in pq.read_table(D+'water.parquet',columns=['geometry'])['geometry'].to_pylist()]
 w=[g for g in w if g.geom_type.endswith('Polygon') and g.area<.01]
@@ -177,6 +179,7 @@ for i,q in enumerate(B['out']):
   x,y,wd,dp,a=TH0[i]
   g=rect(x,y,wd,dp,a)
   if maskN.intersection(g).area>.04*g.area: st['trong map']+=1; continue
+  if DLP.VUNG.intersection(g).area>.3*g.area: st['quảng trường']+=1; continue
   if nuoc.intersection(g).area>.5*g.area: st['nuoc']+=1; continue
   for _ in range(14):
     it=sp.intersection(g)
@@ -247,7 +250,7 @@ for i in range(C['count']):
 names=sorted({r['n'] for *_,r in rs if r['n']}); ni={n:i for i,n in enumerate(names)}
 rong_that=lambda l,w,r: 6.5*U_ if r['n']=='Phố Nguyễn Văn Tố' and l.centroid.x>-16600 else w   # bề rộng đã đo, để ô tô được chạy (xe_duong.js)
 duong=[[ni[r['n']],round(rong_that(l,w,r)/2),np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist()] for l,w,r in rs if r['n']]
-vach=[np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist() for l0,w,r in rs if not r['one'] and w>220 and r['n'] not in NP_.TEN for l in getattr(l0.difference(mask),'geoms',[l0.difference(mask)]) if l.length>300]
+vach=[np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist() for l0,w,r in rs if not r['one'] and w>220 and r['n'] not in NP_.TEN for d in[l0.difference(shapely.union_all([mask,DLP.VUNG]))] for l in getattr(d,'geoms',[d]) if l.length>300]
 SAN=[(-3526,1984,-2872,3392),(-3526,1690,-3072,1984),(-3526,-900,-3205,1690),(-3240,1545,-3072,1690),(-3240,-900,-3072,-112)]
 IN=lambda E:[np.round(e).astype(int).tolist() for e in E]
 J=dict(o=O_,cells=cells,bo=IN(bo),chan=IN(chan),rao=rao,lung=lung,ten=names,duong=duong,vach=vach,san=SAN,bien=[round(v) for v in zone.bounds])

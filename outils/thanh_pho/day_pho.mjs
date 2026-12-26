@@ -38,7 +38,7 @@ export async function dayPho(V) {
     for (const e of da) for (const f of D.da) { if (e.f) continue; let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
     // khối thô bị thay : nằm trong nhà mới hoặc trên vỉa hè
     const VH = []; for (let i = 0; i < he.length; i += 12) VH.push([[he[i], he[i + 1]], [he[i + 2], he[i + 3]], [he[i + 4], he[i + 5]], [he[i + 10], he[i + 11]]]); const bo = new Set(D.bo), cu = bo.size;
-    const hop = k => [Math.min(...TRUC.map(p => p[k])) - 1500, Math.max(...TRUC.map(p => p[k])) + 1500], [x0, x1] = hop(0), [y0, y1] = hop(1);
+    const hop = k => [Math.min(...TRUC.map(p => p[k] - 1500), ...da.flatMap(e => e.p.map(p => p[k] - 300))), Math.max(...TRUC.map(p => p[k] + 1500), ...da.flatMap(e => e.p.map(p => p[k] + 300)))], [x0, x1] = hop(0), [y0, y1] = hop(1);
     for (const o of Object.values(J.cells)) for (const [x, y, w, s, a, , , ma] of o.k) {
       if (x < x0 || x > x1 || y < y0 || y > y1) continue; let n = 0, m = 0; const c = Math.cos(a), k = Math.sin(a);
       for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const p = (i + .5) / 12 - .5, q = (j + .5) / 12 - .5, X = x + p * w * c - q * s * k, Y = y + p * w * k + q * s * c; if (da.some(e => trong(X, Y, e.p))) n++; else if (VH.some(e => trong(X, Y, e))) m++; }

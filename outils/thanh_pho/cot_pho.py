@@ -104,10 +104,15 @@ for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
   if g.get('nga_tu')=='Quang Trung x Trần Hưng Đạo' and g['goc'] in('NE','NW'):
     l=LineString(g['bo_via']).segmentize(24); l=LineString([l.interpolate(i*24) for i in range(int(l.length//24)+1)]); nha=Point(g['mat_nha'][len(g['mat_nha'])//2]); a,b=[max((l.offset_curve(q*d*39.37) for q in(1,-1)),key=lambda k:k.distance(nha)) for d in(.4,.55)]
     P=[[k.interpolate(i/30,normalized=True).coords[0] for i in range(31)] for k in(a,b)]; SON['t']+=[[round(w,1) for q in(P[0][i],P[0][i+1],P[1][i+1],P[1][i]) for w in q] for i in range(30)]
+import doc_lap as DLP      # quảng trường Độc Lập
+SON['t']+=DLP.son(); nDL=len(C)
+for k,x,y,a,b in DLP.do_dac():
+  if k not in TEN: raise SystemExit('không có mẫu '+k)
+  C.append([k,x,y,a,b]); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho='Quảng trường Độc Lập',ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='khá chắc',anh='vệ tinh, Street View 6/2025',ghi_chu=''))
 # cột, biển ở góc phố bo tròn : còn rơi vào lòng đường thì đưa qua bó vỉa gần nhất, cách 0,55 m
 from shapely import STRtree
 _v=json.load(open(TP+'/via.json')); _L=[LineString(np.array(c,float).reshape(-1,2)) for c in _v['bo']]; _T=STRtree(_L)
-for c in C:
+for c in C[:nDL]:
   P_=Point(c[1:3]); l=_L[_T.nearest(P_)]; s=l.project(P_); a,b=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); q=l.interpolate(s); v=np.array([b.x-a.x,b.y-a.y]); v/=np.hypot(*v)+1e-9
   if (v[0]*(P_.y-q.y)-v[1]*(P_.x-q.x))<0 and 2<l.distance(P_)<120: c[1],c[2]=round(q.x-v[1]*21.6),round(q.y+v[0]*21.6)      # vỉa hè nằm bên trái đường gờ
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)

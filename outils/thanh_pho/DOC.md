@@ -102,3 +102,8 @@ Nguyễn Văn Tố, Canh Nông (ngoài map trường), Phạm Hồng Thái, Đô
 
 ## Bóng nắng trên phố (v37/bong_pho.js, cả thành phố)
 Một bản đồ bóng nhìn từ mặt trời, vuông 274 m quanh người chơi, 4096 điểm (điện thoại 2048), mờ dần ở mép ; chỉ vẽ lại khi đi khỏi tâm 25 m hoặc khi ảnh nhà tải xong (sự kiện `nha_hinh`). Mọi vật liệu của thành phố đi qua `vl()` nên đều nhận bóng ; xe máy chỉ nhận, không đổ. Nắng ngoài phố lúc 9 giờ 30 (anh LE chọn ; trong trường ánh sáng tính sẵn lúc 7 giờ) ; thử giờ khác : `/v37/?nang=7`. Tắt cùng nút « bóng » trong Hiệu năng.
+
+## Quảng trường Độc Lập (doc_lap.py, quang_truong.mjs, 26/12/2026)
+`doc_lap.py` giữ mọi số đo của quảng trường : mép lòng đường, đảo, dải phân cách, vạch sơn, rào, đèn, cây, hoa ; toạ độ là điểm ảnh vệ tinh, `px()` đổi ra đơn vị map. ghep.py xoá hình OSM trong `VUNG` rồi đặt `DUONG`, đồng thời đưa lưới đường cho xe về đúng chỗ (`nan_rs`) ; via.py làm vỉa hè đá xám, gờ đỏ trắng, cỏ (`via.json : dao`, vẽ ở `dungDao` trong via_he.js) ; cot_pho.py thêm vạch và đồ đạc.
+Nhà quanh quảng trường : `node quang_truong.mjs v37`, chạy sau tran_hung_dao.mjs, trước nan_pho.py. Dãy THD_NG5 … THD_ML cũ đã chuyển sang đây (DL_…), vì trước đó đặt lệch tới 28 m về đông. Ảnh vệ tinh kéo nóc nhà cao về đông khoảng 1,28 điểm mỗi mét : phải trừ khi lấy chân nhà.
+Đoán : bờ nam Hoàng Hoa Thám, đầu ĐL Hồ Chí Minh, bờ đông Hồng Quang (cây, bóng nhà che, sai 2 - 3 m), loài cây, chỗ đèn.
