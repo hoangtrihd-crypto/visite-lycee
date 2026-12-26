@@ -164,3 +164,10 @@ Tải trang : `hat()` (via_he.js) gom hạt theo màu ; cột cùng mẫu chép 
 ## Phạm Sư Mệnh và Chợ Con : nhà theo thông số (26/12/2026)
 `pham_su_menh.mjs` (31 nhà, 4 tường rào, mã PSM_) và `cho_con.mjs` (44 nhà, mã CC_, từ Hai Bà Trưng tới Phạm Sư Mệnh) chạy sau quang_truong.mjs, trước nan_pho.py. Vỉa hè do vong1 vẽ nên `VIA` rỗng. Ảnh gốc : Street View tháng 7/2017 (lưu riêng). Chợ Con phía đông x -2150 không có Street View : giữ nhà khối.
 Đoán : một phần số nhà (có chữ B, K…), chiều sâu các cơ quan bên đông Phạm Sư Mệnh, tầng trên bị cây che, tường tây nhà CC_29 (nới 1 m cho lòng đường Chu Văn An). Danh sách giao ChatGPT : 21 + 33 mặt tiền.
+
+## Bắc Sơn và Phạm Hồng Thái : nhà theo thông số (26/12/2026)
+`bac_son.mjs` (84 mục, mã BS_, trong đó 4 tường rào) và `pham_hong_thai.mjs` (143 nhà, mã PHT_). Thứ tự : cho_con → bac_son → pham_hong_thai → nan_pho.py → via.py → le_thanh_nghi → cot_pho.py. pham_hong_thai chạy sau bac_son vì chiều sâu nhà cắt theo nhà đã có ; `nan_pho.py` không dời nhà BS_ (danh sách bỏ qua). Ảnh gốc : Street View tháng 7/2017 và 6/2019 (lưu riêng).
+- Bốn góc Bắc Sơn × Phạm Hồng Thái là BS_10A, BS_10 (sâu 3 m), BS_9A, BS_7. Hai góc bó vỉa phía nam trong vong3_so_do.json dời lên bắc 5,2 và 2,8 m cho khớp mặt nhà : số cũ để lòng đường ăn vào BS_7.
+- `goc` + mặt tiền xiên hoặc cong (`N.cong`) : nha.js dựng hông theo vách thật (PHT_16, PHT_32B).
+- Đoán : mọi chiều sâu, tầng trên bị cây che, một phần số nhà. Miệng Lê Lợi và Tô Hiệu trên map lệch ảnh 6 - 7 m (giữ đường của map, nhà 18 → 44B co giãn theo). PHT_10B bỏ vì trùng BS_10 và BS_8.
+- Góc đông Nguyễn Văn Tố : nhà cuối dãy cũ (canh_nong.bin) còn chiếm chỗ số 52 → 46, xem `GOC_NVT`.

@@ -453,13 +453,15 @@ function congRao(b, g, w, L, ma) {
 // ---- mặt tiền thứ hai của nhà góc : dựng trên cạnh hông nhìn ra phố bên. M = {v bên, n số cửa sổ một tầng, k loại, m màu, cua cửa tầng trệt, mai mái che}
 function matBen(b, N, M, T, h, zn) {
   const ph = M.v !== 'trai'; let q = null, tot = 0; T.forEach((p, i) => { const t = T[(i + 1) % T.length], ds = t[0] - p[0], d = t[1] - p[1], l = Math.hypot(ds, d), nx = d / l; if ((ph ? nx > .7 : nx < -.7) && l > tot) { tot = l; q = [p, t]; } }); if (!q || tot < 1.5) return null;
-  const [p, t] = q, L = tot, u = [(t[0] - p[0]) / L, (t[1] - p[1]) / L]; let n = [-u[1], u[0]]; if ((n[0] > 0) !== ph) n = [-n[0], -n[1]]; const x = [n[1], -n[0]], A = x[0] * u[0] + x[1] * u[1] > 0 ? p : t;
-  const cu = [b.goc, b.rs, b.ro], X = ([s, o]) => [b.rs[0] * s + b.ro[0] * o, 0, b.rs[2] * s + b.ro[2] * o]; b.goc = b.ra(A[0], 0, A[1]); b.tangZ = [0, h.reduce((x, y) => x + y, zn)]; const rs = X(x), ro = X(n); b.rs = rs; b.ro = ro;
+  const [p, t] = q; let L = tot; const u = [(t[0] - p[0]) / L, (t[1] - p[1]) / L]; let n = [-u[1], u[0]]; if ((n[0] > 0) !== ph) n = [-n[0], -n[1]]; const x = [n[1], -n[0]], A = x[0] * u[0] + x[1] * u[1] > 0 ? p : t;
+  const cu = [b.goc, b.rs, b.ro], X = ([s, o]) => [b.rs[0] * s + b.ro[0] * o, 0, b.rs[2] * s + b.ro[2] * o]; const G0 = b.ra(A[0], 0, A[1]), cg = b.cong; let rs = X(x), ro = X(n);
+  if (cg) { const G1 = b.ra(...(A === p ? [t[0], 0, t[1]] : [p[0], 0, p[1]])), l = Math.hypot(G1[0] - G0[0], G1[2] - G0[2]), e = [(G1[0] - G0[0]) / l, 0, (G1[2] - G0[2]) / l], k = -e[2] * ro[0] + e[0] * ro[2] > 0 ? 1 : -1; L = l / b.tl; rs = e; ro = [-e[2] * k, 0, e[0] * k]; b.cong = null; }   // nhà uốn cong : hông là vách thẳng từ góc trước tới góc sau
+  b.goc = G0; b.tangZ = [0, h.reduce((x, y) => x + y, zn)]; b.rs = rs; b.ro = ro;
   const V = { g: ph ? 1 : -1, K: (p[1] > t[1] ? p : t)[0], th: Math.acos(kep(n[1], -1, 1)), D: Math.min(M.dai || 8, L - .05), bc: !!M.vong, mai: !!M.vongm && MAI_VONG.test(N.t1?.mai?.k) }; const W = (M.n || Math.max(1, Math.round(L / 3.4))), S = { n: W, k: M.k || 'cuaso', m: M.m, hoa: M.hoa, van: M.van, phao: M.phao }, lop = ['tuong', N.mau]; let z = 0;
   h.forEach((H, i) => { const lo = [], ve = [], z0 = i ? z : 0, z1 = z + H + (i ? 0 : zn), nen = i ? z : zn; let kh = [[.3, L - .3]];
     if (!i && M.cua && M.cua !== 'khong') { const r = M.cua === 'cuon' || M.cua === 'keo' ? Math.min(3, L * .45) : 1, c = ph ? .5 + r / 2 : L - .5 - r / 2; lo.push([c - r / 2, c + r / 2, nen, nen + (r > 1 ? 2.8 : 2.4)]); ve.push(() => cua(b, M.cua, c - r / 2, c + r / 2, nen, nen + (r > 1 ? 2.8 : 2.4), -.18, M.cm || M.m || '#7a5a44')); kh = ph ? [[c + r / 2 + .3, L - .3]] : [[.3, c - r / 2 - .3]]; }
     cuaSo(b, S, kh, nen + .02, i ? 2.35 : 2.5, 'kinh', M.m || '#6b4a38', null, lo, ve); b.tuong(0, L, i ? z0 : -.3, z1, 0, lop, lo); ve.forEach(f => f()); if (i) b.hop(0, L, z0 - .12, z0 + .06, 0, .1, ['son', dam(N.mau, .92)], 'b'); z = z1; });
-  if (M.mai && !V.mai) maiChe(b, { k: M.mai, m: M.mm || '#2f6a58', ra: 1.3 }, L, zn + h[0] - .45, 0, 0); [b.goc, b.rs, b.ro] = cu; return { p: q[0], V };
+  if (M.mai && !V.mai) maiChe(b, { k: M.mai, m: M.mm || '#2f6a58', ra: 1.3 }, L, zn + h[0] - .45, 0, 0); [b.goc, b.rs, b.ro] = cu; b.cong = cg; return { p: q[0], V };
 }
 
 // ---- mặt hông là một tấm ảnh : N.hongAnh = { trai, phai : { a ảnh, z từ độ cao nào (m), lat } }

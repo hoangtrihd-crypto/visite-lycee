@@ -91,7 +91,7 @@ if __name__=='__main__':
   for e in D['da']:   # góc sau nhà 33 Quang Trung (sâu ĐOÁN) nằm trên bó vỉa nam Phạm Hồng Thái vừa đo : lùi 1,5 m
     if e.get('ma')=='QT33': e['p0'],e['s0']=e['p'],e['s']; e['p'],e['s']=[[[q[0],q[1]-60] if q[0]<-12100 and q[1]>-6700 else q for q in e[k]] for k in('p','s')]
   for e in D['da']:
-    if (e.get('ma') or '')[:2] in('QT','TH','LT'): continue
+    if (e.get('ma') or '')[:2] in('QT','TH','LT','BS'): continue
     q=[[round(float(v),1) for v in dich(*p[:2])] for p in e['p']]; m=max(math.hypot(a[0]-b[0],a[1]-b[1]) for a,b in zip(q,e['p']))
     if m<1: continue
     e['p0'],e['p']=e['p'],q
