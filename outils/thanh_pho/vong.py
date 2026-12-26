@@ -95,16 +95,16 @@ class Vong:
       for i,m in enumerate(p.get('vang_m') or []):
         if m: o.append(LineString(s.MEP[k][i]).offset_curve((1-2*i)*m*M))
     return o
-  def cay(s):
-    o=[]
-    for p in s.S.values():
-      for c in p['cay']:
-        m=next((m for t,m in LOAI if t in c['loai']),'sau')
-        if m and c['cao_m']>=2.5 and not TRUONG.buffer(40).contains(Point(c['x'],c['y'])): o.append([c['x'],c['y'],m,c['cao_m'],c['tan_m'],min(c['day'],2)])      # mẫu cây chỉ có ba độ dày 0 - 2
-    return o
+  def cay(s): return [c for p in s.S.values() for c in cay_pho(p)]
+def cay_pho(p):
+  o=[]
+  for c in p['cay']:
+    m=next((m for t,m in LOAI if t in c['loai']),'sau')
+    if m and c['cao_m']>=2.5 and not TRUONG.buffer(40).contains(Point(c['x'],c['y'])): o.append([c['x'],c['y'],m,c['cao_m'],c['tan_m'],min(c['day'],2)])      # mẫu cây chỉ có ba độ dày 0 - 2
+  return o
 VS=[Vong(t) for t in sorted(glob.glob(D_+'/vong[2-9]_so_do.json'))]
 _gop=lambda ten:shapely.union_all([getattr(V1,ten),*(getattr(v,ten) for v in VS)])
-V=_gop('V'); VC=V.buffer(45); V_NGOAI=shapely.union_all([v.V for v in VS]); S={**V1.S,**{k:p for v in VS for k,p in v.S.items()}}; BO=[*V1.BO,*(b for v in VS for b in v.BO)]
+V=_gop('V'); VC=V.buffer(45); V_NGOAI=shapely.union_all([v.V for v in VS]); S={**V1.S,**{k:p for v in VS for k,p in v.S.items()},'pham_hong_thai':json.load(open(D_+'/pham_hong_thai_do.json'))}; BO=[*V1.BO,*(b for v in VS for b in v.BO)]
 _do=[g for v in VS for g in v.GOC]; GOC=[g for g in V1.GOC if all(np.hypot(*(g[1][len(g[1])//2]-h[1][len(h[1])//2]))>250 for h in _do)]+_do      # góc đo ở hai vòng : lấy lần đo sau
 DAO=[*V1.DAO,*(g for v in VS for g in v.DAO)]; GIAI=[*V1.GIAI,*(g for v in VS for g in v.GIAI)]; GIAI_MUI=[*V1.GIAI,*(g for v in VS for g in v.MUI)]; TUE=V1.TUE; hoa=V1.hoa
 def bui(): return [*V1.bui(),*([c['x'],c['y'],round(c['tan_m']/2,2)] for v in VS for p in v.S.values() for c in p['cay'] if 'hình cầu' in c['loai'])]
@@ -127,7 +127,8 @@ def long_duong(rs): return shapely.union_all([V1.long_duong(rs),*(v.long_duong(r
 def NEN(): return [*(e for v in VS for e in v.NEN()),*V1.NEN()]
 def NHUA(): return [*V1.NHUA(),*(e for v in VS for e in v.NHUA())]
 def dai_vang(): return [*V1.dai_vang(),*(e for v in VS for e in v.dai_vang())]
-def cay(): return [*V1.cay(),*(c for v in VS for c in v.cay())]
+PHT=json.load(open(D_+'/pham_hong_thai_do.json'))      # Phạm Hồng Thái : tim, bề rộng ở nan_pho.py ; ở đây chỉ có cột, dây, biển, cây
+def cay(): return [*V1.cay(),*(c for v in VS for c in v.cay()),*cay_pho(PHT)]
 def son(TP):
   """vạch sơn của mọi vòng : trắng, vàng"""
   t,v=V1.son(V1.mat_duong(TP))
@@ -135,10 +136,10 @@ def son(TP):
   return t,v
 def do_dac(TP):
   C,D=V1.do_dac(V1.mat_duong(TP))
-  for q in VS:
-    c,d=V1.do_dac(V1.mat_duong(TP,q.V),q.S,[*q.GIAI]); giu={}
+  for V_,S_,G_ in[*((q.V,q.S,[*q.GIAI]) for q in VS),(LineString(PHT['vung']).buffer(400),{'pham_hong_thai':PHT},[])]:
+    c,d=V1.do_dac(V1.mat_duong(TP,V_),S_,G_); giu={}
     for i,e in enumerate(c):      # vật đã có ở vòng trước (đo hai lần ở miệng phố) : dùng cái cũ
-      j=next((j for j,f in enumerate(C[:len(C)]) if f[1][:4]==e[1][:4] and math.hypot(f[2]-e[2],f[3]-e[3])<70 and f[0] not in q.S),None)
+      j=next((j for j,f in enumerate(C[:len(C)]) if f[1][:4]==e[1][:4] and math.hypot(f[2]-e[2],f[3]-e[3])<70 and f[0] not in S_),None)
       if j is None: j=len(C); C.append(e)
       giu[i]=j
     D+=[[giu[a],giu[b],k] for a,b,k in d if giu[a]!=giu[b]]

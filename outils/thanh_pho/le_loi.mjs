@@ -31,4 +31,4 @@ const DONGS = [
 ];
 // trải đều cho kín từ đầu đến cuối dãy
 const trai = (ben, L, d0, d1) => { const k = (d1 - d0) / L.reduce((s, q) => s + q[1], 0); let d = d0; return L.map(([ma, r, sau, N]) => { const a = d; d += r * k; return [ben, ma, a, d, sau, N]; }); };
-dung({ ten: 'Lê Lợi', tep: 'le_loi', dau: 'LL_', TRUC: S.truc, CACH, NHA: [...trai('W', TAYS, 846, 2362), ...trai('E', DONGS, 852, 2452)], VIA: {} });   // vỉa hè : vong3
+dung({ ten: 'Lê Lợi', tep: 'le_loi', dau: 'LL_', TRUC: S.truc, CACH, NHA: [...trai('W', TAYS, 885, 2362), ...trai('E', DONGS, 852, 2370)], VIA: {} });   // vỉa hè : vong3

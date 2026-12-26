@@ -6,21 +6,21 @@ import { readFileSync, writeFileSync } from 'node:fs'; import { resolve } from '
 const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
 const TRUC = [[-21823, -6482], [-18486, -8075], [-17500, -8480], [-15267, -9410], [-12383, -10571], [-9573, -11783], [-7153, -12774], [-5226, -13578], [-1893, -13844], [-1100, -13913]], CACH = matCat('THD'), NT = (...L) => L.map(([x, y]) => [-12164.24 + x * 39.37, -10273.76 + y * 39.37]);   // tim đường (nút đã dời trong ghep.py), đi từ tây sang đông
 // hướng các phố ngang, đi ra khỏi Trần Hưng Đạo : hông nhà góc chạy theo phố ngang, nên góc hai mặt nhà = góc hai con đường
-const BS = [14, 392], TH = [288, 2127], LL = [617, 2955], NTH = [33, 436], HBT = [39.4, 402], SH = [-13, -407];
+const BS = [14, 392], TH = [88, 547], LL = [125, 652], NTH = [33, 436], HBT = [39.4, 402], SH = [-13, -407];
 const bang = { k: 'bang' }, san = { k: 'san', lc: 'sat' };
 const lct = (k, ds, q = {}) => { const c = mau(k, 1); return { ...c, l: c.l.map((t, i) => ds[i] ? { ...t, ...ds[i] } : t), ...q }; };   // nhà có ảnh mặt tiền, lan can dựng khối : ds[i] = ban công của tầng i + 2 (null = tầng phẳng)
 // [bên B bắc / N nam, mã hoặc số nhà, vách tây, vách đông (đơn vị map, dọc theo tim đường), sâu (m), thông số]
 const NHA = [
   // ---- phía bắc, quảng trường → Bắc Sơn
-  ['B', 'THD_DH', 1055, 1278, 12, { ...mau('cg_TDH', 1), goc: { v: 'trai', n: 3, k: 'cuaso', m: '#6b3a24', vong: 1, dai: 6 } }],
-  ['B', 'THD_TT', 1278, 1480, 12, { t: 3, cao: [4.4, 3.6, 3.4], mau: '#e4e2dc', cu: .3, t1: { op: ['alu', '#8a1a22'], cua: cuaK('#3a3e42'), bien: bien('ĐỒNG HỒ TREO TƯỜNG', '#a01c26', '#f4e4b0', { cao: 1.6, led: 'ĐỒNG HỒ  -  QUÀ TẶNG' }) }, l: lap(2, () => kinh('#e4e2dc', '#9cc0b4', { ra: .3 })), mai: { k: 'san', lc: 'inox' } }],
-  ['B', 'THD_NK', 1480, 1648, 13, mau('cg_TNK', 1)],
-  ['B', 'THD_THE', 1648, 1938, 14, mau('cg_TTHE', 1)],
-  ['B', 'THD_CG', 1938, 2060, 13, mau('cg_TCG', 1)],
-  ['B', 'THD_CH', 2060, 2200, 13, mau('cg_TCH', 1)],
-  ['B', 'THD_SX', 2200, 2300, 12, mau('cg_TSX', 1)],
-  ['B', 'THD_SX2', 2300, 2395, 12, { t: 3, cao: [3.8, 3.4, 3.4], mau: '#e6e4de', cu: .45, t1: { cua: keo('#8a8f90'), mai: ton('#d8dcdc', 1.4), hang: 1 }, l: lap(2, () => kinh('#e6e4de', '#5f737a', { ra: .3 })), mai: { k: 'san', lc: 'sat' } }],
-  ['B', 'THD_KC', 2395, 2605, 14, mau('cg_TKC', 1)],
+  ['B', 'THD_DH', 1055, 1278, 4, { ...mau('cg_TDH', 1), goc: { v: 'trai', n: 3, k: 'cuaso', m: '#6b3a24', vong: 1, dai: 6 } }],
+  ['B', 'THD_TT', 1278, 1480, 4, { t: 3, cao: [4.4, 3.6, 3.4], mau: '#e4e2dc', cu: .3, t1: { op: ['alu', '#8a1a22'], cua: cuaK('#3a3e42'), bien: bien('ĐỒNG HỒ TREO TƯỜNG', '#a01c26', '#f4e4b0', { cao: 1.6, led: 'ĐỒNG HỒ  -  QUÀ TẶNG' }) }, l: lap(2, () => kinh('#e4e2dc', '#9cc0b4', { ra: .3 })), mai: { k: 'san', lc: 'inox' } }],
+  ['B', 'THD_NK', 1480, 1648, 4, mau('cg_TNK', 1)],
+  ['B', 'THD_THE', 1648, 1938, 4.5, mau('cg_TTHE', 1)],
+  ['B', 'THD_CG', 1938, 2060, 7.4, mau('cg_TCG', 1)],
+  ['B', 'THD_CH', 2060, 2200, 8.6, mau('cg_TCH', 1)],
+  ['B', 'THD_SX', 2200, 2300, 10, mau('cg_TSX', 1)],
+  ['B', 'THD_SX2', 2300, 2395, 11.1, { t: 3, cao: [3.8, 3.4, 3.4], mau: '#e6e4de', cu: .45, t1: { cua: keo('#8a8f90'), mai: ton('#d8dcdc', 1.4), hang: 1 }, l: lap(2, () => kinh('#e6e4de', '#5f737a', { ra: .3 })), mai: { k: 'san', lc: 'sat' } }],
+  ['B', 'THD_KC', 2395, 2605, 12.1, mau('cg_TKC', 1)],
   ['B', '7', 2605, 2795, 14, mau('cg_T7', 1)],
   ['B', 'THD_NG', 2795, 2905, 13, mau('cg_TNG', 1)],
   ['B', 'THD_SO', 2905, 3125, 13, mau('cg_TSO', 1)],

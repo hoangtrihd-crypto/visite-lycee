@@ -278,3 +278,10 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Nhà góc 52 : BS_52 là dải mặt tiền phía Bắc Sơn, NVT_NT50 là thân nhà phía Nguyễn Văn Tố ; cùng một căn.
 - `v37/cong_trinh/bac_son.js` : cơ quan số 30, 20, 16, 45 dựng riêng, bỏ khỏi bảng ; TRUC trong đó phải trùng `truc` ở trên. Đoán : mặt sau, cổng số 45, dãy ngang số 16.
 - Chụp nhanh dãy ảnh, cách đo : /mnt/project-files/Map-ecole/releve/day_mat_tien/bac_son/DOC.md.
+
+## Phạm Hồng Thái quy hoạch lại (26/12/2026)
+- Tim, bề rộng : `PHT`, `MAT['pht']` trong nan_pho.py (tim cũ lệch bắc 3 - 5 m ở đầu tây, lệch nam 3 - 4 m ở đầu đông) ; vách nhà : pham_hong_thai.mjs (x theo `TRUC`, phải giống PHT). Đổi tim thì phải chạy cả ghep.py.
+- Miệng phố phía quảng trường : MEP trong doc_lap.py. Góc Quang Trung, Hai Bà Trưng : goc_do.json ; Nhà Thờ : vong2 ; Bắc Sơn, Tô Hiệu, Lê Lợi bo cung tròn (`bo` trong vong3).
+- Tô Hiệu, Lê Lợi : miệng phố dời về đúng ảnh, chạy tiếp lên bắc tới Đô Lương (`to_hieu_bac`, `le_loi_bac`, theo vệ tinh, chưa có nhà riêng).
+- Cột, dây, biển, ô, cây : pham_hong_thai_do.json (vong.py nạp ; `doan` = cột đoán).
+- Đoán : lưng nhà, mặt tiền 80C, 102, 104, 106, bảy cột điện phía nam, phần bắc Tô Hiệu, Lê Lợi. Ảnh 7/2017 ; sai dọc phố tới 2 m.

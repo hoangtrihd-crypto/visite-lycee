@@ -177,6 +177,11 @@ for ten,k,x,y,a,b,q,doan in _c:
   if k not in TEN: raise SystemExit('không có mẫu '+k)
   C.append([k,x,y,a,b]+([q] if q else [])); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho=V1.S[ten]['ten'],ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='ước đoán' if doan else 'khá chắc',anh='vệ tinh, Street View',ghi_chu=''))
 D+=[[a+n0,b+n0,k] for a,b,k in _d]
+_h=[i+n0 for i,e in enumerate(_c) if e[0]=='pham_hong_thai' and e[1].startswith('cot')]; _x=LineString(V1.PHT['vung'])      # Phạm Hồng Thái : dây vào từng nhà, cột gần nhất
+for e in KD:
+  if str(e.get('ma') or '').startswith('PHT_'):
+    X=min((np.array([(a[0]+b[0])/2,(a[1]+b[1])/2]) for a,b in zip(e['p'],e['p'][1:]+e['p'][:1])),key=lambda q:_x.distance(Point(q))); d_,i=min((math.hypot(C[i][1]-X[0],C[i][2]-X[1])/M,i) for i in _h)
+    if d_<20: c=_x.interpolate(_x.project(Point(X))); v=np.array([X[0]-c.x,X[1]-c.y]); v/=np.hypot(*v); Y=X-v*.05*M; VAO.append([i,round(Y[0]),round(Y[1]),4.1+(int(X[0]*7)%5)*.12])
 for i,c in enumerate(C):      # biển tên phố ghi đúng tên phố của nó (cot.js : PHO)
   if c[0]=='bien_pho' and len(c)<6: c.append({'chu':re.sub('^(Phố|Đường) | —.*','',next(r['pho'] for r in R if r['stt']==i))})
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)

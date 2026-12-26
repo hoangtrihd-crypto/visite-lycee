@@ -69,7 +69,7 @@ def mat_duong(TP,V=V):      # lòng đường nhìn thấy sau khi dựng xong, 
 # góc phố đo được, đưa vào cách làm chung của via.py (doc_goc) ; góc nằm trong map trường hay ở đoạn chuyển tiếp : bỏ, bo cung nhỏ thay
 GOC=[(q['nga_tu'],np.array(q['bo_via'],float),q['mat_nha'] or []) for d in(TN,CVA,CC,PSM) for q in d['goc'] if not Point(q['bo_via'][2]).within(TRUONG) and not('Thanh Niên x Chợ Con' in q['nga_tu'] or 'Hai Bà Trưng' in q['nga_tu'] or 'Trần Hưng Đạo' in q['nga_tu'] or 'Phạm Sư Mệnh' in q['nga_tu'] or 'Chu Văn An' in q['nga_tu'])]
 GOC_PSM=[np.array(q['bo_via'],float) for q in PSM['goc']]
-BO=[(1230,-5890,2.5),(-6400,-5710,2.),(-2115,-5800,1.6),(-2960,-5740,1.),(-2162,-6950,1.5),(-2570,-2270,1.5),(-2400,-1440,1.5),(-1895,-13560,3.2)]      # [x, y, bán kính m] : miệng phố bo bằng cung tròn
+BO=[(1230,-5890,2.5),(-6400,-5710,2.),(-2115,-5800,1.6),(-2960,-5740,1.),(-2150,-6885,1.5),(-2570,-2270,1.5),(-2400,-1440,1.5),(-1895,-13560,3.2)]      # [x, y, bán kính m] : miệng phố bo bằng cung tròn
 # ---- lưới đường cho xe chạy
 CTAM=np.array([2352.,-14837.]); C_OSM=np.array([2375.,-14930.])
 def lan(p,nguoc):      # điểm OSM trên Thanh Niên → giữa làn đo được
