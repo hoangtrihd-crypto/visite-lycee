@@ -21,9 +21,9 @@ class Pho:
   def ra(q,s,b): u=q.u(s); return (u[1]*b,-u[0]*b)      # hướng từ vỉa hè bên b ra lòng đường
 QT,TH=Pho('QT'),Pho('THD'); C=[]; R=[]; TEN={}
 for k,t in re.findall(r"^  (\w+): \{ ten: '([^']+)'",open(TP+'/../cot.js').read(),re.M): TEN[k]=t
-def dat(pho,ten,k,s,b,o=None,q=None,anh='',chac='rõ',gc=''):
-  """o : cách bó vỉa bao nhiêu mét"""
-  L=abs(pho.nha(s,b)-pho.go(s,b)); o=min(max(o if o is not None else .55,.45),max(.5,L-.35)); x,y=pho.diem(s,pho.go(s,b)+b*o); r=pho.ra(s,b)
+def dat(pho,ten,k,s,b,o=None,q=None,anh='',chac='rõ',gc='',rong=False):
+  """o : cách bó vỉa bao nhiêu mét ; rong : giữ đúng o, không kéo vào giữa bó vỉa và mặt nhà"""
+  L=abs(pho.nha(s,b)-pho.go(s,b)); o=o if rong else min(max(o if o is not None else .55,.45),max(.5,L-.35)); x,y=pho.diem(s,pho.go(s,b)+b*o); r=pho.ra(s,b)
   if k.startswith('bien') and k!='bien_pho': r=(-r[0],-r[1])      # mặt biển quay về phía xe chạy tới
   if TEN.get(k) is None: raise SystemExit('không có mẫu '+k)
   C.append([k,round(x),round(y),round(r[0],3),round(r[1],3)]+([q] if q else [])); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho=ten,ben=({1:'tây',-1:'đông'} if ten=='Quang Trung' else {1:'bắc',-1:'nam'})[b],mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m=round(o,1),chac=chac,anh=anh,ghi_chu=gc)); return len(C)-1
@@ -45,16 +45,15 @@ for k,a,x,y,g in khac:
   if any(k==e[0] and np.hypot(*(X-e[1]))<1.3*M for e in da): continue
   da.append((k,X)); u=QT.u(s); dat(QT,'Quang Trung',k,s,b,q,anh=f'{a:03d}',chac='rõ' if d<8 else 'khá chắc',gc=g)
 s,o,d=tu_anh(72,335,710); QTd=dat(QT,'Quang Trung','cot_den',s,-1,.6,anh='072',chac='khá chắc',gc='cột xám sau tán cây, không rõ có đèn')
-# ---- Trần Hưng Đạo : [mẫu, dọc phố, bên (1 bắc, -1 nam), tuỳ chọn, ảnh, ghi chú]
-T=[('cot_vuong',2290,-1,{'hop':2},'123','cạnh ngân hàng, dây về hai phía'),('cot_tron',3960,-1,{'hop':0},'121','góc Sơn Hòa, có cần đèn'),('den_kem',3990,-1,None,'121','đèn LED phía trên cột'),('den_kem',4600,-1,None,'119','cột mảnh giữa hai tiệm vàng, đồng hồ'),('cot_tron',5560,-1,{'hop':1},'113','cột có tủ dưới chân'),
-('den_xanh_can',8960,-1,None,'117','trước ngã tư Quang Trung'),('den_xanh',9150,-1,None,'117','cột có vành trống đồng'),('den_tin_hieu',9330,-1,None,'117',''),('den_kem',9240,1,None,'116','cột mạ kẽm cạnh tủ'),('tu_lon',9280,1,None,'116',''),('bien_di_bo',8480,-1,None,'111','trước Yody'),('den_tin_hieu',10980,1,None,'084',''),
-('cot_tron',10700,-1,{'hop':0},'087','cạnh nhà thuốc 74'),('den_kem',10740,-1,None,'087',''),('cot_tron',11140,1,{'hop':1},'086','thân ố, vòng dây ngang ngọn'),('den_kem',11420,1,None,'086',''),('cot_den',11700,-1,None,'098','giữa hai cửa hàng thời trang'),('den_kem',11720,-1,None,'098',''),
-('cot_den',13480,-1,None,'102','trước hàng hoàng nam'),('den_kem',14560,1,None,'094','cạnh nhà nước hoa'),('den_kem',15230,1,None,'094','góc Hai Bà Trưng'),('bien_di_bo',15330,1,None,'097','góc Hai Bà Trưng'),('cot_vuong',16350,-1,{'hop':0,'loa':1},'107','có loa truyền thanh'),('bien_lung',16440,-1,None,'107','hai cọc đỏ trắng'),('bien_lung',16470,-1,None,'107','hai cọc đỏ trắng'),
-('den_kem',18300,1,None,'101',''),('tu_nho',18330,1,None,'101',''),('den_kem',20250,1,None,'106','góc Phạm Sư Mệnh'),('bon_hoa',13620,-1,None,'102',''),('bon_hoa',16200,-1,None,'107',''),('bon_hoa',16900,-1,None,'107',''),('bon_hoa',18300,-1,None,'109',''),('bon_hoa',18900,-1,None,'109',''),('bien_cam_do',4890,1,None,'118','góc Tô Hiệu, cấm đỗ và sang đường'),('tu_nho',4560,1,None,'118','góc Tô Hiệu'),('bien_di_bo',1330,1,None,'126','')]
-i0={}
-for k,s,b,q,a,g in T: i0[(k,s)]=dat(TH,'Trần Hưng Đạo',k,s,b,.6,q,a,'khá chắc',g)
-D=[]; day=lambda *w:[D.append([a,b,w[-1]]) for a,b in zip(w[:-2],w[1:-1])]
-day(i0[('cot_vuong',2290)],i0[('cot_tron',3960)],'cap'); day(i0[('cot_tron',3960)],i0[('cot_tron',5560)],'cap'); day(i0[('cot_tron',10700)],i0[('cot_tron',11140)],'cap'); day(i0[('cot_tron',10700)],i0[('cot_den',11700)],'cap'); day(i0[('cot_den',11700)],i0[('cot_den',13480)],'cap'); day(i0[('cot_den',13480)],i0[('cot_vuong',16350)],'cap')
+# ---- Trần Hưng Đạo : đồ vật đọc trên ảnh 6/2025 (thd_do.json) ; dây điện ở phố này đã đi ngầm
+TD=json.load(open(G+'/thd_do.json')); D=[]; day=lambda *w:[D.append([a,b,w[-1]]) for a,b in zip(w[:-2],w[1:-1])]
+for k,s,b,q,cach,ch,g in TD['cot']: dat(TH,'Trần Hưng Đạo',k,s,b,.6 if not cach else cach-abs(TH.go(s,b)),q,'6/2025',['chưa chắc','khá chắc','rõ'][ch],g,rong=bool(cach))
+for s,b,m in TD['o_che']: dat(TH,'Trần Hưng Đạo','o_cho',s,b,1.7,{'mau':m},'6/2025','khá chắc','ô che bán hàng',rong=True)
+for s,b in TD['cot_co']: dat(TH,'Trần Hưng Đạo','cot_co',s,b,2.2,None,'6/2025','rõ','trước ngân hàng',rong=True)
+a_,b_,c_=TD['rao_ktx']
+for i,s in enumerate(np.arange(a_,b_,115)): dat(TH,'Trần Hưng Đạo','rao_tru',float(s),1,c_-TH.go(float(s),1),{'co':1},'6/2025','rõ','rào ký túc xá',rong=True)
+for s,t,h in TD['bang_ron']:      # băng rôn chăng ngang đường, buộc vào cây hai bên
+  p,q=(np.array(TH.diem(d,TH.go(d,b)+b*.9)) for d,b in((s,1),(t,-1))); v=q-p; l=np.hypot(*v); C.append(['bang_ron',round(p[0]),round(p[1]),round(v[0]/l,3),round(v[1]/l,3),{'dai':round(l/M,1),'cao':h}]); la,lo=inv(*p); R.append(dict(stt=len(C)-1,pho='Trần Hưng Đạo',ben='',mau=TEN['bang_ron'],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='khá chắc',anh='6/2025',ghi_chu='chăng ngang đường'))
 # ---- Hai Bà Trưng : cột đứng trước nhà [mẫu, số nhà bên trái cột, tuỳ chọn, ảnh, ghi chú]
 KD=json.load(open(TP+'/khoi_do.json'))['da']
 HB=json.load(open(TP+'/../nha/hai_ba_trung.json'))['truc']; HT=LineString(HB)
@@ -104,6 +103,17 @@ for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
   if g.get('nga_tu')=='Quang Trung x Trần Hưng Đạo' and g['goc'] in('NE','NW'):
     l=LineString(g['bo_via']).segmentize(24); l=LineString([l.interpolate(i*24) for i in range(int(l.length//24)+1)]); nha=Point(g['mat_nha'][len(g['mat_nha'])//2]); a,b=[max((l.offset_curve(q*d*39.37) for q in(1,-1)),key=lambda k:k.distance(nha)) for d in(.4,.55)]
     P=[[k.interpolate(i/30,normalized=True).coords[0] for i in range(31)] for k in(a,b)]; SON['t']+=[[round(w,1) for q in(P[0][i],P[0][i+1],P[1][i+1],P[1][i]) for w in q] for i in range(30)]
+# Trần Hưng Đạo : vạch mép trắng cách bó vỉa 0,4 m, tim đường vàng đứt, vạch sang đường ; chừa miệng phố ngang (thd_long.py)
+import thd_long as THL
+MI=[(b,g[0],g[1]) for b,ten,xa,g,*_ in THL.MIENG if g]+[(-1,3735,3996),(-1,10052,10338),(1,9488,11090)]; NGT=[(3380,4010),(9560,10960),(21190,21520)]
+tm=lambda m,Q:SON[m].append([round(w,1) for q in Q for w in THL.P(*q)])
+for b in(1,-1):
+  for d in np.arange(1000,21900,80):
+    if not any(b==k and a-130<d+40<c+130 for k,a,c in MI): e=d+80; tm('t',[(d,THL.kerb(d,b)-b*.4*M),(e,THL.kerb(e,b)-b*.4*M),(e,THL.kerb(e,b)-b*.52*M),(d,THL.kerb(d,b)-b*.52*M)])
+for d in np.arange(1050,21900,118):
+  if not any(a<d<c for a,c in NGT): z=THL.noi(THL.C['tim'],d)*M; tm('v',[(d,z-3),(d+39,z-3),(d+39,z+3),(d,z+3)])
+for b,d0,d1,o0,o1 in((1,3440,3640,330,440),):      # miệng Bắc Sơn : vạch song song với lòng phố Bắc Sơn
+  for i in range(6): x=d0-8+i*36; tm('t',[(x,b*o0),(x+17,b*o0),(x+17-43,b*o1),(x-43,b*o1)])
 import doc_lap as DLP      # quảng trường Độc Lập
 SON['t']+=DLP.son(); SON['v']+=DLP.son_vang(); nDL=len(C)
 for k,x,y,a,b in DLP.do_dac():

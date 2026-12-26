@@ -7,7 +7,7 @@ from scipy.interpolate import RBFInterpolator
 from scipy.spatial import HalfspaceIntersection,ConvexHull
 from scipy.optimize import linprog
 from pyproj import Transformer
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP,vong as V1
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP,vong as V1,thd_long as THL
 import pyarrow.parquet as pq,shapely.ops
 REPO,O=sys.argv[1:3]; D='/home/user/hd/data/'; os.makedirs(O,exist_ok=True)
 B=pickle.load(open(D+'built2.pkl','rb')); U_=39.37
@@ -253,9 +253,10 @@ for i in range(C['count']):
     if np.dot(np.cross(t[1]-t[0],t[2]-t[0]),eq[:3])<0: t=t[::-1]
     lung.append(np.round(t,1).ravel().tolist()+[int(cx//240+cy//240)%10])
 names=sorted({r['n'] for *_,r in rs if r['n']}); ni={n:i for i,n in enumerate(names)}
-rong_that=lambda l,w,r: 6.5*U_ if r['n']=='Phố Nguyễn Văn Tố' and l.centroid.x>-16600 else w   # bề rộng đã đo, để ô tô được chạy (xe_duong.js)
+THT=THL.T.buffer(320)      # Trần Hưng Đạo : vạch sơn ở cot_pho.py
+rong_that=lambda l,w,r: 6.5*U_ if r['n']=='Phố Nguyễn Văn Tố' and l.centroid.x>-16600 else 8.6*U_ if r['n']=='Đại lộ Trần Hưng Đạo' and THT.contains(l) else w   # bề rộng đã đo, để ô tô được chạy (xe_duong.js)
 duong=[[ni[r['n']],round(rong_that(l,w,r)/2),np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist()] for l,w,r in rs if r['n']]
-vach=[np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist() for l0,w,r in rs if not r['one'] and w>220 and r['n'] not in NP_.TEN for d in[l0.difference(shapely.union_all([mask,DLP.VUNG,V1.V]))] for l in getattr(d,'geoms',[d]) if l.length>300]
+vach=[np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist() for l0,w,r in rs if not r['one'] and w>220 and r['n'] not in NP_.TEN for d in[l0.difference(shapely.union_all([mask,DLP.VUNG,V1.V,*([THT] if r['n']=='Đại lộ Trần Hưng Đạo' else [])]))] for l in getattr(d,'geoms',[d]) if l.length>300]
 SAN=[(-3526,1984,-2872,3392),(-3526,1690,-3072,1984),(-3526,-900,-3205,1690),(-3240,1545,-3072,1690),(-3240,-900,-3072,-112)]
 IN=lambda E:[np.round(e).astype(int).tolist() for e in E]
 J=dict(o=O_,cells=cells,bo=IN(bo),chan=IN(chan),rao=rao,lung=lung,ten=names,duong=duong,vach=vach,san=SAN,bien=[round(v) for v in zone.bounds])

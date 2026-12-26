@@ -1,13 +1,12 @@
 """Bảng cây thật của từng phố, đọc trên ảnh khảo sát 25/12/2026 (Street View 6/2025 ; ảnh 360° của người dùng 2022 - 2024).
 python3 cay_pho.py <v37/tp/> <thư mục bảng>  →  tp/cay_pho.json (via.py đọc), bang_cay.csv, bang_cay.md
-Quang Trung : gốc cây tính từ điểm ảnh (mắt máy ảnh cao 2,5 m), sai khoảng 1 m, đầu phố tới 3 m. Trần Hưng Đạo : đặt theo nhà đứng sau cây, sai 3 - 5 m."""
+Quang Trung : gốc cây tính từ điểm ảnh (mắt máy ảnh cao 2,5 m), sai khoảng 1 m, đầu phố tới 3 m. Trần Hưng Đạo : thd_do.json, sai khoảng 1 m."""
 import sys,re,json,math,csv,os
 from shapely.geometry import LineString,Point
 G=os.path.dirname(os.path.abspath(__file__))+'/..'; TP,RA=sys.argv[1:3]
 K=4353300.;kx=K*math.cos(math.radians(20.9418));th=math.radians(2.43)
 def inv(x,y): a,b=x-1364,y-1836; e=a*math.cos(th)-b*math.sin(th); n=a*math.sin(th)+b*math.cos(th); return 20.941861+n/K,106.3366481+e/kx
 QT=LineString([(-12400,-10631),(-11234,-6542),(-10417,-3240),(-9487,755),(-8992,2510)])
-TH=LineString([(-21823,-6482),(-18486,-8075),(-17500,-8480),(-15267,-9410),(-12383,-10571),(-9573,-11783),(-7153,-12774),(-5226,-13578),(-1893,-13844),(-1100,-13913)])
 TEN=dict(sau='sấu',bang='bàng',hoa_sua='hoa sữa',bang_lang='bằng lăng',bang_lang_hoa='bằng lăng',phuong='phượng',bang_dai_loan='bàng Đài Loan',la_ru='chưa rõ (lá to, rủ)',cay_non='chưa rõ (cây non)',hoang_nam='hoàng nam',cau_vua='cau vua')
 # [bên, dọc phố (đơn vị map), lệch tim phố (m, None = sát bó vỉa), mẫu, cao m, tán m, độ thưa, hoa, chắc ? (2 rõ, 1 khá chắc, 0 chưa chắc), ảnh, ghi chú]
 D,V,T_='dày','vừa','thưa'
@@ -28,14 +27,9 @@ Q=[
 ('Đ',10602,None,'hoa_sua',10.3,7,T_,'',2,61,'cây già, cành cong, đã cắt tỉa'),('Đ',10845,None,'la_ru',10,6,V,'',0,61,'lá to, thân thẳng'),('Đ',10960,None,'cay_non',5.9,4.5,V,'',0,72,'có cọc chống'),('Đ',11349,None,'bang_lang_hoa',7,7,D,'tím',2,70,'thân nghiêng, cạnh biển báo'),
 ('Đ',11563,None,'la_ru',9,5,V,'',0,63,'thân mảnh'),('Đ',11727,None,'hoa_sua',10,7,V,'',1,63,''),('Đ',12390,None,'hoa_sua',13,9,D,'',1,65,'cây cổ thụ, gốc sùi to'),('Đ',12685,None,'bang_lang',10.5,7,T_,'',0,68,'thân cong'),('Đ',13500,-17,'bang_lang_hoa',8,8,D,'tím, nở nhiều',2,64,'trong sân, sau cổng')]
 N='N';B='B'
-H=[(B,1400,None,'bang_lang',9,8,V,'',0,126,'nhiều thân'),(B,1640,None,'bang',10,10,V,'',0,126,'thân cong, cành vươn ngang'),(B,2560,None,'sau',9,8,D,'',1,125,''),(B,2960,None,'sau',10,8,D,'',1,122,'lá vàng cuối năm'),(B,3190,None,'sau',9,7,D,'',1,122,''),
-(B,4165,None,'bang_dai_loan',9,6,T_,'',0,120,'lá nhỏ, tán thưa'),(B,4440,None,'sau',8,6,D,'',1,118,'trước ngân hàng'),(B,4930,None,'sau',8,7,D,'',1,118,'góc phố, thân quấn dây đèn'),(B,5300,None,'sau',9,7,D,'',1,112,''),(B,5540,None,'sau',9,7,D,'',1,112,'lá vàng'),(B,5850,None,'sau',8,7,D,'',0,112,''),
-(B,8560,None,'bang',10,9,D,'',2,110,'thân quấn dây'),(B,8950,None,'sau',8,5,V,'',0,110,'lá kép, cành ngang'),(B,12080,None,'bang_lang',7,6,V,'',0,99,'thân cong'),(B,12430,None,'bang_dai_loan',8,5,T_,'',0,88,'tán thưa'),(B,12560,None,'bang',10,10,D,'',2,99,''),
-(B,12880,None,'hoa_sua',8,4,T_,'',0,88,'vừa cắt ngọn (2/2024)'),(B,12980,None,'hoa_sua',8,4,T_,'',0,88,'vừa cắt ngọn (2/2024)'),(B,14800,None,'sau',8,6,D,'',1,94,''),(B,15100,None,'sau',8,6,D,'',1,94,''),(B,16880,None,'sau',8,6,D,'',1,101,''),(B,17030,None,'sau',8.5,7,D,'',1,101,''),(B,17480,None,'bang_lang',7,6,T_,'',0,101,'gần trụi lá mùa đông'),(B,19640,None,'bang_dai_loan',7,5,T_,'',0,106,'cành mảnh, ít lá mùa đông'),(B,20350,None,'sau',7,6,D,'',1,105,'sân ngân hàng'),(B,20470,None,'sau',8,7,D,'',2,108,'sân ngân hàng, tán tròn'),
-(N,860,None,'sau',7,4.5,V,'',1,127,'cây còn non'),(N,2360,None,'sau',8,6,D,'',1,124,''),(N,2570,None,'sau',8,6,D,'',1,124,'thân quấn dây đèn'),(N,2710,None,'sau',8,7,D,'',1,123,''),(N,3990,None,'bang_dai_loan',6,3,T_,'',1,121,'cây mới trồng'),(N,4350,None,'sau',10,9,D,'',2,119,''),(N,4730,None,'sau',9,8,D,'',2,119,''),(N,5400,None,'sau',9,8,D,'',1,113,''),(N,5640,None,'sau',10,8,D,'',1,113,''),
-(N,8330,None,'sau',8,6,V,'',1,111,''),(N,8480,None,'sau',8,6,V,'',1,111,''),(N,9000,None,'sau',8,7,D,'',1,111,''),(N,10450,None,'hoa_sua',8,5,V,'',0,85,'góc Nguyễn Du'),(N,11380,None,'sau',8,8,D,'',1,98,''),(N,11840,None,'sau',9,7,D,'',1,98,''),(N,11980,None,'sau',9,8,D,'',1,98,''),
-*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,102,'sau hàng rào sắt') for d in(14000,14080,14170,14260)],*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,107,'sau hàng rào sắt') for d in range(16100,17900,170)],
-*[(N,d,None,'sau',9,8,D,'',1,102 if d<15000 else 107 if d<16500 else 109,'hàng cây trên vỉa hè ; vị trí từng cây ước theo nhịp 9 m') for d in range(13450,19400,355)]]
+TD=json.load(open(G+'/thd_do.json')); MC=json.load(open(G+'/mat_cat.json'))['THD']; TH=LineString(MC['truc']); noi=lambda t,s:next((a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0]) for a,b in zip(t,t[1:]) if a[0]<=s<=b[0]),t[-1][1])
+H=[(B if b>0 else N,d,b*c if c else noi(MC['tim'],d)+b*(noi(MC['long'],d)+1),m,h,t,k,'',ch,0,('góc phố, ' if c else '')+g) for d,b,m,h,t,k,ch,c,g in TD['cay']]      # Trần Hưng Đạo : đọc trên ảnh 6/2025 (thd_do.json)
+H+=[*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,102,'sau hàng rào sắt') for d in(14000,14080,14170,14260)],*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,107,'sau hàng rào sắt') for d in range(16100,17900,170)]]
 def nha(f,so):
   s=open(f'{G}/{f}.mjs').read(); return [(b,n,int(a),int(c)) for b,n,a,c in re.findall(r"^\s*\['([WEBN])', '([^']+)', (\d+), (\d+)",s,re.M)]
 def truoc(L,b,d):
@@ -43,15 +37,15 @@ def truoc(L,b,d):
 R=[]; J=[]
 for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần Hưng Đạo',TH,H,nha('tran_hung_dao',0),'THD')):
   for i,(b,d,o,m,cao,tan,thua,hoa,ch,anh,gc) in enumerate(sorted(TAB,key=lambda r:r[1]),1):
-    c=ax.interpolate(d); e=ax.interpolate(min(ax.length,d+20)); a=ax.interpolate(max(0,d-20)); l=math.hypot(e.x-a.x,e.y-a.y); n=(-(e.y-a.y)/l,(e.x-a.x)/l); s=1 if b in 'TB' else -1
+    d=min(d,ax.length-1); c=ax.interpolate(d); e=ax.interpolate(min(ax.length,d+20)); a=ax.interpolate(max(0,d-20)); l=math.hypot(e.x-a.x,e.y-a.y); n=(-(e.y-a.y)/l,(e.x-a.x)/l); s=1 if b in 'TB' else -1
     w=(o if o not in(None,-1) else s*(6 if ma=='QT' else 7))*39.37; x,y=c.x+n[0]*w,c.y+n[1]*w
     if o==-1: x,y={410:(-12880,-10290),470:(-12640,-10390),283:(-11780,-10470),402:(-11900,-10420)}[d]
-    J.append([round(x),round(y),m,cao,tan,{D:2,V:1,T_:0}[thua],0 if o in(None,-1) else 1]); la,lo=inv(x,y)
+    J.append([round(x),round(y),m,cao,tan,{D:2,V:1,T_:0}[thua],0 if o in(None,-1) or ma=='THD' and 'rào' not in gc else 1]); la,lo=inv(x,y)
     R.append(dict(ma=f'{ma}-C{i:02d}',pho=ph,ben={'T':'tây','Đ':'đông','B':'bắc','N':'nam'}[b],truoc_nha=truoc(L,{'T':'W','Đ':'E'}.get(b,b),d),loai=TEN[m],chac=['chưa chắc','khá chắc','rõ'][ch],cao_m=cao,tan_m=tan,do_thua=thua,hoa=hoa or 'không thấy',cho='trong sân' if o not in(None,-1) and 'sân' in gc or 'rào' in gc and o else 'vỉa hè',vi_do=round(la,6),kinh_do=round(lo,6),anh=f'{anh:03d}',ghi_chu=gc))
 json.dump(J,open(TP+'/cay_pho.json','w'),separators=(',',':')); os.makedirs(RA,exist_ok=True)
 w=csv.DictWriter(open(RA+'/bang_cay.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter
-S=['# Bảng cây','','Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo 9/2022, 11/2023, 2/2024). Độ cao và tán là ước lượng.','']
+S=['# Bảng cây','','Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025). Độ cao và tán là ước lượng.','']
 for ph in('Quang Trung','Trần Hưng Đạo'):
   L=[r for r in R if r['pho']==ph]; S+=[f'## {ph} : {len(L)} cây','',', '.join(f'{k} {n}' for k,n in Counter(r['loai'] for r in L).most_common())+'.','','| Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |','|---|---|---|---|---|---|---|---|---|---|---|']
   S+=['| '+' | '.join(str(r[k]) for k in('ma','ben','truoc_nha','loai','chac','cao_m','tan_m','do_thua','hoa','cho','ghi_chu'))+' |' for r in L]+['']

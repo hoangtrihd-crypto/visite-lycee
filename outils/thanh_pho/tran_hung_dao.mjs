@@ -105,8 +105,8 @@ const NHA = [
   ['B', 'THD_AC3', 19935, 20075, 13, mau('cg_TAC3', 1)],
   ['B', 'THD_360', 20075, 20215, 13, { ...mau('cg_T360', 1), goc: { v: 'phai', n: 3, k: 'cuaso', m: '#6b3a24' } }],
   ['B', 'THD_NH2', 20300, 20870, 30, { ...mau('cg_TNH2', 1), san: { lui: 15, k: 'khong' } }],
-  ['B', 'THD_KTX', 21590, 21975, 16, lct('cg_TKTX', lap(5, () => bc('sat', '#2a2a2c', 'kinh', '#3a3e42', { ra: .9, r: [0, .64] })))],
-  ['B', 'THD_KTX2', 21975, 22190, 16, mau('cg_TKTX2', 1)],
+  ['B', 'THD_KTX', 21590, 21975, 16, { ...lct('cg_TKTX', lap(5, () => bc('sat', '#2a2a2c', 'kinh', '#3a3e42', { ra: .9, r: [0, .64] }))), theo: { f: [[21590, 560], [21975, 560]], s: [[21590, 1110], [21975, 1110]] } }],
+  ['B', 'THD_KTX2', 21975, 22190, 16, { ...mau('cg_TKTX2', 1), theo: { f: [[21975, 560], [22190, 560]], s: [[21975, 1110], [22190, 1110]] } }],
   // ---- phía nam, quảng trường → Sơn Hòa (các nhà quay ra quảng trường, từ Kính mắt Minh Thoại đến Melya : quang_truong.mjs ; 26/12/2026 đẩy dãy này về tây tới 17 m theo góc nhìn từ hai điểm chụp chính thức)
   ['N', 'THD_TF', 520, 662, 13, mau('cg_TTF', 1)],
   ['N', 'THD_EL', 662, 992, 14, mau('cg_TEL', 1)],

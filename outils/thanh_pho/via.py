@@ -3,7 +3,7 @@ python3 -I via.py <v37/tp/>   →  via.json : he (tam giác vỉa hè theo ô), 
 import json,math,sys,os,collections,numpy as np,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely import STRtree
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP,vong as V1
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP,vong as V1,thd_long as THL
 O=sys.argv[1]; J=json.load(open(O+'/thanh_pho.json')); D=json.load(open(O+'/khoi_do.json')); O_=J['o']; GO=9; NHO=3072   # GO : bề ngang mặt vát của gờ ; NHO : cạnh ô nhỏ khi cắt tam giác (va chạm tìm nhanh)
 def hop(v):
   t=shapely.polygons(np.array(v,float).reshape(-1,3,2)); return shapely.union_all(t[shapely.area(t)>1],grid_size=.5).buffer(2,join_style='mitre').buffer(-2,join_style='mitre')
@@ -54,6 +54,7 @@ for ten,c,mat in doc_goc():
   h=loc(h.difference(LONG_DO))      # vỉa hè góc không được cắt ngang lòng đường đã đo
   road=loc(road.difference(h).union(duong_)); walk=loc(walk.union(h).difference(duong_)); GOCP.append((ten,h,LineString(mat) if len(mat) else None,l))
   thua=[q for q in getattr(walk.difference(road),'geoms',[]) if q.area<93000 and q.distance(l)<400 and q.distance(h)>5]; road=loc(shapely.union_all([road,*thua]))   # mẩu vỉa hè cũ còn sót giữa ngã tư
+road,walk=map(loc,THL.sua(road,walk,DLP.VUNG))   # Trần Hưng Đạo : bó vỉa và miệng phố ngang đo trên ảnh
 road=loc(shapely.union_all([road.difference(DLP.VUNG),DLP.DUONG])); walk=loc(walk.union(DLP.VUNG))   # quảng trường Độc Lập giữ đúng hình đo
 # vòng xoay, dải phân cách : lỗ nhỏ của mặt đường cũng có gờ
 he0=walk.difference(road); he=shapely.union_all([p for p in he0.geoms if p.area>4000 and p.buffer(-14).area>500])
@@ -189,8 +190,8 @@ if os.path.exists(F):
     if road.contains(P:=Point(x,y)):   # còn rơi vào lòng đường (góc phố, sân) : đưa qua bó vỉa gần nhất, cách 1 m
       l=LK[KB.nearest(P)]; s=l.project(P); p,q=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); c=l.interpolate(s); v=np.array([q.x-p.x,q.y-p.y]); v/=np.hypot(*v)+1e-9; x,y=c.x-v[1]*38,c.y+v[0]*38
     that.append([round(x),round(y),m,h,t,d])
-  XY=np.array([t[:2] for t in that]); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
+  XY=np.array([t[:2] for t in that]); THx=THL.T.buffer(420,cap_style='flat'); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and not THx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
 cay=[c for c in cay if not V1.TRUONG.contains(Point(c[:2]))]+[[-3342,1700,0,218]]      # trong hộp map trường : giữ đúng một cây tự rải đã có, không để số ngẫu nhiên làm nó đổi chỗ
 print('cây thật',len(that),'cây tự rải',len(cay),'tam giác vỉa hè',sum(map(len,HE.values()))//6)
-DAO_=dict(vien=tri(VIEN),co=tri(shapely.union_all(CO)),hoa=[[m,tri(shapely.transform(g.buffer(0),DLP.px))] for m,g in DLP.hoa()]+[[m,tri(g)] for m,g in V1.hoa()],tue=[[int(round(float(w))) for w in p] for p in [*map(DLP.px,DLP.TUE),*V1.TUE]],rao=V1.rao_cay(),bui=V1.bui(),bo=[np.round(c).astype(int).ravel().tolist() for c in DO_])
+DAO_=dict(vien=tri(VIEN),co=tri(shapely.union_all(CO)),hoa=[[m,tri(shapely.transform(g.buffer(0),DLP.px))] for m,g in DLP.hoa()]+[[m,tri(g)] for m,g in V1.hoa()],tue=[[int(round(float(w))) for w in p] for p in [*map(DLP.px,DLP.TUE),*V1.TUE]],rao=V1.rao_cay(),bui=V1.bui()+THL.bui(),bo=[np.round(c).astype(int).ravel().tolist() for c in DO_])
 json.dump(dict(dao=DAO_,duong=tri(CVA)+tri(road.difference(road0)),xam=XAM,lat=LAT,nhua=NHUA,vang=VANG,dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay,that=that),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')

@@ -218,3 +218,10 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - `N.theo = { f, s }` : bốn góc nhà ghi theo [dọc tim đường, cách tim đường], dùng khi vách không vuông góc với phố.
 - `N.xeo = { dau: 'tay' | 'dong', h: [x, y], r }` : nhà góc, hông chạy theo hướng h của phố ngang, góc bo r mét.
 - Chưa có ảnh vệ tinh từ d 21300 trở đi : hai khối cuối (THD_KTX, THD_KTX2) giữ chiều dài cũ.
+
+## Trần Hưng Đạo : bó vỉa, hè, đồ đạc trên phố (26/12/2026)
+- `thd_long.py` : lòng đường và bó vỉa đo trên 54 cặp ảnh 6/2025 (bảng `THD` của `mat_cat.json`), bảng `MIENG` = miệng các phố ngang. Lòng đường 9,5 m, trước đây vẽ 12 m. `via.py`, `ghep.py`, `cot_pho.py` đọc từ đây.
+- `thd_do.json` : cây, cột, tủ, biển, ô che, bụi, băng rôn, đọc trên ảnh ; [d dọc trục, bên, …, cách tim]. Sửa đồ đạc thì sửa bảng này.
+- Chạy : `cay/cay_pho.py ../../v37/tp cay` trước `via.py`, rồi `cot_pho.py`. Mẫu cột ở `v37/cot.js`.
+- `moLoiXe` (via_rieng.js) tự kéo lối xe của nhà thờ và Uỷ ban cũ tới bó vỉa mới, nếu cách dưới 4 m.
+- Chưa chắc : hai nhà cuối phố phía bắc (KTX, KTX2), vạch sang đường đầu Quang Trung (lệch khoảng 3,5 m so với vệ tinh).
