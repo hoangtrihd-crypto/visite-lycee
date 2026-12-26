@@ -30,23 +30,30 @@ N='N';B='B'
 TD=json.load(open(G+'/thd_do.json')); MC=json.load(open(G+'/mat_cat.json'))['THD']; TH=LineString(MC['truc']); noi=lambda t,s:next((a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0]) for a,b in zip(t,t[1:]) if a[0]<=s<=b[0]),t[-1][1])
 H=[(B if b>0 else N,d,b*c if c else noi(MC['tim'],d)+b*(noi(MC['long'],d)+1),m,h,t,k,'',ch,0,('góc phố, ' if c else '')+g) for d,b,m,h,t,k,ch,c,g in TD['cay']]      # Trần Hưng Đạo : đọc trên ảnh 6/2025 (thd_do.json)
 H+=[*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,102,'sau hàng rào sắt') for d in(14000,14080,14170,14260)],*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,107,'sau hàng rào sắt') for d in range(16100,17900,170)]]
+# Hai Bà Trưng (Street View 2019) : [bên, dọc phố từ đầu bắc, mẫu, cao, tán, độ thưa, chắc ?, ghi chú] ; hai cây ở góc Trần Hưng Đạo đã có trong bảng phố ấy
+sys.path.insert(0,G); import nan_pho as NP_; HO=json.load(open(G+'/o_pho/hai_ba_trung.json')); HB=LineString(HO['truc'][::-1]); HL=HB.length
+Q2=[('T',800,'sau',9,7,V,0,'thân sẫm, cong'),('T',2907,'cay_non',5,3.5,V,0,''),('T',6260,'bang',8,7,V,0,''),('T',6390,'bang',8,7,V,0,''),('T',7915,'bang',9,9,D,1,'hai thân, cạnh biển tên phố'),('T',8260,'bang',8.5,8,V,1,''),('T',8842,'cay_non',4,3,D,0,'cây nhỏ ở góc phố'),('T',9400,'bang',9,9,D,1,'góc Phạm Hồng Thái'),('T',9800,'bang',9,8,D,1,'tán che bạt cửa hàng'),('T',10348,'bang',10,9,D,1,'cây già, thân vặn, cạnh cổng chùa'),
+('T',12850,'sau',9,7,V,0,''),('T',13030,'sau',9,7,V,0,'nhiều thân mảnh'),('T',13270,'sau',8,5,V,0,'sát cột điện'),
+('Đ',3920,'sau',5.5,5,D,1,'lá kép to, tán thấp'),('Đ',4010,'sau',5.5,5,D,1,'lá kép to, tán thấp'),('Đ',6220,'bang',9,7,V,1,'thân nghiêng'),('Đ',6980,'sau',8,6,D,0,''),('Đ',7350,'sau',7.5,5,V,0,''),('Đ',8175,'sau',7,5.5,D,0,'lá dài, có thể là xoài'),('Đ',8680,'sau',9,8,D,0,'tán dày trên quán nước'),('Đ',8800,'bang',9,7,D,1,'thân nghiêng ra đường'),('Đ',10960,'bang',8,6,V,1,''),('Đ',13250,'sau',8,5,D,0,'thân nghiêng'),('Đ',13600,'bang_lang',9,7,V,0,'vỏ nhẵn, lá sáng'),('Đ',13850,'cay_non',5,3,T_,0,'')]
+Q2=[(b,HL-d,None,m,h,t,k,'',ch,2019,g) for b,d,m,h,t,k,ch,g in Q2]
 def nha(f,so):
   s=open(f'{G}/{f}.mjs').read(); return [(b,n,int(a),int(c)) for b,n,a,c in re.findall(r"^\s*\['([WEBN])', '([^']+)', (\d+), (\d+)",s,re.M)]
 def truoc(L,b,d):
   k=[(max(a-d,d-c,0),n) for q,n,a,c in L if q==b]; k=min(k) if k else(1e9,''); n=re.sub('^(QT|THD)_','',k[1]); return n if k[0]<120 else ''
 R=[]; J=[]
-for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần Hưng Đạo',TH,H,nha('tran_hung_dao',0),'THD')):
+for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần Hưng Đạo',TH,H,nha('tran_hung_dao',0),'THD'),('Hai Bà Trưng',HB,Q2,[(e['ben'],e.get('so') or e['ma'],HL-e['d'][1],HL-e['d'][0]) for e in HO['nha']],'HBT')):
   for i,(b,d,o,m,cao,tan,thua,hoa,ch,anh,gc) in enumerate(sorted(TAB,key=lambda r:r[1]),1):
     d=min(d,ax.length-1); c=ax.interpolate(d); e=ax.interpolate(min(ax.length,d+20)); a=ax.interpolate(max(0,d-20)); l=math.hypot(e.x-a.x,e.y-a.y); n=(-(e.y-a.y)/l,(e.x-a.x)/l); s=1 if b in 'TB' else -1
-    w=(o if o not in(None,-1) else s*(6 if ma=='QT' else 7))*39.37; x,y=c.x+n[0]*w,c.y+n[1]*w
+    w=(o if o not in(None,-1) else s*{'QT':6,'THD':7,'HBT':3.6}[ma])*39.37; x,y=c.x+n[0]*w,c.y+n[1]*w
     if o==-1: x,y={410:(-12880,-10290),470:(-12640,-10390),283:(-11780,-10470),402:(-11900,-10420)}[d]
+    if ma=='HBT': x+=NP_.dich_hbt(x,y)
     J.append([round(x),round(y),m,cao,tan,{D:2,V:1,T_:0}[thua],0 if o in(None,-1) or ma=='THD' and 'rào' not in gc else 1]); la,lo=inv(x,y)
     R.append(dict(ma=f'{ma}-C{i:02d}',pho=ph,ben={'T':'tây','Đ':'đông','B':'bắc','N':'nam'}[b],truoc_nha=truoc(L,{'T':'W','Đ':'E'}.get(b,b),d),loai=TEN[m],chac=['chưa chắc','khá chắc','rõ'][ch],cao_m=cao,tan_m=tan,do_thua=thua,hoa=hoa or 'không thấy',cho='trong sân' if o not in(None,-1) and 'sân' in gc or 'rào' in gc and o else 'vỉa hè',vi_do=round(la,6),kinh_do=round(lo,6),anh=f'{anh:03d}',ghi_chu=gc))
 json.dump(J,open(TP+'/cay_pho.json','w'),separators=(',',':')); os.makedirs(RA,exist_ok=True)
 w=csv.DictWriter(open(RA+'/bang_cay.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter
-S=['# Bảng cây','','Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025). Độ cao và tán là ước lượng.','']
-for ph in('Quang Trung','Trần Hưng Đạo'):
+S=['# Bảng cây','','Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025 ; Hai Bà Trưng 2019). Độ cao và tán là ước lượng.','']
+for ph in('Quang Trung','Trần Hưng Đạo','Hai Bà Trưng'):
   L=[r for r in R if r['pho']==ph]; S+=[f'## {ph} : {len(L)} cây','',', '.join(f'{k} {n}' for k,n in Counter(r['loai'] for r in L).most_common())+'.','','| Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |','|---|---|---|---|---|---|---|---|---|---|---|']
   S+=['| '+' | '.join(str(r[k]) for k in('ma','ben','truoc_nha','loai','chac','cao_m','tan_m','do_thua','hoa','cho','ghi_chu'))+' |' for r in L]+['']
 open(RA+'/bang_cay.md','w').write('\n'.join(S)); print(len(R),Counter((r['pho'],r['chac']) for r in R)); print('\n'.join(S[:30]))

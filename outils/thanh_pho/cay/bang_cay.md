@@ -1,6 +1,6 @@
 # Bảng cây
 
-Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025). Độ cao và tán là ước lượng.
+Đọc trên ảnh khảo sát ngày 25/12/2026. « Không thấy » hoa nghĩa là ảnh không có hoa vào lúc chụp (Quang Trung tháng 6/2025 ; Trần Hưng Đạo tháng 6/2025 ; Hai Bà Trưng 2019). Độ cao và tán là ước lượng.
 
 ## Quang Trung : 61 cây
 
@@ -189,3 +189,35 @@ sấu 67, hoàng nam 15, bàng 9, chưa rõ (cây non) 8, chưa rõ (lá to, r�
 | THD-C111 | bắc | KTX | chưa rõ (cây non) | rõ | 5 | 1.5 | thưa | không thấy | vỉa hè | góc phố, đã cắt trụi, trơ cành, không lá |
 | THD-C112 | nam |  | sấu | rõ | 10 | 6 | vừa | không thấy | vỉa hè | ngọn bị cắt trên ảnh, cao và tán ước lượng |
 | THD-C113 | bắc | KTX2 | chưa rõ (cây non) | rõ | 5.5 | 2.5 | vừa | không thấy | trong sân | góc phố, có cọc chống, trước hàng rào |
+
+## Hai Bà Trưng : 25 cây
+
+sấu 11, bàng 10, chưa rõ (cây non) 3, bằng lăng 1.
+
+| Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HBT-C01 | đông | 4C | chưa rõ (cây non) | chưa chắc | 5 | 3 | thưa | không thấy | vỉa hè |  |
+| HBT-C02 | đông | 6A | bằng lăng | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè | vỏ nhẵn, lá sáng |
+| HBT-C03 | tây | HT66 | sấu | chưa chắc | 8 | 5 | vừa | không thấy | vỉa hè | sát cột điện |
+| HBT-C04 | đông | 10 | sấu | chưa chắc | 8 | 5 | dày | không thấy | vỉa hè | thân nghiêng |
+| HBT-C05 | tây | HT65 | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè | nhiều thân mảnh |
+| HBT-C06 | tây | HT63 | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè |  |
+| HBT-C07 | đông | 36 | bàng | khá chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
+| HBT-C08 | tây | HT50 | bàng | khá chắc | 10 | 9 | dày | không thấy | vỉa hè | cây già, thân vặn, cạnh cổng chùa |
+| HBT-C09 | tây | HT48 | bàng | khá chắc | 9 | 8 | dày | không thấy | vỉa hè | tán che bạt cửa hàng |
+| HBT-C10 | tây | HT47 | bàng | khá chắc | 9 | 9 | dày | không thấy | vỉa hè | góc Phạm Hồng Thái |
+| HBT-C11 | tây | HT46 | chưa rõ (cây non) | chưa chắc | 4 | 3 | dày | không thấy | vỉa hè | cây nhỏ ở góc phố |
+| HBT-C12 | đông | HĐ25 | bàng | khá chắc | 9 | 7 | dày | không thấy | vỉa hè | thân nghiêng ra đường |
+| HBT-C13 | đông | HĐ25 | sấu | chưa chắc | 9 | 8 | dày | không thấy | vỉa hè | tán dày trên quán nước |
+| HBT-C14 | tây | 17 | bàng | khá chắc | 8.5 | 8 | vừa | không thấy | vỉa hè |  |
+| HBT-C15 | đông | HĐ22 | sấu | chưa chắc | 7 | 5.5 | dày | không thấy | vỉa hè | lá dài, có thể là xoài |
+| HBT-C16 | tây | 19 | bàng | khá chắc | 9 | 9 | dày | không thấy | vỉa hè | hai thân, cạnh biển tên phố |
+| HBT-C17 | đông | HĐ20 | sấu | chưa chắc | 7.5 | 5 | vừa | không thấy | vỉa hè |  |
+| HBT-C18 | đông | 62 | sấu | chưa chắc | 8 | 6 | dày | không thấy | vỉa hè |  |
+| HBT-C19 | tây | 35 | bàng | chưa chắc | 8 | 7 | vừa | không thấy | vỉa hè |  |
+| HBT-C20 | tây | 37 | bàng | chưa chắc | 8 | 7 | vừa | không thấy | vỉa hè |  |
+| HBT-C21 | đông | 70 | bàng | khá chắc | 9 | 7 | vừa | không thấy | vỉa hè | thân nghiêng |
+| HBT-C22 | đông |  | sấu | khá chắc | 5.5 | 5 | dày | không thấy | vỉa hè | lá kép to, tán thấp |
+| HBT-C23 | đông |  | sấu | khá chắc | 5.5 | 5 | dày | không thấy | vỉa hè | lá kép to, tán thấp |
+| HBT-C24 | tây | 77 | chưa rõ (cây non) | chưa chắc | 5 | 3.5 | vừa | không thấy | vỉa hè |  |
+| HBT-C25 | tây | HT1 | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè | thân sẫm, cong |

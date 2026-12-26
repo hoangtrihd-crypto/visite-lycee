@@ -78,7 +78,7 @@ const NHA = [
   ['B', 'THD_HA', 14835, 15155, 14, mau('cg_THA', 1)],
   ['B', 'THD_MT', 15155, 15380, 11, mau('cg_TMT', 1, { xeo: { dau: 'dong', h: HBT, r: 0 } })],
   // ---- phía bắc, Hai Bà Trưng → Phạm Sư Mệnh
-  ['B', 'THD_79', 15975, 16210, 12, { t: 2, cao: [3.9, 3.4], mau: '#e8e4d8', cu: .4, t1: { op: ['alu', '#d8d49a'], cua: mo, bien: bien('RƯỢU VANG - QUÀ TẶNG', '#e4e0a0', '#1f5fae', { cao: 1.3 }), hang: 1 }, l: [bc('sat', '#1f1f22', 'go', '#3a2a22', { ra: .9, cay: ['bui', 'chau'] })], mai: { k: 'san', lc: 'sat', ton: '#7a9a84' }, theo: { f: [[16016, 370], [16210, 370]], s: [[15986, 476], [16202, 540]] } }],
+  ['B', 'THD_79', 15975, 16210, 12, { t: 2, cao: [3.9, 3.4], mau: '#e8e4d8', cu: .4, t1: { op: ['alu', '#d8d49a'], cua: mo, bien: bien('RƯỢU VANG - QUÀ TẶNG', '#e4e0a0', '#1f5fae', { cao: 1.3 }), hang: 1 }, l: [bc('sat', '#1f1f22', 'go', '#3a2a22', { ra: .9, cay: ['bui', 'chau'] })], mai: { k: 'san', lc: 'sat', ton: '#7a9a84' }, theo: { f: [[16016, 370], [16210, 370]], s: [[15948, 578], [16208, 648]] } }],
   ['B', '79B', 16210, 16310, 7, { t: 2, cao: [3.9, 3.4], mau: '#e4d8a4', cu: .5, t1: { op: ['alu', '#e4e0a0'], cua: keo('#5a8a7a'), bien: bien('BÁNH GAI', '#dce05c', '#c0282c', { cao: 1.1 }) }, l: [tuong('khong', '#ddd2a0')], mai: ton('#8a9498', .5) }],
   ['B', 'THD_HAY', 16310, 16399, 12, { t: 2, cao: [4.4, 3.4], mau: '#c4c6c4', cu: .55, t1: { cua: mo, mai: bat('#3a5a8a', '#f0f0ec', 1.4), bien: bien('ĂN VẶT', '#2a3a5a', '#f0f0ec', { cao: .8 }), hang: 1 }, l: [bc('tien', '#dcdcd8', 'go', '#5a5f62', { ra: .8 })], mai: { k: 'san', lc: 'be_tong_hoa' } }],
   ['B', 'THD_NK2', 16399, 16660, 13, lct('cg_TNK2', [bc('be_tong_lo', '#d8d4c8', 'go', '#6b3a24', { ra: 1, cay: ['bong', 'bui', 'bong'] })])],   // góc phố là nhà 79 đã có trong dãy Hai Bà Trưng ; căn hẹp giữa hai nhà này (bề ngang 3 m) không còn chỗ
@@ -167,6 +167,6 @@ const VIA = { B: [[1040, 3400], [3660, 4790], [5010, 7000], [7225, 9560], [10950
 // hai góc Hai Bà Trưng đã có trong khoi_do.json : 77 lùi về đúng hàng, 79A sâu 6 m, HĐ55 bỏ (THD_79 thay)
 { const f = V + '/tp/khoi_do.json', D = JSON.parse(readFileSync(f, 'utf8')), P = d => { for (let i = 0; ; i++) { const [a, b] = [TRUC[i], TRUC[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || !TRUC[i + 2]) { const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return [a[0] + u[0] * d - u[1] * 370, a[1] + u[1] * d + u[0] * 370].map(v => +v.toFixed(1)); } d -= l; } };
   D.da = D.da.filter(e => e.ma !== 'HĐ55'); for (const e of D.da) { if (e.ma === '77 THĐ') { e.p[1] = P(15380); e.p[2] = P(15622); e.mt = [...e.p[3], ...e.p[2]]; } if (e.so === '79A' && !e.ma) { for (const [i, j] of [[2, 1], [3, 0]]) { const a = e.p[j], b = e.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); e.p[i] = [0, 1].map(k => +(a[k] + (b[k] - a[k]) * 6 * 39.37 / l).toFixed(1)); } } }
-  D.da = D.da.filter(e => !(e.cua && !e.ma && !e.so && Math.abs(e.p[0][0] + 7469) < 2 && Math.abs(e.p[0][1] + 11927.3) < 2)); writeFileSync(f, JSON.stringify(D)); }
+  { const k = D.da.findIndex(e => e.ma === '77 THĐ'); if (D.da[k + 1]?.cua) D.da.splice(k + 1, 1); } writeFileSync(f, JSON.stringify(D)); }
 
 dung({ ten: 'Trần Hưng Đạo', tep: 'tran_hung_dao', dau: 'THD', TRUC, CACH, NHA, VIA });

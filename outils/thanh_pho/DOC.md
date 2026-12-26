@@ -250,3 +250,8 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 
 ## Trần Hưng Đạo, 28 mặt tiền vẽ lại
 - Biển còn sót trên ảnh tường : phép `to` trong sua_chu.py tô lại đúng ô.
+
+## Hai Bà Trưng quy hoạch lại (26/12/2026)
+- Đi lại 36 điểm chụp, ghép dãy ảnh dài hai bên, vách chung đo từ hai điểm rồi so ảnh vệ tinh. `o_pho/hai_ba_trung.json` nay ghi vách và mặt nhà đã đo : KHÔNG chạy lại `hai_ba_trung/xuat.py` (sẽ ghi đè số đo).
+- Lòng đường 5,28 m, mặt nhà trơn theo phố (`MAT['hbt']`), 12 cột điện đo thật, 25 cây có tên loài (bảng Q2 trong cay_pho.py ; cây tự động trong 300 u quanh trục bị bỏ), vạch vàng đứt giữa đường, vạch sang đường, 5 biển.
+- Góc Trần Hưng Đạo : THD_79 có góc sau ghi tay để áp vào nhà 79A.

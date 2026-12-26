@@ -190,7 +190,7 @@ if os.path.exists(F):
     if road.contains(P:=Point(x,y)):   # còn rơi vào lòng đường (góc phố, sân) : đưa qua bó vỉa gần nhất, cách 1 m
       l=LK[KB.nearest(P)]; s=l.project(P); p,q=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); c=l.interpolate(s); v=np.array([q.x-p.x,q.y-p.y]); v/=np.hypot(*v)+1e-9; x,y=c.x-v[1]*38,c.y+v[0]*38
     that.append([round(x),round(y),m,h,t,d])
-  XY=np.array([t[:2] for t in that]); THx=THL.T.buffer(420,cap_style='flat'); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and not THx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
+  XY=np.array([t[:2] for t in that]); THx=THL.T.buffer(420,cap_style='flat').union(LineString(json.load(open(os.path.dirname(os.path.abspath(__file__))+'/o_pho/hai_ba_trung.json'))['truc']).buffer(300,cap_style='flat')); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and not THx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
 cay=[c for c in cay if not V1.TRUONG.contains(Point(c[:2]))]+[[-3342,1700,0,218]]      # trong hộp map trường : giữ đúng một cây tự rải đã có, không để số ngẫu nhiên làm nó đổi chỗ
 print('cây thật',len(that),'cây tự rải',len(cay),'tam giác vỉa hè',sum(map(len,HE.values()))//6)
 DAO_=dict(vien=tri(VIEN),co=tri(shapely.union_all(CO)),hoa=[[m,tri(shapely.transform(g.buffer(0),DLP.px))] for m,g in DLP.hoa()]+[[m,tri(g)] for m,g in V1.hoa()],tue=[[int(round(float(w))) for w in p] for p in [*map(DLP.px,DLP.TUE),*V1.TUE]],rao=V1.rao_cay(),bui=V1.bui()+THL.bui(),bo=[np.round(c).astype(int).ravel().tolist() for c in DO_])

@@ -107,6 +107,7 @@ for r in B['roads']:
       return c
     l=shapely.transform(dens(l,300),nhap)
   if 'Trần Hưng Đạo' in (r['n'] or '') and l.intersects(box(-21700,-14500,-1000,-6400)): r=dict(r,w=10.4)   # mặt đường 10,4 m, đo trên ảnh vệ tinh (tran_hung_dao.mjs)
+  if r['n']=='Phố Hai Bà Trưng' and l.bounds[3]<-2000: r=dict(r,w=5.28)   # từ Thi Sách về Trần Hưng Đạo : lòng đường 5,28 m, đo trên 34 ảnh Street View 2019
   rs.append((l,float(r['w'])*U_,r))
 def theo_nut(c,n):   # đầu phố khác nối vào phố vừa nắn
   c=c.copy()
