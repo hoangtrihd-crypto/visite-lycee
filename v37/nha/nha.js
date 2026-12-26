@@ -623,10 +623,20 @@ export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
 const DT_NHO = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);   // điện thoại : tờ ảnh thu còn một nửa, đỡ bốn lần bộ nhớ card hình
 function thuTo(t) { const I = t.image, c = document.createElement('canvas'); c.width = I.width >> 1; c.height = I.height >> 1; c.getContext('2d').drawImage(I, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; }
 const TOS = []; export const tachAnh = ds => Array.from({ length: TO_ANH2.length + 1 }, (_, t) => ds.filter(e => (ANH[e.ten][7] || 0) === t)).filter(q => q.length);   // mỗi tờ ảnh vẽ riêng một lần
-export function veAnh(ds, maxAniso = 4) {
-  if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = TOS[to]; if (!TO) { TO = TOS[to] = new THREE.TextureLoader().load(new URL(to ? TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, t => { if (DT_NHO) thuTo(t); document.dispatchEvent(new Event('nha_hinh')); }); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; }
+export function veAnh(ds, maxAniso = 4, xaGan = 0) {   // xaGan = 1 : trong thành phố, tờ mặt tiền bắt đầu bằng bản nhỏ, theoGan đổi sang bản nét khi lại gần
+  if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, nho = xaGan && to, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = nho ? 0 : TOS[to]; if (!TO) { TO = new THREE.TextureLoader().load(new URL(to ? nho ? TO_ANH2[to - 1][0].replace('.', '_nho.') : TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, t => { if (DT_NHO && !nho) thuTo(t); document.dispatchEvent(new Event('nha_hinh')); }); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; if (!nho) TOS[to] = TO; }
   const n = ds.length, P = new Float32Array(n * 12), U = new Float32Array(n * 8), M = new Uint8Array(n * 12), I = new Uint32Array(n * 6);
   ds.forEach(({ q, ten, S, lat, u: cat }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [v0, v1] = lat ? [e, a] : [a, e], [u0, u1] = cat ? cat.map(k => v0 + (v1 - v0) * k) : [v0, v1]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set([u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(M, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
-  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TO, vertexColors: true, ...(to ? { alphaTest: .5, side: THREE.DoubleSide } : {}), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  const M3 = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TO, vertexColors: true, ...(to ? { alphaTest: .5, side: THREE.DoubleSide } : {}), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  if (nho) { const O = new Map(); for (let i = 0; i < n; i++) { const x = P[i * 12], z = P[i * 12 + 2]; O.set(Math.round(x / 800) + ' ' + Math.round(z / 800), [x, z]); } M3.userData.gan = { tep: TO_ANH2[to - 1][0], nho: TO, net: null, dang: 0, o: [...O.values()], maxAniso }; }
+  return M3;
+}
+// tờ mặt tiền nét chỉ nằm trong bộ nhớ khi người chơi còn gần (m) : dưới 90 m thì tải, quá 150 m thì bỏ ; mỗi lúc tải một tờ
+const NET_VAO = 90 / .0254, NET_RA = 150 / .0254; let dangTai = 0;
+export function theoGan(ds, cam) {   // ds : các lưới mặt tiền ; tờ gần nhất tải trước
+  let m = null, gan = NET_VAO;
+  for (const k of ds) { const G = k.userData.gan; let d = 1e12; for (const [x, z] of G.o) d = Math.min(d, (x - cam.x) ** 2 + (z - cam.z) ** 2); d = Math.sqrt(d); if (G.net) { if (d > NET_RA) { k.material.map = G.nho; G.net.dispose(); G.net = null; } } else if (!G.dang && d < gan) { m = k; gan = d; } }
+  if (!m || dangTai) return; const G = m.userData.gan, I = new Image(); G.dang = dangTai = 1; I.src = new URL(G.tep, import.meta.url).href;
+  I.decode().then(() => { const t = new THREE.Texture(I); if (DT_NHO) thuTo(t); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = G.maxAniso; t.needsUpdate = true; m.material.map = G.net = t; G.dang = 0; }, () => { setTimeout(() => { G.dang = 0; }, 8000); }).finally(() => { dangTai = 0; });
 }

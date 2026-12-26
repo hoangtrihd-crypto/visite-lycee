@@ -265,3 +265,8 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Biển tên phố : ô `PHO` trong v37/cot.js, cot_pho.py tự ghi tên theo phố ; phố mới thì thêm tên vào `PHO`.
 - Chạy lại : ghep, do_anh, do_pho, chi_tiet, mọi bảng .mjs, nan_pho, cay_pho, via, le_thanh_nghi, cot_pho (khoảng 4 phút).
 - Đoán : mặt sau nhà, chiều cao và các tầng mái chùa, nhà lớp học mầm non ; vách khó thấy (±0,5 m) : NT25, NT33, NT20A, NT20D, CN13, CS08A, CS42, NT06.
+
+## Mặt tiền ChatGPT đợt 26/12/2026, và tờ ảnh tải theo khoảng cách
+- 37 nhà Quang Trung (Q…) và 24 nhà bên chẵn Hồ Chí Minh (M…) thêm vào `cg_nha.py`. Trong bảng nhà gọi `cg('<mã>', { cong, goc, xeo, theo, mai, t1 })` : giữ hình góc phố, thêm mái bạt 3D (`z` = độ cao mép trên, đặt dưới biển).
+- `chan` (phần đỉnh có tường đặc phía sau, 0 → 1) phải thấp hơn vai của trán tam giác, trán vòm, nếu không sẽ lộ một tấm chữ nhật.
+- Tờ `anhN.webp` xếp theo phố (chữ đầu của mã). Mỗi tờ có bản `anhN_nho.webp` (1/8). Trong thành phố, tờ bắt đầu bằng bản nhỏ ; `theoGan` (nha.js) tải bản nét khi người chơi tới gần 90 m, bỏ khi xa hơn 150 m, mỗi lúc một tờ. Trang chỉnh nhà vẫn tải bản nét.
