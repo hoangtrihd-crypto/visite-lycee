@@ -3,27 +3,36 @@ python3 -I via.py <v37/tp/>   →  via.json : he (tam giác vỉa hè theo ô), 
 import json,math,sys,os,collections,numpy as np,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely import STRtree
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_
 O=sys.argv[1]; J=json.load(open(O+'/thanh_pho.json')); D=json.load(open(O+'/khoi_do.json')); O_=J['o']; GO=9; NHO=3072   # GO : bề ngang mặt vát của gờ ; NHO : cạnh ô nhỏ khi cắt tam giác (va chạm tìm nhanh)
 def hop(v):
   t=shapely.polygons(np.array(v,float).reshape(-1,3,2)); return shapely.union_all(t[shapely.area(t)>1],grid_size=.5).buffer(2,join_style='mitre').buffer(-2,join_style='mitre')
 road=hop(sum((c['r'] for c in J['cells'].values()),[])); walk=hop(sum((c['h'] for c in J['cells'].values()),[])+D['he'])
-# chỗ nối với map trường : đầu phố Chu Văn An hở một dải 65 đơn vị (va = tam giác đường và đất lấp vào) ; hai đầu Quang Trung, mặt đường của map rộng hơn nên vỉa hè dừng ở mép
-CVA=box(-2345,-836,-2143,-764); road=road.union(CVA); walk=shapely.union_all([walk,box(-2391,-836,-2345,-764),box(-2143,-836,-2099,-764)])
-QT=shapely.union_all([Polygon([(-9200,3900),(-8000,3900),(-8000,4113),(-9200,4432)]),Polygon([(-10100,854),(-8892,533),(-8892,1100),(-10100,1100)])])
+# chỗ nối với map trường : đầu phố Chu Văn An hở một dải 65 đơn vị (va = tam giác đường và đất lấp vào) 
+CVA=box(-2345,-836,-2143,-764); road=road.union(CVA); walk=shapely.union_all([walk,box(-2391,-836,-2345,-764),box(-2143,-836,-2099,-764),box(-3430,1590,-3075,1770),Polygon([(-3110,1976),(-2902,1976),(-2885,2066),(-3110,2106)])])   # hai hình cuối : vỉa hè nam, bắc Canh Nông chạy đến miệng ngõ cạnh trường
 # lòng đường đo trên ảnh khảo sát (mat_cat.json) : rộng và lệch hơn dữ liệu OSM ; phần thêm được vẽ bằng « duong »
 MC=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mat_cat.json')); LONG=[]
 for k,c in MC.items():
   if k=='ghi_chu': continue
   t=LineString(c['truc']); L,P_=[],[]
   for s in np.arange(c['tu'],min(c['den'],t.length-30)+1,60):
-    q=t.interpolate(s); a,b=t.interpolate(max(0,s-60)),t.interpolate(min(t.length,s+60)); u=np.array([b.x-a.x,b.y-a.y]); u/=np.hypot(*u); m=np.interp(s,*zip(*c['tim'])); L.append((q.x-u[1]*(m+c['long'])*39.37,q.y+u[0]*(m+c['long'])*39.37)); P_.append((q.x-u[1]*(m-c['long'])*39.37,q.y+u[0]*(m-c['long'])*39.37))
+    q=t.interpolate(s); a,b=t.interpolate(max(0,s-60)),t.interpolate(min(t.length,s+60)); u=np.array([b.x-a.x,b.y-a.y]); u/=np.hypot(*u); m=np.interp(s,*zip(*c['tim'])); w=np.interp(s,*zip(*c['long'])) if isinstance(c['long'],list) else c['long']; L.append((q.x-u[1]*(m+w)*39.37,q.y+u[0]*(m+w)*39.37)); P_.append((q.x-u[1]*(m-w)*39.37,q.y+u[0]*(m-w)*39.37))
   LONG.append(Polygon(L+P_[::-1]).buffer(0))
+  if 'he' in c:   # đoạn chưa có vỉa hè từ bảng nhà : lát từ bó vỉa vào quá mặt nhà 1 m
+    V_=[]
+    for s in np.arange(c['he'][0],c['he'][1]+1,60):
+      q=t.interpolate(s); a,b=t.interpolate(max(0,s-60)),t.interpolate(min(t.length,s+60)); u=np.array([b.x-a.x,b.y-a.y]); u/=np.hypot(*u); m=np.interp(s,*zip(*c['tim'])); V_.append([(q.x-u[1]*(m+w)*39.37,q.y+u[0]*(m+w)*39.37) for w in(np.interp(s,*zip(*c['trai']))+1,-np.interp(s,*zip(*c['phai']))-1)])
+    walk=walk.union(Polygon([v[0] for v in V_]+[v[1] for v in V_[::-1]]).buffer(0))
 road0=road; road=shapely.union_all([road,*LONG])
+# góc bo của các ngã tư trên phố đã nắn (nan_pho.py, GOC) : lấp chỗ lõm của lòng đường bằng cung tròn
+for (x,y),r in NP_.GOC:
+  for k,(i,j) in dict(SW=(-1,-1),SE=(1,-1),NW=(-1,1),NE=(1,1)).items():
+    q=(r[k] if isinstance(r,dict) else r)*39.37; z=road.intersection(box(x-900,y-900,x+900,y+900)).buffer(q,quad_segs=8).buffer(-q,quad_segs=8); road=road.union(z.intersection(box(min(x,x+i*450),min(y,y+j*450),max(x,x+i*450),max(y,y+j*450))))
 # góc phố bo tròn (goc_do.json : bó vỉa và mặt nhà đo trên ảnh, vài góc đoán) : phía nhà là vỉa hè, phía kia là lòng đường, hai đầu nối dần vào bó vỉa cũ
 def doc_goc():
   O_=[]
   for g in json.load(open(os.path.dirname(os.path.abspath(__file__))+'/goc_do.json')):
-    if 'bo_via' not in g or any(k in g['nga_tu'] for k in('Nguyễn Văn Tố','Canh Nông','Đoàn Thị Điểm')): continue   # ba ngã này phải dời cả phố, chưa sửa
+    if 'bo_via' not in g or any(k in g['nga_tu'] for k in('Nguyễn Văn Tố','Canh Nông','Đoàn Thị Điểm','Thi Sách')): continue   # các ngã này đo theo tim phố cũ : nay góc bo tính từ tim mới (nan_pho.py, GOC)
     O_.append((g['nga_tu']+' '+g['goc'],np.array(g['bo_via'],float),g.get('mat_nha') or []))
   return O_
 def noi_dau(c,bien,dai=0):   # dai : đoạn nối dài thêm khi bó vỉa cũ lệch nhiều
@@ -39,18 +48,21 @@ for ten,c,mat in doc_goc():
   road=loc(road.difference(h).union(duong_)); walk=loc(walk.union(h).difference(duong_)); GOCP.append((ten,h,LineString(mat) if len(mat) else None,l))
   thua=[q for q in getattr(walk.difference(road),'geoms',[]) if q.area<93000 and q.distance(l)<400 and q.distance(h)>5]; road=loc(shapely.union_all([road,*thua]))   # mẩu vỉa hè cũ còn sót giữa ngã tư
 # vòng xoay, dải phân cách : lỗ nhỏ của mặt đường cũng có gờ
-he0=walk.difference(road).difference(QT); he=shapely.union_all([p for p in he0.geoms if p.area>4000 and p.buffer(-14).area>500])
+he0=walk.difference(road); he=shapely.union_all([p for p in he0.geoms if p.area>4000 and p.buffer(-14).area>500])
 he=he.buffer(-6,join_style='round',quad_segs=4).buffer(6,quad_segs=4)
-bien=box(*J['bien']); via=[]
-L=shapely.line_merge(road.boundary.intersection(he.buffer(3)))
+bien=box(*J['bien']); via=[]; shapely.prepare(he)
+L=shapely.line_merge(road.boundary.intersection(he.buffer(3)).difference(box(-3080,1600,-2800,2100)))   # chỗ nối Canh Nông với map trường : gờ dừng ngay mép, không quặt theo đầu mặt đường
 for l in getattr(L,'geoms',[L]):
   if l.geom_type!='LineString' or l.length<60: continue
-  l=l.simplify(1.5); c=shapely.get_coordinates(l); k=len(c)//2; a,b=c[max(k-1,0)],c[max(k-1,0)+1]; m=(a+b)/2; d=(b-a)/np.hypot(*(b-a)); n=np.array([-d[1],d[0]])
-  if not he.contains(Point(m+n*6)): c=c[::-1]
+  l=l.simplify(1.5); c=shapely.get_coordinates(l); phieu=0
+  for a,b in zip(c,c[1:]):   # vỉa hè phải nằm bên trái : hỏi mọi đoạn, tính theo chiều dài (một đoạn ngắn ở đầu có thể sai)
+    w=np.hypot(*(b-a)); n=np.array([a[1]-b[1],b[0]-a[0]])/max(w,1e-6)*6; phieu+=w*(int(he.contains(Point((a+b)/2+n)))-int(he.contains(Point((a+b)/2-n))))
+  if phieu<0: c=c[::-1]
   via.append(c)
-mat=he.difference(road.buffer(GO,quad_segs=3)).simplify(1.5)
+mat=he.difference(road.buffer(GO,quad_segs=3)).union(walk.difference(road).intersection(box(-3083,1600,-2880,2100))).simplify(1.5)
+VUNG_NAN=box(-21700,-7300,-2900,4400)
 for e in D['da']:
-  if (e.get('ma') or '')[:2] in('QT','TH') and (v:=Polygon(e['p']).buffer(0).intersection(road.buffer(8)).area/1550)>1: print('nhà lấn đường',e['ma'],round(v),'m²')
+  if ((e.get('ma') or '')[:2] in('QT','TH') or VUNG_NAN.contains(Point(e['p'][0][:2]))) and (v:=Polygon(e['p']).buffer(0).intersection(road.buffer(8)).area/1550)>1: print('nhà lấn đường',e.get('ma') or e.get('so') or e['p'][0],round(v),'m²')
 print('gờ',len(via),'đoạn',round(sum(LineString(c).length for c in via)/39.37/1000,1),'km')
 def tri(g):
   V=[]
@@ -87,7 +99,26 @@ for ten,h,m,l in GOCP:   # dải vàng ở góc phố : theo mặt nhà, cách 1
   g=min((m.offset_curve(d*1.15*39.37) for d in(1,-1)),key=lambda g:g.distance(l)+g.centroid.distance(l)).intersection(h.buffer(-12)).simplify(1)
   for q in getattr(g,'geoms',[g]):
     if q.geom_type=='LineString' and q.length>60: w=np.round(shapely.get_coordinates(q)).astype(int).tolist(); VANG+=[[*a,*b] for a,b in zip(w,w[1:])]
-ps=[p for p in mat.geoms if p.geom_type=='Polygon' and p.area>1]; T=STRtree(ps); HE=collections.defaultdict(list); x0,y0,x1,y1=mat.bounds
+# phố lát gạch riêng (nhìn trên Street View) : [kiểu, góc phố, tam giác] ; mặt nhựa riêng từng phố : [kiểu, góc, tam giác], phủ lên mặt đường chung
+LAT=[];NHUA=[]; quaQT=shapely.union_all(LONG)
+for i,p in enumerate(J['duong']):
+  ten=J['ten'][p[0]]; c=np.array(p[2],float).reshape(-1,2); k={'Phố Nguyễn Văn Tố':'nvt','Phố Canh Nông':'cn','Phố Phạm Hồng Thái':'pht','Phố Đô Lương':'dl'}.get(ten)
+  if not k or c[:,0].max()>-2900 and k=='cn' or c[:,0].max()<-17600 and k!='pht': continue
+  for a,b in zip(c,c[1:]):
+    if np.hypot(*(b-a))<2: continue
+    v=(b-a)/np.hypot(*(b-a)); v=v if v[0]>0 else -v; goc=round(math.atan2(v[1],v[0]),4); vung=LineString([a,b]).buffer(330,cap_style='flat').union(Point(a).buffer(200)).union(Point(b).buffer(200)); nua=[(k,vung)]
+    if k=='dl': n=np.array([-v[1],v[0]]); nua=[(q,vung.intersection(Polygon([a-v*300,b+v*300,b+v*300+n*h,a-v*300+n*h] if (b-a)@v>0 else [b-v*300,a+v*300,a+v*300+n*h,b-v*300+n*h]))) for q,h in(('dl_b',400),('dl_n',-400))]
+    for q,vg in nua:
+      z=con.intersection(vg); con=con.difference(z.buffer(.01)); d=road.intersection(vg).intersection(LineString([a,b]).buffer(170)).difference(quaQT); quaQT=quaQT.union(d.buffer(.01))
+      for g,L_,cach in((z,LAT,NHO),(d,NHUA,NHO)):
+        if g.is_empty: continue
+        x0,y0,x1,y1=g.bounds
+        for ii in range(int(x0//cach),int(x1//cach)+1):
+          for jj in range(int(y0//cach),int(y1//cach)+1):
+            t_=tri(g.intersection(box(ii*cach,jj*cach,(ii+1)*cach,(jj+1)*cach)))
+            if t_: L_.append([q if L_ is LAT else k,goc,t_])
+mat=con
+ps=[p for p in getattr(mat,'geoms',[mat]) if p.geom_type=='Polygon' and p.area>1]; T=STRtree(ps); HE=collections.defaultdict(list); x0,y0,x1,y1=mat.bounds
 for i in range(int(x0//NHO),int(x1//NHO)+1):
   for j in range(int(y0//NHO),int(y1//NHO)+1):
     b=box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO); k=T.query(b,'intersects')
@@ -106,18 +137,20 @@ for c in via:
     p,q=l.interpolate(s),l.interpolate(s+4); d=np.array([q.x-p.x,q.y-p.y]); d/=np.hypot(*d)+1e-9; o=np.array([p.x-d[1]*38,p.y+d[0]*38]); P=Point(o); xa=np.array([p.x-d[1]*62,p.y+d[0]*62])
     if he.contains(P.buffer(22)) and he.contains(Point(xa)) and not len(N.query(P.buffer(46),'intersects')) and road.distance(P)>26: cay.append([round(o[0]),round(o[1]),loai if rng.random()<.8 else int(rng.integers(3)),int(rng.integers(1000))])
     s+=rng.uniform(310,420)
-TRONG=[(-6900,-8233,230)]; cay=[c for c in cay if all(np.hypot(c[0]-x,c[1]-y)>r for x,y,r in TRONG)]   # không trồng cây che cổng chùa Thiên Phúc
+TRONG=[(-6900,-8233,230)]; cay=[c for c in cay if all(np.hypot(c[0]-x,c[1]-y)>r for x,y,r in TRONG) and not(-16700<c[0]<-5700 and 1900<c[1]<3300) and not(-10500<c[0]<-8000 and 500<c[1]<4500)]   # không trồng cây che cổng chùa Thiên Phúc
 # cây thật đã khảo sát (cay/cay_pho.py) : bỏ cây tự rải ở Quang Trung và quanh cây thật ở Trần Hưng Đạo ; cây vỉa hè kéo về cách bó vỉa 1 m, tránh lòng đường
 that=[]; F=O+'/cay_pho.json'
 if os.path.exists(F):
   KB=STRtree([LineString(c) for c in via]); LK=[LineString(c) for c in via]; QTx=LineString([(-12400,-10631),(-11234,-6542),(-10417,-3240),(-9487,755),(-8992,2510)]).buffer(560,cap_style='flat')
   for x,y,m,h,t,d,san in json.load(open(F)):
     P=Point(x,y)
-    if y>700 and -11000<x<-8000 and not san: continue   # đoạn Quang Trung nằm trong map trường (v6) đã có cây sẵn
+    if y>700 and -11000<x<-8000 and not san: continue   # đoạn Quang Trung có dãy nhà v6 : đã có cây sẵn
     if not san:
       l=LK[KB.nearest(P)]; s=l.project(P); p,q=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); c=l.interpolate(s); v=np.array([q.x-p.x,q.y-p.y]); v/=np.hypot(*v)+1e-9; X,Y=c.x-v[1]*38,c.y+v[0]*38
       if math.hypot(X-x,Y-y)<180 or road.contains(P): x,y=X,Y   # xa hơn : đoạn phố thuộc map trường (không có bó vỉa ở đây) hoặc góc phố, giữ chỗ đo
+    if road.contains(P:=Point(x,y)):   # còn rơi vào lòng đường (góc phố, sân) : đưa qua bó vỉa gần nhất, cách 1 m
+      l=LK[KB.nearest(P)]; s=l.project(P); p,q=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); c=l.interpolate(s); v=np.array([q.x-p.x,q.y-p.y]); v/=np.hypot(*v)+1e-9; x,y=c.x-v[1]*38,c.y+v[0]*38
     that.append([round(x),round(y),m,h,t,d])
   XY=np.array([t[:2] for t in that]); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
 print('cây thật',len(that),'cây tự rải',len(cay),'tam giác vỉa hè',sum(map(len,HE.values()))//6)
-json.dump(dict(duong=tri(CVA)+tri(road.difference(road0)),xam=XAM,vang=VANG,dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay,that=that),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')
+json.dump(dict(duong=tri(CVA)+tri(road.difference(road0)),xam=XAM,lat=LAT,nhua=NHUA,vang=VANG,dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay,that=that),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')

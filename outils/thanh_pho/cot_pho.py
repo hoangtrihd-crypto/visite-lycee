@@ -15,7 +15,8 @@ class Pho:
   def __init__(q,k): q.c=MC[k]; q.t=LineString(q.c['truc'])
   def u(q,s): a,b=q.t.interpolate(max(0,s-40)),q.t.interpolate(min(q.t.length,s+40)); v=np.array([b.x-a.x,b.y-a.y]); return v/np.hypot(*v)
   def diem(q,s,o): p=q.t.interpolate(s);u=q.u(s); return p.x-u[1]*o*M,p.y+u[0]*o*M      # o : mét, dương = bên trái
-  def go(q,s,b): return noi(q.c['tim'],s)+b*q.c['long']
+  def go(q,s,b): return noi(q.c['tim'],s)+b*q.nua(s)
+  def nua(q,s): return noi(q.c['long'],s) if isinstance(q.c['long'],list) else q.c['long']
   def nha(q,s,b): return noi(q.c['tim'],s)+b*noi(q.c['trai' if b>0 else 'phai'],s)
   def ra(q,s,b): u=q.u(s); return (u[1]*b,-u[0]*b)      # hướng từ vỉa hè bên b ra lòng đường
 QT,TH=Pho('QT'),Pho('THD'); C=[]; R=[]; TEN={}
@@ -78,7 +79,7 @@ def o_son(m,s0,s1,a,b):      # hình bình hành : dọc phố s0 → s1 (đơn 
   n=max(1,math.ceil((s1-s0)/160))
   for i in range(n):
     u,v=s0+(s1-s0)*i/n,s0+(s1-s0)*(i+1)/n; f=lambda s,o:QT.diem(s,noi(QT.c['tim'],s)+o); SON[m].append([round(w,1) for q in(f(u,a),f(v,a),f(v,b),f(u,b)) for w in q])
-W=QT.c['long']; NGA=[(3880,4520),(7430,7880)]; QUA=[810,3900,4500,7440,7870]; DAU,CUOI=900,11640      # hai ngã tư ; vạch sang đường
+W=QT.nua(0); NGA=[(3880,4520),(7430,7880),(13330,13790)]; QUA=[810,3900,4500,7440,7870,13800]; DAU,CUOI=900,14700      # ba ngã tư ; vạch sang đường (phía bắc ngã Nguyễn Văn Tố : nhìn thấy trên Street View) ; sau 11640 vạch mép và tim ĐOÁN, như đoạn dưới
 for a,b in zip([DAU]+[e for _,e in NGA],[e for e,_ in NGA]+[CUOI]):
   for q in(1,-1): x=sorted((q*(W-.4),q*(W-.55))); o_son('t',a,b,*x)
 o_son('t',7430,7880,-(W-.4),-(W-.55))      # Đô Lương chỉ có ở phía tây
@@ -92,12 +93,23 @@ while s<CUOI-60:
 for c,a,b in((3330,-W+.7,W-.7),(5420,.25,W-.7)):      # ô vạch ngang giảm tốc trước số 29 và 38
   for i in range(6): o_son('v',c+i*32,c+i*32+5,a,b)
   for o in(a,b-.12): o_son('v',c,c+165,o,o+.12)
+# vạch sang đường đầu Nguyễn Văn Tố, Canh Nông (nhìn trên Street View, vệ tinh) ; phố nhỏ ở đây không có vạch tim, vạch mép
+sys.path.insert(0,G); import nan_pho as NP_
+for ma,T_,x in(('nvt',NP_.NVT,-9270),('cnt',NP_.CNT,-8790)):
+  y=float(NP_.I(x,T_)); y2=float(NP_.I(x+50,T_)); u=np.array([50,y2-y]); u/=np.hypot(*u); n=np.array([-u[1],u[0]]); w=float(NP_.I(x,[(e[0],e[1]) for e in NP_.MAT[ma]])); o=-w+.45
+  while o+.4<w-.3: SON['t'].append([round(float(v),1) for a,b in((-55,o),(55,o),(55,o+.4),(-55,o+.4)) for v in np.array([x,y])+u*a+n*b*M]); o+=.95
 print('HBT',[(C[i][1],C[i][2]) for i in H])
 # vạch mép trắng uốn theo bó vỉa ở ngã tư Trần Hưng Đạo
 for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'goc_do.json'))):
   if g.get('nga_tu')=='Quang Trung x Trần Hưng Đạo' and g['goc'] in('NE','NW'):
     l=LineString(g['bo_via']).segmentize(24); l=LineString([l.interpolate(i*24) for i in range(int(l.length//24)+1)]); nha=Point(g['mat_nha'][len(g['mat_nha'])//2]); a,b=[max((l.offset_curve(q*d*39.37) for q in(1,-1)),key=lambda k:k.distance(nha)) for d in(.4,.55)]
     P=[[k.interpolate(i/30,normalized=True).coords[0] for i in range(31)] for k in(a,b)]; SON['t']+=[[round(w,1) for q in(P[0][i],P[0][i+1],P[1][i+1],P[1][i]) for w in q] for i in range(30)]
+# cột, biển ở góc phố bo tròn : còn rơi vào lòng đường thì đưa qua bó vỉa gần nhất, cách 0,55 m
+from shapely import STRtree
+_v=json.load(open(TP+'/via.json')); _L=[LineString(np.array(c,float).reshape(-1,2)) for c in _v['bo']]; _T=STRtree(_L)
+for c in C:
+  P_=Point(c[1:3]); l=_L[_T.nearest(P_)]; s=l.project(P_); a,b=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); q=l.interpolate(s); v=np.array([b.x-a.x,b.y-a.y]); v/=np.hypot(*v)+1e-9
+  if (v[0]*(P_.y-q.y)-v[1]*(P_.x-q.x))<0 and 2<l.distance(P_)<120: c[1],c[2]=round(q.x-v[1]*21.6),round(q.y+v[0]*21.6)      # vỉa hè nằm bên trái đường gờ
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))

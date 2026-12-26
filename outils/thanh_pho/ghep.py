@@ -7,6 +7,7 @@ from scipy.interpolate import RBFInterpolator
 from scipy.spatial import HalfspaceIntersection,ConvexHull
 from scipy.optimize import linprog
 from pyproj import Transformer
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_
 import pyarrow.parquet as pq,shapely.ops
 REPO,O=sys.argv[1:3]; D='/home/user/hd/data/'; os.makedirs(O,exist_ok=True)
 B=pickle.load(open(D+'built2.pkl','rb')); U_=39.37
@@ -51,11 +52,11 @@ dens=lambda g,s:shapely.segmentize(g,s)
 # ---- map trường
 R=REPO+'/v14/'; m=json.load(open(R+'map.json')); bb=base64.b64decode(open(R+'map.txt').read()); C=m['collision']
 I=np.frombuffer(bb,np.float32,C['count']*7,C['offset']).reshape(-1,7); NP=np.frombuffer(bb,np.int32,C['count']*7,C['offset']).reshape(-1,7)[:,6]
-PL=np.frombuffer(bb,np.float32,C['planes']*4,C['planeOffset']).reshape(-1,4).copy(); ST=np.r_[0,np.cumsum(NP)]; I=I.copy(); I0=I[:,:6].copy(); LUI=set(DOI['khoi'])
+PL=np.frombuffer(bb,np.float32,C['planes']*4,C['planeOffset']).reshape(-1,4).copy(); ST=np.r_[0,np.cumsum(NP)]; I=I.copy(); I0=I[:,:6].copy(); LUI=set(DOI['khoi']); DN={}
 for i in LUI:   # khối của dãy nhà v6 : quay + dời
-  c=lui([(I0[i,x],I0[i,y]) for x in(0,3) for y in(1,4)]); I[i,[0,1]]=c.min(0); I[i,[3,4]]=c.max(0); P=PL[ST[i]:ST[i+1]]
-  nx,ny=cq*P[:,0]-sq*P[:,1],sq*P[:,0]+cq*P[:,1]; P[:,0],P[:,1]=nx,ny; P[:,3]+=nx*(tx-cq*gx+sq*gy)+ny*(ty-sq*gx-cq*gy)
-land=[];wat=[]
+  c=lui([(I0[i,x],I0[i,y]) for x in(0,3) for y in(1,4)]); dn=np.subtract(NP_.dich(*((c.min(0)+c.max(0))/2)),(c.min(0)+c.max(0))/2); c=c+dn; DN[i]=dn; I[i,[0,1]]=c.min(0); I[i,[3,4]]=c.max(0); P=PL[ST[i]:ST[i+1]]
+  nx,ny=cq*P[:,0]-sq*P[:,1],sq*P[:,0]+cq*P[:,1]; P[:,0],P[:,1]=nx,ny; P[:,3]+=nx*(tx-cq*gx+sq*gy+dn[0])+ny*(ty-sq*gx-cq*gy+dn[1])
+land=[];landD=[];wat=[]   # landD : dãy nhà v6 đã dời và nắn (mặt đất, đường, vỉa hè ở đó do ghep + via làm)
 DECO=[(-14184,-13840,1260,2410),(-6430,-5320,3512,3765),(-7170,-6060,-122,130)]   # phố ngang giả ở đầu NVT, QT : bỏ
 def indeco(c): return any(c[0]>a and c[0]<b and c[1]>d and c[1]<e for a,b,d,e in DECO)
 for gi,g in enumerate(m['groups']):
@@ -67,18 +68,19 @@ for gi,g in enumerate(m['groups']):
   dd=np.array([indeco(a.mean(0)) for a in q]); mv=np.zeros(len(q),bool); rr=DOI['tam'].get(str(gi),[])
   for t0,n in zip(rr[::2],rr[1::2]): mv[t0:t0+n]=1
   q=np.where(mv[:,None,None],lui(q),q)
-  for a,zz,de in zip(q[k],z[k],dd[k]):
+  for i_ in np.nonzero(mv)[0]: q[i_]=[NP_.dich(*v) for v in q[i_]]
+  for a,zz,de,dm in zip(q[k],z[k],dd[k],mv[k]):
     if g['tex']=='R4_WATER': wat.append(Polygon(a))
-    elif zz.max()>=15 and not de: land.append(Polygon(a))
+    elif zz.max()>=15 and not de and not(dm and g['tex'] in('PAVEMENT001','SOL_CARROUGE','OPT_CUGROUNDA','SILO2_WET1B','SOL_HEXGRIS')): (landD if dm else land).append(Polygon(a))
 mapland=shapely.union_all(land,grid_size=.25).buffer(60,join_style='mitre').buffer(-60,join_style='mitre').difference(shapely.union_all([box(-3526,1904,-3072,3392),box(-3072,1984,-2872,3392),box(-3240,1535,-3072,1690),box(-2960,3085,-1820,3392)])); wat=shapely.union_all(wat,grid_size=.25)
 print('mapland',mapland.bounds,mapland.area/1e6)
 HO=json.load(open(REPO+'/v31/ho/ho.json')); lake=Polygon([p[:2] for p in HO['nuoc']]).buffer(0); dat=shapely.union_all([Polygon([p[:2] for p in q]).buffer(0) for q in HO['dat']])
 L_=shapely.union_all([lake,wat]).buffer(4).buffer(-4).difference(shapely.union_all([dat,mapland]))
-TRUONG=shapely.union_all([box(-3425,-830,1100,1690),box(-2872,1690,1100,3392)]); mask=shapely.union_all([mapland,TRUONG])
+TRUONG=shapely.union_all([box(-3425,-830,1100,1690),box(-2872,1690,1100,3392)]); mask=shapely.union_all([mapland,TRUONG]); maskN=shapely.union_all([mask,shapely.union_all(landD,grid_size=.25).buffer(60,join_style='mitre').buffer(-60,join_style='mitre')])
 # ---- đường
 zone=shapely.transform(dens(B['zone'],30),Hm).buffer(0)
-rs=[]; cnW=lui((-3072,1836)); CNL=LineString([(-3000,1836),(-3072,1836),tuple(cnE),tuple(cnW),tuple(lui((-3400,1836)))])
-rs.append((CNL,296.,dict(n='Phố Canh Nông',c='residential',w=296/U_,one=False)))   # đoạn từ ngõ đến Hai Bà Trưng : thẳng, đúng bề rộng của map
+rs=[]; CNL=[LineString(NP_.CNT),LineString([*NP_.CND,(-3000,1836)])]
+rs+=[(l,w,dict(n='Phố Canh Nông',c='residential',w=w/U_,one=True)) for l,w in zip(CNL,(240.,242.))]   # từ ngõ đến Quang Trung : theo số đo (nan_pho.py)
 # Hai Bà Trưng, đoạn Thị Sách → Trần Hưng Đạo : trục OSM lệch tới 5 m, dời các nút về giữa hai dãy mặt tiền đo trên Street View (hai_ba_trung/sv_pho.py), các phố ngang đi theo
 SUA=[((-6253,-5535),(-6379,-5686)),((-6315,-6859),(-6502,-6678)),((-6694,-8883),(-6767,-8874)),((-7032,-11743),(-7085,-11743)),
   ((-12292,-10661),(-12383,-10571)),((-11163,-6624),(-11234,-6542)),
@@ -88,9 +90,13 @@ def sua(c):
   c=c.copy()
   for a,b in SUA: c[np.hypot(*(c-np.array(a)).T)<25]=b
   return c
+NUT_=[]   # nút đầu phố đã nắn : [cũ, mới], để các phố khác nối vào đi theo
+def nan(l,ten):
+  c=shapely.get_coordinates(dens(l,300)); d=np.array([NP_.tim(ten,*p) for p in c]); NUT_.extend((tuple(c[i]),tuple(c[i]+d[i])) for i in range(len(c)) if np.hypot(*d[i])>1 and any(np.hypot(*(c[i]-v))<1 for v in shapely.get_coordinates(l))); return LineString(c+d).simplify(1.5)
 for r in B['roads']:
   l=tr(dens(r['l'],12)); l=shapely.transform(l.simplify(4),sua)
-  if r['n']=='Phố Canh Nông': l=l.difference(box(-6400,1000,-2900,3300))
+  if r['n']=='Phố Canh Nông': l=l.difference(box(-9200,1000,-2900,3300))
+  if r['n'] in NP_.PHO_NAN and l.geom_type=='LineString' and not l.is_empty: l=nan(l,r['n'])
   if l.is_empty: continue
   if r['n']=='Đường Thanh Niên':   # hai làn đông, tây nhập vào con phố một làn của map
     def nhap(c):
@@ -102,8 +108,34 @@ for r in B['roads']:
     l=shapely.transform(dens(l,300),nhap)
   if 'Trần Hưng Đạo' in (r['n'] or '') and l.intersects(box(-21700,-14500,-1000,-6400)): r=dict(r,w=10.4)   # mặt đường 10,4 m, đo trên ảnh vệ tinh (tran_hung_dao.mjs)
   rs.append((l,float(r['w'])*U_,r))
-surf=shapely.union_all([l.buffer(w/2,quad_segs=4) for l,w,_ in rs]).intersection(zone)
-wk=shapely.union_all([l.buffer(w/2+(104 if r['n']=='Phố Canh Nông' else 100 if r['c'] not in('residential','living_street','unclassified') else 45),quad_segs=4) for l,w,r in rs]).intersection(zone)
+def theo_nut(c,n):   # đầu phố khác nối vào phố vừa nắn
+  c=c.copy()
+  for i in(0,-1):
+    for u,v in NUT_:
+      if np.hypot(*(c[i]-u))<30: c[i]=v; break
+  return c
+rs=[(l if r['n'] in NP_.PHO_NAN or r['n'] in('Phố Quang Trung','Phố Canh Nông') or l.geom_type!='LineString' else shapely.transform(l,lambda c:theo_nut(c,r['n'])),w,r) for l,w,r in rs]
+# phố đã đo : lòng đường và vỉa hè theo bảng bề rộng (nan_pho.py), hai bên không đều nhau ; chỗ ngoài bảng giữ bề rộng của OSM
+def cat_dai(l,n,kieu):
+  if n=='Phố Canh Nông': ma,tr=('cnt' if l.centroid.x<-5607 else 'cnd'),0
+  else: ma,tr=NP_.TEN[n]
+  c=shapely.get_coordinates(dens(l,60)); v=c[:,tr]; lo,hi=NP_.MAT[ma][0][0],NP_.MAT[ma][-1][0]; trong=(v>=lo-1)&(v<=hi+1)&(np.abs(c[:,0]+9000)<10000)&(c[:,0]<-2160) if ma not in('pht','dl') else np.ones(len(c),bool)
+  if ma in('nvt','hbt','dtd','ts') : trong&=(c[:,1]>-2300 if ma!='ts' else c[:,0]<-2450)
+  o=[];g=[];j=0
+  while j<len(c):
+    k=j
+    while k+1<len(c) and trong[k+1]==trong[j]: k+=1
+    e=c[j:k+1] if not trong[j] else c[max(j,0):k+1]
+    if trong[j] and len(e)>1: a,b=NP_.dai(e,ma,tr,kieu); o.append(shapely.union_all([Polygon([a[i],a[i+1],b[i+1],b[i]]).convex_hull for i in range(len(a)-1)]))
+    if not trong[j]: e=c[max(j-1,0):k+2]; g.append(LineString(e) if len(e)>1 else Point(e[0]))
+    j=k+1
+  return o,g
+def do_rong(l,w,r,them):
+  if r['n']=='Phố Canh Nông' and l.centroid.x<-3000 or r['n'] in NP_.TEN and (r['n']!='Phố Thi Sách' or l.centroid.x<-2500):
+    o,g=cat_dai(l,r['n'],1 if them else 0); u=shapely.union_all([*o,*(x.buffer(w/2+them,quad_segs=4) for x in g)]); return shapely.union_all([u.buffer(1).buffer(-1),*( [Point(p).buffer(w/2,quad_segs=4) for p in(l.coords[0],l.coords[-1])] if not them else [])])
+  return l.buffer(w/2+them,quad_segs=4)
+surf=shapely.union_all([do_rong(l,w,r,0) for l,w,r in rs]).intersection(zone)
+wk=shapely.union_all([do_rong(l,w,r,100 if r['c'] not in('residential','living_street','unclassified') else 45) for l,w,r in rs]).intersection(zone)
 # ---- sông hồ khác
 w=[shapely.from_wkb(x) for x in pq.read_table(D+'water.parquet',columns=['geometry'])['geometry'].to_pylist()]
 w=[g for g in w if g.geom_type.endswith('Polygon') and g.area<.01]
@@ -112,7 +144,7 @@ w=[g for g in w if g.intersects(zone) and g.intersection(lake).area<.3*g.area an
 song=shapely.union_all(w).intersection(zone).simplify(12).difference(shapely.union_all([mask.buffer(200),lake.buffer(300),dat.buffer(300)]))
 nuoc=shapely.union_all([song,L_])
 # ---- nhà
-blk=[];st=collections.Counter(); sp=surf; shapely.prepare(sp); shapely.prepare(mask); shapely.prepare(nuoc); shapely.prepare(zone)
+blk=[];st=collections.Counter(); sp=surf; shapely.prepare(sp); shapely.prepare(mask); shapely.prepare(maskN); shapely.prepare(nuoc); shapely.prepare(zone)
 C0=np.array([[q['x'],q['y']] for q in B['out']]); A0=np.array([q['a'] for q in B['out']]); e=np.stack([np.cos(A0),np.sin(A0)],1); f=np.stack([-e[:,1],e[:,0]],1)
 c0=Hm(C0); ex=(Hm(C0+e*2)-Hm(C0-e*2))/4; fy=(Hm(C0+f*2)-Hm(C0-f*2))/4
 det=ex[:,0]*fy[:,1]-ex[:,1]*fy[:,0]; print('det',np.percentile(det/U_**2,[0,1,5,50,99,100])); assert det.min()>0
@@ -121,18 +153,37 @@ def rect(x,y,w,d,a):
 reg=json.load(open(D+'ma.json')) if os.path.exists(D+'ma.json') else None
 AL='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 def code(s): v=int(hashlib.sha1(s.encode()).hexdigest(),16); return ''.join(AL[(v>>(5*i))&31] for i in range(6))
-Qs=[]
+Qs=[]; TH0=[]
+for i,q in enumerate(B['out']): n=np.hypot(*ex[i]); TH0.append([*NP_.dich(*c0[i]),q['w']*n,q['d']*det[i]/n,math.atan2(ex[i,1],ex[i,0])])
+# nhà khối dọc các phố đã đo : xoay song song với phố, đưa mặt tiền về đúng khoảng cách đo được (nhà hàng đầu, dời không quá 4 m)
+R0=[rect(*t) for t in TH0]; T0=STRtree(R0); SNAP=[]
+for l,w,r in rs:
+  if r['n'] not in NP_.TEN or r['n']=='Phố Hai Bà Trưng' or l.bounds[0]>-2600: continue
+  ma,tr=NP_.TEN[r['n']]; c=shapely.get_coordinates(dens(l,60)); c=c if c[-1][tr]>c[0][tr] else c[::-1]; L0=LineString(c)
+  for i in T0.query(L0.buffer(600),'intersects'):
+    x,y,wd,dp,a=TH0[i]; s0=L0.project(Point(x,y))
+    if not 60<s0<L0.length-60: continue
+    A,B_=[np.array(L0.interpolate(s0+d).coords[0]) for d in(-60,60)]; t=(B_-A)/np.hypot(*(B_-A)); nn=np.array([-t[1],t[0]]); P=np.array(L0.interpolate(s0).coords[0]); h=1 if (np.array([x,y])-P)@nn>0 else -1
+    ph=math.atan2(t[1],t[0]); da=(ph-a+math.pi/4)%(math.pi/2)-math.pi/4; a2=a+da if abs(da)<.26 else a
+    if P[tr]<NP_.MAT[ma][0][0]-1 and ma!='dl' and ma!='pht': continue
+    muc=np.interp(P[tr],[e[0] for e in NP_.MAT[ma]],[e[3 if h>0 else 4] for e in NP_.MAT[ma]])*U_; g=rect(x,y,wd,dp,a2); truoc=((shapely.get_coordinates(g)-P)@nn*h).min(); D_=muc-truoc
+    if abs(D_)>158: continue
+    if D_<-20:   # kéo ra phía phố : chỉ khi không có nhà nào đứng trước
+      dai_=g.exterior.coords; st_=shapely.union_all([g,rect(x+nn[0]*h*D_,y+nn[1]*h*D_,wd,dp,a2)]).convex_hull.difference(g.buffer(3))
+      if any(k!=i and st_.intersection(R0[k]).area>.15*st_.area for k in T0.query(st_,'intersects')): continue
+    if not any(k==i for k,*_ in SNAP): SNAP.append((i,D_/U_,r['n'])); TH0[i]=[x+nn[0]*h*D_,y+nn[1]*h*D_,wd,dp,a2]
+for ten in sorted({s[2] for s in SNAP}): v=np.abs([s[1] for s in SNAP if s[2]==ten]); print('nhà khối theo mặt phố',ten,len(v),'nhà, dời trung vị %.1f m, lớn nhất %.1f m'%(np.median(v),v.max()))
 for i,q in enumerate(B['out']):
-  n=np.hypot(*ex[i]); wd,dp=q['w']*n,q['d']*det[i]/n; a=math.atan2(ex[i,1],ex[i,0]); x,y=c0[i]
+  x,y,wd,dp,a=TH0[i]
   g=rect(x,y,wd,dp,a)
-  if mask.intersection(g).area>.04*g.area: st['trong map']+=1; continue
+  if maskN.intersection(g).area>.04*g.area: st['trong map']+=1; continue
   if nuoc.intersection(g).area>.5*g.area: st['nuoc']+=1; continue
   for _ in range(14):
     it=sp.intersection(g)
     if it.area<.02*g.area: break
     v=np.array([x,y])-np.array(it.centroid.coords[0]); v/=np.hypot(*v)+1e-6; x+=v[0]*10; y+=v[1]*10; wd*=.96; dp*=.96; g=rect(x,y,wd,dp,a)
   else: st['tren duong']+=1; continue
-  if mask.intersection(g).area>.04*g.area: continue
+  if maskN.intersection(g).area>.04*g.area: continue
   s=q['id'] or f"suy:{q['x']:.0f}:{q['y']:.0f}"
   blk.append([round(x),round(y),round(wd),round(dp),round(a,3),round(q['h']*U_),int(hashlib.sha1(s.encode()).hexdigest()[:4],16),code(s)]); Qs.append(g)
 print('nhà',len(blk),st)
@@ -183,10 +234,11 @@ for i in range(C['count']):
   if cx>1100: continue
   if indeco(((I0[i,0]+I0[i,3])/2,(I0[i,1]+I0[i,4])/2)): continue
   P=PL[ST[i]:ST[i+1]]
-  hs=np.c_[P[:,:3],-(P[:,3]-1)]     # thu vào 1 đơn vị
+  hs=np.c_[P[:,:3],-(P[:,3]-(4 if i in LUI else 1))]     # thu vào 1 đơn vị ; nhà đã nắn : 4, và từng góc đi theo hình vẽ
   r=linprog([0,0,0,-1],A_ub=np.c_[P[:,:3],np.ones(len(P))],b_ub=P[:,3]-1,bounds=[(None,None)]*3+[(0,None)])
   if r.status or r.x[3]<8: continue
   V=HalfspaceIntersection(hs,r.x[:3]).intersections; h=ConvexHull(V)
+  if i in LUI: V[:,:2]=[NP_.dich(*(v-DN[i])) for v in V[:,:2]]; V[:,2]+=NP_.NAN['z']
   for sx,eq in zip(h.simplices,h.equations):
     if eq[2]<-.9: continue
     t=V[sx]; 
@@ -194,7 +246,7 @@ for i in range(C['count']):
     lung.append(np.round(t,1).ravel().tolist()+[int(cx//240+cy//240)%10])
 names=sorted({r['n'] for *_,r in rs if r['n']}); ni={n:i for i,n in enumerate(names)}
 duong=[[ni[r['n']],round(w/2),np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist()] for l,w,r in rs if r['n']]
-vach=[np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist() for l0,w,r in rs if not r['one'] and w>220 for l in getattr(l0.difference(mask),'geoms',[l0.difference(mask)]) if l.length>300]
+vach=[np.round(shapely.get_coordinates(l)).astype(int).ravel().tolist() for l0,w,r in rs if not r['one'] and w>220 and r['n'] not in NP_.TEN for l in getattr(l0.difference(mask),'geoms',[l0.difference(mask)]) if l.length>300]
 SAN=[(-3526,1984,-2872,3392),(-3526,1690,-3072,1984),(-3526,-900,-3205,1690),(-3240,1545,-3072,1690),(-3240,-900,-3072,-112)]
 IN=lambda E:[np.round(e).astype(int).tolist() for e in E]
 J=dict(o=O_,cells=cells,bo=IN(bo),chan=IN(chan),rao=rao,lung=lung,ten=names,duong=duong,vach=vach,san=SAN,bien=[round(v) for v in zone.bounds])

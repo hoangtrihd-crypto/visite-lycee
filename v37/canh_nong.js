@@ -11,8 +11,12 @@ export function langTru({ p, z: [z0, z1] }) {
     return [lo, hi, [...mat, [1, 0, 0, hi[0]], [-1, 0, 0, -lo[0]], [0, 1, 0, hi[1]], [0, -1, 0, -lo[1]], [0, 0, 1, z1], [0, 0, -1, -z0]]];
 }
 
-export async function taiCanhNong() {
+// nan(x, y) : phần dời [đông, bắc] theo số đo của phố (outils/thanh_pho/nan_pho.py) ; dz : hạ xuống cho khớp vỉa hè chung ; tấm vỉa hè cũ vẽ kèm dãy nhà (cao 32) bỏ, via.py lát lại
+export async function taiCanhNong(nan = () => [0, 0], dz = 0) {
   const [J, bin, tex, sang] = await Promise.all([fetch('tp/canh_nong.json').then(r => r.json()), fetch('tp/canh_nong.bin').then(r => r.arrayBuffer()), anh('tp/canh_nong_tex.webp'), anh('tp/canh_nong_sang.webp')]);
+  for (const g of J.nhom) { const p = new Float32Array(bin, g.o, g.n * 3); for (let t = 0; t < p.length; t += 9) { if (Math.max(p[t + 1], p[t + 4], p[t + 7]) < 33) { p.fill(0, t, t + 9); p[t + 1] = p[t + 4] = p[t + 7] = -50; for (const j of [0, 3, 6]) { p[t + j] = -4300; p[t + j + 2] = -2060; } continue; } for (let i = t; i < t + 9; i += 3) { const [a, b] = nan(p[i], -p[i + 2]); p[i] += a; p[i + 1] += dz; p[i + 2] -= b; } } }
+  J.khoi = J.khoi.filter(k => k.z[1] > 33);
+  for (const k of J.khoi) { k.p = k.p.map(([x, y]) => { const [a, b] = nan(x, y); return [x + a, y + b]; }); k.z = [k.z[0], k.z[1] + dz]; }
   const khoi = J.khoi.map(langTru);
   return { J, bin, tex, sang, khoi, bo: new Set(J.bo) };
 }

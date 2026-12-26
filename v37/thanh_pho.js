@@ -27,20 +27,31 @@ export const boVe = (tex, pos, i) => tex === 'R7_GRASS' || BO_VE.some(([x0, x1, 
 // dãy nhà phía tây (Canh Nông → Quang Trung → Nguyễn Văn Tố, dựng từ v6) từng đặt nhầm ngay sau cái ngõ : lùi về đúng chỗ thật,
 // sau Hai Bà Trưng (tp/doi.json do outils/thanh_pho/doi.py làm ra : tam giác, khối va chạm, tâm cây phải dời)
 export async function taiDoi() { const r = await fetch('tp/doi.json'); if (!r.ok) throw new Error('doi.json : ' + r.status); return r.json(); }
-export function phepDoi({ goc: [gx, gy], toi: [tx, ty], quay }) {
-  const c = Math.cos(quay * Math.PI / 180), s = Math.sin(quay * Math.PI / 180);
-  return { c, s, toi: (x, y) => [tx + c * (x - gx) - s * (y - gy), ty + s * (x - gx) + c * (y - gy)], ve: (x, y) => [gx + c * (x - tx) + s * (y - ty), gy - s * (x - tx) + c * (y - ty)] };
+// nắn theo số đo (outils/thanh_pho/nan_pho.py) : N.c tim cũ, N.m mặt cắt cũ [mặt nhà nam, bó vỉa nam, bó vỉa bắc, mặt nhà bắc], N.b mặt cắt mới theo x ; trả về phần dời bắc nam ở (x, y)
+const noiB = (x, T, j) => { if (x <= T[0][0]) return T[0][j]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const a = T[i - 1], b = T[i]; return a[j] + (b[j] - a[j]) * (x - a[0]) / (b[0] - a[0]); } return T[T.length - 1][j]; };
+export function nanDoi(N, x, y) {
+  if (!N || x > -3072 || x < N.dau[0]) return 0;
+  const d = y - noiB(x, N.c, 1), q = [1, 2, 3, 4].map(j => noiB(x, N.b, j)), m = N.m, kep = v => Math.min(1, Math.max(0, v)), k = kep((N.f[1] - Math.abs(d)) / (N.f[1] - N.f[0])) * kep((x - N.dau[0]) / (N.dau[1] - N.dau[0]));
+  if (d <= m[0]) return k * (q[0] - m[0]); if (d >= m[3]) return k * (q[3] - m[3]);
+  const i = d < m[1] ? 0 : d < m[2] ? 1 : 2; return k * (q[i] + (q[i + 1] - q[i]) * (d - m[i]) / (m[i + 1] - m[i]) - d);
+}
+const DAT_V6 = new Set(['PAVEMENT001', 'SOL_CARROUGE', 'OPT_CUGROUNDA', 'SILO2_WET1B', 'SOL_HEXGRIS']);   // mặt đường, vỉa hè v6 : bỏ, thành phố vẽ lại theo số đo
+export function phepDoi({ goc: [gx, gy], toi: [tx, ty], quay, nan }) {
+  const c = Math.cos(quay * Math.PI / 180), s = Math.sin(quay * Math.PI / 180), lui = (x, y) => [tx + c * (x - gx) - s * (y - gy), ty + s * (x - gx) + c * (y - gy)];
+  return { c, s, lui, toi: (x, y) => { const p = lui(x, y); p[1] += nanDoi(nan, p[0], p[1]); return p; }, ve: (x, y) => [gx + c * (x - tx) + s * (y - ty), gy - s * (x - tx) + c * (y - ty)] };
 }
 // dời hình vẽ ngay trong dữ liệu map vừa tải (cái gì phải bỏ thì bỏ trước, theo toạ độ cũ) ; trả về g → tam giác đã dời ?
 export function doiHinh(DOI, meta, buf) {
-  const F = phepDoi(DOI), da = new Map();
+  const F = phepDoi(DOI), da = new Map(), dz = DOI.nan?.z || 0;
   for (const [gi, r] of Object.entries(DOI.tam)) {
     const g = meta.groups[gi], n = g.count, pos = new Float32Array(buf, g.offset, n * 3), nor = new Int8Array(buf, g.offset + 20 * n, n * 4), dau = new Uint8Array(n / 3); da.set(g, dau);
+    // cây, cột (nhóm có lod) : dời nguyên cả cái theo tâm, không nắn từng đỉnh
+    const tam = t => { let k = 0; for (const [i, m] of g.runs) { if (t < k + m) { const c = meta.lodc[i], p = F.lui(c[0], -c[2]); return nanDoi(DOI.nan, p[0], p[1]); } k += m; } return 0; };
     for (let q = 0; q < r.length; q += 2) for (let t = r[q]; t < r[q] + r[q + 1]; t++) {
-      if (!g.model && boVe(g.tex, pos, t * 9)) { dau[t] = 2; continue; }
-      dau[t] = 1;
+      if (!g.model && (boVe(g.tex, pos, t * 9) || DAT_V6.has(g.tex) && Math.max(pos[t * 9 + 1], pos[t * 9 + 4], pos[t * 9 + 7]) < 34)) { dau[t] = 2; continue; }
+      dau[t] = 1; const rieng = g.lod ? tam(t) : null;
       for (let v = t * 3; v < t * 3 + 3; v++) {
-        const [x, y] = F.toi(pos[v * 3], -pos[v * 3 + 2]); pos[v * 3] = x; pos[v * 3 + 2] = -y;
+        const p = rieng === null ? F.toi(pos[v * 3], -pos[v * 3 + 2]) : F.lui(pos[v * 3], -pos[v * 3 + 2]); pos[v * 3] = p[0]; pos[v * 3 + 1] += dz; pos[v * 3 + 2] = -p[1] - (rieng || 0);
         const a = nor[v * 4], b = -nor[v * 4 + 2]; nor[v * 4] = Math.round(F.c * a - F.s * b); nor[v * 4 + 2] = -Math.round(F.s * a + F.c * b);
       }
     }
@@ -49,12 +60,14 @@ export function doiHinh(DOI, meta, buf) {
   return da;
 }
 export function doiKhoi(DOI, bInfo, bInfoI, bStart, planes) {
-  const F = phepDoi(DOI), [ox, oy] = F.toi(0, 0);
+  const F = phepDoi(DOI), [ox, oy] = F.lui(0, 0);
   for (const i of DOI.khoi) {
     const b = i * 7; if (bInfo[b] > bInfo[b + 3]) continue;   // đã bỏ
-    const q = [[0, 1], [3, 1], [3, 4], [0, 4]].map(([k, l]) => F.toi(bInfo[b + k], bInfo[b + l])), X = q.map(e => e[0]), Y = q.map(e => e[1]);
-    bInfo[b] = Math.min(...X); bInfo[b + 3] = Math.max(...X); bInfo[b + 1] = Math.min(...Y); bInfo[b + 4] = Math.max(...Y);
-    for (let j = bStart[i]; j < bStart[i] + bInfoI[b + 6]; j++) { const nx = planes[j * 4], ny = planes[j * 4 + 1], u = F.c * nx - F.s * ny, v = F.s * nx + F.c * ny; planes[j * 4] = u; planes[j * 4 + 1] = v; planes[j * 4 + 3] += u * ox + v * oy; }
+    if (bInfo[b + 5] < 33.5) { bInfo[b] = 1e9; bInfo[b + 3] = -1e9; continue; }   // sàn đường, vỉa hè v6
+    const tc = F.lui((bInfo[b] + bInfo[b + 3]) / 2, (bInfo[b + 1] + bInfo[b + 4]) / 2), dy = nanDoi(DOI.nan, tc[0], tc[1]), dz = DOI.nan?.z || 0;
+    const q = [[0, 1], [3, 1], [3, 4], [0, 4]].map(([k, l]) => F.lui(bInfo[b + k], bInfo[b + l])), X = q.map(e => e[0]), Y = q.map(e => e[1]);
+    bInfo[b] = Math.min(...X); bInfo[b + 3] = Math.max(...X); bInfo[b + 1] = Math.min(...Y) + dy; bInfo[b + 4] = Math.max(...Y) + dy; bInfo[b + 2] += dz; bInfo[b + 5] += dz;
+    for (let j = bStart[i]; j < bStart[i] + bInfoI[b + 6]; j++) { const nx = planes[j * 4], ny = planes[j * 4 + 1], u = F.c * nx - F.s * ny, v = F.s * nx + F.c * ny; planes[j * 4] = u; planes[j * 4 + 1] = v; planes[j * 4 + 3] += u * ox + v * (oy + dy) + planes[j * 4 + 2] * dz; }
   }
 }
 export const boCham = (b, i) => BO_CHAM.some(h => h.every((v, k) => Math.abs(b[i * 7 + k] - v) < 1.2));
@@ -103,7 +116,7 @@ function datCong(e, N, bo) {
 }
 
 export async function taiThanhPho() {
-  const [r, V, COT, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCot().catch(e => { console.warn('cột', e); return null; }), taiCanhNong(), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+  const [r, V, COT, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCot().catch(e => { console.warn('cột', e); return null; }), taiDoi().then(D => taiCanhNong((x, y) => { const [y0, s, k, max, x0, x1] = D.nan.dong, g = Math.max(0, Math.min(1, (x1 - x) / (x1 - x0))); return [y < noiB(x, D.nan.c, 1) - 200 ? g * Math.max(0, Math.min(max, s + (y0 - y) * k)) : 0, nanDoi(D.nan, x, y)]; }, D.nan.z)), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
   const nhaTS = DO.da.filter(e => TS.has(e.ma || e.so)), trongP = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };

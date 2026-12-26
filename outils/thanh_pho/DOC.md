@@ -88,9 +88,17 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - Trong bảng phố (quang_trung.mjs) đổi thông số nhà thành `mau('cg_<mã>', 1)`, chạy lại `node quang_trung.mjs <v37>`.
 
 ## Góc phố cong và chiều cao tầng (26/12/2026)
-- `goc_do.json` : bó vỉa từng góc phố (đo trên ảnh nắn xuống mặt đất hoặc ĐOÁN, xem `nguon`, `sai_so_m`) ; `via.py` bo góc theo đó và báo « nhà lấn đường ». Chưa áp dụng cho Nguyễn Văn Tố / Canh Nông / Đoàn Thị Điểm (phải dời cả phố).
+- `goc_do.json` : bó vỉa từng góc phố (đo trên ảnh nắn xuống mặt đất hoặc ĐOÁN, xem `nguon`, `sai_so_m`) ; `via.py` bo góc theo đó và báo « nhà lấn đường ». Các ngã của Nguyễn Văn Tố, Canh Nông, Đoàn Thị Điểm, Thi Sách : góc bo tính từ tim đường mới, `GOC` trong `nan_pho.py`.
 - Nhà uốn cong : tham số `cong: { f, s }` trong bảng nhà (f = mặt tiền trái → phải nhìn từ phố, s = hai góc sau) ; `goc_nha.py` tính sẵn cho nhà góc thẳng cạnh (`goc_nha.json`) ; `uonCong` trong `nha.js` uốn cả tường, ảnh, chữ, lan can.
 - `tang.mjs` : chiều cao tầng theo loại nhà cho nhà chưa đo ; Hai Bà Trưng chạy `node tang.mjs v37`.
+
+## Các phố quanh trường theo số đo (nan_pho.py, 26/12/2026)
+Nguyễn Văn Tố, Canh Nông (ngoài map trường), Phạm Hồng Thái, Đô Lương, Đoàn Thị Điểm, Thi Sách, Hai Bà Trưng (Thi Sách → Canh Nông). Tim đường, bề rộng, mặt nhà, bán kính góc : chỉ sửa ở `nan_pho.py` (`NVT`, `CNT`, `CND`, `PHT`, `DL`, `DTD`, `HBT`, `MAT`, `GOC`), bó vỉa Quang Trung ở `mat_cat.json`. Chạy lại đủ thứ tự :
+`ghep.py . v37/tp` → `quang_trung.mjs` → `tran_hung_dao.mjs` → `nan_pho.py v37/tp` (dời nhà đã khảo sát, ghi `nan` vào doi.json ; chạy lại được) → `via.py` → `le_thanh_nghi.mjs` → `cot_pho.py`.
+- Đo trên Street View (máy cao 2,5 m, nhìn thẳng sang hai bên), đối chiếu ảnh vệ tinh. Lòng đường / hè bắc / hè nam, mét : Nguyễn Văn Tố 6,5 / 2,7 / 2,8 ; Canh Nông tây 6,1 / 0,5 – 2,8 / 1,7 – 1,8 ; Canh Nông đông 6,1 / 2,7 / 2,0, nở dần ra 7,5 ở x = -3072 cho khớp map trường ; Phạm Hồng Thái 4,4 – 5,1 / 2 – 2,7 / 1,6 – 2,3 ; Đô Lương 5,5 / 2 / 2,5 – 3 ; Thi Sách 5,9 / 2 / 1,7 ; Hai Bà Trưng 5,2, hè đông 2,5, tây 2,1.
+- ĐOÁN : Đoàn Thị Điểm (4 m, không có Street View), Đô Lương xa Quang Trung, bán kính các góc 2 m, Quang Trung phía bắc ngã Nguyễn Văn Tố. Canh Nông đoạn đông thật ra ở bắc hơn 1,5 – 3 m, giữ vậy vì map trường không sửa.
+- Mặt đường, vỉa hè của dãy nhà v6 bị bỏ khi tải (`DAT_V6` trong thanh_pho.js) ; ghep + via vẽ lại. Nhà, cây, cột v6 đi theo `nanDoi` (mặt cắt cũ → mặt cắt mới).
+- Gạch và mặt nhựa riêng từng phố : `lat`, `nhua` trong via.json, `GACH_PHO`, `NHUA_PHO` trong via_he.js. Các phố nhỏ này không có vạch tim, vạch mép ; có vạch sang đường ở ngã Quang Trung.
 
 ## Bóng nắng trên phố (v37/bong_pho.js, cả thành phố)
 Một bản đồ bóng nhìn từ mặt trời, vuông 274 m quanh người chơi, 4096 điểm (điện thoại 2048), mờ dần ở mép ; chỉ vẽ lại khi đi khỏi tâm 25 m hoặc khi ảnh nhà tải xong (sự kiện `nha_hinh`). Mọi vật liệu của thành phố đi qua `vl()` nên đều nhận bóng ; xe máy chỉ nhận, không đổ. Nắng ngoài phố lúc 9 giờ 30 (anh LE chọn ; trong trường ánh sáng tính sẵn lúc 7 giờ) ; thử giờ khác : `/v37/?nang=7`. Tắt cùng nút « bóng » trong Hiệu năng.

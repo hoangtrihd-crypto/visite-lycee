@@ -21,20 +21,20 @@ const luu = () => { try { localStorage.setItem('lycee-xe', JSON.stringify(CAI));
 
 // ---------- mạng đường (relevé dans map.json de v14 : faces PAVEMENT001) ----------
 // b = mép bản đồ (xe biến mất / xuất hiện ; Thanh Niên : ngay sau rào chắn), c = ngõ cụt (quay đầu)
-const DOI = phepDoi(await taiDoi()), luiDay = (x, z, t) => { const [a, b] = DOI.toi(x, -z); return [a, -b, t]; };   // v37 : Quang Trung, Nguyễn Văn Tố đã lùi về chỗ thật
+const DD = await taiDoi(), DOI = phepDoi(DD), timPho = k => { const [x, y] = DD.nan.xe[k]; return [x, -y]; }, luiDay = (x, z, t) => { const [a, b] = DOI.toi(x, -z); return [a, -b, t]; };   // v37 : Quang Trung, Nguyễn Văn Tố đã lùi về chỗ thật
 const NUT = {
   tnB: [1364, -6620, 'b'], tnCN: [1364, -1836], tnNgo: [1364, 2850], tnN: [1364, 4765, 'b'],
   ngo: [420, 2850, 'c'],
   cnLoi: [-2200, -1836], loi: [-2200, 700, 'c'],
   cnHBT: [-2880, -1836], hbt: [-2880, 128, 'b'],
-  cnE: luiDay(-2877, -1836), cnQT: luiDay(-6242, -1836), qtB: luiDay(-5887, -3580, 'b'), qtN: luiDay(-6603, -62, 'b'),
-  cnT: luiDay(-13800, -1836, 'b'),
+  cnD: timPho('cnD'), cnE: timPho('cnE'), cnG: timPho('cnG'), cnQT: timPho('cnQT'), qtB: luiDay(-5887, -3580, 'b'), qtN: luiDay(-6603, -62, 'b'),
+  cnT: [...timPho('cnT'), 'b'],
 };
 // [a, b, bề rộng (u), chỉ xe hai bánh]
 const CANH = [
   ['tnB', 'tnCN', 344], ['tnCN', 'tnNgo', 344], ['tnNgo', 'tnN', 344], ['tnNgo', 'ngo', 236],
   ['tnCN', 'cnLoi', 296], ['cnLoi', 'cnHBT', 296], ['cnLoi', 'loi', 208, true], ['cnHBT', 'hbt', 384],
-  ['cnHBT', 'cnE', 296], ['cnE', 'cnQT', 296], ['cnQT', 'qtB', 320], ['cnQT', 'qtN', 320], ['cnQT', 'cnT', 296],
+  ['cnHBT', 'cnD', 270], ['cnD', 'cnE', 240], ['cnE', 'cnG', 240], ['cnG', 'cnQT', 240], ['cnQT', 'qtB', 320], ['cnQT', 'qtN', 320], ['cnQT', 'cnT', 256],
 ];
 const N = {};
 for (const [k, [x, z, t]] of Object.entries(NUT)) N[k] = { k, p: new THREE.Vector2(x, z), t: t || '', ra: [] };
