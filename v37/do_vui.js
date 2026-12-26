@@ -21,8 +21,8 @@ export async function chayDoVui(S, o = {}) {
   kho ||= await fetch('cau_hoi.json').then(r => r.json()); kiem(l);
   const ho = window.hoSo?.lire?.() || {}, tenToi = (ho.ten || 'Bạn').slice(0, 14);
   let X = o.xem ? docXem(o.xem()) : null;   // o.xem : chỉ ngồi xem ván của người khác (sk_chung.js)
-  const GHE = [CHO.toi, ...CHO.doi], nu = { corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.58 }, nam = { corps: 'garcon', tete: 'garcon2', haut: 'garcon', bas: 'garcon', chaussures: 'garcon', taille: 1.7 };
-  const MAY = [{ ten: 'Minh', gioi: 0.62, cfg: nam }, { ten: 'Hương', gioi: 0.7, cfg: nu }, { ten: 'Tuấn', gioi: 0.58, cfg: { ...nam, tete: 'garcon', taille: 1.66 } }];   // máy ngồi ghế trống
+  const GHE = [CHO.toi, ...CHO.doi], nu = { corps: 'fille3', tete: 'fille3', haut: 'fille3', bas: 'fille3', chaussures: 'fille3', taille: 1.58 }, nam = { corps: 'ban1', tete: 'ban1', haut: 'ban1', bas: 'ban1', chaussures: 'ban1', taille: 1.7 };
+  const MAY = [{ ten: 'Minh', gioi: 0.62, cfg: nam }, { ten: 'Hương', gioi: 0.7, cfg: nu }, { ten: 'Tuấn', gioi: 0.58, cfg: { ...nam, corps: 'ban3', tete: 'ban3', haut: 'ban3', bas: 'ban3', chaussures: 'ban3', taille: 1.66 } }];   // máy ngồi ghế trống
   const TS = [{ ten: X?.d?.[0]?.[0] || tenToi, diem: 0, toi: !o.xem, mau: 0, may: MAY[0] }, ...MAY.map((m, i) => ({ ten: m.ten, diem: 0, uid: null, mau: i + 1, may: m }))];
 
   // ---------- đồ trên sân khấu : ba bục, bánh xe, pháo giấy, màn hình riêng khi đeo kính ----------

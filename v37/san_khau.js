@@ -221,7 +221,7 @@ export function initSanKhau(ctx) {
   function xepNhom() {
     for (const n of nguoi.filter(n => n.nhay && n !== V.mc)) boNguoi(n);
     for (let i = 0; i < REG.nhay; i++) {
-      const [x, y] = CHO_NHAY[i], nu = (i >> 1) % 2 ? i % 2 : 1 - i % 2, c = nu ? 'fille' : i % 3 ? 'garcon2' : 'garcon';
+      const [x, y] = CHO_NHAY[i], nu = (i >> 1) % 2 ? i % 2 : 1 - i % 2, c = nu ? ['fille', 'fille3', 'fille4'][(i >> 1) % 3] : ['garcon', 'garcon2', 'ban1', 'ban2', 'ban3', 'ban4', 'ban5'][(i * 3) % 7];   // v37 : nhiều người mẫu
       themNguoi({ corps: c, tete: c, haut: c, bas: c, chaussures: c, taille: nu ? 1.58 : 1.68, couleurs: { haut: nu ? ['#d5274a', '#e2a21f'][(i >> 2) % 2] : '#3f7fd6', bas: null, chaussures: null } }, [x, 755 + y, 40], 180, { nhay: nu ? 'nu' : 'nam', lech: Math.sin(i * 7.3) * .04 });
     }
     manNay = 0; gocMan = null;

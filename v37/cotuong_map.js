@@ -65,7 +65,7 @@ export function initCoTuong(ctx) {
     for (const j of [moi, adv]) if (j) { ban.remove(j.objet); j.perso.libere(); }
     const coteMoi = enLigne ? enLigne.cote : reg.mode === 'ia' ? reg.cote : 'r';
     const cfgMoi = lireConfig();
-    const autre = cfgMoi.corps === 'garcon2' ? 'garcon' : 'garcon2';
+    const autre = cfgMoi.corps === 'chu' ? 'garcon2' : 'chu';   // v37 : cờ tướng vỉa hè, đối thủ là chú
     const cfgAdv = enLigne?.cfgAdv ? { ...structuredClone(DEFAUT), ...enLigne.cfgAdv } : { ...structuredClone(DEFAUT), corps: autre, tete: autre, haut: autre, bas: autre, chaussures: autre, taille: 1.68,
       couleurs: { haut: reg.mode === 'ia' ? '#3d6e9e' : '#c9a227', bas: '#2a2a30', chaussures: null } };
     cfgAdvCourant = cfgAdv;

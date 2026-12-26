@@ -23,6 +23,8 @@ export const MODELES = {
   fille4:  { nom: 'Nữ, áo dài, tóc dài',     fichier: 'fille4', base: '../v37/perso/' },
   chu:     { nom: 'Chú, áo phông',           fichier: 'chu', base: '../v37/perso/' },
 };
+// v37 : danh sách cho bot (máy) chọn hình : học sinh nam, nữ, người lớn
+export const HS_NAM = ['garcon', 'garcon2', 'ban1', 'ban2', 'ban3', 'ban4', 'ban5'], NU = ['fille', 'fille3', 'fille4'], NGUOI_LON = ['chu'];
 export const PIECES = { tete: 'Đầu', haut: 'Áo', bas: 'Quần', chaussures: 'Giày dép' };
 const CAT = { tete: 0, haut: 1, bas: 2, chaussures: 3 };
 export const NOMS_PIECES = {

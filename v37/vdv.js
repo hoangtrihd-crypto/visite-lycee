@@ -2,7 +2,7 @@
 // mỗi bàn chân đặt cố định trên mặt sân, chỉ rời đất khi bước, nên không bao giờ trượt hay bay.
 // Đơn vị : mét, trong nhóm « san » (tỉ lệ × 39,37, không xoay). Nhân vật nhìn về +X khi yaw = 0.
 import * as THREE from 'three';
-import { construire, DEFAUT } from './perso.js';
+import { construire, DEFAUT, HS_NAM, NU } from './perso.js';
 import { xuong, xoayOs, TRAI, LEN } from './tu_the.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -33,10 +33,11 @@ const dem = document.createElement('canvas'); dem.width = dem.height = 64;
 let matBong = null;
 
 // màu áo của đội : hai kiểu trang phục thể thao, nam và nữ
-const MAY = [['garcon', 1.68], ['fille', 1.58], ['garcon2', 1.72], ['fille', 1.6], ['garcon', 1.74], ['garcon2', 1.66]];
+// v37 : lấy lần lượt trong cả 11 người mẫu (theo số thứ tự i, mọi máy thấy giống nhau)
+const CAO = [1.68, 1.58, 1.72, 1.6, 1.74, 1.66];
 export function cfgMay(i, mau) {
-  const [c, taille] = MAY[i % MAY.length], nu = c === 'fille';
-  return { ...DEFAUT, corps: c, tete: c, haut: nu ? 'garcon' : c, bas: 'garcon', chaussures: nu ? 'fille' : 'garcon', taille, couleurs: { haut: mau, bas: '#20283c', chaussures: null } };
+  const nu = i % 2 === 1, c = nu ? NU[(i >> 1) % NU.length] : HS_NAM[((i >> 1) * 3) % HS_NAM.length], taille = CAO[i % CAO.length];
+  return { ...DEFAUT, corps: c, tete: c, haut: nu ? HS_NAM[(i >> 1) % HS_NAM.length] : c, bas: nu ? 'garcon' : c, chaussures: c, taille, couleurs: { haut: mau, bas: '#20283c', chaussures: null } };
 }
 export const cfgDoi = (cfg, mau) => ({ ...DEFAUT, ...cfg, couleurs: { ...DEFAUT.couleurs, ...(cfg?.couleurs || {}), haut: mau } });
 

@@ -237,9 +237,9 @@ function pointContact(j, geste, s) {
 
 // ---------------- joueurs ----------------
 const PNJ = [
-  { nom: 'Lan',  cfg: { ...DEFAUT, corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.58 } },
-  { nom: 'Minh', cfg: { ...DEFAUT, corps: 'garcon2', tete: 'garcon2', haut: 'garcon2', bas: 'garcon2', chaussures: 'garcon2', taille: 1.70 } },
-  { nom: 'Hùng', cfg: { ...DEFAUT, corps: 'garcon', tete: 'garcon2', haut: 'garcon', bas: 'garcon2', chaussures: 'garcon', taille: 1.66, couleurs: { haut: '#3b6fd8', bas: null, chaussures: null } } },
+  { nom: 'Lan',  cfg: { ...DEFAUT, corps: 'fille4', tete: 'fille4', haut: 'fille4', bas: 'fille4', chaussures: 'fille4', taille: 1.58 } },
+  { nom: 'Minh', cfg: { ...DEFAUT, corps: 'ban2', tete: 'ban2', haut: 'ban2', bas: 'ban2', chaussures: 'ban2', taille: 1.70 } },
+  { nom: 'Hùng', cfg: { ...DEFAUT, corps: 'ban5', tete: 'ban5', haut: 'ban5', bas: 'ban5', chaussures: 'ban5', taille: 1.66, couleurs: { haut: '#3b6fd8', bas: null, chaussures: null } } },
 ];
 let lib = null, joueurs = [], moi = null;
 const etiquette = nom => {
