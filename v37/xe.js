@@ -307,6 +307,8 @@ function raiGan(x, xaToiThieu) {   // đặt xe lên một đường gần ngư�
 const xuatHien = x => raiGan(x, 70 * M);
 function raiNgauNhien(x) { if (!raiGan(x, 0)) x.cho = 1; }
 const _p = v2(0, 0);
+const _cd = new THREE.Vector3();
+function xaNguoiXem(x) { G.camera.getWorldPosition(_cd); return Math.hypot(x.pos.x - _cd.x, x.pos.y - _cd.z); }
 function dat(x, dt) {
   const c = x.re ? x.cRe : x.c;
   const yawDuong = viTri(c, x.s, _p);
@@ -342,10 +344,17 @@ function dat(x, dt) {
     b.n.rotation.x = b.ang; b.n.rotation.y = lai;
   }
   x.o.rotation.z = x.nghieng;
-  // chân đạp theo bàn đạp : một vòng giò = 2,6 vòng bánh sau (líp xe đạp phố)
+  // chân đạp : chỉ đạp khi xe cách người xem > 20 m (đến gần thì thả trôi, chân đứng yên để không lộ lỗi lưới) ;
+  // vào cua hoặc đang phanh cũng thả trôi (giò đứng yên, bánh vẫn quay). Một vòng giò = 2,6 vòng bánh sau.
   if (x.dap) {
     const sau = x.banh.find(b => !b.truoc) || x.banh[0];
-    const t = sau.ang / (2 * Math.PI * 2.6);
+    const d = x.gocTruoc === undefined ? 0 : sau.ang - x.gocTruoc; x.gocTruoc = sau.ang;
+    if (x.gio === undefined) x.gio = 0;   // đơn vị : vòng giò ; số nguyên = tư thế xuất phát của animation
+    const dap = Math.abs(x.w) < 0.12 && x.a >= -0.05 * M && xaNguoiXem(x) > 20 * M;
+    const g = x.gio + Math.max(0, d) / (2 * Math.PI * 2.6);
+    if (dap) x.gio = g;
+    else if (x.gio !== Math.floor(x.gio)) x.gio = Math.floor(g) > Math.floor(x.gio) ? Math.floor(g) : g;   // đạp nốt tới tư thế xuất phát rồi mới dừng
+    const t = x.gio;
     x.dap.time = (t - Math.floor(t)) * x.dap.getClip().duration; x.mix.update(0);
   }
 }
