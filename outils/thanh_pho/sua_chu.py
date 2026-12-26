@@ -103,6 +103,8 @@ SUA={
  'H62':[('xoa',(9,1764,74,1900),'p'),('chu',(12,1774,71,1804),'MẮM TÉP','oswald','#d83070'),('chu',(12,1816,71,1846),'CHƯNG','oswald','#d83070'),('chu',(12,1858,71,1888),'RUỐC THỊT','oswald','#d83070')],
  'H66':[('xoa',(20,1354,168,1466),'n')],
  'H74':[('xoa',(262,1512,424,1556),'p')],
+ # Hồ Chí Minh : địa chỉ vẽ bừa
+ 'M61':[('chu',(100,893,680,918),'ĐỊA CHỈ: ĐẠI LỘ HỒ CHÍ MINH, TP HẢI DƯƠNG','oswald','#2a5aa8')],'M89':[('chu',(80,1288,590,1310),'ĐẠI LỘ HỒ CHÍ MINH, TP HẢI DƯƠNG','oswald','#cdbf9a')],
 }
 def sua_chu(ma,I):
   for v in SUA.get(ma,[]):

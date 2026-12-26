@@ -51,7 +51,7 @@ def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát 
   a=np.asarray(I).copy(); m=a[:,:,3]>128; t=a[:,:,:3].min(-1)>205; h,w=m.shape
   for _ in range(14): m&=~(t&N.binary_dilation(~m)&(np.arange(w)>w*.03)&(np.arange(w)<w*.97)&(np.arange(h)[:,None]<h*.84))
   a[:,:,3]=m*255; return Image.fromarray(a)
-KINH_TRONG={'TNH_lc':150,'TSD_lc':150,'TTK_lc':232,'C24A_lc':238}   # lan can kính : bỏ mặt kính, giữ tay vịn, trụ, kẹp ; TTK : lỗ trắng nhỏ giữa hoa sắt
+KINH_TRONG={'TNH_lc':150,'TSD_lc':150,'TTK_lc':232,'C24A_lc':238,'M77_lc':200}   # lan can kính : bỏ mặt kính, giữ tay vịn, trụ, kẹp ; TTK : lỗ trắng nhỏ giữa hoa sắt
 def soi_kinh(I,n): a=np.asarray(I).copy(); a[:,:,3]=np.where(a[:,:,:3].min(-1)>n,0,a[:,:,3]); return Image.fromarray(a)
 from sua_chu import sua_chu
 def hang(H,i): n=len(H['cao']); c=H['cat']; return H['hang'][i] if 'hang' in H else (c[n-i],c[n-i+1])   # hàng điểm ảnh [trên, dưới] của tầng i (0 = trệt) ; hang : ghi riêng từng tầng khi ảnh thiếu hoặc thừa tầng
@@ -112,7 +112,7 @@ for ma,H in NHA.items():
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
-  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 def xep(D,cao_max):   # xếp các ảnh vào tờ, từ cao xuống thấp ; hết chỗ thì mở tờ mới
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0

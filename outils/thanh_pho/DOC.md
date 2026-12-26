@@ -225,3 +225,9 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Chạy : `cay/cay_pho.py ../../v37/tp cay` trước `via.py`, rồi `cot_pho.py`. Mẫu cột ở `v37/cot.js`.
 - `moLoiXe` (via_rieng.js) tự kéo lối xe của nhà thờ và Uỷ ban cũ tới bó vỉa mới, nếu cách dưới 4 m.
 - Chưa chắc : hai nhà cuối phố phía bắc (KTX, KTX2), vạch sang đường đầu Quang Trung (lệch khoảng 3,5 m so với vệ tinh).
+
+## Đại lộ Hồ Chí Minh, quảng trường Độc Lập → Trần Bình Trọng (26/12/2026)
+- `ho_chi_minh.mjs` (48 nhà, mã HCM_) : chạy sau quang_truong.mjs, trước nan_pho.py. Vách nhà đo trên dãy ảnh dài hai bên phố, tổng dài so với ảnh vệ tinh. Đường, bó vỉa : pho `ho_chi_minh` trong vong4_so_do.json.
+- Bên lẻ (39 - 93) : mặt tiền ảnh ChatGPT, khóa M trong cg_nha.py ; ảnh số 47 chép nhầm biển của 49 nên bỏ biển. Bên chẵn (64 - 24) : thông số, chờ ảnh.
+- Số 28 dựng thành sáu nhà nhỏ 28A - 28E theo ảnh 2019 và 2023 (nay là công trường). Số 66 là tường hông của nhà quảng trường, không dựng.
+- `bien.r` của mặt tiền phải là một đoạn [đầu, cuối] ; ghi một con số thì cả lưới 18 nhà cùng nhóm biến mất (NaN).
