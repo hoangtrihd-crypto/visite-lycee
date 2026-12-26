@@ -122,6 +122,7 @@ Mỗi ảnh đã so với ảnh khảo sát trước khi dán. `cg_nha.py` : kh�
 - Bỏ : MT (Siêu Việt), ChatGPT vẽ nhầm sang nhà gỗ vàng bên cạnh ; giữ nhà dựng bằng tham số.
 - Dùng một phần : BK và YF chỉ lấy tầng trệt, SP chỉ lấy một tầng trên (các tầng còn lại ChatGPT tự thêm).
 - Tầng bị cây che trong ảnh khảo sát (NH3, VT, QT, BC, NK) là phần ChatGPT đoán.
+
 ## Vòng 2 và các vòng sau (vong.py, vong<N>_so_do.json, 26/12/2026)
 `vong.py` gộp vòng 1 (vong1.py) với mọi tệp `vong2_so_do.json`, `vong3_so_do.json`… ; ghep.py, via.py, cot_pho.py chỉ gọi `vong`. Thêm một vòng = thêm một tệp số đo (cách ghi : đầu vong.py), không phải viết mã, trừ khi có mẫu vật mới (`MAU` trong vong1.py, mẫu 3D trong v37/cot.js) hay mặt nhựa mới (`NHUA_PHO` trong v37/via_he.js). Rồi chạy đủ thứ tự như vòng 1.
 Vòng 2 : Vũ Trọng Phụng (nam, bắc, đoạn nối), Quang Trung phía bắc Nguyễn Văn Tố, Nhà Thờ, An Ninh, Tiền Phong, ngõ Hàn Giang (mới, 3 m, không hè). Hai Bà Trưng giữ nguyên tim cũ.
