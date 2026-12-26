@@ -3,6 +3,7 @@ Vòng 1 có mã riêng (vong1.py : vòng xuyến, dải phân cách, mối nối
   nut  [[nút OSM cũ], [nút mới]] : ngã tư dời theo tim đo ; bo [x, y, bán kính m] : miệng phố không đo góc thì bo cung tròn
   pho  mỗi phố : truc, mat_cat [mét dọc tim, tim → bó vỉa trái, phải, tim → mặt nhà trái, phải], goc, vach, do_vat, day_dien, cay, dai_phan_cach (đa giác), chac, và
        gach [trái, phải] : xam | do | tn_d | xm | null (không có hè) ; nhua : tên mẫu trong NHUA_PHO (v37/via_he.js) ; vang_m [trái, phải] : dải gạch vàng cách bó vỉa
+       san [đa giác, …] ở đầu tệp : lòng đường mở của ngã nhiều nhánh, quanh nó lát hè 3,2 m (vòng 5 : Ngã Sáu, ngã năm Tuệ Tĩnh)
        osm [tên phố OSM bị thay, hộp x0 y0 x1 y1] ; dau, cuoi : nút nối thêm ở hai đầu ; moi + mau_osm : phố chưa có trên OSM, mượn thuộc tính của phố kia."""
 import os,glob,json,math,numpy as np,shapely,shapely.ops
 from shapely.geometry import Polygon,LineString,Point,box
@@ -19,6 +20,7 @@ class Vong:
     he=[*s.GIAI]; long=[]
     for k,p in s.S.items():
       tT,tP,nT,nP=s.MEP[k]; g=V1.dai(tT,tP); long.append(g); he.append(V1.dai(nT if p['gach'][0] else tT,nP if p['gach'][1] else tP))
+    s.SAN=[Polygon(q).buffer(0) for q in d.get('san',[])]; long+=s.SAN; he+=[q.buffer(3.2*M,join_style='round') for q in s.SAN]      # lòng đường mở ở ngã nhiều nhánh
     s.DUONG=shapely.union_all(long).difference(shapely.union_all(s.GIAI)).difference(TRANH)
     s.V=shapely.union_all(he).difference(TRANH).buffer(1).buffer(-1); s.ten={p['osm'][0] for p in s.S.values() if p.get('osm')}|{p['moi'] for p in s.S.values() if p.get('moi')}|{p['lan'][0] for p in s.S.values() if p.get('lan')}
     s.MUI=[Polygon(z['poly']).buffer(0) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('mui')]; s.RAO=[Polygon(z['poly']).buffer(-.62*M,quad_segs=4) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('rao')]      # dải chỉ sơn đỏ trắng hai mũi ; hàng bụi xén chạy sát mép dải

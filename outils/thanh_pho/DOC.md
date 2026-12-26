@@ -149,3 +149,10 @@ Hồng Quang, Hoàng Hoa Thám, ĐL Hồ Chí Minh, Minh Khai, Đội Cấn, B�
 - via.py : góc không đo mặt nhà mà gần thẳng thì phía ít lòng đường hơn là phía nhà ; vỉa hè góc không được cắt ngang lòng đường đã đo (`LONG_DO`). Lỗi này từng chắn ngang Minh Khai, và đoạn nối An Ninh, Nguyễn Du của vòng 2, 3.
 - Đoán : khúc giữa Đội Cấn ; Bắc Kinh y -11800 → -15900 ; Hồ Chí Minh phía tây Trần Bình Trọng (± 1,5 m) và x -36000 → -38300 ; bờ đông Hồng Quang (± 0,5 - 0,8 m), mũi dải phân cách y 9290 ; phần lớn bán kính góc ; vài đèn, bụi cây nội suy ; loài cây.
 - Chưa vẽ : rào ống đen giữa Hoàng Hoa Thám, dải cỏ trên hè Hồng Quang, dải đỗ xe cạnh sân vận động (đang là hè), ô chợ, băng rôn, ghế ; ngã sáu và ngã Nguyễn Trãi - Tuệ Tĩnh ngoài phần miệng phố.
+
+### Vòng 5 (vong5_so_do.json, 26/12/2026)
+Hoàng Văn Thụ, Lý Thường Kiệt (tên trên Google và trên ảnh giao việc là « Trần Phú » ; biển phố tại chỗ ghi Lý Thường Kiệt nên giữ tên này), Tuy An, Tuy Hòa, Ngân Sơn (phố mới, một chiều về đông nam), Nguyễn Trãi, Chi Lăng, Ngã Sáu, ngã năm Nguyễn Trãi - Tuệ Tĩnh - Chi Lăng - Hoàng Hoa Thám.
+- Mục thêm trong tệp : `san`, đa giác lòng đường mở của ngã nhiều nhánh, ghép từ bó vỉa các góc ; vong.py lát hè 3,2 m quanh nó.
+- Đoán : hai đoạn đầu và cuối Tuy Hòa, Ngân Sơn sau số 28 (x > -33400) ; Hoàng Văn Thụ từ số 9 tới Bạch Đằng ; Nguyễn Trãi phía nam số 77 (rộng 7,5 m, sai 1,5 m) ; góc bệnh viện ở ngã năm (theo mảng cây trên vệ tinh) ; miệng Mạc Thị Bưởi, Nguyễn Thái Học và Lý Thường Kiệt quá Tuy Hòa chỉ là đoạn cụt vài mét ; Tuệ Tĩnh giữ tim cũ (thật lệch bắc khoảng 2 m ở miệng ngã năm).
+- Dữ liệu nhà khối gần như trống giữa Tuy Hòa, Ngân Sơn và phía nam : hai phố này đang chạy giữa bãi cỏ.
+- Chưa vẽ : nắp cống, song thu nước, hàng rào trường Võ Thị Sáu, ô chợ, băng rôn.
