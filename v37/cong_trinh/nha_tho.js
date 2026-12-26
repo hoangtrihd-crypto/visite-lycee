@@ -281,7 +281,7 @@ function gachSan(maxAniso) {
 
 // ================= NỐI VÀO THÀNH PHỐ =================
 // bỏ nhà tạm đứng chỗ nhà thờ, khối thô trong sân, cây khảo sát cũ mọc giữa sân ; dãy phố ngay trước cổng dời cho sát trụ cổng
-const BO_MA = new Set(['THD_NTH', 'THD_CQ1', 'THD_CQ2']), BO_KHOI = ['3XDTV6'], DAY = ['THD_TQT', 'THD_NGH', 'THD_SUN', 'THD_PN', 'THD_GT', 'THD_V99'];
+const BO_MA = new Set(['THD_NTH', 'THD_CQ1', 'THD_CQ2']), BO_KHOI = ['3XDTV6'];
 let KHOI_DOC = [];
 export function sua(DO, V, COT) {
   // lối xe trải nhựa vào cổng, gờ uốn hai bên
@@ -297,10 +297,6 @@ export function sua(DO, V, COT) {
   const trong = ([x, y]) => { const [a, n] = ve([x, y]); return a > -3 && a < DAI + 1 && Math.abs(n) < RONG + 8 && y < pho(x) - 20; }; V.that = (V.that || []).filter(c => !trong(c)); V.cay = V.cay.filter(c => !trong(c));
   V.that.push([-10850, -13400, 'sau', 8.5, 8, 2], [-11180, -13900, 'sau', 7.5, 6, 2], [-10720, -13930, 'bang_lang', 6.5, 5, 1], [-10430, -14250, 'sau', 7, 6, 2], [-8860, -13800, 'bang_dai_loan', 6, 3, 1], [-8880, -14180, 'bang_dai_loan', 6.5, 3.2, 1], [-10480, -12560, 'sau', 7, 6, 2]);
   for (const c of V.that) if (c[1] < pho(c[0]) + 260 && c[1] > pho(c[0]) && c[0] > -9100 && c[0] < -8150) { c[4] = c[6] || 6.2; c[5] = 1; }   // hàng cây trẻ, tán thưa trước nhà thờ (ảnh 2/2024) : phải nhìn thấy nhà thờ qua tán
-  // V99 trên ảnh giáp trụ cổng, số đo cũ dừng cách cổng 18 m : giãn sáu nhà cho kín (chỉ làm khi tran_hung_dao.mjs còn vị trí cũ)
-  const c = DO.da.find(e => e.ma === 'THD_V99'), d = DO.da.find(e => e.ma === 'THD_TQT'), m = DO.da.find(e => e.ma === 'THD_V98'); if (!c || !d || !m || Math.abs(c.p[2][0] + 10446.6) > 3) return;
-  const u = RAO.u.map(v => -v), t = q => (q[0] - RAO.P[0]) * u[0] + (q[1] - RAO.P[1]) * u[1], tt = [...d.p, ...c.p].map(t), t0 = Math.min(...tt), t1 = Math.max(...tt), T1 = -RAO.dai * M - 6, T0 = T1 - (t1 - t0) * 1.5, day = (e, f) => { e.p = e.p.map(q => { const k = f(t(q)) - t(q); return [q[0] + u[0] * k, q[1] + u[1] * k]; }); };
-  const tm = m.p.map(t), m0 = Math.min(...tm), m1 = Math.max(...tm); for (const e of DO.da) if (DAY.includes(e.ma)) day(e, v => T0 + (v - t0) * 1.5); day(m, v => t0 + (v - m0) / (m1 - m0) * (T0 - t0));
 }
 export function khoi() {
   const K = [], lt = (a0, a1, n0, n1, z0, z1) => K.push(langTru({ p: [map(a0, n0), map(a1, n0), map(a1, n1), map(a0, n1)], z: [HE + z0 * M, HE + z1 * M] })), rao = (s0, s1, o0, o1, z1, z0 = -1) => K.push(langTru({ p: [RAO.V(s0, o0), RAO.V(s1, o0), RAO.V(s1, o1), RAO.V(s0, o1)], z: [HE + z0 * M, HE + z1 * M] }));

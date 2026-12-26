@@ -84,8 +84,8 @@ rs+=[(l,w,dict(n='Phố Canh Nông',c='residential',w=w/U_,one=True)) for l,w in
 # Hai Bà Trưng, đoạn Thị Sách → Trần Hưng Đạo : trục OSM lệch tới 5 m, dời các nút về giữa hai dãy mặt tiền đo trên Street View (hai_ba_trung/sv_pho.py), các phố ngang đi theo
 SUA=[((-6253,-5535),(-6379,-5686)),((-6315,-6859),(-6502,-6678)),((-6694,-8883),(-6767,-8874)),((-7032,-11743),(-7085,-11743)),
   ((-12292,-10661),(-12383,-10571)),((-11163,-6624),(-11234,-6542)),
-  ((-18512,-8129),(-18486,-8075)),((-17292,-8631),(-17500,-8480)),((-16728,-6346),(-17050,-6340)),((-15290,-9466),(-15267,-9410)),((-9605,-11856),(-9573,-11783)),((-7196,-12875),(-7153,-12774)),((-5250,-13696),(-5226,-13578)),((-1902,-13964),(-1893,-13844)),((-1108,-14023),(-1100,-13913))]   # hai nút cuối : Quang Trung ở Trần Hưng Đạo, Phạm Hồng Thái (quang_trung.mjs)
-# dòng cuối : tim đường Trần Hưng Đạo dời 1,5 – 3 m lên bắc, đầu phố Tô Hiệu dời 6 m sang tây (đo trên ảnh vệ tinh, tran_hung_dao.mjs)
+  ((-18512,-8129),(-18486,-8075)),((-17292,-8631),(-17338,-8547)),((-16728,-6346),(-17050,-6340)),((-15290,-9466),(-15267,-9410)),((-9605,-11856),(-9573,-11783)),((-7196,-12875),(-7153,-12774)),((-5250,-13696),(-5226,-13578)),((-1902,-13964),(-1893,-13844)),((-1108,-14023),(-1100,-13913))]   # hai nút cuối : Quang Trung ở Trần Hưng Đạo, Phạm Hồng Thái (quang_trung.mjs)
+# dòng cuối : tim đường Trần Hưng Đạo dời 1,5 – 3 m lên bắc, đầu phố Tô Hiệu theo ảnh Street View chính thức 6/2025 (bản trước dời nhầm 4,4 m sang tây : mảng xám trên vệ tinh là tường hông VPBank, không phải lòng đường)
 def sua(c):
   c=c.copy()
   for a,b in SUA: c[np.hypot(*(c-np.array(a)).T)<25]=b

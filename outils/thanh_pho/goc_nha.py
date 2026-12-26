@@ -11,8 +11,9 @@ def lui(p,q,g):   # đi từ p về q tới khi cách bó vỉa g mét
     x=p+(q-p)*t
     if vao(x)>=g: return x
   return p+(q-p)*.97
+# nhà góc của Trần Hưng Đạo : `xeo`, `theo` trong tran_hung_dao.mjs
 # mã : (đầu sát phố ngang, khoảng cách bó vỉa, bán kính bo góc nhà)
-NHA={'THD_HHT':('p',1.6,1.6),'THD_GB':('p',1.6,1.4),'THD_NH':('p',1.8,1.6),'THD_B5':('p',1.6,1.2),'THD_HN':('p',1.6,0),'QT33':('p',1,1.3),'QT43':('p',.9,1),'THD_YF':('t',1.8,2),'THD_SD':('t',1.8,2.2),'QT_G2':('t',1.8,2.4),'THD_NN':('t',1.6,2),'THD_CP':('t',1.6,1),'THD_DP':('p',1.6,1),'THD_B6':('t',1.6,1),'QT30':('p',1.1,1)}
+NHA={'QT33':('p',1,1.3),'QT43':('p',.9,1),'QT_G2':('t',1.8,2.4),'QT30':('p',1.1,1)}
 O={}
 for ma,(ben,g,r) in NHA.items():
   p=[np.array(q,float) for q in D[ma]['p']]; bac=ma[:2]=='QT' and ma in('QT33','QT43','QT_G2') or ma[:3]=='THD' and ma not in('THD_HHT','THD_NH2','THD_YF'); p=p if bac else p[2:]+p[:2]; T,P_,SP,ST=p   # trái, phải, sau phải, sau trái

@@ -27,7 +27,15 @@ export async function dayPho(V) {
     if (H[dau]) { const [i, n] = H[dau]; D.he.splice(i, n); delete H[dau]; for (const e of Object.values(H)) if (e[0] > i) e[0] -= n; }
     // N.cong = { f, s } : nhà góc phố uốn cong, toạ độ map ; f = mặt tiền từ trái sang phải khi đứng ngoài phố nhìn vào, s = [góc sau trái, góc sau phải]
     const da = NHA.map(([ben, ten, d0, d1, sau, N]) => {
-      const goc = GOC_NHA[/^\d/.test(ten) ? dau + ten : ten]; if (goc && !N.cong) { N.cong = goc; delete N.goc; }
+      const goc = GOC_NHA[/^\d/.test(ten) ? dau + ten : ten]; if (goc && !N.cong && !N.xeo && !N.theo) { N.cong = goc; delete N.goc; }
+      // N.theo = { f, s } : như cong, nhưng điểm ghi theo [dọc tim đường, cách tim đường] ; N.xeo = { dau: 'tay' | 'dong', h, r } : nhà góc, hông ở đầu d0 (tay) hoặc d1 (dong) chạy theo hướng h của phố ngang, góc bo r mét
+      if (N.theo) { N.cong = { f: N.theo.f.map(([d, o]) => diem(d, o, ben)), s: N.theo.s.map(([d, o]) => diem(d, o, ben)) }; if (phia[ben] < 0 && N.theo.f[0][0] < N.theo.f.at(-1)[0]) { N.cong.f.reverse(); N.cong.s.reverse(); } delete N.theo; }
+      if (N.xeo) {
+        const { dau, h, r = 0 } = N.xeo, u = huong((d0 + d1) / 2), n = [-u[1] * phia[ben], u[0] * phia[ben]], hl = Math.hypot(...h), g = h.map(v => v / hl), k = sau * M / (g[0] * n[0] + g[1] * n[1]), A = diem(d0, cach(d0 + 1, ben), ben), B = diem(d1, cach(d1 - 1, ben), ben);
+        const [C, X] = dau === 'tay' ? [A, B] : [B, A], xl = Math.hypot(X[0] - C[0], X[1] - C[1]), x = [(X[0] - C[0]) / xl, (X[1] - C[1]) / xl], q = Math.min(r * M, .35 * xl), di = (a, b) => [C[0] + x[0] * a + g[0] * b, C[1] + x[1] * a + g[1] * b];
+        const f = q ? [X, di(q, 0), di(q * .3, q * .3), di(0, q)] : [X, C], s = [[X[0] + n[0] * sau * M, X[1] + n[1] * sau * M], [C[0] + g[0] * k, C[1] + g[1] * k]];
+        if ((dau === 'tay') === (phia[ben] > 0)) { f.reverse(); s.reverse(); } N.cong = { f, s }; delete N.xeo;
+      }
       if (N.cong) { const { f, s } = N.cong, so = /^\d/.test(ten) ? ten : null; delete N.cong; N.ma = so ? dau + so : ten; N.rong = +(f.reduce((t, p, i) => i ? t + Math.hypot(p[0] - f[i - 1][0], p[1] - f[i - 1][1]) : 0, 0) / M).toFixed(2); return { p: [...f, s[1], s[0]].map(tron), f: f.map(tron), s: s.map(tron), h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so } : {}), ph: 1, N }; }
       const A = diem(d0, cach(d0 + 1, ben), ben), B = diem(d1, cach(d1 - 1, ben), ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (phia[ben] < 0) P.reverse();
       const so = /^\d/.test(ten) ? ten : null; N.ma = so ? dau + so : ten; N.rong = +(l / M).toFixed(2); return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
