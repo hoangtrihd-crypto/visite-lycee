@@ -116,3 +116,10 @@ Thanh Niên ngoài map trường, Chu Văn An, Chợ Con, Phạm Sư Mệnh, vò
 - Khối nhà thô lấn vỉa hè đã đo thì ghep.py đẩy lùi vào trong, tối đa 4,9 m ; nhà đã vẽ kỹ không dời.
 - Đoán : Chu Văn An y 1200 → -5100 (không có Street View), Chợ Con x -2100 → 1200, góc tây nam vòng xuyến (± 1,5 m), Thanh Niên phía nam y -17300 và phía bắc y 13330, đoạn nối Trần Hưng Đạo x -2330 → -3000, loài cây. Chà là cảnh đang dùng mẫu cau vua ; muồng, phượng không hoa dùng mẫu sấu.
 - Tấm ảnh bờ hồ xa của map (`bo_kia`, v31/ho) cắt ngang Thanh Niên ở y khoảng 7950 và -7010, mờ đi khi ra xa ; thuộc map trường nên để nguyên.
+
+## Vòng 2 và các vòng sau (vong.py, vong<N>_so_do.json, 26/12/2026)
+`vong.py` gộp vòng 1 (vong1.py) với mọi tệp `vong2_so_do.json`, `vong3_so_do.json`… ; ghep.py, via.py, cot_pho.py chỉ gọi `vong`. Thêm một vòng = thêm một tệp số đo (cách ghi : đầu vong.py), không phải viết mã, trừ khi có mẫu vật mới (`MAU` trong vong1.py, mẫu 3D trong v37/cot.js) hay mặt nhựa mới (`NHUA_PHO` trong v37/via_he.js). Rồi chạy đủ thứ tự như vòng 1.
+Vòng 2 : Vũ Trọng Phụng (nam, bắc, đoạn nối), Quang Trung phía bắc Nguyễn Văn Tố, Nhà Thờ, An Ninh, Tiền Phong, ngõ Hàn Giang (mới, 3 m, không hè). Hai Bà Trưng giữ nguyên tim cũ.
+- Quang Trung y 2510 → 4153 giữ tim cũ vì hai dãy nhà vẽ từ v6 đứng ở đó ; y 4153 → 5270 nối dần sang tim đo (tim đo nằm phía tây 1,3 - 1,7 m).
+- Đoán : hầu hết bán kính góc của Vũ Trọng Phụng ở ngã tư x -1400, góc Nhà Thờ x Phạm Hồng Thái, An Ninh x Tiền Phong ; Vũ Trọng Phụng nam x < -3000, nhánh bắc x -1300 → -3300 ; Hàn Giang đầu bắc (tới 2 m) và y 6250 → 3080 ; An Ninh sau (-15300, 16325) và Quang Trung sau y 13420 nối về OSM ; loài cây ; cột, biển ghi « ước đoán » trong cot/bang_cot.csv.
+- Chưa làm : nhà hai bên ngõ Hàn Giang (dữ liệu mái nhà không có khu này) ; THD_CP (góc đông bắc Nhà Thờ x Trần Hưng Đạo) đứng lấn hè đo được 8 m² ; không vẽ băng rôn, cờ phướn, cổng trang trí, chậu cây.

@@ -61,10 +61,10 @@ RIENG=('Phố Chợ Con','Phố Phạm Sư Mệnh','Phố Chu Văn An','Đườn
 def long_duong(rs):      # lòng đường trong V : hình đo, thêm miệng các phố ngang chưa đo
   k=[l.buffer(w/2,quad_segs=4) for l,w,r in rs if (r['n'] not in RIENG or r['n'] is None and l.bounds[1]>-3000 and l.bounds[3]<0) and l.intersects(V)]
   return shapely.union_all([DUONG,*(q.intersection(V) for q in k)]).difference(shapely.union_all([*GIAI,*DAO,R_]))
-def mat_duong(TP):      # lòng đường nhìn thấy sau khi dựng xong, quanh V
-  J=json.load(open(TP+'/thanh_pho.json')); W=json.load(open(TP+'/via.json')); vg=V.buffer(300); x0,y0,x1,y1=vg.bounds
+def mat_duong(TP,V=V):      # lòng đường nhìn thấy sau khi dựng xong, quanh V
+  J=json.load(open(TP+'/thanh_pho.json')); W=json.load(open(TP+'/via.json')); vg=V.buffer(300); shapely.prepare(vg); x0,y0,x1,y1=vg.bounds
   def hop(v):
-    a=np.array(v,float).reshape(-1,3,2); a=a[(a[:,:,0].max(1)>x0)&(a[:,:,0].min(1)<x1)&(a[:,:,1].max(1)>y0)&(a[:,:,1].min(1)<y1)]; t=shapely.polygons(a); return shapely.union_all(t[shapely.area(t)>1],grid_size=.5).buffer(2,join_style='mitre').buffer(-2,join_style='mitre')
+    a=np.array(v,float).reshape(-1,3,2); a=a[(a[:,:,0].max(1)>x0)&(a[:,:,0].min(1)<x1)&(a[:,:,1].max(1)>y0)&(a[:,:,1].min(1)<y1)]; t=shapely.polygons(a); t=t[shapely.intersects(vg,t)]; return shapely.union_all(t[shapely.area(t)>1],grid_size=.5).buffer(2,join_style='mitre').buffer(-2,join_style='mitre')
   return hop(sum((c['r'] for c in J['cells'].values()),[])+W['duong']).difference(hop([*sum(W['he'].values(),[]),*sum((e[1] for e in W['xam']),[]),*sum((e[2] for e in W['lat']),[]),*W['dao']['vien'],*W['dao']['co']])).intersection(vg)
 # góc phố đo được, đưa vào cách làm chung của via.py (doc_goc) ; góc nằm trong map trường hay ở đoạn chuyển tiếp : bỏ, bo cung nhỏ thay
 GOC=[(q['nga_tu'],np.array(q['bo_via'],float),q['mat_nha'] or []) for d in(TN,CVA,CC,PSM) for q in d['goc'] if not Point(q['bo_via'][2]).within(TRUONG) and not('Thanh Niên x Chợ Con' in q['nga_tu'] or 'Hai Bà Trưng' in q['nga_tu'] or 'Trần Hưng Đạo' in q['nga_tu'] or 'Phạm Sư Mệnh' in q['nga_tu'] or 'Chu Văn An' in q['nga_tu'])]
@@ -185,7 +185,7 @@ def soc(g,huong,buoc,rong):
     for h in getattr(z,'geoms',[z]):
       if h.geom_type=='LineString' and h.length>14: o.append(o_(*h.coords,rong))
   return o
-def son(mat):
+def son(mat,S=S):
   """mat : lòng đường thật sau khi dựng (via.py). Trả về t (trắng), v (vàng)"""
   T_,Vg=[],[]; m0=mat.difference(TRUONG); trong=m0.buffer(-7); shapely.prepare(trong); SD=[]; chuyen=shapely.union_all([box(0,-6700,3000,NAM),box(0,BAC,3000,9050)]); d_all=[]
   for d in S.values():
@@ -223,10 +223,11 @@ def son(mat):
   return T_,Vg
 # ---- đồ đạc
 MAU=[('màn hình LED','led_lon'),('pa nô quảng cáo','pa_no'),('tủ bán hàng','tu_nuoc'),('kiosk','kiosk'),('tủ kỹ thuật','kiosk_nho'),('băng rôn',None),('vạn tuế',None),('bụi cắt tròn',None),('ô chợ','o_cho'),('ô che','o_cho'),('cấm đi ngược','bien_nguoc'),('cấm xe tải','bien_tai'),('cấm dừng đỗ','bien_do'),('biển xanh chữ P','bien_p'),('biển P','bien_p_tron'),('KHU VỰC CẤM','bien_khu_vuc'),('CẤM HỌP CHỢ','bien_hop_cho'),('trẻ em','bien_tre_em'),('vuông xám','bien_di_bo'),('hai vành tròn trống','den_xanh_doi'),('hai cần cong','den_xanh_doi_tron'),('cần đôi cong lệch','den_xanh_doi_tron'),('không cần đèn','cot_kem'),('đèn thép','den_kem')]
-def do_dac(mat):
+MAU+=[('biển vuông','bien_lung'),('(mặt sau)','bien_lung'),('mặt sau','bien_lung'),('TẢI','bien_tai'),('đi bộ xanh','bien_di_bo'),('TRẺ EM','bien_tre_em'),('tam giác','bien_giao'),('vàng / tròn','bien_giao'),('biển nhỏ','bien_cam_do'),('sơn xanh dương #1f62b8 thon 9 m một cần','den_xanh_can'),('mạ xám','den_kem'),('tủ viễn thông','tu_lon'),('chậu bê tông trắng','bon_hoa'),('pa nô','pa_no_nho'),('hai biển xanh','pa_no_nho'),('CỔNG TRƯỜNG','pa_no_nho'),('bia đá','bia_da'),('thùng rác','thung_rac'),*((k,None) for k in('cột thép gỉ','hố ga','tủ điện xanh dương treo','cột gỗ','cột sắt','cổng trang trí','dây cờ','chậu cây','nắp cống'))]      # từ vòng 2 ; không vẽ : vật nhỏ, tạm
+def do_dac(mat,S_=None,GIAI=None):
   """[phố, mẫu, x, y, hướng rx ry, tuỳ chọn, đoán ?] ; hướng : đèn quay ra lòng đường, biển quay về phía ghi trong bảng ; vật rơi vào lòng đường được đưa lên hè"""
-  o=[]; bien=mat.boundary; IDX={}
-  for ten,d in S.items():
+  goc=S_ is None; S_=S if goc else S_; D0=(*(globals()['GIAI'] if GIAI is None else GIAI),*(DAO if goc else ())); o=[]; bien=mat.boundary; IDX={}
+  for ten,d in S_.items():
     for i,v in enumerate(d['do_vat']):
       k=v['mau']; q=None
       if k.startswith('moi:'): k=next((b for a,b in MAU if a in k),0)
@@ -234,8 +235,8 @@ def do_dac(mat):
       P_=Point(v['x'],v['y'])
       if k is None or TRUONG.contains(P_) or P_.y<-17900: continue
       if any(k==e[1] and math.hypot(e[2]-v['x'],e[3]-v['y'])<50 for e in o): IDX[ten,i]=next(j for j,e in enumerate(o) if k==e[1] and math.hypot(e[2]-v['x'],e[3]-v['y'])<50); continue
-      if k=='bien_nguoc' and not any(g.buffer(60).contains(P_) for g in(*GIAI,*DAO)): continue      # biển cắm ở mũi dải phân cách, mà đoạn nối với map trường chưa có dải
-      giua=next((g for g in(*GIAI,*DAO) if g.buffer(60).contains(P_)),None); x,y=v['x'],v['y']
+      if k=='bien_nguoc' and not any(g.buffer(60).contains(P_) for g in D0): continue      # biển cắm ở mũi dải phân cách, mà đoạn nối với map trường chưa có dải
+      giua=next((g for g in D0 if g.buffer(60).contains(P_)),None); x,y=v['x'],v['y']
       if giua is not None:
         if not giua.buffer(-10).contains(P_): c=giua.intersection(LineString([(0,y),(4000,y)])); x=c.centroid.x if not c.is_empty else x
         if k=='bien_nguoc': k='bien_nguoc'
@@ -251,8 +252,8 @@ def do_dac(mat):
       if k in('cot_vuong','cot_tron'): q={'hop':(i*7)%4+1}
       if k=='o_cho': q={'mau':i%4}
       IDX[ten,i]=len(o); o.append([ten,k,round(float(x)),round(float(y)),round(float(r[0]),3),round(float(r[1]),3),q,v['doan']])
-  for i in range(34):      # cột cờ quanh đảo tròn
+  for i in range(34 if goc else 0):      # cột cờ quanh đảo tròn
     t=i*2*math.pi/34; o.append(['thong_nhat','cot_co',round(2352+18.1*M*math.cos(t)),round(-14837+18.1*M*math.sin(t)),round(math.cos(t),3),round(math.sin(t),3),{'co':i%2},False])
   D=[]
-  for ten,d in S.items(): D+=[[IDX[ten,a],IDX[ten,b],k] for a,b,k in d['day_dien'] if (ten,a) in IDX and (ten,b) in IDX and IDX[ten,a]!=IDX[ten,b]]
+  for ten,d in S_.items(): D+=[[IDX[ten,a],IDX[ten,b],k] for a,b,k in d['day_dien'] if (ten,a) in IDX and (ten,b) in IDX and IDX[ten,a]!=IDX[ten,b]]
   return o,D
