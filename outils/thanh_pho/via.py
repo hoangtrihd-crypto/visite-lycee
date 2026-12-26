@@ -3,7 +3,7 @@ python3 -I via.py <v37/tp/>   →  via.json : he (tam giác vỉa hè theo ô), 
 import json,math,sys,os,collections,numpy as np,shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely import STRtree
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP,vong1 as V1
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nan_pho as NP_,doc_lap as DLP,vong as V1
 O=sys.argv[1]; J=json.load(open(O+'/thanh_pho.json')); D=json.load(open(O+'/khoi_do.json')); O_=J['o']; GO=9; NHO=3072   # GO : bề ngang mặt vát của gờ ; NHO : cạnh ô nhỏ khi cắt tam giác (va chạm tìm nhanh)
 def hop(v):
   t=shapely.polygons(np.array(v,float).reshape(-1,3,2)); return shapely.union_all(t[shapely.area(t)>1],grid_size=.5).buffer(2,join_style='mitre').buffer(-2,join_style='mitre')
@@ -64,7 +64,7 @@ for l in getattr(L,'geoms',[L]):
   if phieu<0: c=c[::-1]
   via.append(c)
 CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),DLP.GIAI.buffer(-.35*39.37),*V1.co()]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
-V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(0,b,4000,b+100)) for g in V1.GIAI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
+V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
 manh=lambda g:[shapely.get_coordinates(q) for q in getattr(g,'geoms',[g]) if q.length>60]; V_=[]
 for c in via:
   l=LineString(c)
@@ -187,6 +187,7 @@ if os.path.exists(F):
       l=LK[KB.nearest(P)]; s=l.project(P); p,q=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); c=l.interpolate(s); v=np.array([q.x-p.x,q.y-p.y]); v/=np.hypot(*v)+1e-9; x,y=c.x-v[1]*38,c.y+v[0]*38
     that.append([round(x),round(y),m,h,t,d])
   XY=np.array([t[:2] for t in that]); cay=[c for c in cay if not QTx.contains(Point(c[:2])) and np.hypot(*(XY-c[:2]).T).min()>330]
+cay=[c for c in cay if not V1.TRUONG.contains(Point(c[:2]))]+[[-3342,1700,0,218]]      # trong hộp map trường : giữ đúng một cây tự rải đã có, không để số ngẫu nhiên làm nó đổi chỗ
 print('cây thật',len(that),'cây tự rải',len(cay),'tam giác vỉa hè',sum(map(len,HE.values()))//6)
 DAO_=dict(vien=tri(VIEN),co=tri(shapely.union_all(CO)),hoa=[[m,tri(shapely.transform(g.buffer(0),DLP.px))] for m,g in DLP.hoa()]+[[m,tri(g)] for m,g in V1.hoa()],tue=[[int(round(float(w))) for w in p] for p in [*map(DLP.px,DLP.TUE),*V1.TUE]],rao=V1.rao_cay(),bui=V1.bui(),bo=[np.round(c).astype(int).ravel().tolist() for c in DO_])
 json.dump(dict(dao=DAO_,duong=tri(CVA)+tri(road.difference(road0)),xam=XAM,lat=LAT,nhua=NHUA,vang=VANG,dat=tri(box(-2872,-836,240,-764)),he=HE,bo=[np.round(c).astype(int).ravel().tolist() for c in via],cay=cay,that=that),open(O+'/via.json','w'),separators=(',',':')); print(os.path.getsize(O+'/via.json')/1e6,'MB')

@@ -115,8 +115,10 @@ _v=json.load(open(TP+'/via.json')); _L=[LineString(np.array(c,float).reshape(-1,
 for c in C[:nDL]:
   P_=Point(c[1:3]); l=_L[_T.nearest(P_)]; s=l.project(P_); a,b=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); q=l.interpolate(s); v=np.array([b.x-a.x,b.y-a.y]); v/=np.hypot(*v)+1e-9
   if (v[0]*(P_.y-q.y)-v[1]*(P_.x-q.x))<0 and 2<l.distance(P_)<120: c[1],c[2]=round(q.x-v[1]*21.6),round(q.y+v[0]*21.6)      # vỉa hè nằm bên trái đường gờ
-import vong1 as V1      # vòng 1 quanh trường
-_m=V1.mat_duong(TP); t_,v_=V1.son(_m); SON['t']+=t_; SON['v']+=v_; n0=len(C); _c,_d=V1.do_dac(_m)
+import vong as V1      # các vòng quanh trường
+import shapely
+for k in SON: SON[k]=[q for q,trong in zip(SON[k],shapely.contains_xy(V1.V_NGOAI,[np.mean(q[::2]) for q in SON[k]],[np.mean(q[1::2]) for q in SON[k]])) if not trong]      # vạch cũ trong vùng đã đo lại
+t_,v_=V1.son(TP); SON['t']+=t_; SON['v']+=v_; n0=len(C); _c,_d=V1.do_dac(TP)
 for ten,k,x,y,a,b,q,doan in _c:
   if k not in TEN: raise SystemExit('không có mẫu '+k)
   C.append([k,x,y,a,b]+([q] if q else [])); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho=V1.S[ten]['ten'],ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='ước đoán' if doan else 'khá chắc',anh='vệ tinh, Street View',ghi_chu=''))

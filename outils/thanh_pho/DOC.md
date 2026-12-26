@@ -122,3 +122,9 @@ Mỗi ảnh đã so với ảnh khảo sát trước khi dán. `cg_nha.py` : kh�
 - Bỏ : MT (Siêu Việt), ChatGPT vẽ nhầm sang nhà gỗ vàng bên cạnh ; giữ nhà dựng bằng tham số.
 - Dùng một phần : BK và YF chỉ lấy tầng trệt, SP chỉ lấy một tầng trên (các tầng còn lại ChatGPT tự thêm).
 - Tầng bị cây che trong ảnh khảo sát (NH3, VT, QT, BC, NK) là phần ChatGPT đoán.
+## Vòng 2 và các vòng sau (vong.py, vong<N>_so_do.json, 26/12/2026)
+`vong.py` gộp vòng 1 (vong1.py) với mọi tệp `vong2_so_do.json`, `vong3_so_do.json`… ; ghep.py, via.py, cot_pho.py chỉ gọi `vong`. Thêm một vòng = thêm một tệp số đo (cách ghi : đầu vong.py), không phải viết mã, trừ khi có mẫu vật mới (`MAU` trong vong1.py, mẫu 3D trong v37/cot.js) hay mặt nhựa mới (`NHUA_PHO` trong v37/via_he.js). Rồi chạy đủ thứ tự như vòng 1.
+Vòng 2 : Vũ Trọng Phụng (nam, bắc, đoạn nối), Quang Trung phía bắc Nguyễn Văn Tố, Nhà Thờ, An Ninh, Tiền Phong, ngõ Hàn Giang (mới, 3 m, không hè). Hai Bà Trưng giữ nguyên tim cũ.
+- Quang Trung y 2510 → 4153 giữ tim cũ vì hai dãy nhà vẽ từ v6 đứng ở đó ; y 4153 → 5270 nối dần sang tim đo (tim đo nằm phía tây 1,3 - 1,7 m).
+- Đoán : hầu hết bán kính góc của Vũ Trọng Phụng ở ngã tư x -1400, góc Nhà Thờ x Phạm Hồng Thái, An Ninh x Tiền Phong ; Vũ Trọng Phụng nam x < -3000, nhánh bắc x -1300 → -3300 ; Hàn Giang đầu bắc (tới 2 m) và y 6250 → 3080 ; An Ninh sau (-15300, 16325) và Quang Trung sau y 13420 nối về OSM ; loài cây ; cột, biển ghi « ước đoán » trong cot/bang_cot.csv.
+- Chưa làm : nhà hai bên ngõ Hàn Giang (dữ liệu mái nhà không có khu này) ; THD_CP (góc đông bắc Nhà Thờ x Trần Hưng Đạo) đứng lấn hè đo được 8 m² ; không vẽ băng rôn, cờ phướn, cổng trang trí, chậu cây.
