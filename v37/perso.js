@@ -44,6 +44,22 @@ export const MODELES = {
 };
 // v37 : danh sách cho bot (máy) chọn hình : học sinh nam, nữ, người lớn
 export const HS_NAM = ['garcon', 'garcon2', 'ban1', 'ban2', 'ban3', 'ban4', 'ban5', 'ban6', 'ban7', 'ban8', 'ban9', 'ban10', 'ban11', 'ban12', 'ban13', 'ban14', 'ban15', 'ban16', 'ban17', 'ban18', 'ban19'], NU = ['fille', 'fille3', 'fille4', 'fille5', 'fille6', 'fille7', 'fille8', 'fille9'], NGUOI_LON = ['chu'];
+// v37 (anh LE) : thầy cô là một nhóm riêng, có hoạt động riêng : không có trong trình chọn nhân vật, bot không dùng.
+// Chỉ tải khi cần : await taiThayCo(lib), rồi construire(lib, { corps: 'thay1', tete: 'thay1', haut: 'thay1', bas: 'thay1', chaussures: 'thay1' }).
+export const THAY_CO = {
+  thay1: { nom: 'Thầy, sơ mi xanh ngắn tay, thẻ đeo', fichier: 'thay1', base: './perso/', taille: 1.68 },
+  co1:   { nom: 'Cô, váy xanh lá, vòng ngọc trai',   fichier: 'co1',   base: './perso/', taille: 1.56 },
+  thay2: { nom: 'Thầy, sơ mi kẻ dài tay',            fichier: 'thay2', base: './perso/', taille: 1.68 },
+};
+export async function taiThayCo(lib, ids = Object.keys(THAY_CO)) {
+  const L = lib.L || new GLTFLoader(); L.setMeshoptDecoder?.(MeshoptDecoder);
+  await Promise.all(ids.filter(id => !lib.modeles[id]).map(async id => {
+    const m = THAY_CO[id], b = new URL(m.base, import.meta.url).href;
+    const [g, lab] = await Promise.all([L.loadAsync(b + m.fichier + '.glb'), fetch(b + m.fichier + '.labels.json').then(r => r.json())]);
+    lib.modeles[id] = prepModele(g, lab);
+  }));
+  return lib;
+}
 export const PIECES = { tete: 'Đầu', haut: 'Áo', bas: 'Quần', chaussures: 'Giày dép' };
 const CAT = { tete: 0, haut: 1, bas: 2, chaussures: 3 };
 export const NOMS_PIECES = {
@@ -266,7 +282,7 @@ export function construire(lib, cfg, opts = {}) {
   const repos = { q: {}, hip: os.Hip?.position.clone() }; for (const [n, b] of Object.entries(os)) repos.q[n] = b.quaternion.clone();
   const act = {}, info = {};
   // v16 : dáng đi theo nhân vật : nữ (áo dài) đi kiểu nữ, nam đi kiểu nam (không có thì dùng dáng đi cũ)
-  const diRieng = lib.clips[/^fille/.test(cfg.corps) ? 'di_nu' : 'di_nam'];
+  const diRieng = lib.clips[/^(fille|co\d)/.test(cfg.corps) ? 'di_nu' : 'di_nam'];
   const clips = { ...lib.clips }; delete clips.di_nam; delete clips.di_nu;
   if (diRieng) clips.marche = diRieng;
   for (const [nom, c] of Object.entries(clips)) {
