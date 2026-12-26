@@ -5,12 +5,26 @@
 // Chiều sâu : tối đa như ghi, máy tự rút lại khi lưng chạm nhà đã có (dãy Chợ Con, Trần Hưng Đạo, Bắc Sơn). Nhà 10B, 31, 33 chỉ hiện khi nhà góc Bắc Sơn (BS_10, BS_10A) chừa chỗ.
 // Không vẽ : góc các phố đã có ở bảng khác (Quang Trung, Hai Bà Trưng, Bắc Sơn, Phạm Sư Mệnh : 101, 103, 105, 147, 149, 54, 75, 75A, 102 trở đi). Hai miệng ngõ phía bắc (Đồng Xuân x -17000 → -16630, chợ x -15050 → -14780) để hở.
 import { readFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
-const V = resolve(process.argv[2]), { bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, dung } = await dayPho(V);
+const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, dung } = await dayPho(V);
 const M = 39.37, TRUC = [[-21129, -5960], [-20710, -6050], [-18409, -6357], [-17050, -6420], [-15500, -6472], [-14548, -6497], [-13658, -6530], [-11750, -6589], [-11252, -6602], [-10500, -6612], [-9276, -6625], [-8250, -6658], [-6502, -6670], [-4959, -6775], [-2167, -7037]];   // như PHT trong nan_pho.py, tây → đông ; trái = bắc
 const D = [0]; TRUC.slice(1).forEach((p, i) => D.push(D[i] + Math.hypot(p[0] - TRUC[i][0], p[1] - TRUC[i][1])));
 const noi = (t, x) => { let i = 0; while (i < t.length - 2 && t[i + 1][0] <= x) i++; const [a, b] = [t[i], t[i + 1]], k = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * k; };
 const d = x => noi(TRUC.map((p, i) => [p[0], D[i]]), x), MAT = { B: [[-18513, 4.8], [-13658, 4.8], [-10193, 4.4], [-4959, 4.5], [-2167, 4.6]], N: [[-18513, 4.3], [-13658, 4.5], [-10193, 4.2], [-4959, 4.8], [-2167, 4.6]] }, CACH = (e, ben) => noi(MAT[ben], noi(D.map((v, i) => [v, TRUC[i][0]]), e)) * M;
 const bang = { k: 'bang' }, nau = '#5a3228', go = '#6b3a24', san = (lc, lm, q = {}) => ({ k: 'san_mai', lc, lm, ...q }), tran = { k: 'tuong' }, sat = (m, q = {}) => ({ k: 'sat', m, ...q }), gk = (m, q = {}) => ({ k: 'go_kinh', m, ...q });
+// Mặt tiền ảnh ChatGPT phía bắc (H… trong cg_nha.py) đặt lên nhà đã đo : ảnh thay cửa, biển, màu tường ; ban công, lan can, bạt, mái giữ khối 3D của bảng. z : chỗ treo mái che (m) ; che 0 : bỏ mái che ; chu 0 : bỏ chữ trên bạt ; l : [ban công từng tầng, 0 = để phẳng theo ảnh] ; mai : đổi mái ('anh' = đỉnh nhà theo ảnh)
+const LE = {
+  15: { z: 3.98, mai: { k: 'ngoi', m: '#6e7274', ra: .8 } }, 17: {}, 19: { che: 0 }, 23: { z: 3.5 }, 25: { l: [0, ...lap(3, i => bc('sat_hoa', '#5a4a40', '', '', { h: 'cong', ra: .7, vien: son('#dcc8a4'), cay: i ? [] : ['chau'] }))] }, 27: {},
+  35: { l: [0, ...lap(2, i => bc('sat_hoa', '#6a8a7c', '', '', { ra: .8, r: [.45, 1], vien: son('#a8ccc0'), cay: i ? ['bui'] : [] }))] }, 37: {}, 43: {}, 45: {}, 47: {}, '47B': { mai: 'anh' }, 53: {}, '71B': {},
+  77: {}, 79: { l: [bc('ban_lon', '#d89878', '', '', { h: 'cong', ra: .8, vien: son('#c87a58') }), bc('inox', '#c8ccce', '', '', { ra: .5, vien: son('#c87a58') })] }, 81: { l: lap(3, () => bc('tien', '#e8eaec', '', '', { ra: .8, r: [.08, .7], vien: son('#dfe2e4') })) }, '81B': { l: lap(3, () => bc('tien', '#e8eaec', '', '', { ra: .8, r: [.3, .92], vien: son('#dfe2e4') })) }, 83: {}, '83C': { mai: 'anh', l: [bc('tien', '#f0e0b8', '', '', { ra: .3, vien: son('#f0e0b8') })] },
+  87: {}, 91: {}, 111: { l: [bc('tien', '#c8c0a8', '', '', { ra: .8, r: [.5, 1], vien: son('#d8a04c'), cay: ['chau'] }), 0] }, 121: { l: [1, 1] }, 123: { l: [1, 1] }, 131: { mai: 'anh' }, 139: { l: [0, 0] },
+};
+const le = ([ten, a, b, sau, N]) => {
+  const k = ten.replace('PHT_', ''), q = LE[k]; if (!q) return [ten, a, b, sau, N];
+  const { t1: T, mai: MA, l: L, ...P } = mau('cg_H' + k, 1), { phan, lieu, t1, l, mai, t, cao, mau: m, cu, ...giu } = N, { cua, cuaphu, thoang, op, tru, bien: _, mai: che, ...t0 } = t1;
+  if (che && q.che !== 0) { const { chu, cm, ...c } = che; t0.mai = { ...c, ...(q.z ? { z: q.z } : {}), ...(chu && q.chu !== 0 ? { chu, cm } : {}) }; }
+  const lan = (F, i) => { const f = q.l ? q.l[i] : l[i]; if (f?.k !== 'bc') return F; const { cua, cuaso, bien, ...g } = f; return { ...g, anh: F.anh, cuaso: { n: 0 } }; }, M = q.mai || mai;
+  return [ten, a, b, sau, { ...P, ...giu, ...(lieu ? { lieu } : {}), t1: { ...T, ...t0 }, l: L.map(lan), mai: M === 'anh' ? MA : M.k === 'bang' ? { ...MA, ...mai } : M }];
+};
 // [mã hoặc số nhà, vách tây, vách đông (x map), sâu (m), thông số]
 const PHIA_BAC = [
   ['15', -19997, -19728, 11, { t: 3, cao: [4, 1.7, 3], mau: '#8a9a98', cu: .3, t1: { op: ['alu', '#5a2a26'], cua: mo, mai: bat('#e8e8e4', null, 1.5), bien: bien('ĐIỆN TỬ - ĐIỆN LẠNH', '#5a2226', '#ecdcc0', { cao: .9 }), hang: 1 }, l: [bc('ngang', '#3a3a3a', 'kinh', '#4a4a48', { ra: .5 }), kinh('#c8ccc8', '#8a9ca4', { ra: .4 })], mai: ton('#4a4c4e', .8) }],
@@ -91,7 +105,7 @@ const PHIA_BAC = [
   ['141', -3190, -3040, 7, { t: 3, cao: [3.4, 2.4, 3], mau: '#e4d8b8', cu: .4, t1: { op: ['gach_men', '#ecdcb8'], cua: keo('#2f7a60'), thoang: { k: 'kinh' }, mai: { k: 'phang' } }, l: [tuong('chop', '#7a8a80', { ra: .7, vien: son('#c0503c') }), bc('tien', '#dcd8d0', 'chop', '#7a8a80', { h: 'cong', vien: son('#c0503c') })], mai: bang }],
   ['143', -3040, -2882, 7, { t: 3, cao: [3.8, 2.8, 3], mau: '#8ac0c8', cu: .4, t1: { op: ['gach_men', '#8ac4cc'], cua: keo('#6a645c'), thoang: { k: 'kinh' }, mai: { k: 'phang' } }, l: [tuong('kinh', '#4a5a60', { ra: .8, vien: son('#8a2f40') }), bc('ngang', '#a8b0b4', 'cuaso', '#5a6a70', { vien: son('#8a2f40') })], mai: bang }],
   ['145', -2882, -2638, 6, { t: 3, cao: [4, 1.9, 3.2], mau: '#b4a4c4', cu: .55, t1: { op: ['gach_men', '#a898bc'], cua: { k: 'vom', m: '#3a3a38', r: .5 }, bac: 2, cay: ['bui', 'cau_chau'], do: ['khong'] }, l: [tuong('khong', '#b4a4c4', { ra: .9, vien: ['gach_men', '#c8c090'], cay: ['chau'] }), bc('tien', '#c8b49c', 'cuaso', '#5a5a54', { h: 'cong', vien: ['gach_men', '#d0d0b0'] })], mai: bang, phan: [{ r: .48 }, { r: .52, t1: { op: ['gach_men', '#a898bc'], cua: sat('#2f3a38'), do: ['khong'] } }] }],
-];
+].map(le);
 const PHIA_NAM = [
   ['2', -20240, -20127, 8, { t: 3, cao: [4, 3.4, 3.4], mau: '#c89c98', cu: .3, t1: { op: ['alu', '#26282c'], cua: cuaK('#c8b480'), bien: bien('BEAUTY SHOP', '#2a303c', '#dcb84c', { cao: 1.2 }) }, l: lap(2, () => kinh('#c89c94', '#33424c', { ra: .4, vien: ['gach_men', '#c8948c'] })), mai: bang }],
   ['4A', -20127, -20020, 9, { t: 3, cao: [3.8, 4.4, 3.4], mau: '#a8a8a4', cu: .3, t1: { op: ['alu', '#c8ccc8'], cua: mo, mai: { ...bat('#2f8a50', '#e4e8e4', 1.5), chu: 'THỜI TRANG TRẺ EM', cm: '#f0e060' }, hang: 'vai' }, l: lap(2, () => kinh('#c8ccce', '#5a7078', { ra: .5 })), mai: { k: 'chop_nho', m: '#a89c8c' } }],

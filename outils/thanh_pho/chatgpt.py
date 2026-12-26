@@ -112,7 +112,7 @@ for ma,H in NHA.items():
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
-  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 def xep(D,cao_max):   # xếp các ảnh vào tờ, từ cao xuống thấp ; hết chỗ thì mở tờ mới
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0

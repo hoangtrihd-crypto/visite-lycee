@@ -74,6 +74,8 @@ SUA={
  'Q27':[('xoa',(388,844,542,876)),('xoa',(545,1300,690,1330))],
  'Q60':[('xoa',(1300,448,1330,458),'p'),('chu',(1119,460,1486,536),'PHÁT HÀNH SÁCH HẢI DƯƠNG','oswald','#e2c06a'),('xoa',(1115,559,1490,589),'p'),('chu',(1127,564,1322,583),'60 QUANG TRUNG - TPHD','oswald','#e6c878','trai')],
  'Q2':[('xoa',(808,658,926,722),'n'),('xoa',(858,712,882,868),'n')],
+ # Phạm Hồng Thái số lẻ : bỏ số điện thoại
+ 'H87':[('xoa',(1140,360,1950,440),'p')],
  # Bắc Sơn : bỏ số điện thoại, tên bác sĩ, chữ vô nghĩa
  'B12':[('chu',(323,1197,930,1258),'Chắp Cánh Cho Vẻ Đẹp Thăng Hoa','lobster','#3c3a96'),('xoa',(1022,1235,1206,1273),'p')],
  'B59':[('xoa',(6,1355,378,1584),'p'),('chu',(60,1362,324,1382),'CÔNG TY CỔ PHẦN DỊCH VỤ NHÂN LỰC','oswald','#e8f2f8'),('chu',(80,1398,304,1422),'TRUNG TÂM TƯ VẤN','oswald','#eef4f8'),('chu',(14,1436,370,1476),'XUẤT KHẨU LAO ĐỘNG','oswald','#ffffff'),('chu',(50,1492,334,1532),'VÀ ĐÀO TẠO NGHỀ','oswald','#ffffff'),('chu',(90,1558,294,1574),'ĐC: 59 BẮC SƠN - TPHD','oswald','#e8f2f8')],
