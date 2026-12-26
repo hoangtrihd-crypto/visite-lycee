@@ -176,3 +176,14 @@ Tải trang : `hat()` (via_he.js) gom hạt theo màu ; cột cùng mẫu chép 
 ### Trần Hưng Đạo sửa lại theo ảnh chính thức 6/2025 (26/12/2026)
 Chỗ từng dựng nhầm là « Bia hơi » (anh LE chỉ ra) là công ty xổ số : THD_XS (5 tầng) và THD_BIA (dãy vàng cũ 2 tầng, mã giữ nguyên). Cùng lượt sửa : KM, RS, NN giữ, ND, GO, CP → CP + CP2, NT, MT (2 tầng xám trắng), BX, IN, XD, NH2, KTX → KTX + KTX2, TRG → TRG + TRG2, XDO, GN, VPG, DOR, 90. Bỏ SOC (không có nhà đó, IVY và NEM giáp nhau : vách chia ĐOÁN). Bề ngang và chiều cao các nhà này ước lượng theo tỉ lệ ảnh ; vị trí XD ít chắc nhất. V98 không có nhà thật, còn giữ nhà mẫu.
 Google có ảnh chính thức 6/2025 khoảng 10 m một điểm trên đoạn này : dùng để thay các nhà mẫu `doan` khi cần. Đơn vẽ ChatGPT : 27 ảnh, `tran_hung_dao_<mã>_mat_tien_sau.png`.
+
+## Nhà thờ Hải Dương (26/12/2026) : `v37/cong_trinh/nha_tho.js`
+Khối 3D riêng, nối vào thanh_pho.js bằng ba lời gọi `NT.sua`, `NT.khoi`, `NT.dung`. 63 400 tam giác, 3 lưới (nhà thờ ; cổng, rào, nhà phụ ; gạch sân), vật liệu lấy từ atlas chung, không có điểm ảnh Google. Ảnh gốc 2021 - 2025 và vệ tinh lưu riêng.
+- Đo trên vệ tinh : mặt bằng 34,4 × 16,3 m, trục lệch -5,03° (mặt tiền quay ra TÂY, nhìn xuống sân ; sườn bắc dọc Trần Hưng Đạo), bước gian 4,08 m, 8 đầu hồi mỗi bên, tháp chuông vuông ở góc đông nam, phòng thánh, nhà vòm cuốn, nhà xứ, sân.
+- Đo trên ảnh chính diện (đã nắn phối cảnh) : các tầng gờ 4,25 / 8,2 / 11,46 m, đỉnh vòm 13,5 m, thánh giá 16,1 m, vị trí trụ và cửa.
+- Ước lượng : chiều cao sườn, tháp (khoảng 16,2 m), tường đông, cổng (9,9 m) và rào, nhà xứ, nhà vòm (11 gian), núi đá Đức Mẹ, nhà mái đỏ phía tây, tường nam.
+- Hoa thị ở đầu hồi hai sườn là đĩa trát bịt kín có treo vòng lá (ảnh 2/2024 và Noel 2024) ; chỉ cửa tròn tầng trên mới có nan.
+- Bỏ : THD_NTH, THD_CQ1, THD_CQ2, khối 3XDTV6, 4 cây `hoang_nam` khảo sát cũ nằm trong sân.
+- Cây trong sân (đoán loài theo tán) : 4 sấu cao 7 - 8,5 m tán 6 - 8 m, 1 bằng lăng 6,5 m tán 5 m, 2 bàng Đài Loan 6 - 6,5 m tán 3 m ; tọa độ trong `sua`. Cây vỉa hè trước nhà thờ : tán thu còn 6,2 m, thưa hơn.
+- Dãy nhà bờ nam (TQT … V99) trong tran_hung_dao.mjs dừng cách cổng thật 18 m : mô-đun tạm giãn sáu nhà × 1,5 và V98 cho giáp cổng. Cần đếm và đo lại dãy này ; khi V99 đổi chỗ thì phần giãn tự tắt.
+- Khu mái đỏ chữ L phía đông (ủy ban cũ) chưa dựng ở đây.
