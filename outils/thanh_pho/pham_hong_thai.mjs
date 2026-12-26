@@ -25,6 +25,18 @@ const le = ([ten, a, b, sau, N]) => {
   const lan = (F, i) => { const f = q.l ? q.l[i] : l[i]; if (f?.k !== 'bc') return F; const { cua, cuaso, bien, ...g } = f; return { ...g, anh: F.anh, cuaso: { n: 0 } }; }, M = q.mai || mai;
   return [ten, a, b, sau, { ...P, ...giu, ...(lieu ? { lieu } : {}), t1: { ...T, ...t0 }, l: L.map(lan), mai: M === 'anh' ? MA : M.k === 'bang' ? { ...MA, ...mai } : M }];
 };
+// Phía nam, mặt tiền ảnh ChatGPT (H… trong cg_nha.py) đặt lên nhà đã đo : ảnh thay cửa, biển, màu tường, chiều cao tầng ; ban công, lan can, bạt, mái tôn ngói, góc phố giữ khối 3D của bảng. z : chỗ treo mái che (m, trên hoặc dưới biển của ảnh) ; r : phần bề rộng có ban công ; ma : giữ đỉnh nhà của ảnh, bỏ mái khối ; l : ban công ghi riêng ; bo : bỏ mái che
+const CGN = {
+  2: {}, '4A': { z: 3.75 }, 4: {}, '4B': { z: 3.35, ma: 1 }, 6: { z: 4.2, r: [.05, .34] }, 8: { z: 3.5 }, '10A': {}, '10C': {}, 12: { bo: 1 }, 14: { ma: 1 }, 16: {}, 22: { cot: 0 }, 24: {}, 28: { l: [0, bc('be_tong', '#d4d4cc', 'kinh', '#6a6a60', { ra: .7, vien: ['be_tong', '#c8c8c0'] })] }, 30: { z: 4.3 }, 32: { bo: 1 }, 48: { r: [.08, .92] }, 50: { z: 4.2 }, '50B': { z: 3.5 }, '52A': { l: [0, ...lap(2, () => bc('tien', '#dcc464', 'go', '#6a4438', { h: 'cong', vien: son('#d08ca8'), cay: ['chau'] }))] },
+  62: { z: 4.55, mai: san('tien', '#e4dcc8', { h: 'cong' }) }, '62B': { z: 4.45 }, 66: { l: [0, ...lap(3, () => bc('tien', '#e0a080', 'go', '#7a4a38', { h: 'cong', r: [.42, .98], vien: son('#c8785c') }))] }, '66B': {}, 68: { z: 4 }, 72: { l: lap(4, () => bc('kinh', '#c8d4d4', 'kinh', '#5a6a68', { ra: .7, r: [.5, .9], vien: son('#e4e0cc') })) }, 74: {},
+};
+const cgN = ([ten, a, b, sau, N]) => {
+  const k = ten.replace('PHT_', ''), q = CGN[k]; if (!q) return [ten, a, b, sau, N];
+  const { t1: T, mai: MA, l: L, ...P } = mau('cg_H' + k, 1), { phan, lieu, t1, l: L0, mai, t, cao, mau: m, cu, ...giu } = N, { cua, cuaphu, thoang, op, tru, bien: _, mai: che, hang, ...t0 } = t1, l = q.l || L0;
+  if (che && !q.bo) t0.mai = { ...che, z: q.z };
+  const nha = { ...P, ...giu, t1: { ...T, ...t0 }, l: L.map((F, i) => { const f = l[i]; if (f?.k !== 'bc' || F.lca) return f?.cay && F.lca ? { ...F, cay: f.cay } : F; const { cua, cuaso, bien, cot, ...g } = f; return { ...g, ...(q.r ? { r: q.r } : {}), anh: F.anh, cuaso: { n: 0 } }; }), mai: q.mai || (mai.k === 'bang' || q.ma ? { ...MA, ...(q.ma ? {} : mai) } : mai) };
+  return [ten, a, b, sau, nha];
+};
 // [mã hoặc số nhà, vách tây, vách đông (x map), sâu (m), thông số]
 const PHIA_BAC = [
   ['15', -19997, -19728, 11, { t: 3, cao: [4, 1.7, 3], mau: '#8a9a98', cu: .3, t1: { op: ['alu', '#5a2a26'], cua: mo, mai: bat('#e8e8e4', null, 1.5), bien: bien('ĐIỆN TỬ - ĐIỆN LẠNH', '#5a2226', '#ecdcc0', { cao: .9 }), hang: 1 }, l: [bc('ngang', '#3a3a3a', 'kinh', '#4a4a48', { ra: .5 }), kinh('#c8ccc8', '#8a9ca4', { ra: .4 })], mai: ton('#4a4c4e', .8) }],
@@ -199,4 +211,4 @@ const dat = (ben, L) => L.flatMap(([ma, a, b, sau, N]) => {
   if (N.vat != null) { const c = CACH(B, ben), k = N.vat, x1 = diem(B, c, ben), x0 = diem(A, c, ben), y1 = x1[1] - s * M; delete N.vat; N.cong = { f: [x1, x0], s: [[x1[0] - Math.abs(k) * s * M, y1], [x0[0], x0[1] - s * M]] }; }   // nhà góc nam, vách đông theo hướng phố ngang
   return [[ben, ma, A, B, s, N]];
 });
-dung({ ten: 'Phạm Hồng Thái', tep: 'pham_hong_thai', dau: 'PHT_', TRUC, CACH, NHA: [...dat('B', PHIA_BAC), ...dat('N', PHIA_NAM)], VIA: {} });   // vỉa hè : via.py
+dung({ ten: 'Phạm Hồng Thái', tep: 'pham_hong_thai', dau: 'PHT_', TRUC, CACH, NHA: [...dat('B', PHIA_BAC), ...dat('N', PHIA_NAM.map(cgN))], VIA: {} });   // vỉa hè : via.py
