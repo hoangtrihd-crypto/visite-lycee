@@ -115,6 +115,12 @@ _v=json.load(open(TP+'/via.json')); _L=[LineString(np.array(c,float).reshape(-1,
 for c in C[:nDL]:
   P_=Point(c[1:3]); l=_L[_T.nearest(P_)]; s=l.project(P_); a,b=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3)); q=l.interpolate(s); v=np.array([b.x-a.x,b.y-a.y]); v/=np.hypot(*v)+1e-9
   if (v[0]*(P_.y-q.y)-v[1]*(P_.x-q.x))<0 and 2<l.distance(P_)<120: c[1],c[2]=round(q.x-v[1]*21.6),round(q.y+v[0]*21.6)      # vỉa hè nằm bên trái đường gờ
+import vong1 as V1      # vòng 1 quanh trường
+_m=V1.mat_duong(TP); t_,v_=V1.son(_m); SON['t']+=t_; SON['v']+=v_; n0=len(C); _c,_d=V1.do_dac(_m)
+for ten,k,x,y,a,b,q,doan in _c:
+  if k not in TEN: raise SystemExit('không có mẫu '+k)
+  C.append([k,x,y,a,b]+([q] if q else [])); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho=V1.S[ten]['ten'],ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='ước đoán' if doan else 'khá chắc',anh='vệ tinh, Street View',ghi_chu=''))
+D+=[[a+n0,b+n0,k] for a,b,k in _d]
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))
