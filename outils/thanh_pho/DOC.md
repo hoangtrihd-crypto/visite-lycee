@@ -203,3 +203,8 @@ Mô hình GLB anh LE nhờ ChatGPT dựng (nhà 01 - 17, 19, 20 ; nhà 18 anh b�
 - Vị trí : giao tia nhìn từ 2 - 6 ảnh, sai chừng 0,5 m ; bề rộng, chiều cao kéo theo số đo (GPT chỉ ước lượng). Số điện thoại trên biển nhà 01 đã che.
 - Đoán : chỗ nhà 01 (chỉ có một đường dẫn, không có ảnh), nhà 16 (bị cây che), mọi chiều sâu. Nhà bên cạnh chưa dựng vẫn là khối thô (TNK_…).
 - Nhà v5 ở y 6560-6755 và 6990-7600 bị thay. Tấm rèm bờ hồ chắn ngang Thanh Niên (y 7970 và -7010) đã bỏ.
+
+## Hiệu sách 19 Trần Hưng Đạo và phố Lê Lợi (26/12/2026)
+
+- `v37/cong_trinh/hieu_sach.js` : hiệu sách dựng khối riêng theo hai ảnh của anh LE. Góc giữa hai mặt = góc hai con đường (79°), góc vát 2,8 m. Mặt bằng (HS_F, HS_S) phải trùng với `cong` của số 19 trong tran_hung_dao.mjs : khối đó chỉ còn để tính vỉa hè, `boNha` bỏ nó lúc vẽ. Đoán : đoạn mặt Lê Lợi bị cây che, mặt sau, bên trong.
+- `le_loi.mjs` (18 nhà, mã LL_) : nhà NGẪU NHIÊN theo yêu cầu của anh LE, dựa trên hai ảnh nhìn từ hai đầu phố. Chạy sau pham_hong_thai.mjs, trước nan_pho.py.

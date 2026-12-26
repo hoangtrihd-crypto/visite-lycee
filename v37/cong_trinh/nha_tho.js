@@ -18,7 +18,7 @@ const VUA = ['s_den', '#ccc8bc'], VUA2 = ['s_mua', '#d0ccc1'], VUA_XAM = ['s_den
   SAT = ['son', '#1c221f'], SATX = ['son', '#1f5a45'], XAM = ['son', '#8b9196'], XAM2 = ['son', '#a6abae'], DA = ['da', '#6f7d72'];
 
 // ---- dụng cụ dựng hình trên moKhoi (s sang phải, z lên, o ra ngoài)
-function dungCu(b) {
+export function dungCu(b) {
   const PI = Math.PI, uvT = q => [q[0] / 5, q[1] / 3], sm0 = .8;
   const D = {
     b, tang: (z0, z1) => { b.tangZ = [z0, z1]; },
