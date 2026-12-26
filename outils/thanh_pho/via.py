@@ -42,13 +42,16 @@ def doc_goc():
 def noi_dau(c,bien,dai=0):   # dai : đoạn nối dài thêm khi bó vỉa cũ lệch nhiều
   t=c[0]-c[min(2,len(c)-1)]; t/=np.hypot(*t); q=c[0]+t*(170+dai); n=shapely.shortest_line(Point(q),bien); return np.vstack([shapely.get_coordinates(n)[1],c]) if n.length<170 else c
 def loc(p): return shapely.union_all([q for q in getattr(p,'geoms',[p]) if q.geom_type=='Polygon' and q.area>1])
+LONG_DO=shapely.union_all([v.DUONG for v in V1.VS]).buffer(-20)
 GOCP=[]   # [tên ngã tư, vùng vỉa hè góc, đường mặt nhà, nhà bên trái đường ấy]
 for ten,c,mat in doc_goc():
   d=400 if 'Đô Lương' in ten else 0; c=noi_dau(noi_dau(c,road.boundary,d)[::-1],road.boundary,d)[::-1]; l=LineString(c); m=l.interpolate(.5,normalized=True); a,b=l.interpolate(.45,normalized=True),l.interpolate(.55,normalized=True)
   trai=l.buffer(165,single_sided=True); phai=l.buffer(-165,single_sided=True); k=Point(c.mean(0)) if not len(mat) else Point(np.mean(mat,0)); hong=(b.x-a.x)*(k.y-a.y)-(b.y-a.y)*(k.x-a.x)>0   # nhà ở phía lõm của góc
+  if not len(mat) and abs(d_:=trai.intersection(road).area-phai.intersection(road).area)>9000 and hong!=(d_<0): print('góc đổi phía',ten,round(d_/1550)); hong=d_<0      # không đo mặt nhà, góc gần thẳng : phía ít lòng đường hơn là phía nhà
   nha_,duong_=(trai,phai) if hong else (phai,trai); duong_=duong_.difference(nha_); 
   if len(mat): h=shapely.union_all([nha_,*(Polygon([l.interpolate(i/12,normalized=True).coords[0],l.interpolate((i+1)/12,normalized=True).coords[0],p1,p0]).buffer(0) for i in range(12) for M_ in [LineString(mat if Point(mat[0]).distance(Point(c[0]))<Point(mat[-1]).distance(Point(c[0])) else mat[::-1])] for p0,p1 in [(M_.interpolate(i/12,normalized=True).coords[0],M_.interpolate((i+1)/12,normalized=True).coords[0])])]).difference(duong_)
   else: h=nha_
+  h=loc(h.difference(LONG_DO))      # vỉa hè góc không được cắt ngang lòng đường đã đo
   road=loc(road.difference(h).union(duong_)); walk=loc(walk.union(h).difference(duong_)); GOCP.append((ten,h,LineString(mat) if len(mat) else None,l))
   thua=[q for q in getattr(walk.difference(road),'geoms',[]) if q.area<93000 and q.distance(l)<400 and q.distance(h)>5]; road=loc(shapely.union_all([road,*thua]))   # mẩu vỉa hè cũ còn sót giữa ngã tư
 road=loc(shapely.union_all([road.difference(DLP.VUNG),DLP.DUONG])); walk=loc(walk.union(DLP.VUNG))   # quảng trường Độc Lập giữ đúng hình đo
@@ -64,13 +67,12 @@ for l in getattr(L,'geoms',[L]):
     w=np.hypot(*(b-a)); n=np.array([a[1]-b[1],b[0]-a[0]])/max(w,1e-6)*6; phieu+=w*(int(he.contains(Point((a+b)/2+n)))-int(he.contains(Point((a+b)/2-n))))
   if phieu<0: c=c[::-1]
   via.append(c)
-CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),DLP.GIAI.buffer(-.35*39.37),*V1.co()]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
+CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),*V1.co()]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
 V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI_MUI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
 manh=lambda g:[shapely.get_coordinates(q) for q in getattr(g,'geoms',[g]) if q.length>60]; V_=[]
 for c in via:
   l=LineString(c)
   if l.hausdorff_distance(DLP.DAO.exterior)<60: DO_.append(c)
-  elif l.intersects(DLP.GIAI.buffer(4)): k=DLP.GIAI.buffer(20); DO_+=manh(l.intersection(k)); V_+=manh(l.difference(k))
   elif l.intersects(V1M): d=V1DO.buffer(20); DO_+=manh(l.intersection(d)); V_+=manh(l.difference(d))
   else: V_.append(c)
 via=V_

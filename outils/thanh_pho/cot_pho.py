@@ -105,7 +105,7 @@ for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
     l=LineString(g['bo_via']).segmentize(24); l=LineString([l.interpolate(i*24) for i in range(int(l.length//24)+1)]); nha=Point(g['mat_nha'][len(g['mat_nha'])//2]); a,b=[max((l.offset_curve(q*d*39.37) for q in(1,-1)),key=lambda k:k.distance(nha)) for d in(.4,.55)]
     P=[[k.interpolate(i/30,normalized=True).coords[0] for i in range(31)] for k in(a,b)]; SON['t']+=[[round(w,1) for q in(P[0][i],P[0][i+1],P[1][i+1],P[1][i]) for w in q] for i in range(30)]
 import doc_lap as DLP      # quảng trường Độc Lập
-SON['t']+=DLP.son(); nDL=len(C)
+SON['t']+=DLP.son(); SON['v']+=DLP.son_vang(); nDL=len(C)
 for k,x,y,a,b in DLP.do_dac():
   if k not in TEN: raise SystemExit('không có mẫu '+k)
   C.append([k,x,y,a,b]); la,lo=inv(x,y); R.append(dict(stt=len(C)-1,pho='Quảng trường Độc Lập',ben='',mau=TEN[k],vi_do=la,kinh_do=lo,cach_bo_via_m='',chac='khá chắc',anh='vệ tinh, Street View 6/2025',ghi_chu=''))

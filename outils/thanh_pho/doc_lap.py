@@ -9,6 +9,9 @@ def px(p):
   """điểm ảnh (x sang đông, y xuống nam) → đơn vị map"""
   p=np.asarray(p,float); lo=106.33085+(p[...,0]-640)*S; la=np.degrees(2*np.arctan(np.exp(_R0-(p[...,1]-400)*math.radians(S)))-math.pi/2)
   e,n=(lo-106.3366481)*KX,(la-20.941861)*K; return np.stack([1364+e*math.cos(TH)+n*math.sin(TH),1836-e*math.sin(TH)+n*math.cos(TH)],-1)
+def mp(*p):
+  """ngược của px : đơn vị map → điểm ảnh"""
+  a,b=p[0]-1364,p[1]-1836; e,n=a*math.cos(TH)-b*math.sin(TH),a*math.sin(TH)+b*math.cos(TH); return ((e/KX+106.3366481-106.33085)/S+640, 400-(_r(n/K+20.941861)-_R0)/math.radians(S))
 PM=1/.3486      # điểm ảnh một mét
 def muot(c,n=4):
   """Catmull-Rom khép kín"""
@@ -20,14 +23,14 @@ def muot(c,n=4):
 # ---- đảo giữa : hình sân vận động, 38 x 47 m
 DAO_=muot([(601,375),(604,410),(609,435),(620,455),(637,464.5),(662,466.5),(687,459),(702,445),(711,425),(711,408),(707,380),(704,362),(695,347),(680,336.5),(660,332),(642,333),(622,340),(607,352),(602,363)])
 # ---- dải phân cách Hồng Quang : mũi nam
-GIAI_=[(613.3,190),(614,205),(617,230),(620.5,247),(623,252),(626,253.5),(629,251),(629.5,244),(627,225),(624.6,205),(624.6,190)]
+GIAI_=[mp(*q) for q in((-22820.3,-1240),(-22619.8,-2940),(-22584.3,-2995),(-22513.5,-2995),(-22478,-2940),(-22678.6,-1240))]      # cùng hình với dải trong vong4_so_do.json, chỉ dùng phần trong VUNG
 # ---- mép ngoài lòng đường, theo chiều kim đồng hồ từ góc tây bắc
-MEP=[(591.7,190),(594,212),(597,235),(600,256),(598,271),(591,284),(580,294),(567,302),(554,308.5),(540,312),(522,311),(500,302),(478,287),(455,271),(430,252),(400,230),(375,214),(350,204.5),   # Hồng Quang, VietinBank, bờ bắc Hoàng Hoa Thám
- (350,236),(375,254),(400,274),(440,303),(470,326),(497,344),(522,361),(543,376),(553,385),(558,397),(561,415),(564,436),(563,456),(558,474),(549,489),(537,503),(520,520),(505,538),(490,556),(478,565),   # bờ nam Hoàng Hoa Thám, Bưu điện, ĐL Hồ Chí Minh
- (505,580),(530,562),(552,545),(572,530),(588,517),(602,511),(618,508.5),(638,506.5),(655,506),(668,509.5),(689,518.6),(725,534),(749.8,544.7),   # dãy nam, Trần Hưng Đạo
- (763,513.5),(757,503),(753.5,490),(753,478),(758,474.5),(776,474.5),(776,462),(760,460.5),(756.5,456),(757,440),(757.5,420),(755.5,403),(752,380),(747.5,350),(743,333),(736,318),(724,304),(707,293),(690,285),(671,275),(658,262),(650,245),(645,222),(643.5,205),(646,190)]   # Phạm Hồng Thái, Agribank, dãy cửa hàng cũ, Hồng Quang
+MEP=[(596.4,180),(598.1,190.6),(600.3,200.4),(602.2,222.3),(604,248),(603.4,260.5),(599.5,270.9),(591.8,281.5),(580,293),(567,301),(554,306.5),(543.8,308.9),(534.9,306),(523,302.4),(515,296.5),(499.6,288.4),(489.6,277.9),(467,263.3),(436.8,243.8),(406.6,224.3),(376.3,204.4),(340,180.5),   # Hồng Quang, VietinBank, bờ bắc Hoàng Hoa Thám
+ (325,220.5),(340.8,231.3),(378.6,257.1),(416.4,282.1),(454.1,307.3),(484.4,327.4),(504.8,342.5),(529.8,360.5),(543,374),(553,385),(558,397),(561,415),(564,436),(563,456),(558,474),(550.2,492),(536.2,510.1),(520.7,526.9),(513,534.5),(509.8,545),(490.5,561.1),(482.8,567.5),   # bờ nam Hoàng Hoa Thám, Bưu điện, ĐL Hồ Chí Minh
+ (504.9,578.3),(531.5,556.1),(552.1,539.5),(573,524.5),(588,515.5),(602,511),(618,508.5),(638,506.5),(655,506),(668,509.5),(689,518.6),(725,534),(749.8,544.7),   # dãy nam, Trần Hưng Đạo
+ (763,513.5),(757,503),(753.5,490),(753,478),(758,474.5),(776,474.5),(776,462),(760,460.5),(756.5,456),(757,440),(757.5,420),(755.5,403),(752,380),(747.5,350),(743,333),(736,318),(724,304),(707,290),(692.4,280.2),(674.3,268.5),(662.7,255),(654.8,242.1),(650.9,220.3),(646.3,189.9),(644.8,180)]   # Phạm Hồng Thái, Agribank, dãy cửa hàng cũ, Hồng Quang
 # ---- vùng vẽ lại : ở đây bỏ hình đường, vỉa hè lấy từ OSM
-VUNG_=[(545,190),(668,190),(674,248),(700,268),(738,280),(752,322),(775,345),(790,390),(794,448),(776,452),(776,485),(771,494),(777.4,481),(767,505),(745.6,554),(690,533),(656,519),(632,520),(614,526),(596,532),(585,541),(560,560),(530,582),(508,596),(476,551),(500,520),(520,488),(518,455),(515,412),(500,378),(480,349),(440,319),(400,291),(350,253),(350,190),(380,200),(420,228),(455,252),(500,268),(505,232),(520,205)]
+VUNG_=[(545,190),(668,190),(674,248),(700,268),(738,280),(752,322),(775,345),(790,390),(794,448),(776,452),(776,485),(771,494),(777.4,481),(767,505),(745.6,554),(690,533),(656,519),(632,520),(614,526),(596,532),(585,541),mp(-23873,-7290),mp(-24503,-6513),(520,488),(518,455),(515,412),(500,378),(480,349),(440,319),(400,291),mp(-26262,-2950),mp(-25708,-2179),mp(-25010,-2530),mp(-24610,-2830),(505,232),(520,205)]      # hai miệng phố tây cắt vuông góc với tim, nối sang vong4_so_do.json
 P_=lambda c:Polygon(px(np.array(c,float))).buffer(0)
 DAO=P_(DAO_); GIAI=P_(GIAI_); VUNG=P_(VUNG_).buffer(1)
 def bo(c,n=2):
@@ -35,13 +38,13 @@ def bo(c,n=2):
   c=np.array(c,float)
   for _ in range(n): c=np.vstack([c[:1],np.stack([c[:-1]*.75+c[1:]*.25,c[:-1]*.25+c[1:]*.75],1).reshape(-1,2),c[-1:]])
   return c
-MEP0=MEP; _k=[0]+[MEP.index(q) for q in((350,236),(505,580),(763,513.5),(776,462))]+[len(MEP)]      # các chỗ cắt ngang phố : không bo
+MEP0=MEP; _k=[0]+[MEP.index(q) for q in((325,220.5),(504.9,578.3),(763,513.5),(776,462))]+[len(MEP)]      # các chỗ cắt ngang phố : không bo
 MEP=np.vstack([bo(MEP[a:b]) for a,b in zip(_k,_k[1:])]); DUONG=P_(MEP).difference(DAO).difference(GIAI).intersection(VUNG)
 # ---- tim đường cho xe chạy và cho nối phố
 VONG=px(muot([(583,350),(579,385),(585,425),(598,460),(628,485),(662,489),(700,483),(722,460),(733,425),(729,385),(722,350),(700,322),(668,309),(640,308),(613,316)],3))
 _n=lambda x,y:tuple(px((x,y)).round(1))
 NUT={(-22940,-5166):_n(583,350),(-23172,-6151):_n(598,460),(-21823,-6482):_n(722,460),(-21603,-5930):_n(733,425),(-21879,-5210):_n(668,309),(-22694,-5033):_n(613,316)}      # nút cũ của vòng xoay OSM → nút mới
-QUA={'Đường Hoàng Hoa Thám':[(545,341),(500,322),(430,271),(370,231)],'Đại lộ Hồ Chí Minh':[(575,495),(545,528)],'Đại lộ Trần Hưng Đạo':[(738,500)],'Phố Phạm Hồng Thái':[(745,463),(776,468.3)]}
+QUA={'Đường Hoàng Hoa Thám':[(545,338),(503,318),mp(-25100,-3231),mp(-25600,-2872)],'Đại lộ Hồ Chí Minh':[(575,495),mp(-23985,-6815)],'Đại lộ Trần Hưng Đạo':[(738,500)],'Phố Phạm Hồng Thái':[(745,463),(776,468.3)]}
 def nan_rs(rs):
   """rs của ghep.py : [(đường, bề rộng, thuộc tính)] → vòng xoay và đầu phố theo hình mới, giữ chiều đi"""
   gan=lambda p,q:math.hypot(p[0]-q[0],p[1]-q[1])<40; V=[tuple(v) for v in VONG]; tim_=lambda p:next((b for a,b in NUT.items() if gan(a,p)),None); o=[]
@@ -59,7 +62,7 @@ def nan_rs(rs):
       g=[tuple(px(q).round(1)) for q in QUA.get(r['n'],[])]; t=c[1:]
       if r['n']=='Đường Hoàng Hoa Thám': t=t[1:]
       if r['n']=='Đại lộ Trần Hưng Đạo': g.append((-21023,-6863.9)); 
-      if r['n']=='Đường Hồng Quang' and (a or b)==NUT[(-21879,-5210)]: t=[_n(651,272),_n(642,237),*t[1:]]
+      if r['n']=='Đường Hồng Quang' and (a or b)==NUT[(-21879,-5210)]: t=[_n(655,267),_n(644,232),*t[1:]]
       c=[a or b,*g,*t]; c=c[::-1] if b and not a else c
       l=LineString(c)
     o.append((l,w,r))
@@ -74,7 +77,7 @@ def dai_(c,r):
     if l<.05: continue
     u=(b-a)/l; n=np.array([-u[1],u[0]])*r*PM/2; o.append([round(float(w),1) for q in(a-n,b-n,b+n,a+n) for w in px(q)])
   return o
-TAM=dict(hq=[(625.5,265),(632.5,264),(646,291.5),(617,298)],hht=[(486,314),(515,329),(540,334),(570,331.5),(560,361),(549.5,354.5)],hcm=[(581.5,476),(583,497),(556,511)],thd=[(676,505.5),(729.5,477.5),(731.5,497),(737,512),(748,527),(763,540)])      # các tam giác vạch ở miệng phố
+TAM=dict(hq=[(627.5,265),(634.5,264),(646,291.5),(617,298)],hht=[(486,314),(515,329),(540,334),(570,331.5),(560,361),(549.5,354.5)],hcm=[(581.5,476),(583,497),(556,511)],thd=[(676,505.5),(729.5,477.5),(731.5,497),(737,512),(748,527),(763,540)])      # các tam giác vạch ở miệng phố
 def soc(vung,huong,buoc=1.25,rong=.5):
   """sọc chéo trong một đa giác điểm ảnh"""
   g=Polygon(vung).buffer(0); t=math.radians(huong); u=np.array([math.cos(t),math.sin(t)]); n=np.array([-u[1],u[0]]); c=np.array(g.centroid.coords[0]); o=[]
@@ -84,12 +87,23 @@ def soc(vung,huong,buoc=1.25,rong=.5):
       if h.geom_type=='Polygon' and h.area>2:
         h=h.minimum_rotated_rectangle if len(h.exterior.coords)!=5 else h; o.append([round(float(w),1) for v in list(h.exterior.coords)[:4] for w in px(v)])
   return o
+def sang(a,b,dai,vach=.45,ho=.55):
+  """vạch sang đường từ a sang b (đơn vị map)"""
+  a,b=np.array(a,float),np.array(b,float); l=np.hypot(*(b-a)); u=(b-a)/l; n=np.array([-u[1],u[0]])*dai*M/2; w=u*vach*M/2; o=[]; s=vach*M
+  while s<l-10: q=a+u*s; o.append([round(float(z),1) for c in(q-n-w,q-n+w,q+n+w,q+n-w) for z in c]); s+=(vach+ho)*M
+  return o
+def son_vang():
+  """tim đường vàng trong quảng trường : đôi liền Hoàng Hoa Thám, đứt ĐL Hồ Chí Minh"""
+  l=LineString([(486,314),mp(-25096,-3468),mp(-25450,-3035),mp(-26000,-2585)]); o=[]
+  for d in(.15,-.15): o+=dai_(list(l.offset_curve(d*PM).coords),.15)
+  l=LineString([(556,511),mp(-23985,-6815),mp(-24150,-6948)]); s=0
+  while s<l.length: o+=dai_([l.interpolate(s).coords[0],l.interpolate(min(l.length,s+1.8*PM)).coords[0]],.15); s+=4.8*PM
+  return o
 def son():
   o=[]; dong=lambda c:list(c)+[c[0]]
   for t in TAM.values(): o+=dai_(dong(t),.18)
   o+=soc([(622,284.5),(642,283),(646,291.5),(617,298)],-52)+soc([(515,329),(540,334),(553,333),(549,341)],50)+soc([(556,336),(570,331.5),(560,361),(549.5,354.5)],-58)+soc(TAM['hcm'],0)
-  for x in np.arange(602.5,622.5,2.75): o+=dai_([(x,256.5),(x+.8,263.5)],.42)      # vạch sang đường đầu Hồng Quang
-  o+=dai_([(350,219.5),(400,250.5),(450,287),(486,314)],.15)+dai_([(352,218),(402,249),(452,285.5),(488,313)],.15)+dai_([(556,511),(530,535.5),(505,558)],.15)      # tim đường đôi Hoàng Hoa Thám, ĐL Hồ Chí Minh
+  o+=sang((-22890,-3065),(-22300,-3065),2.9)+sang((-23900,-6600),(-23620,-6960),2.8)      # vạch sang đường đầu Hồng Quang, đầu ĐL Hồ Chí Minh
   tam=shapely.union_all([Polygon(t).buffer(1.5) for t in TAM.values()]); D=Polygon(MEP).buffer(0).difference(Polygon(GIAI_)); d0=Polygon(DAO_)
   for r,l,ho in((3.9,1.6,2.6),(7.4,1.6,2.6),(10.9,1.6,2.6),(14.2,1.6,2.6)):      # các vòng vạch đứt quanh đảo
     v=d0.buffer(r*PM,quad_segs=16).exterior; s=0
@@ -102,7 +116,7 @@ def son():
     if not D.contains(l.interpolate(.5,normalized=True)): l=LineString(c).offset_curve(-.35*PM)
     for g in getattr(l,'geoms',[l]): o+=dai_(list(g.simplify(.1).coords),.15)
   return o
-RAO=[[(626.5,267),(632,266),(640,281),(623.5,282),(626.5,267)],[(524,335),(552,339.5)],[(552,341),(547.5,352),(524,338)],[(680,504.3),(705,491.5),(727,480)]]      # rào mũi tên xanh
+RAO=[[(628.5,267),(634,266),(640,281),(624.5,282),(628.5,267)],[(524,335),(552,339.5)],[(552,341),(547.5,352),(524,338)],[(680,504.3),(705,491.5),(727,480)]]      # rào mũi tên xanh
 def do_dac():
   """[mẫu, x, y, hướng rx, ry] cho cot.json : đèn, cột pha, rào, cột phát sóng"""
   o=[]; them=lambda k,p,h: o.append([k,*(int(round(float(w))) for w in px(p)),*(round(float(w),3) for w in h)])
@@ -112,7 +126,7 @@ def do_dac():
     while s<v.length-.6*PM: a,b=v.interpolate(s-.5),v.interpolate(s+.5); t=h(a.coords[0],b.coords[0]); them('rao_mui_ten',v.interpolate(s).coords[0],(-t[1],t[0])); s+=2.02*PM
   G=(657,400)
   for p in((754.6,486),(546,498),(660,270)): them('den_pha',p,h(p,G))
-  for p in((624.5,243),(622,222),(618.5,197),(566,503.5)): them('den_xanh_doi',p,h(p,(p[0]+10,p[1]-1.5)))
+  for p in(mp(-22559,-2880),mp(-22645,-2050),mp(-23927,-6376),mp(-24480,-3235)): them('den_xanh_doi',p,h(p,(p[0]+10,p[1]-1.5)))
   for p in((556,384),(757,452),(652,507.6),(618,510)): them('den_xanh_doi' if p[0]>700 or p[1]<400 else 'den_kem',p,h(p,G))
   for p in((553,402),(557,424),(556,452),(551.5,470)): them('bon_hoa',p,h(p,G))
   them('cot_song',(377,441),(1,0)); return o

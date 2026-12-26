@@ -147,7 +147,7 @@ w=[g for g in w if g.intersects(zone) and g.intersection(lake).area<.3*g.area an
 song=shapely.union_all(w).intersection(zone).simplify(12).difference(shapely.union_all([mask.buffer(200),lake.buffer(300),dat.buffer(300)]))
 nuoc=shapely.union_all([song,L_])
 # ---- nhà
-blk=[];st=collections.Counter(); sp=surf; V1_=V1.V.buffer(-12); shapely.prepare(V1_); shapely.prepare(sp); shapely.prepare(mask); shapely.prepare(maskN); shapely.prepare(nuoc); shapely.prepare(zone)
+blk=[];st=collections.Counter(); sp=surf; V1_=V1.V.buffer(-12); shapely.prepare(V1_); GAN_DO=shapely.union_all([DLP.VUNG,*(v.V for v in V1.VS[2:])]).buffer(200); shapely.prepare(GAN_DO); shapely.prepare(sp); shapely.prepare(mask); shapely.prepare(maskN); shapely.prepare(nuoc); shapely.prepare(zone)
 C0=np.array([[q['x'],q['y']] for q in B['out']]); A0=np.array([q['a'] for q in B['out']]); e=np.stack([np.cos(A0),np.sin(A0)],1); f=np.stack([-e[:,1],e[:,0]],1)
 c0=Hm(C0); ex=(Hm(C0+e*2)-Hm(C0-e*2))/4; fy=(Hm(C0+f*2)-Hm(C0-f*2))/4
 det=ex[:,0]*fy[:,1]-ex[:,1]*fy[:,0]; print('det',np.percentile(det/U_**2,[0,1,5,50,99,100])); assert det.min()>0
@@ -188,7 +188,7 @@ for i,q in enumerate(B['out']):
     v=np.array([x,y])-np.array(it.centroid.coords[0]); v/=np.hypot(*v)+1e-6; x+=v[0]*8; y+=v[1]*8; g=rect(x,y,wd,dp,a); st['bước lùi vòng 1']+=1
   for _ in range(14):
     it=sp.intersection(g)
-    if it.area<.02*g.area: break
+    if it.area<(min(.02*g.area,900) if GAN_DO.intersects(g) else .02*g.area): break      # quanh các phố đã đo : không để lấn quá 0,6 m²
     v=np.array([x,y])-np.array(it.centroid.coords[0]); v/=np.hypot(*v)+1e-6; x+=v[0]*10; y+=v[1]*10; wd*=.96; dp*=.96; g=rect(x,y,wd,dp,a)
   else: st['tren duong']+=1; continue
   if maskN.intersection(g).area>.04*g.area: continue

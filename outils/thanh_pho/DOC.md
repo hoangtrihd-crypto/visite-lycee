@@ -139,3 +139,13 @@ Lê Lợi, Tô Hiệu, Bắc Sơn, Xuân Đài, Sơn Hòa, Nguyễn Du (đảo c
 - goc_nha.json : B5, B6 tính lại ; THD_HHT, THD32A, THD_GB sửa tay mặt sau để không đứng ra Sơn Hòa, Bắc Sơn. tran_hung_dao.mjs : hai dãy nhà bên miệng Lê Lợi lùi, miệng rộng 14 m.
 - Đoán : khúc giữa Lê Lợi và Tô Hiệu, gạch hè hai phố này ; Sơn Hòa phía nam Xuân Đài ; Nguyễn Du y -15200 → -16500 ; tim nhánh đông Bắc Kinh ; mép bắc Bạch Đằng x -14000 → -20000 và cả phía tây x -20500 ; góc không đo vẽ bằng cung tròn ; loài cây, vài cột.
 - Chưa vẽ : biển quảng cáo lớn, ô chợ Bắc Kinh, ghế đá, đồ tạm ; Tam Giang phía đông x 7440 ; Bạch Đằng phía đông cầu Hồng Quang ; dải cỏ phía sông của Bạch Đằng đang là gạch.
+
+### Vòng 4 (vong4_so_do.json, 26/12/2026)
+Hồng Quang, Hoàng Hoa Thám, ĐL Hồ Chí Minh, Minh Khai, Đội Cấn, Bắc Kinh (nhánh tây), Đồng Xuân.
+- Mục thêm trong vong.py : `lan` (phố đôi giữ hai tim OSM một chiều, dời vào giữa làn đo được), dải phân cách có `mui` (chỉ sơn đỏ trắng hai mũi), `rao` (bụi xén chạy sát mép), `bui()` (bụi hình cầu). Các vòng không vẽ vào `TRANH` : map trường và quảng trường Độc Lập.
+- ĐL Hồ Chí Minh là một lòng đường hai chiều : chiều thứ hai của OSM đã bỏ.
+- Quảng trường Độc Lập (doc_lap.py) : chỉ sửa miệng Hồng Quang, bờ bắc và nam Hoàng Hoa Thám, hai mép ĐL Hồ Chí Minh. KHÔNG dời cả quảng trường theo độ lệch chung (+58, +30) : đảo, dãy nhà nam và các nhà đã vẽ đang khớp ảnh vệ tinh và khớp nhau, dời là lệch nhà.
+- ghep.py : quanh vòng 4 trở đi và quảng trường, nhà khối không được lấn lòng đường quá 0,6 m² (`GAN_DO`).
+- via.py : góc không đo mặt nhà mà gần thẳng thì phía ít lòng đường hơn là phía nhà ; vỉa hè góc không được cắt ngang lòng đường đã đo (`LONG_DO`). Lỗi này từng chắn ngang Minh Khai, và đoạn nối An Ninh, Nguyễn Du của vòng 2, 3.
+- Đoán : khúc giữa Đội Cấn ; Bắc Kinh y -11800 → -15900 ; Hồ Chí Minh phía tây Trần Bình Trọng (± 1,5 m) và x -36000 → -38300 ; bờ đông Hồng Quang (± 0,5 - 0,8 m), mũi dải phân cách y 9290 ; phần lớn bán kính góc ; vài đèn, bụi cây nội suy ; loài cây.
+- Chưa vẽ : rào ống đen giữa Hoàng Hoa Thám, dải cỏ trên hè Hồng Quang, dải đỗ xe cạnh sân vận động (đang là hè), ô chợ, băng rôn, ghế ; ngã sáu và ngã Nguyễn Trãi - Tuệ Tĩnh ngoài phần miệng phố.

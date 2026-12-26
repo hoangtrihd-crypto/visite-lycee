@@ -6,8 +6,8 @@ Vòng 1 có mã riêng (vong1.py : vòng xuyến, dải phân cách, mối nối
        osm [tên phố OSM bị thay, hộp x0 y0 x1 y1] ; dau, cuoi : nút nối thêm ở hai đầu ; moi + mau_osm : phố chưa có trên OSM, mượn thuộc tính của phố kia."""
 import os,glob,json,math,numpy as np,shapely,shapely.ops
 from shapely.geometry import Polygon,LineString,Point,box
-import vong1 as V1
-M=39.37; D_=os.path.dirname(os.path.abspath(__file__)); TRUONG=V1.TRUONG
+import vong1 as V1, doc_lap as DLP
+M=39.37; D_=os.path.dirname(os.path.abspath(__file__)); TRUONG=V1.TRUONG; TRANH=TRUONG.union(DLP.VUNG)      # chỗ các vòng không vẽ vào : map trường, quảng trường Độc Lập (doc_lap.py)
 LOAI=[('chậu',None),('hoa giấy',None),('cau bụi','cau_vua'),('cắt phẳng','bang'),('bụi cỏ',None),('dây leo',None),('tre cảnh',None),('trụi lá','cay_non'),('non','cay_non'),('phượng','sau'),('bằng lăng','bang_lang_hoa'),('hoa tím','bang_lang_hoa'),('xà cừ','sau'),('sấu','sau'),('bàng','bang'),('lim xẹt','sau'),('lá to','bang'),('thân to','sau'),('cổ thụ','sau'),('tán rộng','sau'),('tán rậm','hoa_sua')]
 RONG=lambda l,w,r:l.buffer(w/2,quad_segs=4)      # lòng đường của phố ngang chưa đo ; ghep.py thay bằng bảng bề rộng của nó
 class Vong:
@@ -19,15 +19,18 @@ class Vong:
     he=[*s.GIAI]; long=[]
     for k,p in s.S.items():
       tT,tP,nT,nP=s.MEP[k]; g=V1.dai(tT,tP); long.append(g); he.append(V1.dai(nT if p['gach'][0] else tT,nP if p['gach'][1] else tP))
-    s.DUONG=shapely.union_all(long).difference(shapely.union_all(s.GIAI)).difference(TRUONG)
-    s.V=shapely.union_all(he).difference(TRUONG).buffer(1).buffer(-1); s.ten={p['osm'][0] for p in s.S.values() if p.get('osm')}|{p['moi'] for p in s.S.values() if p.get('moi')}
+    s.DUONG=shapely.union_all(long).difference(shapely.union_all(s.GIAI)).difference(TRANH)
+    s.V=shapely.union_all(he).difference(TRANH).buffer(1).buffer(-1); s.ten={p['osm'][0] for p in s.S.values() if p.get('osm')}|{p['moi'] for p in s.S.values() if p.get('moi')}|{p['lan'][0] for p in s.S.values() if p.get('lan')}
+    s.MUI=[Polygon(z['poly']).buffer(0) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('mui')]; s.RAO=[Polygon(z['poly']).buffer(-.62*M,quad_segs=4) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('rao')]      # dải chỉ sơn đỏ trắng hai mũi ; hàng bụi xén chạy sát mép dải
     s.GOC=[(q['nga_tu'],np.array(q['bo_via'],float),q['mat_nha'] or []) for p in s.S.values() for q in p['goc'] if not Point(q['bo_via'][len(q['bo_via'])//2]).within(TRUONG)]
     s.NGO=[shapely.ops.substring(LineString(p['truc']),150,LineString(p['truc']).length-150).buffer(170,cap_style='flat') for p in s.S.values() if not any(p['gach'])]      # ngõ không có hè
   def nan_rs(s,rs):
     """thay tim OSM bằng tim đo ; các phố khác nối vào nút mới"""
     moi=[]; mau={}
     for l,w,r in rs: mau.setdefault(r['n'],(w,r))
+    rs=s.lan(rs)
     for p in s.S.values():
+      if p.get('lan'): continue
       n=p.get('moi') or (p['osm'] or [None])[0] if p.get('osm') or p.get('moi') else next(iter(s.ten_nhom(p)),None)
       w,r=mau[p.get('mau_osm') or n]; c=[tuple(q) for q in p['truc']]
       if p.get('dau'): c=[tuple(p['dau']),*(q for q in c if math.hypot(q[0]-p['dau'][0],q[1]-p['dau'][1])>230)]
@@ -55,6 +58,19 @@ class Vong:
           t=L.project(P); k=sum(L.project(Point(z))<t for z in e[0]) if len(e[0])>2 else 1; e[0].insert(min(max(k,1),len(e[0])-1),q)
     gon=lambda c:[q for i,q in enumerate(c) if not i or math.hypot(q[0]-c[i-1][0],q[1]-c[i-1][1])>1]
     return [(LineString(c) if isinstance(c,list) else c,w,r) for c,w,r in ([gon(c),w,r] if isinstance(c,list) else [c,w,r] for c,w,r in [*o,*moi]) if not isinstance(c,list) or len(c)>1]
+  def lan(s,rs):      # phố đôi giữ hai tim OSM một chiều : đưa từng đỉnh vào giữa nửa đường đo được ; phố khác nối theo
+    doi=[]; o=[]
+    for p in s.S.values():
+      if not p.get('lan'): continue
+      n,y0,y1=p['lan']; L=LineString(p['truc']); m=np.array([e[:3] for e in p['mat_cat']],float)
+      for l,w,r in rs:
+        if r['n']!=n or l.geom_type!='LineString': continue
+        for q in l.coords:
+          if not y0<q[1]<y1 or any(a==q for a,_ in doi): continue
+          t=L.project(Point(q)); a,b=L.interpolate(max(0,t-50)),L.interpolate(min(L.length,t+50)); u=np.array([b.x-a.x,b.y-a.y]); u/=np.hypot(*u); g=L.interpolate(t); k=1 if u[0]*(q[1]-g.y)-u[1]*(q[0]-g.x)>0 else -1
+          d=(float(np.interp(t/M,m[:,0],m[:,1 if k>0 else 2]))+1.8)/2*M*k; doi.append((q,(round(g.x-u[1]*d,1),round(g.y+u[0]*d,1))))
+    f=lambda q:next((b for a,b in doi if math.hypot(a[0]-q[0],a[1]-q[1])<3),q)
+    return [(LineString([f(q) for q in l.coords]) if doi and l.geom_type=='LineString' else l,w,r) for l,w,r in rs]
   def ten_nhom(s,p):      # đoạn không ghi « osm » thuộc phố liền trước nó trong tệp
     t=None
     for q in s.S.values():
@@ -88,10 +104,13 @@ VS=[Vong(t) for t in sorted(glob.glob(D_+'/vong[2-9]_so_do.json'))]
 _gop=lambda ten:shapely.union_all([getattr(V1,ten),*(getattr(v,ten) for v in VS)])
 V=_gop('V'); VC=V.buffer(45); V_NGOAI=shapely.union_all([v.V for v in VS]); S={**V1.S,**{k:p for v in VS for k,p in v.S.items()}}; BO=[*V1.BO,*(b for v in VS for b in v.BO)]
 _do=[g for v in VS for g in v.GOC]; GOC=[g for g in V1.GOC if all(np.hypot(*(g[1][len(g[1])//2]-h[1][len(h[1])//2]))>250 for h in _do)]+_do      # góc đo ở hai vòng : lấy lần đo sau
-DAO=[*V1.DAO,*(g for v in VS for g in v.DAO)]; GIAI=[*V1.GIAI,*(g for v in VS for g in v.GIAI)]; GIAI_MUI=V1.GIAI; TUE=V1.TUE; hoa,bui=V1.hoa,V1.bui
+DAO=[*V1.DAO,*(g for v in VS for g in v.DAO)]; GIAI=[*V1.GIAI,*(g for v in VS for g in v.GIAI)]; GIAI_MUI=[*V1.GIAI,*(g for v in VS for g in v.MUI)]; TUE=V1.TUE; hoa=V1.hoa
+def bui(): return [*V1.bui(),*([c['x'],c['y'],round(c['tan_m']/2,2)] for v in VS for p in v.S.values() for c in p['cay'] if 'hình cầu' in c['loai'])]
 def rao_cay():
   o=V1.rao_cay()
   for v in VS:
+    for b in v.RAO:
+      for q in getattr(b,'geoms',[b]): o.append(np.round(shapely.get_coordinates(q.exterior.simplify(2)),1).ravel().tolist())
     for l in v.HANG:
       for q in getattr(l,'geoms',[l]):
         if q.geom_type=='LineString' and q.length>120: o.append(np.round(shapely.get_coordinates(q.buffer(14,cap_style='flat').exterior),1).ravel().tolist())
