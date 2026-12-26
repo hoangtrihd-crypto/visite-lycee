@@ -10,6 +10,7 @@ import { taiDoi, phepDoi } from './thanh_pho.js';
 import { luoiPho } from './xe_duong.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
+import { clone as cloneXuong } from '../lib/addons/SkeletonUtils.js';
 
 const M = 39.37, Y_DUONG = 24;
 const G = await new Promise(r => { const f = () => window.__game ? r(window.__game) : setTimeout(f, 200); f(); });
@@ -85,6 +86,7 @@ const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 await Promise.all(LOAI.map(async L => {
   const g = await loader.loadAsync((L.d || '../v27/xe/') + L.f + '_chay.glb');
   L.scene = g.scene;
+  L.dap = g.animations.find(a => a.name === 'dap') || null;   // xe đạp có chân đạp (xương hông, gối, cổ chân)
   L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
 }));
 // xe chở lồng gà (ảnh 05) : anh LE muốn xe đứng yên, chân chống xuống đường, sát mép phố Thanh Niên
@@ -245,7 +247,7 @@ function dungChang(x) {
 const XE = [];
 let idSeq = 0;
 function taoXe(L) {
-  const o = L.scene.clone(true);
+  const o = L.dap ? cloneXuong(L.scene) : L.scene.clone(true);
   o.scale.setScalar(M); o.rotation.order = 'YXZ';
   const banh = [];
   // trục bánh = nút banh_* nằm ngay dưới gốc xe (nút con « banh_…_1 » là lưới của bánh, quay theo trục, không quay thêm)
@@ -260,6 +262,7 @@ function taoXe(L) {
   const bh = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bh.renderOrder = 1; bn.add(bh);
   const x = { id: idSeq++, L, g, o, banh, zSau, chieuDaiCs: (zTruoc - zSau) * M, lai: 0, w0: w * M, l: l * M, w: 0, a: 0, vn: 0, tCoi: 0, tChu: 0, v: 0, vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M,
     ke: 0.45 + Math.random() * 0.35, pos: v2(0, 0), yaw: 0, nghieng: 0, ne: 0, neMuon: 0, ket: 0, chanNguoi: 0, ma: 0, cho: 0, song: false, bongNang: bn, nang: 0 };
+  if (L.dap) { x.mix = new THREE.AnimationMixer(o); x.dap = x.mix.clipAction(L.dap); x.dap.play(); }
   XE.push(x); return x;
 }
 function datLenCanh(x, e, tu, s0) {
@@ -339,6 +342,12 @@ function dat(x, dt) {
     b.n.rotation.x = b.ang; b.n.rotation.y = lai;
   }
   x.o.rotation.z = x.nghieng;
+  // chân đạp theo bàn đạp : một vòng giò = 2,6 vòng bánh sau (líp xe đạp phố)
+  if (x.dap) {
+    const sau = x.banh.find(b => !b.truoc) || x.banh[0];
+    const t = sau.ang / (2 * Math.PI * 2.6);
+    x.dap.time = (t - Math.floor(t)) * x.dap.getClip().duration; x.mix.update(0);
+  }
 }
 
 // ---------- vật cản : xe khác, người chơi, nhân vật khác ----------
