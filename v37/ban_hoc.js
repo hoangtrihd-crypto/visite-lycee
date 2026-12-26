@@ -1,7 +1,7 @@
 // v26 (anh LE) : bàn ghế trong phòng học trên gác (theo ảnh lớp cũ), và viết, vẽ TAY lên mặt bàn bằng chuột, ngón tay hoặc bút.
 // Mô hình : lop/ban_ghe_lop.glb (outils/ban_ghe.py). Mỗi nét là một dòng riêng trên Firebase :
-// 26/12 (anh LE) : thêm bàn ghế, bục giảng, bảng cho 19 phòng học khác của tòa 3 tầng (xep_lop.js). Mỗi phòng mới là một nút b13…b31, chữ cuối của khóa = bàn.
-//   vetban/{b1…b31}/{khóa} = { uid, ten, t, m : màu, c : cỡ, d : các điểm } — luật : outils/firebase/rules_v26.json
+// 26/12 (anh LE) : thêm bàn ghế, bục giảng, bảng cho 26 phòng học khác của tòa 3 tầng (xep_lop.js). Mỗi phòng mới là một nút b13…b38, chữ cuối của khóa = bàn.
+//   vetban/{b1…b38}/{khóa} = { uid, ten, t, m : màu, c : cỡ, d : các điểm } — luật : outils/firebase/rules_v26.json
 // d : mỗi điểm 4 ký tự (x rồi y, mỗi số 12 bit, 2 ký tự) ; mặt bàn dài 4096 × sâu 1323 đơn vị, nhìn từ chỗ học sinh ngồi.
 // Ai cũng viết thêm được ; chỉ xóa được nét của mình. Nét chưa lên được mạng thì giữ trong máy (localStorage) và gửi lại lần sau.
 // Hammer → Three : (x, y, z) → (x, z, -y), 1 m = 39,37 u.
@@ -60,7 +60,7 @@ new GLTFLoader().loadAsync(new URL('../v33/lop/ban_giao_vien.glb', import.meta.u
   dungLop(scene);
 }).catch(e => console.warn('bàn giáo viên :', e?.message || e));
 
-// ---------- 19 phòng học còn lại : mỗi loại đồ một InstancedMesh, chỉ chứa các phòng đang nhìn thấy ----------
+// ---------- 26 phòng học còn lại : mỗi loại đồ một InstancedMesh, chỉ chứa các phòng đang nhìn thấy ----------
 const nhomLop = new THREE.Group(); nhomLop.name = 'ban_hoc_lop'; G.world.parent.add(nhomLop);
 const DO = [];   // { im, xa, ds : từng phòng → [[ma trận, màu | null]…] }
 function khoiHop(ds) {   // gộp các hộp : [x0, y0, z0, x1, y1, z1, uv(p, trục), độ sáng(trục, dấu), các mặt bỏ] (hệ Three)

@@ -28,6 +28,7 @@ import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chi�
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
 import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';
+import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng 2 : khu đang sửa thành lớp học
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
@@ -536,6 +537,7 @@ function laTruCu(pos, i) {
 }
 // v29 : tường có đục lỗ cửa (outils/cua_ban_do.py) : giấu những mặt cũ vẽ sẵn cửa, thay bằng cua/phong.glb (cua_lop.js)
 const CUA = await fetch('../v29/cua/cua_lop.json').then(r => r.json());
+suaTang2(CUA);
 const CUA_VE = new Set(['TUONGLOPX3C', 'TUONGLOPX4C']), CUA_TEX = new Set(['CUASOSAU', 'CUASOTRANG2', 'CUASOLOP6O_02', 'CUASOLOP6O_03', 'CUALOP01']);
 const CUA_GIU = CUA.giu, CUA_TRONG = CUA.trong.map(h => [h.slice(0, 3), h.slice(3)]);
 function trongHop(pos, i, ds) {   // tam giác thứ i/9 nằm trọn trong một hộp [mins, maxs] ?
@@ -622,6 +624,7 @@ meta.groups.forEach((g, gi) => {
   if (g.lod) { inst = new Int32Array(n / 3); let t0 = 0; for (const [k, c] of g.runs) { inst.fill(k, t0, t0 + c); t0 += c; } g.inst = inst; }
   for (let t = 0; t < n / 3; t++) {
     if (g.tex === 'OPT_BON_HOA' && laTruCu(pos, t * 9)) continue;   // v28 : hai trụ cổng cũ, thay bằng tru_cong.js
+    if (g.model && baoXiMang(pos, t * 9)) continue;
     if (!g.model && laCuaCu(g.tex, pos, t * 9)) continue;   // v29
     const dd = DA_DOI.get(g)?.[t]; if (dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9))) continue;   // v37 : rào, phông nền ở các đầu phố
     const i = t * 9, x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
@@ -745,7 +748,7 @@ const CUA_HOP = CUA.o.map((o, i) => ({ o, i })).filter(({ o }) => o.loai === 'D'
   return { i, lo, hi, pl: [[nx, ny, 0, d], [-nx, -ny, 0, o.day - d], [-ny, nx, 0, e + o.w / 2], [ny, -nx, 0, o.w / 2 - e], [0, 0, 1, hi[2]], [0, 0, -1, -lo[2]],
     [1, 0, 0, hi[0]], [-1, 0, 0, -lo[0]], [0, 1, 0, hi[1]], [0, -1, 0, -lo[1]]] };
 });
-const KHOI_MOI = [...CUA.them, ...CUA_HOP.map(h => [h.lo, h.hi, h.pl]), ...KHOI_LOP, ...TP.khoi, ...TP.luon], NB = C.count + KHOI_MOI.length;
+const KHOI_MOI = [...CUA.them, ...CUA_HOP.map(h => [h.lo, h.hi, h.pl]), ...KHOI_LOP, ...KHOI_T2, ...TP.khoi, ...TP.luon], NB = C.count + KHOI_MOI.length;
 const bInfo = new Float32Array(NB * 7), bInfoI = new Int32Array(bInfo.buffer);       // mins(3) maxs(3) nplanes(int)
 bInfoI.set(new Int32Array(mapBuf, C.offset, C.count * 7));
 const planes = new Float32Array((C.planes + KHOI_MOI.reduce((a, k) => a + k[2].length, 0)) * 4);
@@ -779,7 +782,7 @@ function anCot(an) {
   for (const { q, i, cu } of COT.phan) { if (an) for (let j = 0; j < 9; j++) q.array[i + j] = cu[j % 3]; else q.array.set(cu, i); q.needsUpdate = true; }
   for (const i of COT.khoi) bInfo[i * 7] = an ? 1e9 : COT.lo[0];
 }
-for (let i = 0; i < C.count; i++) if (boCham(bInfo, i)) { bInfo[i * 7] = 1e9; bInfo[i * 7 + 3] = -1e9; }   // v37 : mở các đầu phố
+for (let i = 0; i < C.count; i++) if (boCham(bInfo, i) || boKhoiT2(bInfo, i)) { bInfo[i * 7] = 1e9; bInfo[i * 7 + 3] = -1e9; }   // v37 : mở các đầu phố
 doiKhoi(DOI, bInfo, bInfoI, bStart, planes);
 const LUON = TP.luon.map((_, i) => NB - TP.luon.length + i);   // mặt đất thành phố : quá rộng cho lưới, xét riêng
 const CELL = 256, grid = new Map(), cellKey = (x, y) => x * 65536 + y;
