@@ -4,13 +4,22 @@
 // Hai góc Trần Hưng Đạo là THD_GB (số 1) và THD_SD, đã vẽ ở tran_hung_dao.mjs ; 5B, 5A, 3, 6, 4 vẽ nông (cong) vì lưng dãy Trần Hưng Đạo tới sát mặt phố Bắc Sơn. Bốn góc Đô Lương, Phạm Hồng Thái vẽ ở đây : phố Phạm Hồng Thái đừng vẽ lại BS_10A, BS_10, BS_9A, BS_7.
 // Đoán : chiều sâu mọi nhà, khoảng lùi các cơ quan (20, 16, 30, 45), tầng trên bị cây hoặc bạt che (44, 36B, 36A, 36, 32A, 28E, 28K, 19, 23), tường dưới lưới cây ở 34B.
 import { readFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
-const V = resolve(process.argv[2]), { bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
+const V = resolve(process.argv[2]), { mau, bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, lap, deu, dung } = await dayPho(V);
 const M = 39.37, S = JSON.parse(readFileSync(new URL('./vong3_so_do.json', import.meta.url), 'utf8')).pho.bac_son, TRUC = S.truc;   // bắc → nam ; trái = đông
 const COT = c => S.mat_cat.filter(r => r[c] != null).map(r => [r[0] * M, r[c] * M]), DONG = COT(3), TAY = COT(4);
 const noi = (t, x) => { let i = 0; while (i < t.length - 1 && t[i + 1][0] <= x) i++; const [a, b] = [t[i], t[i + 1]]; return !b || x <= a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }, CACH = (d, ben) => noi(ben === 'W' ? DONG : TAY, d);
 const bang = { k: 'bang' }, tran = { k: 'tuong' }, do_ = '#7a2a26', nau = '#5a3228', ngoi = m => ({ k: 'ngoi', huong: 'ngang', m }), san = (lc, lm, q = {}) => ({ k: 'san_mai', lc, lm, ...q });
 const rao = (mau, cao, cu, lieu) => ({ t: 1, cao: [cao], mau, cu, ...(lieu ? { lieu } : {}), t1: { cua: tran, do: ['khong'] }, l: [], mai: bang });
 const chopDo = m => tuong('chop', m, { cua: { k: 'chop', n: 2, m, cs: 1 } });
+// Mặt tiền ảnh ChatGPT (B… trong cg_nha.py) đặt lên nhà đã đo : ảnh thay cửa, biển, màu tường ; ban công, lan can, bạt, mái ngói tôn, góc vát, sân giữ khối 3D của bảng. q.z : chỗ treo mái che (m, tránh che biển trên ảnh) ; q.chu 0 : bỏ chữ trên bạt vì ảnh đã có biển
+const CG = { 44: {}, 42: {}, 40: {}, 38: { z: 3.7 }, 34: {}, 32: {}, '28E': { z: 3.5 }, '28G': { z: 3.8 }, '28H': { z: 3.55, chu: 0 }, 24: { z: 3.75 }, 22: {}, '12B': {}, 12: {}, 10: { z: 3.95 }, '67B': { z: 3.25 }, 67: {}, 65: {}, 63: { z: 3.35 }, '63B': {}, 61: {}, 59: {}, '57A': {}, 57: {}, 55: {}, '53A': {}, '51A': {}, '51B': {}, 51: { z: 2.95, chu: 0 }, 49: {}, '47C': { z: 3.55 }, '47B': { z: 2.75 }, 45: {}, 27: {}, '25B': {}, 25: {}, 21: {}, 19: {}, '17C': { z: 4.8 }, 17: {}, 15: {}, '13A': { z: 3.3 }, 13: { z: 3.5 }, '11C': {}, '11B': {}, '11A': {}, '9B': {}, 9: { z: 4.1 }, 7: { z: 4.3 }, '5B': { z: 4.1 }, '5A': { z: 4.95 }, 3: {} };
+const cg = ([ten, a, b, sau, N]) => {
+  const k = ten.replace('BS_', ''), q = CG[k]; if (!q) return [ten, a, b, sau, N];
+  const { t1: T, mai: MA, l: L, ...P } = mau('cg_B' + k, 1), { phan, lieu, t1, l, mai, t, cao, mau: m, cu, ...giu } = N, { cua, cuaphu, thoang, op, tru, bien: _, mai: che, ...t0 } = t1;
+  if (che) { const { chu, cm, ...c } = che; t0.mai = { ...c, z: q.z, ...(chu && q.chu !== 0 ? { chu, cm } : {}) }; }
+  const nha = { ...P, ...giu, ...(lieu ? { lieu } : {}), t1: { ...T, ...t0 }, l: L.map((F, i) => { const f = l[i]; if (f?.k !== 'bc') return F; const { cua, cuaso, bien, ...g } = f; return { ...g, anh: F.anh, cuaso: { n: 0 } }; }), mai: mai.k === 'bang' ? { ...MA, ...mai } : mai };
+  return [ten, a, b, sau, nha];
+};
 // [mã hoặc số nhà, vách bắc, vách nam (đơn vị map, dọc tim đường từ Nguyễn Văn Tố), sâu (m), thông số] ; trái, phải : đứng ngoài phố nhìn vào
 const PHIA_DONG = [
   ['52', 341, 459, 9, { t: 4, cao: [4.3, 3.9, 3.4, 3.4], mau: '#7f96a8', cu: .3, t1: { cua: keo('#6a6e70'), thoang: { k: 'vom' }, bac: 2 }, l: lap(3, () => bc('ban_lon', '#8aa0b0', 'go', '#8a4a30', { vien: son('#c4ccd0'), cay: ['chau'] })), mai: bang, goc: { v: 'trai', n: 3, k: 'go', m: '#8a4a30' } }],   // góc Nguyễn Văn Tố
@@ -108,4 +117,4 @@ const PHIA_TAY = [
 // Còn nhà cũ đó thì bốn nhà này để tắt (trùng) ; khi nào gỡ nhà cũ thì đổi thành true.
 const GOC_NVT = false; if (!GOC_NVT) PHIA_DONG.splice(0, PHIA_DONG.findIndex(e => e[0] === '44'));
 // day_pho : W = bên trái khi đi theo TRUC (bắc → nam) = phía đông ; E = phía tây. Bên phải (tây) vẫn ghi phần từ trái sang khi nhìn từ phố = nam → bắc
-dung({ ten: 'Bắc Sơn', tep: 'bac_son', dau: 'BS_', TRUC, CACH, NHA: [...PHIA_DONG.map(e => ['W', ...e]), ...PHIA_TAY.map(e => ['E', ...e])], VIA: {} });   // vỉa hè : vong3
+dung({ ten: 'Bắc Sơn', tep: 'bac_son', dau: 'BS_', TRUC, CACH, NHA: [...PHIA_DONG.map(e => ['W', ...cg(e)]), ...PHIA_TAY.map(e => ['E', ...cg(e)])], VIA: {} });   // vỉa hè : vong3
