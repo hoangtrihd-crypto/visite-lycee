@@ -6,6 +6,7 @@ import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
 import { taiCot, khoiCot, dungCot } from './cot.js';
 import { ganBong, taoBong } from './bong_pho.js';
 import { veXe } from './nha/xe_dung.js';
+import { chuanBiUyBan, dungUyBan } from './cong_trinh/uy_ban.js';   // [UY_BAN] trụ sở Uỷ ban cũ, 93 Trần Hưng Đạo
 import { moKhoi, dungNha, uonCong, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh } from './nha/nha.js';
 
 import * as NT from './cong_trinh/nha_tho.js';   // nhà thờ Hải Dương
@@ -120,6 +121,7 @@ function datCong(e, N, bo) {
 export async function taiThanhPho() {
   const [r, V, COT, CN, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCot().catch(e => { console.warn('cột', e); return null; }), taiDoi().then(D => taiCanhNong((x, y) => { const [y0, s, k, max, x0, x1] = D.nan.dong, g = Math.max(0, Math.min(1, (x1 - x) / (x1 - x0))); return [y < noiB(x, D.nan.c, 1) - 200 ? g * Math.max(0, Math.min(max, s + (y0 - y) * k)) : 0, nanDoi(D.nan, x, y)]; }, D.nan.z)), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   NT.sua(DO, V);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
+  const khoiUB = chuanBiUyBan({ V, COT, DO });   // [UY_BAN] bỏ nhà tạm, cây đứng vào chỗ, trả khối va chạm
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
   const nhaTS = DO.da.filter(e => TS.has(e.ma || e.so)), trongP = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
@@ -127,7 +129,7 @@ export async function taiThanhPho() {
   const HOP = PN.flatMap(q => q.truc.map(([a, b], i) => { const [c, d] = q.truc[Math.min(i + 1, q.truc.length - 1)]; return [Math.min(a, c) - 900, Math.max(a, c) + 900, Math.min(b, d) - 900, Math.max(b, d) + 900]; }));
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const [x0, y0, x1, y1] = p.slice(i, i + 4), hop = HOP.filter(([a, b, c, d]) => Math.max(x0, x1) > a && Math.min(x0, x1) < b && Math.max(y0, y1) > c && Math.min(y0, y1) < d); if (!hop.length) continue; const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n; if (hop.some(([a, b, c, d]) => x > a && x < b && y > c && y < d)) o.push([x, y]); } } return o; });   // điểm trên gờ, gần phố có nhà theo thông số
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
-  const J = await r.json(), khoi = [...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
+  const J = await r.json(), khoi = [...khoiUB, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...CN.khoi, ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
   for (const b of DO.bo) CN.bo.add(b);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !CN.bo.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
@@ -164,6 +166,7 @@ export function dungThanhPho({ J, V, COT, CN, DO }, { DOI, world, texSeule, patc
   phang(V.dat, DAT, mDat, 128); phang(V.duong, PHO, mDuong, 12 * MET);   // lấp dải hở ở đầu phố Chu Văn An
   dungVia(V, { vl, phang, luoi, maxAniso, O: J.o, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });
   if (COT) dungCot(COT, { vl, sang, maxAniso, HE, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });   // cột, biển báo, dây điện
+  dungUyBan({ V }, { vl, sang, maxAniso, MOBILE, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });   // [UY_BAN]
   // hình khối : nhà, kè bờ nước, tường rào, lưng nhà của map ; gộp theo ô, màu tính sẵn theo hướng nắng
   function gom() {
     const p = [], c = [], ix = [];

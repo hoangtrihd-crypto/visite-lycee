@@ -187,3 +187,8 @@ Khối 3D riêng, nối vào thanh_pho.js bằng ba lời gọi `NT.sua`, `NT.kh
 - Cây trong sân (đoán loài theo tán) : 4 sấu cao 7 - 8,5 m tán 6 - 8 m, 1 bằng lăng 6,5 m tán 5 m, 2 bàng Đài Loan 6 - 6,5 m tán 3 m ; tọa độ trong `sua`. Cây vỉa hè trước nhà thờ : tán thu còn 6,2 m, thưa hơn.
 - Dãy nhà bờ nam (TQT … V99) trong tran_hung_dao.mjs dừng cách cổng thật 18 m : mô-đun tạm giãn sáu nhà × 1,5 và V98 cho giáp cổng. Cần đếm và đo lại dãy này ; khi V99 đổi chỗ thì phần giãn tự tắt.
 - Khu mái đỏ chữ L phía đông (ủy ban cũ) chưa dựng ở đây.
+
+## Trụ sở Uỷ ban cũ, 93 Trần Hưng Đạo (`v37/cong_trinh/uy_ban.js`)
+
+Dựng riêng bằng hình thật, không qua bảng thông số : `chuanBiUyBan` (gọi trong `taiThanhPho`) bỏ nhà tạm `BO_NHA` cùng cây, bồn hoa đứng vào chỗ rồi trả các khối va chạm ; `dungUyBan` (gọi trong `dungThanhPho`) dựng hai lưới gộp và cây. Chỗ móc vào `thanh_pho.js` có dấu `[UY_BAN]`.
+Toạ độ mét (s sang tây, o ra phố, z cao), gốc `GOC` = giữa chân mặt tiền, góc `A`. Chữ, tranh, quốc huy, gạch đều vẽ bằng canvas. Sửa một con số trong file là đủ.
