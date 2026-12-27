@@ -336,6 +336,8 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 ## Ảnh mặt tiền Luna 5.6 (27/12/2026)
 - Lệnh cho ChatGPT : hình chiếu thẳng góc, bỏ hẳn ban công (sàn, gầm, thành, lan can), chỉ để một đường chỉ ở cao độ sàn, ghi rõ số tầng, lan can ở file riêng. Ban công dựng 3D.
 - Hai Bà Trưng 37, 49, 85, 101 (101 có 3 tầng). Số 85 : ảnh vẽ thiếu một hàng cửa sổ, tầng 3 lặp lại tầng 2.
+- Hai Bà Trưng, 72 nhà còn lại : `hai_ba_trung/lam_mat_tien.py` giữ hàng cắt và cao tầng (ghi cg_nha.py và cao.json, chạy lại được). Nhập lại ảnh thì chạy `sua_anh_tay.py` hoặc `sua_anh_dong.py`, rồi lam_mat_tien.py, chatgpt.py, dat_cg.py, `node tang.mjs ../../v37`.
+- Ảnh cũ (`_mat_tien_sau`) còn trần ban công : hàng cắt nhảy qua, hoặc lấp bằng tường (65, 69, 75). Phỏng đoán : tầng 3 của 39, 41, 59, 105 và tầng 4 – 5 của 35, 79A lặp lại tầng dưới ; tầng 3 HT71 ; lan can của các nhà này mượn ảnh nhà khác. Số 79 (tây, 3,1 m) và quán rượu góc HĐ55 là hai nhà khác nhau.
 
 ## Chiều cao tầng (27/12/2026)
 - Không dùng một chiều cao chung cho cả phố : mỗi nhà đo riêng trên dãy ảnh đã nắn (thước mét), sai số chấp nhận 20 %. Không chặn ngang bằng min, max (cả dãy sẽ bằng chằn chặn) ; quá cao thì giảm dần.

@@ -25,13 +25,35 @@ BAT={
   '42':('bat', '#35b04a', None, 1, 3.28),
   '40':('bat', '#3f9a58', None, 1, 2.57),
   '36':('ton', '#d8cf98', None, 0.7, 3.64),
+  'HT47':('bat', '#2a62c0', None, 1.8, 3.55),
+  'HT52':('ngoi', '#a8485a', None, 0.7, 2.85),
+  'HT54':('ton', '#a8a294', None, 1.4, 3.4),
+  'HT55':('bat', '#cfc8b8', None, 1.3, 2.75),
+  'HT56':('bat', '#d8d4d8', None, 1.6, 3.2),
+  'HT58':('bat', '#d8ccb8', '#efe8dc', 1.4, 3.45),
+  '9B':('bat', '#a8b0ac', '#e8ece8', 1.1, 3.75),
+  '3':('bat', '#2464b8', None, 1.2, 3.55),
+  '1B':('bat', '#4a90c4', '#eceff2', 1.2, 3.9),
+  '1':('bat', '#3f84c8', None, 1.1, 3.8),
+  'HT71':('bat', '#2fa85c', None, 1.2, 3.85),
+  '77B':('ton', '#b8b4a8', None, 1, 4.1),
+  '17':('bat', '#2f5f8a', None, 1.3, 3.75),
+  '33':('nhua', '#d8d4c4', None, 1.8, 3.8),
+  '35':('bat', '#2f6b50', '#dfe6e0', 1.3, 3.6),
+  '53':('bat', '#2f6fb8', None, 1.4, 3.6),
+  '55':('bat', '#3f86d8', None, 1.6, 4.25),
+  '91':('bat', '#33a548', '#f0f2ee', 1.3, 4.3),
+  '99':('bat', '#2d7fc0', '#e8eef4', 1.4, 2.75),
+  '103':('ton', '#2f6b50', None, 1.2, 3.75),
+  '105':('ton', '#2f6b50', None, 1.2, 4.15),
+  '51':('bat', '#2f6fc0', None, 1.3, 3.95),
 }
-MAI={'92':{'k':'ngoi','m':'#a8553a'},'62':None,'34':None,'HĐ21':None,'HĐ22':{'k':'ton','m':'#5f8fb4','ra':.5}}   # mái khác mái bằng ; None : giữ mái của dòng cũ
+MAI={'92':{'k':'ngoi','m':'#a8553a'},'62':None,'34':None,'HĐ21':None,'HĐ22':{'k':'ton','m':'#5f8fb4','ra':.5},'HT53':{'k':'ton','m':'#3f6a60','ra':0},'HT55':None,'HT56':None,'HT67':None,'3':None,'1B':None}   # mái khác mái bằng ; None : giữ mái của dòng cũ
 CG={m[1]:json.loads(m[2])[1] for m in re.finditer(r'^  cg_A(\S+): (\[.*\]),$',open(f'{R}/v37/nha/mau_cg.js').read(),re.M)}
 CAO=json.load(open(f'{R}/outils/thanh_pho/hai_ba_trung/cao.json'))   # cao từng tầng (m), đo trên dãy ảnh ; tầng bị che : tính theo tỉ lệ ảnh hoặc loại nhà. Nhà có ảnh : cùng số trong cg_nha.py
 s=open(P).read(); i=s.index('"nha":[')+8; D=json.loads(s); d=0
 for j,N in enumerate(D['nha']):
-  k=str(N.get('ma') or N['so']); N['cao']=CAO.get(k,N['cao']); M=CG.get(k.replace('HĐ','HD'))
+  k=str(N.get('ma') or N['so']); N['cao']=CAO.get(k,N['cao']); N['t']=len(N['cao']); N['l']=N['l'][:N['t']-1]; M=CG.get(k.replace(' THĐ','THD').replace('HĐ','HD'))
   if not M: continue
   M=json.loads(json.dumps(M)); H={q:N[q] for q in('so','ma') if q in N}; H.update(M); H.update({q:N[q] for q in('goc','theo','san','hong','tphu') if q in N}); d+=1
   if k in BAT: b=BAT[k]; H['t1']['mai']={'k':b[0],'m':b[1],**({'m2':b[2],'soc':1} if b[2] else {}),'ra':b[3],'z':b[4]}
