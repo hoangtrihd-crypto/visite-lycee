@@ -300,8 +300,8 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 - `sen.py` → `v37/cong_trinh/sen_so_do.js` : lá, hoa sen trên ba ao cạnh Hồng Quang. Mẫu nhà chờ xe buýt : `nha_cho` trong `v37/cot.js`.
 
 ## Mặt tiền ChatGPT Nguyễn Văn Tố, Canh Nông (27/12/2026)
-- Khóa trong `cg_nha.py` : N… = Nguyễn Văn Tố (NT01 → N01), K… = Canh Nông (CN01 → K01 ; chữ C đã là Chợ Con). 84 nhà (đợt 1 : 48 nhà bên số lẻ ; đợt 2 : NT50, NT52, NT00–NT16A, CN45–CN67 ; đợt 3 : NT16B–NT22, CS04 với khóa KS04), từng ảnh đã so với ảnh khảo sát. Hai chữ N, K xếp vào các tờ ảnh cuối (`nhom` trong chatgpt.py) để các tờ cũ không đổi.
+- Khóa trong `cg_nha.py` : N… = Nguyễn Văn Tố (NT01 → N01), K… = Canh Nông (CN01 → K01 ; chữ C đã là Chợ Con). 108 nhà, đủ cả hai phố (đợt 1 : 48 nhà bên số lẻ ; đợt 2 : NT50, NT52, NT00–NT16A, CN45–CN67 ; đợt 3 : NT16B–NT22, CS04 ; đợt 4 : CS06–CS50, khóa KS…), từng ảnh đã so với ảnh khảo sát. Hai chữ N, K xếp vào các tờ ảnh cuối (`nhom` trong chatgpt.py) để các tờ cũ không đổi.
 - Trong `nguyen_van_to.mjs` : `cg('N01', { goc, theo, san, t1: { mai } })`, giữ góc phố, sân, cổng đã đo ; mái bạt là khối 3D, `z` đặt ngay dưới biển.
 - Ảnh có lỗ giữa con tiện trên đỉnh (N29, K31) : nhập với tên file có « lan_can » để lỗ trong suốt.
-- Tầng ChatGPT đoán vì cây che : N01, N07 (ảnh vẽ bốn tầng, chỉ dùng ba), N13, N31, K13, K15, K35, K49, K55, K57, K59, K61, K63, N06, N08, N16B, N18, N20A, N20D, KS04. NT20C2 : nhà xám chỉ thấy mép, dựng tham số. K39 : chỉ dùng tầng trệt.
+- Tầng ChatGPT đoán vì cây che : N01, N07 (ảnh vẽ bốn tầng, chỉ dùng ba), N13, N31, K13, K15, K35, K49, K55, K57, K59, K61, K63, N06, N08, N16B, N18, N20A, N20D, KS04, KS06, KS06B, KS10, KS14, KS34, KS40, KS42, KS50 ; KS48 : nhà thật lùi sau cổng, ở đây mặt tiền đặt sát phố. NT20C2 : nhà xám chỉ thấy mép, dựng tham số. K39 : chỉ dùng tầng trệt.
 - Đổi mái, z mà không đổi khối : chạy riêng `nguyen_van_to.mjs`, rồi trả lại `v37/tp/khoi_do.json` cũ (các bước sau đã ghi thêm vào tệp này).
