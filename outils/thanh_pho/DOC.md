@@ -294,3 +294,7 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 
 ## « Đi tới… » (`v37/di_toi.js`)
 Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/nha/*.json` ; số không có thì ước chừng theo hai nhà gần nhất. Nơi quen : mảng NOI.
+
+### Cây, cột, bồn cỏ, ao sen của vòng 7
+- `vong7_cay.py` : bảng cây, cột, biển, dây, bồn cỏ, bụi xén đọc trên dãy ảnh nắn ở mép bó vỉa ; ghi vào `vong4_so_do.json`, `vong7_so_do.json`, rồi chạy lại `ghep.py` và các bước sau. Dãy có « ~ » là ước đoán (chỗ không có điểm chụp).
+- `sen.py` → `v37/cong_trinh/sen_so_do.js` : lá, hoa sen trên ba ao cạnh Hồng Quang. Mẫu nhà chờ xe buýt : `nha_cho` trong `v37/cot.js`.

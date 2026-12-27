@@ -244,7 +244,7 @@ def do_dac(mat,S_=None,GIAI=None):
         n=shapely.shortest_line(P_,bien); a,b=map(np.array,(n.coords[0],n.coords[-1])); t=(b-a)/(np.hypot(*(b-a)) or 1); t=t if mat.contains(P_) else -t; x,y=b+t*22
         if mat.contains(Point(x,y)): x,y=b-t*22
       t=math.radians(v['huong_deg']); r=np.array([math.sin(t),math.cos(t)])
-      if k.startswith('den') or k.startswith('cot') or k in('tram','tu_lon','tu_nho','kiosk','kiosk_nho','tu_nuoc','o_cho'):
+      if k.startswith('den') or k.startswith('cot') or k in('tram','tu_lon','tu_nho','kiosk','kiosk_nho','tu_nuoc','o_cho','nha_cho'):
         n=shapely.shortest_line(Point(x,y),bien); e=np.array(n.coords[-1])-np.array(n.coords[0]); 
         if giua is None and np.hypot(*e)>1: r=e/np.hypot(*e)
         elif giua is not None: r=np.array([1.,0.])

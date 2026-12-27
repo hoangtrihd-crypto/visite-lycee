@@ -4,6 +4,7 @@
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
 import { congCu } from './cong_cu.js';
+import { SEN } from './sen_so_do.js';
 import { TRUC, NHA, RAO, SAN, DON } from './quy_hoach_so_do.js';
 const M = 39.37;
 const tren = (T, d) => { let i = 0; while (i < T.length - 2 && T[i + 1][2] <= d) i++; const [a, b] = [T[i], T[i + 1]], k = (d - a[2]) / (b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
@@ -72,5 +73,16 @@ export function dung({ sang, vN, them }) {
     for (const [q, s, a, c, o0, o1, v] of SAN) if (q === p) for (const [x, y] of khuc(a, c)) { const Q = o4(p, s, x, y, o0, o1).map(e => [(e[0] - G[0]) / M, .006, -(e[1] - G[1]) / M]); b.mat(...(s > 0 ? Q : [...Q].reverse()), VL[v]); }
     C.dong(`qh_rao_${p}`); chuTat.push(...C.chu);
   }
+  // ---- sen trên ba ao cạnh Hồng Quang : lá hình sáu cạnh hơi nghiêng, cao thấp khác nhau, vài bông hồng
+  const NUOC = -24, LA = ['#5f8f4a', '#6f9c54', '#4f8042', '#7fa862'].map(m => ['son', m]), HOA = ['son', '#e79ab4'];
+  SEN.forEach((X, a) => {
+    const C = congCu({ W: (d, o) => [d, o], sang, vN, them }), [b, D] = C.mo(), gx = X[0], gy = X[1]; b.datKhung([gx, NUOC, -gy], [1, 0, 0], [0, 0, 1], M); let h = 7 + a; const R = () => (h = h * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) R();
+    for (let i = 0; i < X.length; i += 2) {
+      const x = (X[i] - gx) / M, y = -(X[i + 1] - gy) / M, r = .42 + R() * .4, z = .08 + R() * R() * .8, t = R() * 6.28, k = (R() - .5) * .5 * Math.min(1, z * 2), g = R() * 6.28, q = j => { const c = Math.cos(t + j * 1.0472) * r, s = Math.sin(t + j * 1.0472) * r; return [x + c, z + (c * Math.cos(g) + s * Math.sin(g)) * k, y + s]; }, m = LA[i / 2 % 4];
+      b.mat(q(3), q(2), q(1), q(0), m); b.mat(q(0), q(5), q(4), q(3), m);
+      if (i % 46 === 0) D.tien(x + .3, y, z + .1, [[.03, 0], [.14, .1], [.12, .24], [0, .3]], HOA, 6);
+    }
+    C.dong(`qh_sen_${a}`);
+  });
   return chuTat;
 }

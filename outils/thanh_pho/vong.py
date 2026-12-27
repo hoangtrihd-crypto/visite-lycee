@@ -116,9 +116,11 @@ def rao_cay():
     for l in v.HANG:
       for q in getattr(l,'geoms',[l]):
         if q.geom_type=='LineString' and q.length>120: o.append(np.round(shapely.get_coordinates(q.buffer(14,cap_style='flat').exterior),1).ravel().tolist())
+    for h in v.S.values():
+      for q in h.get('hang_xen',[]): o.append(np.round(q,1).ravel().tolist())
   return o
 NGO=shapely.union_all([g for v in VS for g in v.NGO])
-def co(): return [*V1.co(),*(g.buffer(-.4*M,quad_segs=4).difference(shapely.union_all(v.LOI)) for v in VS for g in v.GIAI)]
+def co(): return [*V1.co(),*(Polygon(q) for v in VS for h in v.S.values() for q in h.get('bon_co',[])),*(g.buffer(-.4*M,quad_segs=4).difference(shapely.union_all(v.LOI)) for v in VS for g in v.GIAI)]
 def nan_rs(rs):
   rs=V1.nan_rs(rs)
   for v in VS: rs=v.nan_rs(rs)
