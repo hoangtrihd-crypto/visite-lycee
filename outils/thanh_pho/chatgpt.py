@@ -11,9 +11,30 @@ def tach(I,lo=0,nguong=0):   # nền trắng → trong suốt ; lo = 1 : cả c�
   b.discard(0); m=N.binary_opening(~np.isin(l,list(b)),iterations=1); y=np.where(m.sum(1)>8)[0]; x=np.where(m.sum(0)>8)[0]
   k=N.binary_erosion(m,iterations=2+(nguong>0),border_value=1) if not lo or nguong else N.binary_erosion(m); j=N.distance_transform_edt(~k,return_indices=True)[1]; c=a[j[0],j[1]].astype(np.uint8)      # viền trắng : lấy màu của phần bên trong
   return Image.fromarray(np.dstack([c,(m*255).astype(np.uint8)])).crop((x[0],y[0],x[-1]+1,y[-1]+1))
+def nan_thang(J,nguong=.07):   # lan can bị vẽ cong (ban công tròn) : dời từng cột cho tay vịn nằm ngang
+  a=np.asarray(J); m=a[...,3]>128; x=np.arange(a.shape[1]); t=np.where(m.any(0),m.argmax(0),0).astype(float); c=np.polyfit(x,t,2); y=np.polyval(c,x); u=x/x[-1]
+  g=[y[:len(x)//8].mean(),y[-len(x)//8:].mean()]; vong=(g[0]+g[1])/2-y[len(x)//2]
+  if vong<a.shape[0]*nguong or np.abs(N.median_filter(t,61,mode='nearest')-y)[len(x)//30:-len(x)//30].max()>a.shape[0]*.06: return J   # chỉ khi cả dải cong đều
+  y=np.clip(np.round(N.gaussian_filter1d(N.median_filter(t,61,mode='nearest'),25)).astype(int),0,None); k=a.shape[0]-int(vong*1.05); r=np.zeros((k,)+a.shape[1:],a.dtype)
+  for i in x: h=min(k,a.shape[0]-y[i]); r[:h,i]=a[y[i]:y[i]+h,i]
+  print('  kéo thẳng lan can cong',int(vong)); return Image.fromarray(r)
+def ban_cong(f,t):   # tờ ban công ba phần xếp dọc (lan can, viền sàn, gầm) → t_lc, t_vien, t_gam
+  I=Image.open(f).convert('RGB'); m=np.asarray(I).min(-1)<246; r=N.binary_closing(m.mean(1)>.004,iterations=6); B=[q[0] for q in N.find_objects(N.label(r)[0]) if q[0].stop-q[0].start>14]
+  if len(B)!=3: print('!!',t,'có',len(B),'phần :',[(q.start,q.stop) for q in B]); return
+  for q,d in zip(B,('_lc','_vien','_gam')):
+    x=np.where(m[q].mean(0)>.05)[0]; J=I.crop((x[0],q.start,x[-1]+1,q.stop))
+    if d=='_lc': K=Image.new('RGB',(J.width+40,J.height+40),'white'); K.paste(J,(20,20)); c=np.asarray(J).min(-1); J=nan_thang(tach(K,1,225 if np.median(c[c<235])<150 else 0))   # lan can sẫm màu : bỏ sạch viền trắng
+    elif d=='_vien': K=Image.new('RGB',(J.width+40,J.height+40),'white'); K.paste(J,(20,20)); K=tach(K); Q=nan_thang(K,.15); J=Q if Q is not K else J   # viền sàn cong : kéo thẳng
+    elif d=='_gam':   # gầm hay bị vẽ hình thang : kéo bốn góc về hình chữ nhật, rồi bỏ mép
+      c=np.asarray(J).min(-1)<246; h=J.height; y0,y1=round(h*.12),round(h*.88); g=[(lambda x:(x[0],x[-1]))(np.where(c[y])[0]) for y in (y0,y1)]
+      t0,t1=[[g[0][i]+(g[1][i]-g[0][i])*(y-y0)/(y1-y0) for i in (0,1)] for y in (h*.04,h*.96)]
+      e=J.width*.012; J=J.transform((J.width,round(h*.92)),Image.QUAD,(t0[0]+e,h*.04,t1[0]+e,h*.96,t1[1]-e,h*.96,t0[1]-e,h*.04),Image.BICUBIC)
+    J.convert('RGBA').save(f'{KHO}/{t}{d}.webp',quality=92,method=6,exact=True); print(t+d,J.size)
 if sys.argv[1]=='nhap':
   for q in sys.argv[3:]:
-    f,t=q.split('='); A=Image.open(f'{sys.argv[2]}/{f}.png').convert('RGBA'); J=Image.new('RGBA',A.size,'white'); J.alpha_composite(A); tach(J,('lan_can' in f and 'dac' not in f) or t=='chua',238 if t=='chua' else 0).save(f'{KHO}/{t}.webp',quality=92,method=6,exact=True); print(t,Image.open(f'{KHO}/{t}.webp').size)
+    f,t=q.split('=')
+    if '_ban_cong' in f and 'dac' not in f: ban_cong(f'{sys.argv[2]}/{f}.png',t); continue
+    A=Image.open(f'{sys.argv[2]}/{f}.png').convert('RGBA'); J=Image.new('RGBA',A.size,'white'); J.alpha_composite(A); tach(J,('lan_can' in f and 'dac' not in f) or t=='chua',238 if t=='chua' else 0).save(f'{KHO}/{t}.webp',quality=92,method=6,exact=True); print(t,Image.open(f'{KHO}/{t}.webp').size)
   sys.exit()
 def mo(t):   # « tên@x0,y0,x1,y1 » : chỉ lấy một mảnh của tấm ảnh có nhiều mảnh
   t,_,o=t.partition('@'); I=Image.open(f'{KHO}/{t}.webp').convert('RGBA'); return I.crop(tuple(map(int,o.split(',')))) if o else I
@@ -121,6 +142,7 @@ for ma,H in NHA.items():
         if d: J=mo(d[0]); ds.append((J.crop((round(J.width*.02),d[1],round(J.width*.98),d[2])),0,round(hl*DPM)-2,w,round(hd*DPM)))
         E[t0]=ghep(w,round((hl+hd)*DPM),*ds); MAU[t0]=t1
       t['lca']={'a':t0,'z':-hd,'cao':round(hl+hd,2),**({'s':s} if s else {}),**({'song':B['song']} if 'song' in B else {}),**B.get('day',{})}
+      if 'gam' in B: t['lca']['g']=f"cg_{B['gam']}"; E.setdefault(t['lca']['g'],mo(B['gam']).resize((w,round(B['ra']*DPM)),Image.LANCZOS))   # gầm ban công
     l.append(t)
   for t0,(rm,cm) in H.get('roi',{}).items(): E['cg_'+t0]=mo(t0).resize((round(rm*P),round(cm*P)),Image.LANCZOS)   # tấm rời cho phần dựng thêm (them) : tên ảnh -> (rộng, cao) m
   HA={}

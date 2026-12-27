@@ -362,3 +362,9 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `ma_no` (ma nơ canh, xe/mn1-4.glb) và `phu_bat` (xe trùm bạt, xe/phu_bat.glb) là mô hình Tripo, đặt bằng xe_dung.js ; tiệm quần áo tự có ma nơ canh.
 - cot.js : `coc_tre` (cọc tre chống cây), `cay_cut` (cây bị cắt trụi).
 - Mặt dưới ban công : lớp hình `min`, tầng `lca` nhận `d` (bề dày sàn), `rang` (phào răng), `den` (số đèn).
+
+## Tờ ban công của ChatGPT (`_ban_cong.png`, 27/12/2026)
+- Một tờ ba dải : lan can, viền sàn, gầm. `chatgpt.py nhap <thư mục> <tên>_ban_cong=LW05` cắt thành `LW05_lc`, `LW05_vien`, `LW05_gam` ; mặt tiền phải nhập với đuôi `_tuong` (`<tên>_mat_tien_phang=LW05_tuong`).
+- `nan_thang` chỉ nắn lan can cong đều ; gầm hình thang được kéo thành chữ nhật ; lan can sẫm màu lọc trắng ở ngưỡng 225.
+- `cg_nha.py` : mỗi tầng `dict(lc, dac, gam, ra, vien, song, s)` ; `gam` dán dưới sàn (`nha.js`, `matDuoi`). Ban công tròn : bộ phận `bc_cung`.
+- Sửa tay (nhập lại thì phải sửa lại) : W13 cột cam, trệt W21, W32, W34, lan can và viền W40. W13, W15, W29, W31 tới W34 đang mượn ban công của W07, W19, W28, W19, W07, W28, W23, chờ tờ riêng.
