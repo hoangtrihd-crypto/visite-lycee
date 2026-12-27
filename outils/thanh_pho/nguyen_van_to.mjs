@@ -56,17 +56,18 @@ const NAM = [
   ['NT14B', 4308, 4545, 9, cg('N14B', { t1: { mai: { ...bat('#d8c8a8', '#2a62b0', 1.8), z: 3.3 } } })],
   ['NT16', 4545, 4721, 12, cg('N16', { t1: { mai: { ...bat('#3a7ab8', '#e4e8ea', 1.1), z: 3.1 } } })],
   ['NT16A', 5230, 5427, 13, cg('N16A')],
-  ['NT16B', 5427, 5658, 11, { t: 1, cao: [3.3], mau: '#d8bc80', cu: .75, t1: { cua: go('#6a4a34'), mai: { ...bat('#1f8a58', null, 1.7) }, bien: bien('BÁNH MỲ - XÔI', '#c0282c', '#ffffff', { cao: .4 }) }, l: [], mai: { k: 'ton', m: '#a83a34', ra: .5 } }],
-  ['NT16C', 5658, 5764, 12, { t: 1, cao: [3.8], mau: '#d8d8c8', cu: .3, t1: { cua: mo, bien: bien('HOA TƯƠI', '#1f9a5a', '#f05a3a', { cao: 1.7, phu: 'QUÀ TẶNG - ĐIỆN HOA' }), hang: 'hoa' }, l: [], mai: ton('#5a9a7a', .5) }],
-  ['NT18', 5764, 5914, 13, { t: 4, cao: [3.7, 3.2, 3.2, 3], mau: '#dcc48c', cu: .3, t1: { op: ['da', '#c89a5a'], cua: keo('#6a4a3a'), mai: { ...bat('#4a4c5a', null, .8) } }, l: lap(3, () => tien('#e4c494', 'go', '#8a3a24', { vien: son('#c8804a'), rem: { k: 'vai', m: '#c8b8a0' } })), mai: bang }],
-  ['NT18B', 5914, 6052, 10, { t: 1, cao: [3.5], mau: '#d8bc8c', cu: .55, t1: { cua: keo('#5a4e48') }, l: [], mai: { k: 'ton', m: '#b05a44', ra: .4 } }],
-  ['NT20', 6223, 6619, 12, { t: 2, cao: [3.9, 3.6], mau: '#8ab4dc', cu: .35, t1: { op: son('#2a78c0'), cua: cuon('#c8c4b4'), mai: { ...bat('#8a9aa8', '#dfe4e6', 1.6) }, bien: bien('ĐẠI LÝ TẠP HÓA', '#2458a8', '#ffffff', { cao: .5 }), hang: 'tap_hoa' }, l: [kinh('#eceef0', '#7a8a90', { ra: .5, vien: son('#8ab4dc') })], mai: bang }],
-  ['NT20A', 6619, 6805, 13, { t: 3, cao: [3.6, 3.3, 3.2], mau: '#b4b2aa', cu: .5, t1: { cua: cuon('#a8a49a') }, l: [cs(3, '#4a4a48'), kinh('#b4b2aa', '#26282a', { ra: .1 })], mai: bang }],
-  ['NT20B', 6805, 7019, 12, { t: 1, cao: [4.2], mau: '#dcd8c4', cu: .5, t1: { cua: satC('#4a8a6c', { r: 1 }), bien: bien('NHÀ CỔ', '#8a6a3a', '#e8c86a', { cao: .5, font: 'viet_tay' }) }, l: [], mai: { k: 'ton', m: '#c8a84a', ra: .4 } }],
-  ['NT20C', 7019, 7301, 13, { t: 4, cao: [3.7, 3.3, 3.2, 3], mau: '#7aaedc', cu: .3, t1: { cua: cuon('#8a8580'), mai: bat('#3a6ab0', '#dfe4ea', 1.2), bien: bien('SỮA CHỮA ĐIỆN LẠNH', '#4a90b8', '#ffffff', { cao: .8 }) }, l: [cs(2, '#eceef0'), bc('inox', '#d8dcde', 'cuaso', '#eceef0', { ra: .8, cay: ['chau', 'bui'] }), inox('#d8dcde', 'cuaso', '#eceef0', { ra: .8 })], mai: bang }],
-  ['NT20D', 7301, 7450, 12, { t: 2, cao: [3.8, 3.6], mau: '#c8c4b8', cu: .5, t1: { cua: mo, mai: { ...bat('#2a5ca8', '#dfe4ea', 1.4) }, hang: 'ban' }, l: [tuong('cuaso', '#eceeec', { cuaso: { n: 2, k: 'cuaso', m: '#eceeec' } })], mai: { k: 'ton', m: '#a85a48', ra: .6 } }],
-  ['NT20E', 7450, 7681, 13, { t: 3, cao: [3.8, 2.8, 3.6], mau: '#dcb46c', cu: .45, t1: { cua: mo, mai: { ...bat('#8ab0dc', '#eceef2', 1.8) }, bien: bien('ỐC ĐẬU - SỮA ĐẬU NÀNH', '#2458a8', '#ffffff', { cao: .7, phu: 'THẠCH ĐEN - TRÂN CHÂU' }), hang: 'ban' }, l: [cs(3, '#a89a80', { vien: son('#c89a54') }), bc('tien', '#d8d4c8', 'cuaso', '#e4e8e0', { ra: 1.2, cua: { k: 'cuaso', n: 3, m: '#e4e8e0' } })], mai: bang }],
-  ['NT22', 7681, 8068, 10, { t: 4, cao: [3.8, 3.3, 3.3, 3.1], mau: '#b4ccac', cu: .4, t1: { op: son('#a4c09c'), cua: satC('#6a8a70'), mai: bat('#e08a5a', null, 1) }, l: [cs(2, '#c8a468'), cs(2, '#c8a468', { vien: son('#d0dcc8') }), bc('sat', '#a83a4a', 'cuaso', '#c8a468', { ra: .8 })], mai: bang, goc: { v: 'trai', n: 3, k: 'cuaso', m: '#c8a468' }, theo: { f: [[7681, 244], [8068, 244]], s: [[7681, 595], [8020, 510]] } }]
+  ['NT16B', 5427, 5658, 11, cg('N16B', { t1: { mai: { ...bat('#1f8a58', null, 1.6), z: 2.85 } } })],
+  ['NT16C', 5658, 5764, 12, cg('N16C', { t1: { mai: { ...bat('#1f8a58', null, 0.9), z: 2.62 }, hang: 'hoa' } })],
+  ['NT18', 5764, 5914, 13, cg('N18', { t1: { mai: { ...bat('#4a4c5a', null, 0.8), z: 3.35 } } })],
+  ['NT18B', 5914, 6052, 10, cg('N18B')],
+  ['NT20', 6223, 6619, 12, cg('N20', { t1: { mai: { ...bat('#8a9aa8', '#dfe4e6', 1.6), z: 3.35 }, hang: 'tap_hoa' } })],
+  ['NT20A', 6619, 6805, 13, cg('N20A')],
+  ['NT20B', 6805, 7019, 12, cg('N20B')],
+  ['NT20C', 7019, 7162, 13, cg('N20C')],
+  ['NT20C2', 7162, 7301, 13, { t: 4, cao: [3.8, 3.3, 3.2, 3.2], mau: '#a9a79d', cu: .55, t1: { cua: cuon('#a8a49a') }, l: lap(3, () => bc('sat', '#a04038', 'cuaso', '#5a5a58', { ra: .8 })), mai: bang }],   // nhà cao màu xám : chỉ thấy vách và mép mặt tiền trên ảnh khảo sát, tầng và cửa là ước đoán
+  ['NT20D', 7301, 7450, 12, cg('N20D', { t1: { mai: { ...bat('#2a5ca8', '#dfe4ea', 1.4), z: 3.3 }, hang: 'ban' } })],
+  ['NT20E', 7450, 7681, 13, cg('N20E', { t1: { mai: { ...bat('#8ab0dc', '#eceef2', 1.6), z: 2.72 }, hang: 'ban' } })],
+  ['NT22', 7681, 8068, 10, cg('N22', { goc: { v: 'trai', n: 3, k: 'cuaso', m: '#c8a468' }, theo: { f: [[7681, 244], [8068, 244]], s: [[7681, 595], [8020, 510]] }, t1: { mai: { ...bat('#e08a5a', null, 1), z: 3.35 } } })]
 ];
 // ---- Canh Nông, bắc
 const CNB = [
@@ -107,7 +108,7 @@ const CNB = [
 ];
 // ---- Canh Nông, nam
 const CNN = [
-  ['CS04', 9793, 9962, 12, { t: 3, cao: [3.7, 3.3, 3.2], mau: '#dcb8b0', cu: .4, t1: { op: son('#c03a34'), cua: mo, mai: bat('#c83a34', null, 1.2), bien: bien('BÚN - PHỞ', '#c0282c', '#f8e060', { cao: .5 }), hang: 'ban' }, l: lap(2, () => sat('#5a5a58', 'chop', '#8a3a30')), mai: ton('#a84a3e', .6) }],
+  ['CS04', 9793, 9962, 12, cg('KS04', { t1: { mai: { ...bat('#c83a34', null, 1.2), z: 2.88 }, hang: 'ban' } })],
   ['CS06', 9962, 10093, 12, { t: 3, cao: [3.7, 3.8, 3.2], mau: '#b8dcc8', cu: .45, t1: { cua: keo('#6a5a50') }, l: lap(2, () => tien('#dcccaa', 'cuaso', '#5a4a40', { ra: 1.1, cay: ['bui', 'bong_giay'], vien: son('#b8bcb4') })), mai: bang }],
   ['CS06B', 10093, 10215, 12, { t: 3, cao: [3.7, 3.8, 3.2], mau: '#b8dcc8', cu: .45, t1: { cua: cuon('#b0a898'), bien: bien('SỬA CHỮA XE MÁY', '#c83434', '#ffffff', { cao: .8, phu: 'BẢO DƯỠNG - PHỤ TÙNG' }) }, l: lap(2, () => tien('#dcccaa', 'cuaso', '#5a4a40', { ra: 1.1, cay: ['chau', 'bui'], vien: son('#b8bcb4') })), mai: bang }],
   ['CS08A', 10215, 10454, 13, { t: 4, cao: [3.7, 3.3, 3.2, 3], mau: '#dcdcd8', cu: .3, t1: { cua: mo, bien: bien('VĂN PHÒNG PHẨM', '#2a68c0', '#ffffff', { cao: .9, phu: 'SÁCH VỞ - ĐỒ DÙNG HỌC SINH', hinh: 'sach' }), hang: 'tap_hoa' }, l: lap(3, () => inox('#d8dcde', 'cuaso', '#5a6a74')), mai: bang }],
