@@ -305,3 +305,10 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 - Ảnh có lỗ giữa con tiện trên đỉnh (N29, K31) : nhập với tên file có « lan_can » để lỗ trong suốt.
 - Tầng ChatGPT đoán vì cây che : N01, N07 (ảnh vẽ bốn tầng, chỉ dùng ba), N13, N31, K13, K15, K35, K49, K55, K57, K59, K61, K63, N06, N08, N16B, N18, N20A, N20D, KS04, KS06, KS06B, KS10, KS14, KS34, KS40, KS42, KS50 ; KS48 : nhà thật lùi sau cổng, ở đây mặt tiền đặt sát phố. NT20C2 : nhà xám chỉ thấy mép, dựng tham số. K39 : chỉ dùng tầng trệt.
 - Đổi mái, z mà không đổi khối : chạy riêng `nguyen_van_to.mjs`, rồi trả lại `v37/tp/khoi_do.json` cũ (các bước sau đã ghi thêm vào tệp này).
+
+## Mặt tiền ChatGPT Hai Bà Trưng (27/12/2026)
+- Mã `A` + số nhà (`HĐ3` → `AHD3`) trong `cg_nha.py`. Phố này là bảng JSON : sau `chatgpt.py`, chạy `python3 hai_ba_trung/dat_cg.py <repo>` để đặt vào `v37/nha/hai_ba_trung.json` (giữ góc phố, sân, tường hông ; mái che ghi trong bảng `BAT`), rồi chạy lại các bước như thường. Không chạy lại `hai_ba_trung/xuat.py`.
+- Đợt 1 : 60 nhà bên đông (số chẵn), đã so từng ảnh với ảnh khảo sát.
+- Phần bị cây hoặc bạt che, ChatGPT đoán : 90, 88, 80, 78, 76, 48, 40, 36, 34, 30, 22, 20, 16, 12, HĐ12, HĐ16, HĐ20, HĐ22, HĐ24, HĐ25.
+- Tầng trên cùng lặp lại tầng dưới (ảnh khảo sát không thấy) : 106, 104, 102, 100, 94, 92, HĐ23, 32, 24, 4C. Số tầng đổi theo ảnh : 110, 108, 86, 84, 72, 74, HĐ17 bớt một, 8 thêm một.
+- Chưa có ảnh khảo sát dùng được : 44, 30A, 18, 95, 51.
