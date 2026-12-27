@@ -801,6 +801,10 @@ NHA={
  'A30A':dict(ten='Mini mart, nhà xanh lam cửa gỗ',rong=2.46,dpm=90,mau='#a6b6c9',cu=0.4,cat=[0, 1150, 1908],cao=[3.85, 3.05, 3.15],hang=[(1150, 1908), (615, 1150), (10, 610)],gm=0.15,dinh=0,l=[{'lc': ('AHT54_lc', 1, 0.95), 'ra': 0.8, 'vien': '#b8b8b4', 'song': '#8a8c8c'}, {'lc': ('AHT54_lc', 1, 0.95), 'ra': 0.8, 'vien': '#b8b8b4', 'song': '#8a8c8c'}]),
  'A18':dict(ten='Tiệm nail, nhà kem',rong=2.67,dpm=90,mau='#d3caba',cu=0.45,cat=[0, 1195, 1895],cao=[3.75, 3.15, 2.95],hang=[(1195, 1895), (615, 1195), (112, 615)],gm=0.15,dinh=0,l=[{'lc': ('A18_lc', 1, 0.95), 'ra': 0.8, 'vien': '#c8c0ac', 'song': '#5a3428'}, {'lc': ('A18_lc', 1, 0.95), 'ra': 0.8, 'vien': '#c8c0ac', 'song': '#5a3428'}]),
  # Phạm Ngũ Lão (mã L + mã nhà) : phiếu 3 góc, đã so với ảnh khảo sát
- 'LW01':dict(ten='Tiệm thời trang biển trắng chữ vàng, nhà năm tầng',rong=4.45,mau='#e2e1dd',cu=.2,cat=[0,62,292,508,715,912,1445],cao=[5.1,2.45,3.25,3.15,3.1],bien=[(0,912,480,1100,0,.35)],dinh=.6,chan=.9,l=[None]+[dict(lc=('LW01_lc',1,.95),ra=.95,vien='#e2e1dd',song='#d8dadc',s=[0,.72])]*3),
- 'LW04':dict(ten='Nhà trắng tân cổ điển, cửa vòm hoa xanh',rong=3.86,mau='#e6e4df',cu=.12,cat=[0,70,475,840,1228,1745],cao=[4.2,3.5,3.8,4.1],dinh=.7,chan=.35,t1={'mai':{'k':'ton','m':'#1f5a44','ra':1.1,'z':4.1}},l=[None,dict(lc=('LW04_lc',1,.9),ra=.9,vien='#ecebe6',song='#22262a'),dict(lc=('LW04_lc@735,0,1367,264',1,.8),ra=.6,vien='#ecebe6',song='#22262a',s=[.2,.8])]),
+ 'LW01':dict(ten='Tiệm thời trang biển trắng chữ vàng, nhà năm tầng',rong=4.45,mau='#e2e1dd',cu=.2,cat=[0,62,292,508,715,912,1445],cao=[5.1,2.45,3.25,3.15,3.1],bien=[(0,912,480,1100,0,.35)],dinh=.6,chan=.9,
+  them=[{'k':'tam_mai','s':[0,.74],'z':17.05,'d':.2,'ra':1.45,'m':'#e4e3df'},{'k':'dan','s':[.74,1],'z':13.95,'ra':1.4,'n':6,'m':'#e4e3df'},{'k':'cay','s':[.04,.7],'z':13.95,'ra':1.35,'ds':['chau','bui','chau','bui']},{'k':'cay','s':[.04,.7],'z':10.8,'ra':1.35,'ds':['bui','chau']}],
+  l=[None]+[dict(lc=('LW01_lc',1,.95),ra=1.35,vien='#e2e1dd',song='#d8dadc',s=[0,.74])]*3),
+ 'LW04':dict(ten='Nhà trắng tân cổ điển, ban công vỏ sò, mái kính hình hoa',rong=3.86,mau='#e6e4df',cu=.12,cat=[0,70,475,840,1228,1745],cao=[4.2,3.5,3.8,4.1],dinh=.7,chan=.35,roi={'LW04_hoa':(2.3,1.99)},
+  them=[{'k':'mai_sat','z':4.1,'ra':1.15,'m':'#12342b'},{'k':'vo_so','x':.5,'z':11.5,'r':1.12,'ra':.95,'cao':.95,'m':'#efeeea','lm':'#22262a'},{'k':'mai_hoa','a':'cg_LW04_hoa','x':.5,'z':12.8,'r':1.05,'cao':1.8,'ra':1.2,'m':'#12342b'}],
+  l=[None,dict(lc=('LW04_lc',1,.9),ra=1.05,vien='#ecebe6',song='#22262a'),None]),
 }

@@ -122,6 +122,7 @@ for ma,H in NHA.items():
         E[t0]=ghep(w,round((hl+hd)*DPM),*ds); MAU[t0]=t1
       t['lca']={'a':t0,'z':-hd,'cao':round(hl+hd,2),**({'s':s} if s else {}),**({'song':B['song']} if 'song' in B else {})}
     l.append(t)
+  for t0,(rm,cm) in H.get('roi',{}).items(): E['cg_'+t0]=mo(t0).resize((round(rm*P),round(cm*P)),Image.LANCZOS)   # tấm rời cho phần dựng thêm (them) : tên ảnh -> (rộng, cao) m
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}

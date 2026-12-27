@@ -481,6 +481,28 @@ const THEM = {
     b.mat(V(a, f), V(e, f), F[1], F[0], m); b.mat(V(e, g), V(a, g), B[0], B[1], m); b.mat(V(a, g), V(a, f), L[0], L[1], m); b.mat(V(e, f), V(e, g), R[1], R[0], m); },
   // vòm tròn trên nóc : r bán kính, z cao vòm, cot cao cột ăng ten
   vom(b, t, w, Z, sau) { const c = w / 2, o = -sau / 2, m = ['be_tong', t.m], n = 14, k = 4, P = (i, j) => { const a = i / n * 6.2832, g = j / k * 1.5708; return [c + Math.sin(a) * Math.cos(g) * t.r, Z + 1.3 + Math.sin(g) * t.z, o + Math.cos(a) * Math.cos(g) * t.r]; }; b.tru(c, o, Z, Z + 1.3, t.r * 1.04, m, n); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) b.mat(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), m); if (t.cot) for (const [x, y, h] of [[0, 0, 1], [.7, .3, .7], [-.6, .5, .6], [.2, -.7, .65]]) b.tru(c + x, o + y, Z + t.z, Z + 1.3 + t.z + t.cot * h, .07, ['son', '#8a4a42'], 5); },
+  // tấm mái bê tông đua ra : s = [trái, phải] tỉ lệ bề ngang, z mặt dưới tính từ nền tầng 1, d dày, ra đua ra
+  tam_mai(b, t, w, Z, sau, zn) { b.hop(t.s[0] * w, t.s[1] * w, zn + t.z, zn + t.z + t.d, -.3, t.ra, ['son', t.m], ''); },
+  // giàn lam bê tông ngang tầng : n thanh dọc theo hướng ra phố, một dầm ngoài
+  dan(b, t, w, Z, sau, zn) { const [a, e] = t.s.map(v => v * w), z = zn + t.z, m = ['son', t.m]; b.hop(a, e, z - .22, z, t.ra - .14, t.ra, m, ''); for (let i = 0; i < t.n; i++) { const x = a + (e - a) * (i + .5) / t.n; b.hop(x - .035, x + .035, z - .2, z - .02, 0, t.ra - .14, m, 'bf'); } },
+  // cây trên ban công có ảnh lan can
+  cay(b, t, w, Z, sau, zn) { const [a, e] = t.s.map(v => v * w); cayBanCong(b, t.ds, [[a, 0], [a, t.ra], [e, t.ra], [e, 0]], zn + t.z, zn + t.z + .9); },
+  // ban công nửa tròn, đáy khía hình vỏ sò : x tâm (tỉ lệ), z mặt sàn, r nửa bề ngang, ra đua ra, cao bầu dưới, lm màu lan can
+  vo_so(b, t, w, Z, sau, zn) {
+    const c = t.x * w, y = zn + t.z, n = 24, k = 7, m = ['son', t.m], vien = (f, g = 0) => Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n); return [c + Math.cos(a) * (t.r * f + g), Math.sin(a) * (t.ra * f + g)]; }), P = vien(1, .05), Q = [[P[0][0], 0], ...P.slice(1, -1), [P[n][0], 0]];
+    dai(b, Q, y - .14, y + .05, m); nap(b, Q, y + .05, ['gach_men', '#c8c0b4'], true); nap(b, Q, y - .14, m, false); dai(b, vien(1.0), y - .22, y - .14, m);
+    const D = (i, j) => { const g = j / k, f = (1 - g) ** .8 * .97 + .03, a = Math.PI * (1 - i / n), q = 1 - .085 * (i & 1) * Math.min(1, 6 * (1 - g)); return [c + Math.cos(a) * t.r * .97 * f * q, y - .22 - t.cao * g ** .85, Math.sin(a) * t.ra * .97 * f * q + .01]; };
+    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) b.mat(D(i, j + 1), D(i + 1, j + 1), D(i + 1, j), D(i, j), m, null, (i & 1 ? .97 : .84) * (1 - .14 * j / k));
+    const R = vien(.95), s = ['son', t.lm], L = vien(.95, -.03), T = (z0, z1) => { dai(b, R, z0, z1, s); for (let i = 0; i < n; i++) b.mat([R[i][0], z1, R[i][1]], [R[i + 1][0], z1, R[i + 1][1]], [L[i + 1][0], z1, L[i + 1][1]], [L[i][0], z1, L[i][1]], s); };
+    T(y + .12, y + .15); T(y + .88, y + .93); for (let i = 0; i <= n; i++) { const [x, o] = R[i]; b.hop(x - .011, x + .011, y + .05, y + .88, o - .011, o + .011, s, 'td'); if (i % 3 === 1 && i < n) b.mat([x, y + .3, o + .012], [R[i + 1][0], y + .3, R[i + 1][1] + .012], [R[i + 1][0], y + .72, R[i + 1][1] + .012], [x, y + .72, o + .012], ['sat_hoa', t.lm], [[0, 0], [1, 0], [1, 1], [0, 1]]); } },
+  // mái kính hình hoa : ảnh a xoè từ tường ra phố, z chỗ gắn tường, cao độ dài cánh, ra đua ra
+  mai_hoa(b, t, w, Z, sau, zn) { if (!ANH[t.a]) return; const c = t.x * w, y = zn + t.z, o = t.ra, h = Math.sqrt(Math.max(.01, t.cao ** 2 - o * o)), G = [[c - t.r, y, .05], [c + t.r, y, .05], [c + t.r, y + h, o], [c - t.r, y + h, o]], s = ['son', t.m]; b.hinh4(G, t.a, 1.05); for (const x of [c - t.r * .8, c + t.r * .8]) { b.mat([x - .02, y + .05, .02], [x + .02, y + .05, .02], [x + .02, y + h * .55, o * .55], [x - .02, y + h * .55, o * .55], s); b.mat([x - .02, y + h * .55, .02], [x + .02, y + h * .55, .02], [x + .02, y + h * .55 + .04, o * .55], [x - .02, y + h * .55 + .04, o * .55], s); } },
+  // mái sắt uốn trên cửa hàng : mép trước lượn sóng, diềm hoa sắt, hai tay đỡ hoa sắt, khung chữ phía trên
+  mai_sat(b, t, w, Z, sau, zn) {
+    const z = zn + t.z, n = 32, a = .02, e = w - .02, s = ['son', t.m], h = ['sat_hoa', t.m], P = Array.from({ length: n + 1 }, (_, i) => [a + (e - a) * i / n, t.ra + .13 * Math.abs(Math.sin(i / n * Math.PI * 4))]), k = '#23282a';
+    nap(b, P, z, ['son', t.m], true); nap(b, P, z - .05, ['son', dam(t.m, .75)], false); dai(b, P, z - .05, z + .03, s); dai(b, P, z - .27, z - .05, h); dai(b, P, z - .29, z - .27, s);
+    for (const x of [a + .04, e - .04]) { b.mat([x, z - 1.05, .02], [x, z - .3, t.ra * .82], [x, z - .05, t.ra * .82], [x, z - .05, .02], h, [[0, 0], [1, .7], [1, 1], [0, 1]]); b.hop(x - .02, x + .02, z - 1.1, z - .05, .01, .05, s, 'b'); b.mat([x - .02, z - 1.08, .04], [x + .02, z - 1.08, .04], [x + .02, z - .3, t.ra * .84], [x - .02, z - .3, t.ra * .84], s); }
+    const f = ['son', k], o = t.ra - .1; for (const y of [z + .03, z + .55]) { b.hop(a + .1, e - .1, y, y + .025, o - .025, o, f, ''); for (const x of [a + .1, e - .125]) b.hop(x, x + .025, y, y + .025, 0, o, f, 'b'); } for (let i = 0; i <= 5; i++) { const x = a + .1 + (e - a - .225) * i / 5; b.hop(x, x + .02, z + .03, z + .55, o - .022, o - .002, f, 'td'); } },
 };
 
 // ---- mái ; cat(o) = [s trái, s phải] của thân nhà ở độ sâu o
@@ -574,7 +596,7 @@ export function dungNha(b, N, { w, sau = 12, than }) {
   const ben = (N.goc ? [].concat(N.goc) : []).map(M => matBen(b, N, M, T, h, zn)).filter(Boolean);
   b.tangZ = [0, Z]; T.forEach((p, i) => { const q = T[(i + 1) % T.length]; if (p[1] > lui - .01 && q[1] > lui - .01 || ben.some(e => e.p === p)) return; b.mat([q[0], -.3, q[1]], [p[0], -.3, p[1]], [p[0], Z, p[1]], [q[0], Z, q[1]], ['hong', hong]); });
   if (N.hongAnh) for (const [p, q] of T.map((p, i) => [p, T[(i + 1) % T.length]])) hongAnh(b, N, p, q, Z);
-  if (N.them) N.them.forEach(t => (THEM[t.k](b, t, w, Z, -oMin)));
+  if (N.them) N.them.forEach(t => (THEM[t.k](b, t, w, Z, -oMin, zn)));
   b.tangZ = [0, zn + h[0]]; const goc = b.goc, vong = ben.map(e => e.V), hat = b.hat, PH = N.phan?.length > 1 ? N.phan : null, tong = PH && PH.reduce((s, p) => s + (p.r || 1), 0); b.vong = vong;
   // mặt tiền chia nhiều phần cạnh nhau : mỗi phần vẽ như một nhà hẹp ; góc phố chỉ thuộc phần ngoài cùng
   const chia = ve => { const g = b.goc; let x = 0; PH.forEach((p, i) => { const W = w * (p.r || 1) / tong; b.goc = [g[0] + b.rs[0] * x * b.tl, g[1], g[2] + b.rs[2] * x * b.tl]; b.vong = vong.filter(v => i === (v.g < 0 ? 0 : PH.length - 1)).map(v => ({ ...v, K: v.K - x })); b.hat = hat + i * 131; ve(p, W); x += W; }); b.goc = g; b.vong = vong; b.hat = hat; }, T1 = N.t1 || {}, caoMai = !!T1.mai && !T1.bien && !!PH?.some(p => p.t1?.bien);   // mái che chung nằm trên các biển riêng
