@@ -480,6 +480,9 @@ body.tcPhu #hint,body.tcPhu #muVise,body.tcPhu #muXin,body.tcPhu #ctProche{displ
 
 
 /* anh LE : cửa sổ đầu — nút xem người khác chơi ; kính VR / kính điện thoại nay ở menu « Nhìn ▾ » */
+#chonKhu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}#chonKhu button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:14px;min-height:84px;margin:0}#chonKhu b{font-size:17px}#chonKhu small{font-weight:400;opacity:.85;line-height:1.35}#chonKhu p{grid-column:1/-1;margin:0;font-size:13px;opacity:.75}
+@media(max-width:430px){#chonKhu{grid-template-columns:1fr}#chonKhu button{min-height:0}}
+#vaoCard.dangTai #chonKhu,#vaoCard:not(.dangTai) #load,#vaoCard:not(.dangTai) #go{display:none}
 #vaoCard #btnVR,#vaoCard #btnCB{display:none!important}
 body.modeXem #btnXemKhac{display:none}
 
@@ -890,6 +893,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
       </div>
       <p class="loi" id="hsLoi"></p>
     </form>
+    <div id="chonKhu"><button type="button" data-khu="truong"><b>🏫 Thăm trường</b><small>Trường Hồng Quang, bờ hồ, phố Thanh Niên</small></button><button type="button" data-khu="pho"><b>🏙 Thăm thành phố</b><small>Các phố Hải Dương, bắt đầu ở quảng trường Độc Lập</small></button><p>Chạy từ khu này sang khu kia lúc nào cũng được.</p></div>
     <div id="load"><div class="bar"><i id="bar"></i></div><div id="prog">Đang tải…</div></div>
     <div class="row"><button id="go" disabled>Vào trường</button><button id="btnAide2" type="button" class="ghost">❓ Hướng dẫn</button><button id="btnXemKhac" type="button" class="ghost">👀 Xem người khác chơi</button><button id="btnVR" type="button" class="ghost" style="display:none">Chế độ VR (kính)</button><button id="btnCB" type="button" class="ghost" style="display:none">Kính điện thoại</button></div>
   </div>
@@ -900,6 +904,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     <p><b>Mới (v32): bầu trời xanh, mây trắng.</b> Đổi kiểu trời trong <b>⚙️ Cài đặt → Cài đặt đồ họa → Bầu trời</b>. Ảnh trời: <a href="https://polyhaven.com" target="_blank" rel="noopener" style="color:#ffd277">Poly Haven</a> (CC0).</p>
     <p><b>v31: hồ Bạch Đằng đúng kích thước thật</b> (365 m × 726 m), bờ bên kia đứng đúng mép nước, bầu trời nét từ ảnh gốc.</p>
     <p><b>Mới (v37): nhìn từ trên cao.</b> Nút 🗺 bên phải (phím <kbd>0</kbd>, hoặc <b>☰ → 👁 Nhìn → Từ trên cao</b>) cho thấy cả thành phố. Kéo để di chuyển, lăn chuột hoặc chụm hai ngón để phóng to thu nhỏ, chuột phải hoặc xoay hai ngón để xoay. Bấm vào một chỗ rồi <b>Xuống đây</b> là đứng ở phố đó.</p>
+    <p><b>Mới (v37): hai khu.</b> Lúc vào, chọn <b>🏫 Thăm trường</b> hoặc <b>🏙 Thăm thành phố</b>: máy chỉ tải khu đó cho nhanh. Khu kia tự tải khi bạn chạy tới gần, khi bấm <b>📍 Đi tới</b> hay nhìn từ trên cao.</p>
     <p><b>Mới (v37): chạy ra cả thành phố.</b> Ra khỏi trường, đi hết phố Thanh Niên, Nguyễn Văn Tố, Quang Trung hay Chu Văn An là vào thành phố Hải Dương: mỗi mái nhà là một khối. Tên phố hiện ở phía trên. Bấm <b>R</b> để về trường.</p>
     <p><b>v36: show ánh sáng trên tòa nhà.</b> <b>☰ → 🎮 Game → 🎵 Ca nhạc</b>: dây đèn dọc cột, lan can, mép sàn, mép mái chạy sóng theo nhịp nhạc. Mở bảng bên dưới để chọn <b>🏫 Đèn tòa nhà</b> (tự đổi màn hoặc giữ một kiểu), <b>🌫 Khói sân khấu</b> và <b>💨 Khói pháo hoa</b>.</p>
     <p><b>v35: kéo co và cầu lông.</b> <b>☰ → 🎮 Game → 🏅 Hội thao</b>. <b>🪢 Kéo co</b>: cả đội hô « dô… ta! », bấm phím cách, chuột hoặc chạm màn hình đúng tiếng « ta ». Càng đúng nhịp lực càng lớn, bấm bừa thì trượt chân và mất sức ; kéo được 2 m là thắng một hiệp, hai hiệp thắng là thắng trận. <b>🏸 Cầu lông</b>: nhân vật tự chạy tới cầu, bạn bấm đánh khi cầu tới tầm ; giữ trái, phải để chọn hướng, giữ tới để bỏ nhỏ, giữ lui để đánh sâu. Người khác trong trường thấy trận đấu và bấm một nút là vào chơi cùng.</p>
@@ -1034,16 +1039,24 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
 </div></div>
 </div>
 <script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
-<script type="module" src="game.js"></script>
-<script type="module" src="dong_tac.js"></script>
-<script type="module" src="giong.js"></script>
-<script type="module" src="lieu.js"></script>
-<script type="module" src="ghe_da.js"></script>
-<script type="module" src="xe.js"></script>
-<script type="module" src="tru_cong.js"></script>
-<script type="module" src="cua_lop.js"></script>
-<script type="module" src="ban_hoc.js"></script>
-<script type="module" src="nhac.js"></script>
-<script type="module" src="di_toi.js"></script>
+<script>
+// v37 : chọn khu rồi mới tải trò chơi (game.js tải khu đã chọn, khu kia tải khi chạy tới). Những phần chỉ có trong trường đợi trường tải xong.
+window.moKhu = khu => {
+  if (window.__khu) return; window.__khu = khu; document.getElementById('vaoCard').classList.add('dangTai');
+  const nap = ds => ds.reduce((p, f) => p.then(() => import('./' + f + '.js')).catch(e => console.warn(f, e)), Promise.resolve());
+  addEventListener('khu-truong', () => nap(['lieu', 'ghe_da', 'tru_cong', 'cua_lop', 'ban_hoc']), { once: true });
+  import('./game.js').catch(e => { console.error(e); const p = document.getElementById('prog'); if (!/WebGL/.test(p.textContent)) p.textContent = 'Chưa tải được: kiểm tra mạng rồi mở lại trang.'; });
+  for (const f of ['dong_tac', 'giong', 'xe', 'nhac', 'di_toi']) import('./' + f + '.js').catch(e => console.warn(f, e));
+};
+{ // link mời, link người xem : vào trường ; link ?toi=… : vào thành phố ; ?khu=truong, ?khu=pho : vào thẳng khu đó
+  const q = new URLSearchParams(location.search), k = q.get('khu'), chon = k === 'pho' || k === 'truong' ? k : q.has('toi') ? 'pho' : ['moi', 'vao', 'gap', 'ca', 'anh', 'xem', 'hoithao'].some(e => q.has(e)) ? 'truong' : null;
+  document.getElementById('btnXemKhac').addEventListener('click', () => { if (!window.__khu) location.href = 'xem.html'; });   // sau khi tải : xem.js lo
+  if (chon) window.moKhu(chon);
+  else for (const b of document.querySelectorAll('#chonKhu button')) b.addEventListener('click', () => {
+    if (!window.hoSo.kiemTra()) return; window.moKhu(b.dataset.khu);
+    const f = () => { const g = document.getElementById('go'); if (g.disabled) setTimeout(f, 150); else if (getComputedStyle(document.getElementById('ov')).display !== 'none') g.click(); }; f();   // đã ghi tên : tải xong là vào luôn
+  });
+}
+</script>
 </body>
 </html>

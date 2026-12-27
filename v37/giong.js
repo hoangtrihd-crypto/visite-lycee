@@ -90,7 +90,7 @@ function lam(id) {
     case 'chuyen': if (!G.DC?.actif) return 'không đá cầu'; G.DC.passe(); break;
     case 'coTuong': if (G.DC?.actif || G.BAI?.actif) return 'đang chơi game'; vr.walk = false; phim('KeyC', 'c'); break;
     case 'bai': if (G.DC?.actif || G.CT?.actif) return 'đang chơi game'; vr.walk = false; phim('KeyX', 'x'); break;
-    case 'veCong': if (tl) return 'đang chơi game'; vr.walk = false; G.respawn(); break;
+    case 'veCong': if (tl) return 'đang chơi game'; vr.walk = false; G.veTruong(); break;
     case 'menu': if (!vr.on) return 'chỉ dùng khi đeo kính'; phim('KeyM', 'm'); break;
     case 'len': case 'xuong': case 'tang': case 'giam':
       if (!vr.menu) return 'menu chưa mở'; phim({ len: 'ArrowUp', xuong: 'ArrowDown', tang: 'ArrowRight', giam: 'ArrowLeft' }[id]); break;

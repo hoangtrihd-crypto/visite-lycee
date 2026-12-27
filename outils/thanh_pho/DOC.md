@@ -368,3 +368,12 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `nan_thang` chỉ nắn lan can cong đều ; gầm hình thang được kéo thành chữ nhật ; lan can sẫm màu lọc trắng ở ngưỡng 225.
 - `cg_nha.py` : mỗi tầng `dict(lc, dac, gam, ra, vien, song, s)` ; `gam` dán dưới sàn (`nha.js`, `matDuoi`). Ban công tròn : bộ phận `bc_cung`.
 - Sửa tay (nhập lại thì phải sửa lại) : W13 cột cam, trệt W21, W32, W34, lan can và viền W40. W13, W15, W29, W31 tới W34 đang mượn ban công của W07, W19, W28, W19, W07, W28, W23, chờ tờ riêng.
+
+## Hai khu : trường và thành phố (27/12/2026, anh LE)
+- Màn hình vào có « Thăm trường » và « Thăm thành phố » (index.html, `moKhu`) ; game.js chỉ được tải sau khi chọn. Link : `?khu=truong`, `?khu=pho`, `?toi=…` (thành phố), link mời (trường).
+- game.js : `khu.truong`, `khu.pho` cho biết khu nào đã có ; `canKhu('pho')` / `canKhu('truong')` trả về Promise, tải và dựng nếu chưa có ; `canCho(x, y)` theo toạ độ. Xong thì có sự kiện `khu-pho`, `khu-truong`.
+- Tự tải khu kia : trong trường, khi tới gần một đầu phố (`DAU_PHO`) ; ngoài phố, khi cách trường dưới 150 m ; khi « Đi tới », nhìn từ trên cao, sang chỗ bạn chơi.
+- Chưa có thành phố thì trường giữ rào, phông, dãy nhà phía tây như v36 (khối hình có `loai` « |cu ») ; có rồi thì đổi sang phố thật (« |doi »).
+- `TPh` là vỏ rỗng cho tới khi có thành phố : mã nào đọc `TPh.J`, `TPh.SO`, `TPh.NHA` phải đợi `khu-pho`. Mã chỉ dùng trong trường đặt vào danh sách nạp sau `khu-truong` ở index.html.
+- `v37/nhe/map.gz` = v14/map.txt nén lại, không mất gì (nhe.py) ; map v14 đổi thì chạy lại nhe.py.
+- Thử bằng máy : phải mở `/v37/?khu=pho` hoặc `/v37/?khu=truong`, trang trơn chỉ có hai nút.

@@ -91,7 +91,7 @@ export function doiKhoi(DOI, bInfo, bInfoI, bStart, planes) {
 export const boCham = (b, i) => TN.boCham(b, i) || BO_CHAM.some(h => h.every((v, k) => Math.abs(b[i * 7 + k] - v) < 1.2));
 
 // khối hộp xoay quanh trục đứng → [mins, maxs, các mặt] cho hàm trace (kèm các mặt vuông góc trục, để hộp người không vướng góc)
-function hop(x, y, w, d, a, z0, z1) {
+export function hop(x, y, w, d, a, z0, z1) {
   const c = Math.cos(a), s = Math.sin(a), rx = Math.abs(c) * w / 2 + Math.abs(s) * d / 2, ry = Math.abs(s) * w / 2 + Math.abs(c) * d / 2, u = c * x + s * y, v = -s * x + c * y;
   return [[x - rx, y - ry, z0], [x + rx, y + ry, z1], [[c, s, 0, u + w / 2], [-c, -s, 0, w / 2 - u], [-s, c, 0, v + d / 2], [s, -c, 0, d / 2 - v],
     [1, 0, 0, x + rx], [-1, 0, 0, rx - x], [0, 1, 0, y + ry], [0, -1, 0, ry - y], [0, 0, 1, z1], [0, 0, -1, -z0]]];
@@ -133,8 +133,10 @@ function datCong(e, N, bo) {
   return K;
 }
 
-export async function taiThanhPho() {
-  const [r, V, COT, DO, ...PN] = await Promise.all([fetch('tp/thanh_pho.json'), taiVia(), taiCot().catch(e => { console.warn('cột', e); return null; }), fetch('tp/khoi_do.json').then(r => r.json()), ...PHO_NHA.map(t => fetch(`nha/${t}.json`).then(r => r.json()))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+// tien(đã tải, tổng) : số tệp dữ liệu
+export async function taiThanhPho(tien = () => {}) {
+  let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
+  const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   HS.boNha(DO);   // số 19 : dựng riêng
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
@@ -167,7 +169,14 @@ const TUONG = ['#e6d8b8', '#dcc698', '#e8e4da', '#d0d8d4', '#dcbca2', '#bfccba',
 const MAI_DO = { xanh: '#8ea3ad', xanh2: '#6d8fae', tim: '#8b8494', cam: '#c9744f', hong: '#b06a62', do: '#8e4038', kem: '#cfcdb4', xam: '#9a9a9c', trang: '#e4e9e4', be: '#b9b7ad', mo: '#7d7a78' };
 const rgb = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
-export function dungThanhPho({ J, V, COT, DO }, { DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso, renderer, MOBILE }) {
+// map trường : hai ô, và dãy nhà đã lùi (theo toạ độ cũ) ; khoảng cách từ (x, y) tới đó, 0 = đang ở trong
+export const VUNG_TRUONG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]];
+const VT = [-13840, -2877, 1000, 2700];
+export function cachTruong(DOI, x, y) {
+  const o = ([a, b, c, e], u, v) => Math.hypot(Math.max(a - u, 0, u - b), Math.max(c - v, 0, v - e));
+  return Math.min(...VUNG_TRUONG.map(q => o(q, x, y)), o(VT, ...phepDoi(DOI).ve(x, y)));
+}
+export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir, camPos, PERF, scene, maxAniso, renderer, MOBILE }) {
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom); let xeDung = null;
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
@@ -280,22 +289,21 @@ export function dungThanhPho({ J, V, COT, DO }, { DOI, world, texSeule, patchPos
     return kq;
   }
   // k = 0 trong map trường (tầm nhìn như cũ), → 1 khi ra xa hơn 60 m : nhìn xa gấp ba, vì thành phố chỉ là khối đơn giản
-  const VUNG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]], VT = [-13840, -2877, 1000, 2700], vePhep = phepDoi(DOI).ve;   // VT : dãy nhà đã lùi, tính theo toạ độ cũ
   const bang = document.getElementById('tenPho'); let luc = 0, cuTen = '';
   // tên từng nhà để đọc khi nhìn từ trên cao : số nhà thật (đã đếm trên Street View) hoặc mã tạm N…
   const toAnh = o.map(e => e.m).filter(m => m.userData.gan);   // tờ mặt tiền tải nét khi lại gần
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
   const DAT_PHANG = new Set([mDat, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, camPos, MOBILE, bo: m => DAT_PHANG.has(m.material) || m === ngoai || m.material.transparent });
-  const TPh = { k: 0, nhom, bong, tenPho, J, o, SO, NHA: DO.da,
+  Object.assign(TPh, { k: 0, nhom, bong, tenPho, J, o, SO, NHA: DO.da,
     khung(cao) {    // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       theoGan(toAnh, camPos);
-      const x = camPos.x, y = -camPos.z, d = Math.min(...VUNG.map(([a, b, c, e]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - y, 0, y - e))), (([u, v]) => Math.hypot(Math.max(VT[0] - u, 0, u - VT[1]), Math.max(VT[2] - v, 0, v - VT[3])))(vePhep(x, y)));
+      const x = camPos.x, y = -camPos.z, d = cachTruong(DOI, x, y);
       const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t); bong.khung(PERF.bong, d < 6e4);
       const xa = Math.min(12000, PERF.xa) * (1 + 2 * TPh.k);
       for (const c of o) c.m.visible = c.c.distanceTo(camPos) - c.r < Math.min(xa, c.xa || xa);
       const gio = performance.now();
       if (bang && gio - luc > 400) { luc = gio; const s = d > 0 || x < -3072 ? tenPho(x, y) : ''; if (s !== cuTen) { cuTen = s; bang.textContent = s; bang.hidden = !s; } }
-    } };
+    } });
   return TPh;
 }

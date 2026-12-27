@@ -27,7 +27,7 @@ import { initBai } from './bai/bai_map.js';
 import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chiếu lên bản đồ
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
-import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi } from './thanh_pho.js';
+import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi, hop, cachTruong, VUNG_TRUONG } from './thanh_pho.js';
 import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';   // cây đứng trong nền nhà mới
 import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng 2 : khu đang sửa thành lớp học
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
@@ -67,33 +67,63 @@ async function fetchBin(url, onp) {
   return out.buffer;
 }
 
-const prog = { map: 0, tex: 0, lm: 0 };
-function showProg() {
-  const f = Math.min(1, (prog.map + prog.tex + prog.lm) / 50e6);
-  $('prog').textContent = `Đang tải bản đồ… ${Math.round(f * 100)}%`;
+// v37 (27/12/2026, anh LE) : hai khu, « truong » và « pho ». Vào khu nào tải khu đó, chạy gần tới khu kia (hoặc 📍 Đi tới, nhìn từ trên cao) mới tải tiếp.
+// Khi chưa tải thành phố, map trường giữ rào, phông và dãy nhà cũ ở các đầu phố như v36 ; tải xong thì đổi sang phố thật.
+const KHU = window.__khu === 'pho' ? 'pho' : 'truong';
+const khu = { truong: false, pho: false, hen: {}, dau: KHU };
+const prog = {};
+let vaoRoi = false;   // đã dựng xong khu đầu tiên : từ đó tiến độ tải hiện ở dải nhỏ phía trên (baoTai)
+const bangTai = document.createElement('div'); bangTai.id = 'napKhu'; bangTai.setAttribute('role', 'status'); bangTai.hidden = true;
+bangTai.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:1300;pointer-events:none;background:#14384ae6;color:#fff;font:600 15px system-ui,sans-serif;padding:9px 16px;border-radius:12px;box-shadow:0 2px 10px #0005';
+document.body.append(bangTai);
+function baoTai(t) { bangTai.hidden = !t; if (t) bangTai.textContent = t; }
+function showProg(tong) {
+  const f = Math.min(1, Object.values(prog).reduce((a, b) => a + b, 0) / tong), pc = Math.round(f * 100);
+  if (vaoRoi) { baoTai(`Đang tải ${tong === NANG_TRUONG ? 'trường' : 'thành phố'}… ${pc}%`); return; }
+  $('prog').textContent = `Đang tải ${KHU === 'pho' ? 'thành phố' : 'trường'}… ${pc}%`;
   $('bar').style.width = (f * 100).toFixed(1) + '%';
 }
-const tpHen = taiThanhPho(), doiHen = taiDoi();   // v37 : tải song song với bản đồ
+const NANG_TRUONG = 30e6;   // tổng số byte của map, texture và ánh sáng trường
+const doiHen = taiDoi();
+let tpHen = null; const taiPho = () => tpHen ||= taiThanhPho((xong, tong) => { prog.pho = xong; showProg(tong + .001); }).catch(e => { tpHen = null; throw e; });
+if (KHU === 'pho') taiPho();
 const [meta, points] = await Promise.all([fetch(D + 'map.json').then(r => r.json()), fetch('points.json').then(r => r.json())]);
-// planches de textures : chaque texture WAD est découpée dans sa planche
-const sheetFiles = [...new Set(Object.values(meta.textures).map(t => t.file))];
-const sheetGot = {};
+// planches de textures : chaque texture WAD est découpée dans sa planche ; ten : chỉ những texture này (không có : tất cả)
+const bitmaps = {}, TEX_PHO = ['MILGROUND002', 'OPT_CUGROUNDA', 'PAVEMENT001', 'R14_KE'];   // TEX_PHO : thành phố, bờ hồ cũng dùng
+async function taiAnh(ten) {
+  const ds = Object.entries(meta.textures).filter(([n]) => !bitmaps[n] && (!ten || ten.includes(n))), tam = {};
+  await Promise.all([...new Set(ds.map(([, e]) => e.file))].map(async f => { tam[f] = await createImageBitmap(new Blob([await fetchBin(D + f, g => { if (!ten) { prog[f] = g; showProg(NANG_TRUONG); } })])); }));
+  await Promise.all(ds.map(async ([n, e]) => { bitmaps[n] = await createImageBitmap(tam[e.file], e.x, e.y, e.w, e.h); }));
+  for (const b of Object.values(tam)) b.close?.();
+}
+// v14/map.txt đã nén (outils/thanh_pho/nhe.py) : các số cùng loại đứng cạnh nhau, ở đây xếp lại đúng từng byte như cũ
+async function giaiMap() {
+  const tien = g => { prog.map = g; showProg(NANG_TRUONG); };
+  if (typeof DecompressionStream === 'undefined') {   // trình duyệt cũ : bản không nén
+    const bin = atob(new TextDecoder().decode(await fetchBin(D + 'map.txt', tien))), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u.buffer;
+  }
+  const z = await fetchBin('nhe/map.gz', tien), v = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const ra = new Uint8Array(v.length), n = meta.groups.reduce((a, g) => a + g.count, 0), lm = new Uint8Array(8 * n), so = new Uint32Array(lm.buffer);
+  for (let k = 0; k < 8; k++) for (let i = 0, o = (24 + k) * n; i < n; i++) lm[i * 8 + k] = v[o + i];
+  for (let i = 2; i < so.length; i++) so[i] += so[i - 2];
+  let d = 0; for (const g of meta.groups) {
+    const c = g.count, o = g.offset;
+    ra.set(v.subarray(12 * d, 12 * (d + c)), o); ra.set(v.subarray(12 * n + 8 * d, 12 * n + 8 * (d + c)), o + 12 * c);
+    ra.set(v.subarray(20 * n + 4 * d, 20 * n + 4 * (d + c)), o + 20 * c); ra.set(lm.subarray(8 * d, 8 * (d + c)), o + 24 * c); d += c;
+  }
+  ra.set(v.subarray(32 * n), 32 * n); return ra.buffer;
+}
 // cartes de lumière (une image JPEG par heure clé), téléchargées d'avance, décodées à la demande
-const lmGot = {};
-const lmJobs = Promise.all(meta.lightmap.keys.flatMap(k => [k.direct, k.indirect]).map(f => fetchBin(f.replace('tex/', '../v29/cong/'), g => { lmGot[f] = g; prog.lm = Object.values(lmGot).reduce((a, b) => a + b, 0); showProg(); })));
-const sheetJobs = sheetFiles.map(async f => {
-  const buf = await fetchBin(D + f, g => { sheetGot[f] = g; prog.tex = Object.values(sheetGot).reduce((a, b) => a + b, 0); showProg(); });
-  return [f, await createImageBitmap(new Blob([buf]))];
-});
-const mapBuf = await fetchBin(D + 'map.txt', g => { prog.map = g; showProg(); }).then(b => {
-  const bin = atob(new TextDecoder().decode(b)), u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return u.buffer;
-});
-const sheets = Object.fromEntries(await Promise.all(sheetJobs));
-const texJobs = Object.entries(meta.textures).map(async ([name, t]) => [name, await createImageBitmap(sheets[t.file], t.x, t.y, t.w, t.h)]);
-const bitmaps = Object.fromEntries(await Promise.all(texJobs));
-const lmBufs = await lmJobs;
+let mapBuf = null, lmBufs = null, visBuf = null;
+async function taiTruong() {
+  const anhLm = meta.lightmap.keys.flatMap(k => [k.direct, k.indirect]);
+  const [b, lm, vis] = await Promise.all([giaiMap(), Promise.all(anhLm.map(f => fetchBin(f.replace('tex/', '../v29/cong/'), g => { prog[f] = g; showProg(NANG_TRUONG); }))),
+    fetch('../v29/cua/vis.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null), taiAnh()]);
+  mapBuf = b; lmBufs = lm; visBuf = vis;
+}
+if (KHU === 'truong') await taiTruong(); else await Promise.all([taiPho(), taiAnh(TEX_PHO)]);
 $('prog').textContent = 'Đang chuẩn bị hình ảnh…';
 
 // ---------- rendu ----------
@@ -271,6 +301,7 @@ function texSeule(name) {
 const p2 = v => 1 << Math.min(10, Math.max(2, Math.round(Math.log2(v))));
 const TABLEAUX = new Map();   // « w×h » -> { w, h, noms: [], tex }
 const placeTex = {};          // nom -> { tab, couche }
+function dungTab() {   // khi trường đã tải
 for (const name in bitmaps) {
   const bm = bitmaps[name], w = p2(bm.width), h = p2(bm.height), k = w + 'x' + h;
   let t = TABLEAUX.get(k); if (!t) TABLEAUX.set(k, t = { w, h, noms: [] });
@@ -294,6 +325,8 @@ for (const name in bitmaps) {
     renderer.initTexture(tx);   // envoi tout de suite (sinon la copie reste en mémoire jusqu'au premier dessin)
   }
 }
+}
+if (KHU === 'truong') dungTab();
 
 // ---------- lumière précalculée ----------
 // Pour chaque heure clé : une carte de lumière directe (soleil, niveaux de gris) et une indirecte (ciel + rebonds, couleur).
@@ -317,6 +350,7 @@ function lmTexture(i) {
 }
 let lmWant = 0;
 function setLightmapHour(h) {
+  if (!lmBufs) return;   // v37 : chưa tải trường
   let i = 0;
   while (i < lmKeys.length - 2 && h > lmKeys[i + 1].h) i++;
   const t = Math.min(1, Math.max(0, (h - lmKeys[i].h) / (lmKeys[i + 1].h - lmKeys[i].h)));
@@ -558,9 +592,11 @@ function ajouterChunk(geo, mat, kind, nom, cle) {
 }
 // v31 : bờ hồ ở xa. « Rèm » = ảnh hàng cây, nhà bên kia hồ (cắt từ ảnh 360° gốc), chân đặt đúng mép nước thật, nên từ
 // chỗ nào, độ cao nào nhìn sang thì chân cây cũng trùng mặt nước, và soi bóng đúng xuống hồ. Đất hai bán đảo : kè đá + cỏ.
+const REM_CHAN = [];   // hai tấm rèm chắn ngang đường Thanh Niên : chỉ hiện khi chưa tải thành phố
 function boHo(wy) {
+  const rem = chan => {
   const pos = [], uv = [], idx = [], mau = [];
-  for (const b of HO.bo) if (!b.every(([x]) => x <= 3000)) b.forEach(([x, y, u, h, mo = 1], i) => {   // mo : mép ảnh mờ dần ; v37 : bỏ hai tấm chắn ngang đường Thanh Niên (bắc y 7970, nam y -7010), đã có phố thật
+  for (const b of HO.bo) if (b.every(([x]) => x <= 3000) === chan) b.forEach(([x, y, u, h, mo = 1], i) => {   // mo : mép ảnh mờ dần ; v37 : bỏ hai tấm chắn ngang đường Thanh Niên (bắc y 7970, nam y -7010), đã có phố thật
     mau.push(1, 1, 1, mo, 1, 1, 1, mo);
     const k = pos.length / 3, a = H2T(x, y, wy);
     pos.push(a.x, a.y, a.z, a.x, a.y + h, a.z); uv.push(u, 0, u, 1);
@@ -569,9 +605,12 @@ function boHo(wy) {
   const geo = new THREE.BufferGeometry(); geo.setIndex(idx);
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(mau, 4));
+  if (!idx.length) return;
   const tx = new THREE.TextureLoader().load('../v31/ho/bo_kia.webp'); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = Math.min(8, maxAniso);
   const m = patchPost(new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }));
-  const rem = new THREE.Mesh(geo, m); rem.name = 'bo_kia'; rem.renderOrder = -0.4; rem.frustumCulled = false; world.add(rem); HO_BO.push(m); HO_REM.push(rem);
+  const rem = new THREE.Mesh(geo, m); rem.name = 'bo_kia'; rem.renderOrder = -0.4; rem.frustumCulled = false; world.add(rem); HO_BO.push(m); (chan ? REM_CHAN : HO_REM).push(rem);
+  };
+  rem(false); if (!khu.pho && KHU === 'truong') rem(true);
   const Z = 22;   // v37 : ngang mặt đất thành phố
   for (const q of HO.dat) {
     const v = q.map(p => new THREE.Vector2(p[0], p[1])), P = [], U = [], K = [], KU = [];
@@ -589,17 +628,25 @@ function boHo(wy) {
     }
   }
 }
-const DOI = await doiHen, DA_DOI = doiHinh(DOI, meta, mapBuf);   // v37 : lùi dãy nhà phía tây về chỗ thật
+// v31 : mặt hồ thật (bờ theo OpenStreetMap, đã so với ảnh vệ tinh), 365 m × 726 m, thay cho dải nước kéo tới chân trời ; chinh : mặt nước đã có (chung bóng phản chiếu)
+let hoChinh = null;
+function dungHoXa(wy) {
+  const plan = HO.nuoc.map(p => new THREE.Vector2(p[0], p[1]));
+  const far = new THREE.BufferGeometry().setFromPoints(THREE.ShapeUtils.triangulateShape(plan, []).flat().map(i => H2T(plan[i].x, plan[i].y, wy)));
+  far.computeBoundingSphere(); const fm = makeWater(far, hoChinh || undefined); fm.material.side = THREE.DoubleSide; world.add(fm); EAUX.push(fm); doHo(fm); hoChinh ||= fm;
+  boHo(wy);
+}
+const DOI = await doiHen;
+let VIS = null;
+function dungTruong() {   // hình của trường, khi đã tải xong map
+const giuCu = !khu.pho && KHU === 'truong', goc = new Map(), lodcCu = giuCu ? (meta.lodc || []).map(c => [...c]) : null;   // chưa có thành phố : dựng thêm dãy nhà, rào, phông như cũ (« cu »)
+if (giuCu) for (const gi of Object.keys(DOI.tam)) { const g = meta.groups[gi]; goc.set(g, { pos: new Float32Array(mapBuf.slice(g.offset, g.offset + 12 * g.count)), nor: new Int8Array(mapBuf.slice(g.offset + 20 * g.count, g.offset + 24 * g.count)) }); }
+const DA_DOI = doiHinh(DOI, meta, mapBuf);   // v37 : lùi dãy nhà phía tây về chỗ thật
 meta.groups.forEach((g, gi) => {
   if (g.tex === 'R4_WATER') {
-    const geo = geoEau(g);
-    const wm = makeWater(geo); world.add(wm); wm.renderOrder = -0.5; EAUX.push(wm); doHo(wm);
-    // v31 : mặt hồ thật (bờ theo OpenStreetMap, đã so với ảnh vệ tinh), 365 m × 726 m, thay cho dải nước kéo tới chân trời
-    geo.computeBoundingBox(); const wy = geo.boundingBox.max.y;
-    const plan = HO.nuoc.map(p => new THREE.Vector2(p[0], p[1]));
-    const far = new THREE.BufferGeometry().setFromPoints(THREE.ShapeUtils.triangulateShape(plan, []).flat().map(i => H2T(plan[i].x, plan[i].y, wy)));
-    far.computeBoundingSphere(); const fm = makeWater(far, wm); fm.material.side = THREE.DoubleSide; world.add(fm); EAUX.push(fm); doHo(fm);
-    boHo(wy);
+    const geo = geoEau(g), xa = !hoChinh;
+    const wm = makeWater(geo, hoChinh || undefined); world.add(wm); wm.renderOrder = -0.5; EAUX.push(wm); doHo(wm); hoChinh ||= wm;
+    geo.computeBoundingBox(); if (xa) dungHoXa(geo.boundingBox.max.y);
     return;
   }
   const ti = meta.textures[g.tex];
@@ -627,12 +674,16 @@ meta.groups.forEach((g, gi) => {
     if (g.tex === 'OPT_BON_HOA' && laTruCu(pos, t * 9)) continue;   // v28 : hai trụ cổng cũ, thay bằng tru_cong.js
     if (g.model && baoXiMang(pos, t * 9)) continue;
     if (!g.model && laCuaCu(g.tex, pos, t * 9)) continue;   // v29
-    const dd = DA_DOI.get(g)?.[t]; if (dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && TN_boCay(meta.lodc[inst[t]]))) continue;   // v37 : rào, phông nền ở các đầu phố
-    const i = t * 9, x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
-    const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}${dd ? '|doi' : ''}`;
-    let l = LOTS.get(k); if (!l) LOTS.set(k, l = { cle: k, kind, lod: g.lod, tab: pt.tab, alpha: ti.alpha, model: g.model, parts: [], n: 0 });
+    const dd = DA_DOI.get(g)?.[t], bo = dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && TN_boCay(meta.lodc[inst[t]]));   // v37 : rào, phông nền ở các đầu phố
+    const nhet = (p, loai) => {
+    const i = t * 9, x = (p[i] + p[i + 3] + p[i + 6]) / 3, z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3;
+    const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}${loai}`;
+    let l = LOTS.get(k); if (!l) LOTS.set(k, l = { cle: k, loai, kind, lod: g.lod, tab: pt.tab, alpha: ti.alpha, model: g.model, parts: [], n: 0 });
     let last = l.parts.at(-1); if (!last || last.g !== g) l.parts.push(last = { g, tris: [] });
     last.tris.push(t); l.n += 3;
+    };
+    if (giuCu && (dd || bo)) nhet(goc.get(g)?.pos || pos, '|cu');
+    if (!bo) nhet(pos, dd ? '|doi' : '');
   }
 });
 const MATS = new Map();
@@ -642,15 +693,15 @@ for (const l of LOTS.values()) {
   let v = 0;
   for (const { g, tris } of l.parts) {
     const n = g.count, o = g.offset, couche = placeTex[g.tex].couche;
-    const pos = new Float32Array(mapBuf, o, n * 3), uv = new Float32Array(mapBuf, o + 12 * n, n * 2);
-    const nor = new Int8Array(mapBuf, o + 20 * n, n * 4), lm = new Float32Array(mapBuf, o + 24 * n, n * 2);
+    const cu = l.loai === '|cu' && goc.get(g), pos = cu ? cu.pos : new Float32Array(mapBuf, o, n * 3), uv = new Float32Array(mapBuf, o + 12 * n, n * 2);
+    const nor = cu ? cu.nor : new Int8Array(mapBuf, o + 20 * n, n * 4), lm = new Float32Array(mapBuf, o + 24 * n, n * 2);
     for (const t of tris) for (let j = 0; j < 3; j++, v++) {
       const s = t * 3 + j;
       P[v * 3] = pos[s * 3]; P[v * 3 + 1] = pos[s * 3 + 1]; P[v * 3 + 2] = pos[s * 3 + 2];
       U[v * 2] = uv[s * 2]; U[v * 2 + 1] = uv[s * 2 + 1]; L[v * 2] = lm[s * 2]; L[v * 2 + 1] = lm[s * 2 + 1];
       N[v * 4] = nor[s * 4]; N[v * 4 + 1] = nor[s * 4 + 1]; N[v * 4 + 2] = nor[s * 4 + 2];
       C[v] = couche;
-      if (CE) { const c = LODC[g.inst[t]]; CE[v * 3] = c[0]; CE[v * 3 + 1] = c[1]; CE[v * 3 + 2] = c[2]; }
+      if (CE) { const c = (cu ? lodcCu : LODC)[g.inst[t]]; CE[v * 3] = c[0]; CE[v * 3 + 1] = c[1]; CE[v * 3 + 2] = c[2]; }
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -672,9 +723,13 @@ for (const l of LOTS.values()) {
   }
   ajouterChunk(geo, mat, l.kind, mk, l.cle);
   if (l.lod) CHUNKS.at(-1).lod = l.lod;
+  if (l.loai) CHUNKS.at(-1).loai = l.loai;
 }
-for (const k of ['MILGROUND002', 'OPT_CUGROUNDA', 'PAVEMENT001']) texSeule(k);   // v37
-for (const k in bitmaps) if (!texCache[k]) bitmaps[k].close?.();
+LOTS.clear();
+for (const k in bitmaps) if (!texCache[k]) { bitmaps[k].close?.(); delete bitmaps[k]; }
+docVis(); CULL.total = CHUNKS.length;
+}
+for (const k of TEX_PHO) texSeule(k);   // v37
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
 const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50 };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
@@ -683,18 +738,19 @@ try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
 // table de visibilité précalculée (outils/vis.py) : pour chaque case de 256 unités où l'œil peut se trouver,
 // les morceaux de la map qu'on peut voir de là ; les autres (cachés derrière les murs) ne sont pas dessinés
-const VIS = await fetch('../v29/cua/vis.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null).then(b => {
-  if (!b) return null;
+function docVis() {
+  const b = visBuf; visBuf = null; if (!b) return;
   try {
     const hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl)));
     const n = h.nx * h.ny * h.nz, index = new Int32Array(b, 4 + hl, n), rows = new Uint8Array(b, 4 + hl + 4 * n);
     const pos = new Map(h.keys.map((k, i) => [k, i]));
     let manque = 0;
-    for (const ch of CHUNKS) { const i = pos.get(ch.cle); if (i === undefined) manque++; else ch.bit = i; }
+    for (const ch of CHUNKS) { const i = pos.get(ch.cle.replace('|cu', '')); if (i === undefined) manque++; else ch.bit = i; }
     if (manque) console.warn('vis.bin :', manque, 'morceaux inconnus (toujours dessinés)');
-    return { ...h, index, rows };
-  } catch (e) { console.warn('vis.bin illisible', e); return null; }
-});
+    VIS = { ...h, index, rows };
+  } catch (e) { console.warn('vis.bin illisible', e); }
+}
+if (KHU === 'truong') dungTruong(); else dungHoXa(-24);   // −24 : mặt nước hồ trong map trường
 function visLigne(x, y, z) {   // repère three.js
   if (x < -2900) return -1;   // v37 : dãy nhà che khuất đã lùi đi, bảng tính sẵn không còn đúng ở phía này
   const a = Math.floor((x - VIS.x0) / VIS.cell), b = Math.floor((y - VIS.y0) / VIS.cell), c = Math.floor((z - VIS.z0) / VIS.cell);
@@ -706,7 +762,7 @@ let TC = null;   // v37 : nhìn từ trên cao (tren_cao.js)
 function majVisibles() {
   _cam.copy(camPos); const cao = !!TC?.on;
   TPh.khung(cao); const xa = cao ? 1e9 : PERF.xa * (1 + 2 * TPh.k);   // v37 : ra khỏi map trường thì nhìn xa hơn
-  for (const m of HO_REM) m.visible = TPh.k < .6;
+  for (const m of HO_REM) m.visible = TPh.k < .6; for (const m of REM_CHAN) m.visible = !khu.pho;
   let ligne = null;
   if (VIS && PERF.vis && !cao) { const r = visLigne(_cam.x, _cam.y, _cam.z); if (r >= 0) ligne = VIS.rows.subarray(r * VIS.bytes, (r + 1) * VIS.bytes); }
   CULL.ok = !!ligne;
@@ -714,6 +770,7 @@ function majVisibles() {
   for (const ch of CHUNKS) {
     const d = _cam.distanceTo(ch.c) - ch.r;
     let v = d < Math.min(xa, ch.dmax);
+    if (ch.loai && (ch.loai === '|cu') === khu.pho) v = false;   // nhà, rào cũ khi chưa có thành phố ; nhà đã lùi khi có thành phố
     if (v && ch.lod === 'pres' && d >= U_LOD.uLodR.value) v = false;
     if (v && ch.kind === 'herbe' && !PERF.herbe) v = false;
     if (v && ch.kind === 'arbre' && (!PERF.cay || (cao && d > 40000))) v = false;
@@ -735,7 +792,9 @@ function majVisibles() {
   // v31 : mặt hồ không chìm vào sương (trước đây mép nước bên kia thành một vệt trắng) : bờ bên kia là ảnh thật, đã có sẵn sương
   for (const e of EAUX) { e.material.uniforms.uFogN.value = 40000; e.material.uniforms.uFogF.value = 90000; }
 }
-const TP = await tpHen, TPh = dungThanhPho(TP, { DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(+new URLSearchParams(location.search).get('nang') || 9.5), camPos, PERF, scene, maxAniso, renderer, MOBILE });   // v37 ; nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
+// vỏ rỗng, dungThanhPho đổ đầy khi thành phố đã tải
+const TPh = { k: 0, nhom: { visible: false }, J: { duong: [], ten: [] }, o: [], SO: [], NHA: [], tenPho: () => '', khung() {} };
+const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(+new URLSearchParams(location.search).get('nang') || 9.5), camPos, PERF, scene, maxAniso, renderer, MOBILE });   // nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
 addEventListener('frame', majVisibles);
 addEventListener('frame', () => { for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
 
@@ -749,20 +808,37 @@ const CUA_HOP = CUA.o.map((o, i) => ({ o, i })).filter(({ o }) => o.loai === 'D'
   return { i, lo, hi, pl: [[nx, ny, 0, d], [-nx, -ny, 0, o.day - d], [-ny, nx, 0, e + o.w / 2], [ny, -nx, 0, o.w / 2 - e], [0, 0, 1, hi[2]], [0, 0, -1, -lo[2]],
     [1, 0, 0, hi[0]], [-1, 0, 0, -lo[0]], [0, 1, 0, hi[1]], [0, -1, 0, -lo[1]]] };
 });
-const KHOI_MOI = [...CUA.them, ...CUA_HOP.map(h => [h.lo, h.hi, h.pl]), ...KHOI_LOP, ...KHOI_T2, ...TP.khoi, ...TP.luon], NB = C.count + KHOI_MOI.length;
-const bInfo = new Float32Array(NB * 7), bInfoI = new Int32Array(bInfo.buffer);       // mins(3) maxs(3) nplanes(int)
+const KHOI_MOI = [...CUA.them, ...CUA_HOP.map(h => [h.lo, h.hi, h.pl]), ...KHOI_LOP, ...KHOI_T2], NTR = C.count + KHOI_MOI.length;
+// NTR khối đầu là của trường (để dành chỗ khi chưa tải trường), sau đó là thành phố và các rào tạm ; mảng nới ra khi cần
+let NB = 0, NMAT = 0, bInfo = new Float32Array(0), bInfoI = new Int32Array(0), bStart = new Int32Array(0), planes = new Float32Array(0), stamp = new Int32Array(0), LUON = [];   // bInfo : mins(3) maxs(3) nplanes(int) ; LUON : mặt đất thành phố, quá rộng cho lưới, xét riêng
+const noi = (cu, n) => { const m = new cu.constructor(n); m.set(cu); return m; };
+function moRong(nb, nm) { bInfo = noi(bInfo, (NB + nb) * 7); bInfoI = new Int32Array(bInfo.buffer); bStart = noi(bStart, NB + nb); stamp = noi(stamp, NB + nb); planes = noi(planes, (NMAT + nm) * 4); NB += nb; NMAT += nm; }
+const boKhoi = i => { bInfo[i * 7] = 1e9; bInfo[i * 7 + 3] = -1e9; };
+const CELL = 256, grid = new Map(), cellKey = (x, y) => x * 65536 + y;
+function vaoLuoi(i) {
+  if (bInfo[i * 7] > bInfo[i * 7 + 3]) return;
+  const x0 = Math.floor(bInfo[i * 7] / CELL), y0 = Math.floor(bInfo[i * 7 + 1] / CELL);
+  const x1 = Math.floor(bInfo[i * 7 + 3] / CELL), y1 = Math.floor(bInfo[i * 7 + 4] / CELL);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const k = cellKey(x, y); let a = grid.get(k); if (!a) grid.set(k, a = []); if (!a.includes(i)) a.push(i);
+  }
+}
+function themKhoi(ds, luon = []) {   // ds, luon : [mins, maxs, các mặt] ; trả về số thứ tự các khối
+  const tat = [...ds, ...luon]; let i = NB, p = NMAT; moRong(tat.length, tat.reduce((a, k) => a + k[2].length, 0));
+  return tat.map(([lo, hi, pl], j) => { bInfo.set([...lo, ...hi], i * 7); bInfoI[i * 7 + 6] = pl.length; bStart[i] = p; planes.set(pl.flat(), p * 4); p += pl.length; if (j < ds.length) vaoLuoi(i); else LUON.push(i); return i++; });
+}
+moRong(NTR, C.planes + KHOI_MOI.reduce((a, k) => a + k[2].length, 0)); for (let i = 0; i < NTR; i++) boKhoi(i);
+// v37 : mở các đầu phố, lùi khối của dãy nhà phía tây (chỉ khi có thành phố)
+function khoiDauPho() { for (let i = 0; i < C.count; i++) if (boCham(bInfo, i)) boKhoi(i); doiKhoi(DOI, bInfo, bInfoI, bStart, planes); for (const i of DOI.khoi) vaoLuoi(i); }
+function khoiTruong() {
 bInfoI.set(new Int32Array(mapBuf, C.offset, C.count * 7));
-const planes = new Float32Array((C.planes + KHOI_MOI.reduce((a, k) => a + k[2].length, 0)) * 4);
 planes.set(new Float32Array(mapBuf, C.planeOffset, C.planes * 4));
 KHOI_MOI.forEach(([lo, hi, pl], j) => { bInfo.set([...lo, ...hi], (C.count + j) * 7); bInfoI[(C.count + j) * 7 + 6] = pl.length; });
-const bStart = new Int32Array(NB);
-for (let i = 0, p = 0; i < NB; i++) { bStart[i] = p; p += bInfoI[i * 7 + 6]; }
+for (let i = 0, p = 0; i < NTR; i++) { bStart[i] = p; p += bInfoI[i * 7 + 6]; }
 KHOI_MOI.forEach(([, , pl], j) => planes.set(pl.flat(), bStart[C.count + j] * 4));
 { let bo = 0;   // khối cũ phải bỏ (tường có cửa vẽ, khung cửa cũ)
-  for (let i = 0; i < C.count; i++) if (CUA.bo.some(h => h.every((v, k) => Math.abs(bInfo[i * 7 + k] - v) < .15))) { bInfo[i * 7] = 1e9; bInfo[i * 7 + 3] = -1e9; bo++; }
+  for (let i = 0; i < C.count; i++) if (CUA.bo.some(h => h.every((v, k) => Math.abs(bInfo[i * 7 + k] - v) < .15))) { boKhoi(i); bo++; }
   if (bo < CUA.bo.length) console.warn('cửa lớp : thiếu khối va chạm cũ', bo, '/', CUA.bo.length); }
-// cửa ra vào thứ i (trong CUA.o) : chan = true thì không đi qua được
-const chanCua = (i, chan) => { const j = CUA_HOP.findIndex(h => h.i === i); if (j >= 0) bInfo[(C.count + CUA.them.length + j) * 7] = chan ? CUA_HOP[j].lo[0] : 1e9; };
 for (let i = 0; i < C.count; i++) {   // v28 : va chạm của hai trụ cổng theo kích thước trụ mới
   const b = bInfo.subarray(i * 7, i * 7 + 6), t = TRU_CU.find(({ lo, hi }) => [...lo, ...hi].every((v, k) => Math.abs(b[k] - v) < .1)); if (!t) continue;
   b.set(t.moi); t.xong = true;
@@ -771,31 +847,64 @@ for (let i = 0; i < C.count; i++) {   // v28 : va chạm của hai trụ cổng 
   }
 }
 if (!TRU_CU.every(t => t.xong)) console.warn('trụ cổng : không thấy khối va chạm cũ');
-// v30 (anh LE) : cột cờ đứng giữa sân khấu : ẩn đi (cả va chạm) khi có chương trình, hết thì hiện lại
-const COT = { lo: [-316, 748, 40], hi: [-312, 752, 480], an: false, phan: [], khoi: [] };
 { const trong = (v, k) => v >= COT.lo[k] - .1 && v <= COT.hi[k] + .1;
   for (const { mesh } of CHUNKS) { const q = mesh.geometry.attributes.position, a = q.array; if (mesh.geometry.index || q.isInterleavedBufferAttribute) continue;
     for (let i = 0; i < a.length; i += 9) if ([0, 3, 6].every(j => trong(a[i + j], 0) && trong(-a[i + j + 2], 1) && trong(a[i + j + 1], 2))) COT.phan.push({ q, i, cu: a.slice(i, i + 9) }); }
   for (let i = 0; i < NB; i++) if ([0, 1, 2].every(k => Math.abs(bInfo[i * 7 + k] - COT.lo[k]) < .1 && Math.abs(bInfo[i * 7 + 3 + k] - COT.hi[k]) < .1)) COT.khoi.push(i);
   if (!COT.phan.length || !COT.khoi.length) console.warn('cột cờ : không thấy', COT.phan.length, COT.khoi.length); }
+for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i)) boKhoi(i);
+if (khu.pho) khoiDauPho();
+for (let i = 0; i < NTR; i++) vaoLuoi(i);
+}
+// cửa ra vào thứ i (trong CUA.o) : chan = true thì không đi qua được
+const chanCua = (i, chan) => { const j = CUA_HOP.findIndex(h => h.i === i); if (j >= 0) bInfo[(C.count + CUA.them.length + j) * 7] = chan ? CUA_HOP[j].lo[0] : 1e9; };
+// v30 (anh LE) : cột cờ đứng giữa sân khấu : ẩn đi (cả va chạm) khi có chương trình, hết thì hiện lại
+const COT = { lo: [-316, 748, 40], hi: [-312, 752, 480], an: false, phan: [], khoi: [] };
 function anCot(an) {
   if (an === COT.an) return; COT.an = an;
   for (const { q, i, cu } of COT.phan) { if (an) for (let j = 0; j < 9; j++) q.array[i + j] = cu[j % 3]; else q.array.set(cu, i); q.needsUpdate = true; }
   for (const i of COT.khoi) bInfo[i * 7] = an ? 1e9 : COT.lo[0];
 }
-for (let i = 0; i < C.count; i++) if (boCham(bInfo, i) || boKhoiT2(bInfo, i)) { bInfo[i * 7] = 1e9; bInfo[i * 7 + 3] = -1e9; }   // v37 : mở các đầu phố
-doiKhoi(DOI, bInfo, bInfoI, bStart, planes);
-const LUON = TP.luon.map((_, i) => NB - TP.luon.length + i);   // mặt đất thành phố : quá rộng cho lưới, xét riêng
-const CELL = 256, grid = new Map(), cellKey = (x, y) => x * 65536 + y;
-for (let i = 0; i < NB - LUON.length; i++) {
-  if (bInfo[i * 7] > bInfo[i * 7 + 3]) continue;
-  const x0 = Math.floor(bInfo[i * 7] / CELL), y0 = Math.floor(bInfo[i * 7 + 1] / CELL);
-  const x1 = Math.floor(bInfo[i * 7 + 3] / CELL), y1 = Math.floor(bInfo[i * 7 + 4] / CELL);
-  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-    const k = cellKey(x, y); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i);
-  }
+let stampN = 0;
+
+// ---- nối hai khu
+let raoTam = [];   // tường vô hình ở ranh giới khi khu bên kia chưa có
+async function moPho() {
+  const TP = await taiPho(); if (vaoRoi) { baoTai('Đang dựng thành phố…'); await new Promise(r => setTimeout(r, 60)); }
+  dungPho(TP); khu.pho = true; themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPho();
+  for (let i = CHUNKS.length - 1; i >= 0; i--) if (CHUNKS[i].loai === '|cu') { const { mesh } = CHUNKS.splice(i, 1)[0]; world.remove(mesh); mesh.geometry.dispose(); }
+  CULL.total = CHUNKS.length; xongKhu('pho');
 }
-const stamp = new Int32Array(NB); let stampN = 0;
+async function moTruong() {
+  if (!mapBuf) await taiTruong(); if (vaoRoi) { baoTai('Đang dựng trường…'); await new Promise(r => setTimeout(r, 60)); }
+  if (KHU !== 'truong') { dungTab(); dungTruong(); } khoiTruong(); khu.truong = true; mapBuf = null; if (vaoRoi) { setLightmapHour(hour); datMoc(); } xongKhu('truong');
+}
+function xongKhu(k) { raoTam.forEach(boKhoi); raoTam = []; for (const m of datTam) m.visible = false; tpHen = null; baoTai(''); dispatchEvent(new Event('khu-' + k)); }
+// gọi khi cần khu k (trường, thành phố) : tải và dựng nếu chưa có
+const canKhu = k => khu[k] ? Promise.resolve() : (khu.hen[k] ||= (k === 'pho' ? moPho() : moTruong()).catch(e => { console.warn('khu', k, e); khu.hen[k] = null; khu.lui = performance.now() + 15000; baoTai(''); indice(`Chưa tải được ${k === 'pho' ? 'thành phố' : 'trường'}: kiểm tra mạng nhé.`, 5000); throw e; }));
+const khuCua = (x, y) => cachTruong(DOI, x, y) > 0 ? ['pho'] : VUNG_TRUONG.some(([a, b, c, d]) => x >= a && x <= b && y >= c && y <= d) ? ['truong'] : ['truong', 'pho'];   // dãy nhà đã lùi : của trường, nhưng đứng giữa phố
+const canCho = (x, y) => Promise.all(khuCua(x, y).map(canKhu));
+const datTam = [];
+await canKhu(KHU);
+if (KHU === 'truong') raoTam = themKhoi([hop(-3530, 1250, 100, 6000, 0, -400, 2000)]);   // phía tây ; các đầu phố khác còn rào cũ của map
+else {
+  raoTam = themKhoi(VUNG_TRUONG.map(([a, b, c, d]) => hop((a + b) / 2, (c + d) / 2, b - a, d - c, 0, -400, 2000)));
+  for (const [a, b, c, d] of VUNG_TRUONG) { const m = new THREE.Mesh(new THREE.PlaneGeometry(b - a, d - c).rotateX(-Math.PI / 2), patchPost(new THREE.MeshBasicMaterial({ color: 0x8f8a7c, toneMapped: false }))); m.position.set((a + b) / 2, 20, -(c + d) / 2); m.userData.k = .8; world.add(m); datTam.push(m); }   // nền tạm chỗ trường
+}
+// đầu phố của map trường : đến gần thì tải thành phố ; từ thành phố về cách trường 150 m thì tải trường
+const DAU_PHO = [[1364, 6560, 3000], [1364, -4705, 3000], [-3430, 1898, 1500], [-2880, -128, 1100], [-2240, -800, 1100]];
+let hoiKhu = 0;
+addEventListener('frame', () => {
+  const g = performance.now(); if (g < hoiKhu || !playing && !vr.on) return; hoiKhu = g + 300; if (khu.pho && khu.truong || g < (khu.lui || 0) || XS?.actif) return;
+  const [x, y] = P.pos;
+  if (!khu.pho && DAU_PHO.some(([a, b, r]) => Math.hypot(a - x, b - y) < r)) canKhu('pho').catch(() => {});
+  if (!khu.truong && cachTruong(DOI, x, y) < 6000) canKhu('truong').catch(() => {});
+});
+// nhảy tới một chỗ : khu ở đó phải có rồi mới đặt người xuống
+function diDen(pos, yaw) {
+  const k = khuCua(pos[0], pos[1]), den = () => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; };
+  if (k.every(e => khu[e])) den(); else return canCho(pos[0], pos[1]).then(den, () => {});
+}
 
 // trace la boîte du joueur de s vers e ; renvoie fraction, normale, position finale
 function trace(s, e, ext = EXT) {   // ext : demi-taille de la boîte (v7 : petite boîte pour la caméra à la 3e personne)
@@ -945,16 +1054,18 @@ function tachNguoi(dt) {
     const b = Math.min(3, 45 * dt), q = [P.pos[0] + x / l * b, P.pos[1] + y / l * b, P.pos[2] + 1]; if (trace([P.pos[0], P.pos[1], P.pos[2] + 1], q).frac === 1) { P.pos[0] = q[0]; P.pos[1] = q[1]; }
   }
 }
-const choVao = () => { const o = [startEnt.origin[0], startEnt.origin[1], startEnt.origin[2] + 4]; return choTrong(o, 170) || o; };   // mỗi người vào trường ở một chỗ
+const CHO_PHO = [-22165, -3530, 68, -75];   // vào thẳng thành phố : quảng trường Độc Lập
+const choVao = () => { if (!khu.truong) return CHO_PHO.slice(0, 3); const o = [startEnt.origin[0], startEnt.origin[1], startEnt.origin[2] + 4]; return choTrong(o, 170) || o; };   // mỗi người vào trường ở một chỗ
 let daVaoTruong = false;
-function respawn() { P.pos = choVao(); P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; }
+const veTruong = () => canKhu('truong').then(respawn, () => {});
+function respawn() { P.pos = choVao(); if (!khu.truong) P.yaw = CHO_PHO[3]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; }
 
 // ---------- points d'intérêt ----------
 const found = new Set(saved?.found || []);
 try { for (const id of JSON.parse(localStorage.getItem('lycee-found') || '[]')) found.add(id); } catch {}
 $('tot').textContent = points.length;
 const markers = [];
-{
+function datMoc() {   // điểm tham quan : đặt xuống nền trường
   const geo = new THREE.OctahedronGeometry(14, 0);
   const ringG = new THREE.TorusGeometry(26, 2.5, 8, 40);
   for (const p of points) {
@@ -969,6 +1080,7 @@ const markers = [];
     markers.push({ p, grp, gem, ring, gz });
   }
 }
+if (khu.truong) datMoc();
 function setCount() { $('cnt').textContent = [...found].filter(id => points.some(p => p.id === id)).length; }
 setCount();
 let openPoi = null;
@@ -1150,12 +1262,13 @@ function checkSouv() {
 let playing = false;
 const fxOpen = () => $('cdat').style.display === 'flex' || $('fxp').style.display === 'block' || $('dcp').style.display === 'block' || $('gnp')?.style.display === 'block';   // v21 : bảng Di chuyển cũng vậy ; v23 : bảng Giọng nói
 const ov = $('ov'), go = $('go');
-go.disabled = false; go.textContent = window.__ca || 'Vào trường'; $('load').style.display = 'none';
+vaoRoi = true;
+go.disabled = false; go.textContent = window.__ca || (KHU === 'pho' ? 'Vào thành phố' : 'Vào trường'); $('load').style.display = 'none';
 go.addEventListener('click', () => {
   if (XS?.attente) { XS.demarrer(); return; }   // v22 : người xem kiểu CS, không vào trường
   if (!window.hoSo.kiemTra()) return;   // v17 : phải ghi tên, lớp, khóa
   ov.style.display = 'none'; ov.classList.remove('pause'); playing = true;
-  if (!daVaoTruong) { daVaoTruong = true; if (Math.hypot(P.pos[0] - startEnt.origin[0], P.pos[1] - startEnt.origin[1]) < 40) respawn(); }
+  if (!daVaoTruong) { daVaoTruong = true; if (KHU === 'pho' || Math.hypot(P.pos[0] - startEnt.origin[0], P.pos[1] - startEnt.origin[1]) < 40) respawn(); }
   TR?.vao();
   if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
 });
@@ -1770,7 +1883,7 @@ const muCtx = {
   viderTouches: () => keys.clear(),
   dangChay: () => keys.has('ShiftLeft') || keys.has('ShiftRight'),
   ovOuvert: () => ov.style.display !== 'none' || vr.on || vr.cb || modal,
-  teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },
+  teleporter: diDen,
 };
 // ---------- v18 : đánh bài (bai/bai_map.js) ----------
 BAI = initBai({
@@ -1827,6 +1940,7 @@ const GIU = initGiu({
 TC = initTrenCao({ camera, canvas, P, EXT, TPh, trace, FX, LOIN_CAM, indice: (t, ms) => indice(t, ms), teleporter: muCtx.teleporter,
   duoc: () => playing && !modal && !TT?.khoa && !SK?.actif && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
   vao: () => { libererSouris(); fermerMenu(); keys.clear(); touch.mx = touch.my = 0; P.vel = [0, 0, 0]; playing = false; }, ra: () => { playing = true; reprendreSouris(); } });
+{ const vao = TC.vao; TC.vao = () => Promise.all([canKhu('truong'), canKhu('pho')]).then(() => vao.call(TC), () => {}); }   // từ trên cao thấy cả trường lẫn thành phố
 $('btnTrenCao').addEventListener('click', () => { $('btnTrenCao').blur(); TC.vao(); });
 function indice(t, ms = 2500) { const h = $('hint'); h.textContent = t; h.style.display = 'block'; clearTimeout(indice.t); indice.t = setTimeout(() => { h.style.display = 'none'; }, ms); }
 function batDauCoTuong() {
@@ -1939,8 +2053,8 @@ renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
 window.__game = { TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
-  keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
+  keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, veTruong, khu, canKhu, canCho, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
   scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, DO_HO, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
-  GIU, openModal, closeModal, indice, teleporter: (pos, yaw) => { P.pos = [...pos]; P.vel = [0, 0, 0]; P.yaw = yaw; P.eyeZ = pos[2]; },   // nhac.js (v25)
+  GIU, openModal, closeModal, indice, teleporter: diDen,   // nhac.js (v25)
   get playing() { return playing; }, get modal() { return modal; } };   // v20 : pour ghe_da.js

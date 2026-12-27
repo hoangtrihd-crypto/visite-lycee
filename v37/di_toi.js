@@ -1,6 +1,13 @@
 // 📍 Đi tới (27/12/2026, anh LE) : gõ « 50 trần hưng đạo », « hồng quang », « quang trung - nguyễn văn tố », « nhà thờ »… rồi đứng ngay ở đó, khỏi chạy từ trường ra. Phím « . » hoặc menu ; đường dẫn ?toi=50+tran+hung+dao mở thẳng tới nơi.
 // Số nhà : lấy số đã đọc trên ảnh phố ; phố hay nhà chưa có số thì ước theo vị trí giữa hai số gần nhất, hoặc 5 m một nhà kể từ đầu phố, và nói rõ là « ước chừng ».
 const G = await new Promise(r => { const f = () => window.__game?.TC && window.__game.TPh ? r(window.__game) : setTimeout(f, 200); f(); });
+// chưa tải thành phố (đang thăm trường) : bấm « Đi tới » lần đầu thì tải rồi mở
+if (!G.khu.pho) await new Promise(r => {
+  let hoi = false; const goi = () => { hoi = true; G.canKhu('pho').catch(() => { hoi = false; }); };
+  const phim = e => { if (e.key === '.' && !e.repeat && G.playing && !G.modal && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); goi(); } }, nut = document.getElementById('btnDiToi');
+  addEventListener('keydown', phim); nut?.addEventListener('click', goi);
+  addEventListener('khu-pho', () => { removeEventListener('keydown', phim); nut?.removeEventListener('click', goi); if (hoi) setTimeout(() => window.__diToi.mo(), 0); r(); }, { once: true });
+});
 const M = 39.37, $ = id => document.getElementById(id), { TPh, TC, trace } = G, J = TPh.J;
 const chuan = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
 const gonTen = t => chuan(t).replace(/^(pho|duong|dai lo) /, '');
@@ -67,10 +74,11 @@ export function tim(cau) {
   if (!so && phan && PHO.has(phan)) for (const g of cat(PHO.get(phan)).slice(0, 12)) kq.push({ ten: `Góc ${PHO.get(phan).ten} – ${g.e.ten}`, phu: 'giao lộ', di: cho(g.x, g.y, tai(PHO.get(phan), g.d).yaw) });
   return [...kq, ...sau].slice(0, 18);
 }
-const noi = e => ({ ten: e[0], phu: 'nơi quen', di: e[1] === 'truong' ? () => { G.respawn(); return true; } : cho(e[1], e[2], e[3]) });
+const noi = e => ({ ten: e[0], phu: 'nơi quen', di: e[1] === 'truong' ? () => G.veTruong().then(() => G.khu.truong) : cho(e[1], e[2], e[3]) });
 
 // ---- đứng xuống : thử đúng điểm, rồi vòng quanh, sau cùng là điểm đứng được gần nhất trên đường
-function den(x, y, yaw) {
+async function den(x, y, yaw) {
+  try { await G.canCho(x, y); } catch { return false; }
   const z0 = 22 + G.EXT[2] + 2, ranh = (a, b) => { for (const dz of [0, 6, 14]) { const q = [a, b, z0 + dz]; if (!trace(q, q).start) return q; } return null; };
   let q = ranh(x, y); for (let r = 40; !q && r < 400; r += 40) for (let i = 0; !q && i < 12; i++) q = ranh(x + Math.cos(i * .524) * r, y + Math.sin(i * .524) * r);
   if (!q) { const c = TC.choDung(x, y); if (!c) return false; q = [c.x, c.y, c.z]; }
@@ -85,12 +93,13 @@ const o = $('dtO'), ds = $('dtDs'); let KQ = [], vt = 0;
 const to = () => [...ds.children].forEach((b, i) => { b.classList.toggle('chon', i === vt); if (i === vt) b.scrollIntoView({ block: 'nearest' }); });
 const ve = () => { KQ = tim(o.value); vt = 0; ds.replaceChildren(...KQ.map((e, i) => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.textContent = e.ten; s.textContent = e.phu; b.append(s); b.onclick = () => chon(i); return b; })); if (!KQ.length) ds.textContent = 'Không thấy nơi này trong bản đồ.'; to(); };
 const dong = () => G.closeModal('diToi');
-function chon(i) { const e = KQ[i]; if (!e) return; dong(); if (e.di()) G.indice(`📍 ${e.ten}${/ước/.test(e.phu) ? ' (ước chừng)' : ''}`, 3500); else G.indice('Chỗ đó chưa đứng được.', 3000); }
+async function chon(i) { const e = KQ[i]; if (!e) return; dong(); if (await e.di()) G.indice(`📍 ${e.ten}${/ước/.test(e.phu) ? ' (ước chừng)' : ''}`, 3500); else G.indice('Chỗ đó chưa đứng được.', 3000); }
 const ban = () => G.DC?.actif || G.CT?.actif || G.BAI?.actif || G.TT?.khoa || G.SK?.actif || G.vr.on;
 function mo() { if (G.modal) return; if (G.TC.on) G.TC.ra(); if (ban()) { G.indice('Đang bận trò chơi: thoát ra rồi hãy đi tới nơi khác.', 3000); return; } G.openModal('diToi'); o.value = ''; ve(); setTimeout(() => o.focus(), 30); }
 o.addEventListener('input', ve); hop.addEventListener('click', e => { if (e.target === hop) dong(); }); hop.firstChild.addEventListener('submit', e => { e.preventDefault(); chon(vt); });
 hop.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') dong(); else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); vt = (vt + (e.key === 'ArrowDown' ? 1 : KQ.length - 1)) % Math.max(1, KQ.length); to(); } });
 addEventListener('keydown', e => { if (e.key === '.' && !e.repeat && G.playing && !G.modal && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); mo(); } });
 $('btnDiToi')?.addEventListener('click', mo);
-{ const q = new URLSearchParams(location.search).get('toi'); if (q) { const e = tim(q)[0]; if (e) { let cu = false; const f = () => { if (G.playing && !cu) { cu = true; if (e.di()) G.indice('📍 ' + e.ten, 3500); } else setTimeout(f, 200); }; f(); } } }
+{ const q = new URLSearchParams(location.search).get('toi'), e = q && tim(q)[0];   // link ?toi=50 trần hưng đạo : vào là tới thẳng
+  if (e) { const f = async () => { if (!G.playing) setTimeout(f, 200); else if (await e.di()) G.indice('📍 ' + e.ten, 3500); }; f(); } }
 window.__diToi = { tim, PHO, mo };

@@ -37,18 +37,22 @@ export function initTrenCao({ camera, canvas, P, EXT, TPh, trace, FX, LOIN_CAM, 
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
   const box = document.createElement('div'); box.id = 'trenCao'; box.innerHTML = HTML; document.body.append(box);
   const $ = id => document.getElementById(id), hinh = $('tcHinh'), ve = hinh.getContext('2d');
-  const J = TPh.J, tay = matchMedia('(pointer:coarse)').matches;
+  let J = TPh.J; const tay = matchMedia('(pointer:coarse)').matches;
   $('tcHd').textContent = tay ? 'Kéo: di chuyển · chụm hai ngón: phóng to · chạm: chọn chỗ xuống' : 'Kéo: di chuyển · lăn chuột: phóng to · chuột phải: xoay, nghiêng · bấm: chọn chỗ xuống';
 
   // đường phố, xếp theo tên ; khung bao quanh mọi con đường = « cả thành phố »
-  const B = [1e9, 1e9, -1e9, -1e9], PHO = [];
-  for (const [t, r, p] of J.duong) {
-    let dai = 0; for (let i = 0; i < p.length; i += 2) { B[0] = Math.min(B[0], p[i]); B[1] = Math.min(B[1], p[i + 1]); B[2] = Math.max(B[2], p[i]); B[3] = Math.max(B[3], p[i + 1]); if (i) dai += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); }
-    PHO.push({ ten: J.ten[t] || '', r, p, dai });
+  const B = [1e9, 1e9, -1e9, -1e9], PHO = [], TEN = new Map(); let DS = [];
+  function xepPho() {   // khi thành phố đã tải
+    J = TPh.J;
+    for (const [t, r, p] of J.duong) {
+      let dai = 0; for (let i = 0; i < p.length; i += 2) { B[0] = Math.min(B[0], p[i]); B[1] = Math.min(B[1], p[i + 1]); B[2] = Math.max(B[2], p[i]); B[3] = Math.max(B[3], p[i + 1]); if (i) dai += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); }
+      PHO.push({ ten: J.ten[t] || '', r, p, dai });
+    }
+    for (const q of PHO) if (q.ten) { const e = TEN.get(q.ten) || { ten: q.ten, dai: 0, r: 0, neo: [] }; e.dai += q.dai; e.r = Math.max(e.r, q.r); TEN.set(q.ten, e);
+      let du = 0; for (let i = 0; i + 3 < q.p.length; i += 2) { const dx = q.p[i + 2] - q.p[i], dy = q.p[i + 3] - q.p[i + 1], L = Math.hypot(dx, dy); if (!L) continue; for (let s = Math.min(L / 2, 3000 - du); s < L; s += 4000) e.neo.push([q.p[i] + dx / L * s, q.p[i + 1] + dy / L * s, dx / L, dy / L]); du = (du + L) % 3000; } }
+    DS = [...TEN.values()].sort((a, b) => b.dai * b.r - a.dai * a.r);
   }
-  const TEN = new Map(); for (const q of PHO) if (q.ten) { const e = TEN.get(q.ten) || { ten: q.ten, dai: 0, r: 0, neo: [] }; e.dai += q.dai; e.r = Math.max(e.r, q.r); TEN.set(q.ten, e);
-    let du = 0; for (let i = 0; i + 3 < q.p.length; i += 2) { const dx = q.p[i + 2] - q.p[i], dy = q.p[i + 3] - q.p[i + 1], L = Math.hypot(dx, dy); if (!L) continue; for (let s = Math.min(L / 2, 3000 - du); s < L; s += 4000) e.neo.push([q.p[i] + dx / L * s, q.p[i + 1] + dy / L * s, dx / L, dy / L]); du = (du + L) % 3000; } }
-  const DS = [...TEN.values()].sort((a, b) => b.dai * b.r - a.dai * a.r);
+  if (TPh.J.duong.length) xepPho(); else addEventListener('khu-pho', xepPho, { once: true });
 
   // c : đang nhìn ; g : muốn nhìn tới (đi dần). x, y : điểm trên mặt đất giữa màn hình ; d : khoảng cách ; q : xoay (độ) ; n : nghiêng (0 = thẳng xuống)
   let on = false, c = { x: 0, y: 0, d: 4000, q: 0, n: 0 }, g = { ...c }, cho = null, sauKhung = '', luc = 0, xuong = null;

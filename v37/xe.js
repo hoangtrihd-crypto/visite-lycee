@@ -44,8 +44,9 @@ const themCanh = (a, b, w, hep) => { const e = { i: E.length, a: N[a], b: N[b], 
 for (const [a, b, w, hep] of CANH) themCanh(a, b, w, hep);
 // ---------- phố của thành phố (v37) : lưới đường đọc từ dữ liệu phố, bỏ phần trong map trường ----------
 const VUNG_TRUONG = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]];   // Hammer [x0, x1, y0, y1], như thanh_pho.js
+function noiPho() {   // khi thành phố đã tải
 try {
-  const TP = await (await fetch('tp/thanh_pho.json')).json(), LP = luoiPho(TP, VUNG_TRUONG);
+  const LP = luoiPho(G.TPh.J, VUNG_TRUONG);
   for (const n of LP.nut) N[n.k] = { k: n.k, p: new THREE.Vector2(n.x, n.z), t: n.t, ra: [], pho: true };
   for (const [a, b, w] of LP.canh) themCanh(a, b, w, w < 200);   // phố hẹp (< 5 m) : chỉ xe hai bánh
   // nối đầu đường của map trường với đầu phố bị cắt ở mép map (cùng hướng, gần nhau)
@@ -58,6 +59,8 @@ try {
     if (tot) { themCanh(n.k, tot.k, e.w, e.hep); n.t = tot.t = ''; }
   }
 } catch (e) { console.warn('xe : không đọc được phố thành phố', e); }
+}
+if (G.khu.pho) noiPho();
 // khoảng lùi trước tâm ngã rẽ : nửa bề rộng của đường cắt ngang rộng nhất
 const lui = (e, n) => {
   if (n.t === 'b') return 0;
@@ -83,12 +86,13 @@ const LOAI = [
 ];
 const KICH = { may: [0.75, 1.95], dap: [0.6, 1.75], oto: [1.75, 4.0] };   // rộng, dài (m)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-await Promise.all(LOAI.map(async L => {
+const taiXe = ds => Promise.all(ds.map(async L => {
   const g = await loader.loadAsync((L.d || '../v27/xe/') + L.f + '_chay.glb');
   L.scene = g.scene;
   L.dap = g.animations.find(a => a.name === 'dap') || null;   // xe đạp có chân đạp (xương hông, gối, cổ chân)
   L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
 }));
+await taiXe(G.khu.pho ? LOAI : LOAI.filter(L => !L.d));   // chỉ thăm trường : bảy kiểu xe của v27, các kiểu khác tải cùng thành phố
 // xe chở lồng gà (ảnh 05) : anh LE muốn xe đứng yên, chân chống xuống đường, sát mép phố Thanh Niên
 loader.loadAsync('xe/xe2612_05_dung.glb').then(g => {
   const o = g.scene; o.scale.setScalar(M); o.position.set(1364 - 344 / 2 + 26, Y_DUONG, -1150); o.rotation.y = Math.PI; o.name = 'xe_long_ga';
@@ -536,7 +540,7 @@ function datSoXe() {
   const n = CAI.on ? CAI.so : 0;
   while (XE.length < n) {
     // khoảng 60 % xe máy, 25 % xe đạp, 15 % ô tô
-    const r = Math.random(), ds = r < 0.6 ? LOAI.filter(L => L.kieu === 'may') : r < 0.85 ? LOAI.filter(L => L.kieu === 'dap') : LOAI.filter(L => L.kieu === 'oto');
+    const r = Math.random(), kieu = r < 0.6 ? 'may' : r < 0.85 ? 'dap' : 'oto', ds = LOAI.filter(L => L.scene && L.kieu === kieu);
     raiNgauNhien(taoXe(ds[Math.floor(Math.random() * ds.length)]));
   }
   while (XE.length > n) { const x = XE.pop(); groupe.remove(x.g, x.bongNang); x.bongNang.material.dispose(); x.bongNang.children[0].material.dispose(); }
@@ -545,7 +549,7 @@ function datSoXe() {
 datSoXe();
 
 // ---------- ánh sáng trên xe : trời tối thì xe tối theo (đèn sân khấu ở xa, không chiếu tới đường) ----------
-const VL = new Map(); for (const L of LOAI) L.scene.traverse(m => { if (m.isMesh) VL.set(m.material, m.material.color.clone()); });
+const VL = new Map(), ghiMau = () => { for (const L of LOAI) L.scene?.traverse(m => { if (m.isMesh && !VL.has(m.material)) VL.set(m.material, m.material.color.clone()); }); }; ghiMau();
 let toiCu = -1;
 function trongSang() {
   const k = Math.min(1, DEN.uSk.value), h = G.H2T(...G.sunDir).normalize();   // k : 0 = ban ngày, 1 = đã tối
@@ -581,4 +585,7 @@ addEventListener('frame', () => {
     so.addEventListener('change', () => so.blur());
   }
 }
+// thành phố tải sau : nối thêm đường phố, thêm các kiểu xe rồi rải lại
+if (!LOAI.at(-1).scene) { const them = async () => { noiPho(); await taiXe(LOAI.filter(L => !L.scene)).catch(e => console.warn('xe phố', e)); toiCu = -1; ghiMau(); const n = CAI.so; CAI.so = 0; datSoXe(); CAI.so = n; datSoXe(); };
+  if (G.khu.pho) them(); else addEventListener('khu-pho', them, { once: true }); }
 window.__xe = { KHO, matTroi, groupe, XE, N, E, CAI, datSoXe };
