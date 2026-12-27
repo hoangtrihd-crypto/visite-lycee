@@ -16,6 +16,7 @@ import * as QT from './cong_trinh/quang_trung.js';   // phố Quang Trung : khu 
 import * as HT from './cong_trinh/ho_chi_minh_tay.js';   // đại lộ Hồ Chí Minh đoạn tây : điện lực, công an, nhà thờ Tin Lành, trường Võ Thị Sáu, tường sân vận động, chùa
 import * as NVT from './cong_trinh/nguyen_van_to.js';   // Nguyễn Văn Tố, Canh Nông : trường Ngô Gia Tự, mầm non, chùa Phong Hanh, các trụ sở
 import * as BS from './cong_trinh/bac_son.js';   // Bắc Sơn : cơ quan số 30, 20, 16, 45
+import * as QH from './cong_trinh/quy_hoach.js';   // Hồng Quang, Hoàng Hoa Thám, Thanh Niên, Trần Hưng Đạo bờ hồ : khối lớn, rào, cổng
 import * as TN from './cong_trinh/thanh_nien.js';   // 19 nhà đường Thanh Niên (mô hình ChatGPT dựng)
 
 const DAT = 22, PHO = 24, NUOC = -24;      // cao độ : đất, mặt đường (bằng mặt đường của map), nước
@@ -98,7 +99,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
   return langTru({ p: [A[0], B[0], B[1], A[1]].map(q => q.slice(0, 2)), z: [PHO + Math.min(...z), PHO + Math.max(...z)] }); };
 
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
-const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'quang_trung_bac', 'nguyen_van_to', 'canh_nong', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'le_loi', 'ho_chi_minh_tay', 'thanh_nien', 'ho_chi_minh'];
+const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'quang_trung_bac', 'nguyen_van_to', 'canh_nong', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'le_loi', 'ho_chi_minh_tay', 'thanh_nien', 'ho_chi_minh', 'doan_ket', 'hong_quang', 'hoang_hoa_tham', 'thanh_nien_bac', 'tran_hung_dao_dong'];
 function datNha(e, N, truc, bo) {
   N = chuan(N); if (e.f) return datCong(e, N, bo); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
@@ -133,7 +134,7 @@ export async function taiThanhPho() {
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   HS.boNha(DO);   // số 19 : dựng riêng
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
-  const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V })];
+  const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V }), ...QH.chuanBi({ V })];
   const khoiUB = chuanBiUyBan({ V, COT, DO });   // [UY_BAN] bỏ nhà tạm, cây đứng vào chỗ, trả khối va chạm
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
@@ -148,7 +149,7 @@ export async function taiThanhPho() {
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   const boTho = new Set(DO.bo);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !boTho.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
-  HT.boThua(J); QT.boThua(J); NVT.boThua(J); BS.boThua(J);
+  HT.boThua(J); QT.boThua(J); NVT.boThua(J); BS.boThua(J); QH.boThua(J);
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const e of J.chan) khoi.push(canh(e, 16, -300, 400));
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
@@ -225,7 +226,7 @@ export function dungThanhPho({ J, V, COT, DO }, { DOI, world, texSeule, patchPos
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
     chu.push(...NT.dung({ V, sang: sangT, vN, vl, them, maxAniso }).chu);   // nhà thờ : hình
     chu.push(...HT.dung({ V, sang: sangT, vN, vl, them, maxAniso }));
-    chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }));
+    chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }), ...QH.dung({ sang: sangT, vN, them }));
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }
     // biển số nhà xanh trên mặt tiền : một tấm ảnh chung cho cả dãy
     const bien = DO.da.filter(e => e.mt), O = 128, C = 64, cot = 8, cv = document.createElement('canvas'); cv.width = O * cot; cv.height = C * Math.ceil(bien.length / cot);
@@ -276,7 +277,7 @@ export function dungThanhPho({ J, V, COT, DO }, { DOI, world, texSeule, patchPos
   const toAnh = o.map(e => e.m).filter(m => m.userData.gan);   // tờ mặt tiền tải nét khi lại gần
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
   const DAT_PHANG = new Set([mDat, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, camPos, MOBILE, bo: m => DAT_PHANG.has(m.material) || m === ngoai || m.material.transparent });
-  const TPh = { k: 0, nhom, bong, tenPho, J, o, SO,
+  const TPh = { k: 0, nhom, bong, tenPho, J, o, SO, NHA: DO.da,
     khung(cao) {    // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
       theoGan(toAnh, camPos);

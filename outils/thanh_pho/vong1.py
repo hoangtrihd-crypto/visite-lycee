@@ -15,7 +15,7 @@ _t=np.array(TN['truc'])[::-1]; _L=LineString(TN['truc'])      # tim dải phân 
 _s=np.array([[ _L.interpolate(m[0]*M).y,m[1]*M,m[2]*M] for m in TN['mat_cat']])[::-1]
 tim=lambda y:np.interp(y,_t[:,1],_t[:,0]); W0,E0=1192.,1536.      # bó vỉa tây, đông của map trường
 def mep(y):      # bó vỉa tây, đông của Thanh Niên theo y
-  y=np.asarray(y,float); k=k_(y); n=y>13000; return (np.where(n,1185,W0)*(1-k)+(tim(y)-np.interp(y,_s[:,0],_s[:,2]))*k, np.where(n,2017,E0)*(1-k)+(tim(y)+np.interp(y,_s[:,0],_s[:,1]))*k)
+  y=np.asarray(y,float); k=k_(y); n=y>13000; return (np.where(n,1185,W0)*(1-k)+(tim(y)-np.interp(y,_s[:,0],_s[:,2]))*k, np.where(n,1957,E0)*(1-k)+(tim(y)+np.interp(y,_s[:,0],_s[:,1]))*k)
 def doc(d):      # mặt cắt của một phố → hai bó vỉa, hai mặt nhà (None : bó vỉa + 2 m)
   L=LineString(d['truc']); m=np.array([[*r[:3],*(r[i] if r[i] is not None else r[i-2]+2 for i in(3,4))] for r in d['mat_cat']],float); o=[[],[],[],[]]
   for s in np.unique(np.r_[np.arange(0,L.length,60),[L.project(Point(p)) for p in d['truc']],L.length]):

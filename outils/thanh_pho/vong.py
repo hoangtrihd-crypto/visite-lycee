@@ -64,11 +64,11 @@ class Vong:
     doi=[]; o=[]
     for p in s.S.values():
       if not p.get('lan'): continue
-      n,y0,y1=p['lan']; L=LineString(p['truc']); m=np.array([e[:3] for e in p['mat_cat']],float)
+      n,y0,y1,*X=p['lan']; X=X or(-1e9,1e9); L=LineString(p['truc']); m=np.array([e[:3] for e in p['mat_cat']],float)
       for l,w,r in rs:
         if r['n']!=n or l.geom_type!='LineString': continue
         for q in l.coords:
-          if not y0<q[1]<y1 or any(a==q for a,_ in doi): continue
+          if not(y0<q[1]<y1 and X[0]<q[0]<X[1]) or any(a==q for a,_ in doi): continue
           t=L.project(Point(q)); a,b=L.interpolate(max(0,t-50)),L.interpolate(min(L.length,t+50)); u=np.array([b.x-a.x,b.y-a.y]); u/=np.hypot(*u); g=L.interpolate(t); k=1 if u[0]*(q[1]-g.y)-u[1]*(q[0]-g.x)>0 else -1
           d=(float(np.interp(t/M,m[:,0],m[:,1 if k>0 else 2]))+1.8)/2*M*k; doi.append((q,(round(g.x-u[1]*d,1),round(g.y+u[0]*d,1))))
     f=lambda q:next((b for a,b in doi if math.hypot(a[0]-q[0],a[1]-q[1])<3),q)

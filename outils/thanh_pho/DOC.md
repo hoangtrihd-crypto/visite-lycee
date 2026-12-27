@@ -285,3 +285,12 @@ Vách từng nhà đọc trên dãy ảnh dài hai bên phố (ảnh chính th�
 - Tô Hiệu, Lê Lợi : miệng phố dời về đúng ảnh, chạy tiếp lên bắc tới Đô Lương (`to_hieu_bac`, `le_loi_bac`, theo vệ tinh, chưa có nhà riêng).
 - Cột, dây, biển, ô, cây : pham_hong_thai_do.json (vong.py nạp ; `doan` = cột đoán).
 - Đoán : lưng nhà, mặt tiền 80C, 102, 104, 106, bảy cột điện phía nam, phần bắc Tô Hiệu, Lê Lợi. Ảnh 7/2017 ; sai dọc phố tới 2 m.
+
+## Vòng 7 : quy hoạch Hồng Quang, Hoàng Hoa Thám, Đoàn Kết, Thanh Niên bắc, Trần Hưng Đạo đông
+- Lòng đường, hè, dải phân cách : `vong7_so_do.json`, `vong1_so_do.json`, `ghep.py` (SUA).
+- Dãy nhà : `quy_hoach.json` → `quy_hoach.mjs` → `v37/nha/{doan_ket,hong_quang,hoang_hoa_tham,thanh_nien_bac,tran_hung_dao_dong}.json` (mã DK_, HQ_, HT_, TB_, TX_). Chạy sau le_loi, trước nan_pho.
+- Khối lớn, rào, cổng, sân : `v37/cong_trinh/quy_hoach.js` + dữ liệu `quy_hoach_so_do.js` (DON = dải bỏ khối thô).
+- Chưa có mặt tiền vẽ. Đoán : mặt sau, nhà ga cuối Hồng Quang, ao cạnh Thanh Niên bắc.
+
+## « Đi tới… » (`v37/di_toi.js`)
+Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/nha/*.json` ; số không có thì ước chừng theo hai nhà gần nhất. Nơi quen : mảng NOI.
