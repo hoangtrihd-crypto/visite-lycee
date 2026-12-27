@@ -322,9 +322,11 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 ## Phạm Ngũ Lão, Ngã Sáu, đầu Mạc Thị Bưởi và Ngân Sơn (27/12/2026)
 - `quy_hoach.json` : mã PN_ (Phạm Ngũ Lão), MT_ (Mạc Thị Bưởi), NG_ (Ngân Sơn), NS_ (nhà góc Ngã Sáu, có `cong` : f = mặt tiền trái → phải nhìn từ ngoài phố, s = hai góc sau, toạ độ map). Sinh từ `lam_nha_pn.py` trong kho đo.
 - `vong8_so_do.json` : tim, bó vỉa, cây, cột (sinh từ `lam_vong8.py` trong kho đo). Bó vỉa Ngã Sáu nằm trong `san[1]` của `vong5_so_do.json`, đã sửa lại 5 đến 8 m ở phía nam và đông vì lần trước chưa trừ độ ngả của mái.
-- `quy_hoach_so_do.js` khóa NL : khu cơ quan, rào tôn phía bắc. `v37/cong_trinh/pham_ngu_lao.js` : tượng đảo giữa, tranh cổ động, bảng tin, băng rôn, biển lớn.
+- `quy_hoach_so_do.js` khóa NL : khu cơ quan. `v37/cong_trinh/pham_ngu_lao.js` : tượng đảo giữa, tranh cổ động, bảng tin, băng rôn, biển lớn.
 - `ho_chi_minh_tay.mjs` : cuối dãy lùi 4,5 m về phía đông (giao hai hướng nhìn).
 - Đoán : mặt sau, chiều cao tượng, cột Mạc Thị Bưởi, chiều sâu nhà quán cà phê góc Nguyễn Trãi. Nguyễn Trãi gần Ngã Sáu chỉ có ảnh Khí Linh nên chưa làm nhà.
+- Dãy phía bắc từ d 13985 tới 24750 đã bị phá ngoài đời : dựng lại theo ảnh 6/2019 (yêu cầu của chủ dự án), thay cho rào tôn. 31 nhà PN_E79 tới PN_E109, cổng Công ty Sứ, MediaMart, Điện máy Xanh nằm trong `pham_ngu_lao.js` (DO, XANH, CONG). Cây đoạn này đo trên ảnh 2019. Đoán : chiều sâu nhà, mặt sau, phần trong sân công ty.
+- Cờ « = » trong `doc.txt` của `chieu_cao.py` : giữ nguyên chiều cao đo được, không chỉnh. PN_W90 đã bỏ vì là ngõ, các mã khác không đổi số.
 
 ## Đường Bạch Đằng (27/12/2026)
 - `quy_hoach.json` : mã BD_ (105 nhà dãy bắc, d từ Thanh Niên về Thống Nhất, 1128 m) ; `vong9_so_do.json` : lòng đường, hè, cây, cột đèn, vạch sơn, dải cỏ bờ hồ (thay đoạn Bạch Đằng của vòng 3).
