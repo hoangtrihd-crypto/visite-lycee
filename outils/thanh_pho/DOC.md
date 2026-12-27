@@ -342,6 +342,7 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 - Các phố trong quy_hoach.json : `python3 chieu_cao.py <doc.txt> --ghi` đổi số đọc thành trường `cao` (sàn tầng là mép ban công, gần máy ảnh hơn mặt tường, nên có hiệu chỉnh). doc.txt và dãy ảnh có thước nằm trong kho đo riêng (chieu_cao/). Phải chạy lại mỗi khi sinh lại quy_hoach.json.
 - Hai Bà Trưng : hai_ba_trung/cao.json ; nhà có ảnh dùng cùng số trong cg_nha.py (`cao`), đổi thì chạy chatgpt.py rồi dat_cg.py.
 - Tầng bị cây, dây điện che : tang.mjs tính theo loại nhà.
+- Hai nhà cạnh nhau không bao giờ có sàn hay mái bằng nhau : `soLe` (tang.mjs) dời ít nhất 12 cm, trong phạm vi 15 % của số đo ; day_pho.mjs gọi cho mọi phố, riêng Hai Bà Trưng chạy `node tang.mjs ../../v37` sau dat_cg.py. Phố ngoài quy_hoach.json (số đọc bằng mắt) còn thêm ± 4 % mỗi tầng.
 - Ảnh GPT sai tỉ lệ trên 12 % so với số đo : chatgpt.py (ban_do, keo) giữ cỡ cửa và biển, chỉ co giãn các dải tường trơn ; không đủ tường trơn mới kéo cả tầng.
 - Tờ ảnh được gọi bằng `?v=<mã nội dung>` : trình duyệt không ghép nhầm tờ cũ với toạ độ mới.
 

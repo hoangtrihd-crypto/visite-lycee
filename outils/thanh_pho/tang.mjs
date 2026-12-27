@@ -14,7 +14,27 @@ export function caoTheoLoai(ds, ma) {   // ds : các nhà theo thứ tự dọc 
     truoc = N.cao[0];
   }
 }
+// Hai nhà cạnh nhau không được có sàn hay mái bằng nhau (nhìn thẳng tắp, không tự nhiên) : lệch ít nhất 12 cm, trong phạm vi sai số 20 %. uoc : số đo bằng mắt, thêm sai khác ± 4 % cho mỗi tầng.
+// Biển và mái che đặt theo cao độ (bia, bam, t1.mai) dời theo sàn.  Chạy lại trên kết quả của chính nó thì không đổi gì.
+export function soLe(ds, ma, uoc) {
+  let F0 = null, sua = 0; for (const N of ds) {
+    const c0 = N.cao, c = [...c0], R = hat('le' + ma(N)), cong = q => q.reduce((o, v) => [...o, o.at(-1) + v], [0]);
+    const thap = 2.35 + Math.min(1.5, N.t1?.bien?.cao || 0), bien_ = i => i ? [Math.max(2.3, c0[i] * .85), c0[i] * 1.15] : [Math.max(Math.min(c0[0], thap), c0[0] * .85), c0[0] * 1.15];
+    if (uoc) c.forEach((v, i) => { const [a, b] = bien_(i); c[i] = tron(Math.min(b, Math.max(a, v * (.96 + .08 * R())))); });
+    if (F0) for (let i = 0; i < Math.min(c.length, F0.length - 1); i++) {
+      const lech = () => cong(c)[i + 1] - F0[i + 1]; if (Math.abs(lech()) >= .12) continue;
+      const k = tron(.15 + .15 * R()), [a, b] = bien_(i), x = lech(), z = c[i], ch = (x || R() - .5) < 0 ? -1 : 1;
+      for (const h of [ch, -ch]) { c[i] = tron(z - x + h * k); if (c[i] >= a && c[i] <= b) break; c[i] = z; }
+    }
+    const A = cong(c0), B = cong(c), doi = z => { if (z <= 0) return z; for (let i = 1; i < A.length; i++) if (z <= A[i]) return +(B[i - 1] + (z - A[i - 1]) * (B[i] - B[i - 1]) / (A[i] - A[i - 1])).toFixed(3); return +(z + B.at(-1) - A.at(-1)).toFixed(3); };
+    if (c.some((v, i) => v !== c0[i])) {
+      sua++; N.cao = c; for (const e of N.bia || []) e.z = e.z.map(doi); for (const e of N.bam || []) e.z = doi(e.z); if (N.t1?.mai?.z) N.t1.mai.z = doi(N.t1.mai.z);
+    }
+    F0 = B;
+  }
+  return sua;
+}
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const f = process.argv[2] + '/nha/hai_ba_trung.json', s = readFileSync(f, 'utf8'), J = JSON.parse(s), n = J.nha.filter(N => !N.cao).length; caoTheoLoai(J.nha, N => 'HBT' + (N.ma || N.so));
-  writeFileSync(f, s.slice(0, s.indexOf('"nha":[') + 8) + J.nha.map(N => JSON.stringify(N)).join(',\n') + '\n]}\n'); console.log('Hai Bà Trưng :', n, 'nhà có chiều cao mới');
+  const f = process.argv[2] + '/nha/hai_ba_trung.json', s = readFileSync(f, 'utf8'), J = JSON.parse(s), n = J.nha.filter(N => !N.cao).length; const ma = N => 'HBT' + (N.ma || N.so); caoTheoLoai(J.nha, ma); const le = soLe(J.nha, ma);
+  writeFileSync(f, s.slice(0, s.indexOf('"nha":[') + 8) + J.nha.map(N => JSON.stringify(N)).join(',\n') + '\n]}\n'); console.log('Hai Bà Trưng :', n, 'nhà có chiều cao mới,', le, 'nhà chỉnh cho khác nhà bên cạnh');
 }

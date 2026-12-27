@@ -2,7 +2,7 @@
 // const { mau, bc, …, dung } = await dayPho(V) ; dung({ ten, tep, dau, TRUC, CACH, NHA, VIA })
 // TRUC : tim đường ; CACH : tim đường → mặt tiền (đơn vị map), một số hoặc hàm (d, bên), xem matCat ; dau : chữ đầu của mã nhà ; NHA : [bên, mã hoặc số nhà, vách đầu, vách cuối, sâu (m), thông số] ; VIA : { bên: [[từ, đến], …] }
 // Bên : W hoặc B = bên trái khi đi theo chiều TRUC, E hoặc N = bên phải.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import { caoTheoLoai } from './tang.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import { caoTheoLoai, soLe } from './tang.mjs';
 const GOC_NHA = existsSync(new URL('./goc_nha.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./goc_nha.json', import.meta.url), 'utf8')) : {};   // nhà góc phố đẩy khỏi đường ngang (goc_nha.py)
 const M = 39.37, phia = { W: 1, B: 1, E: -1, N: -1 }, tron = q => q.map(v => +v.toFixed(1));
 const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
@@ -40,7 +40,7 @@ export async function dayPho(V) {
       const A = diem(d0, cach(d0 + 1, ben), ben), B = diem(d1, cach(d1 - 1, ben), ben), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], v = [-u[1] * phia[ben] * sau * M, u[0] * phia[ben] * sau * M], P = [A, B, [B[0] + v[0], B[1] + v[1]], [A[0] + v[0], A[1] + v[1]]].map(tron); if (phia[ben] < 0) P.reverse();
       const so = /^\d/.test(ten) ? ten : null; N.ma = so ? dau + so : ten; N.rong = +(l / M).toFixed(2); return { p: P, h: 400, g: 0, m: 'xam', w: N.mau, ma: N.ma, ...(so ? { so, mt: [...tron(A), ...tron(B)] } : {}), ph: 1, N };
     });
-    for (const k of [1, -1]) caoTheoLoai(NHA.map((e, i) => [e, da[i].N]).filter(([e]) => phia[e[0]] === k).sort((x, y) => x[0][2] - y[0][2]).map(q => q[1]), N => dau + N.ma);
+    for (const k of [1, -1]) { const Q = NHA.map((e, i) => [e, da[i].N]).filter(([e]) => phia[e[0]] === k).sort((x, y) => x[0][2] - y[0][2]).map(q => q[1]), ma = N => dau + N.ma; caoTheoLoai(Q, ma); soLe(Q, ma, !/quy_hoach/.test(process.argv[1])); }   // quy_hoach : đã đo trên ảnh từng nhà
     const he = []; for (const ben of Object.keys(VIA)) for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, cach(e, ben) + 14, ben), diem(d, cach(d, ben) + 14, ben)]; if (phia[ben] < 0) q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
     H[dau] = [D.he.length, he.length]; D.he.push(...he);
     for (const e of da) for (const f of D.da) { if (e.f) continue; let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
