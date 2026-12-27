@@ -4,6 +4,12 @@ import { luoiNha, moKhoi } from '../nha/nha.js';
 import { HE } from '../via_he.js';
 import { dungCu } from './nha_tho.js';
 const M = 39.37;
+// bỏ các khối nhà thô có quá một phần tám diện tích nằm trong những đa giác K (toạ độ map)
+export function boKhoiTho(J, K) {
+  const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
+  const X = K.flat().map(p => p[0]), Y = K.flat().map(p => p[1]), h = [Math.min(...X) - 900, Math.max(...X) + 900, Math.min(...Y) - 900, Math.max(...Y) + 900];
+  for (const o of Object.values(J.cells)) o.k = o.k.filter(([x, y, w, s, a]) => { if (x < h[0] || x > h[1] || y < h[2] || y > h[3]) return true; let n = 0; const c = Math.cos(a), k = Math.sin(a); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const p = ((i + .5) / 8 - .5) * w, q = ((j + .5) / 8 - .5) * s; if (K.some(e => trong(x + p * c - q * k, y + p * k + q * c, e))) n++; } return n < 8; });
+}
 export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] }) {
   let b, D; const chu = [];
   const mo = () => { b = moKhoi(sang); D = dungCu(b); return [b, D]; }, dong = ten => { chu.push(...b.chu); const m = luoiNha(b.xong(), vN); m.name = ten; them(m); };
@@ -28,7 +34,7 @@ export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] })
         b.mat([0, z1, -sauH], [0, z1, 0], [0, z, 0], [0, z, -sauH], m); b.mat([w, z, -sauH], [w, z, 0], [w, z1, 0], [w, z1, -sauH], m);
         bong(z + .01, gachSan, 0, w, -sauH, 0); b.mat([0, z1 - .14, -sauH], [w, z1 - .14, -sauH], [w, z1 - .14, .08], [0, z1 - .14, .08], son('#d8d2c2'), null, .7); b.hop(0, w, z1 - .42, z1, -.12, .1, vien, '');
         for (let i = 0; i <= n; i++) { const x = Math.min(w - .18, Math.max(.18, c * i)); b.hop(x - .18, x + .18, z, z1 - .4, -.32, .04, cot, 'dt'); }
-        if (f || z0) { if (lc === 'dac') b.hop(0, w, z, z + .85, -.12, 0, mLc, ''); else { b.tam(0, w, z + .05, z + .92, -.05, [lc, mLc[1]]); b.hop(0, w, z + .9, z + .98, -.1, .02, mLc, ''); } }
+        if (f || z0) { if (lc === 'dac') b.hop(0, w, z, z + .85, -.12, 0, mLc, ''); else { if (lc === 'song') { const q = Math.round(w / .16); for (let i = 1; i < q; i++) b.hop(w * i / q - .015, w * i / q + .015, z + .05, z + .92, -.065, -.035, mLc, 'td'); b.hop(0, w, z + .08, z + .12, -.07, -.03, mLc, ''); } else b.tam(0, w, z + .05, z + .92, -.05, [lc, mLc[1]]); b.hop(0, w, z + .9, z + .98, -.1, .02, mLc, ''); } }
       }
       z = z1;
     }); return z;

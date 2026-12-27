@@ -312,3 +312,9 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 - Phần bị cây hoặc bạt che, ChatGPT đoán : 90, 88, 80, 78, 76, 48, 40, 36, 34, 30, 22, 20, 16, 12, HĐ12, HĐ16, HĐ20, HĐ22, HĐ24, HĐ25.
 - Tầng trên cùng lặp lại tầng dưới (ảnh khảo sát không thấy) : 106, 104, 102, 100, 94, 92, HĐ23, 32, 24, 4C. Số tầng đổi theo ảnh : 110, 108, 86, 84, 72, 74, HĐ17 bớt một, 8 thêm một.
 - Chưa có ảnh khảo sát dùng được : 44, 30A, 18, 95, 51.
+
+## Trần Hưng Đạo giao Thanh Niên (Thống Nhất), 27/12/2026
+- `v37/cong_trinh/thong_nhat.js` : 28 nhà, rào, cổng, cây dựng riêng bằng toạ độ map ; bỏ nhà tạm THD_KTX, THD_KTX2, THD_CQ5 lúc chạy (bảng `tran_hung_dao.mjs` giữ nguyên).
+- `quy_hoach_so_do.js` : bỏ tay 7 nhà và 1 rào Thanh Niên phía tây bùng binh ; chạy lại `lam_khoi.py` thì phải bỏ lại.
+- `cong_cu.js` : thêm `boKhoiTho(J, đa giác)` và lan can `lc: 'song'` (song thật). Hình `sat`, `sat_hoa` phải kèm uv khi chân rào cao hơn mặt đất, nếu không sẽ thành tấm đặc.
+- Đoán : mặt trong sân của nhà mái đỏ và biệt thự trắng, mặt sau, nhà năm tầng phía bắc hội trường.
