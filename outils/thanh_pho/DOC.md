@@ -336,3 +336,14 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 ## Ảnh mặt tiền Luna 5.6 (27/12/2026)
 - Lệnh cho ChatGPT : hình chiếu thẳng góc, bỏ hẳn ban công (sàn, gầm, thành, lan can), chỉ để một đường chỉ ở cao độ sàn, ghi rõ số tầng, lan can ở file riêng. Ban công dựng 3D.
 - Hai Bà Trưng 37, 49, 85, 101 (101 có 3 tầng). Số 85 : ảnh vẽ thiếu một hàng cửa sổ, tầng 3 lặp lại tầng 2.
+
+## Chiều cao tầng (27/12/2026)
+- Không dùng một chiều cao chung cho cả phố : mỗi nhà đo riêng trên dãy ảnh đã nắn (thước mét), sai số chấp nhận 20 %. Không chặn ngang bằng min, max (cả dãy sẽ bằng chằn chặn) ; quá cao thì giảm dần.
+- Các phố trong quy_hoach.json : `python3 chieu_cao.py <doc.txt> --ghi` đổi số đọc thành trường `cao` (sàn tầng là mép ban công, gần máy ảnh hơn mặt tường, nên có hiệu chỉnh). doc.txt và dãy ảnh có thước nằm trong kho đo riêng (chieu_cao/). Phải chạy lại mỗi khi sinh lại quy_hoach.json.
+- Hai Bà Trưng : hai_ba_trung/cao.json ; nhà có ảnh dùng cùng số trong cg_nha.py (`cao`), đổi thì chạy chatgpt.py rồi dat_cg.py.
+- Tầng bị cây, dây điện che : tang.mjs tính theo loại nhà.
+- Ảnh GPT sai tỉ lệ trên 12 % so với số đo : chatgpt.py (ban_do, keo) giữ cỡ cửa và biển, chỉ co giãn các dải tường trơn ; không đủ tường trơn mới kéo cả tầng.
+- Tờ ảnh được gọi bằng `?v=<mã nội dung>` : trình duyệt không ghép nhầm tờ cũ với toạ độ mới.
+
+## Đầu Hai Bà Trưng, chỗ giao Canh Nông
+Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, HBT_DAO) chia hai làn, cột điện nằm trên dải. Đo ở hai điểm chụp 2019 cách Canh Nông 12 m và 22 m ; mũi bắc của dải và đoạn thu hẹp ở miệng Đoàn Thị Điểm là đoán.

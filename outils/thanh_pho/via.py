@@ -57,6 +57,7 @@ for ten,c,mat in doc_goc():
 road,walk=map(loc,THL.sua(road,walk,DLP.VUNG))   # Trần Hưng Đạo : bó vỉa và miệng phố ngang đo trên ảnh
 road=loc(shapely.union_all([road.difference(DLP.VUNG),DLP.DUONG])); walk=loc(walk.union(DLP.VUNG))   # quảng trường Độc Lập giữ đúng hình đo
 # vòng xoay, dải phân cách : lỗ nhỏ của mặt đường cũng có gờ
+road=road.difference(NP_.hbt_dao()); walk=walk.union(NP_.hbt_dao())   # dải phân cách đầu Hai Bà Trưng
 he0=walk.difference(road); he=shapely.union_all([p for p in he0.geoms if p.area>4000 and p.buffer(-14).area>500])
 he=he.buffer(-6,join_style='round',quad_segs=4).buffer(6,quad_segs=4)
 bien=box(*J['bien']); via=[]; shapely.prepare(he)
@@ -68,7 +69,7 @@ for l in getattr(L,'geoms',[L]):
     w=np.hypot(*(b-a)); n=np.array([a[1]-b[1],b[0]-a[0]])/max(w,1e-6)*6; phieu+=w*(int(he.contains(Point((a+b)/2+n)))-int(he.contains(Point((a+b)/2-n))))
   if phieu<0: c=c[::-1]
   via.append(c)
-CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),*V1.co()]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
+CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),*V1.co(),NP_.hbt_dao().buffer(-.18*39.37,quad_segs=4)]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
 V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI_MUI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
 manh=lambda g:[shapely.get_coordinates(q) for q in getattr(g,'geoms',[g]) if q.length>60]; V_=[]
 for c in via:

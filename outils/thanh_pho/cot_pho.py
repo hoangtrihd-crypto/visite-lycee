@@ -69,7 +69,7 @@ NHA=[]      # (mét dọc phố, bên, cách tim đường, giữa mặt tiền)
 for e in KD:
   if e.get('so') and not e.get('ma') and e.get('mt'):
     ax,ay,bx,by=e['mt']; X=np.array([(ax+bx)/2,(ay+by)/2]); l=HT.project(Point(X)); c,d=HT.interpolate(l),HT.interpolate(l+30); NHA.append((l/M,1 if (d.x-c.x)*(X[1]-c.y)-(d.y-c.y)*(X[0]-c.x)>0 else -1,HT.distance(Point(X)),X,np.hypot(bx-ax,by-ay)))
-H=[cot_hbt(*e) for e in(('cot_vuong',1035,'đông',{'hop':3},'góc Đoàn Thị Điểm'),('cot_vuong',2450,'tây',{'hop':4},'ngõ cạnh số 85'),('cot_tron',4365,'tây',{'hop':5},'trước số 57, có đèn'),('cot_tron',5785,'đông',{'hop':3},'trước số 72'),('cot_vuong',6920,'đông',{'hop':4},'giữa số 64 và 62'),('cot_vuong',7830,'đông',{'hop':3},'góc Chợ Con'),
+H=[cot_hbt(*e) for e in(('cot_vuong',850,'đông',{'hop':4},'trên dải phân cách, nhiều hộp công tơ',.65),('cot_vuong',2450,'tây',{'hop':4},'ngõ cạnh số 85'),('cot_tron',4365,'tây',{'hop':5},'trước số 57, có đèn'),('cot_tron',5785,'đông',{'hop':3},'trước số 72'),('cot_vuong',6920,'đông',{'hop':4},'giữa số 64 và 62'),('cot_vuong',7830,'đông',{'hop':3},'góc Chợ Con'),
 ('cot_goc',9185,'tây',None,'góc Phạm Hồng Thái, nhiều hộp và cáp'),('cot_tron',10806,'tây',{'hop':4},'cạnh chùa Thiên Phúc'),('cot_vuong',11995,'tây',{'hop':4},'có đèn'),('cot_tron',13060,'đông',{'hop':2},'cột mảnh, hơi nghiêng'),('cot_tron',13314,'tây',{'hop':4},''),('cot_tron',14700,'tây',{'hop':4},'góc Trần Hưng Đạo, có đèn'))]
 day(*H,'ha'); day(*H[6:],'cap')
 for e in(('bien_pho',7985,'tây',None,'biển « Phố Hai Bà Trưng »'),('bien_di_bo',4440,'đông',None,'góc Thi Sách'),('bien_di_bo',14600,'tây',None,''),('bien_nguoc',7490,'tây',None,'gần Chợ Con'),('bien_nguoc',9150,'tây',None,'góc Phạm Hồng Thái')): cot_hbt(*e,3.05,'khá chắc',1)
@@ -133,10 +133,12 @@ def hbt_son(m,s0,s1,a,b):
   for s,o in((s0,a),(s1,a),(s1,b),(s0,b)):
     c,d=HT.interpolate(s),HT.interpolate(s+30); u=np.array([d.x-c.x,d.y-c.y]); u/=np.hypot(*u); X=np.array([c.x-u[1]*o*M,c.y+u[0]*o*M]); Q+=[round(float(X[0]+NP_.dich_hbt(*X)),1),round(float(X[1]),1)]
   SON[m].append(Q)
-HNGA=[(-200,300),(1350,1800),(4180,4580),(7560,8180),(8830,9260),(14640,16000)]; HQUA=[4125,7500,8240,8790,9300,14600]
+HNGA=[(-200,960),(1350,1800),(4180,4580),(7560,8180),(8830,9260),(14640,16000)]; HQUA=[4125,7500,8240,8790,9300,14600]
 for s in HQUA:
   o=-2.3
   while o+.4<2.4: hbt_son('t',s-45,s+45,o,o+.4); o+=.92
+o=-3.8      # vạch sang đường đầu Canh Nông, qua cả hai làn
+while o+.4<6.6: hbt_son('t',335,435,o,o+.4); o+=.92
 s=360
 while s<14560:
   if not any(a-60<s<b for a,b in HNGA) and not any(abs(s+30-c)<130 for c in HQUA): hbt_son('v',s,s+60,-.06,.06)

@@ -29,9 +29,16 @@ MAT={
  'dl':[(-17622,2.75,2.75,4.75,5.5),(-11600,2.8,2.8,4.8,5.4),(-11300,2.8,2.8,6.2,5.3),(-10417,2.9,2.9,6.2,5.2)],
  'ts':[(-5991,2.95,2.95,4.95,4.65),(-2500,2.95,2.95,4.95,4.65)],                # lòng 5,9, hè 2,0 và 1,7 : đo ở đầu Hai Bà Trưng (2019)
  'dtd':[(-2500,2.4,2.4,3.6,3.6),(-1900,2.0,2.0,3.2,3.2),(800,2.0,2.0,3.2,3.2)],          # ĐOÁN
- 'hbt':[(-2300,2.64,2.64,4.4,4.7),(-740,2.64,2.64,4.55,5.0),(60,2.64,2.64,5.4,5.2),(560,2.64,2.64,5.9,5.3),(2300,2.64,2.64,6.2,5.3)],   # đo 36 điểm chụp 2019 (cach trong o_pho/hai_ba_trung.json)
+ 'hbt':[(-2300,2.64,2.64,4.4,4.7),(-740,2.64,2.64,4.55,5.0),(60,2.64,2.64,5.4,5.2),(476,2.64,2.64,5.8,5.3),(900,3.0,5.5,5.7,6.9),(1364,3.3,5.9,5.9,7.4),(1816,4.04,6.75,6.4,9.3),(2300,4.04,6.75,6.4,9.3)],   # đo 36 điểm chụp 2019 (cach trong o_pho/hai_ba_trung.json)
 }
 # góc phố bo tròn : (ngã tư), bán kính mét theo góc ; QT x NVT/CN phía nam đo (goc_do.json), còn lại ĐOÁN 2 m
+# đầu bắc Hai Bà Trưng : lòng đường rộng gấp đôi, dải phân cách trồng cây chia hai làn (tim cũ, mét dọc từ Canh Nông x mét về đông ; đo trên ảnh 2019 ở hai điểm chụp cách Canh Nông 12 m và 22 m)
+def hbt_diem(d,o):
+  y=2276-d; dx,dy=147,1545; l=math.hypot(dx,dy); return I(y,HBTX)+o*M*dy/l,y-o*M*dx/l
+HBT_DAO=[(455,915),(.98,2.45)]      # dọc phố (đơn vị map), ngang (mét)
+def hbt_dao():
+  from shapely.geometry import LineString
+  (a,b),(p,q)=HBT_DAO; r=(q-p)/2*M; return LineString([hbt_diem(a+r,(p+q)/2),hbt_diem(b-r,(p+q)/2)]).buffer(r,quad_segs=6)
 GOC=[((-9003,2470),dict(SW=1.5,SE=4.6,NW=2,NE=2)),((-5607,2207),2),((-5648,731),2),((-5971,-2124),2),((-4456,-2227),2),((-6379,-5686),2),((-6502,-6685),2),((-4819,-3956),2),((-2500,-2270),2),((-4239,2036),2),((-14442,2848),2),((-16545,2996),2)]
 # Nguyễn Văn Tố, Canh Nông : bề rộng đo lại 26/12/2026, theo quãng đường dọc tim (nvt_cn.json) → theo x
 NC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'nvt_cn.json')))

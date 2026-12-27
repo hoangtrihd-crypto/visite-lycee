@@ -1,7 +1,7 @@
 """Mặt tiền do ChatGPT (ImageGen) vẽ lại theo ảnh đường phố, anh LE để trong Dropbox Jeu_web/anh_chatgpt → v37/nha/anh2.webp, anh2.js (tờ ảnh thứ hai, có chỗ trong suốt).
 python3 chatgpt.py <v37/nha/> [xem.png]      ảnh nguồn đã cắt lề nằm sẵn trong tu_lieu_cg/ ; thêm ảnh mới : python3 chatgpt.py nhap <thư mục anh_chatgpt> tên_file=mã …
 Mỗi mặt tiền cắt theo tầng ; ghép sẵn mép sàn + lan can thành một tấm cho mặt trước ban công."""
-import sys,os,json,math,numpy as np
+import hashlib,sys,os,json,math,numpy as np
 from PIL import Image
 from scipy import ndimage as N
 KHO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg')
@@ -55,13 +55,26 @@ KINH_TRONG={'TNH_lc':150,'TSD_lc':150,'TTK_lc':232,'C24A_lc':238,'M77_lc':200,'Q
 def soi_kinh(I,n): a=np.asarray(I).copy(); a[:,:,3]=np.where(a[:,:,:3].min(-1)>n,0,a[:,:,3]); return Image.fromarray(a)
 from sua_chu import sua_chu
 def hang(H,i): n=len(H['cao']); c=H['cat']; return H['hang'][i] if 'hang' in H else (c[n-i],c[n-i+1])   # hàng điểm ảnh [trên, dưới] của tầng i (0 = trệt) ; hang : ghi riêng từng tầng khi ảnh thiếu hoặc thừa tầng
-def tach_bien(ma,H,I,GOC):   # biển, bạt vẽ trên ảnh : cắt ra thành tấm riêng để dựng khối, chỗ cũ trên tường tô màu tường (có ảnh nhà trống _trong thì dùng ảnh đó)
+def ban_do(J,W,m,P):   # hàng điểm ảnh của một tầng → hàng trên tấm dán cao m mét. Ảnh vẽ sai tỉ lệ trên 12 % : giữ cỡ cửa, biển, chỉ co hoặc giãn các dải tường trơn ; hết tường trơn mới kéo cả tấm
+  h=J.height; r=m*P/(h*W/J.width); u=np.full(h,1.)
+  if not .88<=r<=1.12:
+    a=np.asarray(J.convert('L').resize((160,h),Image.BOX)).astype(float); e=np.abs(np.diff(a,axis=1)).mean(1)+np.abs(np.diff(a,axis=0,prepend=a[:1])).mean(1); t=N.uniform_filter1d(e,max(3,h//150))<2.6
+    t=N.binary_opening(t,iterations=max(2,h//120)); p=t.sum(); q=(1.06 if r>1 else .94)   # q : phần còn lại được kéo nhẹ
+    if p: v=float(np.clip((r*h-(h-p)*q)/p,.3,2.6)); u[t]=v; u[~t]=max(.1,(r*h-p*v)/max(1,h-p))
+  y=np.concatenate([[0],np.cumsum(u)]); return y/y[-1]
+def keo(J,W,Y,cao):   # dán theo ban_do : từng dải co giãn đều một
+  h=J.height; d=np.diff(Y); c=[0]+[i for i in range(1,h) if abs(d[i]-d[i-1])>1e-9]+[h]; T=Image.new('RGBA',(W,cao))
+  for a,b in zip(c,c[1:]):
+    y0,y1=round(Y[a]*cao),round(Y[b]*cao)
+    if y1>y0: T.paste(J.resize((W,y1-y0),Image.LANCZOS,box=(0,a,J.width,b)),(0,y0))
+  return T
+def tach_bien(ma,H,I,GOC,BD):   # biển, bạt vẽ trên ảnh : cắt ra thành tấm riêng để dựng khối, chỗ cũ trên tường tô màu tường (có ảnh nhà trống _trong thì dùng ảnh đó)
   BB={}; c=H['cat']; cao=H['cao']; n=len(cao); P=1.4*H.get('dpm',DPM); W=I.width; x0=H.get('cat_x',(0,))[0]; k='cg_'+ma
   def z(y):   # hàng điểm ảnh → độ cao trên nền nhà (m)
     q=0
     for i in range(n):
       b,a=hang(H,i)
-      if y>=b or i==n-1: return q+(a-y)/(a-b)*cao[i]
+      if y>=b or i==n-1: Y=BD[i]; return q+((1-float(np.interp(y-b,np.arange(len(Y)),Y)))*cao[i] if b<=y<=a else (a-y)/(a-b)*cao[i])
       q+=cao[i]
   sx=lambda x:round((x-x0)/W*H['rong'],3); tb=lambda J:'#%02x%02x%02x'%tuple(np.median(np.asarray(J.convert('RGB')).reshape(-1,3),0).astype(int))
   def luu(t,J,w,h): E[t]=J.resize((max(8,round(w*P)),max(8,round(h*P))),Image.LANCZOS)
@@ -88,12 +101,12 @@ CHU_TUONG={'TQT','TBNB','TNDU','TRG','TKG','TDD','TKXL','TQU','TSP','P14','P6','
 for ma,H in NHA.items():
   I=mo(ma+'_tuong'); I=sua_chu(ma,I) if ma in CHU_TUONG else I
   if 'cat_x' in H: I=I.crop((H['cat_x'][0],0,H['cat_x'][1],I.height))
-  GOC=sua_chu(ma,mo(ma+'_tuong')); I,BB=tach_bien(ma,H,I,GOC); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
+  GOC=sua_chu(ma,mo(ma+'_tuong')); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); g=Image.new('RGBA',I.size,H['mau']); g.alpha_composite(GOC.crop((H.get('cat_x',(0,))[0],0,H.get('cat_x',(0,0))[0]+I.width,I.height))); BD=[ban_do(cat(g,*hang(H,i)),W,H['cao'][i],P) for i in range(n)]; I,BB=tach_bien(ma,H,I,GOC,BD); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
   if 'lcm' in H: f,hl,g,hd=H['lcm']; E[k+'_dinh']=ghep(W,round((hl+hd)*DPM),(mo(f),0,0,W,round(hl*DPM)),(mo(g),0,round(hl*DPM)-2,W,round(hd*DPM)))   # lan can trên sân thượng
   elif H['dinh']: E[k+'_dinh']=tam(c[0],c[1],H['dinh'])
   l=[]; nen=Image.new('RGBA',I.size,H['mau']); nen.alpha_composite(I)   # thân nhà : chỗ trong suốt lấy màu tường
   for i in range(n):
-    ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=tam(*hang(H,i),H['cao'][i],nen)
+    ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=keo(cat(nen,*hang(H,i)),W,BD[i],round(H['cao'][i]*P))
     if not i: continue
     B=H['l'][i-1]; t={'k':'tuong','anh':ten}
     if B: t.update(ra=B['ra'],vien=['son',B['vien']])
@@ -127,5 +140,5 @@ def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (
   ghi()
 xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
 js=lambda o:json.dumps(o,ensure_ascii=False)
-open(RA+'/anh2.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py : như anh.js, thêm số tờ ảnh ở cuối (1 = TO_ANH2[0]) ; TO_ANH2 : [file, rộng, cao]\nexport const TO_ANH2 = %s;\nexport const ANH2 = {\n%s\n};\n'%(js(TO),'\n'.join(f'  {k}: {js(v)},' for k,v in O.items())))
+open(RA+'/anh2.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py : như anh.js, thêm số tờ ảnh ở cuối (1 = TO_ANH2[0]) ; TO_ANH2 : [file?v=mã nội dung (trình duyệt không lấy nhầm tờ cũ), rộng, cao]\nexport const TO_ANH2 = %s;\nexport const ANH2 = {\n%s\n};\n'%(js([[f"{f}?v={hashlib.md5(open(RA+'/'+f,'rb').read()).hexdigest()[:8]}",w,h] for f,w,h in TO]),'\n'.join(f'  {k}: {js(v)},' for k,v in O.items())))
 open(RA+'/mau_cg.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py từ cg_nha.py : mẫu nhà theo ảnh ChatGPT\nexport const MAU_CG = {\n%s\n};\n'%'\n'.join(f'  {k}: {js(v)},' for k,v in MAU.items() if isinstance(v,list)))

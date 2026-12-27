@@ -143,7 +143,7 @@ def do_rong(l,w,r,them):
 V1.RONG=lambda l,w,r:do_rong(l,w,r,0)
 surf=shapely.union_all([do_rong(l,w,r,0) for l,w,r in rs]).intersection(zone)
 wk=shapely.union_all([do_rong(l,w,r,100 if r['c'] not in('residential','living_street','unclassified') else 45) for l,w,r in rs]).intersection(zone)
-surf=shapely.union_all([surf.difference(shapely.union_all([DLP.VUNG,V1.V])),DLP.DUONG,V1.long_duong(rs)]); wk=wk.difference(V1.NGO).union(DLP.VUNG).union(V1.V)      # hai chỗ giữ đúng hình đo : quảng trường Độc Lập, vòng 1 quanh trường
+surf=shapely.union_all([surf.difference(shapely.union_all([DLP.VUNG,V1.V])),DLP.DUONG,V1.long_duong(rs)]).difference(NP_.hbt_dao()); wk=wk.difference(V1.NGO).union(DLP.VUNG).union(V1.V)      # hai chỗ giữ đúng hình đo : quảng trường Độc Lập, vòng 1 quanh trường
 # ---- sông hồ khác
 w=[shapely.from_wkb(x) for x in pq.read_table(D+'water.parquet',columns=['geometry'])['geometry'].to_pylist()]
 w=[g for g in w if g.geom_type.endswith('Polygon') and g.area<.01]

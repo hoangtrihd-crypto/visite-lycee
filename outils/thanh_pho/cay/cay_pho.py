@@ -1,7 +1,7 @@
 """Bảng cây thật của từng phố, đọc trên ảnh khảo sát 25/12/2026 (Street View 6/2025 ; ảnh 360° của người dùng 2022 - 2024).
 python3 cay_pho.py <v37/tp/> <thư mục bảng>  →  tp/cay_pho.json (via.py đọc), bang_cay.csv, bang_cay.md
 Quang Trung : gốc cây tính từ điểm ảnh (mắt máy ảnh cao 2,5 m), sai khoảng 1 m, đầu phố tới 3 m. Trần Hưng Đạo : thd_do.json, sai khoảng 1 m."""
-import sys,re,json,math,csv,os
+import sys,re,json,math,csv,os,numpy as np
 from shapely.geometry import LineString,Point
 G=os.path.dirname(os.path.abspath(__file__))+'/..'; TP,RA=sys.argv[1:3]
 K=4353300.;kx=K*math.cos(math.radians(20.9418));th=math.radians(2.43)
@@ -32,7 +32,7 @@ H=[(B if b>0 else N,d,b*c if c else noi(MC['tim'],d)+b*(noi(MC['long'],d)+1),m,h
 H+=[*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,102,'sau hàng rào sắt') for d in(14000,14080,14170,14260)],*[(N,d,-12,'hoang_nam',9,2.2,D,'',2,107,'sau hàng rào sắt') for d in range(16100,17900,170)]]
 # Hai Bà Trưng (Street View 2019) : [bên, dọc phố từ đầu bắc, mẫu, cao, tán, độ thưa, chắc ?, ghi chú] ; hai cây ở góc Trần Hưng Đạo đã có trong bảng phố ấy
 sys.path.insert(0,G); import nan_pho as NP_; HO=json.load(open(G+'/o_pho/hai_ba_trung.json')); HB=LineString(HO['truc'][::-1]); HL=HB.length
-Q2=[('T',800,'sau',9,7,V,0,'thân sẫm, cong'),('T',2907,'cay_non',5,3.5,V,0,''),('T',6260,'bang',8,7,V,0,''),('T',6390,'bang',8,7,V,0,''),('T',7915,'bang',9,9,D,1,'hai thân, cạnh biển tên phố'),('T',8260,'bang',8.5,8,V,1,''),('T',8842,'cay_non',4,3,D,0,'cây nhỏ ở góc phố'),('T',9400,'bang',9,9,D,1,'góc Phạm Hồng Thái'),('T',9800,'bang',9,8,D,1,'tán che bạt cửa hàng'),('T',10348,'bang',10,9,D,1,'cây già, thân vặn, cạnh cổng chùa'),
+Q2=[('T',400,'sau',7,5,V,0,'góc Canh Nông'),('T',780,'sau',9,7,V,0,'thân sẫm, cong'),('Đ',440,'cay_non',3,2.2,V,1,'cây nhỏ trước nhà góc'),('Đ',1010,'cay_non',4.6,3.6,D,1,'xoài, tán tròn'),('Đ',560,'cay_non',1.5,1.5,D,1,'bụi trên dải phân cách'),('Đ',690,'cau_vua',1.9,1.7,D,1,'bụi lá dài trên dải phân cách'),('Đ',780,'cay_non',1.6,1.6,D,1,'bụi trên dải phân cách'),('T',2907,'cay_non',5,3.5,V,0,''),('T',6260,'bang',8,7,V,0,''),('T',6390,'bang',8,7,V,0,''),('T',7915,'bang',9,9,D,1,'hai thân, cạnh biển tên phố'),('T',8260,'bang',8.5,8,V,1,''),('T',8842,'cay_non',4,3,D,0,'cây nhỏ ở góc phố'),('T',9400,'bang',9,9,D,1,'góc Phạm Hồng Thái'),('T',9800,'bang',9,8,D,1,'tán che bạt cửa hàng'),('T',10348,'bang',10,9,D,1,'cây già, thân vặn, cạnh cổng chùa'),
 ('T',12850,'sau',9,7,V,0,''),('T',13030,'sau',9,7,V,0,'nhiều thân mảnh'),('T',13270,'sau',8,5,V,0,'sát cột điện'),
 ('Đ',3920,'sau',5.5,5,D,1,'lá kép to, tán thấp'),('Đ',4010,'sau',5.5,5,D,1,'lá kép to, tán thấp'),('Đ',6220,'bang',9,7,V,1,'thân nghiêng'),('Đ',6980,'sau',8,6,D,0,''),('Đ',7350,'sau',7.5,5,V,0,''),('Đ',8175,'sau',7,5.5,D,0,'lá dài, có thể là xoài'),('Đ',8680,'sau',9,8,D,0,'tán dày trên quán nước'),('Đ',8800,'bang',9,7,D,1,'thân nghiêng ra đường'),('Đ',10960,'bang',8,6,V,1,''),('Đ',13250,'sau',8,5,D,0,'thân nghiêng'),('Đ',13600,'bang_lang',9,7,V,0,'vỏ nhẵn, lá sáng'),('Đ',13850,'cay_non',5,3,T_,0,'')]
 Q2=[(b,HL-d,None,m,h,t,k,'',ch,2019,g) for b,d,m,h,t,k,ch,g in Q2]
@@ -53,6 +53,8 @@ for ph,ax,TAB,L,ma in(('Quang Trung',QT,Q,nha('quang_trung',0),'QT'),('Trần H�
     d=min(d,ax.length-1); c=ax.interpolate(d); e=ax.interpolate(min(ax.length,d+20)); a=ax.interpolate(max(0,d-20)); l=math.hypot(e.x-a.x,e.y-a.y); n=(-(e.y-a.y)/l,(e.x-a.x)/l); s=1 if b in 'TB' else -1
     w=(o if o not in(None,-1) else s*{'QT':6,'THD':7,'HBT':3.6}.get(ma) if ma in('QT','THD','HBT') else s*(noi(NC['bo']['bac' if s>0 else 'nam'],d)+.75))*39.37; x,y=c.x+n[0]*w,c.y+n[1]*w
     if o==-1: x,y={410:(-12880,-10290),470:(-12640,-10390),283:(-11780,-10470),402:(-11900,-10420)}[d]
+    if ma=='HBT' and y>880:      # đầu Canh Nông : lòng đường rộng, cây theo bó vỉa đo hoặc trên dải phân cách
+      k=(1.7 if 'dải phân cách' in gc else float(np.interp(y,*zip(*[(r[0],r[1 if s>0 else 2]) for r in NP_.MAT['hbt']])))+.7)*39.37; x,y=c.x+n[0]*(k if s>0 else -k),c.y+n[1]*(k if s>0 else -k); x-=NP_.dich_hbt(x,y) if 'dải phân cách' in gc else 0
     if ma=='HBT': x+=NP_.dich_hbt(x,y)
     J.append([round(x),round(y),m,cao,tan,{D:2,V:1,T_:0}[thua],0 if o in(None,-1) or ma=='THD' and 'rào' not in gc else 1]); la,lo=inv(x,y)
     R.append(dict(ma=f'{ma}-C{i:02d}',pho=ph,ben={'T':'tây','Đ':'đông','B':'bắc','N':'nam'}[b],truoc_nha=truoc(L,{'T':'W','Đ':'E'}.get(b,b),d),loai=TEN[m],chac=['chưa chắc','khá chắc','rõ'][ch],cao_m=cao,tan_m=tan,do_thua=thua,hoa=hoa or 'không thấy',cho='trong sân' if o not in(None,-1) and 'sân' in gc or 'rào' in gc and o else 'vỉa hè',vi_do=round(la,6),kinh_do=round(lo,6),anh=f'{anh:03d}',ghi_chu=gc))

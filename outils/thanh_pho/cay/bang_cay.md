@@ -250,9 +250,9 @@ sấu 15, hoa sữa 2, bàng 1, bằng lăng 1.
 | CNG-C18 | nam |  | sấu | khá chắc | 9 | 7 | dày | không thấy | vỉa hè |  |
 | CNG-C19 | bắc |  | sấu | chưa chắc | 8 | 6 | vừa | không thấy | vỉa hè |  |
 
-## Hai Bà Trưng : 25 cây
+## Hai Bà Trưng : 31 cây
 
-sấu 11, bàng 10, chưa rõ (cây non) 3, bằng lăng 1.
+sấu 12, bàng 10, chưa rõ (cây non) 7, bằng lăng 1, cau vua 1.
 
 | Mã | Bên | Trước nhà | Loài | Chắc ? | Cao (m) | Tán (m) | Độ thưa | Hoa | Chỗ | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -280,4 +280,10 @@ sấu 11, bàng 10, chưa rõ (cây non) 3, bằng lăng 1.
 | HBT-C22 | đông |  | sấu | khá chắc | 5.5 | 5 | dày | không thấy | vỉa hè | lá kép to, tán thấp |
 | HBT-C23 | đông |  | sấu | khá chắc | 5.5 | 5 | dày | không thấy | vỉa hè | lá kép to, tán thấp |
 | HBT-C24 | tây | 77 | chưa rõ (cây non) | chưa chắc | 5 | 3.5 | vừa | không thấy | vỉa hè |  |
-| HBT-C25 | tây | HT1 | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè | thân sẫm, cong |
+| HBT-C25 | đông | HĐ3 | chưa rõ (cây non) | khá chắc | 4.6 | 3.6 | dày | không thấy | vỉa hè | xoài, tán tròn |
+| HBT-C26 | tây | HT1 | sấu | chưa chắc | 9 | 7 | vừa | không thấy | vỉa hè | thân sẫm, cong |
+| HBT-C27 | đông | HĐ3 | chưa rõ (cây non) | khá chắc | 1.6 | 1.6 | dày | không thấy | vỉa hè | bụi trên dải phân cách |
+| HBT-C28 | đông |  | cau vua | khá chắc | 1.9 | 1.7 | dày | không thấy | vỉa hè | bụi lá dài trên dải phân cách |
+| HBT-C29 | đông |  | chưa rõ (cây non) | khá chắc | 1.5 | 1.5 | dày | không thấy | vỉa hè | bụi trên dải phân cách |
+| HBT-C30 | đông |  | chưa rõ (cây non) | khá chắc | 3 | 2.2 | vừa | không thấy | vỉa hè | cây nhỏ trước nhà góc |
+| HBT-C31 | tây | HT1 | sấu | chưa chắc | 7 | 5 | vừa | không thấy | vỉa hè | góc Canh Nông |
