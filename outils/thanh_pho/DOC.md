@@ -355,3 +355,10 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 
 ## Đầu Hai Bà Trưng, chỗ giao Canh Nông
 Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, HBT_DAO) chia hai làn, cột điện nằm trên dải. Đo ở hai điểm chụp 2019 cách Canh Nông 12 m và 22 m ; mũi bắc của dải và đoạn thu hẹp ở miệng Đoàn Thị Điểm là đoán.
+
+## Sự lộn xộn của phố (27/12/2026)
+- `v37/nha/lon_xon.js` : `dungDayNha` (bó cáp chạy dọc mặt nhà, cuộn dây thừa, dây vào nhà ; chỉ cạnh đường dây `'ha'` của cot.json) và `dungVetBan` (vệt nước, chân tường bẩn). Ẩn khi ở xa.
+- `do_dac_that.json` : đồ đạc thấy trên ảnh khảo sát, theo mã nhà. `dat` = [món, s, o, góc, cao chân, kiểu 0-1], `dh` = cục nóng [s, z, o] (0 = không có), `hang: ''` = bỏ hàng quán. quy_hoach.mjs chép vào nha/<phố>.json. Nhà không ghi thì cục nóng đặt ngẫu nhiên theo mã nhà.
+- `ma_no` (ma nơ canh, xe/mn1-4.glb) và `phu_bat` (xe trùm bạt, xe/phu_bat.glb) là mô hình Tripo, đặt bằng xe_dung.js ; tiệm quần áo tự có ma nơ canh.
+- cot.js : `coc_tre` (cọc tre chống cây), `cay_cut` (cây bị cắt trụi).
+- Mặt dưới ban công : lớp hình `min`, tầng `lca` nhận `d` (bề dày sàn), `rang` (phào răng), `den` (số đèn).

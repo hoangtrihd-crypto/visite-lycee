@@ -6,6 +6,7 @@ import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
 import { taiCot, khoiCot, dungCot } from './cot.js';
 import { ganBong, taoBong } from './bong_pho.js';
 import { veXe } from './nha/xe_dung.js';
+import { dungDayNha, dungVetBan } from './nha/lon_xon.js';
 import { dungDoc } from './cong_trinh/via_rieng.js';   // dốc nhựa trước cổng nhà thờ, Uỷ ban cũ
 import { chuanBiUyBan, dungUyBan } from './cong_trinh/uy_ban.js';   // [UY_BAN] trụ sở Uỷ ban cũ, 93 Trần Hưng Đạo
 import { moKhoi, dungNha, uonCong, caoTang, chuan, vatLieu, luoiNha, veChu, veAnh, tachAnh, theoGan } from './nha/nha.js';
@@ -226,6 +227,11 @@ export function dungThanhPho({ J, V, COT, DO }, { DOI, world, texSeule, patchPos
     for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT); for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; dungNha(B, e.N, { w: e.w, than }); B.cong = null; } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN); m.name = 'nha'; them(m); }
     for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso, 1), v = vl(new THREE.MeshBasicMaterial({ vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); }
     veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
+    { // bó dây dọc mặt nhà ở phố có dây hạ thế đi nổi, vết bẩn trên tường mọi phố
+      const D = COT ? COT.day.filter(d => d[2] === 'ha').map(([i, j]) => [COT.cot[i], COT.cot[j]].flatMap(c => [c[1], c[2]])) : [], gan = e => { const x = e.K.a[0] + e.K.u[0] * e.w * MET / 2, y = e.K.a[1] + e.K.u[1] * e.w * MET / 2; return D.some(([a, b, c, d]) => { const p = c - a, q = d - b, t = Math.max(0, Math.min(1, ((x - a) * p + (y - b) * q) / (p * p + q * q || 1))); return Math.hypot(a + p * t - x, b + q * t - y) < 14 * MET; }); };
+      const chung = { vl, HE, it: MOBILE ? 1 : 0, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } };
+      dungDayNha(nhaTS.filter(e => !e.K.cong && !(e.N.t1?.lui > .5)), { ...chung, lay: gan }); dungVetBan(nhaTS, chung);
+    }
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
     chu.push(...NT.dung({ V, sang: sangT, vN, vl, them, maxAniso }).chu);   // nhà thờ : hình
     chu.push(...HT.dung({ V, sang: sangT, vN, vl, them, maxAniso }));

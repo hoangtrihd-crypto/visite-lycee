@@ -7,6 +7,7 @@ const J = JSON.parse(readFileSync(new URL('./quy_hoach.json', import.meta.url), 
 const pha = (m, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(m.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 const noi = (T, d) => { if (d <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (d <= T[i][0]) { const [a, b] = [T[i - 1], T[i]]; return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } return T.at(-1)[1]; };
 const GO = ['#6b3a24', '#5a3a2c', '#7a4a30', '#5a5a5c', '#8a8a88'], KINH = ['#4f6a76', '#5a7a86', '#44606c'];
+const THAT = JSON.parse(readFileSync(new URL('./do_dac_that.json', import.meta.url)));
 function nha(r, i) {
   const w = (r.b - r.a) / M, go = GO[i % 5], v = pha(r.mau, r.mau > '#b' ? .86 : 1.25), n = w > 7 ? 4 : w > 4.6 ? 3 : 2, nc = w > 9 ? Math.round(w * .85) : n, sang = r.mau > '#c';   // nc : số cánh cửa kính, nhà rộng thì kính gần kín mặt tiền
   const cua = { C: cuon(['#a4a8a6', '#b4aea0', '#8f9896'][i % 3]), X: keo(['#8a8c88', '#6a5c54', '#9a9a94'][i % 3]), K: { k: 'kinh', m: '#3a3e42', n: nc }, G: { k: 'go_kinh', m: go, n: nc }, M: mo, S: { k: 'sat', m: ['#6f7a78', '#4a4e50'][i % 2] } }[r.cua];
@@ -18,6 +19,7 @@ function nha(r, i) {
   const N = G || { t: r.t, cao: r.cao || [], mau: r.mau, cu: [.2, .35, .3, .45, .25][i % 5], t1, l: [...r.l].slice(0, r.t - 1).map(c => T[c]()), mai };
   if (r.cong) N.cong = r.cong;   // nhà góc phố uốn cong, toạ độ map : f mặt tiền trái → phải nhìn từ ngoài phố, s hai góc sau
   if (r.lui) N.san = { lui: r.lui, k: 'sat', m: '#3a4244', r: Math.min(2.6, w * .45), v: i % 2 ? 'phai' : 'trai', rao: 'sat', mt: v };
+  if (THAT[r.ma]) { const { hang, ...x } = THAT[r.ma]; Object.assign(N, x); if (hang === '') delete N.t1.hang; }   // đồ đạc, cục nóng thấy trên ảnh khảo sát (do_dac_that.json)
   return N;
 }
 for (const p of J.pho) {
