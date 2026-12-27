@@ -325,3 +325,14 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 - `quy_hoach_so_do.js` khóa NL : khu cơ quan, rào tôn phía bắc. `v37/cong_trinh/pham_ngu_lao.js` : tượng đảo giữa, tranh cổ động, bảng tin, băng rôn, biển lớn.
 - `ho_chi_minh_tay.mjs` : cuối dãy lùi 4,5 m về phía đông (giao hai hướng nhìn).
 - Đoán : mặt sau, chiều cao tượng, cột Mạc Thị Bưởi, chiều sâu nhà quán cà phê góc Nguyễn Trãi. Nguyễn Trãi gần Ngã Sáu chỉ có ảnh Khí Linh nên chưa làm nhà.
+
+## Đường Bạch Đằng (27/12/2026)
+- `quy_hoach.json` : mã BD_ (105 nhà dãy bắc, d từ Thanh Niên về Thống Nhất, 1128 m) ; `vong9_so_do.json` : lòng đường, hè, cây, cột đèn, vạch sơn, dải cỏ bờ hồ (thay đoạn Bạch Đằng của vòng 3).
+- `v37/cong_trinh/bach_dang.js` : nhà lớn dựng riêng (nhà trắng kiểu Pháp, trụ sở kính, Nhà khách Bạch Đằng, Viettel, ACB, nhà hai mái tam giác), tường tranh, đồ đạc bờ hồ, cờ. Công sở có sân và rào : `quy_hoach_so_do.js`, phố BD.
+- Dưới nhà không được còn lòng đường cũ của OSM : ở đoạn d 25950 – 28850 vỉa hè trong vòng 9 rộng quá mặt nhà để phủ hết.
+- Miệng Trần Bình Trọng dời 1,8 m về đông (`ghep.py`, SUA) theo khe giữa hai nhà góc.
+- Đoán : phía sau nhà, cây trong khoảng xanh đầu hồ, chiều cao nhà lớn (suy từ số tầng).
+
+## Ảnh mặt tiền Luna 5.6 (27/12/2026)
+- Lệnh cho ChatGPT : hình chiếu thẳng góc, bỏ hẳn ban công (sàn, gầm, thành, lan can), chỉ để một đường chỉ ở cao độ sàn, ghi rõ số tầng, lan can ở file riêng. Ban công dựng 3D.
+- Hai Bà Trưng 37, 49, 85, 101 (101 có 3 tầng). Số 85 : ảnh vẽ thiếu một hàng cửa sổ, tầng 3 lặp lại tầng 2.
