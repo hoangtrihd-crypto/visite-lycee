@@ -318,3 +318,10 @@ Phím « . », menu, hoặc `?toi=50+tran+hung+dao`. Số nhà lấy từ `v37/n
 - `quy_hoach_so_do.js` : bỏ tay 7 nhà và 1 rào Thanh Niên phía tây bùng binh ; chạy lại `lam_khoi.py` thì phải bỏ lại.
 - `cong_cu.js` : thêm `boKhoiTho(J, đa giác)` và lan can `lc: 'song'` (song thật). Hình `sat`, `sat_hoa` phải kèm uv khi chân rào cao hơn mặt đất, nếu không sẽ thành tấm đặc.
 - Đoán : mặt trong sân của nhà mái đỏ và biệt thự trắng, mặt sau, nhà năm tầng phía bắc hội trường.
+
+## Phạm Ngũ Lão, Ngã Sáu, đầu Mạc Thị Bưởi và Ngân Sơn (27/12/2026)
+- `quy_hoach.json` : mã PN_ (Phạm Ngũ Lão), MT_ (Mạc Thị Bưởi), NG_ (Ngân Sơn), NS_ (nhà góc Ngã Sáu, có `cong` : f = mặt tiền trái → phải nhìn từ ngoài phố, s = hai góc sau, toạ độ map). Sinh từ `lam_nha_pn.py` trong kho đo.
+- `vong8_so_do.json` : tim, bó vỉa, cây, cột (sinh từ `lam_vong8.py` trong kho đo). Bó vỉa Ngã Sáu nằm trong `san[1]` của `vong5_so_do.json`, đã sửa lại 5 đến 8 m ở phía nam và đông vì lần trước chưa trừ độ ngả của mái.
+- `quy_hoach_so_do.js` khóa NL : khu cơ quan, rào tôn phía bắc. `v37/cong_trinh/pham_ngu_lao.js` : tượng đảo giữa, tranh cổ động, bảng tin, băng rôn, biển lớn.
+- `ho_chi_minh_tay.mjs` : cuối dãy lùi 4,5 m về phía đông (giao hai hướng nhìn).
+- Đoán : mặt sau, chiều cao tượng, cột Mạc Thị Bưởi, chiều sâu nhà quán cà phê góc Nguyễn Trãi. Nguyễn Trãi gần Ngã Sáu chỉ có ảnh Khí Linh nên chưa làm nhà.

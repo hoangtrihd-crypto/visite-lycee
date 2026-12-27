@@ -25,7 +25,7 @@ const DAY_BAC = [
   ['HCT_W17', 449, 454, 10, { t: 4, cao: [3.7, 3.4, 3.3, 3.1], mau: '#d8c8a4', cu: .4, t1: { cua: mo, bien: bien('LINH KIỆN DŨNG HÒA', '#d8d8d4', '#c0282a', { cao: 1.1 }), mai: bat('#4a7ab0', null, 1.3), hang: 'tap_hoa' }, l: [cs(2, '#5a4a40'), ...lap(2, () => bd('#e0d0ac', 'go_kinh', '#5a3a28', { ra: 1, vien: son('#cbb98e') }))], mai: { ...bang, vien: '#cbb98e' } }],
   ['HCT_W18', 454, 458, 12, { t: 4, cao: [3.6, 3.3, 3.2, 3], mau: '#d8a8a0', cu: .3, t1: { cua: mo, bien: bien('PHOTOCOPY - IN MÀU', '#7a1c24', '#f4e8d8', { cao: 1 }), hang: 'tap_hoa' }, l: lap(3, () => bd('#e4c0b8', 'cuaso', '#5a4a48', { ra: .9, vien: son('#c89088') })), mai: { k: 'mu_tam_giac', m: '#d8a8a0', vien: '#9a5a50' } }],
   ['HCT_W19', 458, 462, 11, { t: 3, cao: [3.6, 3.3, 3.2], mau: '#e4e2dc', cu: .3, t1: { cua: cuaK('#3a3a3c'), bien: bien('NGUYỆT ANH', '#c0202a', '#ffffff', { cao: 1.1 }) }, l: [cs(2, '#5a5a5c'), bd('#dcdad4', 'cuaso', '#5a5a5c', { ra: .8, vien: son('#c8c6c0') })], mai: bang }],
-  ['HCT_W20', 462, 469, 9, { t: 1, cao: [3.8], mau: '#d4d0c4', cu: .5, t1: { cua: mo, bien: bien('MINILAB THÀNH ĐÔNG', '#2f7a4a', '#ffffff', { cao: 1.1, phu: 'RỬA ẢNH KỸ THUẬT SỐ' }), mai: ton('#6a7a80', 1.4) }, l: [], mai: { k: 'ton', m: '#7a5048', ra: .6 } }]
+  ['HCT_W20', 462, 469.7, 9, { t: 1, cao: [3.9], mau: '#d4d0c4', cu: .5, t1: { cua: mo, bien: bien('MINILAB THÀNH ĐÔNG', '#e8e6e0', '#c0282a', { cao: 1.5, phu: 'RỬA ẢNH KỸ THUẬT SỐ' }), mai: ton('#c8c4b8', 1.4) }, l: [], mai: { ...bang, vien: '#c8c8c0' } }]
 ];
 const DAY_NAM = [
   ['HCT_S05', 400, 404, 13, { t: 1, cao: [3.8], mau: '#e8e6e0', cu: .15, t1: { cua: cuaK('#3a3a3c'), bien: bien('HUYỀN FASHION', '#f0eeea', '#26262a', { cao: 1 }), hang: 'vai' }, l: [], mai: { ...bang, cao: 2.2, vien: '#a8242c' } }],
@@ -41,5 +41,7 @@ const DAY_NAM = [
   ['HCT_S14', 443.6, 450.5, 12, { theo: { f: [[443.6, 9.3], [447.5, 9.4], [450, 10.6], [451, 13.2], [450.4, 20]], s: [[443.6, 21], [447, 22]] }, t: 5, cao: [3.8, 3.4, 3.3, 3.3, 3], mau: '#e8e8e6', cu: .2, t1: { cua: mo, mai: bat('#b8bcbc', null, 1.6), hang: 'hoa' }, l: lap(4, () => bd('#f0f0ee', 'cuaso', '#5a6a70', { cua: { k: 'cuaso', n: 6, m: '#5a6a70' }, ra: .9, vien: son('#f4f4f2') })), mai: { ...bang, vien: '#f0f0ee', ra: .5 } }]
 ];
 function tran() { return { k: 'tuong' }; }
-const met = ben => ([ma, a, b, sau, N]) => { if (N.theo) for (const k of ['f', 's']) N.theo[k] = N.theo[k].map(([d, o]) => [d * M, o * M]); return [ben, ma, a * M, b * M, sau, N]; };
+// đầu Ngã Sáu : đo lại 27/12/2026 bằng giao hai hướng nhìn từ các điểm chụp 6/2025 (biên nhà ảnh Thành Đông, nhà góc Tuy Hòa) : cuối dãy phải lùi 4,5 m về phía đông
+const lui = d => d <= 400 ? d : d - Math.min(4.5, 4.5 * (d - 400) / 40);
+const met = ben => ([ma, a, b, sau, N]) => { if (N.theo) for (const k of ['f', 's']) N.theo[k] = N.theo[k].map(([d, o]) => [lui(d) * M, o * M]); return [ben, ma, lui(a) * M, lui(b) * M, sau, N]; };
 dung({ ten: 'Đại lộ Hồ Chí Minh', tep: 'ho_chi_minh_tay', dau: 'HCT_', TRUC, CACH, NHA: [...DAY_NAM.map(met('W')), ...DAY_BAC.map(met('E'))], VIA: {} });   // vỉa hè do via.py vẽ
