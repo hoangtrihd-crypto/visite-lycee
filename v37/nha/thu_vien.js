@@ -58,6 +58,7 @@ const khungSat = X => { R(0, 0, S, 13, 1.05); R(0, 13, S, 4, .6); R(0, 236, S, 1
 const xoan = (x, y, k, l) => { N(1, 0, 9); g.beginPath(); for (let a = 0; a < 9.4; a += .15) g.lineTo(x + k * Math.cos(a) * (6 + a * 4), y + l * Math.sin(a) * (6 + a * 3.6)); g.stroke(); };
 // [tên, bề rộng thật (m) của một hình, chiều cao thật] ; 0 = kéo vừa khít ô cửa
 export const HINH = {
+  min: [2.4, 2.4, () => { R(0, 0, S, S, 1); nhieu(24, .014, 90, 60); }],   // sơn phẳng còn mới : mặt dưới ban công, ô văng
   tron: [2.4, 2.4, () => { R(0, 0, S, S, 1); nhieu(60, .035, 60, 40); }],
   gach_men: [1.6, 1.2, () => { R(0, 0, S, S, 1); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { g.fillStyle = mau(.94 + rnd() * .1); g.fillRect(i * 64 + 1.5 + (j & 1) * 0, j * 64 + 1.5, 61, 61); } N(.72, 0, 2.5); for (let i = 0; i < 5; i++) { D([i * 64, 0], [i * 64, S]); D([0, i * 64], [S, i * 64]); } }],
   gach_hoa: [.4, .8, () => { R(0, 0, S, S, 1); for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const x = i * 128 + 64, y = j * 64 + 32; N(.8, 1, 9); cung(x, y, 24, 0, 7); tron(x, y, 10, 8, 1, 1); for (const [a, b] of [[-64, -32], [64, -32], [-64, 32], [64, 32]]) tron(x + a, y + b, 18, 14, .85, 1); } }],
