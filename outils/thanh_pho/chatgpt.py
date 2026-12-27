@@ -51,7 +51,7 @@ def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát 
   a=np.asarray(I).copy(); m=a[:,:,3]>128; t=a[:,:,:3].min(-1)>205; h,w=m.shape
   for _ in range(14): m&=~(t&N.binary_dilation(~m)&(np.arange(w)>w*.03)&(np.arange(w)<w*.97)&(np.arange(h)[:,None]<h*.84))
   a[:,:,3]=m*255; return Image.fromarray(a)
-KINH_TRONG={'TNH_lc':150,'TSD_lc':150,'TTK_lc':232,'C24A_lc':238,'M77_lc':200,'Q40_lc':185,'M32_lc':205}   # lan can kính : bỏ mặt kính, giữ tay vịn, trụ, kẹp ; TTK : lỗ trắng nhỏ giữa hoa sắt
+KINH_TRONG={'TNH_lc':150,'TSD_lc':150,'TTK_lc':232,'C24A_lc':238,'M77_lc':200,'Q40_lc':185,'M32_lc':205,'N02_lc':205,'N08_lc':185}   # lan can kính : bỏ mặt kính, giữ tay vịn, trụ, kẹp ; TTK : lỗ trắng nhỏ giữa hoa sắt
 def soi_kinh(I,n): a=np.asarray(I).copy(); a[:,:,3]=np.where(a[:,:,:3].min(-1)>n,0,a[:,:,3]); return Image.fromarray(a)
 from sua_chu import sua_chu
 def hang(H,i): n=len(H['cao']); c=H['cat']; return H['hang'][i] if 'hang' in H else (c[n-i],c[n-i+1])   # hàng điểm ảnh [trên, dưới] của tầng i (0 = trệt) ; hang : ghi riêng từng tầng khi ảnh thiếu hoặc thừa tầng
@@ -100,7 +100,7 @@ for ma,H in NHA.items():
     if B and 'rem' in B: t['rem']=B['rem']
     if B and B.get('hop'): t={'k':'tuong','cua':{'k':'khong'},'ra':B['ra'],'vien':['son',B['vien']],'lca':{'a':ten,'z':0,'cao':H['cao'][i]+.05,'san':H['cao'][i]}}
     elif B:
-      f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f.split('@')[0] in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q11_lc','Q48_lc','P5_lc','C27_lc','C11A_lc','C18_lc','C30_lc','C21_lc') else L; L=soi_kinh(L,KINH_TRONG[f.split('@')[0]]) if f.split('@')[0] in KINH_TRONG else L; t1=f'{k}_lc{f}{hd}'
+      f,lap,hl=B['lc']; d=B.get('dac'); hd=d[3] if d else .02; s=B.get('s'); w=round(W*((s[1]-s[0]) if s else 1)); L=mo(f); L=soi(L) if f.split('@')[0] in ('Q18_lc','Q10_lc','Q24_lc','Q26_lc','Q27_lc','Q34_lc','Q11_lc','Q48_lc','P5_lc','C27_lc','C11A_lc','C18_lc','C30_lc','C21_lc','N37_lc','K29_lc','K19_lc','K65_lc') else L; L=soi_kinh(L,KINH_TRONG[f.split('@')[0]]) if f.split('@')[0] in KINH_TRONG else L; t1=f'{k}_lc{f}{hd}'
       for t0,q in E.items():
         if t0.startswith(k+'_lc') and MAU.get(t0)==t1: break
       else:
@@ -112,7 +112,7 @@ for ma,H in NHA.items():
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
-  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (nhom) rồi từ cao xuống thấp ; hết chỗ thì mở tờ mới. Mỗi tờ kèm bản _nho (1/8) cho nhìn xa
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
@@ -125,7 +125,7 @@ def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (
     if y+h+8>cao_max: ghi(); T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
     T.paste(J.resize((w+8,h+8)),(x,y)); T.paste(J,(x+4,y+4)); hang=max(hang,h); a=np.asarray(J).reshape(-1,4); c=a[a[:,3]>128][:,:3].mean(0).astype(int); O[t]=[x+4,y+4,w,h,round(w/h,3),'#%02x%02x%02x'%tuple(c),'',len(TO)+1]; x+=w+8
   ghi()
-xep(D,8192); xep(E,4096,lambda t:t[3])
+xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
 js=lambda o:json.dumps(o,ensure_ascii=False)
 open(RA+'/anh2.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py : như anh.js, thêm số tờ ảnh ở cuối (1 = TO_ANH2[0]) ; TO_ANH2 : [file, rộng, cao]\nexport const TO_ANH2 = %s;\nexport const ANH2 = {\n%s\n};\n'%(js(TO),'\n'.join(f'  {k}: {js(v)},' for k,v in O.items())))
 open(RA+'/mau_cg.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py từ cg_nha.py : mẫu nhà theo ảnh ChatGPT\nexport const MAU_CG = {\n%s\n};\n'%'\n'.join(f'  {k}: {js(v)},' for k,v in MAU.items() if isinstance(v,list)))
