@@ -552,7 +552,7 @@ function congRao(b, g, w, L, ma) {
   b.mat([0, .02, 0], [w, .02, 0], [w, .02, -L], [0, .02, -L], ['gach_men', '#b0a898']); for (const s of [.06, w - .06]) b.hop(s - .06, s + .06, -.1, H - .1, -L, -.2, ['be_tong', mt], 'd');
 }
 
-// ---- mặt tiền thứ hai của nhà góc : dựng trên cạnh hông nhìn ra phố bên. M = {v bên, n số cửa sổ một tầng, k loại, m màu, cua cửa tầng trệt, mai mái che}
+// ---- mặt tiền thứ hai của nhà góc : dựng trên cạnh hông nhìn ra phố bên. M = {v bên, n số cửa sổ một tầng, k loại, m màu, cua cửa tầng trệt, mai mái che, lc lan can ban công (lm màu, lr sâu, lct từ tầng thứ mấy, 1 = tầng 2), k1 loại cửa riêng của tầng trệt}
 function matBen(b, N, M, T, h, zn) {
   const ph = M.v !== 'trai'; let q = null, tot = 0; T.forEach((p, i) => { const t = T[(i + 1) % T.length], ds = t[0] - p[0], d = t[1] - p[1], l = Math.hypot(ds, d), nx = d / l; if ((ph ? nx > .7 : nx < -.7) && l > tot) { tot = l; q = [p, t]; } }); if (!q || tot < 1.5) return null;
   const [p, t] = q; let L = tot; const u = [(t[0] - p[0]) / L, (t[1] - p[1]) / L]; let n = [-u[1], u[0]]; if ((n[0] > 0) !== ph) n = [-n[0], -n[1]]; const x = [n[1], -n[0]], A = x[0] * u[0] + x[1] * u[1] > 0 ? p : t;
@@ -562,7 +562,8 @@ function matBen(b, N, M, T, h, zn) {
   const V = { g: ph ? 1 : -1, K: (p[1] > t[1] ? p : t)[0], th: Math.acos(kep(n[1], -1, 1)), D: Math.min(M.dai || 8, L - .05), bc: !!M.vong, mai: !!M.vongm && MAI_VONG.test(N.t1?.mai?.k) }; const W = (M.n || Math.max(1, Math.round(L / 3.4))), S = { n: W, k: M.k || 'cuaso', m: M.m, r: M.r, b: M.b, c: M.c, hoa: M.hoa, van: M.van, phao: M.phao }, lop = ['tuong', N.mau]; let z = 0;
   h.forEach((H, i) => { const lo = [], ve = [], z0 = i ? z : 0, z1 = z + H + (i ? 0 : zn), nen = i ? z : zn; let kh = [[.3, L - .3]];
     if (!i && M.cua && M.cua !== 'khong') { const r = M.cua === 'cuon' || M.cua === 'keo' ? Math.min(3, L * .45) : 1, c = ph ? .5 + r / 2 : L - .5 - r / 2; lo.push([c - r / 2, c + r / 2, nen, nen + (r > 1 ? 2.8 : 2.4)]); ve.push(() => cua(b, M.cua, c - r / 2, c + r / 2, nen, nen + (r > 1 ? 2.8 : 2.4), -.18, M.cm || M.m || '#7a5a44')); kh = ph ? [[c + r / 2 + .3, L - .3]] : [[.3, c - r / 2 - .3]]; }
-    cuaSo(b, S, kh, nen + .02, i ? 2.35 : 2.5, 'kinh', M.m || '#6b4a38', null, lo, ve); b.tuong(0, L, i ? z0 : -.3, z1, 0, lop, lo); ve.forEach(f => f()); if (i) b.hop(0, L, z0 - .12, z0 + .06, 0, .1, ['son', dam(N.mau, .92)], 'b'); z = z1; });
+    cuaSo(b, !i && M.k1 ? { ...S, k: M.k1, m: M.cm || M.m } : S, kh, nen + .02, i ? 2.35 : 2.5, 'kinh', M.m || '#6b4a38', null, lo, ve); b.tuong(0, L, i ? z0 : -.3, z1, 0, lop, lo); ve.forEach(f => f()); if (i) b.hop(0, L, z0 - .12, z0 + .06, 0, .1, ['son', dam(N.mau, .92)], 'b');
+    if (i && M.lc && i >= (M.lct ?? 1)) { const q = M.lr || .8; b.hop(.15, L - .15, z0 - .14, z0 + .02, 0, q, ['son', dam(N.mau, .9)], ''); lanCan(b, { lc: M.lc, lm: M.lm }, [[.18, 0], [.18, q], [L - .18, q], [L - .18, 0]], z0 + .02, N.mau); } z = z1; });
   if (M.mai && !V.mai) maiChe(b, { k: M.mai, m: M.mm || '#2f6a58', ra: 1.3 }, L, zn + h[0] - .45, 0, 0); [b.goc, b.rs, b.ro] = cu; b.cong = cg; return { p: q[0], V };
 }
 

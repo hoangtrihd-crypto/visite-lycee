@@ -397,4 +397,5 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 - GPT hay lẫn tên tệp : lô 3 Bạch Đằng đảo tên gần hết. Luôn so ảnh với phiếu khảo sát trước khi dán.
 - Đổi bề rộng nhà thì chạy lại cả chuỗi (khối thô cũ phải bị thay), không chỉ `quy_hoach.mjs`.
 - E040, E059, NS_PHOTO dán bản GPT vẽ lại (`_v2`). Tầng 3 của E040 thật là sân thượng có mái : dựng bằng tường lùi tối giữa hai cột.
-- Trường `goc` trong quy_hoach.json : mặt hông nhìn ra phố bên (matBen), thêm r, b, c = bề ngang, cao bệ, cao ô kính.
+- Trường `goc` trong quy_hoach.json : mặt hông nhìn ra phố bên (matBen), thêm r, b, c = bề ngang, cao bệ, cao ô kính. lc, lm, lr, lct = lan can ban công mặt hông (kiểu, màu, sâu, từ tầng nào), k1 = loại cửa tầng trệt. Ví dụ : 77 Trần Hưng Đạo trong hai_ba_trung.json.
+- Thanh Niên phía bắc : 19 mẫu anh LE giao được giữ (28/12/2026) ; vị trí, bề rộng 15 mẫu lấy theo dãy ảnh cả phố (bảng NHA trong thanh_nien_nha/dat.py), nhà thông số trùng chỗ đã bỏ khỏi quy_hoach.json. Mẫu 01, 02, 03, 19 nằm ngoài dãy, giữ nguyên.

@@ -4,12 +4,13 @@ Ghi v37/cong_trinh/thanh_nien/dat.json (nhà, khối thô phải bỏ, phần kh
 import json,sys,math
 from shapely.geometry import Polygon,box
 V=sys.argv[1];M=39.37;J=json.load(open(V+'/tp/thanh_pho.json'));S=json.load(open(V+'/cong_trinh/thanh_nien/nha.json'))
+# bề rộng và chỗ đứng theo vách đo trên dãy ảnh cả phố (day_anh_cac_pho/thanh_nien_bac), 28/12/2026 : anh LE giữ 19 nhà này, x dời về đúng hàng mặt tiền của dãy (quy_hoach.json), nhà khối chồng lên đã bỏ
 # mã : x mặt tiền, y nam, y bắc, cao tới đỉnh (m), sâu (m), hướng (1 : bên tây, nhìn ra phía đông)
-NHA={'01':(1096,6562,6753,4.65,8,1),'02':(760,7075,7318,13.6,9,1),'03':(735,7320,7482,13.7,9,1),'04':(940,7695,8240,15,12,1),
-'05':(852,11220,11372,15.5,13,1),'06':(852,11372,11530,14.9,12,1),'07':(852,11530,11758,9.7,12,1),
-'08':(955,13610,14095,22.5,15,1),'09':(945,14095,14335,21.3,13,1),'10':(960,14335,14785,21.8,14,1),'12':(930,15490,16160,11.3,14,1),'11':(930,16160,16680,26,14,1),
-'14':(1060,20065,20320,19.9,14,1),'13':(1000,20585,21200,21.5,16,1),
-'17':(2290,23100,23650,10.8,11,-1),'16':(2420,23700,23860,11.5,10,-1),'15':(2430,23895,24195,15.8,11,-1),'19':(3130,27090,27575,14.9,8,-1),'20':(2430,29258,29555,15.1,10,-1)}
+NHA={'01':(1096,6562,6753,4.65,8,1),'02':(760,7075,7318,13.6,9,1),'03':(735,7320,7482,13.7,9,1),'04':(949,7692,8214,15,12,1),
+'05':(961,11214,11338,15.5,13,1),'06':(965,11338,11545,14.9,12,1),'07':(970,11545,11745,9.7,12,1),
+'08':(1021,13606,14086,22.5,15,1),'09':(1022,14086,14301,21.3,13,1),'10':(1023,14301,14776,21.8,14,1),'12':(1033,15490,16196,11.3,14,1),'11':(1046,16196,16716,26,14,1),
+'14':(1108,20105,20280,19.9,14,1),'13':(1121,20605,21164,21.5,16,1),
+'17':(2487,23119,23738,10.8,11,-1),'16':(2479,23738,23874,11.5,10,-1),'15':(2479,23874,24138,15.8,11,-1),'19':(3130,27090,27575,14.9,8,-1),'20':(2556,29158,29548,15.1,10,-1)}
 BO={'GNA9H2','L8FDS3','GDD7L2','WHEJ25','83HF7D'}   # chỗ này ngoài thật là sân trống trước nhà 19 ; siêu thị một tầng
 def o(k): x,a,b,_,d,s=NHA[k]; return box(min(x,x-s*d*M),a,max(x,x-s*d*M),b)
 FP={k:o(k) for k in NHA};them=[];bo=[]
@@ -37,6 +38,10 @@ for c in J['cells'].values():
       q=P.intersection(g)
       if q.is_empty or q.area<90*90 or q.bounds[2]-q.bounds[0]<70: continue
       them.append(dict(p=[[round(u,1),round(v,1)] for u,v in list(q.exterior.coords)[:-1]],h=h,g=0,m=['xam','be','cam','mo'][m%4],ma='TNK_'+ma+str(len(them))))
+# mảnh khối cũ nằm đè lên mặt tiền dãy đông (nhà thông số đã có ở đó) : bỏ ; khối nam nhà 17 : lùi về thẳng dãy
+them=[e for e in them if e['ma'][4:10] not in ('CELDGG','3KA7AS','DP38UM')]
+for e in them:
+    if e['ma'].startswith('TNK_T3S6RL'): e['p']=[[max(x,2495),y] for x,y in e['p']]
 print('bỏ',bo,'còn lại',len(them))
 QP=[dict(p=[[x,a],[x,b],[round(x-d*M,1),b],[round(x-d*M,1),a]],h=round(N['cao'][0]*M),g=0,m='xam',ma=k) for k,x,a,b,d,N in QUAN]
 json.dump(dict(nha=NHA,bo=bo,da=[e for e in QP+them if e['ma'][4:10] not in ('WCKCBS','ZLA8N8') and e['ma']!='TNK_GWGQWT5']),open(V+'/cong_trinh/thanh_nien/dat.json','w'),ensure_ascii=False,separators=(',',':'))
