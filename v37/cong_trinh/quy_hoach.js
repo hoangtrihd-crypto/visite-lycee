@@ -5,6 +5,7 @@ import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
 import { congCu } from './cong_cu.js';
 import { SEN } from './sen_so_do.js';
+import { baoHiem, raoVom, thieuNhi } from './toa_lon.js';
 import { TRUC, NHA, RAO, SAN, DON } from './quy_hoach_so_do.js';
 const M = 39.37;
 const tren = (T, d) => { let i = 0; while (i < T.length - 2 && T[i + 1][2] <= d) i++; const [a, b] = [T[i], T[i + 1]], k = (d - a[2]) / (b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
@@ -12,7 +13,7 @@ const W = (p, d, o) => { const T = TRUC[p], [x, y] = tren(T, d), A = tren(T, d -
 const o4 = (p, s, a, b, c, d) => [W(p, a, s * c), W(p, b, s * c), W(p, b, s * d), W(p, a, s * d)];
 // chân một khối : cạnh trước là dây cung hai đầu mặt tiền, các góc vuông (khớp với khung hình)
 const chan = ([p, s, a, b, c, d]) => { const [A, B] = s > 0 ? [W(p, a, c), W(p, b, c)] : [W(p, b, -c), W(p, a, -c)], l = Math.hypot(B[0] - A[0], B[1] - A[1]), k = (d - c) * M / l, u = -(B[1] - A[1]) * k, v = (B[0] - A[0]) * k; return [A, B, [B[0] + u, B[1] + v], [A[0] + u, A[1] + v]]; };
-const CAO = n => n === 1 ? [4] : [4.2, ...Array(n - 1).fill(3.6)], TC = { sat: 2, tuong: 2.2, gach: 1.9, ton: 2.3, thap: .8, luoi: 5 };
+const CAO = n => n === 1 ? [4] : [4.2, ...Array(n - 1).fill(3.6)], TC = { vom: 2.1, sat: 2, tuong: 2.2, gach: 1.9, ton: 2.3, thap: .8, luoi: 5 };
 // tháp nước, nhà tròn cột đỏ, mái cây xăng
 const THAP = ['HT', 3251, -46.2], TRON = ['HT', 2340, -17], XANG = ['TX', -1, 11350, 12000, 22, 32];
 
@@ -35,7 +36,7 @@ export function dung({ sang, vN, them }) {
     const C = congCu({ W: (d, o) => W(p, d, o), sang, vN, them }), { khung, luu, tra, xoay, son, bienHop, chuV, nha, maiBon, maiHoi, maiBang, rao, tru } = C;
     let b, D; const mo = () => { [b, D] = C.mo(); }, hai = (q, m) => { b.mat(q[0], q[1], q[2], q[3], m); b.mat(q[1], q[0], q[3], q[2], m); }, dau = (s, a, c, o) => s > 0 ? [[a, o], [c, o]] : [[c, -o], [a, -o]];
     const NGOI = ['n_do', '#a84a38'], TON = { t: ['t_song', '#7a868a'], x: ['t_song', '#3f6a94'], r: ['n_do', '#9a5040'] };
-    const ds = NHA.filter(e => e[0] === p), nhom = Math.ceil(ds.length / 6);
+    const ds = NHA.filter(e => e[0] === p && e[7] !== 'rieng'), nhom = Math.ceil(ds.length / 6);
     for (let g = 0; g < nhom; g++) {
       mo();
       ds.slice(g * 6, g * 6 + 6).forEach(([, s, a, c, o0, o1, n, kieu, mau, mai, chu], i) => {
@@ -48,12 +49,13 @@ export function dung({ sang, vN, them }) {
       });
       C.dong(`qh_${p}_${g}`);
     }
+    if (p === 'TB') baoHiem(C); if (p === 'HT') thieuNhi(C);   // dựng riêng ở toa_lon.js
     // ---- rào và cổng
     mo();
     const song = (l, z0, z1, m) => { for (const z of [z0 + .12, z1 - .12]) b.hop(.1, l, z - .018, z + .018, -.018, .018, son(m), ''); hai([[.1, z0, 0], [l, z0, 0], [l, z1, 0], [.1, z1, 0]], ['lc_sat', m]); };
     for (const [q, s, a, c, o, k, mau, chu] of RAO) {
-      if (q !== p) continue; const T = ['s_mua', mau], V = son('#e4dcc8'), duong = khuc(a, c).flatMap(([x, y], i) => i ? [y] : [x, y]), P = (s > 0 ? duong : [...duong].reverse()).map(d => [d, s * o]);
-      const cho = { sat: [2.8, l => { b.tangZ = [0, 1.2]; b.hop(0, l, 0, .7, -.11, .11, T, 'd'); b.hop(0, l, .7, .78, -.15, .15, V, ''); song(l, .78, 1.9, '#2f3634'); tru(0, .17, 2, T, V); }], tuong: [3.2, l => { b.tangZ = [0, 2]; b.hop(0, l, 0, 2, -.08, .08, T, 'd'); b.hop(0, l, 2, 2.1, -.14, .14, V, ''); tru(0, .16, 2.15, T, V); }], gach: [3, l => { b.hop(0, l, 0, 1.8, -.1, .1, ['gach_trat', mau], ''); tru(0, .18, 1.95, ['gach_trat', mau]); }], ton: [3, l => { hai([[0, 0, 0], [l, 0, 0], [l, 2.3, 0], [0, 2.3, 0]], ['t_song', mau]); b.hop(-.04, .04, 0, 2.35, -.08, 0, son('#7a7a78'), ''); }], thap: [2.4, l => { b.hop(0, l, .62, .74, -.09, .09, T, ''); b.hop(0, l, .3, .38, -.05, .05, T, ''); b.hop(-.1, .1, 0, .85, -.1, .1, T, 'd'); }], luoi: [4, l => { b.hop(-.05, .05, 0, 5, -.05, .05, son('#8a9490'), ''); hai([[0, 0, 0], [l, 0, 0], [l, 1, 0], [0, 1, 0]], ['lc_sat', mau]); for (const z of [2.3, 3.6, 4.95]) b.hop(0, l, z - .02, z + .02, -.02, .02, son('#8a9490'), ''); }] }[k];
+      if (q !== p || chu === 'rieng') continue; const T = ['s_mua', mau], V = son('#e4dcc8'), duong = khuc(a, c).flatMap(([x, y], i) => i ? [y] : [x, y]), P = (s > 0 ? duong : [...duong].reverse()).map(d => [d, s * o]);
+      const cho = { vom: [3.3, raoVom(b, D, son)], sat: [2.8, l => { b.tangZ = [0, 1.2]; b.hop(0, l, 0, .7, -.11, .11, T, 'd'); b.hop(0, l, .7, .78, -.15, .15, V, ''); song(l, .78, 1.9, '#2f3634'); tru(0, .17, 2, T, V); }], tuong: [3.2, l => { b.tangZ = [0, 2]; b.hop(0, l, 0, 2, -.08, .08, T, 'd'); b.hop(0, l, 2, 2.1, -.14, .14, V, ''); tru(0, .16, 2.15, T, V); }], gach: [3, l => { b.hop(0, l, 0, 1.8, -.1, .1, ['gach_trat', mau], ''); tru(0, .18, 1.95, ['gach_trat', mau]); }], ton: [3, l => { hai([[0, 0, 0], [l, 0, 0], [l, 2.3, 0], [0, 2.3, 0]], ['t_song', mau]); b.hop(-.04, .04, 0, 2.35, -.08, 0, son('#7a7a78'), ''); }], thap: [2.4, l => { b.hop(0, l, .62, .74, -.09, .09, T, ''); b.hop(0, l, .3, .38, -.05, .05, T, ''); b.hop(-.1, .1, 0, .85, -.1, .1, T, 'd'); }], luoi: [4, l => { b.hop(-.05, .05, 0, 5, -.05, .05, son('#8a9490'), ''); hai([[0, 0, 0], [l, 0, 0], [l, 1, 0], [0, 1, 0]], ['lc_sat', mau]); for (const z of [2.3, 3.6, 4.95]) b.hop(0, l, z - .02, z + .02, -.02, .02, son('#8a9490'), ''); }] }[k];
       if (cho) { rao(P, ...cho); if (chu) { const l = khung(P[0], P.at(-1)); chuV(.5, l - .5, .7, 1.6, .1, chu, '#f4e8b0', { nen: mau }); } continue; }
       const l = khung(P[0], P.at(-1)); b.tangZ = [0, 2.6];
       if (k === 'cong') { for (const x of [0, l]) { b.hop(x - .32, x + .32, 0, 2.6, -.32, .32, T, 'd'); b.hop(x - .4, x + .4, 2.6, 2.75, -.4, .4, V, ''); b.hop(x - .3, x + .3, 2.75, 2.9, -.3, .3, T, ''); } const m = Math.min(l / 2, 3.2); for (const [x, y] of [[.35, m], [l - .35, l - m]]) hai([[x, .1, 0], [y, .1, -.6], [y, 1.9, -.6], [x, 1.9, 0]], ['sat_hoa', '#2a3634']); if (chu) { b.hop(-.4, l + .4, 4.2, 5.15, -.15, .15, son(mau), ''); for (const x of [0, l]) b.hop(x - .14, x + .14, 2.9, 4.2, -.14, .14, son('#d8d4c8'), ''); chuV(.2, l - .2, 4.3, 5.05, .17, chu, '#b8201c', { nen: mau }); } }
