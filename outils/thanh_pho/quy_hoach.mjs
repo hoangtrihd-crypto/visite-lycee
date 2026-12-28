@@ -1,7 +1,7 @@
 // Khối nhà quy hoạch cả dãy : Hồng Quang, Hoàng Hoa Thám, Đoàn Kết, Thanh Niên bắc, Trần Hưng Đạo bờ hồ, Phạm Ngũ Lão, Ngã Sáu, đầu Mạc Thị Bưởi và Ngân Sơn (27/12/2026). node quy_hoach.mjs <v37> : ghi nha/<phố>.json, thêm khối vào tp/khoi_do.json (sau le_loi.mjs, trước nan_pho.py).
 // Số đo : quy_hoach.json (vách, tầng, màu, biển, đọc trên dãy ảnh dài Street View 6/2025). Ở đây chỉ đổi chữ viết tắt thành thông số nhà.
 // anh : mã mặt tiền ChatGPT trong cg_nha.py (thay cua, l, mai, cao) | cua : C cuốn, X sắt xếp, K kính, G gỗ kính, M mở, S cổng sắt | l (từng tầng trên, từ tầng 2) : t ban công tiện, s sắt, i inox, b bê tông, k kính, c cửa sổ, r tường trơn | mai : b bằng, t tôn, g mũ tam giác, n ngói | lui : sân trước (m) | cao : cao từng tầng đo trên ảnh (chieu_cao.py) ; tầng không thấy : tang.mjs tính theo loại nhà
-import { readFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
+import { readFileSync, writeFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { dayPho } from './day_pho.mjs';
 const V = resolve(process.argv[2]), { bc, tuong, kinh, keo, cuon, cuaK, mo, bien, bat, ton, son, mau, dung } = await dayPho(V), M = 39.37;
 const J = JSON.parse(readFileSync(new URL('./quy_hoach.json', import.meta.url), 'utf8'));
 const pha = (m, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(m.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
@@ -27,3 +27,8 @@ for (const p of J.pho) {
   const NHA = Object.entries(p.nha).flatMap(([ben, R]) => R.map((r, i) => [ben, r.ma, r.a, r.b, r.sau || Math.min(16, Math.max(9, (r.b - r.a) / M * 2.4)) + r.lui, nha(r, i)]));
   dung({ ten: p.ten, tep: p.tep, dau: p.dau, TRUC: p.truc, CACH: (d, b) => noi(p.mat[b], d) * M, NHA, VIA: {} });
 }
+// Khối thô lấn lòng đường (kiểm tra góc phố 28/12/2026) : thay bằng khối cắt bớt cạnh +rộng (mét)
+{ const f = V + '/tp/khoi_do.json', D = JSON.parse(readFileSync(f, 'utf8')), T = JSON.parse(readFileSync(V + '/tp/thanh_pho.json', 'utf8')), LUI = { TGKA5N: 1.6, MMEKVN: 2.4 };
+  const tim = o => Array.isArray(o) ? (typeof o.at(-1) === 'string' && LUI[o.at(-1)] ? [o] : o.flatMap(tim)) : o && typeof o === 'object' ? Object.values(o).flatMap(tim) : [];
+  for (const [x, y, L, W, a, h, ...r] of tim(T)) { const ma = r.at(-1), c = Math.cos(a), s = Math.sin(a), w = W / 2 - LUI[ma] * M; D.da = D.da.filter(e => e.ma !== 'LUI_' + ma); D.da.push({ p: [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, w], [-L / 2, w]].map(([i, j]) => [i * c - j * s + x, i * s + j * c + y].map(v => Math.round(v * 10) / 10)), h, g: 0, m: 'be', ma: 'LUI_' + ma }); if (!D.bo.includes(ma)) D.bo.push(ma); }
+  D.bo.sort(); writeFileSync(f, JSON.stringify(D)); }

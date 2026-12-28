@@ -27,7 +27,7 @@ export async function dayPho(V) {
     if (H[dau]) { const [i, n] = H[dau]; D.he.splice(i, n); delete H[dau]; for (const e of Object.values(H)) if (e[0] > i) e[0] -= n; }
     // N.cong = { f, s } : nhà góc phố uốn cong, toạ độ map ; f = mặt tiền từ trái sang phải khi đứng ngoài phố nhìn vào, s = [góc sau trái, góc sau phải]
     const da = NHA.map(([ben, ten, d0, d1, sau, N]) => {
-      const goc = GOC_NHA[/^\d/.test(ten) ? dau + ten : ten]; if (goc && !N.cong && !N.xeo && !N.theo) { N.cong = goc; delete N.goc; }
+      const goc = GOC_NHA[/^\d/.test(ten) ? dau + ten : ten]; if (goc && !N.cong && !N.xeo && !N.theo) { N.cong = goc; if (N.goc && Math.hypot(...[0, 1].map(k => goc.f.at(-1)[k] - goc.f[0][k])) < 12 * M && ten !== 'QT_G2') N.goc = { ...N.goc, vong: 0, vongm: 0 }; else delete N.goc; }   // QT_G2 : f đã chạy cả hai phố
       // N.theo = { f, s } : như cong, nhưng điểm ghi theo [dọc tim đường, cách tim đường] ; N.xeo = { dau: 'tay' | 'dong', h, r } : nhà góc, hông ở đầu d0 (tay) hoặc d1 (dong) chạy theo hướng h của phố ngang, góc bo r mét
       if (N.theo) { N.cong = { f: N.theo.f.map(([d, o]) => diem(d, o, ben)), s: N.theo.s.map(([d, o]) => diem(d, o, ben)) }; if (phia[ben] < 0 && N.theo.f[0][0] < N.theo.f.at(-1)[0]) { N.cong.f.reverse(); N.cong.s.reverse(); } delete N.theo; }
       if (N.xeo) {
