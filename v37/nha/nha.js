@@ -109,6 +109,16 @@ function matDuoi(b, s0, s1, ra, z, m, g0) {
   b.toi = (_s, _z, o) => { let i = 0; while (i < 3 && o > O[i + 1]) i++; return T[i] + (T[i + 1] - T[i]) * kep((o - O[i]) / (O[i + 1] - O[i]), 0, 1); };
   for (let i = 0; i < 4; i++) day(O[i], O[i + 1], 1); b.toi = null; day(g, g + .02, .5); day(g + .02, ra, .82); b.toi = k0;
 }
+// đèn ốp dưới ban công, chỉ vẽ khi đứng gần : L = [[kiểu, x, y (phần bề rộng, bề sâu tính từ tường), cạnh m, màu vành, màu kính]] ; tròn (o) 22 tam giác, hộp (v) 10
+function denGam(b, s0, s1, ra, z, L) {
+  b.nho(() => { for (const [k, x, y, c, vanh, kinh] of L) {
+    const s = s0 + x * (s1 - s0), o = y * ra, R = Math.min(c, .42) / 2, h = .05 + R * .3, V = ['son', vanh], K = ['son', kinh];
+    if (k === 'v') { b.hop(s - R, s + R, z - h, z, o - R, o + R, V, 'td'); b.mat([s - R, z - h, o - R], [s + R, z - h, o - R], [s + R, z - h, o + R], [s - R, z - h, o + R], K); continue; }
+    const f = (i, r, q) => [s + Math.cos(i * .7854) * r, z - q, o + Math.sin(i * .7854) * r], d = i => f(i, R * .74, h);
+    for (let i = 0; i < 8; i++) b.mat(f(i, R, 0), f(i + 1, R, 0), d(i + 1), d(i), V);
+    for (const i of [1, 3, 5]) b.mat(d(0), d(i), d(i + 1), d(i + 2), K);
+  } });
+}
 // diềm sàn ban công cao d, mép trên ở z ; rang : hàng răng cưa phào cổ điển ; den : số đèn ốp nhỏ ở mặt dưới
 function diemSan(b, s0, s1, r, z, m, { d, rang, den, g }) {
   const M = ['min', m], dai1 = (z0, z1, v) => b.hop(s0 + v, s1 - v, z0, z1, 0, r - v, M, 'btd'), nac = (y, v0, v1) => b.hop(s0 + v0, s1 - v0, y, y + .001, r - v1 - .02, r - v0, M, 'btfr' + 'l');
@@ -395,7 +405,7 @@ function tang(b, N, F, w, z, H, i, tren) {
   troLai(); if (F.k === 'tuong' && F.lam) { const [a, e] = lamKhuc(F.lam, .03, w - .06); lamChan(b, F.lam, a, e, F.lam.ca ? z : z + .15, F.lam.ca ? zt : zt - .15, (F.lam.s || .15) + .08); }
   if (ANH[F.lca?.a]) {   // mặt trước ban công là một tấm ảnh (mép sàn + lan can) : sàn, hai má bên dựng khối
     const ra = F.ra ?? 1, [sa, sb] = F.lca.s ? F.lca.s.map(v => v * w) : [.02, w - .02], A = ANH[F.lca.a], y0 = zt - H + (F.lca.z ?? -.3), y1 = y0 + (F.lca.cao || (sb - sa) / A[4]), m = F.vien || ['son', dam(ma, 1)], r = ra - .01, z = zt - H + (F.lca.san || 0);   // s : [từ, đến] phần bề rộng có ban công ; san : sàn cao hơn chân tầng (biển lớn dưới ban công, hộp kính kín)
-    b.toi = null; const mm = m[0] === 'son' ? sonDuoi(b, m[1]) : m; b.hop(sa, sb, y0 + .02, z + .03, 0, r, mm, 'bfd'); if (F.lca.d) diemSan(b, sa, sb, r, y0 + .03, m[1], F.lca); else matDuoi(b, sa, sb, r, y0 + .02, m[1], F.lca.g); b.hinh(sa, sb, y0, y1, ra, F.lca.a);
+    b.toi = null; const mm = m[0] === 'son' ? sonDuoi(b, m[1]) : m; b.hop(sa, sb, y0 + .02, z + .03, 0, r, mm, 'bfd'); if (F.lca.d) diemSan(b, sa, sb, r, y0 + .03, m[1], F.lca); else matDuoi(b, sa, sb, r, y0 + .02, m[1], F.lca.g); if (F.lca.den) denGam(b, sa, sb, r, y0 + .02, F.lca.den); b.hinh(sa, sb, y0, y1, ra, F.lca.a);
     for (const [s, e] of [[sa, sa + .08], [sb - .08, sb]]) if (F.lca.song) { for (let o = .12; o < r; o += .13) b.hop(s, s + .03, z, z + .86, o - .012, o + .012, ['son', F.lca.song], 'td'); for (const q of [.05, .8]) b.hop(s, s + .03, z + q, z + q + .03, 0, r, ['son', F.lca.song], 'bf'); } else b.hop(s, e, z, y0 + (y1 - y0) * (F.lca.ma ?? .95), 0, r, mm, 'bd'); b.mat([sa, z + .035, r], [sb, z + .035, r], [sb, z + .035, 0], [sa, z + .035, 0], ['gach_men', '#b8a894'], null, .9);
   }
   if (F.gian) lamNgang(b, .05, w - .05, zt - .18, F.k === 'bc' ? 0 : 0, F.gian.ra || 1, F.gian.m || '#eceeee', F.gian.go ? 'go' : 'son');

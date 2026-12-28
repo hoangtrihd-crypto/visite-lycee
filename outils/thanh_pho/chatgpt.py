@@ -2,7 +2,7 @@
 python3 chatgpt.py <v37/nha/> [xem.png]      ảnh nguồn đã cắt lề nằm sẵn trong tu_lieu_cg/ ; thêm ảnh mới : python3 chatgpt.py nhap <thư mục anh_chatgpt> tên_file=mã …
 Mỗi mặt tiền cắt theo tầng ; ghép sẵn mép sàn + lan can thành một tấm cho mặt trước ban công."""
 import time,multiprocessing,hashlib,sys,os,json,math,numpy as np
-from PIL import Image
+from PIL import Image,ImageFilter
 from scipy import ndimage as N
 KHO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg')
 def tach(I,lo=0,nguong=0):   # nền trắng → trong suốt ; lo = 1 : cả các lỗ trắng bên trong (lan can)
@@ -18,6 +18,11 @@ def nan_thang(J,nguong=.07):   # lan can bị vẽ cong (ban công tròn) : dờ
   y=np.clip(np.round(N.gaussian_filter1d(N.median_filter(t,61,mode='nearest'),25)).astype(int),0,None); k=a.shape[0]-int(vong*1.05); r=np.zeros((k,)+a.shape[1:],a.dtype)
   for i in x: h=min(k,a.shape[0]-y[i]); r[:h,i]=a[y[i]:y[i]+h,i]
   print('  kéo thẳng lan can cong',int(vong)); return Image.fromarray(r)
+def cat_dai(J):   # gầm ban công GPT vẽ kèm mép trước, mép tường : bỏ dải khác màu ở cạnh trên, cạnh dưới (khung cùng màu cả hai cạnh thì giữ)
+  a=np.asarray(J.convert('RGB')).astype(int); h=len(a); r=np.median(a,1); g=np.median(r[h*35//100:h*65//100],0); x=np.where(np.abs(r-g).max(1)>40)[0]
+  t=max([y+3 for y in x if y<h*.3],default=0); b=min([y-2 for y in x if y>h*.7],default=h)
+  if t and b<h and np.abs(np.median(r[:t],0)-np.median(r[b:],0)).max()<25: return J
+  return J.crop((0,t,J.width,b))
 def ban_cong(f,t):   # tờ ban công ba phần xếp dọc (lan can, viền sàn, gầm) → t_lc, t_vien, t_gam
   I=Image.open(f).convert('RGB'); m=np.asarray(I).min(-1)<246; r=N.binary_closing(m.mean(1)>.004,iterations=6); B=[q[0] for q in N.find_objects(N.label(r)[0]) if q[0].stop-q[0].start>14]
   if len(B)!=3: print('!!',t,'có',len(B),'phần :',[(q.start,q.stop) for q in B]); return
@@ -28,7 +33,7 @@ def ban_cong(f,t):   # tờ ban công ba phần xếp dọc (lan can, viền sà
     elif d=='_gam':   # gầm hay bị vẽ hình thang : kéo bốn góc về hình chữ nhật, rồi bỏ mép
       c=np.asarray(J).min(-1)<246; h=J.height; y0,y1=round(h*.12),round(h*.88); g=[(lambda x:(x[0],x[-1]))(np.where(c[y])[0]) for y in (y0,y1)]
       t0,t1=[[g[0][i]+(g[1][i]-g[0][i])*(y-y0)/(y1-y0) for i in (0,1)] for y in (h*.04,h*.96)]
-      e=J.width*.012; J=J.transform((J.width,round(h*.92)),Image.QUAD,(t0[0]+e,h*.04,t1[0]+e,h*.96,t1[1]-e,h*.96,t0[1]-e,h*.04),Image.BICUBIC)
+      e=J.width*.012; J=J.transform((J.width,round(h*.92)),Image.QUAD,(t0[0]+e,h*.04,t1[0]+e,h*.96,t1[1]-e,h*.96,t0[1]-e,h*.04),Image.BICUBIC); J=cat_dai(J)
     J.convert('RGBA').save(f'{KHO}/{t}{d}.webp',quality=92,method=6,exact=True); print(t+d,J.size)
 if sys.argv[1]=='nhap':
   for q in sys.argv[3:]:
@@ -38,6 +43,19 @@ if sys.argv[1]=='nhap':
   sys.exit()
 def mo(t):   # « tên@x0,y0,x1,y1 » : chỉ lấy một mảnh của tấm ảnh có nhiều mảnh
   t,_,o=t.partition('@'); I=Image.open(f'{KHO}/{t}.webp').convert('RGBA'); return I.crop(tuple(map(int,o.split(',')))) if o else I
+# đèn vẽ trong ảnh gầm : xoá khỏi ảnh (doi_den), nha.js dựng khối. Mã gầm : [kiểu o tròn / v hộp, x, y (phần bề rộng, bề sâu), cạnh m, màu vành, màu kính]
+DEN={'LE11':[('v',.5,.5,.3)],'LE16':[('o',.49,.53,.36)],'LE17':[('v',.29,.56,.2),('v',.708,.56,.2)],'LE18':[('o',.503,.61,.32)],'LE19':[('o',.503,.61,.32)],'LE20':[('o',.5,.57,.52)],'LE27':[('o',x,.53,.2) for x in (.18,.5,.82)],
+ 'LW03':[('v',.5,.4,.2)],'LW04':[('o',x,.53,.2) for x in (.17,.5,.83)],'LW12':[('v',.285,.68,.24),('v',.708,.68,.24),('o',.496,.47,.3)],'LW13':[('o',.5,.48,.3)],'LW15':[('o',.5,.53,.34)],'LW19':[('o',.5,.5,.28)],'LW20':[('o',.5,.5,.34)],'LW21':[('o',.5,.56,.18)],'LW22':[('o',.5,.5,.18)],
+ 'LW23':[('v',.5,.42,.26)],'LW24':[('o',.5,.56,.3)],'LW28':[('o',.5,.5,.26)],'LW29':[('o',.5,.52,.4)],'LW31':[('o',.5,.42,.24)],'LW32':[('o',x,.57,.22) for x in (.178,.5,.835)],'LW33':[('o',.5,.53,.26)],'LW40':[('o',.5,.53,.34)],'LW51':[('o',.5,.51,.28)],'LW62':[('o',.5,.48,.28)],'LW67':[('o',.505,.5,.38)],
+ 'LW74':[('v',.5,.53,.36)],'LW78':[('o',.5,.53,.38)],'LW82':[('o',.5,.6,.28)]}
+def doi_den(I,t):   # trả về (ảnh gầm đã xoá đèn, danh sách đèn cho nha.js)
+  L=DEN.get(t.removesuffix('_gam'),[]); W,H=I.size; O=[]; I=I.copy()
+  for k,x,y,c in L:
+    r=lambda q:'#%02x%02x%02x'%tuple(np.asarray(I.convert('RGB').crop(q)).reshape(-1,3).mean(0).astype(int)); X,Y=x*W,y*H; a=c/4*W*.5; e=H*(.34 if c>.25 else .25)
+    kinh=r((round(X-a*.3),round(Y-e*.15),round(X+a*.3)+1,round(Y+e*.15)+1)); vanh=r((round(X-a*.8),round(Y-e*.5),round(X-a*.55)+1,round(Y+e*.5)+1)); O.append([k,round(x,3),round(y,3),c,vanh,'#%02x%02x%02x'%tuple(round(int(kinh[j:j+2],16)*.55+248*.45) for j in (1,3,5))])   # kính sáng hơn vành
+    m=(round(X-a*1.7),max(0,round(Y-e*1.35)),round(X+a*1.7),min(H,round(Y+e*1.35))); w,h=m[2]-m[0],m[3]-m[1]; M=Image.new('L',(w,h),0); M.paste(255,(round(w*.12),round(h*.1),round(w*.88),round(h*.9))); M=M.filter(ImageFilter.GaussianBlur(w*.045))
+    I.paste(I.crop((m[0]-round(w*1.15),m[1],m[0]-round(w*1.15)+w,m[3])),m[:2],M)
+  return I,O
 def ghep(w,h,*ds):   # tấm mặt trước ban công : ds = (ảnh, x, y, rộng, cao)
   T=Image.new('RGBA',(w,h)); 
   for I,x,y,a,b in ds: J=I.resize((a,b),Image.LANCZOS); T.alpha_composite(J,(x,y))
@@ -185,7 +203,7 @@ for ma,H in NHA.items():
         if d: J=mo(d[0]); ds.append((J.crop((round(J.width*.02),d[1],round(J.width*.98),d[2])),0,round(hl*DPM)-2,w,round(hd*DPM)))
         E[t0]=ghep(w,round((hl+hd)*DPM),*ds); MAU[t0]=t1
       t['lca']={'a':t0,'z':-hd,'cao':round(hl+hd,2),**({'s':s} if s else {}),**({'song':B['song']} if 'song' in B else {}),**B.get('day',{})}
-      if 'gam' in B: t['lca']['g']=f"cg_{B['gam']}"; E.setdefault(t['lca']['g'],mo(B['gam']).resize((w,round(B['ra']*DPM)),Image.LANCZOS))   # gầm ban công
+      if 'gam' in B: t['lca']['g']=f"cg_{B['gam']}"; G,den=doi_den(mo(B['gam']),B['gam']); t['lca'].update({'den':den} if den else {}); E.setdefault(t['lca']['g'],G.resize((w,round(B['ra']*DPM)),Image.LANCZOS))   # gầm ban công
     l.append(t)
   for t0,(rm,cm) in H.get('roi',{}).items(): E['cg_'+t0]=mo(t0).resize((round(rm*P),round(cm*P)),Image.LANCZOS)   # tấm rời cho phần dựng thêm (them) : tên ảnh -> (rộng, cao) m
   HA={}

@@ -386,3 +386,7 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `v37/cay_ve.js` : bảng loài `LOAI`, mỗi loài nhiều dáng, 4 mức chi tiết, tất cả cây gần nằm trong một BatchedMesh. Trục +x của cây hướng ra lòng đường.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
+
+## Đèn dưới ban công (28/12)
+GPT vẽ đèn ngay trong ảnh gầm : bảng `DEN` trong chatgpt.py ghi chỗ từng đèn, `doi_den` xoá nó khỏi ảnh lúc gộp (tệp gốc giữ nguyên), `denGam` trong v37/nha/nha.js dựng khối (tròn 22 tam giác, hộp 10), chỉ hiện trong 30 m. Phiếu GPT từ nay dặn không vẽ đèn và vẽ gầm vuông góc.
+Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W107, W110↔W114, W111/W112/W113 ; ảnh đã đổi lại đúng nhà trong tu_lieu_cg.
