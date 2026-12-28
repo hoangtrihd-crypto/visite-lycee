@@ -59,8 +59,6 @@
 {"a": 24630, "b": 24850, "t": 2, "mau": "#b87848", "cua": "M", "bien": ["#a82a20", "#f8e8b0", "BÒ BÍT TẾT"], "l": "k", "mai": "t", "lui": 0, "ma": "HQ_E61", "cao": [3.22, 2.92], "anh": "HE61"},
 {"a": 25080, "b": 25290, "t": 1, "mau": "#a8b8a8", "cua": "M", "bien": ["#2f7a50", "#ffffff", "TẠP HÓA"], "l": "", "mai": "t", "lui": 0, "ma": "HQ_E62", "cao": [4.26], "anh": "HE62"},
 {"a": 25290, "b": 25500, "t": 1, "mau": "#a8b8a8", "cua": "M", "bien": ["#c03028", "#ffffff", "CƠM - PHỞ"], "l": "", "mai": "t", "lui": 0, "ma": "HQ_E63", "cao": [4.22], "anh": "HE63"}], "W": [
-{"a": 8069, "b": 8420, "t": 2, "mau": "#2f6cb4", "cua": "K", "bien": ["#2458a8", "#f0d040", "NƯỚC SẠCH"], "l": "k", "mai": "b", "lui": 0, "ma": "HQ_W01", "cao": [4.4, 4.2]},
-{"a": 8437, "b": 8608, "t": 2, "mau": "#c02a30", "cua": "K", "bien": ["#c0202a", "#ffffff", "BẢO MINH"], "l": "k", "mai": "b", "lui": 0, "ma": "HQ_W03", "cao": [3.95, 4.95], "anh": "HW03"},
 {"a": 12600, "b": 12870, "t": 1, "mau": "#3f7a5a", "cua": "C", "bien": null, "l": "", "mai": "t", "lui": 0, "ma": "HQ_W04", "cao": [3.2], "anh": "HW04"},
 {"a": 12890, "b": 13220, "t": 2, "mau": "#e4e4de", "cua": "K", "bien": ["#2a4a80", "#ffffff", "VĂN PHÒNG LUẬT"], "l": "c", "mai": "b", "lui": 0, "ma": "HQ_W05", "cao": [3.95, 3.65], "anh": "HW05"},
 {"a": 15380, "b": 15560, "t": 1, "mau": "#c8c0b0", "cua": "M", "bien": null, "l": "", "mai": "t", "lui": 0, "ma": "HQ_W06", "cao": [3.81], "anh": "HW06"},
