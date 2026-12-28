@@ -118,7 +118,50 @@ def tach_bien(ma,H,I,GOC,BD):   # biển, bạt vẽ trên ảnh : cắt ra thà
     I=Image.fromarray(a)
   if BB: BB['bw']=H['rong']
   return I,BB
+from khoi_noi.noi_pnl import NOI
+def noi(ma,H,I,GOC,BD):   # độ nổi của mặt tiền (khoi_noi/noi_pnl.py) : ô điểm ảnh -> [s0, s1 (phần bề ngang), z0, z1 (m), sâu, màu thành, màu tường quanh, kiểu, chỗ gắn] cho noiTang trong nha.js
+  xe,ds=NOI[ma]; c=H['cat']; cao=H['cao']; n=len(cao); W=I.width; ox=H.get('cat_x',(0,))[0]; Z=sum(cao); a=np.asarray(GOC.convert('RGB')).astype(float); h,w=a.shape[:2]; dinh=hang(H,n-1)[0]; R=[]
+  gx=np.abs(np.diff(a,axis=1,prepend=a[:,:1])).sum(-1); gy=np.abs(np.diff(a,axis=0,prepend=a[:1])).sum(-1)
+  def z(y):
+    if y<dinh: return Z+(dinh-y)/max(1,dinh-c[0])*H['dinh']
+    q=0
+    for i in range(n):
+      b,e=hang(H,i)
+      if y>=b or i==n-1: Y=BD[i]; return q+(1-float(np.interp(min(y,e)-b,np.arange(len(Y)),Y)))*cao[i]
+      q+=cao[i]
+  def bat(g,v,lon):   # kéo mép ô về đường nét gần nhất trên ảnh
+    if v<=5: return 0
+    if v>=lon-5: return lon
+    r=9; k=np.arange(max(1,v-r),min(lon,v+r+1)); p=g[k]*np.exp(-((k-v)/7.)**2); j=int(k[p.argmax()]); return j if g[j]>14 else v
+  mau=lambda q:'#%02x%02x%02x'%tuple(np.median(q.reshape(-1,3),0).astype(int)) if q.size else H['mau']
+  for d,kieu,vom,x0,x1,y0,y1,dn in ds:
+    x0,x1,y0,y1=x0,min(x1,w),max(y0,c[0]),min(y1,h)
+    if y1<=y0+3: continue   # nằm trên mép cắt của ảnh
+    u=x0,x1,y0,y1
+    if '!' not in kieu: X=gx[y0:y1].mean(0); Y=gy[:,x0:x1].mean(1); x0,x1,y0,y1=max(ox,bat(X,x0,w)),min(ox+W,bat(X,x1,w)),max(c[0],bat(Y,y0,h)),bat(Y,y1,h)
+    if x1-x0<(u[1]-u[0])*.5: x0,x1=u[:2]
+    if y1-y0<(u[3]-u[2])*.5: y0,y1=u[2:]
+    kieu=kieu.replace('!',''); x0,x1=max(ox,x0),min(ox+W,x1); y1=hang(H,0)[1] if y1>=hang(H,0)[1]-14 else y1; k=5
+    if 'lcm' in H and y0<dinh: y0=dinh
+    if x1-x0<3 or y1-y0<3: print('  !! ô nổi quá nhỏ',ma,x0,x1,y0,y1); continue
+    trong=mau(a[y0:y1,x0:x1] if d>0 else np.concatenate([a[y0:y1,x0:x0+k].reshape(-1,3),a[y0:y1,x1-k:x1].reshape(-1,3)])); ngoai=mau(np.concatenate([a[y0:y1,max(0,x0-9):max(0,x0-2)].reshape(-1,3),a[y0:y1,x1+2:x1+9].reshape(-1,3),a[max(0,y0-9):max(0,y0-2),x0:x1].reshape(-1,3)]))
+    s=[round((x0-ox)/W,4),round((x1-ox)/W,4)]; O=lambda u,v,*q:R.append([*s,round(z(v),3),round(z(u),3),d,trong,ngoai,*q])
+    if 'v' in kieu: O(y0+vom,y1); O(y0,y0+vom,'v',dn)
+    elif kieu: O(y0,y1,kieu,dn)
+    elif y0<dinh<y1: O(dinh,y1); O(y0,dinh)
+    else: O(y0,y1)
+  return {'noi':R,**({'xe':xe} if xe else {})}
 CHU_TUONG={'TQT','TBNB','TNDU','TRG','TKG','TDD','TKXL','TQU','TSP','P14','P6','C19','C8','B8','B46','B32A','B10A','THAN'}   # chữ sửa nằm ngay trên tường (không trong ô « bien ») : sửa cả ảnh tường
+if sys.argv[1]=='noi':   # python3 chatgpt.py noi <v37/nha/> : chỉ tính lại độ nổi (noi_pnl.py), ghi thẳng vào mau_cg.js, không dựng lại các tờ ảnh (rồi chạy quy_hoach.mjs)
+  def lam(ma):
+    H=NHA[ma]; GOC=mo(ma+'_tuong'); I=GOC.crop((H['cat_x'][0],0,H['cat_x'][1],GOC.height)) if 'cat_x' in H else GOC; g=Image.new('RGBA',I.size,H['mau']); g.alpha_composite(I); W=round(H['rong']*H.get('dpm',DPM))
+    return ma,noi(ma,H,I,GOC,[ban_do(cat(g,*hang(H,i)),W,H['cao'][i],H.get('dpm',DPM)) for i in range(len(H['cao']))])
+  with multiprocessing.get_context('fork').Pool() as p: Q=dict(p.map(lam,NOI))
+  f=sys.argv[2]+'/mau_cg.js'; L=open(f).read().split('\n')
+  for i,l in enumerate(L):
+    ma=l.strip().split(':')[0][3:]
+    if ma in Q: v=json.loads(l.strip().split(': ',1)[1].rstrip(',')); v[1]={k:e for k,e in v[1].items() if k not in('noi','xe')}|Q[ma]; L[i]=f'  cg_{ma}: {json.dumps(v,ensure_ascii=False)},'
+  open(f,'w').write('\n'.join(L)); print('độ nổi :',len(Q),'nhà'); sys.exit()
 for ma,H in NHA.items():
   I=mo(ma+'_tuong'); I=sua_chu(ma,I) if ma in CHU_TUONG else I
   if 'cat_x' in H: I=I.crop((H['cat_x'][0],0,H['cat_x'][1],I.height))
@@ -148,7 +191,7 @@ for ma,H in NHA.items():
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
-  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**(noi(ma,H,I,GOC,BD) if ma in NOI else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 VIEC=[]
 def nen(J,f,so):

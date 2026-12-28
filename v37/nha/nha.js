@@ -51,6 +51,8 @@ export function moKhoi(sang) {
     // ảnh chụp nguyên màu : vào danh sách, vẽ chung một lần (xem veAnh) ; n = lặp ngang mấy lần, lật xen kẽ
     hinh4(G, ten, sm = 1) { const u = G[1].map((v, i) => v - G[0][i]), v = G[3].map((v, i) => v - G[0][i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(b.rs[0] * n[0] / L + b.ro[0] * n[2] / L, n[1] / L, b.rs[2] * n[0] / L + b.ro[2] * n[2] / L).map(q => q * sm); b.anh.push({ ten, lat: 0, q: G.map(q => b.ra(...q)), S: G.map(() => S) }); },   // tấm ảnh nghiêng (mái bạt)
     hinh(s0, s1, z0, z1, o, ten, n = 1) { const S = sang(b.ro[0], 0, b.ro[2]); for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, e = s0 + (s1 - s0) * (i + 1) / n; if (b.cong) { const t = b.cac([a, z0, o], [e, z0, o]); for (let j = 0; j + 1 < t.length; j++) { const [x, y] = [t[j], t[j + 1]].map(k => a + (e - a) * k), G = [[x, z0, o], [y, z0, o], [y, z1, o], [x, z1, o]], [mx, mz] = b.cong.quay(b.goc, b.rs, b.ro, b.tl, (x + y) / 2, o, 0, 1), S = sang(b.rs[0] * mx + b.ro[0] * mz, 0, b.rs[2] * mx + b.ro[2] * mz); b.anh.push({ ten, lat: i & 1, u: [t[j], t[j + 1]], q: G.map(q => b.ra(...q)), S: G.map(q => { const k = b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1); return S.map(v => v * k); }) }); } continue; } const G = [[a, z0, o], [e, z0, o], [e, z1, o], [a, z1, o]]; b.anh.push({ ten, lat: i & 1, q: G.map(q => b.ra(...q)), S: G.map(q => { const k = b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1); return S.map(v => v * k); }) }); } },
+    // mảnh cắt từ tờ ảnh ten : G bốn góc, uv bốn toạ độ trong ảnh (0..1, gốc dưới trái), k độ sáng từng góc
+    manh(G, ten, uv, k = [1, 1, 1, 1]) { const u = G[1].map((v, i) => v - G[0][i]), v = G[3].map((v, i) => v - G[0][i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...n) || 1, S = sang(b.rs[0] * n[0] / L + b.ro[0] * n[2] / L, n[1] / L, b.rs[2] * n[0] / L + b.ro[2] * n[2] / L); b.anh.push({ ten, lat: 0, uv, q: G.map(q => b.ra(...q)), S: G.map((q, i) => S.map(e => e * k[i] * b.k * (b.toi ? .35 + .65 * b.toi(...q) : 1))) }); },
     // tường có lỗ : lo = [[s0, s1, z0, z1]…]
     tuong(s0, s1, z0, z1, o, m, lo = [], day = .18) {
       const X = [...new Set([s0, s1, ...lo.flatMap(l => [l[0], l[1]])])].filter(s => s >= s0 && s <= s1).sort((a, c) => a - c);
@@ -302,6 +304,46 @@ const lamKhuc = (L, bn, wb) => { const r = L.r || .32, a = L.v === 'phai' ? 1 - 
 // giàn nan nằm ngang, đua ra khỏi tường như một mái hắt
 function lamNgang(b, a, e, z, o, ra, m, l = 'son') { for (const x of [a + .05, e - .1]) b.hop(x, x + .06, z, z + .1, o, o + ra, [l, m], 'b'); const n = Math.max(3, Math.round(ra / .14)); for (let i = 0; i < n; i++) { const q = o + ra * (i + .5) / n; b.hop(a, e, z + .02, z + .08, q - .025, q + .025, [l, m], ''); } }
 
+// ---- mặt tiền nổi : ảnh một tầng cắt thành nhiều mảng, mỗi mảng một độ sâu, chỗ lệch nhau có thành thật. Không thêm ảnh, không cần lùi thân nhà
+// N.noi = [[s0, s1 (phần bề ngang), z0, z1 (m trên nền nhà), d (m, âm = thụt vào), m màu thành của mảng, mv màu tường quanh, kiểu, dn độ sâu chỗ gắn]…], mảng sau đè mảng trước
+// kiểu : '' phẳng ; 'v' phần cong trên đầu ô cửa vòm ; 't' trụ tròn, vách cong ; 'g' vách gập ba cạnh ; 'd' ô văng, mái hắt dốc (sát tường ở mép trên, ra d ở mép dưới)
+const NOI_ROI = /[tgd]/;
+function noiTang(b, N, w, zA, zB, zn, ten, tren) {
+  const D = N.noi, da = D.map((q, i) => i).filter(i => !NOI_ROI.test(D[i][7] || '')), R = da.filter(i => D[i][2] + zn < zB - .01 && D[i][3] + zn > zA + .01), sau = i => i < 0 ? 0 : D[i][4], mc = i => ['son', i < 0 ? N.mau : D[i][5]], tret = zA < zn + .01;
+  const tim = (s, z) => { for (let j = da.length - 1; j >= 0; j--) { const q = D[da[j]]; if (q[0] * w < s && q[1] * w > s && q[2] + zn < z && q[3] + zn > z) return da[j]; } return -1; }, uv = (s, z) => [s / w, (z - zA) / (zB - zA)];
+  const L = tren?.lca, bong = L && ANH[L.a] && !L.san ? { s: L.s ? L.s.map(v => v * w) : [0, w], h: Math.min(1.5, (tren.ra || .5) * 1.1) } : null, che = (s, z) => bong && z > zB - bong.h && s > bong.s[0] && s < bong.s[1], tb = z => bong ? 1 - .42 * kep((z - zB + bong.h) / bong.h, 0, 1) : 1;   // bóng ban công tầng trên
+  const loc = V => [...new Set(V.map(v => Math.round(v * 1000) / 1000))].sort((a, c) => a - c), X = loc([0, w, ...R.flatMap(i => [D[i][0] * w, D[i][1] * w]), ...(bong ? bong.s : [])]), Z = loc([zA, zB, ...R.flatMap(i => [kep(D[i][2] + zn, zA, zB), kep(D[i][3] + zn, zA, zB)]), ...(bong ? [zB - bong.h] : [])]), nx = X.length - 1, nz = Z.length - 1;
+  const gx = i => (X[i] + X[i + 1]) / 2, gz = j => (Z[j] + Z[j + 1]) / 2, O = Array.from({ length: nz }, (_, j) => Array.from({ length: nx }, (_, i) => tim(gx(i), gz(j)))), K = O.map((h, j) => h.map((v, i) => v * 2 + (che(gx(i), gz(j)) ? 1 : 0))), xong = O.map(h => h.map(() => 0));
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (!xong[j][i]) {   // gom các ô cùng mảng thành hình chữ nhật lớn
+    const k = K[j][i], q = O[j][i], o = sau(q); let e = i + 1, f = j + 1; while (e < nx && K[j][e] === k && !xong[j][e]) e++; while (f < nz && K[f].slice(i, e).every((v, n) => v === k && !xong[f][i + n])) f++; for (let y = j; y < f; y++) for (let x = i; x < e; x++) xong[y][x] = 1;
+    const [a, c, y0, y1] = [X[i], X[e], Z[j], Z[f]], t = k & 1, h = o < -.1 ? .93 : 1; b.tam(a, c, y0, y1, o, mc(q)); b.manh([[a, y0, o + .012], [c, y0, o + .012], [c, y1, o + .012], [a, y1, o + .012]], ten, [uv(a, y0), uv(c, y0), uv(c, y1), uv(a, y1)], t ? [tb(y0) * h, tb(y0) * h, tb(y1) * h, tb(y1) * h] : [h, h, h, h]);
+  }
+  const toiDan = (a, c, y1, day, o, cao) => { const y0 = Math.max(day, y1 - cao), v = t => .5 + .5 * t, t1 = che((a + c) / 2, y1 - .01) ? .75 : 1; if (y1 - y0 > .02) b.manh([[a, y0, o + .02], [c, y0, o + .02], [c, y1, o + .02], [a, y1, o + .02]], ten, [uv(a, y0), uv(c, y0), uv(c, y1), uv(a, y1)], [v((y1 - y0) / cao) * t1, v((y1 - y0) / cao) * t1, .5 * t1, .5 * t1]); };   // bóng đổ dưới mép nhô ra
+  for (let i = 0; i <= nx; i++) for (let j = 0; j < nz;) {   // thành đứng
+    const p = i ? O[j][i - 1] : -9, q = i < nx ? O[j][i] : -9; let f = j + 1; while (f < nz && (i ? O[f][i - 1] : -9) === p && (i < nx ? O[f][i] : -9) === q) f++; const y0 = Z[j], y1 = Z[f], x = X[i], dp = sau(p), dq = sau(q); j = f; if (Math.abs(dp - dq) < .004) continue;
+    const cao = dp > dq ? p : q, thap = dp > dq ? q : p; if (D[thap]?.[7] === 'v') continue; const m = cao >= 0 ? mc(cao) : ['son', D[thap]?.[6] || N.mau]; if (dp < dq) b.mat([x, y0, dp], [x, y0, dq], [x, y1, dq], [x, y1, dp], m); else b.mat([x, y0, dp], [x, y0, dq], [x, y1, dq], [x, y1, dp], m, null, .9);
+  }
+  for (let j = tret ? 0 : 1; j <= nz; j++) for (let i = 0; i < nx;) {   // mặt trên, mặt dưới
+    const lay = x => [j ? O[j - 1][x] : -9, j < nz ? O[j][x] : tren ? tim(gx(x), zB + .02) : -9], [p, q] = lay(i); let e = i + 1; while (e < nx && lay(e)[0] === p && lay(e)[1] === q) e++; const a = X[i], c = X[e], y = Z[j], dp = sau(p), dq = sau(q), i0 = i; i = e; if (Math.abs(dp - dq) < .004) continue;
+    if (!j) { if (dq < 0) b.mat([a, y, 0], [c, y, 0], [c, y, dq], [a, y, dq], ['gach_men', '#b0a898'], null, .85); else b.hop(a, c, -.1, y, 0, dq, mc(q), 'bt'); continue; }
+    if (dp > dq) { b.mat([a, y, dp], [c, y, dp], [c, y, dq], [a, y, dq], p >= 0 ? mc(p) : ['son', D[q]?.[6] || N.mau]); continue; } if (D[p]?.[7] === 'v') continue;
+    b.mat([a, y, dp], [c, y, dp], [c, y, dq], [a, y, dq], q >= 0 ? mc(q) : ['son', D[p]?.[6] || N.mau], null, .75); let f = j - 1; while (f > 0 && O[f - 1][i0] === p) f--; if (dq - dp > .03) toiDan(a, c, y, Z[f], dp, .1 + (dq - dp) * .9);
+  }
+  for (const i of R) if (D[i][7] === 'v') {   // đầu vòm : hai góc tường còn lại và lòng vòm
+    const q = D[i], [x0, x1] = [q[0] * w, q[1] * w], [y0, y1] = [q[2] + zn, q[3] + zn], o = q[4], e = q[8] || 0, n = 8, P = Array.from({ length: n + 1 }, (_, k) => [x0 + (x1 - x0) * (1 - Math.cos(k / n * Math.PI)) / 2, y0 + (y1 - y0) * Math.sin(k / n * Math.PI)]);
+    for (let k = 0; k < n; k++) { const [a, c] = P[k], [d, f] = P[k + 1], G = [[a, c, e], [d, f, e], [d, y1, e], [a, y1, e]]; b.mat(...G, ['son', q[6]]); b.manh(G.map(([s, z, u]) => [s, z, u + .012]), ten, G.map(([s, z]) => uv(s, z)), G.map(g => che((x0 + x1) / 2, y1 - .01) ? tb(g[1]) : 1)); b.mat([a, c, o], [d, f, o], [d, f, e], [a, c, e], ['son', q[6]], null, .8); }
+  }
+  const nem = (N.bia || []).filter(B => B.o + B.d > .1).map(B => [B.s[0] * w / (N.bw || w), B.s[1] * w / (N.bw || w), B.z[0] + zn, B.o + B.d]);   // vật đổ bóng xuống tường : biển hiệu, ô văng
+  for (const q of D) if (NOI_ROI.test(q[7] || '') && q[2] + zn < zB - .01 && q[3] + zn > zA + .01) {
+    const [x0, x1] = [q[0] * w, q[1] * w], y0 = Math.max(zA, q[2] + zn), y1 = Math.min(zB, q[3] + zn), d = q[4], e = q[8] || 0, m = ['son', q[5]], cat = q[2] + zn > zA - .01, dinh = q[3] + zn < zB + .01;
+    if (q[7] === 'd') { const G = [[x0, y0, d], [x1, y0, d], [x1, y1, e + .02], [x0, y1, e + .02]]; b.manh(G, ten, G.map(([s, z]) => uv(s, z)), [1.05, 1.05, 1.05, 1.05]); b.mat([x0, y0 - .03, e], [x1, y0 - .03, e], [x1, y0 - .03, d], [x0, y0 - .03, d], m, null, .6); b.mat([x0, y0 - .03, d], [x1, y0 - .03, d], [x1, y0, d], [x0, y0, d], m); for (const [x, u] of [[x0, 0], [x1, 1]]) { const T = [[x, y0 - .03, e], [x, y0 - .03, d], [x, y1, e + .02], [x, y1, e]]; b.mat(...(u ? [T[1], T[0], T[3], T[2]] : T), m); } nem.push([x0, x1, y0 - .03, d]); continue; }
+    const n = q[7] === 'g' ? 3 : x1 - x0 > 1 ? 10 : 6, P = q[7] === 'g' ? [[0, 0], [.17, 1], [.83, 1], [1, 0]] : Array.from({ length: n + 1 }, (_, k) => [(1 - Math.cos(k / n * Math.PI)) / 2, Math.sin(k / n * Math.PI)]), T = P.map(([s, o]) => [x0 + (x1 - x0) * s, e + (d - e) * o]);
+    for (let k = 0; k < n; k++) { const [a, o] = T[k], [c, u] = T[k + 1], G = z => [[a, y0, o + z], [c, y0, u + z], [c, y1, u + z], [a, y1, o + z]]; b.mat(...G(0), m); b.manh(G(.012), ten, [uv(a, y0), uv(c, y0), uv(c, y1), uv(a, y1)]); if (dinh) b.mat([a, y1, o], [c, y1, u], [c, y1, e], [a, y1, e], m); if (cat) b.mat([a, y0, e], [c, y0, e], [c, y0, u], [a, y0, o], m, null, .7); }
+    if (cat) nem.push([x0, x1, y0, d]);
+  }
+  for (const [s0, s1, y, d] of nem) if (y > zA + .03 && y <= zB) { const j = Z.findIndex((v, k) => k < nz && Z[k + 1] >= y - .02 && v < y - .02); if (j >= 0) for (let i = 0; i < nx;) { const q = O[j][i]; let e = i + 1; while (e < nx && O[j][e] === q) e++; const a = Math.max(s0, X[i]), c = Math.min(s1, X[e]), i0 = i; i = e; if (c - a < .02 || d - sau(q) < .06) continue; let f = j; while (f > 0 && O[f - 1][i0] === q) f--; toiDan(a, c, y, Z[f], sau(q), .15 + (d - sau(q)) * .8); } }
+}
+
 // ---- một tầng trên
 function tang(b, N, F, w, z, H, i, tren) {
   const nen = anhTuong(F.tuong, F.tuongm || F.mau || (F.k === 'bc' && N.trong) || N.mau), ma = N.mau, M = ['tuong', F.mau || ma], C = F.cua || {}, v2 = Array.isArray(F.vien) ? F.vien : ['son', F.vien || ma], vS = v2[0] === 'son' ? ['vien', v2[1]] : v2;
@@ -319,7 +361,7 @@ function tang(b, N, F, w, z, H, i, tren) {
   // lô gia : tường và cửa lùi vào F.lui mét, hai bên và trần là tường nhà
   const LG = F.lui || 0, goc0 = b.goc; if (LG) { const x = .001, sm = .82, Mt = nen; b.mat([x, z, 0], [x, z, -LG], [x, zt, -LG], [x, zt, 0], Mt, null, sm); b.mat([w - x, z, -LG], [w - x, z, 0], [w - x, zt, 0], [w - x, zt, -LG], Mt, null, sm); b.mat([0, z + .04, 0], [w, z + .04, 0], [w, z + .04, -LG], [0, z + .04, -LG], ['gach_men', '#b8a894'], null, .9); b.mat([0, zt - .02, -LG], [w, zt - .02, -LG], [w, zt - .02, 0], [0, zt - .02, 0], ['son', '#e4e0d6'], null, .7); if (F.k === 'tuong') lanCan(b, F, [[.02, -.2], [.02, .02], [w - .02, .02], [w - .02, -.2]], z + .04, ma); const p = b.ra(0, 0, -LG); b.goc = p; b.toi = (s, y, o) => o < .3 ? .55 + .4 * kep((zt - .2 - y) / 2.6, 0, 1) : 1; }
   const troLai = () => { b.goc = goc0; };
-  const HA = ANH[F.anh]; if (HA) { const n = Math.max(1, Math.round(w / H / HA[4] / 1.35)); b.tuong(0, w, z - .02, zt, 0, nen); const k = HA[7] ? 0 : .02; b.hinh(.01, w - .01, z + k, zt - k, .012, F.anh, n); }   // tờ ChatGPT : ảnh các tầng nối liền nhau
+  const HA = ANH[F.anh]; if (HA && N.noi && !b.cong) noiTang(b, N, w, z, zt, N.zn, F.anh, tren); else if (HA) { const n = Math.max(1, Math.round(w / H / HA[4] / 1.35)); b.tuong(0, w, z - .02, zt, 0, nen); const k = HA[7] ? 0 : .02; b.hinh(.01, w - .01, z + k, zt - k, .012, F.anh, n); }   // tờ ChatGPT : ảnh các tầng nối liền nhau
   // cửa
   const lo = [], ve = []; let kc = HA ? 'khong' : C.k || 'kinh'; const cs = C.cs || kc === 'cuaso', n = C.n || (cs ? 1 : 2), rong = kep(n * (kc === 'vom' ? 1.35 : kc === 'kinh' ? 1.05 : .82), .7, w - .5), zs = z + (F.k === 'bc' ? .05 : .02), za = cs || (F.k === 'tuong' && kc === 'kinh') ? zs + .85 : zs, zh = zs + 2.35 + (kc === 'vom' ? .35 : 0);
   const MG = Array.isArray(F.mang) ? { m: F.mang[0], r: F.mang[1], v: 'phai' } : F.mang, mg = MG && MG.r < .9 ? MG.r * w : 0, mgT = MG?.v === 'trai';
@@ -431,7 +473,7 @@ function trem(b, N, w, H, zn, tren) {
   const veBien = () => { const r = G.bien.r || [0, 1]; bienHieu(b, G.bien, w * r[0] + .04, w * r[1] - .04, zb, zb + cb, Math.max(0, ra > .9 && B?.l !== 'alu' ? .05 : .02) + lui, .18); };
   const bayDo = () => { if (G.phan) return; if (N.dat) { xepRieng(b, N.dat); return; } const d = G.do || doNgau(b.hat, B?.chu); if (!d.includes('khong') && !(G.lui > 1)) xepDo(b, d, w, lui, G.hang || G.cay?.length > 1, N.he); };
   if (G.chung) { b.toi = null; if (G.bien) veBien(); if (G.mai) treoMai(); if (/vai|ban|rau/.test(G.hang)) bayHang(b, G.hang, w, lui); if (G.lui && G.cong) congRao(b, G.cong, w, G.lui, N.mau); if (G.cay) cayDat(b, G.cay, w, zn); bayDo(); return; }   // phần chung của mặt tiền chia nhiều gian
-  if (ANH[G.anh]) { const zt = B ? zb - .04 : Math.min(H - .1, day - .06); b.tuong(0, w, -.1, H, lui, op); b.hinh(.03, w - .03, zn, zt, lui + .012, G.anh); }
+  if (ANH[G.anh] && N.noi && !b.cong) noiTang(b, N, w, zn, H, zn, G.anh, tren); else if (ANH[G.anh]) { const zt = B ? zb - .04 : Math.min(H - .1, day - .06); b.tuong(0, w, -.1, H, lui, op); b.hinh(.03, w - .03, zn, zt, lui + .012, G.anh); }
   const lo = [], ve = [], tr = G.tru ? .3 : .16, trong = w - 2 * tr; let W = trong * (C.r || (k === 'go' && !C.n ? .6 : 1)); if (C.n && C.r === undefined && k !== 'sat') W = Math.min(trong, C.n * .95);
   let g = C.v === 'trai' ? tr + W / 2 : C.v === 'phai' ? w - tr - W / 2 : w / 2; const Q = G.cuaphu; if ((Q || G.so_) && !C.v) g = Q?.v === 'trai' || G.so_ ? w - tr - W / 2 : tr + W / 2; const s0 = g - W / 2, s1 = g + W / 2, m = C.m || '#7a7672', o = lui - .22;
   if (!ANH[G.anh]) { if (k !== 'tuong') {
@@ -573,6 +615,7 @@ function mai(b, N, w, Z, sau, truoc, cat, tren) {
   const nap2 = (z, l) => { for (let i = 0; i < 2; i++) { const a = .02 + d * .96 * i / 2, e = .02 + d * .96 * (i + 1) / 2; b.mat(diem(a, z, 0), diem(a, z, 1), diem(e, z, 1), diem(e, z, 0), l); } };
   if (ANH[M.anh?.a]) {   // đỉnh nhà là một tấm ảnh, sau lưng dựng khối : chan = cao phần gờ ngang, noc = [trái, chân mái, phải, đỉnh] tính theo tấm ảnh
     const { a, chan = .3, noc, khoi, ra: d = 0 } = M.anh, h = w / ANH[a][4], o = t0 + d, son = ['son', vm]; b.toi = null; b.hinh(0, w, Z, Z + h, o + .01, a); b.hop(0, w, Z, Z + h * chan, t0 - .2, o, son, 'f');
+    if (N.noi && !b.cong) for (const [s0, s1, z0, z1, e, m] of N.noi) if (e > 0 && z0 + N.zn > Z - .02) { const [a0, a1, y0, y1] = [s0 * w, s1 * w, z0 + N.zn, Math.min(Z + h, z1 + N.zn)], v = z => (z - Z) / h; b.hop(a0, a1, y0, y1, o, o + e, ['son', m], 'bf'); b.manh([[a0, y0, o + e + .012], [a1, y0, o + e + .012], [a1, y1, o + e + .012], [a0, y1, o + e + .012]], a, [[s0, v(y0)], [s1, v(y0)], [s1, v(y1)], [s0, v(y1)]]); }   // gờ, trụ trên tường mái
     if (noc) { const [x0, y, x1, y1] = noc, s0 = x0 * w, s1 = x1 * w, c = (s0 + s1) / 2, z0 = Z + y * h, z1 = Z + y1 * h, e = o - 2.6, v = .05; b.hop(s0 + .08, s1 - .08, Z + h * chan, z0, e, o, son, 'ft'); b.mat([s1, z0, e], [s0, z0, e], [c, z1, e], [c, z1, e], son);
       b.mat([s0 - v, z0 - v, o + .02], [c, z1 - .02, o + .02], [c, z1 - .02, e - .1], [s0 - v, z0 - v, e - .1], ['n_cam', null]); b.mat([c, z1 - .02, o + .02], [s1 + v, z0 - v, o + .02], [s1 + v, z0 - v, e - .1], [c, z1 - .02, e - .1], ['n_cam', null]); for (const s of [0, w * .91]) b.hop(s, s + w * .09, Z + h * chan, Z + h * .74, o - .4, o, son, 'f'); }
     for (const [x0, x1, y] of khoi || []) b.hop(x0 * w, x1 * w, Z + h * chan, Z + h * y, o - 1.2, o, son, 'f');
@@ -651,6 +694,7 @@ function veKhung(b, N, w, z0, Z) {
 // N : thông số ; w : bề ngang mặt tiền (m) ; than : đáy nhà, đa giác lồi [s, o] (mặt tiền nằm trên o = 0, từ s = 0 đến w) ; trả về chiều cao
 export function dungNha(b, N, { w, sau = 12, than }) {
   N = chuan(N);   than ||= [[0, 0], [w, 0], [w, -sau], [0, -sau]]; const lui = -(N.t1?.lui || 0); than = cat1(than, lui); const h = caoTang(N), zn = (N.t1?.bac ?? 1) * .16, hong = N.hong || N.mau, L = (N.l || []).slice(0, h.length - 1);
+  N.zn = zn; const goc1 = b.goc; if (N.xe && !b.cong && !N.goc) b.goc = [goc1[0] + b.ro[0] * N.xe * b.tl, goc1[1], goc1[2] + b.ro[2] * N.xe * b.tl];   // xe : cả mặt tiền thò ra, thụt vào so với nhà bên (m, trong ± 0,2)
   b.cu = 0; const oMin = Math.min(...than.map(p => p[1])), cat = o => { let a = 1e9, e = -1e9; const y = kep(o, oMin + .02, lui - .001); than.forEach((p, i) => { const q = than[(i + 1) % than.length]; if ((p[1] - y) * (q[1] - y) <= 0 && Math.abs(p[1] - q[1]) > 1e-6) { const s = p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); a = Math.min(a, s); e = Math.max(e, s); } }); return [a, e]; };
   const Z = h.reduce((s, v) => s + v, zn);
   let dt = 0; than.forEach((p, i) => { const q = than[(i + 1) % than.length]; dt += p[0] * q[1] - q[0] * p[1]; }); const T = dt > 0 ? than : [...than].reverse();   // s sang phải, o ra phố
@@ -672,7 +716,7 @@ export function dungNha(b, N, { w, sau = 12, than }) {
   if (N.bia || N.bam) { b.toi = null; b.k = 1; const k = w / (N.bw || w), co = B => k === 1 ? B : { ...B, s: B.s.map(v => v * k) }; (N.bam || []).forEach(M => maiAnh(b, co(M), zn)); (N.bia || []).forEach(B => bienAnh(b, co(B), zn)); }
   if (PH?.some(p => p.nhon)) chia((p, W) => p.nhon && maiChe(b, { k: 'chop', m: p.nhon === 1 ? N.mai?.m || '#a8503a' : p.nhon, ra: 1 }, W, Z + .3, 0)); b.vong = null;
   b.goc = goc; b.toi = null; b.k = 1; b.tangZ = [Z - .3, Z + 1.6]; const top = mai(b, N, w, Z, -oMin + lui < 1 ? 1 - lui : -oMin, 0 + lui, cat);
-  const cu = tuoiNha(N, b.hat); b.doi = null; b.tangZ = null; return { cao: Z, dinh: top, tang: h, nen: zn, cu };
+  const cu = tuoiNha(N, b.hat); b.doi = null; b.tangZ = null; b.goc = goc1; return { cao: Z, dinh: top, tang: h, nen: zn, cu };
 }
 
 // ---- vật liệu chung : một tập hình xếp lớp, trộn hai màu
@@ -711,7 +755,7 @@ const TOS = []; export const tachAnh = ds => Array.from({ length: TO_ANH2.length
 export function veAnh(ds, maxAniso = 4, xaGan = 0) {   // xaGan = 1 : trong thành phố, tờ mặt tiền bắt đầu bằng bản nhỏ, theoGan đổi sang bản nét khi lại gần
   if (!ds.length) return null; const to = ANH[ds[0].ten][7] || 0, nho = xaGan && to, CO = to ? TO_ANH2[to - 1].slice(1) : CO_ANH; let TO = nho ? 0 : TOS[to]; if (!TO) { TO = new THREE.TextureLoader().load(new URL(to ? nho ? TO_ANH2[to - 1][0].replace('.', '_nho.') : TO_ANH2[to - 1][0] : 'anh.webp', import.meta.url).href, t => { if (DT_NHO && !nho) thuTo(t); document.dispatchEvent(new Event('nha_hinh')); }); TO.colorSpace = THREE.SRGBColorSpace; TO.anisotropy = maxAniso; if (!nho) TOS[to] = TO; }
   const n = ds.length, P = new Float32Array(n * 12), U = new Float32Array(n * 8), M = new Uint8Array(n * 12), I = new Uint32Array(n * 6);
-  ds.forEach(({ q, ten, S, lat, u: cat }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [v0, v1] = lat ? [e, a] : [a, e], [u0, u1] = cat ? cat.map(k => v0 + (v1 - v0) * k) : [v0, v1]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set([u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
+  ds.forEach(({ q, ten, S, lat, u: cat, uv }, i) => { const [x, y, w, h] = ANH[ten], a = (x + 1) / CO[0], e = (x + w - 1) / CO[0], d = 1 - (y + h - 1) / CO[1], t = 1 - (y + 1) / CO[1], [v0, v1] = lat ? [e, a] : [a, e], [u0, u1] = cat ? cat.map(k => v0 + (v1 - v0) * k) : [v0, v1]; q.forEach((p, j) => { P.set(p, (i * 4 + j) * 3); M.set(S[j].map(v => Math.min(255, v * 245)), (i * 4 + j) * 3); }); U.set(uv ? uv.flatMap(([k, l]) => [a + (e - a) * k, d + (t - d) * l]) : [u0, d, u1, d, u1, t, u0, t], i * 8); I.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(M, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
   const M3 = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TO, vertexColors: true, ...(to ? { alphaTest: .5, side: THREE.DoubleSide } : {}), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   if (nho) { const O = new Map(); for (let i = 0; i < n; i++) { const x = P[i * 12], z = P[i * 12 + 2]; O.set(Math.round(x / 800) + ' ' + Math.round(z / 800), [x, z]); } M3.userData.gan = { tep: TO_ANH2[to - 1][0], nho: TO, net: null, dang: 0, o: [...O.values()], maxAniso }; }
