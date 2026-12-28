@@ -412,3 +412,8 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 - Số 12, khách sạn Hoa Hồng (số 3), hội trường (số 5), bảo tàng. Vị trí `NHA` đo trên ảnh vệ tinh, tọa độ [d dọc trục HQ, o mét] ; o > 0 là phía tây.
 - Ảnh ChatGPT của các tòa lớn : `tu_lieu_cg/hq_*.webp`, khai trong `TOA` ở cg_nha.py, `chatgpt.py` ghép vào anh*.webp dưới khóa `cg_hq_*`. Trong mã gọi `dan('KS_tru1', …)` ; chưa có ảnh thì vẽ bằng vật liệu.
 - Đoán : lưng nhà, chiều cao chính xác, ba dãy sau bảo tàng, cây trong sân.
+
+## Ga Hải Dương (`v37/cong_trinh/ga.js`)
+
+- Tọa độ là điểm ảnh của tấm vệ tinh 110 m (tâm 20.9471, 106.3300) ; `P(x, y)` đổi ra map, `G(s, o)` theo mặt tiền ga. Gồm sảnh, tháp đồng hồ, dãy hai tầng, mái ke, ba đường ray, bồn cây, trường nghề xanh trắng ở góc đông nam.
+- Chữ rời không nền : `chuV(…, { nen: 'khong' })`.

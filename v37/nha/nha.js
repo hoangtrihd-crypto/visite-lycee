@@ -780,7 +780,7 @@ export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
     if (t.chia) { for (let i = 0; i + 1 < t.chia.length; i++) { const [a, a0, a1] = t.chia[i], [c, c0, c1] = t.chia[i + 1], X = k => uv[0][0] + (uv[1][0] - uv[0][0]) * k, W = [[a0, X(a), uv[0][1]], [c0, X(c), uv[0][1]], [c1, X(c), uv[2][1]], [a1, X(a), uv[2][1]]]; for (const k of [0, 1, 2, 0, 2, 3]) { P.push(...W[k][0]); U.push(W[k][1], W[k][2]); M.push(...S.map(v => Math.min(255, v * 255 * .95))); } } continue; }
     for (const k of [0, 1, 2, 0, 2, 3]) { P.push(...t.q[k]); U.push(...uv[k]); M.push(...S.map(v => Math.min(255, v * 255 * .95))); } }
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; if (!CHU_XONG) taiChu.then(() => { veHet(); tx.needsUpdate = true; document.dispatchEvent(new Event('nha_hinh')); }); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(M), 3, true)); geo.computeBoundingSphere();
-  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, alphaTest: .4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
 }
 
 // ---- ảnh cửa, ảnh mặt tiền : một tờ anh.webp, một lần vẽ
