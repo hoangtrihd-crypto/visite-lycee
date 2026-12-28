@@ -390,3 +390,10 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 ## Đèn dưới ban công (28/12)
 GPT vẽ đèn ngay trong ảnh gầm : bảng `DEN` trong chatgpt.py ghi chỗ từng đèn, `doi_den` xoá nó khỏi ảnh lúc gộp (tệp gốc giữ nguyên), `denGam` trong v37/nha/nha.js dựng khối (tròn 22 tam giác, hộp 10), chỉ hiện trong 30 m. Phiếu GPT từ nay dặn không vẽ đèn và vẽ gầm vuông góc.
 Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W107, W110↔W114, W111/W112/W113 ; ảnh đã đổi lại đúng nhà trong tu_lieu_cg.
+
+## Mặt tiền GPT của Bạch Đằng và Ngã Sáu (28/12/2026)
+- Khóa `DE0xx` = Bạch Đằng, `S<mã>` = Ngã Sáu (và nhà góc đầu Mạc Thị Bưởi, Ngân Sơn), nối bằng trường `anh` trong quy_hoach.json.
+- Ảnh GPT vẽ dính lan can : xoá bằng cách kéo dài cửa và tường xuống che lan can, rồi dựng ban công 3D ở trước. Bảng số đo và công cụ (bd_sua.py, ns_sua.py…) để ở tệp dự án, `releve/day_mat_tien/<phố>/cong_cu/`.
+- GPT hay lẫn tên tệp : lô 3 Bạch Đằng đảo tên gần hết. Luôn so ảnh với phiếu khảo sát trước khi dán.
+- Đổi bề rộng nhà thì chạy lại cả chuỗi (khối thô cũ phải bị thay), không chỉ `quy_hoach.mjs`.
+- Nhà mặt tiền tạm, chờ GPT vẽ lại : E040, E059 (nhà mẫu), NS_PHOTO (tường và cửa sổ nhỏ, thiếu cửa gỗ sau ban công).
