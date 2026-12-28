@@ -229,7 +229,7 @@ def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (
     if y+h+8>cao_max: ghi(); T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
     T.paste(J.resize((w+8,h+8)),(x,y)); T.paste(J,(x+4,y+4)); hang=max(hang,h); a=np.asarray(J).reshape(-1,4); c=a[a[:,3]>128][:,:3].mean(0).astype(int); O[t]=[x+4,y+4,w,h,round(w/h,3),'#%02x%02x%02x'%tuple(c),'',len(TO)+1]; x+=w+8
   ghi()
-xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL','D':'ZZM','E':'ZZN'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
+xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL','D':'ZZM','E':'ZZN','U':'ZZP','X':'ZZQ'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
 for p in VIEC:
   p.join()
   if p.exitcode: sys.exit('nén ảnh hỏng')
