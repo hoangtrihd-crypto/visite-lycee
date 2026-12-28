@@ -1,7 +1,7 @@
 """Mặt tiền do ChatGPT (ImageGen) vẽ lại theo ảnh đường phố, anh LE để trong Dropbox Jeu_web/anh_chatgpt → v37/nha/anh2.webp, anh2.js (tờ ảnh thứ hai, có chỗ trong suốt).
 python3 chatgpt.py <v37/nha/> [xem.png]      ảnh nguồn đã cắt lề nằm sẵn trong tu_lieu_cg/ ; thêm ảnh mới : python3 chatgpt.py nhap <thư mục anh_chatgpt> tên_file=mã …
 Mỗi mặt tiền cắt theo tầng ; ghép sẵn mép sàn + lan can thành một tấm cho mặt trước ban công."""
-import hashlib,sys,os,json,math,numpy as np
+import time,multiprocessing,hashlib,sys,os,json,math,numpy as np
 from PIL import Image
 from scipy import ndimage as N
 KHO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg')
@@ -150,11 +150,16 @@ for ma,H in NHA.items():
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
   MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hongAnh':HA} if HA else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
+VIEC=[]
+def nen(J,f,so):
+  J.save(f'{RA}/{f}',quality=86,alpha_quality=90,method=6); J.resize((S//8,J.height//8),Image.BOX).save(f'{RA}/{f[:-5]}_nho.webp',quality=80,method=6); print(f,J.size,os.path.getsize(f'{RA}/{f}')//1024,'KB',flush=True)
+  if len(sys.argv)>2: B=Image.new('RGBA',J.size,(110,140,200,255)); B.alpha_composite(J); B.convert('RGB').save(sys.argv[2].replace('.jpg',f'{so+1}.jpg'))
 def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (nhom) rồi từ cao xuống thấp ; hết chỗ thì mở tờ mới. Mỗi tờ kèm bản _nho (1/8) cho nhìn xa
   T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
   def ghi():
-    cao=(y+hang+11)//4*4; so=len(TO)+1; J=T.crop((0,0,S,min(cao,cao_max))); f=f'anh{so+1}.webp'; J.save(f'{RA}/{f}',quality=86,alpha_quality=90,method=6); J.resize((S//8,J.height//8),Image.BOX).save(f'{RA}/{f[:-5]}_nho.webp',quality=80,method=6); TO.append([f,S,J.height]); print(f,J.size,os.path.getsize(f'{RA}/{f}')//1024,'KB'); 
-    if len(sys.argv)>2: B=Image.new('RGBA',J.size,(110,140,200,255)); B.alpha_composite(J); B.convert('RGB').save(sys.argv[2].replace('.jpg',f'{so+1}.jpg'))
+    cao=(y+hang+11)//4*4; so=len(TO)+1; J=T.crop((0,0,S,min(cao,cao_max))); f=f'anh{so+1}.webp'; TO.append([f,S,J.height])
+    while sum(p.is_alive() for p in VIEC)>=os.cpu_count(): time.sleep(.1)
+    VIEC.append(multiprocessing.get_context('fork').Process(target=nen,args=(J,f,so))); VIEC[-1].start()   # nén webp rất chậm : mỗi tờ một tiến trình riêng
   for t,J in sorted(D.items(),key=lambda e:(nhom(e[0]),-e[1].height)):
     w,h=J.size
     if x+w+8>S: x=0; y+=hang+8; hang=0
@@ -162,6 +167,9 @@ def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (
     T.paste(J.resize((w+8,h+8)),(x,y)); T.paste(J,(x+4,y+4)); hang=max(hang,h); a=np.asarray(J).reshape(-1,4); c=a[a[:,3]>128][:,:3].mean(0).astype(int); O[t]=[x+4,y+4,w,h,round(w/h,3),'#%02x%02x%02x'%tuple(c),'',len(TO)+1]; x+=w+8
   ghi()
 xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
+for p in VIEC:
+  p.join()
+  if p.exitcode: sys.exit('nén ảnh hỏng')
 js=lambda o:json.dumps(o,ensure_ascii=False)
 open(RA+'/anh2.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py : như anh.js, thêm số tờ ảnh ở cuối (1 = TO_ANH2[0]) ; TO_ANH2 : [file?v=mã nội dung (trình duyệt không lấy nhầm tờ cũ), rộng, cao]\nexport const TO_ANH2 = %s;\nexport const ANH2 = {\n%s\n};\n'%(js([[f"{f}?v={hashlib.md5(open(RA+'/'+f,'rb').read()).hexdigest()[:8]}",w,h] for f,w,h in TO]),'\n'.join(f'  {k}: {js(v)},' for k,v in O.items())))
 open(RA+'/mau_cg.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py từ cg_nha.py : mẫu nhà theo ảnh ChatGPT\nexport const MAU_CG = {\n%s\n};\n'%'\n'.join(f'  {k}: {js(v)},' for k,v in MAU.items() if isinstance(v,list)))
