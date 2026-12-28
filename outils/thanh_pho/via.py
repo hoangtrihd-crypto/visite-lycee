@@ -97,7 +97,7 @@ XAM=[];VANG=[];LAT=[];NHUA=[];GIU=[];VIEN=mat.intersection(shapely.union_all([DL
 z=con.intersection(DLP.VUNG); con=con.difference(z.buffer(.01)); x0,y0,x1,y1=z.bounds      # quảng trường Độc Lập : vỉa hè lát đá xám
 for i in range(int(x0//NHO),int(x1//NHO)+1):
   for j in range(int(y0//NHO),int(y1//NHO)+1):
-    if v:=tri(z.intersection(box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO))): XAM.append([.3,v])
+    if v:=tri(z.intersection(box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO))): LAT.append(['dlq',.3,v])      # viên đá xám 30 x 60 cm xếp so le
 def chia(g,L_,*dau):      # cắt theo ô nhỏ, thêm vào danh sách
   if g.is_empty: return
   x0,y0,x1,y1=g.bounds
@@ -137,7 +137,7 @@ for ten,h,m,l in GOCP:   # dải vàng ở góc phố : theo mặt nhà, cách 1
   for q in getattr(g,'geoms',[g]):
     if q.geom_type=='LineString' and q.length>60: w=np.round(shapely.get_coordinates(q)).astype(int).tolist(); VANG+=[[*a,*b] for a,b in zip(w,w[1:])]
 # phố lát gạch riêng (nhìn trên Street View) : [kiểu, góc phố, tam giác] ; mặt nhựa riêng từng phố : [kiểu, góc, tam giác], phủ lên mặt đường chung
-quaQT=shapely.union_all([*LONG,DLP.VUNG])
+quaQT=shapely.union_all([*LONG,DLP.VUNG]); chia(road.intersection(DLP.VUNG).difference(DLP.DAO),NHUA,'qt',.3)      # quảng trường : nhựa xám nhạt, ít vá
 for k,goc,vg in V1.NHUA(): d=road.intersection(vg.intersection(V1.V)).difference(quaQT); quaQT=quaQT.union(d.buffer(.01)); chia(d,NHUA,k,goc)
 for i,p in enumerate(J['duong']):
   ten=J['ten'][p[0]]; c=np.array(p[2],float).reshape(-1,2); k={'Phố Nguyễn Văn Tố':'nvt','Phố Canh Nông':'cn','Phố Phạm Hồng Thái':'pht','Phố Đô Lương':'dl'}.get(ten)
