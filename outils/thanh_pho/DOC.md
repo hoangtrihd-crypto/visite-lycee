@@ -417,3 +417,7 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 
 - Tọa độ là điểm ảnh của tấm vệ tinh 110 m (tâm 20.9471, 106.3300) ; `P(x, y)` đổi ra map, `G(s, o)` theo mặt tiền ga. Gồm sảnh, tháp đồng hồ, dãy hai tầng, mái ke, ba đường ray, bồn cây, trường nghề xanh trắng ở góc đông nam.
 - Chữ rời không nền : `chuV(…, { nen: 'khong' })`.
+
+## Hồng Quang, đợt hai (`v37/cong_trinh/hong_quang_2.js`)
+Thành ủy, tòa kem năm tầng, Vietinbank, bến xe khách (bốn xe đỗ), THCS Trần Phú, KSFinance, khu phá dỡ và nhà trắng ba tầng. Các hàng tương ứng đã bỏ khỏi `quy_hoach_so_do.js` (NHA, RAO). `SAN` : khoảnh sân phải bỏ khối thô (trên vệ tinh là xe đỗ, tán cây).
+Bề ngang lấy từ mái vệ tinh, khoảng lùi ± 3 m (Street View cho số lớn hơn vệ tinh), chiều cao theo Street View 6/2025. Đoán : mặt sau, hông khuất, sân trong trường. Tên ảnh ChatGPT dành sẵn : `TU_cua`, `TU_kinh`.

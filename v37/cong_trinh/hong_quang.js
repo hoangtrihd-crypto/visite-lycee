@@ -11,7 +11,7 @@ import { TRUC } from './quy_hoach_so_do.js';
 import { dungCayGia } from './via_rieng.js';
 const M = 39.37, T = TRUC.HQ;
 const tim = d => { let i = 0; while (i < T.length - 2 && T[i + 1][2] <= d) i++; const [a, b] = [T[i], T[i + 1]], k = (d - a[2]) / (b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
-const W = (d, o) => { const [x, y] = tim(d), A = tim(d - 60), B = tim(d + 60), l = Math.hypot(B[0] - A[0], B[1] - A[1]); return [x - (B[1] - A[1]) / l * o * M, y + (B[0] - A[0]) / l * o * M]; };
+export const W = (d, o) => { const [x, y] = tim(d), A = tim(d - 60), B = tim(d + 60), l = Math.hypot(B[0] - A[0], B[1] - A[1]); return [x - (B[1] - A[1]) / l * o * M, y + (B[0] - A[0]) / l * o * M]; };
 // khối nhà : [đầu trái, đầu phải khi đứng ngoài nhìn vào, sâu, cao]
 const NHA = {
   ks: [[6765, -39.5], [4685, -39.5], 16, 18], ksThap: [[5274, -38.1], [4938, -38.1], 6, 19], ksPhu: [[4490, -36], [3530, -36], 17, 7],
@@ -21,7 +21,7 @@ const NHA = {
 };
 const RAO_KS = [[6035, -14.7], [5640, -14.7], [5450, -14.7], [4910, -14.7]], RAO_VH = [[10480, -14.7], [9650, -14.7], [9320, -14.7], [8525, -14.7]], RAO_BT = [[11080, 17.7], [11750, 17.7], [12130, 17.7], [12570, 17.7]], RAO_LH = [[13240, 17.4], [13378, 17.4], [14176, 17.4], [14360, 17.4], [15190, 17.4], [15345, 17.4]];
 const HO = [13230, 60];   // hồ tròn của bảo tàng
-const khoiNha = ([A, B, s, h]) => { const [P, Q] = [W(...A), W(...B)], l = Math.hypot(Q[0] - P[0], Q[1] - P[1]), u = -(Q[1] - P[1]) / l * s * M, v = (Q[0] - P[0]) / l * s * M; return [[P, Q, [Q[0] + u, Q[1] + v], [P[0] + u, P[1] + v]], -1, h]; };
+export const khoiNha = ([A, B, s, h]) => { const [P, Q] = [W(...A), W(...B)], l = Math.hypot(Q[0] - P[0], Q[1] - P[1]), u = -(Q[1] - P[1]) / l * s * M, v = (Q[0] - P[0]) / l * s * M; return [[P, Q, [Q[0] + u, Q[1] + v], [P[0] + u, P[1] + v]], -1, h]; };
 const vuong = (d, o, r) => [W(d - r, o - r / M), W(d + r, o - r / M), W(d + r, o + r / M), W(d - r, o + r / M)].reverse();
 export const boThua = J => boKhoiTho(J, Object.values(NHA).map(e => khoiNha(e)[0]));
 // cây trong sân và vỉa hè : [d, o, loài, cao, tán, dày] ; cây cổ thụ : CO_THU

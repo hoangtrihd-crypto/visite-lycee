@@ -23,6 +23,7 @@ import * as QH from './cong_trinh/quy_hoach.js';   // Hồng Quang, Hoàng Hoa T
 import * as PNL from './cong_trinh/pham_ngu_lao.js';   // Ngã Sáu, tranh cổ động, bảng tin, biển lớn Phạm Ngũ Lão
 import * as BD from './cong_trinh/bach_dang.js';   // Bạch Đằng : nhà lớn, đồ đạc bờ hồ
 import * as GA from './cong_trinh/ga.js';   // ga Hải Dương, đường sắt, trường nghề
+import * as HQ2 from './cong_trinh/hong_quang_2.js';   // Hồng Quang : Thành ủy, tòa kem, Vietinbank, bến xe, THCS Trần Phú, KSFinance
 import * as HQ from './cong_trinh/hong_quang.js';   // Hồng Quang : khách sạn Hoa Hồng, hội trường, bảo tàng, số 12
 import * as TNH from './cong_trinh/thong_nhat.js';
 import * as TN from './cong_trinh/thanh_nien.js';   // 19 nhà đường Thanh Niên (mô hình ChatGPT dựng)
@@ -144,7 +145,7 @@ export async function taiThanhPho(tien = () => {}) {
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   HS.boNha(DO);   // số 19 : dựng riêng
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
-  const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V }), ...QH.chuanBi({ V }), ...TNH.chuanBi({ V, COT, DO }), ...PNL.chuanBi(), ...BD.chuanBi(), ...HQ.chuanBi({ V }), ...GA.chuanBi({ V })];
+  const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V }), ...QH.chuanBi({ V }), ...TNH.chuanBi({ V, COT, DO }), ...PNL.chuanBi(), ...BD.chuanBi(), ...HQ.chuanBi({ V }), ...HQ2.chuanBi({ V }), ...GA.chuanBi({ V })];
   const khoiUB = chuanBiUyBan({ V, COT, DO });   // [UY_BAN] bỏ nhà tạm, cây đứng vào chỗ, trả khối va chạm
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
@@ -159,7 +160,7 @@ export async function taiThanhPho(tien = () => {}) {
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   const boTho = new Set(DO.bo);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !boTho.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
-  HT.boThua(J); QT.boThua(J); NVT.boThua(J); BS.boThua(J); QH.boThua(J); HQ.boThua(J); GA.boThua(J); TNH.boThua(J);
+  HT.boThua(J); QT.boThua(J); NVT.boThua(J); BS.boThua(J); QH.boThua(J); HQ.boThua(J); HQ2.boThua(J); GA.boThua(J); TNH.boThua(J);
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const e of J.chan) khoi.push(canh(e, 16, -300, 400));
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
@@ -250,7 +251,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
     chu.push(...NT.dung({ V, sang: sangT, vN, vl, them, maxAniso }).chu);   // nhà thờ : hình
     chu.push(...HT.dung({ V, sang: sangT, vN, vl, them, maxAniso }));
-    { const q = HQ.dung({ V, sang: sangT, vN, vl, them, maxAniso }); chu.push(...q.chu); veHet(q.anh); }
+    { const q = HQ.dung({ V, sang: sangT, vN, vl, them, maxAniso }); chu.push(...q.chu); veHet(q.anh); const r = HQ2.dung({ sang: sangT, vN, them }); chu.push(...r.chu); veHet(r.anh); }
     chu.push(...GA.dung({ sang: sangT, vN, them }).chu);
     chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }), ...QH.dung({ sang: sangT, vN, them }), ...TNH.dung({ sang: sangT, vN, them }), ...PNL.dung({ sang: sangT, vN, them }), ...BD.dung({ sang: sangT, vN, them }));
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }
