@@ -4,6 +4,7 @@
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
 import { congCu } from './cong_cu.js';
+import * as NN from './nga_nam.js';
 import { SEN } from './sen_so_do.js';
 import { baoHiem, raoVom, thieuNhi } from './toa_lon.js';
 import { congChung, khuCongNghiep, kimBao, truongThanh } from './toa_lon_2.js';
@@ -20,13 +21,15 @@ const CAO = n => n === 1 ? [4] : [4.2, ...Array(n - 1).fill(3.6)], TC = { vom: 2
 const THAP = ['HT', 3251, -46.2], TRON = ['HT', 2340, -17], XANG = ['TX', -1, 11350, 12000, 22, 32];
 
 const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
-export const boThua = J => { const K = [...NHA.map(e => [chan(e), 10]), ...DON.flatMap(e => khuc(e[2], e[3]).map(([a, b]) => [o4(e[0], e[1], a, b, e[4], e[5]), 5]))].map(([p, nguong]) => [p, Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1])), nguong]);
+export const boThua = J => { const K = [...NHA.map(e => [chan(e), 10]), ...NN.KHOI.map(([p]) => [p, 5]), ...DON.flatMap(e => khuc(e[2], e[3]).map(([a, b]) => [o4(e[0], e[1], a, b, e[4], e[5]), 5]))].map(([p, nguong]) => [p, Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1])), nguong]);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(([x, y, w, s, a]) => { const r = Math.hypot(w, s) / 2, G = K.filter(e => x > e[1] - r && x < e[2] + r && y > e[3] - r && y < e[4] + r); if (!G.length) return true; const N = G.map(() => 0); const c = Math.cos(a), k = Math.sin(a); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const p = ((i + .5) / 8 - .5) * w, q = ((j + .5) / 8 - .5) * s; G.forEach((e, t) => { if (trong(x + p * c - q * k, y + p * k + q * c, e[0])) N[t]++; }); } return N.every((n, t) => n < G[t][5]); }); };
 // cây trong sân các tòa lớn : [phố, d, o, loài, cao, tán, dày]
 const CAY = [['TB', 26440, 35.5, 'cau_vua', 12, 5.5, 2], ['TB', 26465, 38, 'cau_vua', 12.8, 5.5, 2], ['TB', 26425, 38.8, 'cau_vua', 11.6, 5.2, 2], ['TB', 26540, 52, 'cau_vua', 9.5, 5, 2], ['TB', 26590, 61, 'cau_vua', 10, 5, 2], ['TB', 26640, 70, 'cau_vua', 9.6, 5, 2], ['TB', 24500, 29.5, 'cau_vua', 7.5, 3.8, 1], ['TB', 24560, 31.5, 'cau_vua', 8.6, 3.8, 1], ['TB', 25150, 31.5, 'cau_vua', 7.6, 3.6, 1], ['TB', 25210, 30, 'cau_vua', 8.2, 3.8, 1], ['TB', 24600, 26, 'nhan', 5, 6, 2], ['TB', 25060, 26, 'nhan', 4.8, 5.5, 2], ['TB', 25330, 27, 'nhan', 5.4, 6, 2], ['TB', 24200, 24, 'phuong', 7, 7, 1], ['TB', 27330, 19, 'bang_lang_hoa', 5.5, 6, 2]];
 export function chuanBi({ V } = {}) {
   if (V?.that) for (const [p, d, o, m, h, t, k] of CAY) { const [x, y] = W(p, d, o); V.that.push([Math.round(x), Math.round(y), m, h, t, k]); }
+  if (V?.that) V.that.push(...NN.CAY);
   const K = [], lt = (p, z0, z1) => K.push(langTru({ p, z: [HE + z0 * M, HE + z1 * M] }));
+  for (const [p, h] of NN.KHOI) lt(p, -1, h);
   for (const e of NHA) lt(chan(e), -1, CAO(e[6]).reduce((a, b) => a + b));
   for (const e of SAN) for (const [a, b] of khuc(e[2], e[3])) lt(o4(e[0], e[1], a, b, e[4], e[5]), -.6, .02);
   for (const [p, s, a, b, o, k] of RAO) for (const [d, e] of khuc(a, b)) { if (k === 'cong' || k === 'tamquan') { const t = k === 'cong' ? 14 : 40; lt(o4(p, s, a - t, a + t, o - .35, o + .35), -.5, 2.6); lt(o4(p, s, b - t, b + t, o - .35, o + .35), -.5, 2.6); break; } lt(o4(p, s, d, e, o - .12, o + .12), -.5, TC[k]); }
@@ -36,7 +39,7 @@ export function chuanBi({ V } = {}) {
 function khuc(a, b) { const n = Math.max(1, Math.ceil((b - a) / 500)); return Array.from({ length: n }, (_, i) => [a + (b - a) * i / n, a + (b - a) * (i + 1) / n]); }   // chia nhỏ để theo đường cong
 
 export function dung({ sang, vN, them }) {
-  const chuTat = [];
+  const chuTat = [...NN.dung({ sang, vN, them })];
   for (const p in TRUC) {
     const C = congCu({ W: (d, o) => W(p, d, o), sang, vN, them }), { khung, luu, tra, xoay, son, bienHop, chuV, nha, maiBon, maiHoi, maiBang, rao, tru } = C;
     let b, D; const mo = () => { [b, D] = C.mo(); }, hai = (q, m) => { b.mat(q[0], q[1], q[2], q[3], m); b.mat(q[1], q[0], q[3], q[2], m); }, dau = (s, a, c, o) => s > 0 ? [[a, o], [c, o]] : [[c, -o], [a, -o]];

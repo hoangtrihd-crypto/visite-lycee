@@ -437,3 +437,5 @@ Mỗi tòa một hàm, gọi từ `quy_hoach.js` theo phố. Dòng tương ứng
 - toa_lon_2 : khách sạn Trường Thành, Kim Bảo, Ban quản lý các khu công nghiệp, Phòng Công chứng số 1.
 - toa_lon_3 : trụ sở mái đỏ và Ngân hàng Chính sách cuối Bạch Đằng, Bệnh viện Phục hồi chức năng, trụ sở phường Trần Hưng Đạo, hai nhà hành lang vòm bên cạnh (`nhaVom`), dải cỏ và bồn đá (`daiCo`).
 - Đoán : mặt sau mọi tòa, tên trên biển hai nhà vòm.
+
+**Ngã năm Tuệ Tĩnh** : `v37/cong_trinh/nga_nam.js`, toạ độ map tuyệt đối (không theo dọc phố). `KHOI` = chân nhà để dọn khối thô và chặn va chạm, `CAY` = cây, `dung()` = dựng. Nhà cao màu xám phía nam là vị trí ít chắc nhất.
