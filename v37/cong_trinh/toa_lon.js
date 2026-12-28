@@ -1,7 +1,7 @@
 // Tòa lớn đặc trưng của thành phố, dựng lại theo ảnh Street View 6/2025 (28/12/2026) : Nhà khách Bạch Đằng, Viettel, nhà trắng kiểu Pháp (bộ phận một cửa).
 // Mỗi hàm nhận C = congCu(...) và số đo [đầu trái, đầu phải, sâu] ; s = trái sang phải khi nhìn từ phố, z = cao (m), o = nhô ra phố (m). Bề ngang và cao đo bằng giao hai tia nhìn. Đoán : mặt sau.
 const CK = '#1e2830', KH = '#2c3438';
-function boDo(C) {
+export function boDo(C) {
   const { luu, tra, xoay, son } = C; let b, D;
   const H = {
     chu: (...q) => C.chuV(...q, { nen: 'khong' }),

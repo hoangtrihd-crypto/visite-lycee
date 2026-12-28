@@ -6,6 +6,7 @@ import { HE } from '../via_he.js';
 import { congCu } from './cong_cu.js';
 import { SEN } from './sen_so_do.js';
 import { baoHiem, raoVom, thieuNhi } from './toa_lon.js';
+import { congChung, khuCongNghiep, kimBao, truongThanh } from './toa_lon_2.js';
 import { TRUC, NHA, RAO, SAN, DON } from './quy_hoach_so_do.js';
 const M = 39.37;
 const tren = (T, d) => { let i = 0; while (i < T.length - 2 && T[i + 1][2] <= d) i++; const [a, b] = [T[i], T[i + 1]], k = (d - a[2]) / (b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
@@ -20,7 +21,10 @@ const THAP = ['HT', 3251, -46.2], TRON = ['HT', 2340, -17], XANG = ['TX', -1, 11
 const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
 export const boThua = J => { const K = [...NHA.map(e => [chan(e), 10]), ...DON.flatMap(e => khuc(e[2], e[3]).map(([a, b]) => [o4(e[0], e[1], a, b, e[4], e[5]), 5]))].map(([p, nguong]) => [p, Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1])), nguong]);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(([x, y, w, s, a]) => { const r = Math.hypot(w, s) / 2, G = K.filter(e => x > e[1] - r && x < e[2] + r && y > e[3] - r && y < e[4] + r); if (!G.length) return true; const N = G.map(() => 0); const c = Math.cos(a), k = Math.sin(a); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const p = ((i + .5) / 8 - .5) * w, q = ((j + .5) / 8 - .5) * s; G.forEach((e, t) => { if (trong(x + p * c - q * k, y + p * k + q * c, e[0])) N[t]++; }); } return N.every((n, t) => n < G[t][5]); }); };
-export function chuanBi() {
+// cây trong sân các tòa lớn : [phố, d, o, loài, cao, tán, dày]
+const CAY = [['TB', 26440, 35.5, 'cau_vua', 12, 5.5, 2], ['TB', 26465, 38, 'cau_vua', 12.8, 5.5, 2], ['TB', 26425, 38.8, 'cau_vua', 11.6, 5.2, 2], ['TB', 26540, 52, 'cau_vua', 9.5, 5, 2], ['TB', 26590, 61, 'cau_vua', 10, 5, 2], ['TB', 26640, 70, 'cau_vua', 9.6, 5, 2], ['TB', 24500, 29.5, 'cau_vua', 7.5, 3.8, 1], ['TB', 24560, 31.5, 'cau_vua', 8.6, 3.8, 1], ['TB', 25150, 31.5, 'cau_vua', 7.6, 3.6, 1], ['TB', 25210, 30, 'cau_vua', 8.2, 3.8, 1], ['TB', 24600, 26, 'nhan', 5, 6, 2], ['TB', 25060, 26, 'nhan', 4.8, 5.5, 2], ['TB', 25330, 27, 'nhan', 5.4, 6, 2], ['TB', 24200, 24, 'phuong', 7, 7, 1], ['TB', 27330, 19, 'bang_lang_hoa', 5.5, 6, 2]];
+export function chuanBi({ V } = {}) {
+  if (V?.that) for (const [p, d, o, m, h, t, k] of CAY) { const [x, y] = W(p, d, o); V.that.push([Math.round(x), Math.round(y), m, h, t, k]); }
   const K = [], lt = (p, z0, z1) => K.push(langTru({ p, z: [HE + z0 * M, HE + z1 * M] }));
   for (const e of NHA) lt(chan(e), -1, CAO(e[6]).reduce((a, b) => a + b));
   for (const e of SAN) for (const [a, b] of khuc(e[2], e[3])) lt(o4(e[0], e[1], a, b, e[4], e[5]), -.6, .02);
@@ -49,7 +53,7 @@ export function dung({ sang, vN, them }) {
       });
       C.dong(`qh_${p}_${g}`);
     }
-    if (p === 'TB') baoHiem(C); if (p === 'HT') thieuNhi(C);   // dựng riêng ở toa_lon.js
+    if (p === 'TB') { baoHiem(C); khuCongNghiep(C); truongThanh(C); kimBao(C); } if (p === 'BD') congChung(C); if (p === 'HT') thieuNhi(C);   // dựng riêng ở toa_lon.js
     // ---- rào và cổng
     mo();
     const song = (l, z0, z1, m) => { for (const z of [z0 + .12, z1 - .12]) b.hop(.1, l, z - .018, z + .018, -.018, .018, son(m), ''); hai([[.1, z0, 0], [l, z0, 0], [l, z1, 0], [.1, z1, 0]], ['lc_sat', m]); };
