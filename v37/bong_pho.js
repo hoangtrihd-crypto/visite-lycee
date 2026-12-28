@@ -8,7 +8,7 @@ export function ganBong(m) {   // vật liệu của thành phố : chỗ khuấ
   const cu = m.onBeforeCompile, k = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => { cu?.call(m, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uBongM; varying vec3 vBong; varying vec3 vBongW;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nw = instanceMatrix * w;\n#endif\nw = modelMatrix * w; vBongW = w.xyz; vBong = (uBongM * w).xyz; }');
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nw = batchingMatrix * w;\n#endif\n#ifdef USE_INSTANCING\nw = instanceMatrix * w;\n#endif\nw = modelMatrix * w; vBongW = w.xyz; vBong = (uBongM * w).xyz; }');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DShadow uBong; uniform vec3 uBongS; uniform float uBongK; uniform vec2 uBongP; varying vec3 vBong; varying vec3 vBongW;')
       .replace('#include <opaque_fragment>', `if (uBongK > 0.) { vec3 bn = cross(dFdx(vBongW), dFdy(vBongW)); float vao = smoothstep(1., .72, length(vBong.xy * 2. - 1.)) * step(vBong.z, 1.);
         if (vao > 0.) { float k = dot(normalize(bn), uBongS), nghieng = 1. - clamp(k, 0., 1.); if (k > .02) { float z = vBong.z - uBongP.x * (1. + 5. * nghieng * nghieng), s = 0.; vec2 d = uBongP.yy;

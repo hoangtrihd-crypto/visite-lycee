@@ -2,6 +2,7 @@
 // Dữ liệu tp/thanh_pho.json do outils/thanh_pho/ghep.py làm ra (toạ độ Hammer) ; mỗi mái nhà là một khối, có mã riêng để sau này gắn ảnh.
 import * as THREE from 'three';
 import { langTru } from './canh_nong.js';
+import * as CL from './nha/cay_leo.js';
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
 import { taiCot, khoiCot, dungCot } from './cot.js';
 import { ganBong, taoBong } from './bong_pho.js';
@@ -233,6 +234,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
     // nhà dựng theo thông số : cứ 18 nhà gần nhau một lưới
     const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vC = vl(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [], xeD = [];
     const them = m => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); };
+    CL.mo(V.mauThat?.o2);
     for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT); for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; dungNha(B, e.N, { w: e.w, than }); B.cong = null; } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN); m.name = 'nha'; them(m); }
     for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso, 1), v = vl(new THREE.MeshBasicMaterial({ vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); }
     veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
@@ -241,6 +243,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
       const chung = { vl, HE, it: MOBILE ? 1 : 0, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } };
       dungDayNha(nhaTS.filter(e => !e.K.cong && !(e.N.t1?.lui > .5)), { ...chung, lay: gan }); dungVetBan(nhaTS, chung);
     }
+    TPh.cayLeo = CL.dong({ vat: V.vatCay, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
     chu.push(...NT.dung({ V, sang: sangT, vN, vl, them, maxAniso }).chu);   // nhà thờ : hình
     chu.push(...HT.dung({ V, sang: sangT, vN, vl, them, maxAniso }));
