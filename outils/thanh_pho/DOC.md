@@ -439,3 +439,5 @@ Mỗi tòa một hàm, gọi từ `quy_hoach.js` theo phố. Dòng tương ứng
 - Đoán : mặt sau mọi tòa, tên trên biển hai nhà vòm.
 
 **Ngã năm Tuệ Tĩnh** : `v37/cong_trinh/nga_nam.js`, toạ độ map tuyệt đối (không theo dọc phố). `KHOI` = chân nhà để dọn khối thô và chặn va chạm, `CAY` = cây, `dung()` = dựng. Nhà cao màu xám phía nam là vị trí ít chắc nhất.
+
+**Nhà năm tầng cũ cạnh Viettel** : `nhaCu` trong `toa_lon_3.js`, gọi từ `bach_dang.js`. Chữ trên chóp chỉ đọc được « THÀNH PHỐ HẢI DƯƠNG », dòng trên không rõ nên bỏ.
