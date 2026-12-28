@@ -1,5 +1,6 @@
 // v37 (anh LE) : cả thành phố Hải Dương nối liền với map trường, từ trường chạy ra được mọi phố chính và các phố nhỏ quanh trường.
 // Dữ liệu tp/thanh_pho.json do outils/thanh_pho/ghep.py làm ra (toạ độ Hammer) ; mỗi mái nhà là một khối, có mã riêng để sau này gắn ảnh.
+import { dungMaNha } from './ma_nha.js';
 import * as THREE from 'three';
 import { langTru } from './canh_nong.js';
 import * as CL from './nha/cay_leo.js';
@@ -296,6 +297,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
   // tên từng nhà để đọc khi nhìn từ trên cao : số nhà thật (đã đếm trên Street View) hoặc mã tạm N…
   const toAnh = o.map(e => e.m).filter(m => m.userData.gan);   // tờ mặt tiền tải nét khi lại gần
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
+  dungMaNha({ nha: DO.da, nhom, vl, HE, maxAniso });
   const DAT_PHANG = new Set([mDat, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, camPos, MOBILE, bo: m => DAT_PHANG.has(m.material) || m === ngoai || m.material.transparent });
   Object.assign(TPh, { k: 0, nhom, bong, tenPho, J, o, SO, NHA: DO.da,
     khung(cao) {    // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
