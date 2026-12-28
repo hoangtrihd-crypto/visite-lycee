@@ -377,3 +377,12 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `TPh` là vỏ rỗng cho tới khi có thành phố : mã nào đọc `TPh.J`, `TPh.SO`, `TPh.NHA` phải đợi `khu-pho`. Mã chỉ dùng trong trường đặt vào danh sách nạp sau `khu-truong` ở index.html.
 - `v37/nhe/map.gz` = v14/map.txt nén lại, không mất gì (nhe.py) ; map v14 đổi thì chạy lại nhe.py.
 - Thử bằng máy : phải mở `/v37/?khu=pho` hoặc `/v37/?khu=truong`, trang trơn chỉ có hai nút.
+
+### Cây vẽ lại và cây leo (nhánh cay_moi)
+- Thứ tự chạy : `cay_pho.py` → `via.py` → **`cay/cay_loai.py ../../../v37/tp .`** → `cot_pho.py`. Chạy lại `via.py` mà quên `cay_loai.py` thì mất loài, dáng, độ nghiêng (đã lưu vị trí gốc trong `cay/that_goc.json`).
+- `cay/la_cay.py ../../../v37/tp` : vẽ tấm lá, hoa, vỏ cây `cay_la2.webp` + `cay_la2.json` (tự vẽ, không lấy từ ảnh khảo sát).
+- `cay/doc_anh.py` : bảng đọc tay từng cây (Phạm Ngũ Lão hai bên, Bạch Đằng dãy nhà). Phố khác dùng ghi chú khảo sát cũ.
+- `cay/bang_dang.csv` : từng cây, cột « nguon » nói rõ đọc trên ảnh / loài đoán / đoán.
+- `v37/cay_ve.js` : bảng loài `LOAI`, mỗi loài nhiều dáng, 4 mức chi tiết, tất cả cây gần nằm trong một BatchedMesh. Trục +x của cây hướng ra lòng đường.
+- `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
+- Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
