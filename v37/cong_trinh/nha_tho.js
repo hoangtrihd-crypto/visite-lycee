@@ -281,7 +281,7 @@ function gachSan(maxAniso) {
 
 // ================= NỐI VÀO THÀNH PHỐ =================
 // bỏ nhà tạm đứng chỗ nhà thờ, khối thô trong sân, cây khảo sát cũ mọc giữa sân ; dãy phố ngay trước cổng dời cho sát trụ cổng
-const BO_MA = new Set(['THD_NTH', 'THD_CQ1', 'THD_CQ2']), BO_KHOI = ['3XDTV6'];
+const BO_MA = new Set(['THD_NTH', 'THD_CQ1', 'THD_CQ2']), BO_KHOI = ['3XDTV6', 'R7QQFB', 'KQ9VDF', 'U568QY', 'F89DRN', 'ZUZDSD', 'DBMN2A', 'QPR64W', 'REBECN'];
 let KHOI_DOC = [];
 export function sua(DO, V, COT) {
   // lối xe trải nhựa vào cổng, gờ uốn hai bên

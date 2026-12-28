@@ -186,6 +186,9 @@ for e in KD:
     if d_<20: c=_x.interpolate(_x.project(Point(X))); v=np.array([X[0]-c.x,X[1]-c.y]); v/=np.hypot(*v); Y=X-v*.05*M; VAO.append([i,round(Y[0]),round(Y[1]),4.1+(int(X[0]*7)%5)*.12])
 for i,c in enumerate(C):      # biển tên phố ghi đúng tên phố của nó (cot.js : PHO)
   if c[0]=='bien_pho' and len(c)<6: c.append({'chu':re.sub('^(Phố|Đường) | —.*','',next(r['pho'] for r in R if r['stt']==i))})
+for a,b in {('cot_vuong',-5588,2058):(-5817,2017),('den_pha',-22175,-3282):(-22080,-3093)}.items():      # cột đo được giữa lòng đường : dời lên vỉa hè gần nhất
+  for c in C:
+    if c[0]==a[0] and math.hypot(c[1]-a[1],c[2]-a[2])<60: c[1:3]=b
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))

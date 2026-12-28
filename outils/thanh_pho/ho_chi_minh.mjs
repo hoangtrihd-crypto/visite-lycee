@@ -37,9 +37,9 @@ const CHAN = [
   ['28', 70.48, 83.17, 30, cg('28', { mai: { k: 'vom', m: '#b8b4a8' } })],
   ['28B', 83.17, 86.01, 12, cg('28B')], ['28C', 86.01, 88.74, 12, cg('28C')], ['28D', 88.74, 91.43, 12, cg('28D')],
   ['28E', 91.43, 94.97, 11, cg('28E', { mai: { k: 'ton', m: '#8a8c88' } })],
-  ['24', 94.97, 102.23, 12, cg('24', { ...xeo('dong', -.2, 12, .6), t1: { mai: { ...ton('#8a8c90', 1.6), z: 3.6 } } })]
+  ['24', 94.97, 102.23, 12, cg('24', { goc: { v: 'phai', n: 3, k: 'cuaso', m: '#5a4a40', cua: 'kinh', mai: 'ton', mm: '#8a8c90' }, ...xeo('dong', -.2, 12, .6), t1: { mai: { ...ton('#8a8c90', 1.6), z: 3.6 } } })]
 ];
 const met = ben => ([n, a, b, sau, N]) => [ben, n, (a + T0) * M, (b + T0) * M, sau, N];
 dung({ ten: 'Đại lộ Hồ Chí Minh', tep: 'ho_chi_minh', dau: 'HCM_', TRUC, CACH, NHA: [...CHAN.map(met('W')), ...LE.map(met('E'))], VIA: {} });   // vỉa hè : via.py (vong4_so_do.json)
 // khối thô đứng trên vỉa hè trước số 71
-{ const f = V + '/tp/khoi_do.json', D = JSON.parse(readFileSync(f, 'utf8')); if (!D.bo.includes('NSSCAX')) { D.bo.push('NSSCAX'); D.bo.sort(); writeFileSync(f, JSON.stringify(D)); } }
+{ const f = V + '/tp/khoi_do.json', D = JSON.parse(readFileSync(f, 'utf8')); const B = ['NSSCAX', 'QXLPEK'].filter(k => !D.bo.includes(k)); if (B.length) { D.bo.push(...B); D.bo.sort(); writeFileSync(f, JSON.stringify(D)); } }

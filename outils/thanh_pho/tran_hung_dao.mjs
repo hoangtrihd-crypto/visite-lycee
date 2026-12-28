@@ -104,7 +104,7 @@ const NHA = [
   ['B', 'THD_YEN', 19795, 19935, 13, mau('cg_TYEN', 1)],
   ['B', 'THD_AC3', 19935, 20075, 13, mau('cg_TAC3', 1)],
   ['B', 'THD_360', 20075, 20215, 13, { ...mau('cg_T360', 1), goc: { v: 'phai', n: 3, k: 'cuaso', m: '#6b3a24' } }],
-  ['B', 'THD_NH2', 20300, 20870, 30, { ...mau('cg_TNH2', 1), san: { lui: 15, k: 'khong' } }],
+  ['B', 'THD_NH2', 20300, 20870, 30, { ...mau('cg_TNH2', 1), goc: { v: 'phai', n: 8, k: 'kinh', m: '#9ab0b0', r: 3.1, b: .1, c: 3, dai: 28 }, san: { lui: 15, k: 'khong' } }],
   ['B', 'THD_KTX', 21590, 21975, 16, { ...lct('cg_TKTX', lap(5, () => bc('sat', '#2a2a2c', 'kinh', '#3a3e42', { ra: .9, r: [0, .64] }))), theo: { f: [[21590, 560], [21975, 560]], s: [[21590, 1110], [21975, 1110]] } }],
   ['B', 'THD_KTX2', 21975, 22190, 16, { ...mau('cg_TKTX2', 1), theo: { f: [[21975, 560], [22190, 560]], s: [[21975, 1110], [22190, 1110]] } }],
   // ---- phía nam, quảng trường → Sơn Hòa (các nhà quay ra quảng trường, từ Kính mắt Minh Thoại đến Melya : quang_truong.mjs ; 26/12/2026 đẩy dãy này về tây tới 17 m theo góc nhìn từ hai điểm chụp chính thức)
@@ -123,9 +123,9 @@ const NHA = [
   ['N', 'THD_NH4', 2525, 2980, 18, { ...mau('cg_TNH4', 1), san: { lui: 2.5, k: 'khong' } }],
   ['N', 'THD_RCQ', 2980, 3195, 12, mau('cg_TRCQ', 1)],
   ['N', 'THD_KVY', 3195, 3515, 12, { t: 1, cao: [5.2], mau: '#b8b4aa', cu: .3, t1: { op: ['alu', '#2a2a2c'], cua: cuaK('#3a3e42'), bien: bien('KÍNH THUỐC', '#b4b8ba', '#c8202a', { cao: 2.4, hinh: 'kinh', led: 'ĐO MẮT  -  CẬN  -  VIỄN  -  LOẠN' }) }, l: [], mai: ton('#4a6a5a', .5) }],
-  ['N', 'THD_KIN', 3515, 3700, 12, mau('cg_TKIN', 1, { cao: [5.4], xeo: { dau: 'dong', h: SH, r: 2 } })],
+  ['N', 'THD_KIN', 3515, 3700, 12, mau('cg_TKIN', 1, { goc: { v: 'trai', n: 2, k: 'go_kinh', m: '#3a3a3c', cua: 'cuon', mai: 'bat', mm: '#d8d8d4' }, cao: [5.4], xeo: { dau: 'dong', h: SH, r: 2 } })],
   // ---- phía nam, Sơn Hòa → Nguyễn Du
-  ['N', 'THD_HHT', 4065, 4330, 12, mau('cg_THHT', 1, { xeo: { dau: 'tay', h: SH, r: 1 } })],
+  ['N', 'THD_HHT', 4065, 4330, 12, mau('cg_THHT', 1, { goc: { v: 'phai', n: 3, k: 'cuaso', m: '#8a3a34', cua: 'cuon' }, xeo: { dau: 'tay', h: SH, r: 1 } })],
   ['N', '32A', 4330, 4720, 14, mau('cg_T32A', 1)],
   ['N', '34A', 4720, 4868, 13, mau('cg_T34A', 1)],
   ['N', 'THD_IVY', 4868, 5292, 14, mau('cg_TIVY', 1)],

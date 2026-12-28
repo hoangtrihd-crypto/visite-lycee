@@ -396,4 +396,5 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 - Ảnh GPT vẽ dính lan can : xoá bằng cách kéo dài cửa và tường xuống che lan can, rồi dựng ban công 3D ở trước. Bảng số đo và công cụ (bd_sua.py, ns_sua.py…) để ở tệp dự án, `releve/day_mat_tien/<phố>/cong_cu/`.
 - GPT hay lẫn tên tệp : lô 3 Bạch Đằng đảo tên gần hết. Luôn so ảnh với phiếu khảo sát trước khi dán.
 - Đổi bề rộng nhà thì chạy lại cả chuỗi (khối thô cũ phải bị thay), không chỉ `quy_hoach.mjs`.
-- Nhà mặt tiền tạm, chờ GPT vẽ lại : E040, E059 (nhà mẫu), NS_PHOTO (tường và cửa sổ nhỏ, thiếu cửa gỗ sau ban công).
+- E040, E059, NS_PHOTO dán bản GPT vẽ lại (`_v2`). Tầng 3 của E040 thật là sân thượng có mái : dựng bằng tường lùi tối giữa hai cột.
+- Trường `goc` trong quy_hoach.json : mặt hông nhìn ra phố bên (matBen), thêm r, b, c = bề ngang, cao bệ, cao ô kính.

@@ -39,7 +39,7 @@ for c in J['cells'].values():
       them.append(dict(p=[[round(u,1),round(v,1)] for u,v in list(q.exterior.coords)[:-1]],h=h,g=0,m=['xam','be','cam','mo'][m%4],ma='TNK_'+ma+str(len(them))))
 print('bỏ',bo,'còn lại',len(them))
 QP=[dict(p=[[x,a],[x,b],[round(x-d*M,1),b],[round(x-d*M,1),a]],h=round(N['cao'][0]*M),g=0,m='xam',ma=k) for k,x,a,b,d,N in QUAN]
-json.dump(dict(nha=NHA,bo=bo,da=QP+them),open(V+'/cong_trinh/thanh_nien/dat.json','w'),ensure_ascii=False,separators=(',',':'))
+json.dump(dict(nha=NHA,bo=bo,da=[e for e in QP+them if e['ma'][4:10] not in ('WCKCBS','ZLA8N8') and e['ma']!='TNK_GWGQWT5']),open(V+'/cong_trinh/thanh_nien/dat.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(dict(ten='Đường Thanh Niên',truc=[[1364,6500],[1364,30000]],nha=[dict(ma=k,**N,rong=round((b-a)/M,2)) for k,x,a,b,d,N in QUAN]),open(V+'/nha/thanh_nien.json','w'),ensure_ascii=False,indent=0)
 C=json.load(open(V+'/tp/cot.json'))['cot'];VI=json.load(open(V+'/tp/via.json'))
 from shapely.geometry import Point

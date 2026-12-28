@@ -163,9 +163,9 @@ export function dung({ V, sang, vN, vl, them, maxAniso = 4 }) {
       ['#5a3a9a', '#3f9ad8', '#f0b428', '#d8301c', '#7a4a9a'].forEach((m, i) => { const s = a + 1 + i * (e - a - 2) / 4; b.hop(s - .02, s + .02, 4.95, 6.9, -.02, .02, son('#c8ccd0'), 'd'); b.mat([s, 6, .02], [s + .3, 5.7, .06], [s + .34, 6.6, .08], [s, 6.85, .02], son(m)); b.mat([s + .3, 5.7, .05], [s, 6, .01], [s, 6.85, .01], [s + .34, 6.6, .07], son(m)); }); }
     let [w, z] = nha([126, 44], [126, 21], 10.6, [3.6, 3.4, 3.4, 3.2], [['hanh'], ['dac'], ['cua'], ['dac']], CV); void w;   // dãy đông : hành lang nhìn vào sân
     maiHoi(23, 10.6, z, 1.8, NG(), VG);
-    [w, z] = nha([120, 50], [170, 50], 8, [3.5, 3.4, 3.4], [['hanh'], ['dac'], ['cua'], ['dac']], CV); maiHoi(w, 8, z, 1.5, NG(), VG);
-    [w, z] = nha([173.6, 20.5], [186.4, 20.5], 39.5, [3.7, 3.5, 3.5, 3.5, 2.4], [['dac'], ['cua', 'dai', 'dai', 'dai', 'dac'], ['dac'], ['cua']], { ...CV, kinh: '#6a746c' });   // dãy tây năm tầng, đầu hồi đặc nhìn ra đại lộ
-    { const c = w / 2, d = 39.5; for (const e of [0, 1]) { const a = e ? w + .3 : -.3; e ? b.mat([a, z, .3], [a, z, -d - .3], [c, z + 1.2, -d - .3], [c, z + 1.2, .3], NG()) : b.mat([a, z, -d - .3], [a, z, .3], [c, z + 1.2, .3], [c, z + 1.2, -d - .3], NG()); } b.mat([0, z, .02], [w, z, .02], [c, z + 1.15, .02], [c, z + 1.15, .02], VG); }
+    [w, z] = nha([120, 45], [167.5, 45], 8, [3.5, 3.4, 3.4], [['hanh'], ['dac'], ['cua'], ['dac']], CV); maiHoi(w, 8, z, 1.5, NG(), VG);
+    [w, z] = nha([168.6, 20.5], [181.4, 20.5], 31.5, [3.7, 3.5, 3.5, 3.5, 2.4], [['dac'], ['cua', 'dai', 'dai', 'dai', 'dac'], ['dac'], ['cua']], { ...CV, kinh: '#6a746c' });   // dãy tây năm tầng, đầu hồi đặc nhìn ra đại lộ
+    { const c = w / 2, d = 31.5; for (const e of [0, 1]) { const a = e ? w + .3 : -.3; e ? b.mat([a, z, .3], [a, z, -d - .3], [c, z + 1.2, -d - .3], [c, z + 1.2, .3], NG()) : b.mat([a, z, -d - .3], [a, z, .3], [c, z + 1.2, .3], [c, z + 1.2, -d - .3], NG()); } b.mat([0, z, .02], [w, z, .02], [c, z + 1.15, .02], [c, z + 1.15, .02], VG); }
     { khung([139, 38], [159, 38]); b.hop(0, 14, 2.8, 2.95, -3, 0, son('#d8dce0'), ''); for (let i = 0; i < 6; i++) for (const o of [-2.8, -.2]) b.hop(.2 + i * 2.7, .3 + i * 2.7, 0, 2.8, o - .05, o + .05, son('#a8acb0'), 'dt'); khung([180, 11.4], [184, 12.4]); b.hop(0, 2.6, 0, 2.3, -.9, .1, son('#3f94c0'), 'd'); b.tam(.2, 2.4, .8, 2, .11, ['cua_kinh', '#e8eef0', '#4a7a94']); } }
   dong('hcm_tay_4');
 

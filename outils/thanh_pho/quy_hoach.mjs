@@ -17,6 +17,7 @@ function nha(r, i) {
   const mai = { b: { k: 'bang', vien: v }, t: { k: 'ton', m: ['#6a7a80', '#5a7a94', '#8a5a50'][i % 3], ra: .6 }, g: { k: 'mu_tam_giac', m: r.mau, vien: v }, n: { k: 'ngoi', m: '#a04a36', ra: .5 } }[r.mai];
   const G = r.anh && mau('cg_' + r.anh, 1);   // anh : mặt tiền ChatGPT (cg_nha.py) ; giữ góc phố, sân, bề rộng của khối
   const N = G || { t: r.t, cao: r.cao || [], mau: r.mau, cu: [.2, .35, .3, .45, .25][i % 5], t1, l: [...r.l].slice(0, r.t - 1).map(c => T[c]()), mai };
+  if (r.goc) N.goc = r.goc;   // hông nhìn ra phố bên (matBen trong nha.js)
   if (r.cong) N.cong = r.cong;   // nhà góc phố uốn cong, toạ độ map : f mặt tiền trái → phải nhìn từ ngoài phố, s hai góc sau
   if (r.lui) N.san = { lui: r.lui, k: 'sat', m: '#3a4244', r: Math.min(2.6, w * .45), v: i % 2 ? 'phai' : 'trai', rao: 'sat', mt: v };
   if (THAT[r.ma]) { const { hang, ...x } = THAT[r.ma]; Object.assign(N, x); if (hang === '') delete N.t1.hang; }   // đồ đạc, cục nóng thấy trên ảnh khảo sát (do_dac_that.json)
