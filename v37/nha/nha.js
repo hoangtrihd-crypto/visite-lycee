@@ -109,6 +109,15 @@ function matDuoi(b, s0, s1, ra, z, m, g0) {
   b.toi = (_s, _z, o) => { let i = 0; while (i < 3 && o > O[i + 1]) i++; return T[i] + (T[i + 1] - T[i]) * kep((o - O[i]) / (O[i + 1] - O[i]), 0, 1); };
   for (let i = 0; i < 4; i++) day(O[i], O[i + 1], 1); b.toi = null; day(g, g + .02, .5); day(g + .02, ra, .82); b.toi = k0;
 }
+// hàng công-xôn chữ S đỡ dưới ban công : C = { b : khoảng cách m, r : bề rộng m, h : cao m, m : màu }
+function congXon(b, s0, s1, ra, z, { b: buoc = .3, r = .1, h = .34, m = '#d9dad6' }) {
+  const n = Math.max(1, Math.round((s1 - s0) / buoc)), P = [[.94, 0], [.9, .3], [.5, .55], [.32, 1]].map(([o, y]) => [o * ra, z - y * h]), son = ['son', m];
+  for (let i = 0; i < n; i++) {
+    const c = s0 + (s1 - s0) * (i + .5) / n, a = c - r / 2, e = c + r / 2;
+    for (let j = 0; j < 3; j++) { const [o1, z1] = P[j], [o0, z0] = P[j + 1]; b.mat([a, z0, o0], [e, z0, o0], [e, z1, o1], [a, z1, o1], son); b.mat([a, z0, 0], [a, z0, o0], [a, z1, o1], [a, z1, 0], son); b.mat([e, z0, o0], [e, z0, 0], [e, z1, 0], [e, z1, o1], son); }
+    b.mat([a, P[3][1], 0], [e, P[3][1], 0], [e, P[3][1], P[3][0]], [a, P[3][1], P[3][0]], son);
+  }
+}
 // đèn ốp dưới ban công, chỉ vẽ khi đứng gần : L = [[kiểu, x, y (phần bề rộng, bề sâu tính từ tường), cạnh m, màu vành, màu kính]] ; tròn (o) 22 tam giác, hộp (v) 10
 function denGam(b, s0, s1, ra, z, L) {
   b.nho(() => { for (const [k, x, y, c, vanh, kinh] of L) {
@@ -405,7 +414,7 @@ function tang(b, N, F, w, z, H, i, tren) {
   troLai(); if (F.k === 'tuong' && F.lam) { const [a, e] = lamKhuc(F.lam, .03, w - .06); lamChan(b, F.lam, a, e, F.lam.ca ? z : z + .15, F.lam.ca ? zt : zt - .15, (F.lam.s || .15) + .08); }
   if (ANH[F.lca?.a]) {   // mặt trước ban công là một tấm ảnh (mép sàn + lan can) : sàn, hai má bên dựng khối
     const ra = F.ra ?? 1, [sa, sb] = F.lca.s ? F.lca.s.map(v => v * w) : [.02, w - .02], A = ANH[F.lca.a], y0 = zt - H + (F.lca.z ?? -.3), y1 = y0 + (F.lca.cao || (sb - sa) / A[4]), m = F.vien || ['son', dam(ma, 1)], r = ra - .01, z = zt - H + (F.lca.san || 0);   // s : [từ, đến] phần bề rộng có ban công ; san : sàn cao hơn chân tầng (biển lớn dưới ban công, hộp kính kín)
-    b.toi = null; const mm = m[0] === 'son' ? sonDuoi(b, m[1]) : m; b.hop(sa, sb, y0 + .02, z + .03, 0, r, mm, 'bfd'); if (F.lca.d) diemSan(b, sa, sb, r, y0 + .03, m[1], F.lca); else matDuoi(b, sa, sb, r, y0 + .02, m[1], F.lca.g); if (F.lca.den) denGam(b, sa, sb, r, y0 + .02, F.lca.den); b.hinh(sa, sb, y0, y1, ra, F.lca.a);
+    b.toi = null; const mm = m[0] === 'son' ? sonDuoi(b, m[1]) : m; b.hop(sa, sb, y0 + .02, z + .03, 0, r, mm, 'bfd'); if (F.lca.d) diemSan(b, sa, sb, r, y0 + .03, m[1], F.lca); else matDuoi(b, sa, sb, r, y0 + .02, m[1], F.lca.g); if (F.lca.con) congXon(b, sa, sb, r, y0 + .02, F.lca.con); if (F.lca.den) denGam(b, sa, sb, r, y0 + .02, F.lca.den); b.hinh(sa, sb, y0, y1, ra, F.lca.a);
     for (const [s, e] of [[sa, sa + .08], [sb - .08, sb]]) if (F.lca.song) { for (let o = .12; o < r; o += .13) b.hop(s, s + .03, z, z + .86, o - .012, o + .012, ['son', F.lca.song], 'td'); for (const q of [.05, .8]) b.hop(s, s + .03, z + q, z + q + .03, 0, r, ['son', F.lca.song], 'bf'); } else b.hop(s, e, z, y0 + (y1 - y0) * (F.lca.ma ?? .95), 0, r, mm, 'bd'); b.mat([sa, z + .035, r], [sb, z + .035, r], [sb, z + .035, 0], [sa, z + .035, 0], ['gach_men', '#b8a894'], null, .9);
   }
   if (F.gian) lamNgang(b, .05, w - .05, zt - .18, F.k === 'bc' ? 0 : 0, F.gian.ra || 1, F.gian.m || '#eceeee', F.gian.go ? 'go' : 'son');
@@ -643,7 +652,10 @@ function mai(b, N, w, Z, sau, truoc, cat, tren) {
     for (const [x0, x1, y] of khoi || []) b.hop(x0 * w, x1 * w, Z + h * chan, Z + h * y, o - 1.2, o, son, 'f');
   }
   if (M.hoa && VAT[M.hoa]) { const ty = { c_vom: .5, c_fronton: .5, c_m91: .36 }[M.hoa] || .42, W = M.hoa === 'c_m91' ? w : Math.min(w * .72, 3.2), h = Math.min(W * ty, 1.9), z = Z + (/^(ton|fibro|ngoi|chop|chua)/.test(k) ? 0 : /^san|gian/.test(k) ? .9 : .74); b.tam(w / 2 - W / 2, w / 2 + W / 2, z - .04, z + h, t0 + .04, [M.hoa, M.hoa === 'c_fronton' ? vm : null]); }
-  const go = z => b.hop(0, w, z - .16, z, t0, t0 + Math.max(.18, Math.min(ra, 1.1)), ['son', vm], 'b');
+  const go = z => {   // M.dua = { a : ảnh mép, g : ảnh gầm } : tấm mái đua bê tông chạy quanh nhà
+    const o = t0 + Math.max(.18, Math.min(ra, 1.1)); if (!ANH[M.dua?.a]) return b.hop(0, w, z - .16, z, t0, o, ['son', vm], 'b');
+    b.hop(0, w, z - .16, z, t0, o, ['son', vm], 'bfd'); matDuoi(b, 0, w, o, z - .16, vm, M.dua.g); b.hinh(0, w, z - .16, z, o, M.dua.a);
+  };
   const chanMai = (h, z = Z) => { b.hop(0, w, z - .02, z + h, t0 - .12, t0, ['tuong', ma], 'd'); b.hop(-.02, w + .02, z + h, z + h + .06, t0 - .15, t0 + .05, ['son', vm], ''); };
   const quanh = h => { for (const [i, g] of [[0, 1], [1, -1]]) for (const s of [0, .1]) { const A = diem(.1, 0, i), B = diem(d * .98, 0, i), x = s * g, q = [[A[0] + x, Z, A[2]], [B[0] + x, Z, B[2]], [B[0] + x, Z + h, B[2]], [A[0] + x, Z + h, A[2]]]; b.mat(...((i === 0) !== (s > 0) ? [q[1], q[0], q[3], q[2]] : q), ['hong', N.hong || ma]); } };
   const doc = (z0, cao, o1, sau2, l, mm, r1 = 0) => {   // mái dốc, nóc chạy ngang phố : từ mép trước (o1 ngoài mặt tiền) lên nóc rồi xuống phía sau

@@ -1162,4 +1162,6 @@ NHA={
  'SMTE02':dict(ten='Bún thang, mái đua có sườn',rong=3.96,mau='#d8b458',cu=0.55,cat=[0, 90, 483, 943],cao=[3.45, 4.14],dinh=0.61,chan=0.35,bien=[(0, 587, 126, 813, 0, 0.06)],l=[dict(lc=('SMTE02_lc',1,0.95),dac=('SMTE02_vien',0,56,0.18),gam='SMTE02_gam',ra=1.0,vien='#d8b458',song='#d8d4c0')]),
  'SNGE01':dict(ten='Flower shop Long Hoàn',rong=4.4,mau='#5a2a7a',cu=0.4,cat=[0, 7, 865],cao=[5.2],dinh=0.12,chan=0.35,bien=[(0, 0, 664, 251, 0, 0.3)],l=[]),
  'SNGE02':dict(ten='Tranh Kỳ Ngọc',rong=3.8,mau='#d4d4d0',cu=0.5,cat=[0, 112, 482, 1320],cao=[3.6, 3.36],dinh=0.5,chan=0.35,bien=[(4, 483, 805, 756, 0, 0.35)],l=[None]),
+ # Nguyễn Du (U) : nhà góc hai mặt phố, ảnh trải phẳng mặt A + mặt vát + mặt B
+ 'UXANH':dict(ten='Nhà góc xanh hai tầng, ban công chạy vòng',rong=11.03,mau='#8fa678',mau_hong='#8a937c',cu=.7,cat=[0,0,361,740],cao=[4.1,4.0],gm=.18,dinh=0,chan=0,roi={'UXANH_dua':(11.03,.16),'UXANH_duag':(11.03,.9)},l=[dict(lc=('UXANH_lc',1,.98),dac=('UXANH_vien',0,48,.22),gam='UXANH_gam',ra=.85,vien='#96988a',song='#4a3a30',day={'con':{'b':.3,'r':.13,'h':.36,'m':'#c9c4b6'}})]),
 }
