@@ -421,3 +421,7 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 ## Hồng Quang, đợt hai (`v37/cong_trinh/hong_quang_2.js`)
 Thành ủy, tòa kem năm tầng, Vietinbank, bến xe khách (bốn xe đỗ), THCS Trần Phú, KSFinance, khu phá dỡ và nhà trắng ba tầng. Các hàng tương ứng đã bỏ khỏi `quy_hoach_so_do.js` (NHA, RAO). `SAN` : khoảnh sân phải bỏ khối thô (trên vệ tinh là xe đỗ, tán cây).
 Bề ngang lấy từ mái vệ tinh, khoảng lùi ± 3 m (Street View cho số lớn hơn vệ tinh), chiều cao theo Street View 6/2025. Đoán : mặt sau, hông khuất, sân trong trường. Tên ảnh ChatGPT dành sẵn : `TU_cua`, `TU_kinh`.
+
+## Phố An Ninh, đoạn quảng trường ga → Đinh Văn Tả (28/12/2026)
+- 58 nhà mã AG_ trong `quy_hoach.json` (`an_ninh_ga`) : vách nhà là giao tuyến hai điểm chụp Street View 7/2017, mặt nhà cách tim 7,1 - 7,2 m. Sửa nhà trong `lam_nha_an.py` (kho tài liệu dự án), không sửa tay.
+- Lòng đường, hè, cây, cột : phố `an_ninh` trong `vong2_so_do.json` kéo dài từ (-15300, 16325) tới (-23090, 25113). Tim OSM ở đây lệch tây nam 6 - 8 m, đã bỏ. Từ y 16325 tới Đinh Văn Tả đường thẳng, chưa đo nhà hai bên.
