@@ -54,7 +54,7 @@ for ten,c,mat in doc_goc():
   h=loc(h.difference(LONG_DO))      # vỉa hè góc không được cắt ngang lòng đường đã đo
   road=loc(road.difference(h).union(duong_)); walk=loc(walk.union(h).difference(duong_)); GOCP.append((ten,h,LineString(mat) if len(mat) else None,l))
   thua=[q for q in getattr(walk.difference(road),'geoms',[]) if q.area<93000 and q.distance(l)<400 and q.distance(h)>5]; road=loc(shapely.union_all([road,*thua]))   # mẩu vỉa hè cũ còn sót giữa ngã tư
-road,walk=map(loc,THL.sua(road,walk,DLP.VUNG))   # Trần Hưng Đạo : bó vỉa và miệng phố ngang đo trên ảnh
+road,walk=map(loc,THL.nga_tu_nam(*THL.sua(road,walk,DLP.VUNG)))   # Trần Hưng Đạo : bó vỉa và miệng phố ngang đo trên ảnh
 road=loc(shapely.union_all([road.difference(DLP.VUNG),DLP.DUONG])); walk=loc(walk.union(DLP.VUNG))   # quảng trường Độc Lập giữ đúng hình đo
 # vòng xoay, dải phân cách : lỗ nhỏ của mặt đường cũng có gờ
 road=road.difference(NP_.hbt_dao()); walk=walk.union(NP_.hbt_dao())   # dải phân cách đầu Hai Bà Trưng

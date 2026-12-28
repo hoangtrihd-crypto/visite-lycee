@@ -2,7 +2,7 @@
 0,Quang Trung,-11766,-10459,sấu,7.9,8.0,30,2,339,mẫu 5,2,đọc trên ảnh,"sấu | góc Trần Hưng Đạo, trước nhà trắng"
 1,Quang Trung,-11830,-10373,sấu,7.9,8.1,30,3,230,mẫu 4,2,đọc trên ảnh,"sấu | góc Trần Hưng Đạo, trước nhà trắng"
 2,Trần Hưng Đạo,-12880,-10000,bàng,9.7,6.4,41,0,316,cong,2,đọc trên ảnh,"bàng | góc phố, góc Quang Trung, lùi theo bó vỉa cong"
-3,,-12888,-10663,hoa sữa,10.0,6.8,40,7,333,mẫu 0,2,đoán,
+3,Trần Hưng Đạo,-12702,-9989,bàng,10.2,6.8,43,3,284,cong,2,đọc trên ảnh,"bàng | góc phố, góc Quang Trung, lùi theo bó vỉa cong"
 4,Quang Trung,-12498,-9900,hoa sữa,11.4,7.8,46,2,225,mẫu 2,2,đọc trên ảnh,"hoa sữa | góc Trần Hưng Đạo, cây to che nhà số 1"
 5,Quang Trung,-11975,-9623,hoa sữa,9.0,5.6,36,2,174,mẫu 0,2,đọc trên ảnh,hoa sữa | 
 6,Quang Trung,-11904,-9367,bàng,10.4,11.3,44,1,152,tan,2,đọc trên ảnh,bàng | cành vươn ngang
@@ -24,7 +24,7 @@
 22,Quang Trung,-11066,-5014,bàng,10.0,10.0,42,0,296,che2,2,đọc trên ảnh,"bàng | nhiều thân, bọc khung sắt"
 23,Quang Trung,-10973,-4677,nhãn,6.9,4.4,26,0,313,mẫu 2,2,"đọc trên ảnh, loài đoán","sấu | lá kép to, có thể là nhãn"
 24,Quang Trung,-10598,-4743,xoài,7.3,6.9,27,0,99,mẫu 2,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | cạnh cổng cơ quan"
-25,Quang Trung,-10859,-4250,phượng,9.5,8.5,38,2,343,mẫu 3,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
+25,Quang Trung,-10860,-4250,phượng,10.9,7.8,44,2,67,mẫu 2,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
 26,Quang Trung,-10480,-4292,cây non,7.6,4.2,9,1,115,mẫu 0,0,"đọc trên ảnh, loài đoán","chưa rõ (cây non) | thân mảnh, trước hàng rào"
 27,Quang Trung,-10768,-3954,phượng,8.9,9.6,36,1,299,mẫu 0,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
 28,Quang Trung,-10390,-3940,đa / si,8.7,6.1,65,6,159,mẫu 1,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | "
@@ -78,17 +78,17 @@
 76,Trần Hưng Đạo,-15414,-9560,sấu,11.0,7.5,41,2,26,mẫu 4,2,đọc trên ảnh,sấu | gốc có bụi cỏ
 77,Trần Hưng Đạo,-14906,-9766,đa / si,8.7,4.4,65,0,94,mẫu 1,0,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | lá to bóng, mọc chùm ; treo đèn lồng giấy ; loài không chắc"
 78,Trần Hưng Đạo,-14610,-9393,sấu,9.9,9.2,37,5,315,mẫu 1,2,đọc trên ảnh,"sấu | trước VietinBank, cạnh Leika"
-79,Trần Hưng Đạo,-14558,-9909,sấu,10.6,7.7,40,1,63,mẫu 0,2,đọc trên ảnh,"sấu | cây to, ba nhánh"
+79,Trần Hưng Đạo,-14558,-9908,sấu,10.8,7.4,40,5,95,mẫu 3,2,đọc trên ảnh,"sấu | cây to, ba nhánh"
 80,Trần Hưng Đạo,-14343,-9998,sấu,11.5,4.5,43,11,198,mẫu 5,1,đọc trên ảnh,sấu | thân nghiêng
-81,Trần Hưng Đạo,-14181,-10066,sấu,12.9,4.9,48,1,160,mẫu 2,1,đọc trên ảnh,sấu | 
+81,Trần Hưng Đạo,-14181,-10065,sấu,10.5,4.8,39,1,80,mẫu 2,1,đọc trên ảnh,sấu | 
 82,Trần Hưng Đạo,-13925,-9677,bàng,9.6,11.5,41,2,239,mẫu 0,2,đọc trên ảnh,bàng | thân quấn dây trắng
-83,Trần Hưng Đạo,-13767,-10238,sấu,12.4,6.5,46,5,61,mẫu 1,2,đọc trên ảnh,sấu | 
-84,Trần Hưng Đạo,-13591,-9810,cây non,7.2,3.5,8,3,2,mẫu 1,0,đọc trên ảnh,"chưa rõ (cây non) | sấu non, thân mảnh, có cọc chống"
-85,Trần Hưng Đạo,-13319,-10457,nhãn,6.2,4.9,23,5,48,mẫu 2,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | cây trồng sau, cọc chống ba chân, lá to, bụi cỏ ở gốc ; loài không chắc"
+83,Trần Hưng Đạo,-13767,-10238,sấu,12.4,6.5,46,5,60,mẫu 0,2,đọc trên ảnh,sấu | 
+84,Trần Hưng Đạo,-13591,-9809,cây non,6.7,4.1,8,4,261,mẫu 2,0,đọc trên ảnh,"chưa rõ (cây non) | sấu non, thân mảnh, có cọc chống"
+85,Trần Hưng Đạo,-13322,-10462,lá rủ (chưa rõ),7.9,5.1,20,6,88,mẫu 2,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | cây trồng sau, cọc chống ba chân, lá to, bụi cỏ ở gốc ; loài không chắc"
 86,Trần Hưng Đạo,-13083,-9980,bàng,10.9,9.0,46,6,235,mẫu 2,2,đọc trên ảnh,bàng | hố cây có viền đá
 87,Trần Hưng Đạo,-12768,-9997,bàng,10.4,10.2,44,2,232,cong,2,đọc trên ảnh,"bàng | góc phố, góc Quang Trung, lùi theo bó vỉa cong"
 88,Trần Hưng Đạo,-12507,-9907,xoài,10.2,6.7,38,3,345,mẫu 0,2,đọc trên ảnh,"chưa rõ (lá to, rủ) | góc phố, xoài, tán đậm lá rủ, cạnh cột xanh ; thuộc góc bo Quang Trung"
-89,Trần Hưng Đạo,-12485,-10992,bàng,9.1,8.3,39,2,68,mẫu 0,2,đọc trên ảnh,"bàng | góc phố, góc phố ngang, lùi khỏi bó vỉa ; d sai tới 80 ; có thể không phải bàng"
+89,Trần Hưng Đạo,-12397,-11077,bàng,10.1,8.2,43,3,65,mẫu 0,2,đọc trên ảnh,"bàng | góc phố, góc phố ngang, lùi khỏi bó vỉa ; d sai tới 80 ; có thể không phải bàng"
 90,Trần Hưng Đạo,-11881,-10296,sấu,9.6,7.1,36,4,177,mẫu 2,2,"đọc trên ảnh, loài đoán","sấu | góc phố, góc đông Quang Trung ; loài chưa chắc"
 91,Trần Hưng Đạo,-12134,-10960,đa / si,6.9,5.8,52,1,50,cong,1,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | góc phố, góc phố, chỉ thấy mép hai ảnh, thân cong ; d sai tới 80"
 92,Trần Hưng Đạo,-11732,-10495,cây cắt trụi,5.5,1,21,2,168,mẫu 2,0,đọc trên ảnh,"chưa rõ (cây non) | góc phố, thân nâu đã cắt trụi cành, chưa có lá, bốn cọc chống"
@@ -209,7 +209,7 @@
 207,Hai Bà Trưng,-6355,-6495,bàng,8.9,6.8,38,8,281,mẫu 2,2,đọc trên ảnh,bàng | thân nghiêng ra đường
 208,Hai Bà Trưng,-6341,-6376,sấu,9.4,7.1,35,1,207,mẫu 4,2,"đọc trên ảnh, loài đoán",sấu | tán dày trên quán nước
 209,Hai Bà Trưng,-6551,-5927,bàng,8.5,8,36,6,349,mẫu 1,1,đọc trên ảnh,bàng | 
-210,Hai Bà Trưng,-6258,-5878,xoài,6.4,5.8,24,3,175,mẫu 2,2,"đọc trên ảnh, loài đoán","sấu | lá dài, có thể là xoài"
+210,Hai Bà Trưng,-6258,-5878,xoài,6.4,5.8,24,3,173,mẫu 2,2,"đọc trên ảnh, loài đoán","sấu | lá dài, có thể là xoài"
 211,Hai Bà Trưng,-6511,-5586,bàng,9.2,9.3,39,6,3,che2,2,đọc trên ảnh,"bàng | hai thân, cạnh biển tên phố"
 212,Hai Bà Trưng,-6167,-5055,sấu,6.9,4.6,26,2,218,mẫu 2,1,"đọc trên ảnh, loài đoán",sấu | 
 213,Hai Bà Trưng,-6127,-4687,sấu,7.9,5.9,30,4,209,mẫu 1,2,"đọc trên ảnh, loài đoán",sấu | 
@@ -383,7 +383,7 @@
 381,Phố Vũ Trọng Phụng — nhánh nam,-3349,11429,sấu,7.9,5.9,30,2,351,mẫu 2,2,"đọc chỗ, dáng ; loài đoán",cây thân đôi
 382,Phố Vũ Trọng Phụng — nhánh nam,-1180,11384,muồng / lim xẹt / sưa,8.5,6.9,23,7,194,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 383,Phố Vũ Trọng Phụng — nhánh nam,-400,11300,long não,7.5,5.8,32,4,157,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
-384,Phố Vũ Trọng Phụng — nhánh nam,-1335,10865,xà cừ,8.9,5.4,53,0,95,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
+384,Phố Vũ Trọng Phụng — nhánh nam,-1336,10866,sao đen,9.0,6.3,27,1,79,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 385,Phố Vũ Trọng Phụng — nhánh nam,-2900,11680,bằng lăng,9.0,6.0,25,0,310,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 386,Phố Vũ Trọng Phụng — nhánh nam,-3700,11830,sấu,7.6,5.3,28,2,278,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 387,Phố Vũ Trọng Phụng — nhánh nam,-4192,11873,sao đen,8.7,5.5,26,1,333,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
@@ -402,7 +402,7 @@
 400,Phố Vũ Trọng Phụng — nhánh bắc,-3740,13598,bàng,8.1,7.3,34,4,302,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 401,Phố Vũ Trọng Phụng — nhánh bắc,-4350,13560,sấu,9.8,7.6,37,6,116,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 402,Phố Vũ Trọng Phụng — nhánh bắc,500,13050,xoài,9.3,6.6,35,5,293,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
-403,Phố Vũ Trọng Phụng — nhánh bắc,891.4,13015.6,sấu,8.8,6.0,33,3,258,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
+403,Phố Vũ Trọng Phụng — nhánh bắc,891.0,13015.8,sấu,8.8,6.0,33,3,258,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 404,Phố Vũ Trọng Phụng — nhánh bắc,299.2,12685.5,nhãn,10.3,7.3,39,2,81,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 405,Phố Vũ Trọng Phụng — nhánh bắc,-1500,13330,cây non,5.1,2.9,6,1,235,mẫu 0,1,đọc trên ảnh,cây non hàng đều trên sân vườn hoa
 406,Phố Vũ Trọng Phụng — nhánh bắc,-1740,13370,cây non,5.7,3.2,6,0,38,mẫu 1,1,đọc trên ảnh,cây non hàng đều trên sân vườn hoa
@@ -443,7 +443,7 @@
 441,Phố Nhà Thờ,-9263,-9692,sấu,6.5,4.9,24,0,258,mẫu 1,2,đọc trên ảnh,sấu
 442,Phố Nhà Thờ,-9227,-8735,bàng,8.7,7.2,37,0,193,tan,2,đọc trên ảnh,bàng tán rộng
 443,Phố Nhà Thờ,-9187,-8024,nhãn,8.4,6.1,32,8,199,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây thân nghiêng ra đường
-444,Phố Nhà Thờ,-9122,-6997,bàng,8.6,6.0,37,10,148,mẫu 1,2,đọc trên ảnh,bàng thân nghiêng ra đường
+444,Phố Nhà Thờ,-9122,-6997,bàng,8.6,6.0,37,10,147,mẫu 1,2,đọc trên ảnh,bàng thân nghiêng ra đường
 445,Phố Nhà Thờ,-9257,-9705,sấu,8.4,6.0,32,1,170,mẫu 4,2,đọc trên ảnh,sấu
 446,Trần Hưng Đạo,-9683,-11936,sấu,8.3,6.0,31,2,54,mẫu 0,2,đọc trên ảnh,"sấu | ngọn bị cắt trên ảnh, cao và tán ước lượng"
 447,Phố Nhà Thờ,-9305,-11620,xà cừ,8.9,6.8,53,6,255,mẫu 0,2,đọc trên ảnh,"cây xà cừ / bàng thân to 0,6 m vỏ xám loang"
@@ -494,7 +494,7 @@
 492,Phố Bắc Sơn,-17234,-834,long não,8.0,4.8,34,6,47,cong,2,"đọc chỗ, dáng ; loài đoán",cây thân cong
 493,Phố Bắc Sơn,-17276,-989,nhãn,8.6,7.0,32,2,192,che2,2,"đọc chỗ, dáng ; loài đoán",cây hai thân lá kép
 494,Phố Bắc Sơn,-17559,-738,bàng,6.4,4.4,27,9,199,mẫu 3,2,"đọc chỗ, dáng ; loài đoán",cây lá to thân nghiêng
-495,Phố Bắc Sơn,-17322,-1646,phượng,11.2,9.6,45,6,143,tan,2,đọc trên ảnh,phượng tán rộng
+495,Phố Bắc Sơn,-17322,-1645,phượng,9.7,10.1,39,3,114,tan,2,đọc trên ảnh,phượng tán rộng
 496,Phố Bắc Sơn,-17635,-2422,nhãn,8.1,6.4,30,4,70,cong,2,"đọc chỗ, dáng ; loài đoán",cây thân cong tán thưa
 497,Phố Bắc Sơn,-17862,-2138,nhãn,8.7,5.3,33,0,338,cong,2,"đọc chỗ, dáng ; loài đoán",cây thân cong
 498,Phố Bắc Sơn,-17892,-2306,sao đen,9.2,5.3,28,0,335,thang,2,"đọc chỗ, dáng ; loài đoán",cây thân thẳng
@@ -516,10 +516,10 @@
 514,Phố Nguyễn Du,-16374,-17597,hoa sữa,10.0,7.7,40,2,340,mẫu 0,2,"đọc chỗ, dáng ; loài đoán",cây thân mảnh
 515,Phố Nguyễn Du,-15494,-17168,bàng,8.3,7.8,35,14,331,mẫu 1,2,đọc trên ảnh,bàng thân nghiêng
 516,Phố Nguyễn Du,-15200,-17671,đa / si,2.6,4,20,1,252,mẫu 1,2,đọc trên ảnh,cây tán cắt phẳng hình đĩa
-517,Phố Nguyễn Du,-13250,-13480,bàng,8.5,6.8,36,4,248,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
+517,Phố Nguyễn Du,-13262,-13505,bàng,8.5,6.8,36,4,248,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 518,Phố Nguyễn Du,-13750,-14150,long não,9.9,6.0,42,2,103,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 519,Phố Nguyễn Du,-14250,-14900,nhãn,8.0,6.5,30,0,344,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
-520,Phố Nguyễn Du,-15115,-15918,lộc vừng,7.9,6.7,30,0,224,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
+520,Phố Nguyễn Du,-15114,-15919,sấu,8.1,5.7,30,2,148,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng (vệ tinh)
 521,Phố Xuân Đài,-13986,-11344,sao đen,8.2,6.0,25,0,345,cong,2,"đọc chỗ, dáng ; loài đoán",cây thân cong vỏ sần
 522,Phố Xuân Đài,-16037,-11029,bàng,10.3,6.9,44,1,61,thang,2,"đọc chỗ, dáng ; loài đoán",cây thân thẳng vỏ sần
 523,Phố Xuân Đài,-18001,-10391,bàng,8.4,7.4,36,5,194,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm hè bắc
@@ -770,7 +770,7 @@
 768,Đại lộ Hồ Chí Minh,-24637,-7602,sấu,9.8,6.8,37,2,90,thang,2,đọc trên ảnh,sấu thân thẳng
 769,Đại lộ Hồ Chí Minh,-25908,-8589,bàng,7.5,3.5,32,1,98,mẫu 3,2,đọc trên ảnh,bàng thân mảnh
 770,Đại lộ Hồ Chí Minh,-26813,-9296,bàng,8.5,8,36,1,250,mẫu 1,2,đọc trên ảnh,bàng tán rậm
-771,Đại lộ Hồ Chí Minh,-27036,-9471,bàng,8.5,8.6,36,2,125,mẫu 2,2,đọc trên ảnh,bàng tán rậm
+771,Đại lộ Hồ Chí Minh,-27036,-9471,bàng,8.5,8.6,36,2,126,mẫu 2,2,đọc trên ảnh,bàng tán rậm
 772,Đại lộ Hồ Chí Minh,-27343,-9756,sấu,9.2,7.9,34,2,74,mẫu 4,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 773,Đại lộ Hồ Chí Minh,-27642,-9955,sấu,11.9,11.6,45,3,268,mẫu 3,2,đọc trên ảnh,sấu cổ thụ
 774,Đại lộ Hồ Chí Minh,-28098,-9762,sấu,8.9,6.9,33,3,332,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"

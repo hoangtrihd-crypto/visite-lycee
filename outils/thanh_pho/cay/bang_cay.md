@@ -109,7 +109,7 @@ sấu 67, hoàng nam 15, bàng 9, chưa rõ (cây non) 8, chưa rõ (lá to, r�
 | THD-C31 | bắc | 25B | bàng | rõ | 10 | 10 | dày | không thấy | vỉa hè | thân quấn dây trắng |
 | THD-C32 | nam | YD | sấu | rõ | 11 | 5.8 | dày | không thấy | vỉa hè |  |
 | THD-C33 | bắc | HY | chưa rõ (cây non) | rõ | 7 | 3.5 | thưa | không thấy | vỉa hè | sấu non, thân mảnh, có cọc chống |
-| THD-C34 | nam | GN | chưa rõ (lá to, rủ) | rõ | 7 | 5 | dày | không thấy | vỉa hè | cây trồng sau, cọc chống ba chân, lá to, bụi cỏ ở gốc ; loài không chắc |
+| THD-C34 | nam | G1 | chưa rõ (lá to, rủ) | rõ | 7 | 5 | dày | không thấy | vỉa hè | cây trồng sau, cọc chống ba chân, lá to, bụi cỏ ở gốc ; loài không chắc |
 | THD-C35 | bắc | TER | bàng | rõ | 10 | 10 | dày | không thấy | vỉa hè | hố cây có viền đá |
 | THD-C36 | bắc |  | bàng | rõ | 10 | 10 | dày | không thấy | vỉa hè | góc phố, góc Quang Trung, lùi theo bó vỉa cong |
 | THD-C37 | bắc |  | chưa rõ (lá to, rủ) | khá chắc | 10 | 6 | dày | không thấy | vỉa hè | góc phố, xoài, tán đậm lá rủ, cạnh cột xanh ; thuộc góc bo Quang Trung |

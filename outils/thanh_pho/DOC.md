@@ -399,3 +399,10 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 - E040, E059, NS_PHOTO dán bản GPT vẽ lại (`_v2`). Tầng 3 của E040 thật là sân thượng có mái : dựng bằng tường lùi tối giữa hai cột.
 - Trường `goc` trong quy_hoach.json : mặt hông nhìn ra phố bên (matBen), thêm r, b, c = bề ngang, cao bệ, cao ô kính. lc, lm, lr, lct = lan can ban công mặt hông (kiểu, màu, sâu, từ tầng nào), k1 = loại cửa tầng trệt. Ví dụ : 77 Trần Hưng Đạo trong hai_ba_trung.json.
 - Thanh Niên phía bắc : 19 mẫu anh LE giao được giữ (28/12/2026) ; vị trí, bề rộng 15 mẫu lấy theo dãy ảnh cả phố (bảng NHA trong thanh_nien_nha/dat.py), nhà thông số trùng chỗ đã bỏ khỏi quy_hoach.json. Mẫu 01, 02, 03, 19 nằm ngoài dãy, giữ nguyên.
+
+## Ngã tư Quang Trung × Trần Hưng Đạo, Nguyễn Du, Xuân Đài (28/12/2026)
+- Hai góc phía nam ngã tư : bó vỉa trong `nga_tu_nam` (thd_do.json), dùng bởi `thd_long.nga_tu_nam`. Nhà DOJI (`THD_G1`, mặt tiền `cg_DOJI`) có ba mặt phố ; mặt tiền ghép bằng tay từ cửa của QG1.
+- Nguyễn Du 43 nhà (`ND_`), Xuân Đài 43 nhà (`XD_`) trong quy_hoach.json, sinh bởi `lam_nha.py` (thư mục khảo sát nguyen_du_xuan_dai, không ở repo) : sửa ở đó rồi chạy lại. Khu cơ quan, rào, cổng ở `v37/cong_trinh/quy_hoach_so_do.js` (mã ND, XD).
+- `them` trong bảng nhà : chi tiết riêng chồng lên kiểu chung (`t1`, `l` theo tầng, `mai`, `cu`).
+- Nhà `cong` uốn cả ban công, mái che, biển quanh góc.
+- Đoán : chiều sâu các dãy, khối phía sau rào, tầng trên bị cây che.

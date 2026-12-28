@@ -35,6 +35,11 @@ def sua(road,walk,giu):
   R,Z=shapely.union_all([g.buffer(0) for g in R]),shapely.union_all([g.buffer(0) for g in Z]).difference(giu)
   for b,a,c in GIU: Z=Z.difference(Polygon([P(d,b*2) for d in(*range(a,c,60),c)]+[P(d,b*900) for d in(*range(a,c,60),c)][::-1]).buffer(0))
   R=R.intersection(Z); return road.difference(Z).union(R),walk.union(Z).difference(R)
+def nga_tu_nam(road,walk):
+  """Hai góc phía nam ngã tư Quang Trung (Nguyễn Du, Xuân Đài) : bó vỉa bắn tia từ 7 ảnh 6/2025, hai ảnh cùng một điểm lệch dưới 0,5 m (nga_tu_nam trong thd_do.json)"""
+  g=json.load(open(G+'/thd_do.json'))['nga_tu_nam']; tay,dong=g['tay'],g['dong']; vung=Polygon(g['vung']).buffer(0)
+  R=Polygon([*tay,*g['mieng_xd'],*g['tay_nam'],*dong[::-1]]).buffer(0).intersection(vung)
+  return road.difference(vung).union(R),walk.union(vung).difference(R)
 def bui():
   """bụi dâm bụt sát bó vỉa phía nam [x, y, bán kính m]"""
   o=[]

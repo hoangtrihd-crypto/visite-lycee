@@ -151,7 +151,7 @@ for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
     P=[[k.interpolate(i/30,normalized=True).coords[0] for i in range(31)] for k in(a,b)]; SON['t']+=[[round(w,1) for q in(P[0][i],P[0][i+1],P[1][i+1],P[1][i]) for w in q] for i in range(30)]
 # Trần Hưng Đạo : vạch mép trắng cách bó vỉa 0,4 m, tim đường vàng đứt, vạch sang đường ; chừa miệng phố ngang (thd_long.py)
 import thd_long as THL
-MI=[(b,g[0],g[1]) for b,ten,xa,g,*_ in THL.MIENG if g]+[(-1,3735,3996),(-1,10052,10338),(1,9488,11090)]; NGT=[(3380,4010),(9560,10960),(21190,21520)]
+MI=[(b,g[0],g[1]) for b,ten,xa,g,*_ in THL.MIENG if g]+[(-1,3735,3996),(-1,9400,9800),(-1,10052,10338),(1,9488,11090)]; NGT=[(3380,4010),(9560,10960),(21190,21520)]
 tm=lambda m,Q:SON[m].append([round(w,1) for q in Q for w in THL.P(*q)])
 for b in(1,-1):
   for d in np.arange(1000,21900,80):
