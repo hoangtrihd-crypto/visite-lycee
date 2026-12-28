@@ -430,3 +430,10 @@ Bề ngang lấy từ mái vệ tinh, khoảng lùi ± 3 m (Street View cho số
 - 58 nhà mã AG_ trong `quy_hoach.json` (`an_ninh_ga`) : vách nhà là giao tuyến hai điểm chụp Street View 7/2017, mặt nhà cách tim 7,1 - 7,2 m. Sửa nhà trong `lam_nha_an.py` (kho tài liệu dự án), không sửa tay.
 - Lòng đường, hè, cây, cột : phố `an_ninh` trong `vong2_so_do.json` kéo dài từ (-15300, 16325) tới (-23090, 25113). Tim OSM ở đây lệch tây nam 6 - 8 m, đã bỏ. Từ y 16325 tới Đinh Văn Tả đường thẳng, chưa đo nhà hai bên.
 - Mặt tiền ChatGPT của 58 nhà : khóa `AW01`…`AE31` trong cg_nha.py ; bảng cắt, xóa, tách biển ở `ga_an_ninh/bang2.py`, `sua.py` (kho tài liệu dự án).
+
+## Tòa lớn đặc trưng (28/12/2026) : `v37/cong_trinh/toa_lon.js`, `toa_lon_2.js`, `toa_lon_3.js`
+Mỗi tòa một hàm, gọi từ `quy_hoach.js` theo phố. Dòng tương ứng trong `quy_hoach_so_do.js` để kiểu `rieng` : không vẽ khối chung, vẫn giữ va chạm và dọn khối thô (`DON`). Bộ đồ nghề chung là `boDo(C)` trong toa_lon.js (tường có vòm, kính, lan can, bậc, chữ).
+- toa_lon : nhà khách Bạch Đằng, Viettel, nhà trắng kiểu Pháp, Bảo hiểm Xã hội, Nhà Thiếu nhi, nhà thi đấu.
+- toa_lon_2 : khách sạn Trường Thành, Kim Bảo, Ban quản lý các khu công nghiệp, Phòng Công chứng số 1.
+- toa_lon_3 : trụ sở mái đỏ và Ngân hàng Chính sách cuối Bạch Đằng, Bệnh viện Phục hồi chức năng, trụ sở phường Trần Hưng Đạo, hai nhà hành lang vòm bên cạnh (`nhaVom`), dải cỏ và bồn đá (`daiCo`).
+- Đoán : mặt sau mọi tòa, tên trên biển hai nhà vòm.

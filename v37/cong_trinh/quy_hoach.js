@@ -7,6 +7,7 @@ import { congCu } from './cong_cu.js';
 import { SEN } from './sen_so_do.js';
 import { baoHiem, raoVom, thieuNhi } from './toa_lon.js';
 import { congChung, khuCongNghiep, kimBao, truongThanh } from './toa_lon_2.js';
+import { chinhSach, daiCo, maiDo, nhaVom, phucHoi, phuong } from './toa_lon_3.js';
 import { TRUC, NHA, RAO, SAN, DON } from './quy_hoach_so_do.js';
 const M = 39.37;
 const tren = (T, d) => { let i = 0; while (i < T.length - 2 && T[i + 1][2] <= d) i++; const [a, b] = [T[i], T[i + 1]], k = (d - a[2]) / (b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
@@ -53,7 +54,7 @@ export function dung({ sang, vN, them }) {
       });
       C.dong(`qh_${p}_${g}`);
     }
-    if (p === 'TB') { baoHiem(C); khuCongNghiep(C); truongThanh(C); kimBao(C); } if (p === 'BD') congChung(C); if (p === 'HT') thieuNhi(C);   // dựng riêng ở toa_lon.js
+    if (p === 'TB') { baoHiem(C); khuCongNghiep(C); truongThanh(C); kimBao(C); } if (p === 'BD') { congChung(C); maiDo(C); chinhSach(C); } if (p === 'TX') { phucHoi(C); phuong(C); nhaVom(C, [5000, -55], [4300, -55], 10, { mau: '#ecd6a4', bien: 'NƯỚC CHXHCN VIỆT NAM MUÔN NĂM', ten: 'tx_vom_1' }); nhaVom(C, [6700, -44], [5970, -44], 10, { mau: '#efe4c6', bien: 'TRUNG TÂM BẢO VỆ SỨC KHỎE', thap: 1, ten: 'tx_vom_2' }); daiCo(C, [[10050, 8480, 20, 26.5], [6820, 5290, 18.5, 24]]); } if (p === 'HT') thieuNhi(C);   // dựng riêng ở toa_lon.js
     // ---- rào và cổng
     mo();
     const song = (l, z0, z1, m) => { for (const z of [z0 + .12, z1 - .12]) b.hop(.1, l, z - .018, z + .018, -.018, .018, son(m), ''); hai([[.1, z0, 0], [l, z0, 0], [l, z1, 0], [.1, z1, 0]], ['lc_sat', m]); };
