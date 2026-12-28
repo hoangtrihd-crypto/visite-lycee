@@ -85,7 +85,7 @@ D['cg_HT40']=mo('HT40'); D['cg_HT42']=mo('HT42'); I=mo('HT41'); D['cg_HT41']=I.c
 # cổng chùa Thiên Phúc : ảnh vẽ lại mang tên hư cấu, viết lại tên thật của chùa
 C=mo('chua'); d=ImageDraw.Draw(C); nen=tuple(np.median(np.asarray(C.crop((695,285,960,330))).reshape(-1,4),0).astype(int)); d.rectangle((700,278,970,334),fill=nen); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',24); d.text((835,309),'CHÙA THIÊN PHÚC',font=f,fill=(38,34,30,255),anchor='mm'); D['cg_chua']=C
 # từ đợt 3 : mỗi nhà một dòng trong cg_nha.py ; ảnh thu về DPM điểm một mét, xếp vào các tờ anh3.webp, anh4.webp… (mỗi tờ tối đa 4096 × 4096)
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cg_nha import NHA
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cg_nha import NHA,TOA
 DPM=110; E={}; MAU={}
 def soi(I):   # lan can nền trắng : bỏ các vệt trắng sót lại sát chỗ trong suốt (thanh sẫm màu)
   a=np.asarray(I).copy(); m=a[:,:,3]>128; t=a[:,:,:3].min(-1)>205; h,w=m.shape
@@ -211,6 +211,7 @@ for ma,H in NHA.items():
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
   MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng','S':', Ngã Sáu','U':', Nguyễn Du','X':', Xuân Đài','E':', Hồ Chí Minh phía tây'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**(noi(ma,H,I,GOC,BD) if ma in NOI else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+for t in TOA: E['cg_'+t]=mo(t)   # tấm bề mặt của công trình lớn (v37/cong_trinh/*.js), giữ nguyên cỡ
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 VIEC=[]
 def nen(J,f,so):

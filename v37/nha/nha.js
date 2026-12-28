@@ -198,6 +198,7 @@ function cayDat(b, ds, w, bac) {   // trước nhà, trên vỉa hè
 const CUA = { keo: 'keo', cuon: 'cuon', kinh: 'cua_kinh', go: 'cua_go', go_kinh: 'cua_go_kinh', sat: 'cua_sat', sat_hoa: 'cua_sat_hoa', chop: 'cua_chop', cuaso: 'cua_kinh', vom: 'cua_vom', go6: 'cua_go6', go_hoa: 'cua_go_hoa', nua_chop: 'cua_nua_chop', lach: 'cua_lach', vom_kinh: 'cua_vom_kinh', vom_go: 'cua_vom_go' }, CA_BO = { go6: 3.2, nua_chop: 3, lach: 3, vom_kinh: 3.2, vom_go: 1.9, go_hoa: 1.8 }, TOI = '#2a2826', KINH = '#55636b';
 const phu = (k, m, kinh) => k === 'kinh' || k === 'cuaso' || k === 'go_kinh' || /^(vom|go6|go_hoa|nua_chop)/.test(k) ? kinh || KINH : k === 'keo' ? dam(m, .28) : TOI;
 // ảnh thật hợp nhất cho một cửa : đúng loại, màu gần, tỉ lệ gần ; cùng một nhà thì luôn ra cùng một ảnh. anh = tên ảnh, 'khong' = không dùng ảnh
+export const coAnh = t => !!ANH[t];   // công trình lớn hỏi xem tấm ảnh đã có chưa
 const LOAI_ANH = { keo: 'keo', sat: 'sat', sat_hoa: 'sat_hoa', go: 'go', go_kinh: 'go_kinh', chop: 'chop', kinh: 'kinh', cuaso: 'cuaso', mo: 'mo' }, DS_ANH = {}; for (const t in ANH) for (const l of ANH[t][6].split(' ')) if (l) (DS_ANH[l] ||= []).push(t);
 const RGB = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 function chonAnh(k, w, h, m, tren, hat = 0) {

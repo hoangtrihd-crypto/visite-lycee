@@ -406,3 +406,9 @@ Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W1
 - `them` trong bảng nhà : chi tiết riêng chồng lên kiểu chung (`t1`, `l` theo tầng, `mai`, `cu`).
 - Nhà `cong` uốn cả ban công, mái che, biển quanh góc.
 - Đoán : chiều sâu các dãy, khối phía sau rào, tầng trên bị cây che.
+
+## Bốn tòa lớn đường Hồng Quang (`v37/cong_trinh/hong_quang.js`)
+
+- Số 12, khách sạn Hoa Hồng (số 3), hội trường (số 5), bảo tàng. Vị trí `NHA` đo trên ảnh vệ tinh, tọa độ [d dọc trục HQ, o mét] ; o > 0 là phía tây.
+- Ảnh ChatGPT của các tòa lớn : `tu_lieu_cg/hq_*.webp`, khai trong `TOA` ở cg_nha.py, `chatgpt.py` ghép vào anh*.webp dưới khóa `cg_hq_*`. Trong mã gọi `dan('KS_tru1', …)` ; chưa có ảnh thì vẽ bằng vật liệu.
+- Đoán : lưng nhà, chiều cao chính xác, ba dãy sau bảo tàng, cây trong sân.
