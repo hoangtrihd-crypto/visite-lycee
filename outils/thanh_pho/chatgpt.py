@@ -191,7 +191,7 @@ for ma,H in NHA.items():
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
-  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**(noi(ma,H,I,GOC,BD) if ma in NOI else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng','E':', Hồ Chí Minh phía tây'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**(noi(ma,H,I,GOC,BD) if ma in NOI else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 VIEC=[]
 def nen(J,f,so):
@@ -209,7 +209,7 @@ def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (
     if y+h+8>cao_max: ghi(); T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
     T.paste(J.resize((w+8,h+8)),(x,y)); T.paste(J,(x+4,y+4)); hang=max(hang,h); a=np.asarray(J).reshape(-1,4); c=a[a[:,3]>128][:,:3].mean(0).astype(int); O[t]=[x+4,y+4,w,h,round(w/h,3),'#%02x%02x%02x'%tuple(c),'',len(TO)+1]; x+=w+8
   ghi()
-xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL','D':'ZZM'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
+xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL','D':'ZZM','E':'ZZN'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
 for p in VIEC:
   p.join()
   if p.exitcode: sys.exit('nén ảnh hỏng')
