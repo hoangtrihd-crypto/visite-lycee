@@ -260,7 +260,7 @@ export function initSanKhau(ctx) {
   let DM = null, TOA = null, KH = null, demNay = false, kDem = 0, xGhe = -452;
   function demCa(dt) {
     const co = ct === 'canhac', HT = window.__game?.HT;
-    if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? (MOBILE ? 'vua' : 'dong') : false, xGhe); }
+    if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? 'dong' : false, xGhe);   /* điện thoại cũng đông như máy tính (anh LE) */ }
     if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { KH?.no(q); if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (co && !TOA) { TOA = taoDenToa({ scene, H2T }); KH = taoKhoi({ scene, H2T, nhe: MOBILE }); theoMai(); }

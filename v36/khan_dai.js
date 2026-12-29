@@ -27,7 +27,7 @@ const DAU = `vec3 dauNu(vec3 c, vec2 u, float ao) { if (ao > .5 || u.x > .5 || u
 // các bạn đứng dưới sân, vòng ra sau và bên phải hàng ghế (anh LE khoanh trong ảnh). xSau : mép sau của hàng ghế cuối
 const SK = [-215, 755], VONG = { dong: [5, 4], vua: [3, 2], thua: [2, 1] };
 function choSan(xSau, muc, rnd) {
-  const [nS, nB] = VONG[muc] || VONG.dong, ds = [], x0 = xSau - 52, xa = (x, y) => THEM.some(l => { const s = Math.max(0, Math.min(l.d, (x - l.a[0]) * l.t[0] + (y - l.a[1]) * l.t[1])); return Math.hypot(x - l.a[0] - l.t[0] * s, y - l.a[1] - l.t[1] * s) < 46; });
+  const [n0, nB] = VONG[muc] || VONG.dong, ds = [], x0 = xSau - 52, nS = Math.max(n0, Math.ceil((x0 + 1240) / 34)) /* ít ghế thì đứng thêm hàng : phía sau sân luôn đông như lúc 450 ghế (anh LE) */, xa = (x, y) => THEM.some(l => { const s = Math.max(0, Math.min(l.d, (x - l.a[0]) * l.t[0] + (y - l.a[1]) * l.t[1])); return Math.hypot(x - l.a[0] - l.t[0] * s, y - l.a[1] - l.t[1] * s) < 46; });
   const them = (x, y) => { x += (rnd() - .5) * 9; y += (rnd() - .5) * 9; if (Math.abs(y - 755) > 34 && !xa(x, y) && rnd() < .93) ds.push([x, y]); };   // chừa lối đi giữa, và bậc thềm
   for (let r = 0; r < nS; r++) for (let y = 392 - r * 8 + (r % 2) * 12; y < 1082; y += 25) them(x0 - r * 34 - 40 * Math.max(0, 1 - ((y - 755) / 330) ** 2), y);   // phía sau, hơi cong
   for (let r = 0; r < nB; r++) for (let x = x0 + 20 + (r % 2) * 12; x < -500 - r * 14; x += 25) them(x, 386 - r * 34);                                              // bên phải, tới gần cột gạch vuông
@@ -53,7 +53,7 @@ export async function taoKhanDai({ renderer, scene, patch, trace, H2T, LM, sunDi
     g.setAttribute('ao', new THREE.BufferAttribute(new Uint8Array(b, O + c.ao, c.n), 1));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, O + c.idx, c.i), 1)); return g;
   };
-  const MAX = 1000, TOI_DA = nhe ? [5, 18] : [16, 70], XA = nhe ? [3, 8] : [4, 14];
+  const MAX = 1400, TOI_DA = nhe ? [5, 18] : [16, 70], XA = nhe ? [3, 8] : [4, 14];
   const themTung = (g, max) => { for (const a of ['iV', 'iM', 'iL']) g.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; return g; };
   // iV : chỗ đứng, hướng × 100 + cỡ người ; iM : màu áo, số riêng ; iL : nắng, góc đầu quay về giữa sân, hàng đầu (1) / hàng sau (0), kiểu
   const DONG = `uniform float uT, uVo, uGio; attribute vec4 iV, iM, iL;
