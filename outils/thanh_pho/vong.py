@@ -102,7 +102,7 @@ def cay_pho(p):
     m=next((m for t,m in LOAI if t in c['loai']),'sau')
     if m and c['cao_m']>=2.5 and not TRUONG.buffer(40).contains(Point(c['x'],c['y'])): o.append([c['x'],c['y'],m,c['cao_m'],c['tan_m'],min(c['day'],2)])      # mẫu cây chỉ có ba độ dày 0 - 2
   return o
-VS=[Vong(t) for t in sorted(glob.glob(D_+'/vong[2-9]_so_do.json'))]
+VS=[Vong(t) for t in sorted([*glob.glob(D_+'/vong[2-9]_so_do.json'),*glob.glob(D_+'/vong1[0-9]_so_do.json')],key=lambda t:int(''.join(c for c in os.path.basename(t) if c.isdigit())))]
 _gop=lambda ten:shapely.union_all([getattr(V1,ten),*(getattr(v,ten) for v in VS)])
 V=_gop('V'); VC=V.buffer(45); V_NGOAI=shapely.union_all([v.V for v in VS]); S={**V1.S,**{k:p for v in VS for k,p in v.S.items()},'pham_hong_thai':json.load(open(D_+'/pham_hong_thai_do.json'))}; BO=[*V1.BO,*(b for v in VS for b in v.BO)]
 _do=[g for v in VS for g in v.GOC]; GOC=[g for g in V1.GOC if all(np.hypot(*(g[1][len(g[1])//2]-h[1][len(h[1])//2]))>250 for h in _do)]+_do      # góc đo ở hai vòng : lấy lần đo sau

@@ -24,7 +24,7 @@
 22,Quang Trung,-11066,-5014,bàng,10.0,10.0,42,0,296,che2,2,đọc trên ảnh,"bàng | nhiều thân, bọc khung sắt"
 23,Quang Trung,-10973,-4677,nhãn,6.9,4.4,26,0,313,mẫu 2,2,"đọc trên ảnh, loài đoán","sấu | lá kép to, có thể là nhãn"
 24,Quang Trung,-10598,-4743,xoài,7.3,6.9,27,0,99,mẫu 2,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | cạnh cổng cơ quan"
-25,Quang Trung,-10859,-4250,phượng,9.5,8.5,38,2,343,mẫu 3,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
+25,Quang Trung,-10860,-4250,phượng,10.9,7.8,44,2,67,mẫu 2,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
 26,Quang Trung,-10480,-4292,cây non,7.6,4.2,9,1,115,mẫu 0,0,"đọc trên ảnh, loài đoán","chưa rõ (cây non) | thân mảnh, trước hàng rào"
 27,Quang Trung,-10768,-3954,phượng,8.9,9.6,36,1,299,mẫu 0,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
 28,Quang Trung,-10390,-3940,đa / si,8.7,6.1,65,6,159,mẫu 1,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | "
@@ -171,12 +171,12 @@
 169,Nguyễn Văn Tố,-14376,2675,bàng,9.6,9.3,41,5,102,mẫu 0,2,đọc trên ảnh,bàng | thân to
 170,Nguyễn Văn Tố,-13816,2636,sấu,7.5,7.7,28,4,74,mẫu 4,2,"đọc trên ảnh, loài đoán",sấu | 
 171,Nguyễn Văn Tố,-13544,2951,sấu,13.1,10.6,49,1,238,mẫu 0,2,đọc trên ảnh,sấu | cây to trước trường
-172,Nguyễn Văn Tố,-13168,2591,sấu,7.9,6.0,30,5,79,mẫu 3,1,"đọc trên ảnh, loài đoán",sấu | 
+172,Nguyễn Văn Tố,-13168,2592,sấu,10.1,8.1,38,0,143,mẫu 1,1,"đọc trên ảnh, loài đoán",sấu | 
 173,Nguyễn Văn Tố,-12307,2865,phượng,9.4,7.1,38,1,256,mẫu 3,1,đọc trên ảnh,phượng | cạnh cổng phụ trường
 174,Nguyễn Văn Tố,-11838,2832,sấu,8.6,6.1,32,1,243,mẫu 2,1,"đọc trên ảnh, loài đoán",sấu | 
-175,Nguyễn Văn Tố,-11772,2494,sấu,9.9,7.1,37,4,105,mẫu 4,2,"đọc trên ảnh, loài đoán",sấu | 
+175,Nguyễn Văn Tố,-11771,2495,sấu,8.9,7.5,33,6,77,mẫu 4,2,"đọc trên ảnh, loài đoán",sấu | 
 176,Nguyễn Văn Tố,-11689,2822,sấu,10.3,7.4,39,2,249,mẫu 5,2,"đọc trên ảnh, loài đoán",sấu | trước khoảnh đất đang xây
-177,Nguyễn Văn Tố,-11422,2470,sấu,8.7,6.5,33,0,36,mẫu 1,1,"đọc trên ảnh, loài đoán",sấu | 
+177,Nguyễn Văn Tố,-11421,2471,sấu,8.9,6.8,33,1,132,mẫu 0,1,"đọc trên ảnh, loài đoán",sấu | 
 178,Nguyễn Văn Tố,-11270,2793,cây non,7.8,6.5,9,0,243,mẫu 1,1,đọc trên ảnh,bàng | trước trường mầm non
 179,Canh Nông,-7522,2170,sấu,10.0,7.7,38,0,20,mẫu 3,1,"đọc trên ảnh, loài đoán",sấu | 
 180,Canh Nông,-7349,2451,sấu,7.1,5.5,27,2,286,mẫu 2,1,"đọc trên ảnh, loài đoán",sấu | 
@@ -296,7 +296,7 @@
 294,Phố Chợ Con,-4950,-5850,bằng lăng,5.3,3.6,15,0,80,mẫu 3,1,"đọc chỗ, dáng ; loài đoán",cây tán tròn
 295,Phố Phạm Sư Mệnh,-1991,-7516,sấu,7.8,5.8,29,1,155,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng
 296,Phố Phạm Sư Mệnh,-2330,-7345,sấu,7.2,5.6,27,1,34,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng
-297,Phố Phạm Sư Mệnh,-2034,-7195,sấu,8.9,5.6,33,2,242,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng
+297,Phố Phạm Sư Mệnh,-2034,-7195,sấu,8.9,5.6,33,2,243,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng
 298,Phố Phạm Sư Mệnh,-2026,-6992,nhãn,7.2,6.2,27,0,247,tan,2,"đọc chỗ, dáng ; loài đoán",cây tán rộng
 299,Phố Phạm Sư Mệnh,-1880,-8978,sấu,10.4,9.2,39,5,258,mẫu 4,2,đọc trên ảnh,bàng / sấu tán lớn
 300,Phố Phạm Sư Mệnh,-1890,-9500,bàng,8.7,7.3,37,5,210,mẫu 2,2,đọc trên ảnh,bàng / sấu tán lớn
@@ -443,7 +443,7 @@
 441,Phố Nhà Thờ,-9263,-9692,sấu,6.5,4.9,24,0,258,mẫu 1,2,đọc trên ảnh,sấu
 442,Phố Nhà Thờ,-9227,-8735,bàng,8.7,7.2,37,0,193,tan,2,đọc trên ảnh,bàng tán rộng
 443,Phố Nhà Thờ,-9187,-8024,nhãn,8.4,6.1,32,8,199,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây thân nghiêng ra đường
-444,Phố Nhà Thờ,-9122,-6997,bàng,8.6,6.0,37,10,147,mẫu 1,2,đọc trên ảnh,bàng thân nghiêng ra đường
+444,Phố Nhà Thờ,-9122,-6997,bàng,8.6,6.0,37,10,148,mẫu 1,2,đọc trên ảnh,bàng thân nghiêng ra đường
 445,Phố Nhà Thờ,-9257,-9705,sấu,8.4,6.0,32,1,170,mẫu 4,2,đọc trên ảnh,sấu
 446,Trần Hưng Đạo,-9683,-11936,sấu,8.3,6.0,31,2,54,mẫu 0,2,đọc trên ảnh,"sấu | ngọn bị cắt trên ảnh, cao và tán ước lượng"
 447,Phố Nhà Thờ,-9305,-11620,xà cừ,8.9,6.8,53,6,255,mẫu 0,2,đọc trên ảnh,"cây xà cừ / bàng thân to 0,6 m vỏ xám loang"
@@ -549,7 +549,7 @@
 547,Phố Bắc Sơn,-18225,-3847,bằng lăng,10.8,10.3,30,3,70,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm rất lớn
 548,Phố Bắc Sơn,-17730,-3141,xoài,6.3,6.1,24,2,170,mẫu 1,2,đọc trên ảnh,xoài tán rậm
 549,Phố Bắc Sơn,-18099,-5037,bàng,6.9,5.1,29,1,120,mẫu 2,2,"đọc chỗ, dáng ; loài đoán",cây tán tròn trước nhà bảo vệ vàng
-550,Phố Bắc Sơn,-18265,-6531,bàng,9.3,9.1,40,1,188,tan,2,đọc trên ảnh,bàng tán rộng
+550,Phố Bắc Sơn,-18266,-6531,bàng,8.3,8.8,35,1,164,tan,2,đọc trên ảnh,bàng tán rộng
 551,Phố Bắc Sơn,-18011,-4165,cây non,6.3,3.1,7,3,170,thang,2,đọc trên ảnh,cây non thân thẳng
 552,Phố Bắc Sơn,-17914,-3764,sấu,9.4,8.2,35,3,124,mẫu 2,2,đọc trên ảnh,sấu
 553,Phố Nguyễn Du,-13205,-12221,sao đen,8.0,5.0,24,2,78,mẫu 3,2,"đọc chỗ, dáng ; loài đoán",cây thân mảnh trong ô gạch
@@ -579,7 +579,7 @@
 577,Phố Tam Giang,6704,-18505,bàng Đài Loan,8.9,7.3,16,5,224,thang,2,đọc trên ảnh,bàng Đài Loan thân thẳng
 578,Phố Tam Giang,6134,-18690,bằng lăng,8.8,7.6,24,5,36,tan,2,"đọc chỗ, dáng ; loài đoán",cây thân thẳng tán rộng
 579,Phố Tam Giang,6358,-18855,long não,8.0,8.0,34,6,116,thang,2,"đọc chỗ, dáng ; loài đoán",cây thân thẳng
-580,Đường Hồng Quang,-22222,-2756,sao đen,7.3,5.1,22,1,283,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
+580,Đường Hồng Quang,-22222,-2756,sao đen,7.3,5.1,22,1,282,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 581,Đường Hồng Quang,-22299,-2019,sấu,7.5,4.6,28,5,251,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 582,Đường Hồng Quang,-22355,-1528,sao đen,8.4,4.9,25,1,182,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 583,Đường Hồng Quang,-22392,-1174,sao đen,7.7,5.3,23,0,243,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
@@ -658,7 +658,7 @@
 656,Đường Hồng Quang,-24469,17703,cây non,3.8,2.4,4,3,193,mẫu 0,2,đọc trên ảnh,cây non mới trồng
 657,Đường Hồng Quang,-22964,-2742,sấu,7.5,4.8,28,2,62,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 658,Đường Hồng Quang,-22983,-2548,sao đen,7.3,4.6,22,2,348,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
-659,Đường Hồng Quang,-23024,-2256,sấu,8.1,4.6,30,2,342,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
+659,Đường Hồng Quang,-23024,-2256,sấu,8.1,4.6,30,2,343,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 660,Đường Hồng Quang,-23117,-1401,sao đen,7.9,4.7,24,0,257,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 661,Đường Hồng Quang,-23144,-1183,sấu,8.3,4.9,31,0,15,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
 662,Đường Hồng Quang,-23170,-894,sấu,8.1,5.0,30,2,18,thang,2,đọc trên ảnh,sấu / sao đen thân thẳng tán thưa
@@ -733,7 +733,7 @@
 731,Đường Hồng Quang,-25727,22733,hoa sữa,7.1,6.3,28,6,104,mẫu 3,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 732,Đường Hồng Quang,-25855,23901,sấu,7.4,7.5,28,6,21,mẫu 2,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 733,Đường Hồng Quang,-25490,20410,cây non,4.5,2.3,5,2,69,mẫu 0,2,đọc trên ảnh,cây non mới trồng
-734,Đường Hoàng Hoa Thám,-25973,-3006,xoài,7.0,6.7,26,2,29,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
+734,Đường Hoàng Hoa Thám,-25973,-3006,xoài,7.0,6.7,26,2,28,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 735,Đường Hoàng Hoa Thám,-26342,-2731,long não,8.4,6.1,36,8,142,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 736,Đường Hoàng Hoa Thám,-26726,-2443,sao đen,6.9,6.0,21,1,345,mẫu 3,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 737,Đường Hoàng Hoa Thám,-26962,-2257,long não,8.6,6.4,37,0,60,mẫu 2,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
@@ -817,7 +817,7 @@
 815,Đại lộ Hồ Chí Minh,-24637,-7602,sấu,9.8,6.8,37,2,90,thang,2,đọc trên ảnh,sấu thân thẳng
 816,Đại lộ Hồ Chí Minh,-25908,-8589,bàng,7.5,3.5,32,1,98,mẫu 3,2,đọc trên ảnh,bàng thân mảnh
 817,Đại lộ Hồ Chí Minh,-26813,-9296,bàng,8.5,8,36,1,250,mẫu 1,2,đọc trên ảnh,bàng tán rậm
-818,Đại lộ Hồ Chí Minh,-27036,-9471,bàng,8.5,8.6,36,2,126,mẫu 2,2,đọc trên ảnh,bàng tán rậm
+818,Đại lộ Hồ Chí Minh,-27036,-9471,bàng,8.5,8.6,36,2,125,mẫu 2,2,đọc trên ảnh,bàng tán rậm
 819,Đại lộ Hồ Chí Minh,-27343,-9756,sấu,9.2,7.9,34,2,74,mẫu 4,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 820,Đại lộ Hồ Chí Minh,-27642,-9955,sấu,11.9,11.6,45,3,268,mẫu 3,2,đọc trên ảnh,sấu cổ thụ
 821,Đại lộ Hồ Chí Minh,-28098,-9762,sấu,8.9,6.9,33,3,332,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"
@@ -1852,38 +1852,164 @@
 1850,Đường Bạch Đằng,-884,-18730,bàng,9.1,6.6,39,6,52,mẫu 2,2,đoán,cây tán rậm (đoán)
 1851,Đường Bạch Đằng,-1064,-18716,sấu,7.2,8.0,27,7,307,mẫu 2,2,đoán,cây tán rậm (đoán)
 1852,Đường Bạch Đằng — nhánh cong lên Thanh Niên,114,-18576,phượng,8.6,7.6,34,7,321,cong,2,đọc trên ảnh,"phượng thân cong, hoa đỏ lác đác"
-1853,Phố Phạm Hồng Thái,-18764,-6231,cây non,4.5,3,5,5,353,mẫu 1,2,đọc trên ảnh,cây lá kép non
-1854,Phố Phạm Hồng Thái,-14618,-6377,sấu,8.2,8.5,31,0,278,tan,2,đọc trên ảnh,sấu tán rộng
-1855,Phố Phạm Hồng Thái,-13750,-6395,bàng,6.6,5.3,28,4,207,mẫu 0,2,"đọc chỗ, dáng ; loài đoán",cây lá to
-1856,Phố Phạm Hồng Thái,-13486,-6397,sấu,13.5,11.3,51,1,269,mẫu 1,2,đọc trên ảnh,sấu cổ thụ
-1857,Phố Phạm Hồng Thái,-12398,-6410,sấu,9.5,6.4,36,6,214,mẫu 4,2,đọc trên ảnh,sấu
-1858,Phố Phạm Hồng Thái,-12248,-6414,sấu,10.8,7.4,40,3,319,mẫu 2,2,đọc trên ảnh,sấu
-1859,Phố Phạm Hồng Thái,-7472,-6513,sấu,9.6,7.5,36,14,287,mẫu 3,2,đọc trên ảnh,sấu thân nghiêng
-1860,Phố Phạm Hồng Thái,-6913,-6537,sấu,6.1,4.8,23,1,275,mẫu 0,2,đọc trên ảnh,sấu
-1861,Phố Phạm Hồng Thái,-5563,-6588,cây non,4.1,2.5,5,4,357,mẫu 2,2,đọc trên ảnh,cây non
-1862,Phố Phạm Hồng Thái,-5041,-6608,sấu,10.1,6.3,38,5,221,mẫu 2,2,đọc trên ảnh,sấu
-1863,Phố Phạm Hồng Thái,-3964,-6647,sấu,6.5,4.5,24,3,217,mẫu 3,2,đọc trên ảnh,sấu lá rủ
-1864,Phố Phạm Hồng Thái,-3402,-6660,sấu,8.2,4.4,31,6,283,mẫu 1,2,đọc trên ảnh,sấu
-1865,Phố Phạm Hồng Thái,-2874,-6687,sấu,8.0,7.7,30,1,324,tan,2,đọc trên ảnh,sấu tán rộng
-1866,Phố Phạm Hồng Thái,-2547,-6714,sấu,8.0,4.6,30,2,283,mẫu 5,2,đọc trên ảnh,sấu
-1867,Phố Phạm Hồng Thái,-16671,-6583,sấu,8.2,6.2,31,5,97,mẫu 4,2,đọc trên ảnh,sấu tán rậm
-1868,Phố Phạm Hồng Thái,-14610,-6636,sấu,12.3,9.5,46,0,104,mẫu 2,2,đọc trên ảnh,sấu cổ thụ
-1869,Phố Phạm Hồng Thái,-7264,-6793,sấu,10.0,9.0,38,3,75,tan,2,đọc trên ảnh,sấu tán rộng
-1870,Phố Phạm Hồng Thái,-6718,-6815,bàng,7.3,6.3,31,6,38,mẫu 0,2,đọc trên ảnh,bàng
-1871,Phố Phạm Hồng Thái,-3214,-6939,sấu,8.2,7.9,31,1,317,mẫu 0,2,đọc trên ảnh,sấu
-1872,Phố Phạm Hồng Thái,-2990,-6952,sấu,8.7,4.6,33,6,15,mẫu 4,2,đọc trên ảnh,sấu
-1873,Phố Phạm Hồng Thái,-2809,-6964,sấu,8.2,8.0,31,4,46,mẫu 0,2,đọc trên ảnh,sấu
-1874,Phố Phạm Hồng Thái,-2358,-6998,sấu,9.0,8.2,34,6,192,tan,2,đọc trên ảnh,sấu tán rộng
-1875,Phố Phạm Ngũ Lão,-40189,-17801,cây non,4.6,2.4,7,8,345,non,0,đọc trên ảnh,cây mảnh gần trụi lá
-1876,Đường Bạch Đằng,-2033,-19074,cây non,6.4,2.8,8,2,274,cao,0,đọc trên ảnh,"cây gần khô, lá vàng"
-1877,Đường Bạch Đằng,-5978,-19390,hoàng nam,10.0,2.6,14,0,269,cao,2,đọc trên ảnh,trong hàng rào
-1878,Đường Bạch Đằng,-6148,-19386,hoàng nam,10.4,2.2,14,0,180,cao,2,đọc trên ảnh,trong hàng rào
-1879,Đường Bạch Đằng,-6408,-19380,hoa sữa,9.3,7.4,30,4,359,tia,0,đọc trên ảnh,"thân nhiều nhánh, ngọn trơ, lá mọc lại phía dưới"
-1880,Đường Bạch Đằng,-30809,-28496,long não,6.0,6.4,24,3,328,tron,2,đọc trên ảnh,tán tròn thấp ở góc phố
-1881,Đường Bạch Đằng,-31026,-28794,sấu,10.5,8.5,34,4,234,lech,2,đọc trên ảnh,
-1882,Đường Bạch Đằng,-32282,-30586,sấu,10.5,9.0,30,3,229,lech,2,đọc trên ảnh,treo đèn lồng
-1883,Đường Bạch Đằng,-35207,-32206,bàng,8.6,8.0,28,4,19,lech,2,đọc trên ảnh,
-1884,Đường Bạch Đằng,-36400,-32613,bằng lăng (có hoa),9.2,6.8,22,3,19,che3,2,đọc trên ảnh,chùm hoa tím
-1885,Đường Bạch Đằng,-36627,-32690,bằng lăng (có hoa),9.6,7.2,28,4,199,cong,2,đọc trên ảnh,chùm hoa tím
-1886,Đường Bạch Đằng,-36892,-32781,nhãn,8.4,6.4,20,3,19,tron,2,đọc trên ảnh,lá sẫm vàng
-1887,Đường Bạch Đằng,-37403,-32955,sấu,8.6,7.0,22,2,199,tron,2,đọc trên ảnh,
+1853,Phố Chương Dương,-27126,-30852,phượng,6.46,8.1,26,1,209,mẫu 3,2,đọc trên ảnh,phượng
+1854,Phố Chương Dương,-26986,-30633,phượng,7.5,6.0,30,2,175,mẫu 2,2,đọc trên ảnh,phượng
+1855,Phố Chương Dương,-26521,-29978,phượng,8.540000000000001,7.2,34,2,89,mẫu 0,2,đọc trên ảnh,phượng
+1856,Phố Chương Dương,-26306,-29649,phượng,6.720000000000001,8.4,27,1,48,mẫu 1,2,đọc trên ảnh,phượng
+1857,Phố Chương Dương,-26072,-29332,phượng,7.76,6.3,31,4,122,mẫu 2,2,đọc trên ảnh,phượng
+1858,Phố Chương Dương,-25845,-28986,phượng,8.8,7.5,35,3,90,mẫu 3,2,đọc trên ảnh,phượng
+1859,Phố Chương Dương,-25640,-28673,phượng,6.98,8.7,28,1,128,mẫu 1,2,đọc trên ảnh,phượng
+1860,Phố Chương Dương,-25407,-28356,phượng,8.02,6.6,32,3,73,mẫu 0,2,đọc trên ảnh,phượng
+1861,Phố Chương Dương,-25169,-27994,phượng,6.2,7.8,25,11,129,mẫu 2,2,đọc trên ảnh,phượng
+1862,Phố Chương Dương,-24931,-27632,phượng,7.24,9.0,29,3,156,mẫu 3,2,đọc trên ảnh,phượng
+1863,Phố Chương Dương,-24708,-27331,phượng,8.280000000000001,6.9,33,1,149,mẫu 1,2,đọc trên ảnh,phượng
+1864,Phố Chương Dương,-24148,-26498,phượng,6.46,8.1,26,3,138,mẫu 0,2,đọc trên ảnh,phượng
+1865,Phố Chương Dương,-23865,-26071,phượng,7.5,6.0,30,5,244,mẫu 1,2,đọc trên ảnh,phượng
+1866,Phố Chương Dương,-23610,-25721,phượng,8.540000000000001,7.2,34,1,33,mẫu 3,2,đọc trên ảnh,phượng
+1867,Phố Chương Dương,-23405,-25408,phượng,6.720000000000001,8.4,27,5,144,mẫu 2,2,đọc trên ảnh,phượng
+1868,Phố Chương Dương,-23161,-25074,phượng,7.76,6.3,31,4,233,mẫu 1,2,đọc trên ảnh,phượng
+1869,Phố Chương Dương,-25394.3,-28889.2,cau vua / chà là,11.24,5.4,56,0,55,mẫu 0,2,đọc trên ảnh,cau vua
+1870,Phố Chương Dương,-25269.5,-28707.1,cau vua / chà là,12.120000000000001,5.4,61,1,303,mẫu 2,2,đọc trên ảnh,cau vua
+1871,Phố Chương Dương,-25122.3,-28492.2,cau vua / chà là,13.0,4.9,65,0,90,mẫu 1,2,đọc trên ảnh,cau vua
+1872,Phố Chương Dương,-24991.4,-28301.2,cau vua / chà là,11.46,5.4,57,2,214,mẫu 2,2,đọc trên ảnh,cau vua
+1873,Phố Chương Dương,-24873.4,-28128.9,cau vua / chà là,12.34,5.4,62,1,243,mẫu 0,2,đọc trên ảnh,cau vua
+1874,Phố Chương Dương,-24771.0,-27979.4,cau vua / chà là,10.8,5.4,54,0,220,mẫu 1,2,đọc trên ảnh,cau vua
+1875,Phố Chương Dương,-24650.6,-27803.7,cau vua / chà là,11.680000000000001,5.4,58,1,64,mẫu 2,2,đọc trên ảnh,cau vua
+1876,Phố Chương Dương,-24534.8,-27635.3,cau vua / chà là,12.56,5.4,63,1,336,mẫu 1,2,đọc trên ảnh,cau vua
+1877,Phố Chương Dương,-23936.1,-26761.7,cau vua / chà là,11.020000000000001,5.4,55,2,214,mẫu 0,2,đọc trên ảnh,cau vua
+1878,Phố Chương Dương,-23795.7,-26557.0,cau vua / chà là,11.9,5.4,60,1,227,mẫu 1,2,đọc trên ảnh,cau vua
+1879,Phố Chương Dương,-23666.8,-26368.9,cau vua / chà là,12.780000000000001,5.4,64,2,288,mẫu 2,2,đọc trên ảnh,cau vua
+1880,Phố Chương Dương,-23540.0,-26183.8,cau vua / chà là,11.24,5.4,56,1,341,mẫu 1,2,đọc trên ảnh,cau vua
+1881,Phố Chương Dương,-23413.1,-25998.7,cau vua / chà là,12.120000000000001,5.4,61,0,340,mẫu 2,2,đọc trên ảnh,cau vua
+1882,Phố Chương Dương,-23283.7,-25810.0,cau vua / chà là,13.2,5.6,66,1,227,mẫu 0,2,đọc trên ảnh,cau vua
+1883,Phố Chương Dương,-23154.7,-25621.7,cau vua / chà là,11.46,5.4,57,1,276,mẫu 2,2,đọc trên ảnh,cau vua
+1884,Phố Chương Dương,-23034.7,-25446.7,cau vua / chà là,12.34,5.4,62,1,351,mẫu 0,2,đọc trên ảnh,cau vua
+1885,Phố Chương Dương,-22905.8,-25256.9,cau vua / chà là,10.8,5.4,54,1,191,mẫu 1,2,đọc trên ảnh,cau vua
+1886,Phố Chương Dương,-31318,-36279,cau vua / chà là,13.2,5.8,66,1,54,mẫu 1,2,đọc trên ảnh,cau vua
+1887,Phố Chương Dương,-30930,-35865,cau vua / chà là,11.799999999999999,5.8,59,3,117,mẫu 0,2,đọc trên ảnh,cau vua
+1888,Phố Chương Dương,-30540,-35447,cau vua / chà là,12.6,5.8,63,1,118,mẫu 1,2,đọc trên ảnh,cau vua
+1889,Phố Chương Dương,-30225.5,-35013.9,cau vua / chà là,13.4,5.8,67,1,107,mẫu 0,2,đọc trên ảnh,cau vua
+1890,Phố Chương Dương,-29860.5,-34599.3,cau vua / chà là,11.5,5.1,58,1,94,mẫu 1,2,đọc trên ảnh,cau vua
+1891,Phố Chương Dương,-29530.9,-34208.8,cau vua / chà là,12.799999999999999,5.8,64,2,161,mẫu 2,2,đọc trên ảnh,cau vua
+1892,Phố Chương Dương,-32332,-36592,sấu,7.5600000000000005,4.8,28,2,323,mẫu 3,2,đọc trên ảnh,sấu
+1893,Phố Chương Dương,-32174,-36405,bằng lăng,5.880000000000001,5.6,16,3,43,mẫu 3,2,đọc trên ảnh,bằng lăng
+1894,Phố Chương Dương,-31986,-36236,sấu,6.84,4.2,26,3,302,mẫu 0,2,đọc trên ảnh,sấu
+1895,Phố Chương Dương,-31823,-36043,hoa sữa,7.800000000000001,5.0,31,3,284,mẫu 3,2,đọc trên ảnh,hoa sữa
+1896,Phố Chương Dương,-31660,-35851,sấu,6.12,5.8,23,2,323,mẫu 1,2,đọc trên ảnh,sấu
+1897,Phố Chương Dương,-31471,-35682,bằng lăng,7.08,4.4,19,6,315,mẫu 0,2,đọc trên ảnh,bằng lăng
+1898,Phố Chương Dương,-31308,-35490,sấu,5.4,5.2,20,2,311,mẫu 2,2,đọc trên ảnh,sấu
+1899,Phố Chương Dương,-31145,-35297,hoa sữa,6.36,6.0,25,5,17,mẫu 1,2,đọc trên ảnh,hoa sữa
+1900,Phố Chương Dương,-30960,-35132,sấu,7.32,4.6,27,0,326,mẫu 4,2,đọc trên ảnh,sấu
+1901,Phố Chương Dương,-30801,-34948,bằng lăng,5.640000000000001,5.4,16,3,275,mẫu 1,2,đọc trên ảnh,bằng lăng
+1902,Phố Chương Dương,-30645,-34760,sấu,6.6000000000000005,4.0,25,1,289,mẫu 3,2,đọc trên ảnh,sấu
+1903,Phố Chương Dương,-30464,-34592,hoa sữa,7.5600000000000005,4.8,30,2,265,mẫu 2,2,đọc trên ảnh,hoa sữa
+1904,Phố Chương Dương,-30305,-34397,sấu,5.880000000000001,5.6,22,3,341,mẫu 2,2,đọc trên ảnh,sấu
+1905,Phố Chương Dương,-30122,-34222,bằng lăng,6.84,4.2,19,5,341,mẫu 3,2,đọc trên ảnh,bằng lăng
+1906,Phố Chương Dương,-29972,-34018,sấu,7.800000000000001,5.0,29,1,349,mẫu 0,2,đọc trên ảnh,sấu
+1907,Phố Chương Dương,-29822,-33815,hoa sữa,6.12,5.8,24,3,267,mẫu 1,2,đọc trên ảnh,hoa sữa
+1908,Phố Chương Dương,-29646,-33634,sấu,7.08,4.4,27,7,344,mẫu 5,2,đọc trên ảnh,sấu
+1909,Phố Chương Dương,-29496,-33431,bằng lăng,5.4,5.2,15,1,330,mẫu 2,2,đọc trên ảnh,bằng lăng
+1910,Phố Chương Dương,-29346,-33228,sấu,6.36,6.0,24,4,359,mẫu 4,2,đọc trên ảnh,sấu
+1911,Phố Chương Dương,-29170,-33047,hoa sữa,7.32,4.6,29,1,45,mẫu 0,2,đọc trên ảnh,hoa sữa
+1912,Phố Chương Dương,-29023,-32847,sấu,5.640000000000001,5.4,21,4,326,mẫu 3,2,đọc trên ảnh,sấu
+1913,Phố Chương Dương,-28883,-32657,bằng lăng,6.6000000000000005,4.0,18,5,359,mẫu 0,2,đọc trên ảnh,bằng lăng
+1914,Phố Chương Dương,-28613,-32272,hoa sữa,5.880000000000001,5.6,24,2,261,mẫu 2,2,đọc trên ảnh,hoa sữa
+1915,Phố Chương Dương,-28346,-31854,bằng lăng,7.800000000000001,5.0,21,1,299,mẫu 2,2,đọc trên ảnh,bằng lăng
+1916,Phố Chương Dương,-28071,-31422,hoa sữa,7.08,4.4,28,2,308,mẫu 1,2,đọc trên ảnh,hoa sữa
+1917,Phố Chương Dương,-27808,-30979,bằng lăng,6.36,6.0,17,3,306,mẫu 1,2,đọc trên ảnh,bằng lăng
+1918,Phố Chương Dương,-27645,-30784,sấu,7.32,4.6,27,2,321,mẫu 3,2,đọc trên ảnh,sấu
+1919,Phố Chương Dương,-27512,-30570,hoa sữa,5.640000000000001,5.4,23,0,338,mẫu 2,2,đọc trên ảnh,hoa sữa
+1920,Phố Chương Dương,-27379,-30355,sấu,6.6000000000000005,4.0,25,6,269,mẫu 1,2,đọc trên ảnh,sấu
+1921,Phố Chương Dương,-27218,-30160,bằng lăng,7.5600000000000005,4.8,21,3,347,mẫu 0,2,đọc trên ảnh,bằng lăng
+1922,Phố Chương Dương,-27085,-29946,sấu,5.880000000000001,5.6,22,4,68,mẫu 0,2,đọc trên ảnh,sấu
+1923,Phố Chương Dương,-26924,-29751,hoa sữa,6.84,4.2,27,1,303,mẫu 3,2,đọc trên ảnh,hoa sữa
+1924,Phố Chương Dương,-26791,-29536,sấu,7.800000000000001,5.0,29,5,337,mẫu 4,2,đọc trên ảnh,sấu
+1925,Phố Chương Dương,-26658,-29322,bằng lăng,6.12,5.8,17,2,333,mẫu 3,2,đọc trên ảnh,bằng lăng
+1926,Phố Chương Dương,-26497,-29127,sấu,7.08,4.4,27,0,356,mẫu 5,2,đọc trên ảnh,sấu
+1927,Phố Chương Dương,-26363,-28913,hoa sữa,5.4,5.2,22,3,280,mẫu 2,2,đọc trên ảnh,hoa sữa
+1928,Phố Chương Dương,-26229,-28700,sấu,6.36,6.0,24,9,218,mẫu 2,2,đọc trên ảnh,sấu
+1929,Phố Chương Dương,-26066,-28506,bằng lăng,7.32,4.6,20,5,10,mẫu 0,2,đọc trên ảnh,bằng lăng
+1930,Phố Chương Dương,-25932,-28292,sấu,5.640000000000001,5.4,21,3,6,mẫu 1,2,đọc trên ảnh,sấu
+1931,Phố Chương Dương,-25797,-28079,hoa sữa,6.6000000000000005,4.0,26,8,313,mẫu 0,2,đọc trên ảnh,hoa sữa
+1932,Phố Chương Dương,-25634,-27885,sấu,7.5600000000000005,4.8,28,4,288,mẫu 5,2,đọc trên ảnh,sấu
+1933,Phố Chương Dương,-25500,-27672,bằng lăng,5.880000000000001,5.6,16,3,290,mẫu 3,2,đọc trên ảnh,bằng lăng
+1934,Phố Chương Dương,-25337,-27478,sấu,6.84,4.2,26,4,326,mẫu 2,2,đọc trên ảnh,sấu
+1935,Phố Chương Dương,-25203,-27264,hoa sữa,7.800000000000001,5.0,31,3,43,mẫu 1,2,đọc trên ảnh,hoa sữa
+1936,Phố Chương Dương,-25067,-27052,sấu,6.12,5.8,23,2,304,mẫu 3,2,đọc trên ảnh,sấu
+1937,Phố Chương Dương,-24902,-26859,bằng lăng,7.08,4.4,19,4,356,mẫu 1,2,đọc trên ảnh,bằng lăng
+1938,Phố Chương Dương,-24766,-26647,sấu,5.4,5.2,20,2,247,mẫu 1,2,đọc trên ảnh,sấu
+1939,Phố Chương Dương,-24630,-26435,hoa sữa,6.36,6.0,25,3,22,mẫu 0,2,đọc trên ảnh,hoa sữa
+1940,Phố Chương Dương,-24466,-26242,sấu,7.32,4.6,27,5,350,mẫu 2,2,đọc trên ảnh,sấu
+1941,Phố Chương Dương,-24330,-26030,bằng lăng,5.640000000000001,5.4,16,3,17,mẫu 2,2,đọc trên ảnh,bằng lăng
+1942,Phố Chương Dương,-24195,-25817,sấu,6.6000000000000005,4.0,25,4,284,mẫu 5,2,đọc trên ảnh,sấu
+1943,Phố Chương Dương,-24031,-25624,hoa sữa,7.5600000000000005,4.8,30,1,268,mẫu 1,2,đọc trên ảnh,hoa sữa
+1944,Phố Chương Dương,-23896,-25411,sấu,5.880000000000001,5.6,22,2,80,mẫu 4,2,đọc trên ảnh,sấu
+1945,Phố Chương Dương,-23732,-25218,bằng lăng,6.84,4.2,19,3,285,mẫu 3,2,đọc trên ảnh,bằng lăng
+1946,Phố Chương Dương,-23596,-25006,sấu,7.800000000000001,5.0,29,2,348,mẫu 3,2,đọc trên ảnh,sấu
+1947,Phố Chương Dương,-23460,-24793,hoa sữa,6.12,5.8,24,4,343,mẫu 3,2,đọc trên ảnh,hoa sữa
+1948,Phố Chương Dương,-23297,-24602,sấu,7.08,4.4,27,4,245,mẫu 5,2,đọc trên ảnh,sấu
+1949,Phố Chương Dương,-23164,-24390,bằng lăng,5.4,5.2,15,1,2,mẫu 2,2,đọc trên ảnh,bằng lăng
+1950,Phố Chương Dương,-23035,-24176,sấu,6.36,6.0,24,1,329,mẫu 4,2,đọc trên ảnh,sấu
+1951,Phố Chương Dương,-22879,-23980,hoa sữa,7.32,4.6,29,1,272,mẫu 0,2,đọc trên ảnh,hoa sữa
+1952,Phố Chương Dương,-22748,-23760,sấu,5.640000000000001,5.4,21,1,359,mẫu 0,2,đọc trên ảnh,sấu
+1953,Phố Chương Dương,-22616,-23538,bằng lăng,6.6000000000000005,4.0,18,3,359,mẫu 3,2,đọc trên ảnh,bằng lăng
+1954,Phố Chương Dương,-22447,-23342,sấu,7.5600000000000005,4.8,28,0,347,mẫu 5,2,đọc trên ảnh,sấu
+1955,Phố Chương Dương,-22301,-23129,hoa sữa,5.880000000000001,5.6,24,4,65,mẫu 2,2,đọc trên ảnh,hoa sữa
+1956,Phố Chương Dương,-22132,-22939,sấu,6.84,4.2,26,1,20,mẫu 1,2,đọc trên ảnh,sấu
+1957,Phố Chương Dương,-21978,-23456,hoa sữa,9.8,4.3,39,1,129,mẫu 1,2,đọc trên ảnh,hoa sữa
+1958,Phố Chương Dương,-21742,-23167,hoa sữa,9.5,4.5,38,5,246,mẫu 3,2,đọc trên ảnh,hoa sữa
+1959,Phố Chương Dương,-21488,-22865,xà cừ,9.5,9.8,57,1,131,tan,2,đọc trên ảnh,cổ thụ tán rộng
+1960,Đường Tôn Đức Thắng,-26700,-32850,bằng lăng,4.5,3.5,12,4,70,mẫu 1,2,đọc trên ảnh,bằng lăng
+1961,Đường Tôn Đức Thắng,-26300,-33070,cau bụi,3.2,2.7,4,1,255,mẫu 0,2,đọc trên ảnh,cau bụi
+1962,Đường Tôn Đức Thắng,-25900,-33230,bằng lăng,5.1,3.3,14,2,352,mẫu 0,2,đọc trên ảnh,bằng lăng
+1963,Đường Tôn Đức Thắng,-25450,-33450,sấu,5.5,4,21,0,333,mẫu 3,2,đọc trên ảnh,sấu
+1964,Đường Tôn Đức Thắng,-25050,-33640,cau bụi,3.2,2.6,4,7,66,mẫu 1,2,đọc trên ảnh,cau bụi
+1965,Đường Tôn Đức Thắng,-24760,-33830,bằng lăng,4.6,3.4,13,2,331,mẫu 1,2,đọc trên ảnh,bằng lăng
+1966,Đường Tôn Đức Thắng,-23350,-34470,bằng lăng,4.8,3.6,13,1,39,mẫu 0,2,đọc trên ảnh,bằng lăng
+1967,Đường Tôn Đức Thắng,-22900,-34690,sấu,5.4,4,20,3,307,mẫu 1,2,đọc trên ảnh,sấu
+1968,Đường Tôn Đức Thắng,-25713.0,-32465.5,sấu,8.5,7.0,32,1,166,mẫu 2,2,đọc trên ảnh,sấu
+1969,Đường Tôn Đức Thắng,-25250,-32700,sấu,8.5,7.5,32,1,276,mẫu 1,2,đọc trên ảnh,sấu
+1970,Đường Tôn Đức Thắng,-24750,-32960,bàng,7.1,7.3,30,1,240,mẫu 1,2,đọc trên ảnh,bàng
+1971,Đường Tôn Đức Thắng,-24150,-33120,sấu,9.1,7.1,34,2,106,mẫu 3,2,đọc trên ảnh,sấu
+1972,Đường Tôn Đức Thắng,-23600,-33420,bàng,8.6,8,37,2,218,mẫu 0,2,đọc trên ảnh,bàng
+1973,Đường Tôn Đức Thắng,-23100,-33700,sấu,9.2,8.7,34,2,229,mẫu 2,2,đọc trên ảnh,sấu
+1974,Đường Tôn Đức Thắng,-25800,-34330,sấu,9.0,6.6,34,1,357,mẫu 0,2,đọc trên ảnh,sấu
+1975,Đường Tôn Đức Thắng,-25300,-34600,sấu,9.8,8.8,37,3,121,mẫu 5,2,đọc trên ảnh,sấu
+1976,Đường Tôn Đức Thắng,-24900,-34760,bàng,8.4,7.6,36,1,180,mẫu 0,2,đọc trên ảnh,bàng
+1977,Đường Tôn Đức Thắng,-24300,-34980,sấu,9.1,9.2,34,4,20,mẫu 3,2,đọc trên ảnh,sấu
+1978,Đường Tôn Đức Thắng,-23600,-35300,sấu,8.5,8,32,2,322,mẫu 5,2,đọc trên ảnh,sấu
+1979,Phố Phạm Hồng Thái,-18764,-6231,cây non,4.5,3,5,5,353,mẫu 1,2,đọc trên ảnh,cây lá kép non
+1980,Phố Phạm Hồng Thái,-14618,-6377,sấu,8.2,8.5,31,0,278,tan,2,đọc trên ảnh,sấu tán rộng
+1981,Phố Phạm Hồng Thái,-13750,-6395,bàng,6.6,5.3,28,4,207,mẫu 0,2,"đọc chỗ, dáng ; loài đoán",cây lá to
+1982,Phố Phạm Hồng Thái,-13486,-6397,sấu,13.5,11.3,51,1,269,mẫu 1,2,đọc trên ảnh,sấu cổ thụ
+1983,Phố Phạm Hồng Thái,-12398,-6410,sấu,9.5,6.4,36,6,214,mẫu 4,2,đọc trên ảnh,sấu
+1984,Phố Phạm Hồng Thái,-12248,-6414,sấu,10.8,7.4,40,3,319,mẫu 2,2,đọc trên ảnh,sấu
+1985,Phố Phạm Hồng Thái,-7472,-6513,sấu,9.6,7.5,36,14,287,mẫu 3,2,đọc trên ảnh,sấu thân nghiêng
+1986,Phố Phạm Hồng Thái,-6913,-6537,sấu,6.1,4.8,23,1,275,mẫu 0,2,đọc trên ảnh,sấu
+1987,Phố Phạm Hồng Thái,-5563,-6588,cây non,4.1,2.5,5,4,357,mẫu 2,2,đọc trên ảnh,cây non
+1988,Phố Phạm Hồng Thái,-5041,-6608,sấu,10.1,6.3,38,5,221,mẫu 2,2,đọc trên ảnh,sấu
+1989,Phố Phạm Hồng Thái,-3964,-6647,sấu,6.5,4.5,24,3,217,mẫu 3,2,đọc trên ảnh,sấu lá rủ
+1990,Phố Phạm Hồng Thái,-3402,-6660,sấu,8.2,4.4,31,6,283,mẫu 1,2,đọc trên ảnh,sấu
+1991,Phố Phạm Hồng Thái,-2874,-6687,sấu,8.0,7.7,30,1,324,tan,2,đọc trên ảnh,sấu tán rộng
+1992,Phố Phạm Hồng Thái,-2547,-6714,sấu,8.0,4.6,30,2,283,mẫu 5,2,đọc trên ảnh,sấu
+1993,Phố Phạm Hồng Thái,-16671,-6583,sấu,8.2,6.2,31,5,97,mẫu 4,2,đọc trên ảnh,sấu tán rậm
+1994,Phố Phạm Hồng Thái,-14610,-6636,sấu,12.3,9.5,46,0,104,mẫu 2,2,đọc trên ảnh,sấu cổ thụ
+1995,Phố Phạm Hồng Thái,-7264,-6793,sấu,10.0,9.0,38,3,75,tan,2,đọc trên ảnh,sấu tán rộng
+1996,Phố Phạm Hồng Thái,-6718,-6815,bàng,7.3,6.3,31,6,38,mẫu 0,2,đọc trên ảnh,bàng
+1997,Phố Phạm Hồng Thái,-3214,-6939,sấu,8.2,7.9,31,1,317,mẫu 0,2,đọc trên ảnh,sấu
+1998,Phố Phạm Hồng Thái,-2990,-6952,sấu,8.7,4.6,33,6,15,mẫu 4,2,đọc trên ảnh,sấu
+1999,Phố Phạm Hồng Thái,-2809,-6964,sấu,8.2,8.0,31,4,46,mẫu 0,2,đọc trên ảnh,sấu
+2000,Phố Phạm Hồng Thái,-2358,-6998,sấu,9.0,8.2,34,6,192,tan,2,đọc trên ảnh,sấu tán rộng
+2001,Phố Phạm Ngũ Lão,-40189,-17801,cây non,4.6,2.4,7,8,345,non,0,đọc trên ảnh,cây mảnh gần trụi lá
+2002,Đường Bạch Đằng,-2033,-19074,cây non,6.4,2.8,8,2,274,cao,0,đọc trên ảnh,"cây gần khô, lá vàng"
+2003,Đường Bạch Đằng,-5978,-19390,hoàng nam,10.0,2.6,14,0,269,cao,2,đọc trên ảnh,trong hàng rào
+2004,Đường Bạch Đằng,-6148,-19386,hoàng nam,10.4,2.2,14,0,180,cao,2,đọc trên ảnh,trong hàng rào
+2005,Đường Bạch Đằng,-6408,-19380,hoa sữa,9.3,7.4,30,4,359,tia,0,đọc trên ảnh,"thân nhiều nhánh, ngọn trơ, lá mọc lại phía dưới"
+2006,Đường Bạch Đằng,-30809,-28496,long não,6.0,6.4,24,3,328,tron,2,đọc trên ảnh,tán tròn thấp ở góc phố
+2007,Đường Bạch Đằng,-31026,-28794,sấu,10.5,8.5,34,4,234,lech,2,đọc trên ảnh,
+2008,Đường Bạch Đằng,-32282,-30586,sấu,10.5,9.0,30,3,229,lech,2,đọc trên ảnh,treo đèn lồng
+2009,Đường Bạch Đằng,-35207,-32206,bàng,8.6,8.0,28,4,19,lech,2,đọc trên ảnh,
+2010,Đường Bạch Đằng,-36400,-32613,bằng lăng (có hoa),9.2,6.8,22,3,19,che3,2,đọc trên ảnh,chùm hoa tím
+2011,Đường Bạch Đằng,-36627,-32690,bằng lăng (có hoa),9.6,7.2,28,4,199,cong,2,đọc trên ảnh,chùm hoa tím
+2012,Đường Bạch Đằng,-36892,-32781,nhãn,8.4,6.4,20,3,19,tron,2,đọc trên ảnh,lá sẫm vàng
+2013,Đường Bạch Đằng,-37403,-32955,sấu,8.6,7.0,22,2,199,tron,2,đọc trên ảnh,

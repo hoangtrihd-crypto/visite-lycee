@@ -37,7 +37,7 @@ export function dungCu(b) {
     phang(V, o, m, uv, sm) { D.tuong2(V, o, m, uv, sm); },
     tuong2(V, o, m, uv, sm = 1) { for (let i = 1; i + 1 < V.length; i++) b.mat([...V[0], o], [...V[i], o], [...V[i + 1], o], [...V[i + 1], o], m, uv ? [0, i, i + 1, i + 1].map(j => uv(V[j])) : [0, i, i + 1, i + 1].map(j => uvT(V[j])), sm); },
     // vành cong nổi : mặt trước, lưng, bụng
-    vanh(sc, zc, r0, r1, o0, o1, m, n = 12, a0 = 0, a1 = PI) { const p = D.cung(sc, zc, r0, n, a0, a1), q = D.cung(sc, zc, r1, n, a0, a1); for (let i = 0; i < n; i++) { b.mat([...p[i], o1], [...q[i], o1], [...q[i + 1], o1], [...p[i + 1], o1], m); b.mat([...q[i], o1], [...q[i], o0], [...q[i + 1], o0], [...q[i + 1], o1], m); if (r0 > .01) b.mat([...p[i], o0], [...p[i], o1], [...p[i + 1], o1], [...p[i + 1], o0], m, null, .75); } },
+    vanh(sc, zc, r0, r1, o0, o1, m, n = 12, a0 = 0, a1 = PI) { r0 = Math.max(r0, .008); const p = D.cung(sc, zc, r0, n, a0, a1), q = D.cung(sc, zc, r1, n, a0, a1); for (let i = 0; i < n; i++) { b.mat([...p[i], o1], [...q[i], o1], [...q[i + 1], o1], [...p[i + 1], o1], m); b.mat([...q[i], o1], [...q[i], o0], [...q[i + 1], o0], [...q[i + 1], o1], m); if (r0 > .01) b.mat([...p[i], o0], [...p[i], o1], [...p[i + 1], o1], [...p[i + 1], o0], m, null, .75); } },
     // thanh chéo trong mặt phẳng tường, rộng w nằm phía trái hướng đi
     thanh(p, q, w, o0, o1, m) { const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz), n = [-dz / l * w, dx / l * w], P = [p, q, [q[0] + n[0], q[1] + n[1]], [p[0] + n[0], p[1] + n[1]]]; b.mat(...P.map(v => [...v, o1]), m); P.forEach((v, i) => { const u = P[(i + 1) % 4]; b.mat([...v, o0], [...u, o0], [...u, o1], [...v, o1], m); }); },
     // phào ba cấp, mặt trên mốc đen ; ra = độ đua

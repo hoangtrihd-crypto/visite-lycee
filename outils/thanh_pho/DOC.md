@@ -450,3 +450,7 @@ LE đánh số 13 tòa trên ảnh vệ tinh, nhiều tòa bị vẽ hai lần. 
 ## Quán cà phê góc Ngã Sáu – Nguyễn Trãi (`v37/cong_trinh/nha_ca_phe.js`)
 
 Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -17478), B(-38794, -17505), sâu 8,7 m, vòm tầng 1 chân cung 2,32 m, ban công 4,2–5 m, đỉnh mái 12 m. Vỉa hè Nguyễn Trãi cạnh nhà hẹp lại (vong5_so_do.json).
+
+## Chương Dương, phía không có hồ (`vong10.py`, `v37/cong_trinh/chuong_duong.js`)
+
+`vong10_so_do.json` : lòng đường ven hồ từ Thống Nhất đến cầu (thêm 180 m trước đây map không có), hè, cỏ, bụi xén, cau vua, đại lộ Tôn Đức Thắng hai dải giữa. Module dựng nhà thi đấu và tháp đĩa, sân pickleball, Thư viện tỉnh, đình tròn, Báo và Đài phát thanh truyền hình, nhà bê tông và tháp ăng ten, đài liệt sĩ, THPT Hồng Quang. Toạ độ giao tia từ 25 điểm chụp ; mặt sau các nhà là đoán. Khối thô trong vùng `DAT` bị bỏ.
