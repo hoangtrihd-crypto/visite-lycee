@@ -26,7 +26,7 @@ export function docSuno(u) {   // { id, l } : l = link gọn ; { ngan: true } : 
 }
 const IOS = /iPhone|iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 function taoSuno(hop, id, { tuChay, khiHet }) {   // cùng tên hàm với trình phát YouTube, để phần còn lại dùng chung
-  const f = document.createElement('iframe'), dai = SUNO[id]?.dai || 0; f.allow = 'autoplay; encrypted-media'; f.title = 'Suno'; f.style.cssText = 'width:100%;height:100%;border:0'; let st = -1, t0 = 0, vt = 0, luot = 0, hen = 0;
+  const f = document.createElement('iframe'), dai = SUNO[id]?.dai || 0; f.allow = 'autoplay; encrypted-media'; f.title = 'Suno'; f.style.cssText = 'width:50%;height:50%;border:0;transform:scale(2);transform-origin:0 0'; /* phóng to gấp đôi cho dễ nhìn từ xa */ let st = -1, t0 = 0, vt = 0, luot = 0, hen = 0;
   const mo = chay => { const l = ++luot; clearTimeout(hen); vt = 0; st = chay ? 3 : st === -1 ? -1 : 2; f.onload = () => { if (l !== luot || !chay) return; hen = setTimeout(() => { st = 1; t0 = performance.now(); if (dai) hen = setTimeout(() => { st = 0; vt = dai; khiHet?.(); }, dai * 1000 + 1500); }, 900); }; f.src = `https://suno.com/embed/${id}` + (chay ? '?autoplay=1' : ''); };
   mo(tuChay && navigator.userActivation?.hasBeenActive !== false); hop.append(f);
   return { truoc: IOS /* iPhone chặn tự phát : để trình phát ở phía trước cho người xem chạm vào */, getPlayerState: () => st, getCurrentTime: () => (st === 1 ? (performance.now() - t0) / 1000 : vt), getDuration: () => 0, getVideoData: () => ({ title: SUNO[id]?.ten || 'Bài hát Suno' }),
