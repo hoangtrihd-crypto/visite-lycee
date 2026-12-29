@@ -45,7 +45,7 @@
     window.__som = som; khung.hidden = false; xep(); addEventListener('resize', xep); mo.addEventListener('pointerdown', phat);
     const bat = () => { if (som.xong) return; const d = document.createElement('div'); hop.append(d);
       som.y = new YT.Player(d, { width: 960, height: 540, videoId: id, playerVars: { playsinline: 1, rel: 0, autoplay: 0 }, events: {
-        onReady: e => { e.target.playVideo(); setTimeout(() => { if (!chay) nut(true); }, 1500); },
+        onReady: e => { e.target.playVideo(); let v = 0, t = performance.now(); const iv = setInterval(() => { if (som.xong || chay) return clearInterval(iv); let x = 0; try { x = som.y.getCurrentTime() || 0; } catch {} if (x !== v) { v = x; t = performance.now(); } nut(performance.now() - t > 900); }, 200); },
         onStateChange: e => { if (e.data === 1) { chay = true; nut(false); } som.nghe?.(e); }, onError: e => { som.loi = e.data; nut(false); som.hong?.(e); } } }); };
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; som.tai = true; s.onerror = () => { som.tai = false; };
     s.onload = () => { const iv = setInterval(() => { if (window.YT?.Player) { clearInterval(iv); bat(); } }, 40); }; document.head.append(s);

@@ -36,6 +36,9 @@ const SUA = {
     ["'▴ Đến lượt bạn' : '▴ Hiện bảng'", "'▴ Đến lượt bạn' : '🎵 Đổi bài hát'"],
     ['>▴ Hiện bảng</button></div>', '>🎵 Đổi bài hát</button></div>'],
     ["if (CHI) return chamNghe();", "if (CHI) { setInterval(() => { const t = mayVideo()?.ten; if (t && t !== tenCu) $('skNoi').textContent = '🎵 ' + (tenCu = t); }, 1000); return chamNghe(); }"],
+    // YouTube đang chiếu quảng cáo : trạng thái vẫn là « chưa chạy » nhưng đồng hồ chạy, khỏi hiện nút
+    ["else if (performance.now() - t0 > 4000 && m && m.st !== 3) b.style.display = '';", "else { const v = m?.vt?.() || 0; if (v !== vCu) { vCu = v; tCu = performance.now(); } b.style.display = performance.now() - t0 > 1500 && m && m.st !== 3 && performance.now() - tCu > 1500 ? '' : 'none'; }"],
+    ['let xong = false; b.style.display', 'let xong = false, vCu = 0, tCu = -9e9; b.style.display'],
     ['async function moLinkCa({ ca, tu, lap, nhip }) {', "let tenCu = '';\n  async function moLinkCa({ ca, tu, lap, nhip }) {"],
   ]),
   // trình phát đã mở sẵn trong lúc tải (window.__som, happy-new-year/index.html) : sân khấu nhận luôn, nhạc không ngắt

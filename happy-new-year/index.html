@@ -8,7 +8,7 @@
 <meta property="og:description" content="Mở là vào thẳng đêm ca nhạc 3D ở sân trường, nghe Happy New Year của ABBA. Dán link bài khác để nghe cũng được.">
 <!-- Trang riêng (anh LE) : mô hình con, chỉ có sân trường đêm ca nhạc. TỆP NÀY DO outils/ca_nhac_rieng/xay.mjs VIẾT, đừng sửa tay. -->
 <base href="../v37/">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/truong.gz"><link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/sang.jpg"><link rel="modulepreload" href="../happy-new-year/trang.js?1525163-d34egm">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/truong.gz"><link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/sang.jpg"><link rel="modulepreload" href="../happy-new-year/trang.js?1525274-11mbbts">
 <link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
 <script>
 { // không ghi bài nào trong link thì mở ABBA « Happy New Year » (kênh AbbaVEVO), tự lặp lại
@@ -636,7 +636,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     window.__som = som; khung.hidden = false; xep(); addEventListener('resize', xep); mo.addEventListener('pointerdown', phat);
     const bat = () => { if (som.xong) return; const d = document.createElement('div'); hop.append(d);
       som.y = new YT.Player(d, { width: 960, height: 540, videoId: id, playerVars: { playsinline: 1, rel: 0, autoplay: 0 }, events: {
-        onReady: e => { e.target.playVideo(); setTimeout(() => { if (!chay) nut(true); }, 1500); },
+        onReady: e => { e.target.playVideo(); let v = 0, t = performance.now(); const iv = setInterval(() => { if (som.xong || chay) return clearInterval(iv); let x = 0; try { x = som.y.getCurrentTime() || 0; } catch {} if (x !== v) { v = x; t = performance.now(); } nut(performance.now() - t > 900); }, 200); },
         onStateChange: e => { if (e.data === 1) { chay = true; nut(false); } som.nghe?.(e); }, onError: e => { som.loi = e.data; nut(false); som.hong?.(e); } } }); };
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; som.tai = true; s.onerror = () => { som.tai = false; };
     s.onload = () => { const iv = setInterval(() => { if (window.YT?.Player) { clearInterval(iv); bat(); } }, 40); }; document.head.append(s);
@@ -1098,6 +1098,6 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <button class="go" id="dcQuitter" style="background:#3a475c">Quay lại tham quan</button>
 </div></div>
 </div>
-<script type="module" src="../happy-new-year/trang.js?1525163-d34egm"></script>
+<script type="module" src="../happy-new-year/trang.js?1525274-11mbbts"></script>
 </body>
 </html>
