@@ -486,3 +486,8 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `cong_trinh/xu_dong.js` : Trung tâm Văn hóa Xứ Đông, vườn, quảng trường. Độ ngả ảnh vệ tinh ở đó : x -17,8 u, y +5,8 u mỗi mét cao.
 - `b.hop(…, 'fblrtd')` : các chữ là mặt BỎ ĐI, không phải mặt vẽ.
 - Công trình khác cùng ngày : san_van_dong.js, khach_san_hoa_hong.js, uy_ban_quang_trung.js, chua_phong_hanh.js, truong_hong_quang_cu.js (bản 2017), quanh_hoi_truong.js, quanh_doc_lap.js.
+
+### Bổ sung 29/12/2026 (tối)
+- `v37/cong_trinh/cung_thieu_nhi.js` : cung thiếu nhi, hai khung F (dãy phố, sân) và G (trụ sở phía Hồng Quang). Mặt sau trụ sở, phía bể bơi và chữ trên biển là đoán.
+- Đoàn Kết : 106 mặt tiền GPT. E96, E98, E106, E108 giữ nhà tham số vì ảnh GPT vẽ nhầm nhà bên cạnh.
+- Mỗi lần chạy lại toàn chuỗi : `loi_pho.py . v37/tp` rồi `loi_mau.py v37/tp/loi_pho.bin`.
