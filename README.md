@@ -204,3 +204,4 @@ Vue d'en haut (`v37/tren_cao.js`, bouton 🗺, touche 0) : toute la ville, gliss
 - Bảng ca nhạc có bốn nút : « Chỉnh tempo », « Chỉnh hiệu ứng sân khấu », « Chọn video », « Chia sẻ link » (`moCon()` trong `san_khau.js`). Không còn nhạc nền và nút Loa trường ở đây.
 - Link chỉ xem : `?ca=…&chi=1`. `window.__chi` đặt trong `index.html` : ẩn menu, tin nhắn, game, chặn phím tắt, không nối máy chủ (chế độ `local`), bài hát tự lặp lại, không ra khỏi sân (`SAN`), đứng ở `choChi()`. Đây là giới hạn của giao diện, không phải khóa bảo mật.
 - Link ngắn : `/happy-new-year/` chuyển sang v37 với bài « Happy New Year » của ABBA (kênh AbbaVEVO).
+- Dây đèn trên tòa nhà (`den_toa.js`, v36 và v37) chạy đến hết dãy nhà phía phố, thêm góc nối, tháp gạch tròn, mái hiên trên thềm và mái tôn dọc sân, theo các đường anh LE vẽ.
