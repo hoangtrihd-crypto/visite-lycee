@@ -191,4 +191,4 @@ for a,b in {('cot_vuong',-5588,2058):(-5817,2017),('den_pha',-22175,-3282):(-220
     if c[0]==a[0] and math.hypot(c[1]-a[1],c[2]-a[2])<60: c[1:3]=b
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
-from collections import Counter; print(len(C),'cái',len(D),'đoạn dây',Counter((r['pho'],r['mau']) for r in R))
+from collections import Counter; print(len(C),'cái',len(D),'đoạn dây')
