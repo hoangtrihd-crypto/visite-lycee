@@ -489,5 +489,5 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ### Bổ sung 29/12/2026 (tối)
 - `v37/cong_trinh/cung_thieu_nhi.js` : cung thiếu nhi, hai khung F (dãy phố, sân) và G (trụ sở phía Hồng Quang). Mặt sau trụ sở, phía bể bơi và chữ trên biển là đoán.
-- Đoàn Kết : 106 mặt tiền GPT. E96, E98, E106, E108 giữ nhà tham số vì ảnh GPT vẽ nhầm nhà bên cạnh.
+- Đoàn Kết : 104 mặt tiền GPT. E96, E98, E106, E108 giữ nhà tham số vì ảnh GPT vẽ nhầm nhà bên cạnh.
 - Mỗi lần chạy lại toàn chuỗi : `loi_pho.py . v37/tp` rồi `loi_mau.py v37/tp/loi_pho.bin`.
