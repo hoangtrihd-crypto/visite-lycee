@@ -203,5 +203,5 @@ Vue d'en haut (`v37/tren_cao.js`, bouton 🗺, touche 0) : toute la ville, gliss
 
 - Bảng ca nhạc có bốn nút : « Chỉnh tempo », « Chỉnh hiệu ứng sân khấu », « Chọn video », « Chia sẻ link » (`moCon()` trong `san_khau.js`). Không còn nhạc nền và nút Loa trường ở đây.
 - Link chỉ xem : `?ca=…&chi=1`. `window.__chi` đặt trong `index.html` : ẩn menu, tin nhắn, game, chặn phím tắt, không nối máy chủ (chế độ `local`), bài hát tự lặp lại, không ra khỏi sân (`SAN`), đứng ở `choChi()`. Đây là giới hạn của giao diện, không phải khóa bảo mật.
-- Link riêng : `/happy-new-year/` là một trang nhẹ, chỉ có sân trường đêm ca nhạc (17 MB thay vì 55 MB), mở sẵn « Happy New Year » của ABBA, nghe được ngay trong lúc tải, dán được link khác, danh sách có sẵn ở `happy-new-year/ds_nhac.json`. Cách làm : `outils/ca_nhac_rieng/DOC.md`.
+- Link riêng (kho `hoangtrihd-crypto/happy-new-year`, địa chỉ hoangtrihd-crypto.github.io/happy-new-year) : là một trang nhẹ, chỉ có sân trường đêm ca nhạc (17 MB thay vì 55 MB), mở sẵn « Happy New Year » của ABBA, nghe được ngay trong lúc tải, dán được link khác, danh sách có sẵn ở `happy-new-year/ds_nhac.json`. Cách làm : `outils/ca_nhac_rieng/DOC.md`.
 - Dây đèn trên tòa nhà (`den_toa.js`, v36 và v37) chạy đến hết dãy nhà phía phố, thêm góc nối, tháp gạch tròn, mái hiên trên thềm và mái tôn dọc sân, theo các đường anh LE vẽ.
