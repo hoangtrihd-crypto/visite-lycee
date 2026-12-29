@@ -10,13 +10,16 @@ const NGUOI = ['fille', 'fille3', 'fille4', 'garcon2', 'ban2', 'ban3', 'ban5']; 
 const SUA = {
   'game.js': t => {
     t = thay('game.js', t, [
-      ["import { initXem, initSpectateur }", "import { napNho, dungBang, dungKhoi } from '../outils/ca_nhac_rieng/nap_nho.js';\nimport { initXem, initSpectateur }"],
+      ["import { initXem, initSpectateur }", "import { napNho, dungBang, dungKhoi } from '../outils/ca_nhac_rieng/nap_nho.js';\nimport { ganChuot } from '../outils/ca_nhac_rieng/chuot.js';\nimport { initXem, initSpectateur }"],
       ['const NANG_TRUONG = 30e6;', `const NANG_TRUONG = ${nang};`],
       ["$('prog').textContent = `Đang tải ${KHU === 'pho' ? 'thành phố' : 'trường'}… ${pc}%`;", 'window.__moTien?.(f);'],
       ["const [meta, points] = await Promise.all([fetch(D + 'map.json').then(r => r.json()), fetch('points.json').then(r => r.json())]);", "const NHO = await napNho(fetchBin, (k, g) => { prog[k] = g; showProg(NANG_TRUONG); }), meta = NHO.meta, points = [];"],
       ["TEX_PHO = ['MILGROUND002', 'OPT_CUGROUNDA', 'PAVEMENT001', 'R14_KE']", 'TEX_PHO = []'],
       ["if (KHU === 'truong') await taiTruong(); else await Promise.all([taiPho(), taiAnh(TEX_PHO)]);", 'mapBuf = NHO.chamBuf; lmBufs = [null, NHO.sang];'],
       ["if (KHU === 'truong') dungTab();", 'dungBang(NHO, THREE, TABLEAUX, renderer, maxAniso);'],
+      // nhìn quanh như trong bản đồ : bấm vào cảnh rồi di chuột ; Esc hoặc Alt hiện chuột, không hiện cửa sổ tạm dừng
+      ['let chuotLibre = false;', "let chuotLibre = true;\nganChuot({ canvas, duoc: () => playing && !modal });"],
+      ['if (document.pointerLockElement === canvas) chuotLibre = false;', ''],
       // ánh nắng trực tiếp : đêm diễn không dùng, thay bằng một điểm ảnh đen
       ["const mk = (buf, direct) => createImageBitmap", "const mk = (buf, direct) => !buf ? (t => { t.needsUpdate = true; return Promise.resolve(t); })(new THREE.DataTexture(new Uint8Array(4), 1, 1)) : createImageBitmap"],
       ["const HO = await fetch('../v31/ho/ho.json').then(r => r.json());", "const HO = await fetch('../v31/ho/ho.json').then(r => r.json()); HO.dat = [];"],
@@ -25,7 +28,7 @@ const SUA = {
       ["if (!khu.pho && DAU_PHO.some(([a, b, r]) => Math.hypot(a - x, b - y) < r)) canKhu('pho').catch(() => {});", ''],
       ["if (!khu.truong && cachTruong(DOI, x, y) < 6000) canKhu('truong').catch(() => {});", ''],
     ]);
-    return doan('game.js', t, 'function dungTruong() {', '// réglages de performance', '').replaceAll('canvas.requestPointerLock?.()', 'canvas.khongKhoaChuot?.()');   // chuột luôn tự do, để bấm nút và video
+    return doan('game.js', t, 'function dungTruong() {', '// réglages de performance', '').replaceAll('canvas.requestPointerLock?.()', 'canvas.khongKhoaChuot?.()');   // chỉ chuot.js khóa chuột
   },
   'perso.js': t => thay('perso.js', t, [["// v37 : danh sách cho bot (máy) chọn hình", `for (const k of Object.keys(MODELES)) if (!${JSON.stringify(NGUOI)}.includes(k)) delete MODELES[k];\n// v37 : danh sách cho bot`],
     ["corps: 'garcon', taille: 1.65,\n  tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon',", "corps: 'fille', taille: 1.6,\n  tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille',"]]),
@@ -48,6 +51,8 @@ const SUA = {
     ['let NHO = {}, baiNhip = null;', "let NHO = {}, baiNhip = null, NHIP_SAN = {}; fetch('../happy-new-year/ds_nhac.json').then(r => r.json()).then(a => { for (const x of a) if (x.nhip >= 60 && x.nhip <= 170) NHIP_SAN[x.l] = x.nhip; baiNhip = null; }).catch(() => {});"],
     ['if (NHO[m]) { baiNhip = m; return datNhip(NHO[m]); }', 'if (NHO[m] || NHIP_SAN[m]) { baiNhip = m; return datNhip(NHO[m] || NHIP_SAN[m]); }'],
     ["'▴ Đến lượt bạn' : '▴ Hiện bảng'", "'▴ Đến lượt bạn' : '🎵 Đổi bài, chỉnh tempo'"],
+    // giữ chuột trái mà kéo : cùng chiều với bản đồ
+    ["P.yaw += (e.clientX - keo[0]) * .2; P.pitch = Math.max(-80, Math.min(80, P.pitch + (e.clientY - keo[1]) * .2));", "P.yaw -= (e.clientX - keo[0]) * .12; P.pitch = Math.max(-89, Math.min(89, P.pitch - (e.clientY - keo[1]) * .12));"],
     ['>▴ Hiện bảng</button></div>', '>🎵 Đổi bài, chỉnh tempo</button></div>'],
     ["if (CHI) return chamNghe();", "if (CHI) { setInterval(() => { const t = mayVideo()?.ten; if (t && t !== tenCu) $('skNoi').textContent = '🎵 ' + (tenCu = t); }, 1000); return chamNghe(); }"],
     // YouTube đang chiếu quảng cáo : trạng thái vẫn là « chưa chạy » nhưng đồng hồ chạy, khỏi hiện nút
@@ -86,7 +91,7 @@ const js = fs.readFileSync(RA + '/trang.js'); console.log('trang.js', (js.length
 let h = fs.readFileSync(V + '/index.html', 'utf8'); const MO = fs.readFileSync(DAY + '/mo.html', 'utf8').split('<!--CAT-->'), ma = String(js.length) + '-' + zlib.crc32(js).toString(36);
 h = doan('index.html', h, '<title>', '<link rel="preconnect"', MO[0].replaceAll('__MA__', ma));
 h = thay('index.html', h, [
-  ["addEventListener(t, e => { if (!DUOC", "addEventListener(t, e => { if (/^(text|range|file)$/.test(e.target?.type)) return; if (!DUOC"],
+  ["addEventListener(t, e => { if (!DUOC", "addEventListener(t, e => { if (/^(text|range|file)$/.test(e.target?.type)) return; if (e.key === 'Alt') { e.preventDefault(); if (t === 'keydown' && !e.repeat) window.__chuot?.(); } if (!DUOC"],
   ['#touch,.mod){display:none!important}', '#touch,.mod:not(#skPh),#skPhQ,#skPhK){display:none!important}'],
   ['<body>\n', '<body>\n' + MO[1]],
 ]);
