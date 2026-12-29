@@ -13,3 +13,5 @@ Làm lại khi v37 đổi (cần máy chủ thử ở 127.0.0.1:8123, playwright
 2. `python3 -I dong_goi.py /tmp/t/nuong ../../happy-new-year/du_lieu`
 3. `ESBUILD=<thư mục có node_modules/esbuild> node xay.mjs` : viết `trang.js` và `index.html` (đừng sửa tay). Chỗ sửa nào không còn khớp với v37 thì báo lỗi.
 `mo.html` = màn chờ, `nap_nho.js` = đọc gói hình, `pho_rong.js` = thay cho thành phố.
+
+Kho đứng riêng : `node outils/ca_nhac_rieng/tach.mjs <thư mục ra>` chép trang và đúng các tệp cần (`tep.txt`) sang kho `happy-new-year`, để địa chỉ không nhắc tới kho này. Chạy lại sau mỗi lần `xay.mjs`.
