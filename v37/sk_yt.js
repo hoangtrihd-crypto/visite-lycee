@@ -3,7 +3,8 @@
 // rồi bóp phối cảnh (matrix3d) cho khớp đúng bốn góc của phông : đi lại, quay đầu thì video vẫn dính vào phông.
 // Kính nhựa (chia đôi màn hình) : hai trình phát, mỗi mắt một cái. Mắt trái có tiếng và giữ nhịp ; mắt phải tắt tiếng,
 // liên tục đo độ lệch rồi tự căn : lệch nhiều thì tua, lệch ít thì chạy nhanh / chậm một chút cho kịp (Dong bên dưới).
-// Theo luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
+// Luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
+// Anh LE muốn khói, đèn, người che được video như màn hình thật : datSau(true) đặt trình phát xuống dưới khung hình 3D (tắt được trong bảng ca nhạc). Video dừng, đang tải hay có quảng cáo thì trình phát lên trước lại để còn bấm được.
 import * as THREE from 'three';
 const RONG = 960, CAO = 540;
 let api = null;
@@ -100,7 +101,12 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
   }
   // màn hình di động (nhac_troi.js) : đổi ba góc
   function datGoc([a_, b_, c_]) { A.copy(a_); U.copy(b_).sub(a_).divideScalar(W); V.copy(c_).sub(a_).divideScalar(H); mat.crossVectors(V, U).normalize(); }
-  return { chieu, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an || khuat); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an || khuat); },
+  // sau = video nằm dưới khung hình 3D ; trả về true khi đang nằm dưới và nhìn thấy được
+  let sau = false, tChay = -1e9; function datSau(v_) {
+    let st = 0; try { st = M[0].y?.getPlayerState?.(); } catch {} const n = performance.now(); if (st === CHAY) tChay = n;
+    const s = !!v_ && (st === CHAY || sau && st === TAI && n - tChay < 1500); if (s !== sau) { sau = s; document.body.style.background = 'transparent'; /* nền của body che mất lớp z-index -1 ; nền của html vẫn còn */ for (const o of M) o.khung.style.zIndex = s ? -1 : 3; } return s && M[0].khung.style.display !== 'none' && M[0].hop.style.visibility !== 'hidden';
+  }
+  return { chieu, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, datSau, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an || khuat); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an || khuat); },
     datKhuat(v) { khuat = v; },   // có mái nhà chắn (nhac_troi.js)
     dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
     get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };

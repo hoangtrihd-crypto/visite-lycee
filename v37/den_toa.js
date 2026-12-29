@@ -118,6 +118,9 @@ export function taoDenToa({ scene, H2T }) {
 
   const tb = new THREE.Color(0, 0, 0), o = [0, 0, 0], o2 = [0, 0, 0]; let kieu = 'tuDong', ten = '', lan = -1;
   return {
+    // dây đèn của bảng chữ viền quanh màn hình m (bỏ mái che) ; null = chỗ cũ
+    datBang(m) { const k = ([x, y, z]) => (m ? H2T(m.x - 3, m.y0 - 3 + (y - 394) / 733 * (m.y1 - m.y0 + 6), m.z0 - 3 + (z - 294.5) / 79.5 * (m.z1 - m.z0 + 6)) : H2T(x, y, z));
+      DAY.forEach((d, i) => { if (d.loai !== BANG || d.a[0] !== -356.5) return; const a = k(d.a), b = k(d.b); iA.set([a.x, a.y, a.z], i * 4); iB.set([b.x, b.y, b.z, a.distanceTo(b)], i * 4); }); g.attributes.iA.needsUpdate = g.attributes.iB.needsUpdate = true; },
     nhom, tb, bong: BONG.length, get ten() { return ten; }, get kieu() { return kieu; }, set kieu(v) { kieu = MAN[v] || v === 'tat' ? v : 'tuDong'; },
     // nhip : số nhịp nhạc ; k : 0…1 độ tối của trời ; cao : chiều cao ảnh (điểm ảnh)
     image(dt, nhip, k, cao) {
