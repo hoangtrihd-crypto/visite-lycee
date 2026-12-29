@@ -86,6 +86,7 @@ export function dung({ sang, vN, them }) {
   SEN.forEach((X, a) => {
     const C = congCu({ W: (d, o) => [d, o], sang, vN, them }), [b, D] = C.mo(), gx = X[0], gy = X[1]; b.datKhung([gx, NUOC, -gy], [1, 0, 0], [0, 0, 1], M); let h = 7 + a; const R = () => (h = h * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) R();
     for (let i = 0; i < X.length; i += 2) {
+      if (a === 2 && X[i] < -21500 + 340 * Math.sin(X[i + 1] / 260)) continue;   // hồ cạnh hội trường : sen chỉ ở góc đông (ảnh từ trên cao LE gửi 29/12)
       const x = (X[i] - gx) / M, y = -(X[i + 1] - gy) / M, r = .42 + R() * .4, z = .08 + R() * R() * .8, t = R() * 6.28, k = (R() - .5) * .5 * Math.min(1, z * 2), g = R() * 6.28, q = j => { const c = Math.cos(t + j * 1.0472) * r, s = Math.sin(t + j * 1.0472) * r; return [x + c, z + (c * Math.cos(g) + s * Math.sin(g)) * k, y + s]; }, m = LA[i / 2 % 4];
       b.mat(q(3), q(2), q(1), q(0), m); b.mat(q(0), q(5), q(4), q(3), m);
       if (i % 46 === 0) D.tien(x + .3, y, z + .1, [[.03, 0], [.14, .1], [.12, .24], [0, .3]], HOA, 6);
