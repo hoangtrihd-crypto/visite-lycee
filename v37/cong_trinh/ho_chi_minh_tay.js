@@ -10,7 +10,7 @@ import { cungGo, dungCayGia, moLoiXe } from './via_rieng.js';
 const M = 39.37, TRUC = [[-23985, -6815], [-24559, -7279], [-25191, -7764], [-26134, -8495], [-28300, -10190], [-29500, -11130], [-30050, -11560], [-30900, -12230], [-32250, -13305], [-34300, -14884], [-36000, -16230], [-37200, -17070], [-37750, -17420], [-38300, -17675]];
 const DAI = TRUC.reduce((r, p, i) => { r.push(i ? r[i - 1] + Math.hypot(p[0] - TRUC[i - 1][0], p[1] - TRUC[i - 1][1]) / M : 0); return r; }, []);
 const doan = d => { let i = 0; while (i < TRUC.length - 2 && DAI[i + 1] <= d) i++; const [a, b] = [TRUC[i], TRUC[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], t: (d - DAI[i]) * M }; };
-const W = (d, o) => { const { a, u, t } = doan(d), p = doan(d - 2), q = doan(d + 2), P = e => [e.a[0] + e.u[0] * e.t, e.a[1] + e.u[1] * e.t], A = P(p), B = P(q), l = Math.hypot(B[0] - A[0], B[1] - A[1]); return [a[0] + u[0] * t - (B[1] - A[1]) / l * o * M, a[1] + u[1] * t + (B[0] - A[0]) / l * o * M]; };
+export const W = (d, o) => { const { a, u, t } = doan(d), p = doan(d - 2), q = doan(d + 2), P = e => [e.a[0] + e.u[0] * e.t, e.a[1] + e.u[1] * e.t], A = P(p), B = P(q), l = Math.hypot(B[0] - A[0], B[1] - A[1]); return [a[0] + u[0] * t - (B[1] - A[1]) / l * o * M, a[1] + u[1] * t + (B[0] - A[0]) / l * o * M]; };
 const o4 = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
 
 // ---- khu đất : khối nhà thô nằm trong đó bị bỏ
@@ -45,7 +45,6 @@ export function chuanBi({ V }) {
   h(254, 304, -29, -55, 13.4); h(261, 292, -30.4, -51, 47); h(271, 283, -21, -29, 6.4, 4.8); h(272, 282, -26, -29, 1.4);
   h(327.8, 338, -11.6, -25, 17.4); h(324, 336, -26, -60, 14); h(322, 327.6, -15, -20, 4.4);
   h(343.4, 356.6, -21, -42, 9); h(347.6, 352.4, -17.6, -21, 14); h(390, 408.4, -21.6, -34, 20.6); h(408.9, 417.6, -12.6, -25.6, 8.6); h(419, 430, -19.6, -31, 11);
-  h(115.4, 126, 21, 44, 13.6); h(120, 170, 50, 58, 11); h(173.6, 186.4, 20.5, 60, 17); h(385.4, 394.6, 16, 40, 12.6);
   // hàng rào, tường
   for (const [P, z] of TUONG()) for (let i = 0; i + 1 < P.length; i++) { const [A, B] = [W(...P[i]), W(...P[i + 1])], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, u = (B[1] - A[1]) / l * 6, v = (A[0] - B[0]) / l * 6; K.push(langTru({ p: [[A[0] - u, A[1] - v], [B[0] - u, B[1] - v], [B[0] + u, B[1] + v], [A[0] + u, A[1] + v]], z: [HE - 20, HE + z * M] })); }
   return K;
@@ -161,12 +160,8 @@ export function dung({ V, sang, vN, vl, them, maxAniso = 4 }) {
       bienHop(a + .5, e - .5, 3.1, 4.2, .3, 'TRƯỜNG TIỂU HỌC VÕ THỊ SÁU', '#1f5a6a', '#f4d868', { tren: 'UBND THÀNH PHỐ HẢI DƯƠNG' }); bienHop(a + .5, e - .5, 2.45, 3.05, .3, 'CHỦ TỊCH HỒ CHÍ MINH VĨ ĐẠI SỐNG MÃI TRONG SỰ NGHIỆP CỦA CHÚNG TA !', '#c8201c', '#f8e060');
       for (const y of [0, -.03]) { y ? b.mat([e - .45, .1, y], [a + .45, .1, y], [a + .45, 1.9, y], [e - .45, 1.9, y], ['sat', '#a8b8c4']) : b.tam(a + .45, e - .45, .1, 1.9, y, ['sat', '#a8b8c4']); } b.hop(a + .45, e - .45, .1, .6, -.05, .02, son('#8ea4b8'), ''); b.tam(e + .5, l - .7, .1, 2, 0, ['sat', '#a8b8c4']);
       ['#5a3a9a', '#3f9ad8', '#f0b428', '#d8301c', '#7a4a9a'].forEach((m, i) => { const s = a + 1 + i * (e - a - 2) / 4; b.hop(s - .02, s + .02, 4.95, 6.9, -.02, .02, son('#c8ccd0'), 'd'); b.mat([s, 6, .02], [s + .3, 5.7, .06], [s + .34, 6.6, .08], [s, 6.85, .02], son(m)); b.mat([s + .3, 5.7, .05], [s, 6, .01], [s, 6.85, .01], [s + .34, 6.6, .07], son(m)); }); }
-    let [w, z] = nha([126, 44], [126, 21], 10.6, [3.6, 3.4, 3.4, 3.2], [['hanh'], ['dac'], ['cua'], ['dac']], CV); void w;   // dãy đông : hành lang nhìn vào sân
-    maiHoi(23, 10.6, z, 1.8, NG(), VG);
-    [w, z] = nha([120, 45], [167.5, 45], 8, [3.5, 3.4, 3.4], [['hanh'], ['dac'], ['cua'], ['dac']], CV); maiHoi(w, 8, z, 1.5, NG(), VG);
-    [w, z] = nha([168.6, 20.5], [181.4, 20.5], 31.5, [3.7, 3.5, 3.5, 3.5, 2.4], [['dac'], ['cua', 'dai', 'dai', 'dai', 'dac'], ['dac'], ['cua']], { ...CV, kinh: '#6a746c' });   // dãy tây năm tầng, đầu hồi đặc nhìn ra đại lộ
-    { const c = w / 2, d = 31.5; for (const e of [0, 1]) { const a = e ? w + .3 : -.3; e ? b.mat([a, z, .3], [a, z, -d - .3], [c, z + 1.2, -d - .3], [c, z + 1.2, .3], NG()) : b.mat([a, z, -d - .3], [a, z, .3], [c, z + 1.2, .3], [c, z + 1.2, -d - .3], NG()); } b.mat([0, z, .02], [w, z, .02], [c, z + 1.15, .02], [c, z + 1.15, .02], VG); }
-    { khung([139, 38], [159, 38]); b.hop(0, 14, 2.8, 2.95, -3, 0, son('#d8dce0'), ''); for (let i = 0; i < 6; i++) for (const o of [-2.8, -.2]) b.hop(.2 + i * 2.7, .3 + i * 2.7, 0, 2.8, o - .05, o + .05, son('#a8acb0'), 'dt'); khung([180, 11.4], [184, 12.4]); b.hop(0, 2.6, 0, 2.3, -.9, .1, son('#3f94c0'), 'd'); b.tam(.2, 2.4, .8, 2, .11, ['cua_kinh', '#e8eef0', '#4a7a94']); } }
+    // dãy nhà, sân khấu : san_van_dong.js (29/12/2026)
+    { khung([180, 11.4], [184, 12.4]); b.hop(0, 2.6, 0, 2.3, -.9, .1, son('#3f94c0'), 'd'); b.tam(.2, 2.4, .8, 2, .11, ['cua_kinh', '#e8eef0', '#4a7a94']); } }
   dong('hcm_tay_4');
 
   // ================ NAM 2 : tường sân vận động
@@ -201,8 +196,7 @@ export function dung({ V, sang, vN, vl, them, maxAniso = 4 }) {
       const Z = 3.6, r = 2.35, q = 1.35, vong = t => .5 * Math.abs(t) ** 3; for (let i = 0; i < 8; i++) { const t0 = i / 4 - 1, t1 = (i + 1) / 4 - 1, P = (t, k) => [c + t * r * (1 - k * .2), Z + (1 - k) * vong(t) + k * 1.05, q * (1 - k)]; const [A, B, C, E2] = [P(t0, 0), P(t1, 0), P(t1, 1), P(t0, 1)], lat = p => [2 * c - p[0], p[1], -p[2]]; b.mat(A, B, C, E2, RE); b.mat(lat(A), lat(B), lat(C), lat(E2), RE); const h = p => [p[0], p[1] - .16, p[2]]; b.mat(h(A), h(B), B, A, CU); b.mat(h(lat(A)), h(lat(B)), lat(B), lat(A), CU); b.mat([A[0], A[1] - .16, 0], [B[0], B[1] - .16, 0], h(B), h(A), CU, null, .6); }
       for (const e of [-1, 1]) { const x = c + e * r, y = c + e * r * .8, A = [x, Z + .5, q], B = [x, Z + .5, -q], C = [y, Z + 1.05, 0]; e > 0 ? b.mat(A, B, C, C, RE) : b.mat(B, A, C, C, RE); b.hop(y - .12, y + .12, Z + 1, Z + 1.75, -.1, .1, CU, 'd'); D.tien(y, 0, Z + 1.7, [[.2, 0], [.06, .25], [0, .5]], CU, 6); } b.hop(c - r * .8, c + r * .8, Z + .98, Z + 1.28, -.12, .12, CU, ''); D.tien(c, 0, Z + 1.28, [[.12, 0], [.24, .18], [.12, .36], [0, .62]], CU, 8); }
     { const l = khung([382.4, 10], [386.6, 10]); for (const s of [.2, l - .2]) b.hop(s - .2, s + .2, 0, 3, -.2, .2, ['s_mua', '#e0b84c'], 'd'); bienHop(0, l, 3, 3.9, .1, 'TRƯỜNG HẠ CƠ SỞ I', '#e8bc3c', '#a8241c', { tren: 'PHẬT GIÁO TỈNH HẢI DƯƠNG' }); }
-    // Trường Hạ : nhà vàng ba tầng, ban công lan can con tiện chạy vòng
-    { const m = ['s_reu', '#dfa958'], v = son('#d89a4a'), [w, z] = nha([385.4, 16], [394.6, 16], 24, [3.9, 3.7, 3.6], [['hanh'], ['cua'], ['cua'], ['hanh']], { m, vien: v, nhip: 3.1, lc: 'l_tienvt', mLc: ['son', '#c89a60'], khungC: '#5a3a28' }); maiBon(w, 24, z, 2, NG(), 1); } }
+    }   // nhà Trường Hạ : san_van_dong.js
   dong('hcm_tay_6');
 
   // ================ sân lát, cây cổ thụ
