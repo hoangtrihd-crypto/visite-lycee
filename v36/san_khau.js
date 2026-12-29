@@ -26,7 +26,7 @@ export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548
   manCao: { x: -84, y0: 578, y1: 848, z0: 120, z1: 272 },
   // anh LE (29/12/2026) : ba chỗ khác để chọn. manTren : màn lớn đứng trên bảng « Tiên học lễ » ; manKin : màn choán hết mặt sân khấu, hình ở giữa, hai bên là đèn LED chạy theo nhịp
   manTren: { x: -360, y0: 394, y1: 1104, z0: 400, z1: 799 }, manKin: { x: -345, y0: 548, y1: 973, z0: 56, z1: 295 }, tuong: { x: -342, y0: 396, y1: 1125, z0: 40, z1: 297 },
-  manXa: { x: 9260, y: 3093, z: 7198, rong: 11000, huong: 14, cui: 30 },
+  manXa: { x: 9679, y: 1225, z: 7006, rong: 9500, huong: -14, cui: 15 },
   manPhong: { x: -84, y0: 396, y1: 1102, z0: 118, z1: 515 } };   // manPhong : bỏ mái che, màn thật to đứng ở chỗ tấm phông, chân vừa trên đầu nhóm nhảy   // màn chiếu video : rộng bằng tấm phông, chân vừa trên đầu khán giả ngồi
 
 export function initSanKhau(ctx) {
@@ -265,7 +265,7 @@ export function initSanKhau(ctx) {
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (co && !TOA) { TOA = taoDenToa({ scene, H2T }); KH = taoKhoi({ scene, H2T, nhe: MOBILE }); theoMai(); }
     if (TOA) { TOA.kieu = (khach && REG.toa !== 'tat' && CH.trangThai()?.toa) || REG.toa; TOA.image(dt, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); }
-    if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (KH) KH.image(dt, den.nhip, co ? REG.khoi : 'tat', co && REG.khoiPhao, DM.loe, Math.min(k, kDem)); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
+    if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (KH) { const xa = manNay && manNay !== 'troi' && kieuMan() === 'xa'; KH.mong += ((xa ? .12 : 1) - KH.mong) * Math.min(1, dt * 1.5); } if (KH) KH.image(dt, den.nhip, co ? REG.khoi : 'tat', co && REG.khoiPhao, DM.loe, Math.min(k, kDem)); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
   }
   const _co = new THREE.Vector2(), _loe = new THREE.Color(), _tb = new THREE.Color();
   function hoaDem() { if (!DM?.nhom.visible) return; const l = _loe.copy(DM.loe).add(_tb.copy(TOA.tb).multiplyScalar(1.1)), t = DEN.uSkT.value; t.r += l.r * .3; t.g += l.g * .3; t.b += l.b * .3; if (kg) { const u = kg.U.uTroi.value; u.r += l.r * .16; u.g += l.g * .16; u.b += l.b * .16; } }   // pháo nổ thì cả trường hửng sáng theo màu
