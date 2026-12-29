@@ -47,9 +47,9 @@ let apiSC = null; const napSC = () => apiSC ||= new Promise((ok, ko) => { if (wi
 function taoSC(hop, l, { tuChay, khiHet, khiLoi }) {   // cùng tên hàm với trình phát YouTube
   const f = document.createElement('iframe'), g = l.replace(/\/(s-\w+)$/, '?secret_token=$1'); f.allow = 'autoplay; encrypted-media'; f.title = 'SoundCloud'; f.style.cssText = 'width:100%;height:100%;border:0'; let w = null, bo = false, st = -1, vt = 0, t0 = 0, dai = 0, ten = '', n = 1, muon = tuChay, tua = 0;
   const hoi = k => new Promise(r => w[k](r)), bai = async () => { dai = (await hoi('getDuration')) / 1000 || 0; const s = await hoi('getCurrentSound'); if (s) ten = [s.user?.username, s.title].filter(Boolean).join(' – '); };
-  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(g) + '&visual=true&auto_play=false&hide_related=true&show_comments=false&show_teaser=false'; hop.append(f);
   napSC().then(() => {
-    if (bo) return; w = SC.Widget(f); const E = SC.Widget.Events, moc = ms => { vt = ms / 1000; t0 = performance.now(); };
+    if (bo) return; f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(g) + '&visual=true&auto_play=false&hide_related=true&show_comments=false&show_teaser=false'; hop.append(f);   // nạp api.js trước rồi mới mở khung, không thì lỡ mất tin READY
+    w = SC.Widget(f); const E = SC.Widget.Events, moc = ms => { vt = ms / 1000; t0 = performance.now(); };
     w.bind(E.READY, async () => { if (bo) return; n = (await hoi('getSounds'))?.length || 1; await bai(); if (muon && !bo) w.play(); });
     w.bind(E.PLAY, e => { moc(e?.currentPosition || 0); st = 1; if (tua) { w.seekTo(tua * 1000); tua = 0; } bai(); }); w.bind(E.PLAY_PROGRESS, e => { if (st === 1) moc(e.currentPosition); }); w.bind(E.SEEK, e => moc(e.currentPosition)); w.bind(E.PAUSE, e => { if (st !== 0) st = 2; moc(e?.currentPosition ?? vt * 1000); });
     w.bind(E.FINISH, async () => { if (n > 1 && await hoi('getCurrentSoundIndex') < n - 1 || bo) return; st = 0; vt = dai; khiHet?.(); }); w.bind(E.ERROR, () => { if (!bo) khiLoi?.(); });
