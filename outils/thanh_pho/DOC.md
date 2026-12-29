@@ -491,3 +491,8 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `v37/cong_trinh/cung_thieu_nhi.js` : cung thiếu nhi, hai khung F (dãy phố, sân) và G (trụ sở phía Hồng Quang). Mặt sau trụ sở, phía bể bơi và chữ trên biển là đoán.
 - Đoàn Kết : 104 mặt tiền GPT. E96, E98, E106, E108 giữ nhà tham số vì ảnh GPT vẽ nhầm nhà bên cạnh.
 - Mỗi lần chạy lại toàn chuỗi : `loi_pho.py . v37/tp` rồi `loi_mau.py v37/tp/loi_pho.bin`.
+
+### Nhà cổ dựng 3D theo ảnh LE (29/12/2026)
+- `v37/cong_trinh/nha_83c_pham_hong_thai.js` (mã PHT_83C, ba vòm, đầu phố Nhà Thờ) và `v37/cong_trinh/nha_8_bac_kinh.js` (mã ND_EP, góc Nguyễn Du). Hoa văn dùng chung : `nha_co_hoa.js` (vòm bầu dục, đầu cột lá, con tiện, `chay` = gờ chạy quanh góc nhà). `boNha` bỏ nhà tham số cũ cùng mã.
+- Bề mặt : GPT vẽ cả mặt nhà, `to_anh/nha_co.py <thư mục ảnh>` khớp từng mốc (cột, cửa, gờ) rồi ghi `anh/nha_co_*.webp` và bảng ô `nha_co_to.js`. Thêm nhà mới thì thêm một khối vào script này.
+- Đoán : mặt sau, mái, tường hông, tầng trệt số 8 phía ngõ, nhà xám sau số 8, chữ Hán bên trái trên đỉnh nhà 83C (vẽ 萬, chỉ chắc chữ 順 bên phải).
