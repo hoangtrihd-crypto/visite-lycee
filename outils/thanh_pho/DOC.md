@@ -466,3 +466,9 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Theo ảnh nhìn từ trên cao : khu nhà kem năm tầng, trường hình chữ U mái hồng, dãy mái đỏ cong, chùa Phong Hanh (tháp năm tầng mái và nhà chính hai tầng mái), các nhà giữa hai hồ.
 - Chân nhà lấy từ dấu nhà Overture, trùng với ảnh vệ tinh. Trên ảnh vệ tinh mái nghiêng khoảng +0,6 m theo x và +0,4 m theo y cho mỗi mét chiều cao : trừ đi khi đo theo mái.
 - Đoán : cửa ở các mặt sau, chiều cao từng tầng.
+
+### Đường Thống Nhất, nhà dân (29/12/2026)
+- 125 nhà mã `TT_` trong `quy_hoach.json` (`thong_nhat_nha`), sinh bởi `lam_nha_tn.py` (thư mục khảo sát thong_nhat_chuong_duong, không ở repo). Vách, chiều cao từng tầng đọc trên dãy ảnh 6/2025 chiếu lên mặt phẳng nhà.
+- `vong11.py` → `vong11_so_do.json` : bó vỉa hai bên, vạch sang đường đo trên ảnh Street View trải xuống mặt đất ; tim đường lệch tới 1,9 m so với OSM. Cây, cột điện, đèn đọc trên dãy ảnh.
+- `vung` (đơn vị map) trong một phố của `vong*_so_do.json` : hè rộng hơn 11,7 m kể từ tim thì phải tăng, nếu không phần ngoài lát gạch đỏ chung.
+- Đoán : hai lô đang xây (d 353 - 361 và 491 - 494), mặt sau, loài cây, vạch làn giữa đường.
