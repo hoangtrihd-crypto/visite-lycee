@@ -25,7 +25,7 @@ class Vong:
     s.V=shapely.union_all(he).difference(TRANH).buffer(1).buffer(-1); s.ten={p['osm'][0] for p in s.S.values() if p.get('osm')}|{p['moi'] for p in s.S.values() if p.get('moi')}|{p['lan'][0] for p in s.S.values() if p.get('lan')}
     s.MUI=[Polygon(z['poly']).buffer(0) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('mui')]; s.RAO=[Polygon(z['poly']).buffer(-.62*M,quad_segs=4) for p in s.S.values() for z in p['dai_phan_cach'] if z.get('rao')]      # dải chỉ sơn đỏ trắng hai mũi ; hàng bụi xén chạy sát mép dải
     s.GOC=[(q['nga_tu'],np.array(q['bo_via'],float),q['mat_nha'] or []) for p in s.S.values() for q in p['goc'] if not Point(q['bo_via'][len(q['bo_via'])//2]).within(TRUONG)]
-    s.NGO=[shapely.ops.substring(LineString(p['truc']),150,LineString(p['truc']).length-150).buffer(170,cap_style='flat') for p in s.S.values() if not any(p['gach'])]      # ngõ không có hè
+    s.NGO=[shapely.ops.substring(LineString(p['truc']),150,LineString(p['truc']).length-150).buffer(max(170,p['mat_cat'][0][1]*M+95),cap_style='flat') for p in s.S.values() if not any(p['gach'])]      # ngõ không có hè
   def nan_rs(s,rs):
     """thay tim OSM bằng tim đo ; các phố khác nối vào nút mới"""
     moi=[]; mau={}
