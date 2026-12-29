@@ -38,14 +38,9 @@ const SUA = {
     return thay('san_khau.js', t, [
     ['let ct = null, k = 0, kDich = 0,', 'let ct = null, k = 1, kDich = 1,'],   // vào là đêm luôn
     [`if (CHI) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng</button>'; $('skDungV').addEventListener('click', phatDung); return; }`,
-      `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, Suno, mp3, Dropbox'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); N.append(...moCon({ ${menuTempo}, m: ['📺 Màn hình', d => d.append(chonMan(), nutTruoc())] })); ${viecTempo} return; }`],
+      `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, SoundCloud, Suno, mp3, Dropbox'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); N.append(...moCon({ ${menuTempo}, m: ['📺 Màn hình', d => d.append(chonMan(), nutTruoc())] })); ${viecTempo} return; }`],
     // link nhạc mp3 : trang nào cũng nghe được (không cần quyền lấy hình), màn sân khấu hiện tên bài
-    ["video.src = u; nguon = u; manHinh = 1;", "tepNhac = /\\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(new URL(u).pathname); video.crossOrigin = tepNhac ? null : 'anonymous'; video.src = u; nguon = u; manHinh = 1; if (tepNhac) phong.chu(tenTep(u), '🎵');"],
-    ["  function chieu(u) {", "  let tepNhac = false; const tenTep = u => { let t = new URL(u).pathname.split('/').pop(); try { t = decodeURIComponent(t); } catch {} return t.replace(/\\.\\w{2,4}$/, '').replace(/[_+]+/g, ' ').trim().slice(0, 60) || 'Bài hát'; };\n  function chieu(u) {"],
-    ["video.readyState > 1) phong.video(video);", "video.readyState > 1 && !tepNhac) phong.video(video);"],
-    ["dai: video.duration || 0, ten: '',", "dai: video.duration || 0, ten: /^http/.test(nguon) ? tenTep(nguon) : '',"],
     ["if (nguon) return linkChung(nguon) ? nguon : null; const b = loaDang();", "if (nguon) return nguon; const b = loaDang();"],
-    ["() => loiPhim('Không chiếu được video này', 'File hỏng, hoặc trang chứa video không cho lấy hình')", "() => tepNhac ? loiPhim('Không mở được bài này', 'Link sai, hoặc trang chứa bài hát không cho nghe') : loiPhim('Không chiếu được video này', 'File hỏng, hoặc trang chứa video không cho lấy hình')"],
     // tempo ghi sẵn trong ds_nhac.json (« nhip ») ; người xem chỉnh thì nhớ riêng cho trang này, không đụng tới phần ca nhạc
     ["localStorage.getItem('lycee-nhip')", "localStorage.getItem('lycee-nhip-rieng')"], ["localStorage.setItem('lycee-nhip',", "localStorage.setItem('lycee-nhip-rieng',"],
     ['let NHO = {}, baiNhip = null;', "let NHO = {}, baiNhip = null, NHIP_SAN = {}; fetch('../happy-new-year/ds_nhac.json').then(r => r.json()).then(a => { for (const x of a) if (x.nhip >= 60 && x.nhip <= 170) NHIP_SAN[x.l] = x.nhip; baiNhip = null; }).catch(() => {});"],
@@ -54,6 +49,8 @@ const SUA = {
     // giữ chuột trái mà kéo : cùng chiều với bản đồ
     ["P.yaw += (e.clientX - keo[0]) * .2; P.pitch = Math.max(-80, Math.min(80, P.pitch + (e.clientY - keo[1]) * .2));", "P.yaw -= (e.clientX - keo[0]) * .12; P.pitch = Math.max(-89, Math.min(89, P.pitch - (e.clientY - keo[1]) * .12));"],
     ['>▴ Hiện bảng</button></div>', '>🎵 Đổi bài, chỉnh tempo</button></div>'],
+    // link sai : mở bài mặc định, đừng để màn chờ đứng mãi
+    ["const d = docCa(ca); if (!d) return ctx.indice(", "const d = docCa(ca); if (!d && ca !== 'yt:3Uo0JAUWijM') { ctx.indice('Link ca nhạc này không đúng, mở bài Happy New Year nhé.', 6000); return moLinkCa({ ca: 'yt:3Uo0JAUWijM', lap: true }); } if (!d) return ctx.indice("],
     ["if (CHI) return chamNghe();", "if (CHI) { if (!window.__som) window.__moXong?.(); setInterval(() => { const t = mayVideo()?.ten; if (t && t !== tenCu) $('skNoi').textContent = '🎵 ' + (tenCu = t); }, 1000); return chamNghe(); }"],
     // YouTube đang chiếu quảng cáo : trạng thái vẫn là « chưa chạy » nhưng đồng hồ chạy, khỏi hiện nút
     ["else if (performance.now() - t0 > 4000 && m && m.st !== 3) b.style.display = '';", "else { const v = m?.vt?.() || 0; if (v !== vCu) { vCu = v; tCu = performance.now(); } b.style.display = performance.now() - t0 > 1500 && m && m.st !== 3 && performance.now() - tCu > 1500 ? '' : 'none'; }"],

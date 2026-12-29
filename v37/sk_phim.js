@@ -4,7 +4,7 @@
 // Chỉ quản lý ghi được phim/ : ai nhập đúng mã khoa (anh LE đặt trong Firebase, không ai đọc được) thì quanly/{uid} được nhận.
 // Đổi khoa là mọi quản lý cũ hết quyền. Luật : outils/firebase/rules_v30.json.
 import { linkChung } from './sk_chung.js';
-import { docSuno, tenSuno } from './sk_yt.js';
+import { docSuno, tenSuno, docSC, hoiSC } from './sk_yt.js';
 
 const TOI_DA = 100, KHO = 'lycee-phim', QL = 'lycee-quanly';
 const gio = s => { s = Math.max(0, Math.floor(s || 0)); const h = s / 3600 | 0, m = (s / 60 | 0) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
@@ -14,7 +14,7 @@ export const linkDs = l => 'https://www.youtube.com/playlist?list=' + l;
 const chungDuoc = l => linkChung(l) || !!docDs(l);   // cả trường xem được
 // link nào cũng về một dạng gọn : yt:MÃ, link playlist, hoặc https
 export function gonLink(u) {
-  u = String(u || '').trim(); if (/^yt:[\w-]{11}$/.test(u)) return u; const d = docDs(u); if (d) return linkDs(d); const y = window.__nhac?.docLink?.(u); if (y?.l === 'yt') return 'yt:' + y.v; const s = docSuno(u); if (s) return s.l || null;
+  u = String(u || '').trim(); if (/^yt:[\w-]{11}$/.test(u)) return u; const d = docDs(u); if (d) return linkDs(d); const y = window.__nhac?.docLink?.(u); if (y?.l === 'yt') return 'yt:' + y.v; const s = docSuno(u); if (s) return s.l || null; const c = docSC(u); if (c) return c.l || null;
   try { const L = new URL(u); return L.protocol === 'https:' && L.href.length <= 400 ? L.href : null; } catch { return null; }
 }
 export const moLink = l => (l.startsWith('yt:') ? 'https://youtu.be/' + l.slice(3) : l);
@@ -22,7 +22,7 @@ export const moLink = l => (l.startsWith('yt:') ? 'https://youtu.be/' + l.slice(
 export const maCa = (l, v) => (docDs(l) ? 'pl:' + docDs(l) + (/^yt:/.test(v || '') ? ':' + v.slice(3) : '') : l);
 export function docCa(m) { const p = /^pl:([\w-]{10,64})(?::([\w-]{11}))?$/.exec(m || ''); if (p) return { ds: p[1], v: p[2] || null, link: p[2] ? `https://www.youtube.com/watch?v=${p[2]}&list=${p[1]}` : linkDs(p[1]) }; return linkChung(m || '') ? { ds: null, v: m, link: moLink(m) } : null; }
 const tenTam = l => { if (docSuno(l)) return tenSuno(l); if (docDs(l)) return 'Playlist YouTube'; if (l.startsWith('yt:')) return 'YouTube ' + l.slice(3); try { const L = new URL(l); return decodeURIComponent(L.pathname.split('/').pop()) || L.hostname; } catch { return l; } };
-export async function tenYT(l) { if (!l.startsWith('yt:') && !docDs(l)) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
+export async function tenYT(l) { if (docSC(l)?.l) return (await hoiSC(l))?.ten || null; if (!l.startsWith('yt:') && !docDs(l)) return null; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(moLink(l)), { signal: AbortSignal.timeout(5000) }); return r.ok ? String((await r.json()).title || '').slice(0, 80) || null : null; } catch { return null; } }
 
 export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, phatHang, laKhach }) {
   const R = () => ctx.MU?.()?.R, uid = () => ctx.MU?.()?.uid;
