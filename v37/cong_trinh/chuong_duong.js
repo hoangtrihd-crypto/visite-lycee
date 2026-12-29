@@ -43,6 +43,9 @@ export const CAY = [
   ...[[-20, 10, 'cay_non', 4, 2.6], [20, 8, 'cay_non', 4.4, 3], [25, 16, 'nhan', 5, 4.4], [30, 22, 'cay_non', 4, 3], [-22, 18, 'cay_non', 4.4, 3], [24, 5, 'nhan', 5.4, 5], [-26, 64, 'cau_vua', 6, 4], [23, 66, 'cau_vua', 6, 4], [-17, 40, 'cau_vua', 5, 3.6], [17, 41, 'cau_vua', 5, 3.6], [-17, 54, 'cau_vua', 5, 3.6], [17.4, 55, 'cau_vua', 5.2, 3.6], [0, 76, 'long_nao', 9, 11], [-12, 80, 'long_nao', 8, 9], [14, 82, 'sau', 8.6, 9]].map(([s, t, l, h, r]) => [...QT(s, t), l, h, r]),
   // trường Hồng Quang
   ...[[-18200, -21720, 'phuong', 10, 11], [-18550, -21800, 'phuong', 10.5, 11], [-17800, -21680, 'phuong', 9.6, 10], [-17430, -21640, 'sau', 8.6, 8], [-18700, -22200, 'sau', 8, 8], [-18200, -22420, 'sau', 7.4, 7], [-17750, -22420, 'muong', 7, 6.6], [-17150, -22300, 'sau', 8, 7.6], [-16850, -22600, 'bang', 7.6, 7], [-15100, -21900, 'sau', 9, 9.5], [-15900, -21780, 'bang_lang', 6, 4.6], [-14700, -21980, 'sau', 8, 8], [-14450, -22300, 'long_nao', 8.4, 8], [-17900, -23300, 'long_nao', 9, 11], [-17500, -23450, 'sau', 9, 9], [-18250, -23250, 'sau', 8, 8]],
+  // sau dãy nhà dân : lùm cây phía nam, hàng cây sát mép hồ (vị trí theo ảnh vệ tinh, loài đoán)
+  ...Array.from({ length: 48 }, (_, i) => [-12250 + (i % 16) * 232 + (i * 37) % 90, -24130 - Math.floor(i / 16) * 200 - (i * 53) % 70, ['sau', 'nhan', 'xa_cu', 'xoai', 'long_nao', 'sau', 'bang'][i * 5 % 7], 5.4 + (i * 7) % 9 * .5, 5.6 + (i * 5) % 7 * .5]),
+  ...Array.from({ length: 34 }, (_, i) => [-10300 + i * 345 + (i * 61) % 150, -22085 + (i * 29) % 50, ['sau', 'cay_non', 'nhan', 'bang', 'sau', 'cay_cut'][i * 7 % 6], 3.8 + (i * 5) % 8 * .4, 3 + (i * 3) % 6 * .4]),
 ].map(q => [...q, 2]);
 export function khoi() {
   const vong = P => { const Q = P.map(q => new THREE.Vector2(...q)); return THREE.ShapeUtils.area(Q) > 0 ? P : [...P].reverse(); }, k = (P, z, z0 = -1) => langTru({ p: vong(P), z: [HE + z0 * M, HE + z * M] }), K = [];

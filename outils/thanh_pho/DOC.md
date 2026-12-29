@@ -472,3 +472,9 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `vong11.py` → `vong11_so_do.json` : bó vỉa hai bên, vạch sang đường đo trên ảnh Street View trải xuống mặt đất ; tim đường lệch tới 1,9 m so với OSM. Cây, cột điện, đèn đọc trên dãy ảnh.
 - `vung` (đơn vị map) trong một phố của `vong*_so_do.json` : hè rộng hơn 11,7 m kể từ tim thì phải tăng, nếu không phần ngoài lát gạch đỏ chung.
 - Đoán : hai lô đang xây (d 353 - 361 và 491 - 494), mặt sau, loài cây, vạch làn giữa đường.
+
+## Chương Dương, nhà dân tới đường Thanh Niên (`vong12.py`, mã `CD_`)
+
+- 127 nhà (61 bên hồ, 66 bên nam), d 730 → 1100 m của trục CD ; bảng nhà : `chuong_duong_nha` trong `quy_hoach.json`, chép từ dãy ảnh Street View 6/2025. Chân tường đo trên ảnh trải xuống mặt đất, hai bên cách nhau 9,5 → 10,7 m ; sâu 15 → 19 m theo vệ tinh.
+- `vong12.py` : lòng đường d 795 → 1108, nối vong6. Đoán : bó vỉa (hè gạch cách tường 1,3 → 1,6 m), loài cây, cột đèn, mặt sau.
+- Cây sau hai dãy nhà : `CAY` trong `v37/cong_trinh/chuong_duong.js`.
