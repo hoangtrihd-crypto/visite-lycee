@@ -9,9 +9,10 @@ const M = 39.37, PI = Math.PI;
 // [trái, phải khi đứng ngoài nhìn mặt chính, sâu, cao]
 const NHA = {
   ub: [[-14830, 120], [-13480, -420], 16.6, 19], phu: [[-13138, -210], [-12382, -512], 8.8, 11],
-  uT: [[-16960, -1440], [-16720, -348], 7.4, 10.8], uG: [[-16700, -660], [-15610, -930], 7.4, 10.8], uP: [[-15480, -250], [-15736, -1700], 8.2, 10.8],
+  // nhà 30, 20, 16 Bắc Sơn (dãy tây chữ U, cánh mái đỏ, nhà mái hồng) dựng ở bac_son.js, không dựng lại ở đây
+  uG: [[-16700, -660], [-15610, -930], 7.4, 10.8], uP: [[-15480, -250], [-15736, -1700], 8.2, 10.8],
   gap: [[-13795, -2165], [-12720, -2560], 11.6, 13], bac: [[-15628, 2250], [-14470, 2190], 9.2, 10], do2: [[-15928, 30], [-15670, 1092], 8.8, 7], nho: [[-15670, -12], [-15118, -180], 10.6, 7],
-  nau: [[-17320, -3120], [-16240, -3330], 10.8, 15.4], nauD: [[-16618, -3408], [-16810, -4332], 9.3, 10.4], hong2: [[-16912, -4392], [-17068, -5112], 9.4, 8],
+  nau: [[-17320, -3120], [-16240, -3330], 10.8, 15.4],
   
   hoN: [[-25831, 5854], [-24650, 5905], 10, 10], hoM: [[-25900, 6340], [-25260, 6393], 22, 13],
 };
@@ -59,17 +60,16 @@ export function dung({ sang, vN, them }) {
   mo(); { const [w, sau] = mb('phu'), Z = [0, 3.4, 6.4, 8.9]; H.quanh(w, sau, (i, l) => { if (i) return mat(l, Z, i === 2 ? 7 : 2, KEM, {}); tret6(l); hien6(l, 3.4, 2.9); hien6(l, 6.3, 2.6); }); maiGap(w, sau, 8.9, ['n_do', '#c8584a'], 3); } C.dong('hq4_phu');
 
   // ================ chữ U mái hồng
-  mo(); for (const k of ['uT', 'uG', 'uP']) { const [w, sau] = mb(k), h = 3.5, n = k === 'uG' ? 8 : 9; H.quanh(w, sau, (i, l) => { if (i) return mat(l, [0, h, 2 * h, 3 * h], i === 2 ? n : 1, KEM, { r: 1.2 }); for (let f = 0; f < 3; f++) hanh(l, f * h, h, n, TR, f === 1 || k === 'uP'); if (k !== 'uT') { const c = l / 2; b.hop(c - 2, c + 2, 0, 12.6, 0, .5, TR, ''); b.mat([c - 2.4, 12.4, .6], [c + 2.4, 12.4, .6], [c, 14, .6], [c, 14, .6], TV); D.vanh(c, 11.6, 0, .6, .5, .56, son('#4a6a80'), 14, 0, 2 * PI); H.kinhVom(c, 4.4, .9, 10, .53, { k: KT, kh: '#8a8a84' }); if (k === 'uG') { b.hop(c - 3.4, c + 3.4, 3, 3.4, 0, 3.4, CAM, ''); for (const x of [c - 3, c + 3]) b.hop(x - .2, x + .2, 0, 3, 2.8, 3.2, TV, 'td'); } } }); C.maiBon(w, sau, 10.8, 2, HONG, .8); } C.dong('hq4_chu_u');
+  mo(); for (const k of ['uG', 'uP']) { const [w, sau] = mb(k), h = 3.5, n = k === 'uG' ? 8 : 9; H.quanh(w, sau, (i, l) => { if (i) return mat(l, [0, h, 2 * h, 3 * h], i === 2 ? n : 1, KEM, { r: 1.2 }); for (let f = 0; f < 3; f++) hanh(l, f * h, h, n, TR, f === 1 || k === 'uP'); { const c = l / 2; b.hop(c - 2, c + 2, 0, 12.6, 0, .5, TR, ''); b.mat([c - 2.4, 12.4, .6], [c + 2.4, 12.4, .6], [c, 14, .6], [c, 14, .6], TV); D.vanh(c, 11.6, 0, .6, .5, .56, son('#4a6a80'), 14, 0, 2 * PI); H.kinhVom(c, 4.4, .9, 10, .53, { k: KT, kh: '#8a8a84' }); if (k === 'uG') { b.hop(c - 3.4, c + 3.4, 3, 3.4, 0, 3.4, CAM, ''); for (const x of [c - 3, c + 3]) b.hop(x - .2, x + .2, 0, 3, 2.8, 3.2, TV, 'td'); } } }); C.maiBon(w, sau, 10.8, 2, HONG, .8); } C.dong('hq4_chu_u');
 
   // ================ dãy mái gập bốn tầng, nhà vàng mái cam có tường chắn cong, ba nhà phía bắc
   mo(); { const [w, sau] = mb('gap'), Z = [0, 3.4, 6.9, 10.4]; H.quanh(w, sau, (i, l) => { mat(l, Z, i % 2 ? 3 : 10, KEM, { r: 1.2, tang0: DN6 }); for (const [a, e] of chia(l, i % 2 ? 3 : 10, 1.2)) for (const f of [1, 2]) for (const [p, q] of [[a - .5, a - .08], [e + .08, e + .5]]) b.tam(p, q, Z[f] + .35, Z[f + 1] - .25, .012, ['s_nhe', '#d8a03c']); if (0) for (const x of [.5, l - 1.3]) for (let z = .2; z < 10; z += .6) b.hop(x, x + .8, z, z + .42, 0, .08, son('#c8963c'), 'b'); }); maiGap(w, sau, 10.6, ['n_cam', '#cc6a48'], 6); }
   C.dong('hq4_mai_gap');
   mo(); { let [w, sau] = mb('bac'); const X = ['s_mua', '#d6cdae']; H.quanh(w, sau, (i, l) => mat(l, [0, 3.3, 6.6, 9.4], i % 2 ? 2 : 10, X, { r: 1, kh: '#8a7a64', vom: [1] })); C.maiBang(w, sau, 9.5, X, .8, .3); [w, sau] = mb('do2'); H.quanh(w, sau, (i, l) => mat(l, [0, 3.4, 6.6], i % 2 ? 1 : 8, VG, {})); C.maiHoi(w, sau, 6.7, 2, ['n_do', '#b84a40'], VG, .7); [w, sau] = mb('nho'); H.quanh(w, sau, (i, l) => mat(l, [0, 3.5, 6.8], i % 2 ? 2 : 4, KEM, {})); C.maiHoi(w, sau, 6.9, 2, HONG, KEM, .7); } C.dong('hq4_bac');
 
-  // ================ trụ sở mái nâu bốn tầng, cánh đông ba tầng mái đỏ, nhà trắng mái hồng hai tầng
+  // ================ trụ sở mái nâu bốn tầng, 
   mo(); { const X = ['s_nhe', '#dccba4'], GX = son('#b88470'); { const [w, sau] = mb('nau'), Z = [0, 3.8, 7.5, 11.2, 15]; H.quanh(w, sau, (i, l) => { mat(l, Z, i % 2 ? 3 : 7, X, { r: 2, kh: '#c8c4b8', k: '#5a6464', cot: 1, dung: 2 }); for (const z of Z.slice(1, 4)) b.hop(-.05, l + .05, z + .1, z + .4, 0, .16, GX, 'b'); if (i) return; b.hop(l / 2 - 5, l / 2 + 5, 3.4, 4.6, 0, 5.4, X, ''); for (const x of [-4.4, 4.4]) b.hop(l / 2 + x - .35, l / 2 + x + .35, 0, 3.4, 4.4, 5.1, X, 'td'); b.mat([l / 2 - 4, 15, .5], [l / 2 + 4, 15, .5], [l / 2, 16.3, .5], [l / 2, 16.3, .5], X); }); b.hop(-.7, w + .7, 14.9, 15.3, -sau - .7, .7, TV, ''); C.maiBon(w, sau, 15.3, 2.8, ['t_song', '#7a4844'], .8); cuaMai(w, 15.9, -.6, [w * .3, w * .52, w * .78], ['n_do', '#a04a40']); }
-    { const [w, sau] = mb('nauD'); H.quanh(w, sau, (i, l) => mat(l, [0, 3.5, 7, 10.3], i % 2 ? 2 : 6, X, { r: 1.8, kh: '#c8c4b8', k: '#5a6464', cot: 1 })); C.maiBon(w, sau, 10.4, 2.2, ['n_do', '#b05054'], .7); }
-    { const [w, sau] = mb('hong2'); H.quanh(w, sau, (i, l) => { if (i) return mat(l, [0, 4, 7.9], i === 2 ? 5 : 2, i % 2 ? VG : TR, {}); hanh(l, 0, 4, 5, TR); hanh(l, 4, 3.9, 5, TR); }); C.maiBon(w, sau, 8, 2.4, ['n_do', '#cc7478'], .8); cuaMai(w, 8.8, -.8, [w * .35, w * .65], HONG); } } C.dong('hq4_mai_nau');
+  } C.dong('hq4_mai_nau');
 
   // ================ nhà mái tôn đỏ uốn cong
   mo(); { const S = CONG.reduce((s, p, i) => { const q = CONG[(i + 1) % CONG.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), P = S > 0 ? CONG : [...CONG].reverse(), X = ['s_mua', '#d8b868']; P.forEach((p, i) => { const q = P[(i + 1) % P.length], l = khung(p, q); b.tangZ = [0, 5]; const n = Math.floor(l / 4), O = n ? chia(l, n, 1.6).map(e => [...e, 1.4, 3.2]) : []; b.tuong(0, l, 0, 5, 0, X, O, .15); for (const e of O) H.kinh(...e, -.13, { kh: '#6a5a48', k: KT }); b.hop(-.4, l + .4, 4.9, 5.16, -1.2, .7, ['s_ton', '#b84850'], ''); });
