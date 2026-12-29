@@ -1,7 +1,7 @@
 // Phố Nguyễn Văn Tố, phố Canh Nông, các công trình dựng riêng (26/12/2026) : trường THCS Ngô Gia Tự, trường mầm non, chùa Phong Hanh (tường tranh, cổng sen, mái chùa phía sau), trụ sở trắng ba tầng có lối xe giữa nhà, trụ sở trắng góc Quang Trung, trung tâm vàng cũ, khoảnh đất đang xây.
 // Chỗ đứng khối nhà : ảnh vệ tinh và vách đo trên dãy ảnh dài ; hình dáng, màu : Street View 6/2025. Nhà dân xen giữa : outils/thanh_pho/nguyen_van_to.mjs.
 // Toạ độ [d, o] : d = đơn vị map dọc tim đường kể từ x = -17385 (như nguyen_van_to.mjs), o = mét cách tim đường, dương = bên bắc. Đứng ngoài phố nhìn vào : s sang phải, z lên, khung.o ra phía phố.
-// Đoán : mặt sau các nhà, sân trong, nhà lớp học của trường mầm non, chiều cao và các tầng mái chùa (chỉ thấy phần trên từ phố).
+// Đoán : mặt sau các nhà, sân trong, nhà lớp học của trường mầm non.
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
 import { congCu } from './cong_cu.js';
@@ -43,7 +43,7 @@ export function chuanBi({ V }) {
   h(6395, 6604, 6.1, 16, 10.8); h(5860, 6380, 25, 34, 10.6); h(6200, 6214, 6, 6.6, 3); h(6378, 6395, 6, 6.6, 3); h(5760, 5860, 10, 14, 1.2);
   h(1787, 2440, -10.8, -19.8, 11.4); h(2575, 2985, -10.8, -19.8, 11.4); h(2440, 2575, -10.3, -19.8, 12.6, 3.4);   // trụ sở trắng, chừa lối xe
   for (const d of [2422, 2606]) h(d, d + 14, -6.2, -6.7, 2.5);
-  h(3950, 4750, -28, -48, 9); h(8727, 9700, -17.5, -27.5, 12); h(9177, 9713, -4.9, -17, 10.6);
+   h(8727, 9700, -17.5, -27.5, 12); h(9177, 9713, -4.9, -17, 10.6);
   return K;
 }
 
@@ -113,7 +113,7 @@ export function dung({ sang, vN, them }) {
     khung([2985, -10], [1787, -10]); for (let s = 1; s < 30; s += 1.7) if (s < 9.6 || s > 14.8) bui(s, .2, 0, .36 + (Math.round(s) % 3) * .05, '#4a7a3a'); }
   dong('nvt_tru_so');
 
-  // ================ chùa Phong Hanh : tường tranh hoa, hai bảng thơ, vòm sen ; phía sau là chùa ba tầng mái
+  // ================ chùa Phong Hanh : tường tranh hoa, hai bảng thơ, vòm sen ; chùa ở phía sau nằm trong hong_quang_4.js
   mo();
   { const l = khung(...RAO.chua), n = 4, KM = ['s_mua', '#e4dcc8'], c = l * .5; b.tangZ = [0, 2.4]; b.hop(0, l, 0, 2.3, -.1, .1, KM, 'd'); b.hop(0, l, 2.3, 2.42, -.18, .18, son('#c8b890'), '');
     const T = [[.3, 2.5, 'hoa'], [2.6, 6, 'VÔ LƯỢNG ÂN TÌNH'], [6.15, 9.55, 'MỘT LÒNG HƯỚNG THIỆN'], [9.7, 12.6, 'hoa']]; for (const [a, e, t] of T) { if (t === 'hoa') { b.tam(a, e, .15, 2.2, .12, son('#a8b8d8')); b.tam(a, e, .15, .7, .125, son('#88a878')); const gx = (a + e) / 2, canh = (x0, y0, x1, y1, r) => { const u = [y1 - y0, x0 - x1], k = r / Math.hypot(...u); b.mat([x0 - u[0] * k, y0 - u[1] * k, .127], [x0 + u[0] * k, y0 + u[1] * k, .127], [x1 + u[0] * k * .4, y1 + u[1] * k * .4, .127], [x1 - u[0] * k * .4, y1 - u[1] * k * .4, .127], son('#5a4238')); }; for (const [x0, y0, x1, y1, r] of [[0, .4, .06, 1.2, .07], [.05, 1.1, -.62, 1.65, .04], [.05, 1.15, .66, 1.7, .04], [.05, 1.1, .02, 1.95, .035], [-.3, 1.38, -.85, 1.45, .025], [.35, 1.4, .9, 1.42, .025]]) canh(gx + x0, y0, gx + x1, y1, r);
@@ -123,13 +123,7 @@ export function dung({ sang, vN, them }) {
     const R = 1.75, z0 = 2.42, S = son('#a8504a'), TIM = ['#8a7a98', '#a89ab4', '#746488']; for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI, e = (i + 1) / 22 * Math.PI, P = (t, r) => [c + Math.cos(t) * r, z0 + .35 + Math.sin(t) * r, 0]; for (const r of [R, R + .32]) hai([P(a, r), P(e, r), P(e, r + .06), P(a, r + .06)], S); hai([P(a, R), P(a + .03, R), P(a + .03, R + .34), P(a, R + .34)], S); }
     for (let i = 0; i < 7; i++) { const t = (i + .5) / 7 * Math.PI, u = [Math.cos(t), Math.sin(t)], v = [-u[1], u[0]], p = (r, k) => [c + u[0] * r + v[0] * k, z0 + .35 + u[1] * r + v[1] * k, .03 + i * .004]; hai([p(.42, -.2), p(.8, -.27), p(1.25, 0), p(.8, .27)], son(TIM[i % 3])); } D.tron(c, z0 + .55, .45); { const n2 = 14; for (let i = 0; i < n2; i++) { const a = i / n2 * 6.2832, e = (i + 1) / n2 * 6.2832, P = t => [c + Math.cos(t) * .46, z0 + .5 + Math.sin(t) * .46, .08]; hai([[c, z0 + .5, .08], P(a), P(e), P(e)], son('#3a6ab8')); } hai([[c - .2, z0 + .28, .1], [c + .2, z0 + .28, .1], [c + .1, z0 + .75, .1], [c - .1, z0 + .75, .1]], son('#e8e4f0')); }
     for (const k of [-1, 1]) { for (let i = 0; i < 6; i++) { const a = c + k * (R + .4 + i * .26), y = z0 + .25 + Math.sin(i * 1.1) * .16, e = c + k * (R + .4 + (i + 1) * .26), y1 = z0 + .25 + Math.sin((i + 1) * 1.1) * .16; hai([[a, y, 0], [e, y1, 0], [e, y1 + .16 - i * .015, 0], [a, y + .18 - i * .015, 0]], son('#6ab0c8')); } for (const [x, y, m] of [[R + 1.6, .75, '#d87a7a'], [R + .7, 1.35, '#e0a83a'], [.75, 2.55, '#d88a7a'], [0, 2.7, '#e0b83a']]) { const s = c + k * x, z = z0 + y, r = .22; hai([[s - r, z, .05], [s, z - r, .05], [s + r, z, .05], [s, z + r, .05]], son(m)); hai([[s - r * .7, z - r * .7, .06], [s + r * .7, z - r * .7, .06], [s + r * .7, z + r * .7, .06], [s - r * .7, z + r * .7, .06]], son(m)); } } }
-  // chính điện : ba tầng mái cong, tường vàng, cột đỏ
-  { const w = khung([4740, -29], [3960, -29]), s0 = 19, NG = ['n_do', '#8e3c30'], GO = son('#6a2820'), VT = ['s_mua', '#d8a860'], K = luu();
-    // mái bốn dốc cụt, góc vểnh : hình chữ nhật tâm (cx, -s0 / 2)
-    const cx = w / 2, cy = -s0 / 2, mai = (A, B, a, e, z, h, ven) => { const n = 8, d = [[1, 0], [0, 1]]; for (const [k, L, P, l, p] of [[0, A, B, a, e], [1, B, A, e, a]]) for (const g of [1, -1]) for (let i = 0; i < n; i++) { const Q = (t, u) => { const x = t * (L + (l - L) * u) * (k ? -g : g), y = g * (P + (p - P) * u), zz = z + h * u * (.55 + .45 * u) + ven * Math.abs(t) ** 4 * (1 - u) ** 2; return k ? [cx + y, zz, cy + x] : [cx + x, zz, cy + y]; }, t0 = i / n * 2 - 1, t1 = (i + 1) / n * 2 - 1; for (let j = 0; j < 3; j++) { const u0 = j / 3, u1 = (j + 1) / 3; b.mat(Q(t0, u0), Q(t1, u0), Q(t1, u1), Q(t0, u1), NG); } const lo = v => [v[0], v[1] - .28, v[2]]; b.mat(lo(Q(t0, 0)), lo(Q(t1, 0)), Q(t1, 0), Q(t0, 0), son('#5a2a22')); for (let j = 0; j < 3; j++) b.mat(lo(Q(t1, j / 3)), lo(Q(t0, j / 3)), lo(Q(t0, (j + 1) / 3)), lo(Q(t1, (j + 1) / 3)), GO, null, .55); }
-      for (const sx of [-1, 1]) for (const sy of [-1, 1]) D.tien(cx + sx * A, cy + sy * B, z + ven - .1, [[.12, 0], [.18, .2], [.06, .5], [0, .8]], son('#a8584a'), 6); };
-    const than = (A, B, z, z1, cot, zc) => { const q = [[cx - A, cy + B], [cx + A, cy + B], [cx + A, cy - B], [cx - A, cy - B]]; b.tangZ = [z, z1]; q.forEach((p, i) => { const e = q[(i + 1) % 4]; b.mat([p[0], z, p[1]], [e[0], z, e[1]], [e[0], z1, e[1]], [p[0], z1, p[1]], VT); const L = Math.hypot(e[0] - p[0], e[1] - p[1]), n = Math.max(2, Math.round(L / 3)); for (let j = 0; j < n; j++) { const f = t => [p[0] + (e[0] - p[0]) * t, p[1] + (e[1] - p[1]) * t], a = f((j + .22) / n), c = f((j + .78) / n), nx = (e[1] - p[1]) / L, nz = -(e[0] - p[0]) / L, o = .04; b.mat([a[0] - nx * o, z + .25, a[1] - nz * o], [c[0] - nx * o, z + .25, c[1] - nz * o], [c[0] - nx * o, zc, c[1] - nz * o], [a[0] - nx * o, zc, a[1] - nz * o], ['cua_go', '#6a3424']); } }); if (cot) for (const sx of [-1, -.5, 0, .5, 1]) for (const sy of [-1, 1]) for (const xoayC of [0, 1]) { const x = cx + (xoayC ? sy * (A + 1.7) : sx * (A + 1.7)), y = cy + (xoayC ? sx * (B + 1.7) : sy * (B + 1.7)); D.tien(x, y, 0, [[.34, 0], [.34, .15], [.22, .2], [.22, 4.6]], son('#7a2a20'), 8); } };
-    b.hop(cx - 10.4, cx + 10.4, 0, .5, cy - 10, cy + 10, ['da', '#a8a298'], 'd'); than(7.4, 7, .5, 6.6, 1, 4.1); mai(11, 10.4, 6.6, 6.2, 4.7, 2.6, .9); than(6, 5.6, 7, 9.75, 0, 8.6); mai(8.2, 7.8, 4.4, 4, 8.8, 2, .8); than(3.8, 3.4, 10.4, 12.9, 0, 11.9); mai(5.6, 5.2, 1.6, .25, 12, 2.5, .8); b.hop(cx - 1.9, cx + 1.9, 14.4, 14.75, cy - .16, cy + .16, son('#a8584a'), ''); D.tien(cx, cy, 14.7, [[.16, 0], [.34, .25], [.18, .6], [.1, 1.2], [0, 1.9]], son('#c89a4a'), 8); tra(K); }
+  // chính điện, tháp : cong_trinh/hong_quang_4.js (chỗ và dáng theo ảnh trên cao)
   dong('nvt_chua');
 
   // ================ Canh Nông : trụ sở trắng góc Quang Trung sau rào sắt đen, trung tâm vàng cũ

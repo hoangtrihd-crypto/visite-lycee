@@ -461,3 +461,8 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `nha.js` `chongNong` : khung mái tôn, bồn nước trên mái bằng của nhà mặt phố (đoán).
 - `cong_trinh/hong_quang_3.js` : khu cơ quan sau bảo tàng, dãy sau trường Trần Phú. `doc_lap.js` : tháp Bưu điện tròn hai đầu, nhà mái xanh và mái vòm đỏ sau lưng.
 - So với ảnh trên cao : giải góc máy bằng vài điểm đã biết, rồi render cùng góc ; sai vài mét, nhà cao sai tới 14 m theo hướng nhìn, nên chỉ dùng để đối chiếu hình dáng, không để đo.
+
+### Khu gần chùa và giữa hai hồ (`v37/cong_trinh/hong_quang_4.js`)
+- Theo ảnh nhìn từ trên cao : khu nhà kem năm tầng, trường hình chữ U mái hồng, dãy mái đỏ cong, chùa Phong Hanh (tháp năm tầng mái và nhà chính hai tầng mái), các nhà giữa hai hồ.
+- Chân nhà lấy từ dấu nhà Overture, trùng với ảnh vệ tinh. Trên ảnh vệ tinh mái nghiêng khoảng +0,6 m theo x và +0,4 m theo y cho mỗi mét chiều cao : trừ đi khi đo theo mái.
+- Đoán : cửa ở các mặt sau, chiều cao từng tầng.
