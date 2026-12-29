@@ -3,7 +3,8 @@
 // rồi bóp phối cảnh (matrix3d) cho khớp đúng bốn góc của phông : đi lại, quay đầu thì video vẫn dính vào phông.
 // Kính nhựa (chia đôi màn hình) : hai trình phát, mỗi mắt một cái. Mắt trái có tiếng và giữ nhịp ; mắt phải tắt tiếng,
 // liên tục đo độ lệch rồi tự căn : lệch nhiều thì tua, lệch ít thì chạy nhanh / chậm một chút cho kịp (Dong bên dưới).
-// Theo luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
+// Luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
+// Anh LE muốn khói, đèn, người che được video như màn hình thật : datSau(true) đặt trình phát xuống dưới khung hình 3D (tắt được trong bảng ca nhạc). Video dừng, đang tải hay có quảng cáo thì trình phát lên trước lại để còn bấm được.
 import * as THREE from 'three';
 const RONG = 960, CAO = 540;
 let api = null;
@@ -12,6 +13,25 @@ const napApi = () => api ||= (async () => {
   for (let i = 0; i < 100 && !window.YT?.Player; i++) await new Promise(r => setTimeout(r, 80));
   if (!window.YT?.Player) throw Error('mang');
 })().catch(e => { api = null; throw e; });
+
+// ---------- Suno (anh LE, 2026-12-29) ----------
+// Trình phát nhúng chính thức suno.com/embed/{mã}?autoplay=1 nằm đúng chỗ của trình phát YouTube. Suno không cho trang ngoài điều khiển, không báo giờ, không báo hết bài :
+// dừng = mở lại không tự phát, phát lại = từ đầu ; bài nào ghi sẵn « dai » (giây) thì biết lúc hết để lặp lại / sang bài sau.
+// Link rút gọn suno.com/s/… trình duyệt không đọc ra được mã bài (Suno không cho), trừ những link ghi sẵn ở NGAN.
+const SUNO = { 'd129df95-bc5b-4588-afb8-c39f0223f367': { ten: 'NTHS6', dai: 273.4 } }, NGAN = { wjwcVBDcZbWzgRoT: 'd129df95-bc5b-4588-afb8-c39f0223f367' };
+export const tenSuno = l => { const s = docSuno(l); return s ? SUNO[s.id]?.ten || 'Bài hát Suno' : null; };
+export function docSuno(u) {   // { id, l } : l = link gọn ; { ngan: true } : link rút gọn lạ
+  let L; try { L = new URL(String(u).trim()); } catch { return null; } if (!/^(www\.)?suno\.(com|ai)$/.test(L.hostname)) return null;
+  const ng = /^\/s\/(\w+)/.exec(L.pathname)?.[1], id = ng ? NGAN[ng] : /^\/(?:song|embed)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i.exec(L.pathname)?.[1]?.toLowerCase(); return id ? { id, l: 'https://suno.com/song/' + id } : { ngan: true };
+}
+const IOS = /iPhone|iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+function taoSuno(hop, id, { tuChay, khiHet }) {   // cùng tên hàm với trình phát YouTube, để phần còn lại dùng chung
+  const f = document.createElement('iframe'), dai = SUNO[id]?.dai || 0; f.allow = 'autoplay; encrypted-media'; f.title = 'Suno'; f.style.cssText = 'width:50%;height:50%;border:0;transform:scale(2);transform-origin:0 0'; /* phóng to gấp đôi cho dễ nhìn từ xa */ let st = -1, t0 = 0, vt = 0, luot = 0, hen = 0;
+  const mo = chay => { const l = ++luot; clearTimeout(hen); vt = 0; st = chay ? 3 : st === -1 ? -1 : 2; f.onload = () => { if (l !== luot || !chay) return; hen = setTimeout(() => { st = 1; t0 = performance.now(); if (dai) hen = setTimeout(() => { st = 0; vt = dai; khiHet?.(); }, dai * 1000 + 1500); }, 900); }; f.src = `https://suno.com/embed/${id}` + (chay ? '?autoplay=1' : ''); };
+  mo(tuChay && navigator.userActivation?.hasBeenActive !== false); hop.append(f);
+  return { truoc: IOS /* iPhone chặn tự phát : để trình phát ở phía trước cho người xem chạm vào */, getPlayerState: () => st, getCurrentTime: () => (st === 1 ? (performance.now() - t0) / 1000 : vt), getDuration: () => 0, getVideoData: () => ({ title: SUNO[id]?.ten || 'Bài hát Suno' }),
+    playVideo() { if (st !== 1 && st !== 3) mo(true); }, pauseVideo() { if (st === 1 || st === 3) mo(false); }, seekTo(t) { if (t < .5) mo(true); }, setPlaybackRate() {}, getPlaybackRate: () => 1, mute() {}, destroy() { luot++; clearTimeout(hen); f.remove(); } };
+}
 
 // ---------- giữ cho trình phát B chạy trùng với A ----------
 const CHAY = 1, DUNG = 2, TAI = 3, LECH_MAX = 0.012, LECH_TUA = 1.2, CUA_SO = 1500;   // giây, giây, ms
@@ -71,6 +91,7 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
     M[0].y = taoMay(M[0], id, giay, {}, { onReady: e => { if (l !== luot) return; khiSan?.(e.target); if (tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); if (l === luot && e.data === CHAY) khiChay?.(); } });
     if (doi) moPhai();
   }
+  function chieuSuno(id, o) { tat(); M[0].khung.style.display = 'block'; M[0].y = taoSuno(M[0].hop, id, o); }   // chỉ mắt trái : hai trình phát thì nghe hai tiếng
   // đổi sang video khác mà giữ trình phát : trình duyệt vẫn cho tự phát, đỡ phải tải lại
   function doiPhim(id, giay = 0) { const y = M[0].y; if (!phim || !y?.loadVideoById) return false; phim = id; y.loadVideoById({ videoId: id, startSeconds: giay }); if (doi) { boPhai(); moPhai(); } return true; }
   // đọc playlist YouTube : trả về các mã video (YouTube cho tối đa 200)
@@ -100,7 +121,12 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
   }
   // màn hình di động (nhac_troi.js) : đổi ba góc
   function datGoc([a_, b_, c_]) { A.copy(a_); U.copy(b_).sub(a_).divideScalar(W); V.copy(c_).sub(a_).divideScalar(H); mat.crossVectors(V, U).normalize(); }
-  return { chieu, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an || khuat); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an || khuat); },
+  // sau = video nằm dưới khung hình 3D ; trả về true khi đang nằm dưới và nhìn thấy được
+  let sau = false, tChay = -1e9; function datSau(v_) {
+    let st = 0; try { st = M[0].y?.getPlayerState?.(); } catch {} const n = performance.now(); if (st === CHAY) tChay = n;
+    const s = !!v_ && !M[0].y?.truoc && (st === CHAY || sau && st === TAI && n - tChay < 1500); if (s !== sau) { sau = s; document.body.style.background = 'transparent'; /* nền của body che mất lớp z-index -1 ; nền của html vẫn còn */ for (const o of M) o.khung.style.zIndex = s ? -1 : 3; } return s && M[0].khung.style.display !== 'none' && M[0].hop.style.visibility !== 'hidden';
+  }
+  return { chieu, chieuSuno, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, datSau, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an || khuat); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an || khuat); },
     datKhuat(v) { khuat = v; },   // có mái nhà chắn (nhac_troi.js)
     dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
     get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };

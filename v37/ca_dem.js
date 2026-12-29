@@ -65,7 +65,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
   // ---------- đèn chiếu trời ----------
   const SO = nhe ? 3 : 4, nT = COT.length * SO, gT = new THREE.InstancedBufferGeometry(), iG = new Float32Array(nT * 4), iD = new Float32Array(nT * 4);
   gT.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, .12, 0, -1, .12, 0, 1, 1, 0, -1, 1, 0], 3)); gT.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5]);
-  const chan = COT.map(c => H2T(...c)); for (let i = 0; i < nT; i++) { const c = chan[Math.floor(i / SO)], a = i * 2 * Math.PI / SO; if (i < 2 * SO) iG.set([c.x + Math.cos(a) * 26, c.y + 10, c.z + Math.sin(a) * 26, i], i * 4); else iG.set([c.x, c.y + 10, c.z + (i % SO - (SO - 1) / 2) * 30, i], i * 4); }
+  const chan = COT.map(c => H2T(...c)), datG = () => { for (let i = 0; i < nT; i++) { const c = chan[Math.floor(i / SO)], a = i * 2 * Math.PI / SO; if (i < 2 * SO) iG.set([c.x + Math.cos(a) * 26, c.y + 10, c.z + Math.sin(a) * 26, i], i * 4); else iG.set([c.x, c.y + 10, c.z + (i % SO - (SO - 1) / 2) * 30, i], i * 4); } }; datG();
   gT.setAttribute('iG', new THREE.InstancedBufferAttribute(iG, 4)); gT.setAttribute('iD', new THREE.InstancedBufferAttribute(iD, 4).setUsage(THREE.DynamicDrawUsage)); gT.instanceCount = nT;
   const tia = new THREE.Mesh(gT, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: U,
     vertexShader: `attribute vec4 iG, iD; uniform float uNhip; varying vec3 vP; varying vec3 vC; varying float vX; vec3 hue(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
@@ -75,7 +75,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
   tia.frustumCulled = false; tia.renderOrder = 2; nhom.add(tia);
   // vỏ đèn và quầng sáng ở chân
   const vo = new THREE.InstancedMesh(new THREE.CylinderGeometry(19, 13, 28, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0x16181d, side: THREE.DoubleSide }), nT); vo.frustumCulled = false; nhom.add(vo);
-  const gQ = new THREE.BufferGeometry(); gQ.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nT * 3), 3)); gQ.setAttribute('mau', new THREE.BufferAttribute(new Float32Array(nT * 3), 3)); for (let i = 0; i < nT; i++) gQ.attributes.position.setXYZ(i, iG[i * 4], iG[i * 4 + 1] + 8, iG[i * 4 + 2]);
+  const gQ = new THREE.BufferGeometry(); gQ.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nT * 3), 3)); gQ.setAttribute('mau', new THREE.BufferAttribute(new Float32Array(nT * 3), 3)); const datQ = () => { for (let i = 0; i < nT; i++) gQ.attributes.position.setXYZ(i, iG[i * 4], iG[i * 4 + 1] + 8, iG[i * 4 + 2]); }; datQ();
   const quang = new THREE.Points(gQ, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U,
     vertexShader: 'attribute vec3 mau; uniform float uH; varying vec3 vC; void main() { vC = mau; vec4 v = modelViewMatrix * vec4(position, 1.0); gl_PointSize = clamp(130.0 * uH * projectionMatrix[1][1] * .5 / -v.z, 4.0, 220.0); gl_Position = projectionMatrix * v; }',
     fragmentShader: 'uniform float uC; varying vec3 vC; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p, p); gl_FragColor = vec4((vC * exp(-d * 5.0) * .7 + exp(-d * 40.0)) * uC * smoothstep(1.0, .6, d), 1.0); }' })); quang.frustumCulled = false; quang.renderOrder = 2; nhom.add(quang);
@@ -152,6 +152,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
     S.set([p.x, p.y, p.z, T - q.T, dua ? 1 / Math.ceil(TIA / 9) : 1, phun ? q.R * 1.35 / M.can : q.R, M.song, q.hat, M.roi, M.can, dua ? M.duoi * 1.4 : M.duoi, M.nhay || 0, ...a, M.sang, ...b, q.ten === 'lachTach' ? 1 : 0], i * 20);
   }
   return {
+    datCum(c) { chan[2] = H2T(...(c || COT[2])); datG(); datQ(); gT.attributes.iG.needsUpdate = gQ.attributes.position.needsUpdate = true; },   // chuyển cụm đèn thứ ba (bỏ mái che : lên nóc màn hình) ; null = chỗ cũ
     nhom, U, loe, dang, get bat() { return batPhao; }, set bat(v) { batPhao = v; if (!v) hang = []; else manNay = null; }, set khiNo(f) { khiNo = f; },
     // T : đồng hồ chung (giây) ; nhip : số nhịp nhạc ; k : 0…1 độ tối của trời
     image(dt, T, nhip, k, cao) {

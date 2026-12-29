@@ -48,8 +48,8 @@ export function taoTroi(G) {
       const y = sk ? sk.yt : yt, man = b && coVideo && !sk ? G.SK?.gocLoa : null, doi = !!G.vr?.cb, ban = doi && !!G.SK?.yt?.co;   // đang xem phim YouTube ở sân khấu : máy khỏi phải chạy bốn trình phát
       if (sk) yt?.image(true); tam.visible = !!sk?.tex; if (sk?.tex && tam.material.map !== sk.tex) { tam.material.map = sk.tex; tam.material.needsUpdate = true; }
       nhom.visible = !!b && !man; if (!b) { thay = false; giau = true; yt?.image(true); return; }
-      if (man) { thay = true; giau = an; if (!yt?.co) return; yt.datCo(960, 540); yt.datGoc(man); yt.chiaDoi(doi && !ban); if (!doi) yt.image(an); return; }   // đêm ca nhạc : video nằm trên màn sân khấu
-      ve(b.ten, b.ai); xoay(); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
+      if (man) { thay = true; giau = an; if (!yt?.co) return; yt.datCo(960, 540); yt.datGoc(man); G.SK.ytLoa = yt; yt.chiaDoi(doi && !ban); if (!doi) yt.image(an); return; }   // đêm ca nhạc : video nằm trên màn sân khấu
+      yt?.datSau(false); ve(b.ten, b.ai); xoay(); cha.updateMatrixWorld(); G.camera.getWorldPosition(mat); cha.worldToLocal(mat); nhom.position.copy(mat).addScaledVector(huong, XA); nhom.updateMatrixWorld(true);
       if (!coVideo || !y?.co) { giau = true; y?.image(true); return; } const n = performance.now(); goc.forEach(([x, y], i) => G3[i].set(x, y, 20).applyMatrix4(nhom.matrix));
       if (n - tDo > 120) { tDo = n; thay = G3.every(ngang); }
       y.datCo(480, 270); y.datGoc(G3.slice(0, 3).map(p => p.applyMatrix4(cha.matrixWorld)));

@@ -129,11 +129,16 @@ $('prog').textContent = 'Đang chuẩn bị hình ảnh…';
 // ---------- rendu ----------
 const canvas = $('cv');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch (e) { $('prog').textContent = 'Trình duyệt chưa bật đồ họa 3D (WebGL). Hãy dùng Chrome bản mới, bật « Sử dụng tăng tốc đồ họa », hoặc tắt hẳn trình duyệt rồi mở lại.'; throw e; }
 const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 renderer.setPixelRatio(MOBILE ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 2));
 renderer.xr.enabled = true;
+// anh LE (29/12/2026) : video YouTube nằm SAU khung hình 3D, cảnh khoét một lỗ trong suốt đúng chỗ màn hình (san_khau.js : V.lo), nên người, đèn, khói che được video như màn hình thật.
+// Khung hình phải có độ trong suốt ; mọi chỗ khác vẫn đục. Ánh sáng cộng thêm (đèn, pháo hoa) không được làm đục cái lỗ : giữ nguyên độ đục đang có.
+renderer.setClearAlpha(1);
+{ const gl = renderer.getContext(), tach = gl.blendFuncSeparate.bind(gl), chung = gl.blendFunc.bind(gl);
+  gl.blendFunc = (a, b) => (b === gl.ONE ? tach(a, b, gl.ZERO, gl.ONE) : chung(a, b)); gl.blendFuncSeparate = (a, b, c, d) => (b === gl.ONE && d === gl.ONE ? tach(a, b, gl.ZERO, gl.ONE) : tach(a, b, c, d)); }
 renderer.setSize(innerWidth, innerHeight, false);   // taille réglée par le CSS (#cv), voir tailleJeu
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;

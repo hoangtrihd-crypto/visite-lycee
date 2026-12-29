@@ -3,12 +3,13 @@
 //   { id, c: 'video' | 'canhac' | 'le' | 'gameshow', … }
 //   video    : v ('yt:…' hoặc link Dropbox), tt (1 đang phát, 2 dừng), vt (giây) tại t (giờ máy chủ, ms)
 //   canhac   : như video nếu đang chiếu video, và bpm, nh (nhịp) tại tn, ch (chữ trên phông), ml (video của loa trường nằm trên màn sân khấu)
+//   video, canhac : man = chỗ đặt màn hình ('san' | 'tren' | 'kin')
 //   le       : t (lúc bắt đầu), ch
 //   gameshow : ph (hình trên phông, JSON), n / noi (lời dẫn), kieu (đèn), g (điểm, ghế, bánh xe, câu đang hỏi, JSON), cho (số ghế thi còn trống)
 // Mỗi chương trình là một thế giới riêng (anh LE) : chỉ người mở và người vào xem thấy nhau (multi.js) ; { r: 1 } = đang xem riêng một mình. Người không tham gia ở thế giới chung và bị tường vô hình chặn ngoài sân khấu (san_khau.js : chan).
 // Người xem ghi { xem: uid người mở } ; muốn vào ghế thi thì thêm choi (giờ xin), và k, c, luc (câu trả lời). Mỗi máy tự dựng cảnh, chỉ nhận trạng thái nên rất nhẹ.
 const TEN = { video: ['🎬', 'đang chiếu video'], canhac: ['🎵', 'đang mở đêm ca nhạc'], le: ['🎓', 'đang tổ chức buổi lễ'], gameshow: ['🎤', 'đang chơi Đêm hội tri thức'] };
-export const linkChung = u => { if (/^yt:[\w-]{11}$/.test(u)) return true; try { const L = new URL(u); return L.protocol === 'https:' && /(^|\.)(dropbox|dropboxusercontent)\.com$/.test(L.hostname); } catch { return false; } };   // người xem chỉ mở link của YouTube và Dropbox
+export const linkChung = u => { if (/^yt:[\w-]{11}$/.test(u) || /^https:\/\/suno\.com\/song\/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(u)) return true; try { const L = new URL(u); return L.protocol === 'https:' && /(^|\.)(dropbox|dropboxusercontent)\.com$/.test(L.hostname); } catch { return false; } };   // người xem chỉ mở link của YouTube, Suno và Dropbox
 
 export function initChung(o) {   // o : { ctx, REG, $, luu, ct(), batDau, tat, docTrangThai(sk) (người mở), apDung(sk, moi) (người xem) }
   const { ctx, $, REG } = o; let toi = null, chu = null, rieng = false, them = {}, dsCu = '', idXem = 0, matTu = 0, boQua = new Set(), hienTu = 0, dangMoi = null;
