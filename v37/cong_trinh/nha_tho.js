@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { moKhoi, luoiNha } from '../nha/nha.js';
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
+import { chieuAnh, cotRieng } from './chieu_anh.js';
 import { moLoiXe, cungGo, dungCayGia } from './via_rieng.js';
 const M = 39.37, GOC = [-9465, -13031], GOC_A = -5.03 * Math.PI / 180, A = [Math.cos(GOC_A), Math.sin(GOC_A)], N = [-A[1], A[0]];
 const map = (a, n) => [GOC[0] + (A[0] * a + N[0] * n) * M, GOC[1] + (A[1] * a + N[1] * n) * M], ve = ([x, y]) => { const u = (x - GOC[0]) / M, v = (y - GOC[1]) / M; return [u * A[0] + v * A[1], u * N[0] + v * N[1]]; };
@@ -61,6 +62,23 @@ export function dungCu(b) {
 }
 const khung = (b, a, n, h) => { const g = map(a, n), R = { T: [-N[0], -N[1], -A[0], -A[1]], N: [A[0], A[1], -N[0], -N[1]], B: [-A[0], -A[1], N[0], N[1]], D: [N[0], N[1], A[0], A[1]] }[h]; b.datKhung([g[0], HE, -g[1]], [R[0], 0, -R[1]], [R[2], 0, -R[3]], M); };   // h : mặt nhìn về Tây, Nam, Bắc, Đông
 
+// ---------------- ẢNH GPT VẼ LẠI (anh/nha_tho.webp : mặt tiền (0,0), sườn (0,1090), tháp chuông (1790,0)) chiếu lên khối thật
+let AN = null;
+const GIU = new Set(['#e5484c', '#c9ab62', '#eceae2', '#e9e9e4', '#55565a', '#3d4a52', '#8f9294', '#dfe5e8', '#6e6a62', SAT[1]]), giu = m => m === DAU || GIU.has(m[1]);
+const chieuTien = (b, tang) => { const P = {
+    1: { g: [[0, 1070], [3.4, 787], [4.62, 697], [4.75, 685]], n: [[0, 1070], [3.4, 787], [3.93, 752], [4.25, 712], [5.75, 608], [6.55, 540]], c: [[0, 1070], [.85, 1003], [2.91, 812], [3.5, 762], [3.93, 750], [4.25, 712], [5.75, 608]] },
+    2: { g: [[4.25, 716], [4.75, 685], [5.26, 640], [5.62, 615], [7.22, 478], [7.58, 455], [7.9, 430], [8.2, 408]], n: [[4.25, 712], [4.88, 655], [5.1, 644], [6.5, 537], [7, 498], [7.9, 430], [8.2, 408]], c: [[4.25, 712], [5.15, 655], [6.88, 492], [7.47, 447], [7.9, 430], [8.2, 408]] },
+    3: { g: [[8.2, 408], [8.86, 372], [9.05, 362], [11.05, 194], [11.61, 155], [12.6, 110], [13.32, 72], [13.57, 58], [14.2, 5]], n: [[8.2, 408], [8.92, 367], [10.98, 232], [11.18, 215], [11.46, 197], [13.4, 80]], c: [[8.2, 408], [8.75, 365], [10.16, 270], [10.75, 226], [11.18, 215], [11.46, 197], [13.4, 80]] } }[tang], { g, n, c } = P;
+  const phai = [[0, 1.22, 726, 832, g], [1.22, 1.47, 832, 849, g], [1.47, 2.13, 849, 905, c], ...{ 1: [[2.13, 2.35, 905, 923, n], [2.35, 3.19, 923, 990, n], [3.19, 3.38, 990, 1013, n], [3.38, 4.08, 1013, 1067, c], [4.08, 4.16, 1067, 1079, n], [4.16, 4.88, 1079, 1134, n], [4.88, 4.95, 1134, 1148, n], [4.95, 5.65, 1148, 1198, c], [5.65, 7.53, 1198, 1368, n], [7.53, 8.6, 1368, 1420, c]],
+    2: [[2.13, 2.32, 903, 917, n], [2.32, 3.12, 917, 985, n], [3.12, 3.41, 985, 1015, n], [3.41, 4.05, 1015, 1063, c], [4.05, 4.09, 1063, 1070, n], [4.09, 4.75, 1070, 1127, n], [4.75, 4.98, 1127, 1150, n], [4.98, 5.8, 1150, 1195, c]], 3: [[2.13, 2.23, 903, 906, n], [2.23, 3.47, 906, 990, n], [3.47, 3.57, 990, 1015, n], [3.57, 4.3, 1015, 1062, c], [4.3, 5.9, 1090, 1140, n]] }[tang]];
+  AN.bat(b, { hang: cotRieng([...phai.map(([a, e, u, v, p]) => [-e, -a, 1452 - v, 1452 - u, p]).reverse(), ...phai]), o: [-.9, .62], bo: giu }); };
+const chieuSuon = (b, s0, s1, cua, k) => { const c = (s0 + s1) / 2, W = [[0, 880], [.62, 762], [2.75, 440], [3.11, 392], [4.02, 287], [5.45, 30]], C = [[0, 880], [2.55, 518], [3.55, 380], [4.12, 287], [5.45, 30]], t = k & 1 ? [1202, 1293, 1400, 1519, 1625, 1712] : [628, 718, 826, 946, 1054, 1142];
+  const cot = cua > 0 ? [[s0, c - 1, 40, 152, C], [c - 1, c + 1, 152, 462, C], [c + 1, s1, 462, 575, C]] : cua < 0 ? [[s0, c, 1060, 1140, W], [c, s1, 1140, 1060, W]] : [[s0, c - 1.08, t[0], t[1], W], [c - 1.08, c - .36, t[1], t[2], W], [c - .36, c + .36, t[2], t[3], W], [c + .36, c + 1.08, t[3], t[4], W], [c + 1.08, s1, t[4], t[5], W]];
+  AN.bat(b, { hang: cotRieng(cot, 0, 1090), o: [-.5, .08], bo: m => giu(m) || m === MOC || m === PHAO || (cua < 0 && /^cua_|^son/.test(m[0])) }); };
+const chieuTru = (b, s, w) => AN.bat(b, { hang: cotRieng([[s - w, s + w, 570, 626, [[0, 880], [.9, 725], [2.62, 490], [4.12, 325], [5.08, 90]]]], 0, 1090), o: [-.5, 1], bo: m => giu(m) || m === MOC || m === PHAO });
+const chieuThap = (b, tren) => AN.bat(b, tren ? { hang: cotRieng([[-2.1, -.42, 20, 412, 0], [-.42, .42, 412, 602, 0], [.42, 2.1, 602, 1005, 0]].map(q => [...q.slice(0, 4), [[11.4, 1235], [11.65, 1195], [12.15, 1015], [13.55, 680], [13.97, 590], [14.6, 385], [15, 288]]]), 1790, 0), o: [-.32, .5], bo: m => m === MOC }
+  : { hang: cotRieng([0, 1, 2, 3].map(i => [-2.1 + 1.05 * i, -1.05 + 1.05 * i, ...(i & 1 ? [400, 165] : [165, 400]), [[5, 1000], [6.7, 620], [8.3, 1000], [9.85, 620], [11.4, 1000]]]), 1790, 0), o: [-.05, .5], bo: m => m[0] !== 's_mua' });
+
 // ---------------- MẶT TIỀN (nhìn về tây ; s sang phải = nam)
 function matTien(D) {
   const { b } = D, day = .85; khung(b, 0, 0, 'T');
@@ -74,7 +92,7 @@ function matTien(D) {
   const lung = (V, m = VUA_XAM) => { b.mat;   // mặt sau của tường mặt tiền, thấy từ hai bên và trên cao
     for (let i = 1; i + 1 < V.length; i++) b.mat([...V[0], -day], [...V[i + 1], -day], [...V[i], -day], [...V[i], -day], m, [[0, 0], [1, 0], [1, 1], [1, 1]]); };
   // ---- tầng trệt
-  D.tang(0, T1);
+  D.tang(0, T1); chieuTien(b, 1);
   const cuaPhu = 2.77, kinhS = 4.52, lo1 = [D.vom(0, 0, 3.4, 1.22, 14), D.vom(-cuaPhu, 0, 2.95, .42, 8), D.vom(cuaPhu, 0, 2.95, .42, 8), D.vom(-kinhS, 1.25, 2.95, .36, 8), D.vom(kinhS, 1.25, 2.95, .36, 8)];
   const V1 = [[-RONG, 0], [RONG, 0], [RONG, T1], [1.4, T1], [1.4, 4.75], [-1.4, 4.75], [-1.4, T1], [-RONG, T1]];
   D.tuong(V1, lo1.map(l => l.map(([s, z]) => [s, z || .001])), 0, VUA, .22);
@@ -96,7 +114,7 @@ function matTien(D) {
   for (const e of [-1, 1]) { const c = e * 6.6; b.hop(c - 1.02, c + 1.02, 1.05, 2, .5, .62, ['son', '#8f9294'], ''); b.tam(c - .96, c + .96, 1.1, 1.94, .625, ['son', '#dfe5e8']); b.mat([c - 1.2, 2.02, .95], [c + 1.2, 2.02, .95], [c + 1.2, 2.2, .3], [c - 1.2, 2.2, .3], ['ton', '#6e6a62']); for (const k of [-1, 1]) b.hop(c + k * 1.02 - .025, c + k * 1.02 + .025, 0, 2.1, .53, .59, SAT, ''); }
   b.hop(7.55, 8.2, .95, 3.0, .24, .36, ['son', '#e9e9e4'], 'b'); for (let i = 0; i < 13; i++) if (i % 6 !== 3) b.tam(7.62, 8.13 - (i * 7 % 5) * .02, 2.72 - i * .13, 2.77 - i * .13, .365, ['son', '#55565a']); else b.tam(7.72, 8.03, 2.66 - i * .13, 2.86 - i * .13, .365, ['son', '#3d4a52']);
   // ---- tầng hai
-  const W2 = 5.68; D.tang(T1, T2); const cs1 = 2.72, cs2 = 4.42, lo2 = []; for (const e of [-1, 1]) lo2.push(D.vom(e * cs1, 5.1, 6.6, .4, 8), D.vom(e * cs2, 5.1, 6.6, .33, 8)); lo2.push(D.tron(0, 6.42, .8, 20));
+  const W2 = 5.68; D.tang(T1, T2); chieuTien(b, 2); const cs1 = 2.72, cs2 = 4.42, lo2 = []; for (const e of [-1, 1]) lo2.push(D.vom(e * cs1, 5.1, 6.6, .4, 8), D.vom(e * cs2, 5.1, 6.6, .33, 8)); lo2.push(D.tron(0, 6.42, .8, 20));
   D.tuong([[-W2, T1], [W2, T1], [W2, T2], [-W2, T2]], lo2, -.02, VUA, .25);
   for (const e of [-1, 1]) for (const [s, r] of [[cs1, .4], [cs2, .33]]) { const c = e * s; b.tam(c - r, c + r, 5.1, 6.5, -.24, KINH, [[0, .18], [.5, .18], [.5, 1], [0, 1]]); b.hop(c - r, c + r, 6.48, 6.62, -.27, -.1, PHAO, 'b'); D.tuong2(D.cung(c, 6.6, r, 8), -.2, ['v_mocden', '#97938b']); D.vanh(c, 6.6, r, r + .13, 0, .1, PHAO, 10); for (const k of [-1, 1]) b.hop(c + k * (r + .065) - .065, c + k * (r + .065) + .065, 5.0, 6.6, 0, .08, TRU, 'bd'); b.hop(c - r - .2, c + r + .2, 4.88, 5.0, 0, .16, PHAO, 'b'); }
   // phù điêu tròn giữa : vành chữ, nền lõm, người cầm cành lá
@@ -104,6 +122,7 @@ function matTien(D) {
   { const m = ['son', '#b9bab4']; D.tien(-.05, -.2, 5.78, [[.34, 0], [.38, .25], [.27, .62], [.24, .8], [.08, .9]], m, 8); D.tien(-.05, -.16, 5.78, [[.06, .86], [.14, .96], [.14, 1.08], [0, 1.2]], m, 8); D.vanh(-.05, 6.82, .17, .23, -.22, -.12, m, 12, 0, 2 * Math.PI); D.thanh([.1, 5.9], [.42, 6.75], .06, -.2, -.1, m); for (let i = 0; i < 4; i++) D.thanh([.16 + i * .07, 6.1 + i * .16], [.5 + i * .02, 6.12 + i * .17], .05, -.2, -.1, m); }
   for (const s of X.slice(0, 3)) for (const e of [-1, 1]) cot(e * s, s === X[0] ? .6 : .64, T1 + .02, T2 - .3, .22);
   gay(T2, [[-W2, W2]], X.slice(0, 3), .37, .3, .26);
+  chieuTien(b, 1);
   // ---- hai đầu mái thấp : hàng vòm nhọn giả, dây hoa, gờ dốc
   for (const e of [-1, 1]) { const k = (s0, s1) => e > 0 ? [s0, s1] : [-s1, -s0], [a, c] = k(W2, RONG - .12); D.tang(T1, CT); b.tam(a, c, T1, CT, -.02, VUA_XAM); for (let i = 0; i < 9; i++) { const s = a + (c - a) * (i + .5) / 9 - e * .06; D.tuong2(D.vom(s, 4.98, 5.24, .07, 5), .0, ['v_mocden', '#8d897f']); D.thanh([s - .13, 5.3], [s, 5.46], .04, -.02, .06, PHAO); D.thanh([s, 5.46], [s + .13, 5.3], .04, -.02, .06, PHAO); }
     for (let i = 0; i < 3; i++) { const s = a + (c - a) * (i + .5) / 3 - e * .06; D.vanh(s, 4.78, .28, .33, -.02, .04, PHAO, 6, Math.PI * 1.1, Math.PI * 1.9); } b.hop(a, c, 4.88, 4.94, -.02, .05, PHAO, 'b'); D.phao(a, c, CT, 0, .22, .2);
@@ -111,7 +130,7 @@ function matTien(D) {
     b.hop(e * X[3] - .36, e * X[3] + .36, T1, CT, 0, .22, TRU, 'bd'); b.tam(e * X[3] - .2, e * X[3] + .2, 4.85, 5.35, .225, PHAO); D.phao(e * X[3] - .36, e * X[3] + .36, CT, .22, .24, .2, PHAO, .7); D.chop(e * X[3], -.12, CT + .02, 1.02); }
   // ---- tầng ba, vòm giữa có Đức Mẹ
   const W3 = 4.2, zv = 11.3, Rv = 2.02; D.tang(T2, T3); const lo3 = [D.vom(0, 9.05, 11.05, .56, 12)], VV = [[-W3, T2], [W3, T2], [W3, T3], [Rv, T3], ...D.cung(0, zv, Rv, 18, Math.asin((T3 - zv) / Rv), Math.PI - Math.asin((T3 - zv) / Rv)).slice(1, -1), [-Rv, T3], [-W3, T3]];
-  b.tangZ = [T2, 13.4]; D.tuong(VV, lo3, -.04, VUA2, .3); D.tuong2(lo3[0], -.33, ['v_loang', '#7f8487']);
+  b.tangZ = [T2, 13.4]; chieuTien(b, 3); D.tuong(VV, lo3, -.04, VUA2, .3); D.tuong2(lo3[0], -.33, ['v_loang', '#7f8487']);
   D.tuong_nguoi(0, -.2, 9.62, 1.62); D.tien(0, -.2, 9.08, [[.14, 0], [.36, .2], [.4, .42], [.24, .58]], ['son', '#d9d6cc'], 8); D.vanh(0, 11.14, .2, .24, -.3, -.24, ['son', '#c8b98a'], 14, 0, 2 * Math.PI);
   D.vanh(0, 11.05, .56, .72, -.04, .06, PHAO, 14); D.vanh(0, 11.05, .72, .86, -.04, .12, VUA2, 14); for (const e of [-1, 1]) { b.hop(e * .74 - .13, e * .74 + .13, 9.0, 10.9, -.04, .07, TRU, 'bd'); for (const k of [-1, 0, 1]) b.hop(e * .74 + k * .07 - .02, e * .74 + k * .07 + .02, 9.1, 10.78, .07, .1, PHAO, 'bd'); b.hop(e * .74 - .18, e * .74 + .18, 10.86, 11.06, -.04, .14, PHAO, 'b'); }
   b.hop(-1.05, 1.05, 8.86, 9.0, -.04, .16, PHAO, 'b'); for (const [s, r] of [[-.5, .22], [.5, .22], [0, .3]]) D.vanh(s, 8.82, r - .05, r, -.04, .05, PHAO, 8, Math.PI, 2 * Math.PI);
@@ -123,6 +142,7 @@ function matTien(D) {
   for (const e of [-1, 1]) for (const [a, r] of [[.16, .3], [.62, .22], [1.02, .2]]) { const x = e * Math.cos(a) * (Rv + .42), z = zv + Math.sin(a) * (Rv + .42); D.vanh(x, z, .001, r, -.3, .2, DAU, 10, 0, 2 * Math.PI); D.vanh(x, z, r * .45, r * .62, .2, .26, MOC, 10, 0, 2 * Math.PI); }
   D.tien(0, -.1, zv + Rv + .2, [[.5, 0], [.42, .18], [.52, .28], [.3, .5], [.14, .56]], DAU, 8); D.gia(0, zv + Rv + .7, -.1, 2.1, DO, .17);
   for (const e of [-1, 1]) { D.chop(e * 3.86, -.06, T3 + .02, 1.0); b.hop(e * X[2] - .3, e * X[2] + .3, T2, T2 + .5, -.62, .2, TRU, 'd'); D.phao(e * X[2] - .3, e * X[2] + .3, T2 + .5, .2, .14, .1, PHAO, .82); D.chop(e * X[2], -.16, T2 + .52, 1.02); const [a, c] = e > 0 ? [W3, X[2] - .3] : [-X[2] + .3, -W3]; b.hop(a, c, T2, T2 + .5, -.6, -.04, VUA_XAM, 'd'); b.hop(a, c, T2 + .5, T2 + .58, -.66, .06, MOC, ''); }
+  AN.tat(b);
   // hông và lưng tường mặt tiền
   D.tang(T2, T3); lung(VV); for (const e of [-1, 1]) { const s = e * W3, P = [[s, T2, -.04], [s, T2, -day], [s, T3, -day], [s, T3, -.04]]; b.mat(...(e > 0 ? P : [P[1], P[0], P[3], P[2]]), VUA_XAM); }
   b.mat([-W3, T3 + .02, -.04], [W3, T3 + .02, -.04], [W3, T3 + .02, -day], [-W3, T3 + .02, -day], MOC); { const q = D.cung(0, zv, Rv + .02, 18); for (let i = 0; i < 18; i++) b.mat([...q[i], -.04], [...q[i], -day], [...q[i + 1], -day], [...q[i + 1], -.04], MOC); }
@@ -137,7 +157,7 @@ function suon(D, sb) {
     const V = [[s0, 0], [s1, 0], [s1, DG], [c, DN], [s0, DG]], cua = i === 0, zo = 4.02, to = VUA2;
     // cung nhọn chìm chạy theo đầu hồi (gờ nổi mảnh)
     const lo = cua ? (sb > 0 ? [D.vom(c, 0, 2.55, 1.0, 12), D.tron(c, zo + .1, .38, 14)] : [D.vom(c, 0, 2.35, .62, 10), D.tron(c - 1.18, 3.3, .3, 12), D.tron(c + 1.18, 3.3, .3, 12)]) : [D.vom(c - .72, .62, 2.75, .36, 8), D.vom(c + .72, .62, 2.75, .36, 8), D.tron(c, zo, .4, 16)];
-    D.tuong(V, lo.map(l => l.map(([s, z]) => [s, z || .001])), 0, i % 3 === 1 ? VUA_XAM : to, .2);
+    chieuSuon(b, s0, s1, cua ? sb : 0, i); D.tuong(V, lo.map(l => l.map(([s, z]) => [s, z || .001])), 0, i % 3 === 1 ? VUA_XAM : to, .2);
     if (cua && sb > 0) { for (const e of [0, 1]) { b.tam(c - 1 + e, c + e, 0, 2.5, -.18, ['cua_go', '#8c3a30'], [[e * .5, 0], [e * .5 + .5, 0], [e * .5 + .5, 1], [e * .5, 1]]); } D.tuong2(D.cung(c, 2.55, 1, 12), -.17, ['cua_chop', '#8c3a30'], ([s, z]) => [(s - c + 1) / 2, .5 + (z - 2.55) * .45]); b.hop(c - 1, c + 1, 2.46, 2.58, -.18, -.08, ['son', '#74302a'], 'b'); D.tuong2(D.tron(c, zo + .1, .38, 14), -.12, to); }
     else if (cua) { for (const q of [.2, .38, .56]) D.vanh(c, zo + .22, q, q + .05, 0, .035, to, 18, 0, 2 * Math.PI); for (const e of [0, 1]) b.tam(c - .62 + e * .62, c + e * .62, 0, 2.35, -.18, ['cua_go', '#6b3a2a'], [[e * .5, 0], [e * .5 + .5, 0], [e * .5 + .5, 1], [e * .5, 1]]); D.tuong2(D.cung(c, 2.35, .62, 10), -.17, CHOP2, ([s, z]) => [(s - c + .62) / 1.24, .5 + (z - 2.35) * .6]); for (const e of [-1, 1]) { D.tuong2(D.tron(c + e * 1.18, 3.3, .3, 12), -.16, ['cua_chop', '#4a4743'], ([s, z]) => [(s - c) * .8, (z - 3) * .5]); D.vanh(c + e * 1.18, 3.3, .3, .39, 0, .06, PHAO, 14, 0, 2 * Math.PI); } }
     else { for (const e of [-1, 1]) { const q = c + e * .72; b.tam(q - .36, q + .36, .62, 2.72, -.16, CHOP, [[0, 0], [.5, 0], [.5, 1], [0, 1]]); D.tuong2(D.cung(q, 2.74, .36, 8), -.155, CHOP, ([s, z]) => [(s - q + .36) / 1.44, (z - 2.74) * .5 + .05]); b.hop(q - .36, q + .36, 2.68, 2.76, -.16, -.1, ['son', '#8a4630'], 'b'); D.vanh(q, 2.75, .36, .45, 0, .045, to, 10); b.hop(q - .46, q + .46, .52, .62, 0, .08, PHAO, 'b'); }
@@ -147,13 +167,14 @@ function suon(D, sb) {
     // gờ đầu hồi hai lớp và mái ngói nhỏ phía sau
     const g = w / 2 - .22, L = [[c + g, DG - .05], [c, DN - .02], [c - g, DG - .05]]; for (const k of [0, 1]) { D.thanh(L[k], L[k + 1], .13, -.36, .24, MOC); D.thanh([L[k][0], L[k][1] - .17], [L[k + 1][0], L[k + 1][1] - .17], .13, 0, .15, PHAO); const t = x => [L[k][0] + (L[k + 1][0] - L[k][0]) * x, L[k][1] + (L[k + 1][1] - L[k][1]) * x - .46]; D.thanh(t(k ? 0 : .16), t(k ? .84 : 1), .055, 0, .05, to); }
     for (const e of [-1, 1]) { b.hop(c + e * (w / 2 - .42) - .06, c + e * (w / 2 - .42) + .06, 2.6, DG - .1, 0, .1, PHAO, 'b'); const P = [[c + e * w / 2, DG + .02, -.05], [c + e * w / 2, DG + .02, -1.3], [c, DN - .02, -1.3], [c, DN - .02, -.05]]; b.mat(...(e > 0 ? P : [P[1], P[0], P[3], P[2]]), NGOI2); }
+    AN.tat(b);
     // hoa lá trên đỉnh đầu hồi
     D.tien(c, .02, DN + .02, [[.17, 0], [.17, .12], [.2, .13], [.12, .34], [.13, .4], [.05, .72]], DAU, 4); D.hoa(c, DN + .7, .02, .95, DAU);
   });
   // trụ tường giật cấp, đầu trụ có chóp bình hoa và thánh giá
   KHOANG.forEach((a, i) => { const s = X(i === KHOANG.length - 1 ? a + .3 : i ? a : .42), w = .29; D.tang(0, 4.9); const cap = (z0, z1, ra0, ra1) => { b.hop(s - w, s + w, z0, z1, 0, ra0, i % 2 ? ['s_reu', '#98968a'] : ['s_den', '#a5a298'], 'bdt'); b.mat([s - w - .05, z1, ra0 + .06], [s + w + .05, z1, ra0 + .06], [s + w + .05, z1 + .22, ra1], [s - w - .05, z1 + .22, ra1], MOC); b.mat([s - w - .05, z1 - .07, ra0 + .06], [s + w + .05, z1 - .07, ra0 + .06], [s + w + .05, z1, ra0 + .06], [s - w - .05, z1, ra0 + .06], MOC); };
-    if (!i) return; cap(0, .85, .82, .7); cap(.95, 2.55, .68, .5); b.hop(s - w, s + w, 2.7, 4.0, -.3, .48, VUA_XAM, 'bdt'); D.phao(s - w, s + w, 4.12, .48, .2, .14, PHAO, .8);
-    b.hop(s - w + .02, s + w - .02, 4.12, 4.95, -.4, .4, TRU, 'd'); for (const e of [-1, 1]) D.tuong2(D.vom(s + e * .12, 4.3, 4.6, .08, 5), .405, ['v_mocden', '#8d897f']); D.phao(s - w + .02, s + w - .02, 5.08, .4, .16, .12, PHAO, .85); D.chop(s, .06, 5.1, 1.18, 1); });
+    if (!i) return; chieuTru(b, s, w); cap(0, .85, .82, .7); cap(.95, 2.55, .68, .5); b.hop(s - w, s + w, 2.7, 4.0, -.3, .48, VUA_XAM, 'bdt'); D.phao(s - w, s + w, 4.12, .48, .2, .14, PHAO, .8);
+    b.hop(s - w + .02, s + w - .02, 4.12, 4.95, -.4, .4, TRU, 'd'); for (const e of [-1, 1]) D.tuong2(D.vom(s + e * .12, 4.3, 4.6, .08, 5), .405, ['v_mocden', '#8d897f']); D.phao(s - w + .02, s + w - .02, 5.08, .4, .16, .12, PHAO, .85); AN.tat(b); D.chop(s, .06, 5.1, 1.18, 1); });
   // lan can hàng vòm trên mái thấp, chạy suốt giữa các trụ
   D.tang(4.5, CT); { const [s0, s1] = sx(.6, DAI - .1), o = -.95; b.tam(s0, s1, 4.4, CT, o, VUA_XAM); b.mat([s1, 4.4, o - .3], [s0, 4.4, o - .3], [s0, CT, o - .3], [s1, CT, o - .3], VUA_XAM); b.hop(s0, s1, CT, CT + .1, o - .38, o + .12, MOC, ''); b.hop(s0, s1, 4.82, 4.9, o, o + .06, PHAO, 'b'); const n = Math.round((s1 - s0) / .34); for (let i = 0; i < n; i++) { const s = s0 + (s1 - s0) * (i + .5) / n; D.tuong2(D.vom(s, 4.98, 5.38, .085, 4), o + .012, ['v_mocden', '#7c786f']); } }
   // mái tôn đỏ của gian bên, dốc nhẹ ra ngoài
@@ -178,11 +199,11 @@ function matDong(D) {
 function thap(D) {
   const { b } = D, a0 = 30, a1 = 34.2, n0 = -1.5, n1 = -5.7, z1 = 8.3, z2 = 11.4, z3 = 15, h = 2.1, ca = (a0 + a1) / 2, cn = (n0 + n1) / 2, m = ['s_mua', '#c2b89f'], ph = ['v_mocden', '#a2987f'];
   for (const [H, da, dn] of [['T', -h, 0], ['N', 0, -h], ['B', 0, h], ['D', h, 0]]) { khung(b, ca + da, cn + dn, H);
-    D.tang(5, z1); b.tam(-h, h, 5, z1, 0, m); D.tang(z1, z2); const L = [-.62, .62].map(s => D.vom(s, 8.75, 10.2, .4, 8)); D.tuong([[-h, z1], [h, z1], [h, z2], [-h, z2]], L, 0, m, .3); for (const s of [-.62, .62]) { for (let i = 0; i < 9; i++) b.mat([s - .4, 8.8 + i * .2, -.12], [s + .4, 8.8 + i * .2, -.12], [s + .4, 8.94 + i * .2, -.24], [s - .4, 8.94 + i * .2, -.24], ph); D.tuong2(D.vom(s, 8.75, 10.2, .4, 8), -.29, TOI); D.vanh(s, 10.2, .4, .52, 0, .08, ph, 10); }
-    D.tang(z2, z3); D.tuong([[-h, z2], [h, z2], [h, z3], [-h, z3]], [D.vom(0, 12.15, 13.55, .42, 8)], 0, m, .3); for (let i = 0; i < 9; i++) b.mat([-.42, 12.2 + i * .19, -.1], [.42, 12.2 + i * .19, -.1], [.42, 12.33 + i * .19, -.22], [-.42, 12.33 + i * .19, -.22], ph); D.tuong2(D.vom(0, 12.15, 13.55, .42, 8), -.29, TOI);
+    chieuThap(b, 0); D.tang(5, z1); b.tam(-h, h, 5, z1, 0, m); D.tang(z1, z2); const L = [-.62, .62].map(s => D.vom(s, 8.75, 10.2, .4, 8)); D.tuong([[-h, z1], [h, z1], [h, z2], [-h, z2]], L, 0, m, .3); for (const s of [-.62, .62]) { for (let i = 0; i < 9; i++) b.mat([s - .4, 8.8 + i * .2, -.12], [s + .4, 8.8 + i * .2, -.12], [s + .4, 8.94 + i * .2, -.24], [s - .4, 8.94 + i * .2, -.24], ph); D.tuong2(D.vom(s, 8.75, 10.2, .4, 8), -.29, TOI); D.vanh(s, 10.2, .4, .52, 0, .08, ph, 10); }
+    chieuThap(b, 1); D.tang(z2, z3); D.tuong([[-h, z2], [h, z2], [h, z3], [-h, z3]], [D.vom(0, 12.15, 13.55, .42, 8)], 0, m, .3); for (let i = 0; i < 9; i++) b.mat([-.42, 12.2 + i * .19, -.1], [.42, 12.2 + i * .19, -.1], [.42, 12.33 + i * .19, -.22], [-.42, 12.33 + i * .19, -.22], ph); D.tuong2(D.vom(0, 12.15, 13.55, .42, 8), -.29, TOI);
     D.vanh(0, 13.55, .42, .54, 0, .06, ph, 10); for (const e of [-1, 1]) b.hop(e * .72 - .1, e * .72 + .1, 12.05, 13.9, 0, .1, ph, 'b'); D.vanh(0, 13.4, .92, 1.06, 0, .22, MOC, 10, .5, Math.PI - .5); for (const e of [-1, 1]) b.hop(e * .93 - .15, e * .93 + .15, 13.86, 13.98, 0, .22, MOC, 'b'); b.hop(-1.1, 1.1, 11.92, 12.05, 0, .14, ph, 'b');
-    for (const e of [-1, 1]) { const s = e * (h - .33); b.hop(s - .33, s + .33, 5, z1 - .3, 0, .13, m, 'bd'); b.hop(s - .3, s + .3, z1, z2 - .3, 0, .12, m, 'bd'); b.hop(s - .3, s + .3, z2, z3 - .4, 0, .12, m, 'bd'); }
-    D.phao(-h, h, z1, .08, .3, .22, ph); D.phao(-h, h, z2, .08, .34, .28, ph); b.hop(-h - .1, h + .1, z2, z2 + .25, 0, .12, m, 'b'); D.phao(-h, h, z3, .1, .42, .36, ph);
+    for (const e of [-1, 1]) { const s = e * (h - .33); chieuThap(b, 0); b.hop(s - .33, s + .33, 5, z1 - .3, 0, .13, m, 'bd'); b.hop(s - .3, s + .3, z1, z2 - .3, 0, .12, m, 'bd'); chieuThap(b, 1); b.hop(s - .3, s + .3, z2, z3 - .4, 0, .12, m, 'bd'); }
+    AN.tat(b); D.phao(-h, h, z1, .08, .3, .22, ph); D.phao(-h, h, z2, .08, .34, .28, ph); b.hop(-h - .1, h + .1, z2, z2 + .25, 0, .12, m, 'b'); D.phao(-h, h, z3, .1, .42, .36, ph);
     b.hop(-h + .1, h - .1, z3 + .02, z3 + .18, -.24, .02, ph, 'd'); b.hop(-h + .1, h - .1, z3 + .92, z3 + 1.08, -.26, .04, ph, ''); for (let i = 0; i < 9; i++) D.tien(-1.36 + i * .34, -.11, z3 + .18, [[.05, 0], [.1, .22], [.05, .42], [.09, .6], [.06, .74]], ph, 6); }
   khung(b, ca, cn, 'N'); b.mat([-h, z3 + .02, h], [h, z3 + .02, h], [h, z3 + .02, -h], [-h, z3 + .02, -h], MOC); for (const s of [-1, 1]) for (const o of [-1, 1]) { b.hop(s * 1.88 - .24, s * 1.88 + .24, z3, z3 + 1.14, o * 1.88 - .24, o * 1.88 + .24, m, 'd'); D.tien(s * 1.88, o * 1.88, z3 + 1.14, [[.3, 0], [.3, .1], [.2, .14], [.24, .3], [.05, .62]], ph, 4); }
   for (const [s, o] of [[0, 1.88], [1.88, 0], [-1.88, 0], [0, -1.88]]) D.gia(s, z3 + 1.08, o, .4, ph, .08); b.hop(1.2, 1.23, z3, z3 + 3.4, 1.2, 1.23, SAT, '');
@@ -313,7 +334,7 @@ export function khoi() {
   return K;
 }
 export function dung({ V, sang, vN, vl, them, maxAniso }) {
-  const B = moKhoi(sang), D = dungCu(B); matTien(D); suon(D, 1); suon(D, -1); matDong(D); thap(D); const m1 = luoiNha(B.xong(), vN); m1.name = 'nha_tho'; them(m1);
+  AN = chieuAnh({ sang, them }, new URL('./anh/nha_tho.webp', import.meta.url).href, 2814, 1977); const B = moKhoi(sang), D = dungCu(B); matTien(D); suon(D, 1); suon(D, -1); matDong(D); thap(D); const m1 = luoiNha(B.xong(), vN); m1.name = 'nha_tho'; them(m1); AN.dong('nha_tho_anh');
   const B2 = moKhoi(sang), D2 = dungCu(B2); congRao(D2); doVia(D2); nhaPhu(D2); dungCayGia(V, CAY_GIA(), { vl, them, maxAniso });
   { const [a, n] = ve(RAO.P); khung(B2, a, n, 'D'); D2.tang(0, 2.3); B2.hop(-(n - RONG), 0, 0, 2.1, -.15, .15, ['s_reu', '#b5b0a2'], 'd'); }   // bức tường ngắn nối góc đông bắc nhà thờ với hàng rào
   const m2 = luoiNha(B2.xong(), vN); m2.name = 'nha_tho_san'; them(m2);
