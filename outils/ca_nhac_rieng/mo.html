@@ -1,0 +1,54 @@
+<title>Happy New Year · Đêm ca nhạc sân trường Hồng Quang</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Happy New Year · Đêm ca nhạc sân trường Hồng Quang">
+<meta property="og:description" content="Mở là vào thẳng đêm ca nhạc 3D ở sân trường, nghe Happy New Year của ABBA. Dán link bài khác để nghe cũng được.">
+<!-- Trang riêng (anh LE) : mô hình con, chỉ có sân trường đêm ca nhạc. TỆP NÀY DO outils/ca_nhac_rieng/xay.mjs VIẾT, đừng sửa tay. -->
+<base href="../v37/">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/truong.gz"><link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/sang.jpg"><link rel="modulepreload" href="../happy-new-year/trang.js?__MA__">
+<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
+<script>
+{ // không ghi bài nào trong link thì mở ABBA « Happy New Year » (kênh AbbaVEVO), tự lặp lại
+  const q = new URLSearchParams(location.search); if (!q.get('ca')) q.set('ca', 'yt:3Uo0JAUWijM'); q.set('chi', '1'); q.set('lap', '1'); q.delete('khu');
+  history.replaceState(null, '', location.pathname + '?' + q); window.__khu = 'truong';
+  const G = p => new URL('../' + p, location.href).pathname, NEN = typeof DecompressionStream === 'undefined' ? {} : { [G('v37/khan_gia/nguoi.bin')]: 'ngoi', [G('v37/khan_dai/nguoi.bin')]: 'dung', [G('v29/cua/phong.glb')]: 'phong', [G('v29/cua/cua.glb')]: 'cua' };
+  const goc = window.fetch, san = new Map(), cho = ms => new Promise(k => setTimeout(k, ms));
+  const tai = async (u, o) => {   // máy chủ thỉnh thoảng báo bận (503) : thử lại, khỏi bắt người xem mở lại trang
+    for (let i = 0; ; i++) { try { const r = await goc(u instanceof Request ? u.clone() : u, o); if (r.status < 500 || i > 3) return r; } catch (e) { if (i > 3) throw e; } await cho(400 * 2 ** i); } };
+  window.fetch = (u, o) => {
+    const L = new URL(u?.url || u, document.baseURI), k = L.pathname; if (L.origin !== location.origin || (o?.method || u?.method || 'GET') !== 'GET') return goc(u, o);
+    if (san.has(k)) { const p = san.get(k); san.delete(k); return p; }
+    const n = NEN[k]; return n ? tai(G('happy-new-year/du_lieu/' + n + '.gz'), { priority: o?.priority }).then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))) : tai(u, o)) : tai(u, o); };
+  // tải trước, cùng lúc với sân trường : ca sĩ, nhóm nhảy, khán giả, cửa
+  window.__taiTruoc = ds => { for (const f of ds) { const k = G(f); if (!san.has(k)) { const p = window.fetch(k, { priority: 'low' }); p.catch(() => {}); san.set(k, p); } } };
+}
+</script>
+<style>
+.chi #skNut label.nut{display:none}
+#mo{position:fixed;inset:0;z-index:1350;background:radial-gradient(120% 90% at 50% 0,#1d2a66,#0a0e28 60%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;transition:opacity .5s}
+#mo.xong{opacity:0;pointer-events:none}#mo h2{margin:0;font-size:clamp(18px,3.4vw,28px);line-height:1.25;color:#ffd23c}#mo p{margin:0;font-size:15px;opacity:.85}#mo .o{width:var(--mw);height:calc(var(--mw)*9/16);background:#000;border-radius:10px}
+:root{--mw:min(92vw,640px,calc((100vh - 230px)*16/9))}#mo .t{width:min(320px,80vw);height:6px;border-radius:3px;background:#ffffff2a;overflow:hidden}#mo .t i{display:block;height:100%;width:0;background:#ffd23c;transition:width .3s}
+#moNghe{font-size:20px;padding:12px 26px;border-radius:14px;visibility:hidden}
+.somK{position:fixed;overflow:hidden;z-index:1360}.somH{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;background:#000}
+@media(max-height:480px){:root{--mw:min(60vw,calc((100vh - 150px)*16/9))}#mo{gap:6px;padding:6px}#mo p{font-size:13px}#moNghe{font-size:16px;padding:6px 18px;min-height:38px}}
+</style>
+<!--CAT--><div id="mo" role="status"><h2>🎵 Đêm ca nhạc sân trường Hồng Quang</h2><div class="o" id="moO"></div><button type="button" id="moNghe">▶ Chạm để nghe nhạc</button><p id="moChu">Đang dựng sân trường 3D…</p><div class="t"><i id="moT"></i></div></div>
+<div id="somK" class="somK" hidden><div id="somH" class="somH"></div></div>
+<script>
+{ // nghe nhạc ngay trong lúc sân trường còn đang tải : trình phát YouTube mở trước, tải xong thì chính nó bay lên màn sân khấu
+  const $ = i => document.getElementById(i), mo = $('mo'), khung = $('somK'), hop = $('somH'), ca = new URLSearchParams(location.search).get('ca') || '', id = /^yt:([\w-]{11})$/.exec(ca)?.[1] || /^pl:[\w-]{10,64}:([\w-]{11})$/.exec(ca)?.[1];
+  const xep = () => { if (som.xong) return; const r = $('moO').getBoundingClientRect(); Object.assign(khung.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); hop.style.transform = `scale(${r.width / 960})`; };
+  const som = { khung, hop, id, y: null, xong: false, tai: false }; let chay = false;
+  const nut = v => { const b = $('moNghe'); if (b) b.style.visibility = v ? 'visible' : ''; }, phat = () => { try { som.y?.playVideo(); } catch {} };
+  window.__moTien = f => { if ($('moT')) $('moT').style.width = Math.round(10 + f * 70) + '%'; }; window.__moXong = () => { if (!mo.isConnected) return; $('moT').style.width = '100%'; mo.classList.add('xong'); setTimeout(() => mo.remove(), 700); };
+  window.__moLoi = () => { if (!mo.isConnected) return; const p = $('moChu'), x = document.getElementById('prog'); p.textContent = /WebGL/.test(x?.textContent) ? x.textContent : 'Chưa dựng được sân trường 3D : bạn thử tải lại trang nhé. Nhạc vẫn nghe được ở đây.'; };
+  addEventListener('error', e => { if (e.target?.type === 'module') window.__moLoi(); }, true);
+  if (id) {
+    window.__som = som; khung.hidden = false; xep(); addEventListener('resize', xep); mo.addEventListener('pointerdown', phat);
+    const bat = () => { if (som.xong) return; const d = document.createElement('div'); hop.append(d);
+      som.y = new YT.Player(d, { width: 960, height: 540, videoId: id, playerVars: { playsinline: 1, rel: 0, autoplay: 0 }, events: {
+        onReady: e => { e.target.playVideo(); setTimeout(() => { if (!chay) nut(true); }, 1500); },
+        onStateChange: e => { if (e.data === 1) { chay = true; nut(false); } som.nghe?.(e); }, onError: e => { som.loi = e.data; nut(false); som.hong?.(e); } } }); };
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; som.tai = true; s.onerror = () => { som.tai = false; };
+    s.onload = () => { const iv = setInterval(() => { if (window.YT?.Player) { clearInterval(iv); bat(); } }, 40); }; document.head.append(s);
+  }
+}
+</script>
