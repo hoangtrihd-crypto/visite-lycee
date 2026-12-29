@@ -24,7 +24,7 @@
 22,Quang Trung,-11066,-5014,bàng,10.0,10.0,42,0,296,che2,2,đọc trên ảnh,"bàng | nhiều thân, bọc khung sắt"
 23,Quang Trung,-10973,-4677,nhãn,6.9,4.4,26,0,313,mẫu 2,2,"đọc trên ảnh, loài đoán","sấu | lá kép to, có thể là nhãn"
 24,Quang Trung,-10598,-4743,xoài,7.3,6.9,27,0,99,mẫu 2,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | cạnh cổng cơ quan"
-25,Quang Trung,-10860,-4250,phượng,10.9,7.8,44,2,67,mẫu 2,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
+25,Quang Trung,-10859,-4250,phượng,9.5,8.5,38,2,343,mẫu 3,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
 26,Quang Trung,-10480,-4292,cây non,7.6,4.2,9,1,115,mẫu 0,0,"đọc trên ảnh, loài đoán","chưa rõ (cây non) | thân mảnh, trước hàng rào"
 27,Quang Trung,-10768,-3954,phượng,8.9,9.6,36,1,299,mẫu 0,1,đọc trên ảnh,phượng | trước nhà vàng kiểu Pháp
 28,Quang Trung,-10390,-3940,đa / si,8.7,6.1,65,6,159,mẫu 1,2,"đọc chỗ, dáng ; loài đoán","chưa rõ (lá to, rủ) | "
@@ -848,7 +848,7 @@
 846,Đại lộ Hồ Chí Minh,-36660,-16432,cây non,7.6,5.3,9,1,263,mẫu 2,2,đọc trên ảnh,sấu non thân mảnh
 847,Đại lộ Hồ Chí Minh,-36892,-16595,cây non,6.5,5,7,1,277,mẫu 0,2,đọc trên ảnh,sấu non thân mảnh
 848,Đại lộ Hồ Chí Minh,-37163,-16785,cây non,7.2,5.4,8,5,28,mẫu 1,2,đọc trên ảnh,sấu non thân mảnh
-849,Đại lộ Hồ Chí Minh,-37622,-17087,sấu,8.5,6,32,2,320,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"
+849,Đại lộ Hồ Chí Minh,-37622,-17087,sấu,8.5,6,32,2,319,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"
 850,Đại lộ Hồ Chí Minh,-27869,-10118,sấu,8.1,7.1,30,3,355,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"
 851,Đại lộ Hồ Chí Minh,-28254,-10419,sấu,8.5,7,32,0,100,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"
 852,Đại lộ Hồ Chí Minh,-28632,-10715,sấu,8.3,6.6,31,1,176,thang,2,đọc trên ảnh,"sấu thân thẳng, tán trùm đường"
@@ -1562,7 +1562,7 @@
 1560,Phố Mạc Thị Bưởi,-39396,-21223,long não,7.2,4.7,31,2,173,mẫu 1,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 1561,Phố Mạc Thị Bưởi,-39102,-18763,bàng,9.5,9,40,0,92,tan,2,đọc trên ảnh,cây bàng to tán rộng
 1562,Phố Mạc Thị Bưởi,-38818,-17556,muồng / lim xẹt / sưa,9.1,7.8,25,5,322,mẫu 0,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
-1563,Phố Mạc Thị Bưởi,-38965,-17507,bằng lăng,7.7,6.2,21,7,260,mẫu 2,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
+1563,Phố Mạc Thị Bưởi,-39070,-17530,bằng lăng,8.2,6.6,23,9,207,mẫu 3,2,"đọc chỗ, dáng ; loài đoán",cây tán rậm
 1564,Phố Mạc Thị Bưởi,-39440,-17340,bàng,7.9,7.1,34,0,292,tan,2,đọc trên ảnh,cây bàng tán rộng
 1565,Phố Mạc Thị Bưởi,-39455,-18272,bằng lăng,7.2,5.3,20,4,318,tan,2,"đọc chỗ, dáng ; loài đoán",cây thân mảnh tán rộng
 1566,Phố Mạc Thị Bưởi,-37705,-18992,bàng,8.4,7.7,36,0,296,tan,2,đọc trên ảnh,cây bàng tán rộng

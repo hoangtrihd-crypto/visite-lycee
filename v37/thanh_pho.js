@@ -20,6 +20,8 @@ import * as HT from './cong_trinh/ho_chi_minh_tay.js';   // đại lộ Hồ Ch�
 import * as NVT from './cong_trinh/nguyen_van_to.js';   // Nguyễn Văn Tố, Canh Nông : trường Ngô Gia Tự, mầm non, chùa Phong Hanh, các trụ sở
 import * as BS from './cong_trinh/bac_son.js';   // Bắc Sơn : cơ quan số 30, 20, 16, 45
 import * as QH from './cong_trinh/quy_hoach.js';   // Hồng Quang, Hoàng Hoa Thám, Thanh Niên, Trần Hưng Đạo bờ hồ : khối lớn, rào, cổng
+import * as CP from './cong_trinh/nha_ca_phe.js';   // nhà kiểu Pháp góc Ngã Sáu, Nguyễn Trãi
+import * as VK from './cong_trinh/vuon_nha_khach.js';
 import * as PNL from './cong_trinh/pham_ngu_lao.js';   // Ngã Sáu, tranh cổ động, bảng tin, biển lớn Phạm Ngũ Lão
 import * as BD from './cong_trinh/bach_dang.js';   // Bạch Đằng : nhà lớn, đồ đạc bờ hồ
 import * as DLP from './cong_trinh/doc_lap.js';   // quảng trường Độc Lập : VietinBank, Bưu điện, Agribank, tường màn hình
@@ -144,6 +146,7 @@ export async function taiThanhPho(tien = () => {}) {
   let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
   const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
+  CP.boNha(DO); V.that?.push(...CP.CAY, ...VK.CAY);
   HS.boNha(DO);   // số 19 : dựng riêng
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
   const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V }), ...QH.chuanBi({ V }), ...TNH.chuanBi({ V, COT, DO }), ...PNL.chuanBi(), ...BD.chuanBi(), ...HQ.chuanBi({ V }), ...HQ2.chuanBi({ V }), ...GA.chuanBi({ V }), ...DLP.chuanBi({ V })];
@@ -156,7 +159,7 @@ export async function taiThanhPho(tien = () => {}) {
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const [x0, y0, x1, y1] = p.slice(i, i + 4), hop = HOP.filter(([a, b, c, d]) => Math.max(x0, x1) > a && Math.min(x0, x1) < b && Math.max(y0, y1) > c && Math.min(y0, y1) < d); if (!hop.length) continue; const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n; if (hop.some(([a, b, c, d]) => x > a && x < b && y > c && y < d)) o.push([x, y]); } } return o; });   // điểm trên gờ, gần phố có nhà theo thông số
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
   const J = await r.json(), khoi = [...khoiUB, ...khoiHT, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
-  khoi.push(...HS.khoi());
+  khoi.push(...HS.khoi(), ...CP.khoi(), ...VK.khoi());
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   const boTho = new Set(DO.bo);
@@ -255,7 +258,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
     { const q = HQ.dung({ V, sang: sangT, vN, vl, them, maxAniso }); chu.push(...q.chu); veHet(q.anh); const r = HQ2.dung({ sang: sangT, vN, them }); chu.push(...r.chu); veHet(r.anh); }
     chu.push(...DLP.dung({ sang: sangT, vN, them }).chu);
     { const q = GA.dung({ sang: sangT, vN, them }); chu.push(...q.chu); veHet(q.anh); }
-    chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }), ...QH.dung({ sang: sangT, vN, them }), ...TNH.dung({ sang: sangT, vN, them }), ...PNL.dung({ sang: sangT, vN, them }), ...BD.dung({ sang: sangT, vN, them }));
+    chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }), ...QH.dung({ sang: sangT, vN, them }), ...TNH.dung({ sang: sangT, vN, them }), ...PNL.dung({ sang: sangT, vN, them }), ...CP.dung({ sang: sangT, vN, them }), ...(VK.dung({ sang: sangT, vN, them }) || []), ...BD.dung({ sang: sangT, vN, them }));
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }
     // biển số nhà xanh trên mặt tiền : một tấm ảnh chung cho cả dãy
     const bien = DO.da.filter(e => e.mt), O = 128, C = 64, cot = 8, cv = document.createElement('canvas'); cv.width = O * cot; cv.height = C * Math.ceil(bien.length / cot);

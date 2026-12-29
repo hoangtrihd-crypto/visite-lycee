@@ -441,3 +441,12 @@ Mỗi tòa một hàm, gọi từ `quy_hoach.js` theo phố. Dòng tương ứng
 **Ngã năm Tuệ Tĩnh** : `v37/cong_trinh/nga_nam.js`, toạ độ map tuyệt đối (không theo dọc phố). `KHOI` = chân nhà để dọn khối thô và chặn va chạm, `CAY` = cây, `dung()` = dựng. Nhà cao màu xám phía nam là vị trí ít chắc nhất.
 
 **Nhà năm tầng cũ cạnh Viettel** : `nhaCu` trong `toa_lon_3.js`, gọi từ `bach_dang.js`. Chữ trên chóp chỉ đọc được « THÀNH PHỐ HẢI DƯƠNG », dòng trên không rõ nên bỏ.
+
+## Khu Bạch Đằng – Uỷ ban cũ, chỉnh theo ảnh vệ tinh (29/12/2026)
+
+LE đánh số 13 tòa trên ảnh vệ tinh, nhiều tòa bị vẽ hai lần. Đã bỏ : dãy `tinh`, `tinh2` ở `bach_dang.js` (là tòa cơ quan của `uy_ban.js` nhìn từ phía hồ), dãy nhà sau cũ của `uy_ban.js` (trùng nhà bốn tầng trong `quy_hoach_so_do.js`), khối thô cam phía bắc Uỷ ban (vùng thêm vào `DAT` của `thong_nhat.js`), nhà thi đấu xanh dương trùng hội trường mái tôn. Tòa cơ quan dời bằng `DOI` trong `uy_ban.js`. Số 11 (`nhaPhap`) có mái ngói đỏ phía trên mái dốc đen.
+`v37/cong_trinh/vuon_nha_khach.js` : hồ xanh, hồ bán nguyệt, bồn cỏ, luống hoa, hàng cau, ba sân cầu.
+
+## Quán cà phê góc Ngã Sáu – Nguyễn Trãi (`v37/cong_trinh/nha_ca_phe.js`)
+
+Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -17478), B(-38794, -17505), sâu 8,7 m, vòm tầng 1 chân cung 2,32 m, ban công 4,2–5 m, đỉnh mái 12 m. Vỉa hè Nguyễn Trãi cạnh nhà hẹp lại (vong5_so_do.json).
