@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { langTru } from '../canh_nong.js';
 import { moLoiXe, cungGo, nua, dt } from './via_rieng.js';
+import { hen } from './chieu_anh.js';
 const M = 39.37, HE = 28, GOC = [-5190, -15025], A = -8.5 * Math.PI / 180, R = [-Math.cos(A), -Math.sin(A)], N = [-Math.sin(A), Math.cos(A)];
 const W2 = (s, o) => [GOC[0] + (R[0] * s + N[0] * o) * M, GOC[1] + (R[1] * s + N[1] * o) * M], NG = (x, y) => { const a = (x - GOC[0]) / M, b = (y - GOC[1]) / M; return [a * R[0] + b * R[1], a * N[0] + b * N[1]]; };
 const BO_NHA = new Set(['THD_CQ3', 'THD_CQ4']);          // nhà tạm của bảng tran_hung_dao đứng vào chỗ này
@@ -105,6 +106,9 @@ function veSat(k) {
   return cv;
 }
 
+// tờ mảng ảnh GPT vẽ lại (outils/thanh_pho/to_anh/uy_ban_93.py), chỉ tải khi tới gần : tường sau lam, cửa, đá, gạch hồng, bê tông lam, hoa
+const TO = { khoang: [0, 0, 2000, 232], san: [0, 240, 420, 512], sanh: [430, 240, 600, 356], huy: [1040, 240, 376, 512], hong: [1430, 240, 440, 105], hong2: [1430, 350, 440, 46], ngang: [1430, 402, 440, 30], lam: [1900, 240, 30, 512], hoa: [0, 760, 206, 206], da: [210, 760, 256, 256], be: [470, 760, 256, 256], trang: [212, 762, 24, 24] };
+
 // ---- dựng hình, gọi trong dungThanhPho
 export function dungUyBan({ V }, { vl, sang, maxAniso, them, MOBILE }) {
   const rgb = Object.create(null), mau = m => rgb[m] ||= (c => [c.r, c.g, c.b])(new THREE.Color(m));
@@ -128,21 +132,22 @@ export function dungUyBan({ V }, { vl, sang, maxAniso, them, MOBILE }) {
     cau(s, o, z, r, m) { const n = 8, h = [-1, -.6, 0, .6, 1]; for (let j = 0; j < 4; j++) this.ong(s, o, z + h[j] * r, z + h[j + 1] * r, r * Math.sqrt(1 - h[j] ** 2), m, n, r * Math.sqrt(1 - h[j + 1] ** 2)); },
     chop(s0, s1, o0, o1, z0, z1, m, t = 'trang', r = 0) { const a = (s0 + s1) / 2, b = (o0 + o1) / 2, S0 = a - r, S1 = a + r; this.tu([[s0, o1, z0], [s1, o1, z0], [S1, b, z1], [S0, b, z1]], m, t); this.tu([[s1, o0, z0], [s0, o0, z0], [S0, b, z1], [S1, b, z1]], m, t); this.tu([[s1, o1, z0], [s1, o0, z0], [S1, b, z1], [S1, b, z1]], m, t); this.tu([[s0, o0, z0], [s0, o1, z0], [S0, b, z1], [S0, b, z1]], m, t); },
     xong(mat, ten) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(u), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(c), 3, true)); g.setIndex(p.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = ten; them(m, undefined, g.boundingSphere); } }; };
-  const D = khoi(HINH, 2048, 1408), G = khoi(SAT, 1024, 1024), BT = '#d6d2cb', HONG = '#dcc9c1', KEM = '#fff6e2';
+  const D = khoi(HINH, 2048, 1408), T9 = khoi(TO, 2048, 1024), tuD = D.tu; D.tu = function (q, m, t, x) { return t && t !== 'trang' && TO[t] ? T9.tu(q, m, t, x) : tuD.call(D, q, m, t, x); };
+  const G = khoi(SAT, 1024, 1024), BT = '#d6d2cb', HONG = '#dcc9c1', KEM = '#fff6e2';
   // ===== toà nhà cũ
   const cuoi = -24;
   { // tường sau lam, trần từng tầng, sàn hồng, lam ngang, lam đứng, hoa bê tông
-    const nK = 12, rK = 2 * (W - .4) / nK, LAM = { bo: 'nlx', kb: 1.16, kc: .74 };
-    TANG.forEach((z, t) => { const cao = t < 3 ? TANG[t + 1] - z : DINH - z; for (let i = 0; i < nK; i++) { const s = -W + .4 + i * rK, q = (i * 3 + t) % 4; D.tu([[s, -.72, z], [s + rK, -.72, z], [s + rK, -.72, z + cao], [s, -.72, z + cao]], '#fff', 'khoang', { a: q / 4, b: (q + 1) / 4, k: .74, v1: t < 3 ? 1 : .8 }); }
-      if (t) { D.hop(-W + .3, W - .3, -.72, -.12, z - .46, z, HONG, 'trang', { bo: 'ntd', k: 1.02, kx: .5 }); } });
-    const ngang = (z, d = .07) => D.hop(-W + .3, W - .3, -.3, 0, z, z + d, BT, 'trang', { bo: 'ntd', kb: 1.12, kx: .55 }); for (const z of TANG.slice(0, 3)) { ngang(z + 1.02); ngang(z + 2.62); }
+    const nK = 7, rK = 5 * B, LAM = { bo: 'nlx', kb: 1.16, kc: .74, ti: 3.9 };
+    TANG.forEach((z, t) => { const cao = t < 3 ? TANG[t + 1] - z : DINH - z; for (let i = 0; i < nK; i++) { const s = -W + .1 + i * rK, q = (i * 3 + t) % 4; D.tu([[s, -.72, z], [s + rK, -.72, z], [s + rK, -.72, z + cao], [s, -.72, z + cao]], '#fff', 'khoang', { a: q / 4, b: (q + 1) / 4, k: .95 }); }
+      if (t) { D.hop(-W + .3, W - .3, -.72, -.12, z - .46, z, '#fff', 'hong2', { bo: 'ntd', k: 1.02, kx: .5, ti: 4.4 }); } });
+    const ngang = (z, d = .07) => D.hop(-W + .3, W - .3, -.3, 0, z, z + d, '#fff', 'ngang', { bo: 'ntd', kb: 1.12, kx: .55, ti: 4 }); for (const z of TANG.slice(0, 3)) { ngang(z + 1.02); ngang(z + 2.62); }
     for (const z of [18.95, 20.62, 21.55]) ngang(z, .08); ngang(TANG[3] - .06, .1);
-    for (let i = 0; i <= O_LAM * 2; i++) { const s = -W + .1 + i * B / 2, lon = !(i & 1), z1 = lon ? DINH - .05 : TANG[3]; if (Math.abs(s) < 1.5) { D.hop(s - .055, s + .055, -.72, .03, 6.4, 13.9, BT, 'trang', LAM); if (lon) D.hop(s - .055, s + .055, -.72, .03, 18.5, z1, BT, 'trang', LAM); } else D.hop(s - .055, s + .055, -.72, .03, 6.4, z1, BT, 'trang', LAM); }
+    for (let i = 0; i <= O_LAM * 2; i++) { const s = -W + .1 + i * B / 2, lon = !(i & 1), z1 = lon ? DINH - .05 : TANG[3]; if (Math.abs(s) < 1.5) { D.hop(s - .055, s + .055, -.72, .03, 6.4, 13.9, '#fff', 'lam', LAM); if (lon) D.hop(s - .055, s + .055, -.72, .03, 18.5, z1, '#fff', 'lam', LAM); } else D.hop(s - .055, s + .055, -.72, .03, 6.4, z1, '#fff', 'lam', LAM); }
     for (let i = 0; i < O_LAM; i++) { const s = -W + .1 + (i + .5) * B, z = 19.84, a = B / 2 - .08, b = .76, d = .1; // hình thoi, khối vuông giữa, mặt tròn thủng
-      const P = [[s - a, z], [s, z - b], [s + a, z], [s, z + b]], T = 1 - d / .55; P.forEach((A, j) => { const C = P[(j + 1) % 4], I = ([x, y]) => [s + (x - s) * T, z + (y - z) * T], [a1, c1] = [I(A), I(C)]; D.tu([[A[0], -.05, A[1]], [C[0], -.05, C[1]], [c1[0], -.05, c1[1]], [a1[0], -.05, a1[1]]], '#d8d4ce'); D.tu([[a1[0], -.05, a1[1]], [c1[0], -.05, c1[1]], [c1[0], -.4, c1[1]], [a1[0], -.4, a1[1]]], '#aaa59f'); });
-      const w = .27; D.hop(s - w, s + w, -.45, .02, z - w, z + w, '#cbc7c1', 'trang', { bo: 'n' }); for (let j = 0; j < 4; j++) { const p = f => [s + Math.cos(f) * .2, .03, z + Math.sin(f) * .2], f = -j * Math.PI / 2 + Math.PI; D.tu([[s, .03, z], p(f), p(f + Math.PI / 4), p(f + Math.PI / 2)], '#4d5a4c'); } }
+      const P = [[s - a, z], [s, z - b], [s + a, z], [s, z + b]], T = 1 - d / .55; P.forEach((A, j) => { const C = P[(j + 1) % 4], I = ([x, y]) => [s + (x - s) * T, z + (y - z) * T], [a1, c1] = [I(A), I(C)]; D.tu([[A[0], -.05, A[1]], [C[0], -.05, C[1]], [c1[0], -.05, c1[1]], [a1[0], -.05, a1[1]]], '#fff', 'ngang'); D.tu([[a1[0], -.05, a1[1]], [c1[0], -.05, c1[1]], [c1[0], -.4, c1[1]], [a1[0], -.4, a1[1]]], '#c4c0ba', 'ngang'); });
+      const w = .27; D.hop(s - w, s + w, -.45, .02, z - w, z + w, '#fff', 'lam', { bo: 'nb' }); D.tu([[s - w, .02, z - w], [s + w, .02, z - w], [s + w, .02, z + w], [s - w, .02, z + w]], '#fff', 'hoa', { k: 1.1 }); }
     // khung bê tông quanh mặt tiền, dải hồng dưới cùng, mái
-    D.hop(-W, W, -.75, .12, 5.3, 6.4, HONG, 'trang', { bo: 'ntd', k: 1.02 }); D.hop(-W - .1, W + .1, -3, .3, DINH - .1, DINH + .42, '#b5b0a9', 'mu', { bo: 'x', ti: 9 }); for (const e of [-1, 1]) D.hop(e < 0 ? -W - .1 : W - .28, e < 0 ? -W + .28 : W + .1, -1.6, .3, e ? 5.3 : 0, DINH + .1, '#e9e6e0', 'mu', { bo: 'l', ti: 7 });
+    D.hop(-W, W, -.75, .12, 5.3, 6.4, '#fff', 'hong', { bo: 'ntdx', k: 1.02, ti: 4.4 }); D.hop(-W - .1, W + .1, -3, .3, DINH - .1, DINH + .42, '#b5b0a9', 'mu', { bo: 'x', ti: 9 }); for (const e of [-1, 1]) D.hop(e < 0 ? -W - .1 : W - .28, e < 0 ? -W + .28 : W + .1, -1.6, .3, e ? 5.3 : 0, DINH + .1, '#e9e6e0', 'mu', { bo: 'l', ti: 7 });
     for (const [s, z] of [[-14.2, 21], [-8, 21], [-1.2, 21], [3.4, 21], [8.8, 21], [-16.2, 14.9], [-7.4, 14.9], [-6.2, 11], [6.6, 14.9], [12, 11], [18.6, 15], [-19.8, 11], [15, 7], [-11.5, 7]]) { D.hop(s - .4, s + .4, -.7, -.36, z - .02, z + .5, '#dedcd6'); D.hop(s - .24, s + .1, -.36, -.35, z + .05, z + .42, '#5a5c5c'); }
     // băng đỏ trên mái
     D.hop(-19.2, 19.6, .02, .2, DINH + .28, DINH + 1.25, '#b3252b', 'trang', { bo: 'b' }); D.tu([[-19.2, .21, DINH + .28], [19.6, .21, DINH + .28], [19.6, .21, DINH + 1.25], [-19.2, .21, DINH + 1.25]], '#fff', 'mai');
@@ -151,7 +156,7 @@ export function dungUyBan({ V }, { vl, sang, maxAniso, them, MOBILE }) {
     for (let i = 0; i < 11; i++) { const a = Math.PI / 2 + (i + .5) / 11 * 2 * Math.PI, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], q = (r, w, o) => [u[0] * r + v[0] * w, o, zq + u[1] * r + v[1] * w], w0 = .17, w1 = .235, r0 = .72, r1 = 1.08; D.tu([q(r0, w0, .32), q(r1, w1, .32), q(r1, -w1, .32), q(r0, -w0, .32)].reverse(), '#424c45', 'trang', { n: [0, 1, 0] }); D.tu([q(r0, w0, .16), q(r1, w1, .16), q(r1, w1, .32), q(r0, w0, .32)], '#2f3833'); D.tu([q(r1, -w1, .16), q(r0, -w0, .16), q(r0, -w0, .32), q(r1, -w1, .32)], '#6b776f'); D.tu([q(r1, w1, .16), q(r1, -w1, .16), q(r1, -w1, .32), q(r1, w1, .32)], '#59645c'); }
   }
   { // tầng trệt lùi vào, cột granit, hai đầu hồi, thân nhà, mái
-    const nK = 12, rK = 2 * W / nK; for (let i = 0; i < nK; i++) { const s = -W + i * rK; if (Math.abs(s + rK / 2) > 3) D.tu([[s, -2.6, 0], [s + rK, -2.6, 0], [s + rK, -2.6, 5.3], [s, -2.6, 5.3]], '#fff', 'san', { k: .92 }); if (i && Math.abs(s) > 4.4) D.hop(s - .27, s + .27, -.95, -.4, 0, 5.3, '#8f8f92', 'da', { bo: 'lx' }); }
+    const nK = 12, rK = 2 * W / nK; for (let i = 0; i < nK; i++) { const s = -W + i * rK; if (Math.abs(s + rK / 2) > 3) D.tu([[s, -2.6, 0], [s + rK, -2.6, 0], [s + rK, -2.6, 5.3], [s, -2.6, 5.3]], '#fff', 'san', { k: .92 }); if (i && Math.abs(s) > 4.4) D.hop(s - .27, s + .27, -.95, -.4, 0, 5.3, '#d6d6d8', 'da', { bo: 'lx', ti: 1.3 }); }
     D.hop(-W + .45, W - .45, -2.6, -1.9, 2.25, 2.45, '#a39a94', 'trang', { bo: 'ntd', k: .9 }); D.tu([[-W, -2.6, 5.3], [W, -2.6, 5.3], [W, .12, 5.3], [-W, .12, 5.3]], '#a79c96', 'trang', { k: 1.05 });
     for (const [s, z] of [[-12, 2.5], [-16.8, 2.5], [-21, 2.5], [9.5, 2.5], [14, 2.5], [18.4, 2.5]]) { D.hop(s - .42, s + .42, -2.6, -2.15, z, z + .6, '#dddcd8'); D.hop(s - .3, s + .1, -2.15, -2.13, z + .08, z + .52, '#63676a'); }
     for (const e of [-1, 1]) { const x0 = e < 0 ? -W - .02 : W - .4, x1 = x0 + .42; D.hop(x0, x1, -2.7, .12, 0, 5.3, '#e9e6e0', 'mu', { bo: 'l', ti: 7 }); // đầu hồi trắng trơn, khối sau thụt nhẹ và nhô cao hơn
@@ -165,10 +170,10 @@ export function dungUyBan({ V }, { vl, sang, maxAniso, them, MOBILE }) {
     D.tu([[-W + .6, -9, DINH - 1.4], [W - .6, -9, DINH - 1.4], [W - .6, -9, DINH - .7], [-W + .6, -9, DINH - .7]].reverse(), '#a79f97'); D.tu([[-W + .6, -17, DINH - 1.4], [W - .6, -17, DINH - 1.4], [W - .6, -17, DINH - .7], [-W + .6, -17, DINH - .7]], '#a79f97');
   }
   { // sảnh : mái hiên, trụ xiên granit, thềm, dốc xe, bồn cây, cột cờ
-    const GR = '#fbfbf8', GX = '#d2d4d6'; D.hop(-3.75, 3.75, -2.6, 4.5, 5.75, 7, GR, 'da', { bo: 'n', ti: 3, k: 1.05 }); D.hop(-3.3, 3.3, -2, 4.1, 5.7, 5.76, '#d9d6d0', 'trang', { bo: 'l', k: 1.1 });
+    const GR = '#fbfbf8', GX = '#d2d4d6'; D.hop(-3.75, 3.75, -2.6, 4.5, 5.75, 7, GR, 'da', { bo: 'n', ti: 1.4, k: 1.05 }); D.hop(-3.3, 3.3, -2, 4.1, 5.7, 5.76, '#d9d6d0', 'trang', { bo: 'l', k: 1.1 });
     for (const e of [-1, 1]) { const s0 = e * 3.45 - .36, s1 = s0 + .72, q = (s, o, z) => [s, o, z], z0 = 1.4, z1 = 6.95; for (const [s, f] of [[s0, -1], [s1, 1]]) { const p = [q(s, 4.5, z0), q(s, 2.5, z0), q(s, 3.1, z1), q(s, 4.56, z1)]; D.tu(f > 0 ? p : [p[1], p[0], p[3], p[2]], GR, 'da'); } D.tu([q(s0, 4.5, z0), q(s1, 4.5, z0), q(s1, 4.56, z1), q(s0, 4.56, z1)], GR, 'da', { k: 1.1 }); D.tu([q(s1, 2.5, z0), q(s0, 2.5, z0), q(s0, 3.1, z1), q(s1, 3.1, z1)], GR, 'da');
       D.hop(e * 2.75 - .24, e * 2.75 + .24, -1.6, -1.1, 2.4, 5.7, '#6d6e72', 'da', { bo: 'lx' }); }
-    D.tu([[-3.4, -2.58, 2.45], [3.4, -2.58, 2.45], [3.4, -2.58, 5.7], [-3.4, -2.58, 5.7]], '#fff', 'sanh', { k: .8 });
+    D.tu([[-3.4, -2.58, 2.45], [3.4, -2.58, 2.45], [3.4, -2.58, 5.7], [-3.4, -2.58, 5.7]], '#fff', 'sanh', { k: 1.1 });
     for (const e of [-1, 1]) { const a = e < 0 ? -4.4 : 3.3; D.tu([[a, -2.59, 0], [a + 1.1, -2.59, 0], [a + 1.1, -2.59, 5.3], [a, -2.59, 5.3]], '#a08a84', 'trang', { k: .9 }); }
     let tr = 0; bac((o0, o1, z, r) => { const m = z < 1.44 || r < 3 ? .16 : 1.45, k = r < 3 ? 1.1 : 1.35, z0 = z - .165; if (o1 > 10.41 || r < 3) for (const [a, b, mm] of [[-r, -k, GX], [-k, k, '#8d6a62'], [k, r, GX]]) { D.tu([[a, o1, z0], [b, o1, z0], [b, o1, z], [a, o1, z]], mm, 'trang', { k: .86 }); D.tu([[a, o1, z], [b, o1, z], [b, o1 - .42, z], [a, o1 - .42, z]], mm, 'trang', { k: 1.05 }); } tr++; });
     D.tu([[-3, 10.8, 1.45], [3, 10.8, 1.45], [3, 5, 1.45], [-3, 5, 1.45]], '#fff', 'lat'); D.tu([[-3.6, 3.3, 2.45], [3.6, 3.3, 2.45], [3.6, -2.6, 2.45], [-3.6, -2.6, 2.45]], '#8d8078', 'da'); for (const e of [-1, 1]) { D.hop(e < 0 ? -3.8 : 2.4, e < 0 ? -2.4 : 3.8, -2.6, 5.2, 0, 2.6, GX, 'da', { bo: 'nx' }); D.ong(e * 2.2, 5.2, 1.45, 2.4, .025, '#c8ccd0', 5); D.ong(e * 2.2, 3.5, 2.45, 3.35, .025, '#c8ccd0', 5); D.doan([e * 2.2, 5.2], [e * 2.2, 3.5], .05, 2.38, 2.43, '#c8ccd0', 'trang', 0, 3.32, 3.37); }
@@ -233,6 +238,7 @@ export function dungUyBan({ V }, { vl, sang, maxAniso, them, MOBILE }) {
     day(66, 75, 13, 36.5, 3.8, 2.2, '#c09a88', 'ngoi'); day(55.8, 70.5, 28.5, 37, 3.8, 2.1, '#c09a88', 'ngoi');   // nhà mái đỏ chữ L sát nhà thờ : mặt bằng theo ảnh vệ tinh, chiều cao đoán
     day(-42, -34.5, -30, -3.5, 6.8, 1.8, '#7a5a48', 'trang'); day(-32, -16.5, -48, -31, 4.4, 1.2, '#e6e4d8', 'trang'); }
   const kc = MOBILE ? .5 : 1, hinh = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxAniso); return t; };
+  { const t = new THREE.DataTexture(new Uint8Array([190, 182, 176, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; const v = vl(new THREE.MeshBasicMaterial({ map: t, vertexColors: true }), 1); T9.xong(v, 'uy_ban_anh'); const [x, y] = W2(0, 0); hen(new THREE.Vector3(x, 0, -y), 1500, () => new THREE.TextureLoader().load(new URL('./anh/uy_ban_93.webp', import.meta.url).href, a => { a.colorSpace = THREE.SRGBColorSpace; a.anisotropy = Math.min(8, maxAniso); v.map = a; document.dispatchEvent(new Event('nha_hinh')); })); }
   D.xong(vl(new THREE.MeshBasicMaterial({ map: hinh(veHinh(kc)), vertexColors: true }), 1), 'uy_ban'); G.xong(vl(new THREE.MeshBasicMaterial({ map: hinh(veSat(kc)), vertexColors: true, alphaTest: .35 }), 1), 'uy_ban_rao');
   // ===== cây : mẫu cây thật của via_he.js (đã khai màu tán riêng cho đa búp đỏ, tùng)
   const T = V.mauThat; if (!T) return; const { mau: MC, bin, la } = T, m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), dung = new THREE.Vector3(0, 1, 0), c3 = new THREE.Color(), mT = vl(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 1), mL = vl(new THREE.MeshBasicMaterial({ map: la, vertexColors: true, alphaTest: .35, side: THREE.DoubleSide }), 1.1), nhom = new Map();
