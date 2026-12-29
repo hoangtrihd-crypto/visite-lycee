@@ -38,7 +38,7 @@ const SUA = {
     return thay('san_khau.js', t, [
     ['let ct = null, k = 0, kDich = 0,', 'let ct = null, k = 1, kDich = 1,'],   // vào là đêm luôn
     [`if (CHI) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng</button>'; $('skDungV').addEventListener('click', phatDung); return; }`,
-      `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, mp3, Dropbox'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); N.append(...moCon({ ${menuTempo} })); ${viecTempo} return; }`],
+      `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, mp3, Dropbox'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); N.append(...moCon({ ${menuTempo}, m: ['📺 Màn hình', d => d.append(chonMan(), nutTruoc())] })); ${viecTempo} return; }`],
     // link nhạc mp3 : trang nào cũng nghe được (không cần quyền lấy hình), màn sân khấu hiện tên bài
     ["video.src = u; nguon = u; manHinh = 1;", "tepNhac = /\\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(new URL(u).pathname); video.crossOrigin = tepNhac ? null : 'anonymous'; video.src = u; nguon = u; manHinh = 1; if (tepNhac) phong.chu(tenTep(u), '🎵');"],
     ["  function chieu(u) {", "  let tepNhac = false; const tenTep = u => { let t = new URL(u).pathname.split('/').pop(); try { t = decodeURIComponent(t); } catch {} return t.replace(/\\.\\w{2,4}$/, '').replace(/[_+]+/g, ' ').trim().slice(0, 60) || 'Bài hát'; };\n  function chieu(u) {"],
