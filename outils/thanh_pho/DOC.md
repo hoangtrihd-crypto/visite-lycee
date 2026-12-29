@@ -512,3 +512,6 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ## Vòng 14 : Quang Trung bắc (Nguyễn Văn Tố → đường sắt)
 197 nhà khối (`quang_trung_bac_nha`, mã `QN_`, phía đông tận cùng `E`) ; bảng nhà ở kho khảo sát `day_mat_tien/quang_trung_bac_tue_tinh/lam_nha_qn.py` (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột : `vong14.py` + `vong14_so_do.json`. Dãy v6 cũ phía bắc ngã tư bị bỏ bằng đa giác 2 của `XOA` trong `nan_pho.py`. ĐOÁN : mặt sau, nhà sau tường cơ quan, cột phía đông, ba vạch sang đường.
+
+## Vòng 15 : Tuệ Tĩnh (Hoàng Hoa Thám → gần Ngô Quyền)
+358 nhà khối (`tue_tinh_nha`, mã `TU_`, phía bắc tận cùng `E`, nhà đoán bắt đầu bằng `Z`) ; bảng nhà `lam_nha_tt.py` cùng kho khảo sát với vòng 14 (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột, 14 miệng ngõ : `vong15.py` + `vong15_so_do.json`. ĐOÁN : đoạn Bệnh viện Quân y 7 (d 57 → 240 m, không có Street View), đoạn sau d 1300, hướng và độ dài các ngõ, mặt sau, loài cây. Chưa có : hai cái ao ở d ≈ 300. Mẫu `bien_pho` chỉ có chữ « PHỐ QUANG TRUNG » nên không đặt ở đây.
