@@ -1,4 +1,4 @@
-// v30 : âm thanh sân khấu, tự tổng hợp (không tải file nào) : vỗ tay, reo hò, chuông, trống dồn, nhạc nền ca nhạc.
+// v30 : âm thanh sân khấu, tự tổng hợp (không tải file nào) : reo hò, chuông, trống dồn, nhạc nền ca nhạc.
 let c = null, ra = null, on = null;
 export function moAm() {
   if (!c) {
@@ -16,19 +16,11 @@ function xi(t, d, v, f, q = 1, loai = 'bandpass', noi = ra) {
   const s = c.createBufferSource(), b = c.createBiquadFilter(), g = gain(0, noi); s.buffer = on; b.type = loai; b.frequency.value = f; b.Q.value = q;
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(b).connect(g); s.start(t, Math.random() * 1.5, d + 0.05);
 }
-let demVo = null, gKhan = null, coKhan = true;   // gKhan : tiếng khán giả (vỗ tay, reo hò) đi qua một nút âm lượng riêng để tắt được
+let gKhan = null, coKhan = true;   // gKhan : tiếng khán giả (reo hò) đi qua một nút âm lượng riêng để tắt được
 const raKhan = () => gKhan ||= gain(coKhan ? 1 : 0);
-function taoVoTay() {   // 6 giây vỗ tay của đám đông, tính một lần rồi dùng lại
-  const sr = c.sampleRate, n = sr * 6, b = c.createBuffer(2, n, sr);
-  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k);
-    for (let i = 0; i < 95; i++) { const nhip = 0.17 + Math.random() * 0.12, a = 0.05 + Math.random() * 0.13, f = 900 + Math.random() * 1500, dec = 160 + Math.random() * 160;
-      for (let t = Math.random() * nhip; t < 5.95; t += nhip * (0.93 + Math.random() * 0.14)) { const i0 = (t * sr) | 0, ph = Math.random() * 6; for (let j = 0; j < 900 && i0 + j < n; j++) { const e = Math.exp(-j / dec); d[i0 + j] += a * e * ((Math.random() * 2 - 1) * 0.7 + Math.sin(ph + j * f * 6.283 / sr) * 0.4); } } } }
-  return b;
-}
 export const AM = {
   khanGia(co) { coKhan = co; if (gKhan) { const g = gKhan.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(co ? 0 : 1, t); g.linearRampToValueAtTime(co ? 1 : 0, t + 0.15); } },
-  voTay(giay = 4, v = 0.5) { if (!c) return; demVo ||= taoVoTay(); const s = c.createBufferSource(), g = gain(0, raKhan()), t = c.currentTime; s.buffer = demVo; s.loop = true;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.35); g.gain.setValueAtTime(v, t + giay * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + giay); s.connect(g); s.start(t, Math.random() * 3); s.stop(t + giay + 0.1); },
+  voTay() {},   // anh LE (2026-12-29) : bỏ hết tiếng vỗ tay ; khán giả vẫn vỗ bằng hình
   reo(giay = 2.2, v = 0.12) { if (!c) return; const t = c.currentTime, F = c.createBiquadFilter(), F2 = c.createBiquadFilter(), g = gain(0, raKhan()); F.type = F2.type = 'bandpass'; F.frequency.value = 750; F.Q.value = 1.6; F2.frequency.value = 1250; F2.Q.value = 2; F.connect(g); F2.connect(g);
     g.gain.linearRampToValueAtTime(v, t + 0.25); g.gain.setValueAtTime(v, t + giay * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + giay);
     for (let i = 0; i < 26; i++) { const o = c.createOscillator(), f = (i % 2 ? 210 : 340) * (0.8 + Math.random() * 0.5), d = Math.random() * 0.25; o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.85, t + d); o.frequency.linearRampToValueAtTime(f * 1.2, t + d + 0.4); o.frequency.linearRampToValueAtTime(f * 0.95, t + giay); const q = gain(0.09, F); o.connect(q); q.connect(F2); o.start(t + d); o.stop(t + giay + 0.05); } },
