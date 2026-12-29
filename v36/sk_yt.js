@@ -6,6 +6,7 @@
 // Luật của YouTube : không che trình phát, không sửa nó, chỉ chạy khi người xem bấm và khi đang nhìn thấy.
 // Anh LE muốn khói, đèn, người che được video như màn hình thật : datSau(true) đặt trình phát xuống dưới khung hình 3D (tắt được trong bảng ca nhạc). Video dừng, đang tải hay có quảng cáo thì trình phát lên trước lại để còn bấm được.
 import * as THREE from 'three';
+import { LINK_SC } from './sk_chung.js';
 const RONG = 960, CAO = 540;
 let api = null;
 const napApi = () => api ||= (async () => {
@@ -31,6 +32,30 @@ function taoSuno(hop, id, { tuChay, khiHet }) {   // cùng tên hàm với trìn
   mo(tuChay && navigator.userActivation?.hasBeenActive !== false); hop.append(f);
   return { truoc: IOS /* iPhone chặn tự phát : để trình phát ở phía trước cho người xem chạm vào */, getPlayerState: () => st, getCurrentTime: () => (st === 1 ? (performance.now() - t0) / 1000 : vt), getDuration: () => 0, getVideoData: () => ({ title: SUNO[id]?.ten || 'Bài hát Suno' }),
     playVideo() { if (st !== 1 && st !== 3) mo(true); }, pauseVideo() { if (st === 1 || st === 3) mo(false); }, seekTo(t) { if (t < .5) mo(true); }, setPlaybackRate() {}, getPlaybackRate: () => 1, mute() {}, destroy() { luot++; clearTimeout(hen); f.remove(); } };
+}
+
+// ---------- SoundCloud (anh LE, 2026-12-29) : trình phát chính thức, điều khiển được qua Widget API ----------
+export function docSC(u) {   // { l } : link gọn (bài, hoặc playlist /sets/) ; { ngan: link } : link rút gọn của ứng dụng điện thoại
+  let L; try { L = new URL(String(u).trim()); } catch { return null; } const h = L.hostname.replace(/^(www|m)\./, ''); if (h === 'on.soundcloud.com' || h === 'soundcloud.app.goo.gl') return { ngan: L.href };
+  if (h === 'api.soundcloud.com') return LINK_SC.test(L.href) ? { l: L.href } : null; if (h !== 'soundcloud.com') return null;
+  const bi = L.searchParams.get('secret_token'), p = L.pathname.replace(/\/+$/, ''), l = 'https://soundcloud.com' + p + (/^s-\w+$/.test(bi || '') && !/\/s-\w+$/.test(p) ? '/' + bi : ''); return LINK_SC.test(l) ? { l } : { sai: true };
+}
+export async function hoiSC(u) {   // hỏi SoundCloud : { l: link theo số bài, ten } ; null khi không mở được
+  try { const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u), { signal: AbortSignal.timeout(8000) }); if (!r.ok) return null; const j = await r.json(), q = new URL(/src="([^"]+)"/.exec(j.html)[1]).searchParams.get('url') || '', m = /(tracks|playlists)\/\D*(\d+)/.exec(decodeURIComponent(q)), bi = /secret_token=(s-\w+)/.exec(q)?.[1]; return m && { l: `https://api.soundcloud.com/${m[1]}/${m[2]}` + (bi ? '?secret_token=' + bi : ''), ten: String(j.title || '').slice(0, 80) }; } catch { return null; }
+}
+let apiSC = null; const napSC = () => apiSC ||= new Promise((ok, ko) => { if (window.SC?.Widget) return ok(); const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = ok; s.onerror = () => { apiSC = null; s.remove(); ko(Error('mang')); }; document.head.append(s); });
+function taoSC(hop, l, { tuChay, khiHet, khiLoi }) {   // cùng tên hàm với trình phát YouTube
+  const f = document.createElement('iframe'), g = l.replace(/\/(s-\w+)$/, '?secret_token=$1'); f.allow = 'autoplay; encrypted-media'; f.title = 'SoundCloud'; f.style.cssText = 'width:100%;height:100%;border:0'; let w = null, bo = false, st = -1, vt = 0, t0 = 0, dai = 0, ten = '', n = 1, muon = tuChay, tua = 0;
+  const hoi = k => new Promise(r => w[k](r)), bai = async () => { dai = (await hoi('getDuration')) / 1000 || 0; const s = await hoi('getCurrentSound'); if (s) ten = [s.user?.username, s.title].filter(Boolean).join(' – '); };
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(g) + '&visual=true&auto_play=false&hide_related=true&show_comments=false&show_teaser=false'; hop.append(f);
+  napSC().then(() => {
+    if (bo) return; w = SC.Widget(f); const E = SC.Widget.Events, moc = ms => { vt = ms / 1000; t0 = performance.now(); };
+    w.bind(E.READY, async () => { if (bo) return; n = (await hoi('getSounds'))?.length || 1; await bai(); if (muon && !bo) w.play(); });
+    w.bind(E.PLAY, e => { moc(e?.currentPosition || 0); st = 1; if (tua) { w.seekTo(tua * 1000); tua = 0; } bai(); }); w.bind(E.PLAY_PROGRESS, e => { if (st === 1) moc(e.currentPosition); }); w.bind(E.SEEK, e => moc(e.currentPosition)); w.bind(E.PAUSE, e => { if (st !== 0) st = 2; moc(e?.currentPosition ?? vt * 1000); });
+    w.bind(E.FINISH, async () => { if (n > 1 && await hoi('getCurrentSoundIndex') < n - 1 || bo) return; st = 0; vt = dai; khiHet?.(); }); w.bind(E.ERROR, () => { if (!bo) khiLoi?.(); });
+  }).catch(() => { if (!bo) khiLoi?.(); });
+  return { getPlayerState: () => st, getCurrentTime: () => (st === 1 ? Math.min(dai || 1e9, vt + (performance.now() - t0) / 1000) : vt), getDuration: () => dai, getVideoData: () => ({ title: ten }), playVideo() { muon = true; w?.play(); }, pauseVideo() { muon = false; w?.pause(); },
+    seekTo(t) { if (st === 0 && n > 1 && t < .5) return w.skip(0); vt = t; t0 = performance.now(); if (st === -1) tua = t; else w?.seekTo(t * 1000); }, setPlaybackRate() {}, getPlaybackRate: () => 1, mute() {}, destroy() { bo = true; try { w?.pause(); } catch {} f.remove(); } };
 }
 
 // ---------- giữ cho trình phát B chạy trùng với A ----------
@@ -91,6 +116,7 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
     M[0].y = taoMay(M[0], id, giay, {}, { onReady: e => { if (l !== luot) return; khiSan?.(e.target); if (tuChay) e.target.playVideo(); }, onError: e => { if (l === luot) { tat(); khiLoi?.([101, 150].includes(e.data) ? 'cam' : 'hong'); } }, onStateChange: e => { if (l === luot && e.data === 0) khiHet?.(); if (l === luot && e.data === CHAY) khiChay?.(); } });
     if (doi) moPhai();
   }
+  function chieuSC(l, o) { tat(); const n = luot; M[0].khung.style.display = 'block'; M[0].y = taoSC(M[0].hop, l, { ...o, khiLoi: () => { if (n === luot) { tat(); o.khiLoi?.(); } } }); }
   function chieuSuno(id, o) { tat(); M[0].khung.style.display = 'block'; M[0].y = taoSuno(M[0].hop, id, o); }   // chỉ mắt trái : hai trình phát thì nghe hai tiếng
   // đổi sang video khác mà giữ trình phát : trình duyệt vẫn cho tự phát, đỡ phải tải lại
   function doiPhim(id, giay = 0) { const y = M[0].y; if (!phim || !y?.loadVideoById) return false; phim = id; y.loadVideoById({ videoId: id, startSeconds: giay }); if (doi) { boPhai(); moPhai(); } return true; }
@@ -126,7 +152,7 @@ export function taoYT({ camera, canvas, goc, W = RONG, H = CAO }) {
     let st = 0; try { st = M[0].y?.getPlayerState?.(); } catch {} const n = performance.now(); if (st === CHAY) tChay = n;
     const s = !!v_ && !M[0].y?.truoc && (st === CHAY || sau && st === TAI && n - tChay < 1500); if (s !== sau) { sau = s; document.body.style.background = 'transparent'; /* nền của body che mất lớp z-index -1 ; nền của html vẫn còn */ for (const o of M) o.khung.style.zIndex = s ? -1 : 3; } return s && M[0].khung.style.display !== 'none' && M[0].hop.style.visibility !== 'hidden';
   }
-  return { chieu, chieuSuno, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, datSau, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an || khuat); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an || khuat); },
+  return { chieu, chieuSC, chieuSuno, doiPhim, docDs, tat, chiaDoi, datGoc, datCo, datSau, image(an) { const r = canvas.getBoundingClientRect(); ve(M[0], r, r, an || khuat); }, imageMat(i, r, cat, an) { ve(M[i], r, cat, an || khuat); },
     datKhuat(v) { khuat = v; },   // có mái nhà chắn (nhac_troi.js)
     dung() { const y = M[0].y; if (!y?.getPlayerState) return; y.getPlayerState() === CHAY ? y.pauseVideo() : y.playVideo(); },
     get co() { return M[0].khung.style.display !== 'none'; }, get may() { return M[0].y; }, get mayPhai() { return M[1].y; }, get dong() { return dong?.tt; }, hop: M[0].hop, M };
