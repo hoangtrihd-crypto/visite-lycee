@@ -26,6 +26,7 @@ export const CHO = { toi: [-172, 890, 40], mc: [-282, 716, 40], doi: [[-236, 548
   manCao: { x: -84, y0: 578, y1: 848, z0: 120, z1: 272 },
   // anh LE (29/12/2026) : ba chỗ khác để chọn. manTren : màn lớn đứng trên bảng « Tiên học lễ » ; manKin : màn choán hết mặt sân khấu, hình ở giữa, hai bên là đèn LED chạy theo nhịp
   manTren: { x: -360, y0: 394, y1: 1104, z0: 400, z1: 799 }, manKin: { x: -345, y0: 548, y1: 973, z0: 56, z1: 295 }, tuong: { x: -342, y0: 396, y1: 1125, z0: 40, z1: 297 },
+  manXa: { x: 9679, y: 1225, z: 7006, rong: 9500, huong: -14, cui: 15 },
   manPhong: { x: -84, y0: 396, y1: 1102, z0: 118, z1: 515 } };   // manPhong : bỏ mái che, màn thật to đứng ở chỗ tấm phông, chân vừa trên đầu nhóm nhảy   // màn chiếu video : rộng bằng tấm phông, chân vừa trên đầu khán giả ngồi
 
 export function initSanKhau(ctx) {
@@ -264,7 +265,7 @@ export function initSanKhau(ctx) {
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (co && !TOA) { TOA = taoDenToa({ scene, H2T }); KH = taoKhoi({ scene, H2T, nhe: MOBILE }); theoMai(); }
     if (TOA) { TOA.kieu = (khach && REG.toa !== 'tat' && CH.trangThai()?.toa) || REG.toa; TOA.image(dt, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); }
-    if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (KH) KH.image(dt, den.nhip, co ? REG.khoi : 'tat', co && REG.khoiPhao, DM.loe, Math.min(k, kDem)); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
+    if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (KH) { const xa = manNay && manNay !== 'troi' && kieuMan() === 'xa'; KH.mong += ((xa ? .12 : 1) - KH.mong) * Math.min(1, dt * 1.5); } if (KH) KH.image(dt, den.nhip, co ? REG.khoi : 'tat', co && REG.khoiPhao, DM.loe, Math.min(k, kDem)); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
   }
   const _co = new THREE.Vector2(), _loe = new THREE.Color(), _tb = new THREE.Color();
   function hoaDem() { if (!DM?.nhom.visible) return; const l = _loe.copy(DM.loe).add(_tb.copy(TOA.tb).multiplyScalar(1.1)), t = DEN.uSkT.value; t.r += l.r * .3; t.g += l.g * .3; t.b += l.b * .3; if (kg) { const u = kg.U.uTroi.value; u.r += l.r * .16; u.g += l.g * .16; u.b += l.b * .16; } }   // pháo nổ thì cả trường hửng sáng theo màu
@@ -397,14 +398,14 @@ export function initSanKhau(ctx) {
   // Ca nhạc : có video của chương trình, hoặc video của loa trường gắn vào màn này (nhac_troi.js), thì ban nhạc ẩn đi ; hết video thì ban nhạc trở lại.
   const coMay = () => ct === 'video' || ct === 'canhac';
   const trenMan = () => !!(khach ? CH.trangThai()?.ml ?? 1 : REG.loaMan);   // ca nhạc : video nằm trên màn sân khấu, hay ở trên trời
-  const KIEU_MAN = { san: 'trên sân khấu', tren: 'lớn, phía trên bảng chữ', kin: 'kín mặt sân khấu', phong: 'to ở chỗ phông, bỏ mái che' };
+  const KIEU_MAN = { san: 'trên sân khấu', tren: 'lớn, phía trên bảng chữ', kin: 'kín mặt sân khấu', phong: 'to ở chỗ phông, bỏ mái che', xa: 'rất to ở xa trên trời, sau pháo hoa' };
   const kieuMan = () => { const v = khach ? CH.trangThai()?.man : REG.man; return coMay() && KIEU_MAN[v] && (ct === 'video' || trenMan()) ? v : 'san'; };   // người xem theo chỗ người mở chọn
   function chonMan() {   // ô chọn chỗ đặt màn hình
     const c = document.createElement('select'); c.id = 'skMan'; c.title = c.ariaLabel = 'Chỗ đặt màn hình'; for (const [v, t] of [...Object.entries(KIEU_MAN), ...(ct === 'canhac' && !CHI ? [['troi', 'trên trời']] : [])]) c.add(new Option('📺 Màn hình: ' + t, v)); c.value = ct === 'canhac' && !REG.loaMan ? 'troi' : kieuMan();
-    c.addEventListener('change', () => { if (ct === 'canhac') REG.loaMan = c.value !== 'troi'; if (c.value !== 'troi') REG.man = c.value; luu(); c.blur(); if (c.value === 'tren' && P.pos[0] > -1000) ctx.indice('Màn hình ở trên cao: lùi ra giữa sân rồi ngẩng lên nhìn nhé.', 5000); }); return c;
+    c.addEventListener('change', () => { if (ct === 'canhac') REG.loaMan = c.value !== 'troi'; if (c.value !== 'troi') REG.man = c.value; luu(); c.blur(); if (/tren|xa/.test(c.value) && P.pos[0] > -1000) ctx.indice('Màn hình ở trên cao: lùi ra giữa sân rồi ngẩng lên nhìn nhé.', 5000); }); return c;
   }
   // chỗ đứng lúc bắt đầu cho thấy trọn màn hình ; màn trên sân khấu thì giữ chỗ cũ
-  const datXem = (...cu) => { const v = kieuMan(), r = () => (khach ? (Math.random() - .5) : 0); if (v === 'tren') dat([-1318 + 60 * r(), 456 + 160 * r(), 53], 17, 17, true); else if (v !== 'san') dat([-900 + 60 * r(), 755 + 20 * r(), 22], 0, v === 'phong' ? 10 : 5, true); else dat(...cu); };
+  const datXem = (...cu) => { const v = kieuMan(), r = () => (khach ? (Math.random() - .5) : 0); if (v === 'tren') dat([-1318 + 60 * r(), 456 + 160 * r(), 53], 17, 17, true); else if (v === 'xa') dat([-1318 + 60 * r(), 456 + 160 * r(), 53], 17, 20, true); else if (v !== 'san') dat([-900 + 60 * r(), 755 + 20 * r(), 22], 0, v === 'phong' ? 10 : 5, true); else dat(...cu); };
   const phimTroi = () => ct === 'canhac' && !!nguon && !trenMan();
   const loaDang = () => { const L = window.__nhac; return L && !L.CFG.tat ? L.hienTai() : null; };   // bài loa trường đang phát
   const loaLenMan = () => ct === 'canhac' && !nguon && trenMan() && loaDang()?.n.l === 'yt' && !window.__nhac.phat?.loi;
@@ -429,7 +430,7 @@ export function initSanKhau(ctx) {
     }
     if (m === 'troi') V.phong.material.uniforms.uVai.value = +!yt?.co;   // file video dùng chung ảnh với tấm phông : để phông trơn
     V.tuong.material.uniforms.uNhip.value = den.nhip % 4000; V.tuong.material.uniforms.uC.value = ct === 'canhac' ? 1 : .0;
-    const km = kieuMan(); if (m === manNay && km === kmNay) return; kmNay = km; const cu = manNay; manNay = m; const co = !!m && m !== 'troi'; V.man.visible = co || km === 'tren' || km === 'phong'; V.tru.visible = km === 'tren'; datMai(km === 'phong'); theoMai(); V.tuong.visible = co && km === 'kin'; for (const o of V.day) o.visible = km === 'san'; { const F = manHien(), G = CHO.man; V.man.scale.set((F.y1 - F.y0) / (G.y1 - G.y0), (F.z1 - F.z0) / (G.z1 - G.z0), 1); V.man.position.copy(H2T(F.x, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2)); gocMan = null; if (yt && m === 'phim') yt.datGoc(gocChieu()); } if (m !== 'troi') V.phong.material.uniforms.uVai.value = +co; $('skBoV')?.style.setProperty('display', m === 'phim' || m === 'troi' ? '' : 'none');
+    const km = kieuMan(); if (m === manNay && km === kmNay) return; kmNay = km; const cu = manNay; manNay = m; const co = !!m && m !== 'troi'; V.man.visible = co || km === 'tren' || km === 'phong'; V.tru.visible = km === 'tren'; datMai(km === 'phong'); theoMai(); V.tuong.visible = co && km === 'kin'; for (const o of V.day) o.visible = km === 'san'; { const F = manHien(), G = CHO.man; V.quayGoc ||= V.man.quaternion.clone(); if (F.truc) { V.man.scale.set(F.rong / (G.y1 - G.y0), F.rong * 9 / 16 / (G.z1 - G.z0), 20); V.man.position.copy(F.truc.T); V.man.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.truc.P, F.truc.L, F.truc.N)); } else { V.man.scale.set((F.y1 - F.y0) / (G.y1 - G.y0), (F.z1 - F.z0) / (G.z1 - G.z0), 1); V.man.quaternion.copy(V.quayGoc); V.man.position.copy(H2T(F.x, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2)); } gocMan = null; if (yt && m === 'phim') yt.datGoc(gocChieu()); } if (m !== 'troi') V.phong.material.uniforms.uVai.value = +co; $('skBoV')?.style.setProperty('display', m === 'phim' || m === 'troi' ? '' : 'none');
     if (yt && cu === 'troi') { yt.datKhuat(false); yt.datCo(960, 540); yt.datGoc(gocChieu()); }
     if (ct === 'canhac' && !khach && !CHI) $('skNoi').textContent = m ? 'Bạn đi lại thoải mái. Đổi bài: bấm 🎬 Chọn video.' : 'Chưa có bài hát. Bấm 🎬 Chọn video để mở nhạc.';
     if (ct === 'canhac') m === 'phim' ? 0 : m === 'loa' ? phong.chu('Loa trường', 'Đang mở video…') : phongMac();
@@ -574,7 +575,11 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
     if (!coMay()) return false; if (khach ? CH.trangThai()?.lap : conTiep()) { if (!khach) { loiLien = 0; if (hang && hang.ds.length > 1) phatMuc((hang.i + 1) % hang.ds.length); else { const m = mayVideo(); m?.tua(0); m?.chay(); } } return false; }
     khan.vo(4); if (ct === 'canhac' && !khach) { const n = nguon; setTimeout(() => { if (ct === 'canhac' && nguon === n) boPhim(); }, 0); } return true;
   }
-  const manHien = () => (kieuMan() === 'tren' ? CHO.manTren : kieuMan() === 'kin' ? CHO.manKin : kieuMan() === 'phong' ? CHO.manPhong : ct === 'canhac' && REG.nhay ? CHO.manCao : CHO.man), gocChieu = () => { const F = manHien(); return [[F.y1, F.z1], [F.y0, F.z1], [F.y1, F.z0]].map(([a, b]) => H2T(F.x - 1, a, b)); };
+  // màn hình ở xa trên trời : tâm (Hammer), rộng, huong = quay sang bên (độ), cui = cúi xuống phía khán giả (độ)
+  function manXa() {
+    const F = CHO.manXa, a = F.huong * RAD, b = F.cui * RAD; F.truc = { T: H2T(F.x, F.y, F.z), P: H2T(Math.sin(a), -Math.cos(a), 0), L: H2T(-Math.cos(a) * Math.sin(b), -Math.sin(a) * Math.sin(b), Math.cos(b)), N: H2T(-Math.cos(a) * Math.cos(b), -Math.sin(a) * Math.cos(b), -Math.sin(b)) }; return F;
+  }
+  const manHien = () => (kieuMan() === 'tren' ? CHO.manTren : kieuMan() === 'kin' ? CHO.manKin : kieuMan() === 'phong' ? CHO.manPhong : kieuMan() === 'xa' ? manXa() : ct === 'canhac' && REG.nhay ? CHO.manCao : CHO.man), gocChieu = () => { const F = manHien(); if (F.truc) { const { T, P: p, L: l } = F.truc, a = F.rong / 2, b = a * 9 / 16, g = (i, j) => T.clone().addScaledVector(p, i * a).addScaledVector(l, j * b); return [g(-1, 1), g(1, 1), g(-1, -1)]; } return [[F.y1, F.z1], [F.y0, F.z1], [F.y1, F.z0]].map(([a, b]) => H2T(F.x - 1, a, b)); };
   const taoManYT = () => { yt ||= taoYT({ camera, canvas: ctx.canvas, goc: gocChieu() }); };
   const veLap = () => { const b = $('skLap'); if (!b) return; b.setAttribute('aria-pressed', REG.lap); b.style.background = REG.lap ? '#b9791c' : ''; b.textContent = REG.lap ? '🔁 Đang lặp' : '🔁 Lặp lại'; };
   function chieuLink(u, chay = true, trongHang = false) {

@@ -32,11 +32,12 @@ export function taoKhoi({ scene, H2T, nhe = false }) {
     // một quả pháo vừa nổ : để lại mấy cụm khói
     no(q) { if (!m.visible && !this.phao) return; if (!this.phao || q.ten === 'phun') return; const n = q.R > 1500 && !nhe ? 3 : 2; for (let j = 0; j < n; j++) { const h = hat(oX * 3.7 + tg), e = hat(oX * 9.1 + tg + 2); xa[oX] = { x: q.x + (h - .5) * q.R * .5, y: q.y + (j - (n - 1) / 2) * q.R * .55, z: q.z + (e - .5) * q.R * .5, R: q.R * (.95 + .5 * h), t: 0, song: 11 + 6 * e, c: new THREE.Color().setHSL(...q.a), h }; oX = (oX + 1) % nX; } },
     phao: false,
+    mong: 1,   // độ đậm của khói pháo hoa : mỏng hẳn khi màn hình ở xa trên trời, để nhìn rõ video (anh LE)
     // muc : 'tat' | 'san' | 'cot' | 'ca' ; loe : ánh pháo đang nổ ; k : độ tối của trời
     image(dt, nhip, muc, phao, loe, k) {
       this.phao = phao; tg += dt; kS += ((muc === 'san' || muc === 'ca' ? 1 : 0) - kS) * Math.min(1, dt * .8); kC = muc === 'cot' || muc === 'ca' ? 1 : 0; const coXa = xa.some(Boolean); m.visible = k > .05 && (kS > .01 || kC > 0 || coXa); if (!m.visible) return;
       for (let i = 0; i < nX; i++) { const p = xa[i]; if (!p) { iC[i * 4 + 3] = 0; continue; } p.t += dt; if (p.t > p.song) { xa[i] = null; iC[i * 4 + 3] = 0; continue; }
-        const u = p.t / p.song, e = 1 - Math.exp(-p.t * 1.1), s = Math.exp(-p.t * .7) * .6, a = Math.min(1, p.t * 1.6) * (1 - u) ** 1.2 * .8 * k; H2T(p.x, p.y + p.t * 85 * gio, p.z - p.t * 26, 0).toArray(iP, i * 4);
+        const u = p.t / p.song, e = 1 - Math.exp(-p.t * 1.1), s = Math.exp(-p.t * .7) * .6, a = Math.min(1, p.t * 1.6) * (1 - u) ** 1.2 * .8 * k * this.mong; H2T(p.x, p.y + p.t * 85 * gio, p.z - p.t * 26, 0).toArray(iP, i * 4);
         ghi(i, iP[i * 4], iP[i * 4 + 1], iP[i * 4 + 2], p.R * (.55 + .6 * e + .5 * u), .29 + p.c.r * s + loe.r * .3, .26 + p.c.g * s + loe.g * .3, .33 + p.c.b * s + loe.b * .3, a, p.h * 6 + p.t * .03, i % 4, -1e5, .8); }
       for (let j = 0; j < nL; j++) {   // khói thấp : trôi chậm từ trong ra mép sân khấu rồi tràn xuống sân
         const i = nX + j, h = hat(j + 1), e = hat(j * 2.3 + 5), u = (tg * (.035 + .02 * e) + h) % 1, x = -105 - u * 330, y = 415 + ((j + .5) / nL) * 690 + 40 * Math.sin(tg * .13 + j), san = x > -345 ? 40 : 22, w = 150 + 80 * e + 60 * u; H2T(x, y, (x > -345 ? 40 : Math.max(22, 40 + (x + 345) * .45)) + 16).toArray(iP, i * 4); v.fromArray(iP, i * 4); den(v, k);
