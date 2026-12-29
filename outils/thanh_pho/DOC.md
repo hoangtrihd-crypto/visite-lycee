@@ -509,3 +509,6 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 ## Mảng tường nổi 3D (đợt 3, 29/12/2026)
 - `v37/cong_trinh/mang_tuong.js` : `mangTuong(C, H, 'tên tờ', loại)` → `N.mang(b, mảng, z0, z1, cột)` chiếu ảnh lên tường có ô cửa lùi, trụ và gờ nhô ; `N.phu` mẩu phẳng ; `lopMai` mái lợp ảnh lặp lại. Tờ ảnh và tọa độ : `to_anh/toa_mang.py` (bac_son, cung_thieu_nhi, thong_nhat), dây leo Tòa nhà xanh : `to_anh/day_leo.py`.
 - Nhà 30, 20, 16 Bắc Sơn trước đây bị dựng hai lần (bac_son.js và hong_quang_4.js) : chỉ còn bản ở bac_son.js.
+
+## Vòng 14 : Quang Trung bắc (Nguyễn Văn Tố → đường sắt)
+197 nhà khối (`quang_trung_bac_nha`, mã `QN_`, phía đông tận cùng `E`) ; bảng nhà ở kho khảo sát `day_mat_tien/quang_trung_bac_tue_tinh/lam_nha_qn.py` (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột : `vong14.py` + `vong14_so_do.json`. Dãy v6 cũ phía bắc ngã tư bị bỏ bằng đa giác 2 của `XOA` trong `nan_pho.py`. ĐOÁN : mặt sau, nhà sau tường cơ quan, cột phía đông, ba vạch sang đường.
