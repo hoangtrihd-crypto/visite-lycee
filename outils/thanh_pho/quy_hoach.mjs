@@ -32,4 +32,6 @@ for (const p of J.pho) {
 { const f = V + '/tp/khoi_do.json', D = JSON.parse(readFileSync(f, 'utf8')), T = JSON.parse(readFileSync(V + '/tp/thanh_pho.json', 'utf8')), LUI = { TGKA5N: 1.6, MMEKVN: 2.4 };
   const tim = o => Array.isArray(o) ? (typeof o.at(-1) === 'string' && LUI[o.at(-1)] ? [o] : o.flatMap(tim)) : o && typeof o === 'object' ? Object.values(o).flatMap(tim) : [];
   for (const [x, y, L, W, a, h, ...r] of tim(T)) { const ma = r.at(-1), c = Math.cos(a), s = Math.sin(a), w = W / 2 - LUI[ma] * M; D.da = D.da.filter(e => e.ma !== 'LUI_' + ma); D.da.push({ p: [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, w], [-L / 2, w]].map(([i, j]) => [i * c - j * s + x, i * s + j * c + y].map(v => Math.round(v * 10) / 10)), h, g: 0, m: 'be', ma: 'LUI_' + ma }); if (!D.bo.includes(ma)) D.bo.push(ma); }
+  // khối thô nhỏ (mái che trên ảnh vệ tinh) đứng giữa hè hoặc lòng đường
+  for (const m of ['H5E7ZP', '4P3NKF', 'A7G26T', 'CG65BG', 'HPWD9J', 'GJDF48', 'X7SQ6V', 'WU7Q59', '9UTS2T', 'C4CYFK', 'US2C6L']) if (!D.bo.includes(m)) D.bo.push(m);
   D.bo.sort(); writeFileSync(f, JSON.stringify(D)); }
