@@ -505,3 +505,7 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ### Tòa hạng hai (29/12/2026)
 `v37/cong_trinh/hang_hai.js` : `nanAnh(C, H, tên, loại)` phủ mẩu cửa ảnh lên mọi ô `H.kinh` của một tòa, tự chọn mẩu có tỉ lệ gần nhất. Tờ ảnh và tọa độ (`const TO`) do `to_anh/toa_hang_hai.py` ghi. Tòa mới : thêm một mục trong `S` rồi gọi `nanAnh` sau `boDo(C)`, `N.dong` sau `C.dong` cuối cùng.
+
+## Mảng tường nổi 3D (đợt 3, 29/12/2026)
+- `v37/cong_trinh/mang_tuong.js` : `mangTuong(C, H, 'tên tờ', loại)` → `N.mang(b, mảng, z0, z1, cột)` chiếu ảnh lên tường có ô cửa lùi, trụ và gờ nhô ; `N.phu` mẩu phẳng ; `lopMai` mái lợp ảnh lặp lại. Tờ ảnh và tọa độ : `to_anh/toa_mang.py` (bac_son, cung_thieu_nhi, thong_nhat), dây leo Tòa nhà xanh : `to_anh/day_leo.py`.
+- Nhà 30, 20, 16 Bắc Sơn trước đây bị dựng hai lần (bac_son.js và hong_quang_4.js) : chỉ còn bản ở bac_son.js.

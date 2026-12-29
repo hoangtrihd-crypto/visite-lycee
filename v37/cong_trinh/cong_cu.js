@@ -26,7 +26,7 @@ export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] })
     const n = Math.max(1, Math.round(w / nhip)), c = w / n; let z = z0;
     tang.forEach(([h, k], f) => {
       const z1 = z + h; b.tangZ = [z, z1];
-      if (k === 'dac') b.tam(0, w, z, z1, 0, m);
+      if (k === 'trong') {} else if (k === 'dac') b.tam(0, w, z, z1, 0, m);
       else if (k === 'dai') { const a = .4, e = w - .4; b.tuong(0, w, z, z1, 0, m, [[a, e, z + 1, z1 - .55]], .16); b.tam(a, e, z + 1, z1 - .55, -.15, ['kinh_o', khungC, kinh]); }
       else if (k === 'cua') { const lo = Array.from({ length: n }, (_, i) => [c * i + c * .22, c * (i + 1) - c * .22, z + (f ? .95 : 1), z1 - .7]); b.tuong(0, w, z, z1, 0, m, lo, .16); for (const [a, e, p, q] of lo) { b.tam(a, e, p, q, -.15, [kCua, khungC, kinh]); b.hop(a - .1, e + .1, p - .1, p, 0, .1, vien, 'b'); b.hop(a - .12, e + .12, q, q + .1, 0, .3, vien, 'b'); } }
       else {   // hành lang
