@@ -1,10 +1,11 @@
 // Trung tâm Văn hóa Xứ Đông (góc Thanh Niên × Tôn Đức Thắng) : nhà vuông bốn khối kính có lam ngang, bốn mái góc và mái vuông xoay 45° ở trên ; vườn phía đông có hai ao, vòi phun ; quảng trường bốn ô đá phía bắc (29/12/2026).
-// Đo : giải máy ảnh từ sáu ảnh Street View (tâm, bốn góc mái, chiều cao), mặt bằng vườn và quảng trường trên ảnh vệ tinh. Đoán : mặt tây, nét chạm trên tấm phù điêu (phượng, sen, sóng vẽ theo dáng), chữ trên cờ phướn.
+// Đo : giải máy ảnh từ sáu ảnh Street View (tâm, bốn góc mái, chiều cao), mặt bằng vườn và quảng trường trên ảnh vệ tinh. Đoán : mặt tây, nét chạm trên tấm phù điêu (ảnh GPT vẽ lại), chữ trên cờ phướn.
 // Khung chung : s về đông, t về bắc, mét, gốc giữa nhà, xoay -21,1° theo phố.
 import { langTru } from '../canh_nong.js';
 import { HE } from '../via_he.js';
 import { boKhoiTho, congCu } from './cong_cu.js';
 import { boDo } from './toa_lon.js';
+import { chieuAnh } from './chieu_anh.js';
 const M = 39.37, PI = Math.PI, C0 = [-7718, -38358], A = -21.1 * PI / 180, U = [Math.cos(A), Math.sin(A)], F = (s, t) => [C0[0] + (U[0] * s - U[1] * t) * M, C0[1] + (U[1] * s + U[0] * t) * M];
 const o4 = (a, c, d, e) => [F(a, d), F(c, d), F(c, e), F(a, e)], R = i => { const v = Math.sin(i * 91.7 + 11.3) * 43758.5453; return v - Math.floor(v); };
 const RT = 33, RG = 37.9, ZG = 20.5, TIP = 45.2, ZT = 26.7, SAN = 1.02;   // nửa cạnh tường kính, nửa cạnh mái dưới, cao mép mái dưới, nửa đường chéo mái trên, cao mép mái trên, cao sàn
@@ -30,6 +31,9 @@ export function dung({ sang, vN, them }) {
   const TR = son('#dcdedd'), TRD = son('#c2c6c6'), DEN = ['d_granit', '#3a3c3f'], DA = ['da', '#cfc9ba'], KE = '#c6ccd0', XANH = '#1f3f70', LAM = son('#4a5968'), HEX = son('#c5cbcd'), KG = ['kinh_o', '#33465a', XANH];
   const thanh = (p, q, w, o, m) => { const x = q[0] - p[0], z = q[1] - p[1], l = Math.hypot(x, z) || 1, a = -z / l * w / 2, c = x / l * w / 2; b.mat([p[0] - a, p[1] - c, o], [q[0] - a, q[1] - c, o], [q[0] + a, q[1] + c, o], [p[0] + a, p[1] + c, o], m); if (x < 0) b.mat([q[0] - a, q[1] - c, o], [p[0] - a, p[1] - c, o], [p[0] + a, p[1] + c, o], [q[0] + a, q[1] + c, o], m); };
   const hai = (q, m, uv) => { b.mat(...q, m, uv); b.mat(q[1], q[0], q[3], q[2], m, uv && [uv[1], uv[0], uv[3], uv[2]]); };
+  // ảnh GPT vẽ lại (outils/thanh_pho/to_anh/xu_dong_hong_quang.py) : kính soi mây, phù điêu, tấm kim loại gầm mái
+  const AC = chieuAnh(C, new URL('./anh/xu_dong.webp', import.meta.url).href, 2008, 1894), KA = [[1, 639, 1, 599], [645, 1283, 1, 599], [1289, 1927, 1, 599]];
+  const gam = (q, n, m = 1) => { const l = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t), p = (x, y) => l(l(q[0], q[1], x), l(q[3], q[2], x), y), e = [0, 1, 2].map(i => q[2][i] - q[0][i]), f = [0, 1, 2].map(i => q[3][i] - q[1][i]); if (e[2] * f[0] - e[0] * f[2] > 0) return gam([q[1], q[0], q[3], q[2]], n, m); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) AC.manh(b, [p(i / n, j / m), p((i + 1) / n, j / m), p((i + 1) / n, (j + 1) / m), p(i / n, (j + 1) / m)], [1, 1335, 1143, 1893]); };
   // lưới lục giác trong ô [s0, s1] × [z0, z1]
   const luc = (s0, s1, z0, z1, o, r = .62, w = .11) => { const dx = r * Math.sqrt(3), tr = (x, z) => x > s0 - .02 && x < s1 + .02 && z > z0 - .02 && z < z1 + .02; for (let j = 0, z = z0; z < z1 + r; j++, z += 1.5 * r) for (let i = -1, x; (x = s0 + (i + (j % 2) * .5) * dx) < s1 + dx; i++) { const P = [[x, z + r], [x + dx / 2, z + r / 2], [x + dx / 2, z - r / 2], [x, z - r]]; for (let k = 0; k < 3; k++) { const [p, q] = [P[k], P[k + 1]]; if (tr(...p) && tr(...q)) { thanh(p[0] < q[0] ? p : q, p[0] < q[0] ? q : p, w, o, HEX); } } } };
   for (let i = 0; i < 4; i++) {
@@ -38,7 +42,7 @@ export function dung({ sang, vN, them }) {
     const doi = z => 33.7 - (z - 1) * 1.5 / 17.3, trong = z => 17 - (z - 1) * 2 / 17.3;
     for (const k of [-1, 1]) {
       const V = (z, m) => k < 0 ? [[-doi(z), z, doi(z)], [-trong(z), z, doi(z)]] : [[trong(z), z, doi(z)], [doi(z), z, doi(z)]], L = z => V(z), kinh = (z0, z1, m, n, h) => b.mat(...L(z0), ...L(z1).reverse(), m, [[0, 0], [n, 0], [n, h], [0, h]]);
-      kinh(1, 18.3, KG, 8, 7); b.hop(k < 0 ? -34 : 16.6, k < 0 ? -16.6 : 34, 0, 1.02, 30, 34, DEN, 'b');
+      AC.manh(b, [...L(1), ...L(18.3).reverse()], KA[(i + (k > 0)) % 3]); b.hop(k < 0 ? -34 : 16.6, k < 0 ? -16.6 : 34, 0, 1.02, 30, 34, DEN, 'b');
       for (let z = 1.5; z < 16.8; z += .56) { const [p, q] = L(z), o = p[2]; b.hop(p[0], q[0], z - .045, z + .045, o + .08, o + .42, LAM, 'b'); } b.nho(() => { for (let j = 0; j <= 7; j++) { const f = z => { const [p, q] = L(z); return p[0] + (q[0] - p[0]) * j / 7; }; b.mat([f(1.2) - .05, 1.2, doi(1.2) + .1], [f(1.2) + .05, 1.2, doi(1.2) + .1], [f(16.9) + .05, 16.9, doi(16.9) + .1], [f(16.9) - .05, 16.9, doi(16.9) + .1], TRD); } });
       { const [p, q] = L(17.4); luc(p[0] + .1, q[0] - .1, 17, 18.2, doi(17.6) + .06, .42, .08); }
       // má trong của khối, viền trắng nghiêng
@@ -48,15 +52,14 @@ export function dung({ sang, vN, them }) {
     }
     // ---- phần giữa
     const zP = 12, sP = 11.9; b.tam(-12.4, 12.4, SAN, 7.6, 26.2, ['cua_kinh', '#c9ccce', '#1d3146'], [[0, 0], [6, 0], [6, 1], [0, 1]]);
-    b.tam(-16.4, 16.4, 7.5, 19, 26.1, KG, [[0, 0], [9, 0], [9, 4], [0, 4]]); b.mat([-16.4, 7.54, 26], [16.4, 7.54, 26], [16.4, 7.54, 33], [-16.4, 7.54, 33], son('#c9cbca')); b.hop(-16, 16, 0, SAN, 25, 34.6, ['da', '#a9a59c'], 'b'); H.bac(-12, 12, 34.6, 6, SAN / 7, .32, ['da', '#b9b2a4']);
+    for (const [j, x] of [-16.4, 0].entries()) AC.manh(b, [[x, 7.5, 26.1], [x + 16.4, 7.5, 26.1], [x + 16.4, 19, 26.1], [x, 19, 26.1]], KA[j]); b.mat([-16.4, 7.54, 26], [16.4, 7.54, 26], [16.4, 7.54, 33], [-16.4, 7.54, 33], son('#c9cbca')); b.hop(-16, 16, 0, SAN, 25, 34.6, ['da', '#a9a59c'], 'b'); H.bac(-12, 12, 34.6, 6, SAN / 7, .32, ['da', '#b9b2a4']);
     for (const s of [-11.4, -5.7, 0, 5.7, 11.4]) { b.hop(s - .48, s + .48, SAN, bn ? zP : 7.4, 32.9, 33.85, DA, 'd'); b.hop(s - .4, s + .4, SAN, 7.4, 28, 28.8, DA, 'd'); }
     if (bn) {
       b.hop(-12.4, 12.4, 7.6, 8.9, 31.5, 32.2, TR, ''); b.tam(-12.4, 12.4, 8.9, zP, 32, KG, [[0, 0], [8, 0], [8, 1.4], [0, 1.4]]); b.nho(() => { for (let s = -12; s < 12.2; s += .7) thanh([s, 8.9], [Math.min(12.4, s + .7), 9.55], .05, 32.6, HEX), thanh([s, 9.55], [Math.min(12.4, s + .7), 8.9], .05, 32.6, HEX); }); b.hop(-12.4, 12.4, 9.5, 9.6, 32.55, 32.65, TR, 'b');
       // tấm phù điêu : nền ô vuông, nét chạm nổi
-      b.hop(-sP, sP, zP, 24, 32.4, 33.9, ['s_nhe', '#dfe3e2'], 'b'); b.nho(() => { for (let x = -sP + .6; x < sP; x += .6) b.hop(x - .035, x + .035, zP + .1, 23.9, 33.9, 33.935, TRD, 'btd'); for (let z = zP + .6; z < 24; z += .6) b.hop(-sP, sP, z - .035, z + .035, 33.9, 33.935, TRD, 'blr'); });
-      phu(i === 2);
+      b.hop(-sP, sP, zP, 24, 32.4, 33.9, ['s_nhe', '#dfe3e2'], 'b'); AC.manh(b, [[-sP, zP, 33.93], [sP, zP, 33.93], [sP, 24, 33.93], [-sP, 24, 33.93]], i ? [1199, 1, 605, 1137] : [1, 1199, 605, 1137]);
     } else {
-      const s0 = -13.6, s1 = 13.6, z0 = 8.6, z1 = 19.4, o = 33.2; b.hop(s0, s1, z0, z1, o - 1, o, ['kinh_o', '#33465a', XANH], 'bf'); b.tam(s0, s1, z0, z1, o, KG, [[0, 0], [9, 0], [9, 4], [0, 4]]);
+      const s0 = -13.6, s1 = 13.6, z0 = 8.6, z1 = 19.4, o = 33.2; b.hop(s0, s1, z0, z1, o - 1, o, ['kinh_o', '#33465a', XANH], 'bf'); for (let j = 0; j < 2; j++) AC.manh(b, [[j ? 0 : s0, z0, o], [j ? s1 : 0, z0, o], [j ? s1 : 0, z1, o], [j ? 0 : s0, z1, o]], KA[(i + j) % 3]);
       const h = z1 - z0, dx = h / Math.sqrt(3); for (let j = -3; j < 14; j++) for (const g of [-1, 1]) { const x0 = s0 + j * 2.4, p = [g > 0 ? x0 : x0 + dx, z0], q = [g > 0 ? x0 + dx : x0, z1], f = x => p[1] + (x - p[0]) / (q[0] - p[0]) * h, a = Math.max(s0, Math.min(p[0], q[0])), e = Math.min(s1, Math.max(p[0], q[0])); if (e > a + .1) thanh([a, f(a)], [e, f(e)], .12, o + .07 + (g + 1) * .01, HEX); } for (let z = z0 + 1.35; z < z1; z += 2.7) thanh([s0, z], [s1, z], .1, o + .06, HEX);
       b.hop(s0, s1, z1, z1 + .3, o - 1, o + .25, TR, ''); for (let j = -5; j <= 5; j++) { const x = j * 2.7; b.hop(x - .03, x + .03, 8.5, 10.9, 36.6, 36.66, son('#cfcfcf'), 'd'); b.mat([x + .03, 9.9, 36.63], [x + 1.15, 9.8, 36.75], [x + 1.15, 10.6, 36.8], [x + .03, 10.8, 36.63], son('#c8241f')); b.mat([x + 1.15, 9.8, 36.74], [x + .03, 9.9, 36.62], [x + .03, 10.8, 36.62], [x + 1.15, 10.6, 36.79], son('#b01d1a')); }
     }
@@ -68,7 +71,7 @@ export function dung({ sang, vN, them }) {
         b.mat(f(a, r, zD), f(r, r, zD), f(r, r, T), f(a, r, T), E); };
       mep((s, o, z) => dinh(s, o, z)); b.mat(dinh(r, r, zD), dinh(r, a, zD), dinh(r, a, T), dinh(r, r, T), E);
       b.mat(dinh(a, r, T), dinh(r, r, T), dinh(r, a, T), dinh(a, a, T), ['s_nhe', '#d9d2c2'], [[0, 0], [8, 0], [8, 8], [0, 8]]);
-      hai([dinh(a, r, zD), dinh(r, r, zD), dinh(32.2, 32.2, zC), dinh(a, 32.2, zC)], son('#c9cccc')); hai([dinh(r, r, zD), dinh(r, a, zD), dinh(32.2, a, zC), dinh(32.2, 32.2, zC)], son('#bfc3c4'));
+      gam([dinh(a, r, zD), dinh(r, r, zD), dinh(32.2, 32.2, zC), dinh(a, 32.2, zC)], 2); gam([dinh(r, r, zD), dinh(r, a, zD), dinh(32.2, a, zC), dinh(32.2, 32.2, zC)], 2);
       hai([dinh(a - 2.6, r - .6, ZG - 2.6), dinh(a, r, zD), dinh(a, r, T), dinh(a - 2.6, r - .6, ZG - 2.2)], E); hai([dinh(a - 2.6, 26, ZG - 2.2), dinh(a - 2.6, r - .6, ZG - 2.2), dinh(a, r, T), dinh(a, 26, T)], E); hai([dinh(a - 2.6, 26, ZG - 2.6), dinh(a - 2.6, r - .6, ZG - 2.6), dinh(a, r, zD), dinh(a, 26, zD)], son('#c9cccc'));
       hai([dinh(r - .6, a - 2.6, ZG - 2.6), dinh(r, a, zD), dinh(r, a, T), dinh(r - .6, a - 2.6, ZG - 2.2)], E); hai([dinh(26, a - 2.6, ZG - 2.2), dinh(r - .6, a - 2.6, ZG - 2.2), dinh(r, a, T), dinh(26, a, T)], E); hai([dinh(26, a - 2.6, ZG - 2.6), dinh(r - .6, a - 2.6, ZG - 2.6), dinh(r, a, zD), dinh(26, a, zD)], son('#c9cccc'));
       // giếng trời : kính sẫm, khung trắng ô chéo
@@ -76,25 +79,13 @@ export function dung({ sang, vN, them }) {
       for (let j = 0; j <= n; j++) { nep(p, p + j * c, q, p + j * c); nep(p + j * c, p, p + j * c, q); } for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) (x + y) % 2 ? nep(p + x * c, p + y * c, p + x * c + c, p + y * c + c) : nep(p + x * c + c, p + y * c, p + x * c, p + y * c + c); }
     C.dong('Xứ Đông, mặt ' + 'bắc,đông,nam,tây'.split(',')[i]);
   }
-  // nét chạm : đường cong nổi, tọa độ 0-24 × 0-12 trên tấm
-  function phu(lat) {
-    const N = [], cong = (P, w = .12) => { const o = []; for (let i = 0; i + 1 < P.length; i++) { const [a, p, q, c] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; for (let t = 0; t < 1; t += .25) o.push([0, 1].map(k => .5 * (2 * p[k] + (q[k] - a[k]) * t + (2 * a[k] - 5 * p[k] + 4 * q[k] - c[k]) * t * t + (3 * p[k] - a[k] - 3 * q[k] + c[k]) * t * t * t))); } o.push(P.at(-1)); N.push([o, w]); };
-    for (let j = 0; j < 6; j++) cong([[15.2 + j * .3, 11.8 - j * .1], [17.4 + j * .5, 9.6 - j * .8], [20 + j * .3, 9.4 - j * 1.15], [22, 8 - j * 1.2], [23.9, 8.6 - j * 1.3]], .15);   // sóng, mây bên phải
-    for (let j = 0; j < 4; j++) cong([[16 + j * .4, 1 + j * .5], [18, 2.2 + j * .45], [20.4, 1.2 + j * .6], [23.9, 2 + j * .55]]);
-    cong([[13.6, 7.6], [14.2, 8.9], [14.9, 9.4], [15.5, 9], [15.1, 8.5], [14.6, 7.6], [14.8, 6.2], [14.2, 5], [13.2, 4.6], [12.8, 5.6], [13.2, 6.8], [13.6, 7.6]], .17); cong([[15.4, 9.1], [16.2, 9], [15.4, 8.7]]);   // phượng : mình, đầu
-    for (let j = 0; j < 6; j++) { cong([[13.4, 7.2 - j * .22], [12 - j * .2, 9.4 - j * .5], [10.4 - j * .25, 11 - j * .75], [9.2 - j * .1, 11.4 - j * 1]], .13); cong([[14.8, 7 - j * .2], [16 + j * .1, 7.8 - j * .3], [17.4, 8 - j * .55], [18.4 - j * .1, 7.4 - j * .62]], .13); }   // hai cánh
-    for (let j = 0; j < 5; j++) cong([[13 - j * .1, 4.8], [11.6 - j * .3, 3.4 + j * .1], [9.6 - j * .4, 3.2 + j * .35], [7.4 - j * .3, 2 + j * .6], [5.6, 2.3 + j * .72]], .13);   // đuôi
-    for (const [x, y, k] of [[3, 3, 1.5], [6.4, 7.6, 1.15], [2.2, 8.6, 1], [20.6, 4.6, .8]]) { for (const g of [-1, -.55, 0, .55, 1]) cong([[x, y - .7 * k], [x + g * 1.5 * k - .35 * k, y + .3 * k], [x + g * 1.7 * k, y + (1.4 - Math.abs(g) * .7) * k], [x + g * 1.5 * k + .35 * k, y + .3 * k], [x, y - .7 * k]], .11); cong([[x - 1.8 * k, y - .5 * k], [x, y - 1 * k], [x + 1.8 * k, y - .5 * k]]); }   // sen
-    for (let j = 0; j < 8; j++) cong([[.1, .5 + j * .28], [1.6, 1 + j * .3], [3.4, .4 + j * .26], [5.4, .9 + j * .2], [7.6, .4 + j * .24], [10, .8 + j * .14], [12.4, .4 + j * .16]], .09); for (let j = 0; j < 4; j++) cong([[.1, 10 + j * .5], [2.6, 11 + j * .2], [5, 10 + j * .45], [8, 10.8 + j * .3]], .1);
-    const X = x => (lat ? 24 - x : x) * 23.6 / 24 - 11.8, Z = z => 12.1 + z * 11.8 / 12; for (const [o, w] of N) for (let i = 0; i + 1 < o.length; i++) { let p = [X(o[i][0]), Z(o[i][1])], q = [X(o[i + 1][0]), Z(o[i + 1][1])]; if (p[0] > q[0]) [p, q] = [q, p]; thanh([p[0], p[1] - .05], [q[0], q[1] - .05], w + .06, 33.95, son('#7d8486')); thanh(p, q, w, 33.98, son('#eef0ee')); }
-  }
   // ---- lõi nhà và mái trên
   mo(); bang(); { const p = (s, t, z) => [s, z, -t], RO = ['bt_loang', '#b5b3aa'], K = 26; b.tangZ = [ZG, ZT + 4];
     b.mat(p(-K, -K, 19.2), p(K, -K, 19.2), p(K, K, 19.2), p(-K, K, 19.2), RO, [[0, 0], [16, 0], [16, 16], [0, 16]]); b.hop(-16, 16, 19, 24.4, -16, 16, ['kinh_o', '#c9cdd0', '#26384c'], 'td'); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8; D.tien(Math.cos(a) * 21.5, Math.sin(a) * 21.5, 19.2, [[.45, 0], [.45, 5.4]], TR, 10); }
     const v = (r, i) => [[0, r], [r, 0], [0, -r], [-r, 0]][(i + 4) % 4], VO = ['s_nhe', '#c7cbca'], R1 = TIP, R2 = TIP - 11.3;
     for (let i = 0; i < 4; i++) { const [a, c] = [v(R1, i), v(R1, i + 1)], [d, e] = [v(R2, i), v(R2, i + 1)], [g, h] = [v(24, i), v(24, i + 1)], [x, y] = [v(R1 - .9, i), v(R1 - .9, i + 1)];
       hai([p(...a, ZT - 1.15), p(...c, ZT - 1.15), p(...c, ZT), p(...a, ZT)], ['s_nhe', '#c3c8c8'], [[0, 0], [16, 0], [16, 1], [0, 1]]); b.nho(() => { for (let j = 1; j < 26; j++) { const t = j / 26, q = z => p((a[0] + (c[0] - a[0]) * t) * 1.0005, (a[1] + (c[1] - a[1]) * t) * 1.0005, z), k = (c[0] - a[0]) / 64 * .05, l = (c[1] - a[1]) / 64 * .05, f = (z, m) => { const w = q(z); return [w[0] + k * m, w[1], w[2] - l * m]; }; hai([f(ZT - 1.15, -1), f(ZT - 1.15, 1), f(ZT, 1), f(ZT, -1)], son('#878d8e')); } });
-      hai([p(...a, ZT - 1.15), p(...c, ZT - 1.15), p(...h, 24), p(...g, 24)], son(i % 2 ? '#b4b8b8' : '#aeb3b4')); b.mat(p(...a, ZT), p(...c, ZT), p(...e, ZT + .02), p(...d, ZT + .02), VO, [[0, 0], [10, 0], [8, 1.6], [2, 1.6]]); b.mat(p(...c, ZT), p(...a, ZT), p(...d, ZT + .02), p(...e, ZT + .02), VO, [[10, 0], [0, 0], [2, 1.6], [8, 1.6]]);
+      gam([p(...a, ZT - 1.15), p(...c, ZT - 1.15), p(...h, 24), p(...g, 24)], 5, 2); b.mat(p(...a, ZT), p(...c, ZT), p(...e, ZT + .02), p(...d, ZT + .02), VO, [[0, 0], [10, 0], [8, 1.6], [2, 1.6]]); b.mat(p(...c, ZT), p(...a, ZT), p(...d, ZT + .02), p(...e, ZT + .02), VO, [[10, 0], [0, 0], [2, 1.6], [8, 1.6]]);
       b.nho(() => { for (let j = 1; j < 26; j++) { const t = j / 26, u = Math.max(0, 1 - Math.min(t, 1 - t) * 4) * 0, q = (r1, z) => { const [m, n] = [v(r1, i), v(r1, i + 1)]; return [m[0] + (n[0] - m[0]) * t, m[1] + (n[1] - m[1]) * t]; }, A1 = q(R1), B1 = q(R2), w = .04; hai([p(A1[0] - w, A1[1], ZT + .03), p(A1[0] + w, A1[1], ZT + .03), p(B1[0] + w, B1[1], ZT + .05), p(B1[0] - w, B1[1], ZT + .05)], son('#8e9493')); } }); }
     // mái hoa tám cánh : chữ thập ±11 × ±22,9, sống giữa mỗi cánh, núm tròn
     const RB = 6.2, zB = ZT + 2.7, tr = (a, r, z) => p(Math.cos(a) * r, Math.sin(a) * r, z); b.mat(p(-R2, 0, ZT - .5), p(0, -R2, ZT - .5), p(R2, 0, ZT - .5), p(0, R2, ZT - .5), son('#22303a')); b.mat(p(0, -R2, ZT - .5), p(-R2, 0, ZT - .5), p(0, R2, ZT - .5), p(R2, 0, ZT - .5), son('#22303a'));
@@ -134,5 +125,5 @@ export function dung({ sang, vN, them }) {
     for (const [a, e] of RX) for (const [c, d] of RY) { nen([[a, c], [e, c], [e, d], [a, d]], .045, TOI, 3); const n = 6, m = 5, w = (e - a - 1) / n, h = (d - c - 1) / m; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = a + 1 + i * w, y = c + 1 + j * h, g = R(i * 7 + j * 13 + a); nen([[x, y], [x + w - 1, y], [x + w - 1, y + h - 1], [x, y + h - 1]], .06, ['da', g > .66 ? '#96a29b' : g > .33 ? '#8d9993' : '#889590'], 3); } }
     for (let i = 0; i < 6; i++) for (const [a, e] of RX) { const x = a + 9.5 * i + .4; nen([[x, 121.5], [x + .7, 121.5], [x + .7, 128.6], [x, 128.6]], .06, TOI); nen([[x, 131], [x + .7, 131], [x + .7, 135.4], [x, 135.4]], .06, TOI); } for (const [c, d] of RY) for (let j = 1; j < 5; j++) { const y = c + j * 9.6; nen([[13, y], [18, y], [18, y + .7], [13, y + .7]], .06, TOI); nen([[19.6, y], [27, y], [27, y + .7], [19.6, y + .7]], .06, TOI); }
     const [x, y] = [20.5, 128]; vanh(x, y, 11.8, 13, 0, 360, .075, TOI, 40); nen(cung(x, y, 11.8, 0, 351, 39), .07, ['da', '#a19a93'], 3); for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI, q = [x + Math.cos(a) * 7, y + Math.sin(a) * 7]; nen(cung(...q, 3.3, 0, 340, 17), .085, D0); } nen(cung(x, y, 3.4, 0, 345, 23), .09, TOI); nen(cung(x, y, 2.7, 0, 345, 23), .095, D0); }
-  C.dong('Xứ Đông, quảng trường'); return C.chu;
+  C.dong('Xứ Đông, quảng trường'); AC.dong('Xứ Đông, ảnh'); return C.chu;
 }
