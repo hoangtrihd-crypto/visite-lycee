@@ -192,7 +192,7 @@ export function initTruong(ctx) {
     const q = u.searchParams;
     if (o.k === 'gap') q.set('gap', moi);
     else if (o.k === 'anh') q.set('anh', o.anh);   // anh_chung.js : moLinkAnh
-    else if (o.k === 'ca') { q.set('ca', o.ca); q.set('tu', moi); if (o.lap) q.set('lap', '1'); if (o.nhip) q.set('nhip', o.nhip); }   // san_khau.js : moLinkCa
+    else if (o.k === 'ca') { q.set('ca', o.ca); if (o.chi) q.set('chi', '1'); else q.set('tu', moi); if (o.lap || o.chi) q.set('lap', '1'); if (o.nhip) q.set('nhip', o.nhip); }   // san_khau.js : moLinkCa
     else if (o.k === 'moi') { q.set('moi', o.jeu); q.set('tu', moi); }
     else { q.set('vao', o.k + ':' + o.id); q.set('j', o.jeu); q.set('tu', o.tu || moi); }
     if (!/^(ca|anh)$/.test(o.k) || !/^Khách \d+$/.test(MU.nom)) q.set('ten', MU.nom);
@@ -202,7 +202,7 @@ export function initTruong(ctx) {
   function decrire(o) {
     const j = JEUX[o.jeu];
     if (o.k === 'anh') return { titre: '📸 Gửi link ảnh kỉ niệm', note: `Ảnh « ${o.bai} ». Ai mở link này là thấy bức ảnh với đủ mọi người đến lúc đó, tải ảnh về được, và có thể đứng vào ảnh.`, court: `📸 ${MU.nom} mời bạn xem ảnh « ${o.bai} » ở sân trường` };
-    if (o.k === 'ca') return { titre: '🎵 Chia sẻ đêm ca nhạc', note: `${o.bai ? `Bài: « ${o.bai} ». ` : ''}Ai mở link này, bấm « Vào nghe » là vào thẳng đêm ca nhạc và nghe bài này, không cần ghi tên.`, court: `🎵 ${MU.nom} mời bạn nghe${o.bai ? ` « ${o.bai} »` : ' nhạc'} ở sân trường` };
+    if (o.k === 'ca') return { titre: '🎵 Chia sẻ đêm ca nhạc', note: o.chi ? `${o.bai ? `Bài: « ${o.bai} », tự lặp lại. ` : ''}Ai mở link này là vào thẳng đêm ca nhạc, chỉ xem và nghe: không có menu, tin nhắn hay game.` : `${o.bai ? `Bài: « ${o.bai} ». ` : ''}Ai mở link này, bấm « Vào nghe » là vào thẳng đêm ca nhạc và nghe bài này, không cần ghi tên.`, court: `🎵 ${MU.nom} mời bạn nghe${o.bai ? ` « ${o.bai} »` : ' nhạc'} ở sân trường` };
     if (o.k === 'gap') return { titre: '📍 Mời bạn vào trường', note: 'Ai mở link này sẽ xuất hiện ngay cạnh bạn trong trường.', court: `📍 ${MU.nom} mời bạn vào trường, đến chỗ bạn ấy đang đứng` };
     if (o.k === 'moi') return { titre: `${j.ic} Rủ bạn chơi ${j.nom.toLowerCase()}`, note: `Ai mở link này, ghi tên rồi vào trường là ${j.nom.toLowerCase()} bắt đầu luôn giữa hai người (nếu lúc đó bạn đang rảnh).`, court: `${j.ic} ${MU.nom} rủ chơi ${j.nom.toLowerCase()}` };
     return { titre: `${j.ic} Mời vào ${j.nom.toLowerCase()} đang chơi`, note: o.k === 'san' ? 'Ai mở link này sẽ vào thẳng sân đá cầu này.' : 'Ai mở link này sẽ đến bàn cờ này và xin đánh cùng.', court: `${j.ic} Mời vào ${j.nom.toLowerCase()} đang chơi` };
@@ -210,7 +210,7 @@ export function initTruong(ctx) {
   let partageCourant = null;
   function partager(o) {
     if (!R || !moi) { indice('Chưa kết nối mạng chơi chung, chờ một chút…'); return; }
-    o = { ...o, tu: o.tu || moi };
+    o = { ...o, tu: o.tu || moi }; if (o.k === 'ca') o.chi = $('csChi').checked; $('csChiO').style.display = o.k === 'ca' ? 'flex' : 'none';
     const url = urlLien(o), d = decrire(o);
     partageCourant = { o, url, d };
     document.querySelector('#chiaSe h2').textContent = d.titre; $('csNote').textContent = d.note; $('csLien').value = url;
@@ -219,6 +219,8 @@ export function initTruong(ctx) {
     for (const id of ['sanh', 'gameBox']) if (visible(id)) closeModal(id);
     openModal('chiaSe');
   }
+  $('csChi').checked = localStorage.getItem('lycee-cschi') !== '0';
+  $('csChi').addEventListener('change', e => { try { localStorage.setItem('lycee-cschi', e.target.checked ? '1' : '0'); } catch {} if (partageCourant?.o.k === 'ca') partager(partageCourant.o); });
   $('csChep').addEventListener('click', async () => {
     const u = $('csLien').value;
     try { await navigator.clipboard.writeText(u); } catch { $('csLien').select(); document.execCommand?.('copy'); }
@@ -263,6 +265,7 @@ export function initTruong(ctx) {
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin || !/\/v\d+\/$/.test(u.pathname) || !(u.searchParams.get('ca') || u.searchParams.get('anh'))) return; e.preventDefault(); fermerTC(); if (u.searchParams.get('anh')) window.__game?.SK?.AC.moLinkAnh(u.searchParams.get('anh')); else window.__game?.SK?.moLinkCa(caTu(u.searchParams)); });
   function traiterLienArrivee() {
     if (params.get('anh')) { const u = new URL(location.href); for (const k of ['anh', 'tu', 'ten']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.AC.moLinkAnh(params.get('anh')); return; }
+    if (window.__chi) { window.__game?.SK?.moLinkCa(caTu(params)); return; }   // giữ nguyên địa chỉ : tải lại trang vẫn chỉ xem ca nhạc
     if (params.get('ca')) { const o = caTu(params), u = new URL(location.href); for (const k of ['ca', 'tu', 'ten', 'lap', 'nhip']) u.searchParams.delete(k); history.replaceState(null, '', u.href); window.__game?.SK?.moLinkCa(o); return; }
     const tu = params.get('tu'), m = params.get('moi'), v = params.get('vao');
     let c = null;

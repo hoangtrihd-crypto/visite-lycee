@@ -23,7 +23,7 @@ export function initMulti(ctx) {
   const { THREE, scene, camera, canvas, UNITE, H2T, P, EXT, EYE, construire, lireConfig } = ctx;
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const mode = params.get('reseau') === 'local' ? 'local' : 'firebase';
+  const mode = params.get('reseau') === 'local' || window.__chi ? 'local' : 'firebase';
   let R = null, moiUid = null;
   // v17 : hồ sơ (tên, lớp, khóa) nhập ở cửa sổ vào trường (index.html, window.hoSo)
   const hoSo = () => window.hoSo?.lire() || {};
