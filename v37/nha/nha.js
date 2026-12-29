@@ -642,6 +642,16 @@ const THEM = {
     const f = ['son', k], o = t.ra - .1; for (const y of [z + .03, z + .55]) { b.hop(a + .1, e - .1, y, y + .025, o - .025, o, f, ''); for (const x of [a + .1, e - .125]) b.hop(x, x + .025, y, y + .025, 0, o, f, 'b'); } for (let i = 0; i <= 5; i++) { const x = a + .1 + (e - a - .225) * i / 5; b.hop(x, x + .02, z + .03, z + .55, o - .022, o - .002, f, 'td'); } },
 };
 
+// chống nóng trên mái bằng : khung mái tôn lùi sau mặt tiền, bồn nước inox ; tỉ lệ màu theo ảnh chụp trung tâm Hải Dương từ trên cao (LE, 29/12/2026), nhà nào có là đoán
+function chongNong(b, w, Z, d, diem, lui) {
+  const h = b.hat || 7, r = n => (Math.sin((h + 5) * 12.9898 * n) * 43758.5453 % 1 + 1) % 1, toi = b.toi; b.toi = null; let z = Z;
+  if (r(1) < .68) {
+    const m = ['ton', r(2) < .55 ? ['#b4443c', '#c4524a', '#a83c34'][h % 3] : r(2) < .78 ? ['#4c8474', '#3f766c'][h % 2] : r(2) < .88 ? '#4c7ca4' : '#8c9294'], o0 = lui + r(3) * d * .3, o1 = d - .3, z0 = Z + 2.2, z1 = z0 + .5, P = (o, i, y) => { const q = diem(o, y, i); q[0] += i ? -.12 : .12; return q; }, L = [[0, 0], [w, 0], [w, o1 - o0], [0, o1 - o0]];
+    if (o1 - o0 > 2) { z = z0; b.mat(P(o0, 0, z0), P(o0, 1, z0), P(o1, 1, z1), P(o1, 0, z1), m, L); b.mat(P(o1, 0, z1 - .03), P(o1, 1, z1 - .03), P(o0, 1, z0 - .03), P(o0, 0, z0 - .03), m, L, .6); for (const o of [o0 + .15, o1 - .15]) for (const i of [0, 1]) { const [s, , t] = P(o, i, 0), e = i ? -.09 : .09; b.hop(Math.min(s + e / 3, s + e), Math.max(s + e / 3, s + e), Z, z0 + (o - o0) / (o1 - o0) * .5, t - .03, t + .03, ['son', '#7c8284'], 'td'); } }
+  }
+  if (r(4) < .5) { const [s, , t] = diem(d * .72, 0, 0), x = s + .5 + r(5) * Math.max(0, w - 2.4), y = z > Z ? z + .5 : Z + 1.1, I = ['son', h % 3 ? '#cfd6d8' : '#dfe3e4']; for (const e of [.1, 1.2]) b.hop(x + e, x + e + .08, Z, y, t - .3, t + .3, ['son', '#8a8e8c'], 'td'); const n = 6, g = i => { const a = i / n * Math.PI * 2; return [y + .48 + Math.sin(a) * .46, t + Math.cos(a) * .46]; }; for (let i = 0; i < n; i++) { const [p, q] = g(i), [u, v] = g(i + 1); b.mat([x, p, q], [x + 1.4, p, q], [x + 1.4, u, v], [x, u, v], I); } }
+  b.toi = toi;
+}
 // ---- mái ; cat(o) = [s trái, s phải] của thân nhà ở độ sâu o
 function mai(b, N, w, Z, sau, truoc, cat, tren) {
   const M = N.mai || {}, k = M.k || 'bang', m = M.m || '#9a9a94', ra = M.ra || 0, ma = N.mau, vm = M.vien || (typeof M.chan === 'string' ? M.chan : dam(ma, .93)), t0 = truoc, d = Math.max(1, sau + t0), S = o => cat(t0 - o), diem = (o, z, ben) => [S(o)[ben], z, t0 - o];
@@ -688,6 +698,7 @@ function mai(b, N, w, Z, sau, truoc, cat, tren) {
     if (k === 'gian' && CL.bat()) CL.gian(b, w, Z, t0); if (k === 'gian') { for (const s of [.2, w - .2]) for (const o of [t0 - .2, t0 - 2.4]) b.hop(s - .05, s + .05, Z, Z + 2.3, o - .05, o + .05, ['go', '#8a7a62'], 'td'); for (let o = t0 - .1; o > t0 - 2.6; o -= .4) b.hop(0, w, Z + 2.3, Z + 2.38, o - .04, o + .04, ['go', '#8a7a62'], ''); b.mat([0, Z + 2.45, t0 + .2], [w, Z + 2.5, t0 + .2], [w, Z + 2.5, t0 - 2.6], [0, Z + 2.45, t0 - 2.6], ['la', '#4c8a3a'], [[0, 0], [2, 0], [2, 1.5], [0, 1.5]]); b.tam(0, w, Z + 1.9, Z + 2.6, t0 + .2, ['la_hoa', '#4c8a3a', '#d2307c'], [[0, 0], [3, 0], [3, 1], [0, 1]]); }
     if (M.luoi) b.tam(.05, w - .05, zr, Z + 2.4, t0 - .05, ['luoi', M.luoi]); if (M.cay) cayBanCong(b, M.cay, [[.1, t0], [.1, t0], [w - .1, t0], [w - .1, t0]], Z, zr); return Z + (M.ton ? 3 : 1);
   }
+  if (k === 'bang' && !M.cay && !b.cong && d > 5 && w > 2.4) chongNong(b, w, Z, d, diem, M.anh?.noc ? 3 : 1.6);
   chanMai(M.bien ? 1.2 : M.cao ?? .7); quanh(Math.min(.45, M.cao ?? 1)); if (M.cay) cayBanCong(b, M.cay, [[.1, t0], [.1, t0], [w - .1, t0], [w - .1, t0]], Z, Z + .7); if (M.lc) { b.hop(0, w, Z + .7, Z + .74, t0 - .1, t0, ['son', vm], ''); } return Z + .76;
 }
 

@@ -454,3 +454,10 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 ## Chương Dương, phía không có hồ (`vong10.py`, `v37/cong_trinh/chuong_duong.js`)
 
 `vong10_so_do.json` : lòng đường ven hồ từ Thống Nhất đến cầu (thêm 180 m trước đây map không có), hè, cỏ, bụi xén, cau vua, đại lộ Tôn Đức Thắng hai dải giữa. Module dựng nhà thi đấu và tháp đĩa, sân pickleball, Thư viện tỉnh, đình tròn, Báo và Đài phát thanh truyền hình, nhà bê tông và tháp ăng ten, đài liệt sĩ, THPT Hồng Quang. Toạ độ giao tia từ 25 điểm chụp ; mặt sau các nhà là đoán. Khối thô trong vùng `DAT` bị bỏ.
+
+## Nhà trong lòng ô phố và ảnh chụp từ trên cao (29/12/2026)
+- `loi_pho.py` : chân nhà Overture chưa có trong map → `v37/tp/loi_pho.bin`. **Chạy lại sau mỗi lần `chay.sh`** (`python3 outils/thanh_pho/loi_pho.py . v37/tp`), để nhà trong xóm tránh nhà mới.
+- `v37/loi_pho.js` : dựng từng ô 312 m khi người chơi tới gần, gồm cả khối thô của `J.cells` (khối trơn chỉ còn để nhìn xa). Vị trí, chiều cao từ dữ liệu ; màu, mái, bồn nước là đoán theo tỉ lệ trên ảnh.
+- `nha.js` `chongNong` : khung mái tôn, bồn nước trên mái bằng của nhà mặt phố (đoán).
+- `cong_trinh/hong_quang_3.js` : khu cơ quan sau bảo tàng, dãy sau trường Trần Phú. `doc_lap.js` : tháp Bưu điện tròn hai đầu, nhà mái xanh và mái vòm đỏ sau lưng.
+- So với ảnh trên cao : giải góc máy bằng vài điểm đã biết, rồi render cùng góc ; sai vài mét, nhà cao sai tới 14 m theo hướng nhìn, nên chỉ dùng để đối chiếu hình dáng, không để đo.

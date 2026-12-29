@@ -11,7 +11,7 @@ const M = 39.37;
 const NHA = {
   bd: [[7960, 23.5], [8625, 23.5], 14, 12.2],
   tu: [[9470, 31], [10785, 31], 17, 15.6], kem: [[8650, 26], [9365, 26], 17, 17], vt: [[21240, 30], [22010, 30], 9, 14.4],
-  bx: [[25880, 33], [27330, 33], 11.5, 7.4], tpA: [[16355, 21.5], [16660, 21.5], 30, 10], tpB: [[16700, 23.5], [17115, 23.5], 38, 10.6], tpC: [[18505, 21.5], [18845, 21.5], 19, 10.6],
+  bx: [[25880, 33], [27330, 33], 11.5, 7.4], tpA: [[16355, 21.5], [16660, 21.5], 30, 10], tpB: [[16700, 23.5], [17115, 23.5], 38, 10.6], tpC: [[18505, 21.5], [18845, 21.5], 22, 7.4],
   ks: [[6845, -14.9], [6005, -14.9], 8.5, 8.2], vk: [[14700, -32.2], [13630, -32.2], 7, 8.8], tr: [[15090, -16.8], [14650, -16.8], 21.5, 10.4],
   bg: [[13529, -20.4], [13390, -20.4], 5.6, 3.3], bp: [[13142, -15.6], [13062, -15.6], 4.6, 3],
 };
@@ -222,12 +222,12 @@ export function dung({ sang, vN, them }) {
   // ================ trường THCS Trần Phú : ba dãy đầu hồi ra phố, cổng khung nâu, tường tên đỏ
   mo();
   { const KE = ['s_mua', '#ece2bc'], VA = ['s_mua', '#ecc668'], VI = son('#e2d6a4'), q = { nhip: 3.6, khungC: '#7a5a3a', kinh: '#4a5452', lc: 'sat_hoa', mLc: son('#d8c890') };
-    const day = (k, m, hanh, mai, mm) => { const [A, B, sau] = NHA[k], w = khung(A, B); hop4(w, sau, (i, l) => mat(l, [[3.5, i === hanh ? 'hanh' : i % 2 ? 'cua' : 'dac'], [3.4, i === hanh ? 'hanh' : i % 2 ? 'cua' : 'dac'], [3.4, i === hanh ? 'hanh' : i % 2 ? 'cua' : 'dac']], { ...q, m, vien: VI, mLc: m })); return [w, sau, mai, mm]; };
+    const day = (k, m, hanh, mai, mm) => { const [A, B, sau] = NHA[k], w = khung(A, B); hop4(w, sau, (i, l) => mat(l, [[3.5, i === hanh ? 'hanh' : i % 2 ? 'cua' : 'dac'], [3.4, i === hanh ? 'hanh' : i % 2 ? 'cua' : 'dac'], ...(k === 'tpC' ? [] : [[3.4, i === hanh ? 'hanh' : i % 2 ? 'cua' : 'dac']])], { ...q, m, vien: VI, mLc: m })); return [w, sau, mai, mm]; };
     // mái hai dốc, nóc chạy vào trong
     const mai = (w, sau, z, h, m, tm) => { const r = .6, u = (sau + 2 * r) / 1.2; b.hop(-r, w + r, z - .3, z + .02, -sau - r, r, VI, ''); b.mat([-r, z, -sau - r], [-r, z, r], [w / 2, z + h, r], [w / 2, z + h, -sau - r], m, [[0, 0], [u, 0], [u, 4], [0, 4]]); b.mat([w + r, z, r], [w + r, z, -sau - r], [w / 2, z + h, -sau - r], [w / 2, z + h, r], m, [[0, 0], [u, 0], [u, 4], [0, 4]]); for (const [y, s] of [[.02, 1], [-sau - .02, -1]]) { const t = [[0, z], [w, z], [w / 2, z + h * .9], [w / 2, z + h * .9]].map(([a, c]) => [a, c, y]); s > 0 ? b.mat(...t, tm) : b.mat(t[1], t[0], t[3], t[2], tm); } };
     { const [w, sau] = day('tpA', KE, 1); mai(w, sau, 10.3, 1.7, ['t_song', '#a03a36'], KE); }
     { const [w, sau] = day('tpB', KE, 1); mai(w, sau, 10.3, 2, ['n_do', '#d86440'], KE); }
-    { const [w, sau] = day('tpC', VA, 3); mai(w, sau, 10.3, 2, ['n_do', '#d0683e'], VA); }
+    { const [w, sau] = day('tpC', VA, 3); mai(w, sau, 6.9, 2, ['n_do', '#d0683e'], VA); }
     // cầu thang ngoài trời của dãy nam
     { const w = khung([16660, 24], [16700, 24]); khung([16665, 22.6], [16900, 22.6]); for (let i = 0; i < 12; i++) b.hop(i * .3, (i + 1) * .3, 0, 3.5 - i * .29, -1.3, 0, ['bt_loang', '#b8b09c'], 'd'); b.nho(() => { for (let i = 0; i < 12; i++) for (const y of [-1.25, -.05]) b.hop(i * .3 + .1, i * .3 + .2, 3.5 - i * .29, 4.35 - i * .29, y - .04, y + .04, KE, 'd'); }); for (const y of [-1.25, -.05]) hai([[0, 4.3, y], [3.6, .85, y], [3.6, 1, y], [0, 4.45, y]], KE); }
     // rào : chân tường vàng kem, song xám uốn
