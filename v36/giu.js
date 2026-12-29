@@ -75,7 +75,7 @@ export function initGiu(ctx) {
     vua = false;
     if (menu.classList.contains('on')) { dong(); return; }
     huy();
-    if (e.button !== 0 || ngon.size > 1 || !ctx.duoc()) return;
+    if (window.__chi || e.button !== 0 || ngon.size > 1 || !ctx.duoc()) return;
     const l = document.pointerLockElement === canvas;
     const x = l ? innerWidth / 2 : e.clientX, y = l ? innerHeight / 2 : e.clientY;
     bam = { id: e.pointerId, x, y, d: 0, l };

@@ -37,7 +37,7 @@ const D = '../v14/';   // v20 = v19 + ghế đá có chữ (ghe_da.js) ; v19 = v
 const FX_DEF = { direct: 1, indirect: 1, bright: 1, contrast: 1, sat: 1, fov: 75 };
 const FX = { ...FX_DEF };
 try { Object.assign(FX, JSON.parse(localStorage.getItem('lycee-fx') || '{}')); } catch {}
-FX.fov = Math.min(100, Math.max(40, +FX.fov || FX_DEF.fov));
+FX.fov = Math.min(100, Math.max(40, +FX.fov || FX_DEF.fov)); if (window.__chi) FX.fov = 80;
 const POST = { uCon: { value: FX.contrast }, uSat: { value: FX.sat } };
 // contraste et saturation : ajoutés à la fin de chaque shader
 function postPatch(sh) {
@@ -47,7 +47,7 @@ function postPatch(sh) {
 }
 function patchPost(m) { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); postPatch(sh); }; return m; }
 const EXT = [16, 16, 36];          // demi-taille du joueur (boîte CS 1.6 : 32×32×72)
-const EYE = 28;                    // hauteur des yeux au-dessus du centre (64 au-dessus des pieds)
+const EYE = window.__chi ? 60 : 28;   /* link chỉ xem ca nhạc : mắt cao hơn đầu người xem, theo góc anh LE chọn */                    // hauteur des yeux au-dessus du centre (64 au-dessus des pieds)
 const STEP = 18, GRAV = 800, JUMP = 268, WALK = 125, RUN = 210, FLY = 300, EPS = 0.03125;
 
 // ---------- chargement avec progression ----------
@@ -1131,7 +1131,7 @@ go.addEventListener('click', () => {
   ov.style.display = 'none'; ov.classList.remove('pause'); playing = true;
   if (!daVaoTruong) { daVaoTruong = true; if (Math.hypot(P.pos[0] - startEnt.origin[0], P.pos[1] - startEnt.origin[1]) < 40) respawn(); }
   TR?.vao();
-  if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
+  if (!window.__chi && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {});
 });
 // Alt : hiện chuột (souris libre pour cliquer sur les boutons et les gens, on marche toujours au clavier) ; Alt encore : nhìn quanh bằng chuột
 let chuotLibre = false;
@@ -1142,7 +1142,7 @@ function basculerChuot() {
 }
 addEventListener('keydown', e => { if (e.key === 'Alt' && !e.repeat) { e.preventDefault(); basculerChuot(); } });
 addEventListener('keyup', e => { if (e.key === 'Alt') e.preventDefault(); });   // pas de menu du navigateur
-canvas.addEventListener('click', () => { if (playing && !TT?.khoa && !modal && !chuotLibre && document.pointerLockElement !== canvas && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); });
+canvas.addEventListener('click', () => { if (playing && !window.__chi && !TT?.khoa && !modal && !chuotLibre && document.pointerLockElement !== canvas && !matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); });
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas && modal) { document.exitPointerLock(); return; }   // khóa chuột đến muộn, sau khi một cửa sổ đã mở
   if (document.pointerLockElement === canvas) chuotLibre = false;
@@ -1528,7 +1528,7 @@ applyPerf();
 // v24 (anh LE) : menu tối giản. ☰ (hoặc phím M) mở menu ; ⚙️ Cài đặt gom nhân vật, di chuyển, giọng nói, đồ họa, chia sẻ màn hình
 const laTactile = () => matchMedia('(pointer:coarse)').matches;
 function libererSouris() { if (document.pointerLockElement) { chuotLibre = true; document.exitPointerLock(); } }   // không hiện cửa sổ tạm dừng
-function reprendreSouris() { chuotLibre = false; if (playing && !modal && !fxOpen() && !laTactile()) canvas.requestPointerLock?.()?.catch?.(() => {}); }
+function reprendreSouris() { chuotLibre = false; if (!window.__chi && playing && !modal && !fxOpen() && !laTactile()) canvas.requestPointerLock?.()?.catch?.(() => {}); }
 let menuClavier = false;   // mở bằng phím M : đóng lại thì chuột về nhìn quanh như trước
 function basculerMenu(clavier = true) {
   const on = document.body.classList.toggle('menuMo');

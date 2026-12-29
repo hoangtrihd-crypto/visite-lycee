@@ -1,4 +1,4 @@
-// v36 (anh LE) : show ánh sáng trên tòa nhà. Dây đèn LED chạy dọc theo cột, lan can, mép sàn, mép mái (đúng các đường anh LE vẽ), sáng thành sóng theo nhịp nhạc.
+// v36 (anh LE) : show ánh sáng trên tòa nhà. Dây đèn LED chạy dọc theo cột, lan can, mép sàn, mép mái (đúng các đường anh LE vẽ ; 2026-12-29 : đến hết trường, tháp tròn, mái hiên, mái tôn), sáng thành sóng theo nhịp nhạc.
 // Cách làm như dây đèn thật : mỗi bóng có địa chỉ riêng. Mỗi khung hình JS tính màu từng bóng rồi ghi vào một ảnh nhỏ (một hàng = một đoạn dây, 32 bóng).
 // Shader chỉ đọc màu trong ảnh, không rẽ nhánh : một lần vẽ cho cả tòa nhà (card Intel yếu, xem bài học ở ca_dem.js).
 // Tọa độ Hammer (x đông, y bắc, z lên). s : quãng đường vòng quanh sân, từ trái sang phải khi nhìn lên sân khấu ; sóng ngang chạy theo s, sóng dọc theo z.
@@ -32,8 +32,26 @@ export const DAY = [];   // { a, b, loai, tang, k (cột thứ mấy), s0, s1 }
   for (const y of [1127, 394]) day([-356.5, y, 297], [-356.5, y, 371], BANG, 2, Y(y), Y(y), k);
   for (const y of [392, 232]) day([-465.5, y + (y > 300 ? 1.5 : -1.5), 24], [-465.5, y + (y > 300 ? 1.5 : -1.5), 393], THAP, 0, Y(y) + 6, Y(y) + 6, k++);
   day([-465.5, 393.5, 393], [-465.5, 230.5, 393], THAP, 3, Y(393) + 6, Y(230) + 6);
+  // ---- 2026-12-29 (anh LE) : nối dài đến hết trường. Số đo lấy từ hình chiếu thẳng của map ----
+  // dãy dài phía sau sân khấu, x −62 → 962 (tới mặt phố) ; ô cầu thang và chỗ có mái nối thì không có lan can
+  dai(-62, 962, 1108.4, 489, MAI, 3); dai(-62, 962, 1108.4, 536, MAI, 3); dai(-62, 962, 1113, 392.5, LAN, 2); dai(-62, 962, 1112.4, 351, SAN, 2); dai(385, 962, 1112.4, 321, SAN, 2); dai(-62, 385, 1112.4, 337, SAN, 2);
+  k = 28; for (let i = 21; i < 36; i++) { const x = -1344 + i * 64; day([x, 1112, 354], [x, 1112, 487], COT, 2, X(x), X(x), k++); }
+  for (let x = 64; x < 960; x += 128) day([x, 1124.2, 60], [x, 1124.2, 318], COT, 0, X(x), X(x), 7 + Math.round((x + 1344) / 64));
+  day([964, 1106, 60], [964, 1106, 536], COT, 1, X(964), X(964), k);
+  dai(69, 315, 1124.4, 249, LAN, 1); for (let x = 448; x < 960; x += 128) { dai(x + 5, x + 123, 1126.5, 105, LAN, 0); dai(x + 5, x + 123, 1124.4, 249, LAN, 1); } for (const z of [184, 208]) dai(448, 962, 1126.3, z, SAN, 1);
+  // góc nối hai dãy : mép mái, mép sàn ; đoạn ngắn sát tháp tròn
+  for (const [z, l, t] of [[320, SAN, 2], [351, SAN, 2], [496, MAI, 3], [543, MAI, 3]]) { day([-1442, 1026.5, z], [-1343, 1107.5, z], l, t, 425, 535); if (z > 400) day([-1343, 1107.5, z], [-1280, 1107.5, z], l, t, 535, 600); }
+  for (const [z, l, t] of [[351, SAN, 2], [392, LAN, 2], [496, MAI, 3], [543, MAI, 3]]) day([-1414, 970, z], [-1441.5, 1026, z], l, t, 408, 425); day([-1431, 964, 248], [-1457, 1018, 248], LAN, 1, 408, 425);
+  // tháp gạch tròn : vòng quanh mép trên, hai bên khe kính, cạnh giáp dãy nhà
+  const TRON = [[-1549, 855], [-1426.5, 696], [-1411, 683.5], [-1396, 673], [-1362, 667], [-1331, 673], [-1314.5, 681], [-1300.5, 694], [-1300, 726], [-1293.5, 743], [-1293.5, 761], [-1300.5, 781], [-1308, 800], [-1428, 953.5]];
+  { let s = 380; for (let i = 1; i < TRON.length; i++) { const [a, b] = [TRON[i - 1], TRON[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) / 6; day([...a, 606], [...b, 606], THAP, 3, s, s + l, 6); s += l; } }
+  for (const [x, y, z, n] of [[-1300.5, 694, 28, 6], [-1306, 711, 28, 7], [-1428, 953.5, 210, 8]]) day([x, y, z], [x, y, 604], THAP, 1, 440, 440, n);
+  // mái hiên trên thềm : mép trên, mép dưới
+  for (const z of [184, 207]) { day([-1326.5, 819.5, z], [-1150, 991, z], SAN, 1, 440, 560); day([-1150, 991, z], [-1150, 1122, z], SAN, 1, 560, 640); }
+  // mái tôn dọc sân, đối diện dãy nhà : sóng chạy cùng chiều với dãy nhà
+  for (const z of [113, 143]) dai(-1984, -468, 198.5, z, BANG, 1);
 }
-const S_DAI = 2740, Z0 = 24, Z1 = 543, SO_COT = 30;
+const S_DAI = 2740, Z0 = 24, Z1 = 543, SO_COT = 44;
 
 // ---------- số ngẫu nhiên có hạt giống : ai xem cũng thấy cùng một màn ----------
 const bam = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };

@@ -53,7 +53,7 @@ export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, phatHang, laKhach
     if ($('skPh').style.display !== 'grid') return; const rieng = doc(), C = dsChung(), trongC = new Set(C.map(x => x.l)), coRieng = new Set(rieng.map(x => x.l));
     $('skPhNote').textContent = laKhach() ? 'Bạn đang xem cùng người khác: chỉ người mở chương trình mới đổi được video.' : 'Bấm vào một video để chiếu.';
     $('skPhC').replaceChildren(...(C.length ? C.map(x => hang(x, [...(coRieng.has(x.l) ? [] : [nut('⭐', 'Lưu vào danh sách của bạn', () => them(x.l, x.ten))]), ...(ql && x.id ? [nut('🗑', 'Bỏ khỏi danh sách của trường', () => xoaChung(x))] : [])])) : [trong('Chưa có video nào.')]));
-    $('skPhR').replaceChildren(...(rieng.length ? rieng.map(x => hang(x, [...(ql && chungDuoc(x.l) && !trongC.has(x.l) ? [nut('🏫', 'Thêm vào danh sách của trường', () => themChung(x))] : []), nut('✏️', 'Đổi tên', e => doiTen(x, e.currentTarget)), nut('🗑', 'Xóa khỏi danh sách của bạn', () => { ghi(doc().filter(y => y.l !== x.l)); ve(); })])) : [trong('Chưa lưu video nào. Khi đang chiếu, bấm ⭐ Lưu.')]));
+    $('skPhR').replaceChildren(...(rieng.length ? rieng.map(x => hang(x, [...(ql && chungDuoc(x.l) && !trongC.has(x.l) ? [nut('🏫', 'Thêm vào danh sách của trường', () => themChung(x))] : []), nut('✏️', 'Đổi tên', e => doiTen(x, e.currentTarget)), nut('🗑', 'Xóa khỏi danh sách của bạn', () => { ghi(doc().filter(y => y.l !== x.l)); ve(); })])) : [trong('Chưa lưu video nào. Khi đang chiếu, bấm ⭐ Lưu video đang chạy.')]));
     for (const [id, D] of [['skPhCH', C], ['skPhRH', rieng]]) { const ds = D.map(x => x.l).filter(l => !docDs(l)), b = $(id); b.style.display = ds.length > 1 && !laKhach() ? '' : 'none'; b.onclick = () => { ctx.closeModal('skPh'); phatHang(ds); }; }   // playlist YouTube thì bấm riêng từng cái
     $('skPhQ').textContent = ql ? '🔑 Thôi quản lý' : '🔑 Quản lý';
   }
@@ -65,10 +65,10 @@ export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, phatHang, laKhach
     if (!ghi([{ l, ten: String(ten || '').slice(0, 80) || tenTam(l) }, ...doc()])) return; ctx.indice('⭐ Đã lưu vào danh sách của bạn.', 2500); ve();
     if (!ten) { const t = await tenYT(l); if (t) { ghi(doc().map(x => (x.l === l && x.ten === tenTam(l) ? { ...x, ten: t } : x))); ve(); } }
   }
-  // lưu link trong ô, không có thì lưu video đang chiếu
+  // lưu video đang chiếu ; chưa chiếu gì thì lưu link trong ô
   function luuNay() {
     const o = $('skUrl')?.value.trim(), dang = nguon(); if (!o && dang?.startsWith('blob:')) return ctx.indice('Video trong máy không có link nên không lưu được.', 3500);
-    const l = gonLink(o || dang); if (!l) return ctx.indice(o ? 'Link phải bắt đầu bằng https://' : 'Dán link hoặc chiếu một video rồi bấm Lưu.', 3500);
+    const co = dang && !dang.startsWith('blob:'), l = gonLink(co ? dang : o); if (!l) return ctx.indice(o && !co ? 'Link phải bắt đầu bằng https://' : 'Dán link hoặc chiếu một video rồi bấm ⭐ Lưu video đang chạy.', 3500);
     them(l, l === dang && !docDs(l) ? mayVideo()?.ten : '');
   }
   const tuChoi = 'Máy chủ không nhận. Mã quản lý đã đổi, hoặc luật mới chưa được dán vào Firebase.';
@@ -83,7 +83,7 @@ export function initPhim({ ctx, $, mayVideo, nguon, chieuLink, phatHang, laKhach
 
   // ---------- phần nút trong bảng « Chiếu video » ----------
   function gan(N) {
-    N.append(nut('⭐ Lưu', 'Lưu link này vào danh sách của bạn', luuNay), nut('📜 Danh sách', 'Video đã lưu và danh sách của trường', moDs)); if (laKhach()) return;
+    (N.querySelector('#skHangLuu') || N).append(nut('⭐ Lưu video đang chạy', 'Lưu vào danh sách của bạn', luuNay), nut('📜 Danh sách đã lưu', 'Video đã lưu và danh sách của trường', moDs)); if (laKhach()) return;
     N.insertAdjacentHTML('beforeend', '<div id="skTua"><button type="button" id="skLui" title="Lùi 10 giây">⏪ 10</button><input type="range" id="skTh" min="0" max="1" step="0.1" value="0" aria-label="Tua video"><button type="button" id="skToi" title="Tới 10 giây">10 ⏩</button><span id="skGioV"></span></div>');
     const h = $('skTh'), nhay = d => { const m = mayVideo(); if (m?.dai) tua(Math.min(m.dai - .5, Math.max(0, m.vt() + d))); };
     h.addEventListener('input', () => { keo = true; $('skGioV').textContent = `${gio(+h.value)} / ${gio(+h.max)}`; }); h.addEventListener('change', () => { keo = false; tua(+h.value); h.blur(); });

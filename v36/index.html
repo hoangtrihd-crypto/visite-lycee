@@ -13,6 +13,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<script>
+// link chỉ xem ca nhạc (anh LE) : ?ca=…&chi=1. Không menu, tin nhắn, game ; không nối máy chủ, mỗi người xem trên máy mình.
+{ const q = new URLSearchParams(location.search); if (q.get('ca') && q.get('chi') === '1') { window.__chi = true; document.documentElement.classList.add('chi');
+  const DUOC = /^(Key[WASDP]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Tab|Enter|Space|F5|F11|F12)$/;   // đi lại, phát / dừng ; các phím tắt khác của trò chơi thì chặn
+  for (const t of ['keydown', 'keyup', 'keypress']) addEventListener(t, e => { if (!DUOC.test(e.code) || /^(Tab|Enter|F\d+)$/.test(e.code) || e.ctrlKey || e.metaKey || e.altKey) e.stopImmediatePropagation(); }, true); } }
+</script>
+<style>
+.chi :is(#btnShow,#cot>:not(#btnFs),#muBansBtn,#muChat,#muAvert,#tcToast,#tabKhac,#ctProche,#skMoi,#giuMenu,#giuVong,#xmChip,#hud,#coords,#hint,#poi,#tenPho,#muEtat,#vaoForm,#btnAide2,#btnXemKhac,#btnVR,#btnCB,#xcMoi,#chonKhu,#skGiong,#skVo,#skThoat,#skDiem,#btnTS,#thongso,#csToast,#touch,.mod){display:none!important}
+.chi #vaoCard:not(.pause) #go{display:none}.chi #vaoCard #load{display:block!important}
+#chiNghe{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;font-size:22px;padding:18px 30px;border-radius:16px;box-shadow:0 8px 40px #000c}
+</style>
 <style>
 :root{--red:#b3261e;--yel:#f2c94c;--ink:#fff8ec;--bg:#14100e}
 *{box-sizing:border-box;min-width:0}
@@ -572,7 +583,8 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     else if (q.get('vao')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào <b>${jeu[q.get('j')] || 'game'}</b> đang chơi. Ghi tên rồi bấm « Vào trường ».`;
     else if (q.get('gap')) t = `<b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào trường. Vào là bạn xuất hiện ngay cạnh bạn ấy.`;
     else if (q.get('ca') || q.get('anh')) { const anh = q.get('anh'); window.__ca = anh ? '👀 Xem ảnh' : '▶ Vào nghe'; const f = document.getElementById('vaoForm'); f.style.display = 'none'; document.getElementById('go').addEventListener('click', () => { f.style.display = ''; });
-      t = anh ? `📸 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn xem ảnh kỉ niệm chụp chung ở sân trường. Xem xong, bạn đứng vào ảnh cùng mọi người cũng được.` : `🎵 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào đêm ca nhạc ở sân trường<span id="vaoBai"></span>. Bấm « Vào nghe » là nhạc phát luôn.`; }
+      t = anh ? `📸 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn xem ảnh kỉ niệm chụp chung ở sân trường. Xem xong, bạn đứng vào ảnh cùng mọi người cũng được.` : `🎵 <b>${ten ? escapeHtml(ten) : 'Một bạn'}</b> mời bạn vào đêm ca nhạc ở sân trường<span id="vaoBai"></span>. ${window.__chi ? 'Đang mở, chạm vào màn hình một cái để có tiếng.' : 'Bấm « Vào nghe » là nhạc phát luôn.'}`;
+      if (window.__chi) { const g = document.getElementById('go'), iv = setInterval(() => { if (!g.disabled) { clearInterval(iv); g.click(); } }, 150); } }
     if (t) { const p = document.getElementById('vaoMoi'); p.innerHTML = t; p.style.display = 'block'; }
     const ca = /^(yt|pl):([\w-]{10,64})/.exec(q.get('ca') || '');   // tên bài hát : hỏi YouTube, link khỏi dài
     if (ca) fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(ca[1] === 'yt' ? 'https://youtu.be/' + ca[2] : 'https://www.youtube.com/playlist?list=' + ca[2])).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.title) document.getElementById('vaoBai').innerHTML = ', nghe <b>' + escapeHtml(String(j.title).slice(0, 80)) + '</b>'; }).catch(() => {});
@@ -840,6 +852,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
 <div class="mod" id="chiaSe"><div class="card">
   <h2 id="csTitre">Chia sẻ link</h2>
   <p class="note" id="csNote"></p>
+  <label id="csChiO" style="display:none;gap:10px;align-items:center;margin:0 0 10px"><input type="checkbox" id="csChi" style="width:22px;height:22px;flex:none"> Người nhận chỉ xem ca nhạc, không dùng chức năng khác</label>
   <input id="csLien" readonly aria-label="Link">
   <div class="row" style="margin-top:10px"><button type="button" id="csChep">📋 Chép link</button><button type="button" id="csShare" style="display:none">📤 Gửi qua…</button><button type="button" id="csChat">💬 Gửi vào tin nhắn</button></div>
   <ul class="lsConvPick" id="csConvs" style="display:none"></ul>

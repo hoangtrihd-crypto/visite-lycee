@@ -2,7 +2,7 @@
 // Người mở chương trình ghi trạng thái vào hiện diện của mình : joueurs/{uid}.sk (không cần nút hay luật Firebase mới ; người đó ra khỏi trường thì chương trình tự hết)
 //   { id, c: 'video' | 'canhac' | 'le' | 'gameshow', … }
 //   video    : v ('yt:…' hoặc link Dropbox), tt (1 đang phát, 2 dừng), vt (giây) tại t (giờ máy chủ, ms)
-//   canhac   : như video nếu đang chiếu video, và bpm, nh (nhịp) tại tn, am (nhạc nền), ch (chữ trên phông), ml (video của loa trường nằm trên màn sân khấu)
+//   canhac   : như video nếu đang chiếu video, và bpm, nh (nhịp) tại tn, ch (chữ trên phông), ml (video của loa trường nằm trên màn sân khấu)
 //   le       : t (lúc bắt đầu), ch
 //   gameshow : ph (hình trên phông, JSON), n / noi (lời dẫn), kieu (đèn), g (điểm, ghế, bánh xe, câu đang hỏi, JSON), cho (số ghế thi còn trống)
 // Mỗi chương trình là một thế giới riêng (anh LE) : chỉ người mở và người vào xem thấy nhau (multi.js) ; { r: 1 } = đang xem riêng một mình. Người không tham gia ở thế giới chung và bị tường vô hình chặn ngoài sân khấu (san_khau.js : chan).
@@ -34,7 +34,7 @@ body.cb #skMoi,body.dc #skMoi,body.ct #skMoi,body.baiOn #skMoi,body.xemCS #skMoi
 
   function mo(c, khach, choi) {   // gọi khi một chương trình bắt đầu
     toi = null; rieng = false; chu = khach || null; matTu = 0; them = khach && choi ? { choi: gio() } : {}; if (khach) { idXem = cua(khach)?.id || 0; return; }
-    if (!TEN[c]) return; if (REG.chung === false) { rieng = true; return; }
+    if (!TEN[c]) return; if (REG.chung === false || window.__chi) { rieng = true; return; }
     toi = { id: gio(), c };
   }
   function dong() { toi = chu = null; rieng = false; them = {}; }
