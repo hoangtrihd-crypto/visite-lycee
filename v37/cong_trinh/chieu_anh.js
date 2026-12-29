@@ -25,6 +25,7 @@ export const va = (hang, L) => { const tl = (a, e, k) => a + (e - a) * k, R = []
 export const dai = (Z, V, cot) => Z.slice(1).map((z, i) => [Z[i], z, V[i], V[i + 1], cot]);   // nhiều dải cùng một hàng cột
 // cột riêng : mỗi cột [s0, s1, u0, u1, P] có dãy mốc cao P = [[z, v]…] của mình (ngoài dãy thì giữ mốc cuối) ; cộng thêm (du, dv) vào mọi mốc ảnh
 export const cotRieng = (cot, du = 0, dv = 0) => { const Z = [...new Set(cot.flatMap(c => c[4].map(p => p[0])))].sort((a, e) => a - e), f = (P, z) => { if (z <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (z <= P[i][0]) { const [[a, u], [e, v]] = [P[i - 1], P[i]]; return u + (v - u) * (z - a) / (e - a); } return P[P.length - 1][1]; }; return Z.slice(1).map((q, i) => [Z[i], q, 0, 0, cot.map(([a, e, u0, u1, P]) => [a, e, u0 + du, u1 + du, dv + f(P, Z[i]), dv + f(P, q)])]); };
+export const hen = (c, r, tai) => cho.push({ c, r, tai });   // hẹn tải một tờ ảnh khi người chơi tới gần
 export const taiGan = c => { for (let i = cho.length - 1; i >= 0; i--) { const q = cho[i]; if (Math.hypot(c.x - q.c.x, c.z - q.c.z) < q.r + XA) { cho.splice(i, 1); q.tai(); } } };
 const cat = (P, k, v, d) => { const R = []; for (let i = 0; i < P.length; i++) { const a = P[i], e = P[(i + 1) % P.length], x = (a[k] - v) * d, y = (e[k] - v) * d; if (x >= 0) R.push(a); if ((x > 0 && y < 0) || (x < 0 && y > 0)) { const t = x / (x - y); R.push(a.map((q, j) => q + (e[j] - q) * t)); } } return R; };
 export function chieuAnh(C, url, rong, cao, { trong = 0 } = {}) {   // trong = 1 : tờ ảnh có chỗ trong suốt
