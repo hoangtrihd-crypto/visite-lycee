@@ -38,6 +38,7 @@ import * as QDL from './cong_trinh/quanh_doc_lap.js';   // nhà thi đấu bên 
 import * as HQ4 from './cong_trinh/hong_quang_4.js';   // khu trụ sở và chùa Phong Hanh, nhà giữa hai hồ
 import * as TNT from './cong_trinh/thong_nhat_pho.js';
 import * as PNL from './cong_trinh/pham_ngu_lao.js';   // Ngã Sáu, tranh cổ động, bảng tin, biển lớn Phạm Ngũ Lão
+import { datChieu, taiGan } from './cong_trinh/chieu_anh.js';   // ảnh mặt tiền chiếu lên tòa lớn
 import * as BD from './cong_trinh/bach_dang.js';   // Bạch Đằng : nhà lớn, đồ đạc bờ hồ
 import * as DLP from './cong_trinh/doc_lap.js';   // quảng trường Độc Lập : VietinBank, Bưu điện, Agribank, tường màn hình
 import * as GA from './cong_trinh/ga.js';   // ga Hải Dương, đường sắt, trường nghề
@@ -271,6 +272,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
       dungDayNha(nhaTS.filter(e => !e.K.cong && !(e.N.t1?.lui > .5)), { ...chung, lay: gan }); dungVetBan(nhaTS, chung);
     }
     TPh.loi = dungLoi({ J: J.loi, tho: J.cells, sang: sangT, vN, nhom, camPos });
+    datChieu({ vl, maxAniso });
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
     chu.push(...NT.dung({ V, sang: sangT, vN, vl, them, maxAniso }).chu);   // nhà thờ : hình
     chu.push(...HT.dung({ V, sang: sangT, vN, vl, them, maxAniso }));
@@ -332,7 +334,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
   Object.assign(TPh, { k: 0, nhom, bong, tenPho, J, o, SO, NHA: DO.da,
     khung(cao) { this.khung0(cao); TPh.loi?.khung(cao); }, khung0(cao) {    // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (cao) { TPh.k = 1; for (const c of o) c.m.visible = true; return; }
-      theoGan(toAnh, camPos);
+      theoGan(toAnh, camPos); taiGan(camPos);
       const x = camPos.x, y = -camPos.z, d = cachTruong(DOI, x, y);
       const t = Math.min(1, d / 2400); TPh.k = t * t * (3 - 2 * t); bong.khung(PERF.bong, d < 6e4);
       const xa = Math.min(12000, PERF.xa) * (1 + 2 * TPh.k);

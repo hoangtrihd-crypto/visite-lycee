@@ -49,5 +49,5 @@ export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] })
   const rao = (P, o, ve) => { for (let i = 0; i + 1 < P.length; i++) { const l0 = khung(P[i], P[i + 1]), n = Math.max(1, Math.round(l0 / o)), k = l0 / n, [g, r, ro, t] = luu(); for (let j = 0; j < n; j++) { b.datKhung(g.map((v, q) => v + r[q] * k * j * t), r, ro, t); ve(k, j, n, i); } } };
   const tru = (s, r, h, m, mu = m) => { b.hop(s - r, s + r, 0, h, -r, r, m, 'd'); b.hop(s - r - .06, s + r + .06, h, h + .1, -r - .06, r + .06, mu, ''); };
   const bui = (s, o, z, r, m = '#3f6a34') => D.tien(s, o, z, [[.5 * r, 0], [.92 * r, .3 * r], [r, .75 * r], [.82 * r, 1.3 * r], [.4 * r, 1.65 * r], [0, 1.72 * r]], son(m), 8);
-  return { chu, mo, dong, khung, luu, tra, xoay, son, bong, chuV, bienHop, mat, maiBon, maiHoi, maiBang, nha, rao, tru, bui };
+  return { sang, them, chu, mo, dong, khung, luu, tra, xoay, son, bong, chuV, bienHop, mat, maiBon, maiHoi, maiBang, nha, rao, tru, bui };
 }
