@@ -737,7 +737,7 @@ docVis(); CULL.total = CHUNKS.length;
 for (const k of TEX_PHO) texSeule(k);   // v37
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
-const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50 };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
+const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
 const PERF = { ...PERF_DEF };
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
@@ -1664,9 +1664,9 @@ function applyPerf() {
   const st = $('cd-troi'); st.value = troiChon;
   st.addEventListener('change', () => { datTroi(st.value); setHour(hour); if (TOI.k > 0) troiToi(TOI.k); try { localStorage.setItem('lycee-troi', st.value); } catch {} st.blur(); });
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
-  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
+  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
   $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod', 'xacua']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
-    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
+    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
 }
 applyPerf();
 // v24 (anh LE) : menu tối giản. ☰ (hoặc phím M) mở menu ; ⚙️ Cài đặt gom nhân vật, di chuyển, giọng nói, đồ họa, chia sẻ màn hình

@@ -15,8 +15,8 @@ const dam = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString(),
 // ---- gom hình : mỗi mặt có lớp vật liệu, màu chính, màu phụ ; ánh sáng tính sẵn theo hướng
 export const NHO_XA = 30;   // m : xa hơn thì chi tiết nhỏ chỉ còn hình phẳng
 export function moKhoi(sang) {
-  let P = [], M1 = [], M2 = [], U = [], I = [], C = [], kia = [[], [], [], [], []];
-  const doiKho = () => { [[P, M1, M2, U, I], kia] = [kia, [P, M1, M2, U, I]]; }, goi = (P, M1, M2, U, I) => ({ pos: new Float32Array(P), m1: new Uint8Array(M1), m2: new Uint8Array(M2), uv: new Float32Array(U), idx: P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I) });
+  let P = [], M1 = [], M2 = [], U = [], I = [], F = [], C = [], kia = [[], [], [], [], [], []];   // F : mỗi mặt một cờ, 1 = mặt hộp kín (vẽ một mặt được, xem luoiNha)
+  const doiKho = () => { [[P, M1, M2, U, I, F], kia] = [kia, [P, M1, M2, U, I, F]]; }, goi = (P, M1, M2, U, I, F) => { const J = [], J1 = []; for (let i = 0; i < I.length; i += 6) (F[i / 6] ? J1 : J).push(I[i], I[i + 1], I[i + 2], I[i + 3], I[i + 4], I[i + 5]); const X = J.concat(J1); return { pos: new Float32Array(P), m1: new Uint8Array(M1), m2: new Uint8Array(M2), uv: new Float32Array(U), idx: P.length / 3 > 65535 ? new Uint32Array(X) : new Uint16Array(X), n2: J.length }; };
   const b = { sang, chu: C, anh: [], xe: [], doi: null, l: (t, c) => b.doi ? b.doi(t, c) : t, k: 1, toi: null, goc: [0, 0, 0], rs: [1, 0, 0], ro: [0, 0, 1], tl: 1,
     datKhung(goc, rs, ro, tl) { Object.assign(b, { goc, rs, ro, tl }); },
     ra: (s, z, o) => { const p = [b.goc[0] + (b.rs[0] * s + b.ro[0] * o) * b.tl, b.goc[1] + z * b.tl, b.goc[2] + (b.rs[2] * s + b.ro[2] * o) * b.tl]; return b.cong ? b.cong.uon(p) : p; },
@@ -35,17 +35,18 @@ export function moKhoi(sang) {
       if (uv && b.tangZ && l[0] === 's' && l[1] === '_' && Math.abs(ny) < .3) { const [y0, y1] = b.tangZ, u0 = (b.hat || 0) * .137 % 1; uv = [A, B, D, E].map((q, i) => [uv[i][0] + u0, kep((q[1] - y0) / (y1 - y0), 0, 1)]); }   // vết bẩn theo chiều cao tầng
       uv ||= [[0, 0], [1, 0], [1, 1], [0, 1]]; if (!h[1]) { const e = V ? .018 : .006, g = v => kep(v, e, 1 - e); uv = uv.map(([x, y]) => [V && !h[0] && !uv.some(q => q[0] > 1) ? g(x) : x, g(y)]); }   // hình một lần : không để mép trên dính mép dưới
       [A, B, D, E].forEach((q, i) => { P.push(...b.ra(...q)); const k = sm * b.k * (b.toi ? b.toi(...q) : 1); for (let j = 0; j < 3; j++) { M1.push(Math.min(255, Math.sqrt(a[j] * S[j] * k) * 255)); M2.push(Math.min(255, Math.sqrt(d[j] * S[j] * k) * 255)); } M1.push(lop); M2.push(V ? 255 : 0); U.push(uv[i][0], uv[i][1]); });
-      I.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3);
+      I.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); F.push(b.kin ? 1 : 0);
     },
     // hộp thẳng trục ; bo = các mặt không vẽ : t(rên) d(ưới) l(trái) r(phải) f(trước) b(sau)
     hop(s0, s1, z0, z1, o0, o1, m, bo = 'b') {
-      const V = (s, z, o) => [s, z, o];
+      const V = (s, z, o) => [s, z, o], kin0 = b.kin; b.kin = !/[flrt]/.test(bo);   // hộp chỉ hở sau / dưới (áp vào tường, nền) : nhìn từ ngoài không thấy mặt trong
       if (!bo.includes('f')) b.mat(V(s0, z0, o1), V(s1, z0, o1), V(s1, z1, o1), V(s0, z1, o1), m);
       if (!bo.includes('b')) b.mat(V(s1, z0, o0), V(s0, z0, o0), V(s0, z1, o0), V(s1, z1, o0), m);
       if (!bo.includes('l')) b.mat(V(s0, z0, o0), V(s0, z0, o1), V(s0, z1, o1), V(s0, z1, o0), m);
       if (!bo.includes('r')) b.mat(V(s1, z0, o1), V(s1, z0, o0), V(s1, z1, o0), V(s1, z1, o1), m);
       if (!bo.includes('t')) b.mat(V(s0, z1, o1), V(s1, z1, o1), V(s1, z1, o0), V(s0, z1, o0), m);
       if (!bo.includes('d')) b.mat(V(s0, z0, o0), V(s1, z0, o0), V(s1, z0, o1), V(s0, z0, o1), m);
+      b.kin = kin0;
     },
     tam(s0, s1, z0, z1, o, m, uv, sm) { b.mat([s0, z0, o], [s1, z0, o], [s1, z1, o], [s0, z1, o], m, uv, sm); },   // tấm đứng nhìn ra phố
     tru(s, o, z0, z1, r, m, n = 8) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, e = (i + 1) / n * 6.2832; b.mat([s + Math.sin(a) * r, z0, o + Math.cos(a) * r], [s + Math.sin(e) * r, z0, o + Math.cos(e) * r], [s + Math.sin(e) * r, z1, o + Math.cos(e) * r], [s + Math.sin(a) * r, z1, o + Math.cos(a) * r], m); } },
@@ -64,8 +65,8 @@ export function moKhoi(sang) {
     } };
   // chi tiết nhỏ (con tiện tròn, hộp mỏng) vẽ trong nho() vào một lưới riêng, chỉ hiện khi đứng gần (NHO_XA) ; xongNho() lấy ra rồi làm trống
   b.nho = ve => { doiKho(); try { ve(); } finally { doiKho(); } };
-  b.xongNho = () => { const k = kia; kia = [[], [], [], [], []]; return k[0].length ? goi(...k) : null; };
-  b.xong = () => { if (kia[0].length) { const n = P.length / 3; P = P.concat(kia[0]); M1 = M1.concat(kia[1]); M2 = M2.concat(kia[2]); U = U.concat(kia[3]); I = I.concat(kia[4].map(v => v + n)); kia = [[], [], [], [], []]; } return goi(P, M1, M2, U, I); };
+  b.xongNho = () => { const k = kia; kia = [[], [], [], [], [], []]; return k[0].length ? goi(...k) : null; };
+  b.xong = () => { if (kia[0].length) { const n = P.length / 3; P = P.concat(kia[0]); M1 = M1.concat(kia[1]); M2 = M2.concat(kia[2]); U = U.concat(kia[3]); I = I.concat(kia[4].map(v => v + n)); F = F.concat(kia[5]); kia = [[], [], [], [], [], []]; } return goi(P, M1, M2, U, I, F); };
   return b;
 }
 
@@ -767,18 +768,18 @@ export function dungNha(b, N, { w, sau = 12, than }) {
 }
 
 // ---- vật liệu chung : một tập hình xếp lớp, trộn hai màu
-let TEX; export function vatLieu(maxAniso = 4) {
+let TEX; export function vatLieu(maxAniso = 4, side = THREE.DoubleSide) {
   if (!TEX) { const h = veHinh(), nho = typeof screen !== 'undefined' && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 700, tai = t => new Promise((ok, k) => { const a = new Image(); a.onload = () => ok(a); a.onerror = k; a.src = new URL(t, import.meta.url); });
     const dat = d => { const s = nho ? h.S / 2 : h.S; TEX.image = { data: nho ? thuNho(d, h.S, h.n) : d, width: s, height: s, depth: h.n }; TEX.needsUpdate = true; }; let xong = 0; TEX = new THREE.DataArrayTexture(null, 1, 1, 1); TEX.format = THREE.RGBAFormat; TEX.wrapS = TEX.wrapT = THREE.RepeatWrapping; TEX.magFilter = THREE.LinearFilter; TEX.minFilter = THREE.LinearMipmapLinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = Math.min(4, maxAniso); dat(h.data); TEX.onUpdate = () => { if (xong) { TEX.image.data = null; h.data = null; } };
     Promise.allSettled([tai('wad.webp').then(a => thayWad(h.data, a)), tai('vat_lieu.webp').then(a => thayVat(h.data, a))]).then(() => { xong = 1; dat(h.data); document.dispatchEvent(new Event('nha_hinh')); }); }
-  const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, alphaTest: .4 });
+  const m = new THREE.MeshBasicMaterial({ side, alphaTest: .4 });
   m.onBeforeCompile = sh => { sh.uniforms.tNha = { value: TEX };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 m1; attribute vec4 m2; attribute vec2 uvn; varying vec3 vN1; varying vec3 vN2; varying vec4 vNu;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvN1 = m1.rgb; vN2 = m2.rgb; vNu = vec4(uvn, floor(m1.a * 255. + .5), m2.a);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray tNha; varying vec3 vN1; varying vec3 vN2; varying vec4 vNu;')
       .replace('#include <map_fragment>', 'vec3 nhaUv = vec3(vNu.xy, floor(vNu.z + .5)); vec4 nh = texture(tNha, nhaUv); vec2 nhD = max(abs(dFdx(vNu.xy)), abs(dFdy(vNu.xy))) * 256.; float nhL = max(0., log2(max(max(nhD.x, nhD.y), 1e-4))); diffuseColor *= vec4(vNu.w > .5 ? vN1 * vN1 * nh.rgb * nh.rgb * 2. : mix(vN1 * vN1, vN2 * vN2, nh.r) * nh.g * 1.25 * mix(vec3(1.), vec3(.52, .47, .38), nh.b), min(1., nh.a * (1. + .3 * nhL)));'); };
   m.customProgramCacheKey = () => 'nha_tham_so2'; return m;
 }
-export function luoiNha(K, vl) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(K.pos, 3)); g.setAttribute('m1', new THREE.BufferAttribute(K.m1, 4, true)); g.setAttribute('m2', new THREE.BufferAttribute(K.m2, 4, true)); g.setAttribute('uvn', new THREE.BufferAttribute(K.uv, 2)); g.setIndex(new THREE.BufferAttribute(K.idx, 1)); g.computeBoundingSphere(); return new THREE.Mesh(g, vl); }
+export function luoiNha(K, vl, vl1) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(K.pos, 3)); g.setAttribute('m1', new THREE.BufferAttribute(K.m1, 4, true)); g.setAttribute('m2', new THREE.BufferAttribute(K.m2, 4, true)); g.setAttribute('uvn', new THREE.BufferAttribute(K.uv, 2)); g.setIndex(new THREE.BufferAttribute(K.idx, 1)); g.computeBoundingSphere(); if (!vl1 || K.n2 == null || K.n2 >= K.idx.length) return new THREE.Mesh(g, vl); g.addGroup(0, K.n2, 0); g.addGroup(K.n2, K.idx.length - K.n2, 1); return new THREE.Mesh(g, [vl, vl1]); }   // vl1 : vật liệu một mặt cho mặt hộp kín
 
 // ---- chữ trên biển, mái bạt : tất cả vẽ chung một tờ
 export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
