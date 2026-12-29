@@ -25,7 +25,7 @@ export const va = (hang, L) => { const tl = (a, e, k) => a + (e - a) * k, R = []
 export const dai = (Z, V, cot) => Z.slice(1).map((z, i) => [Z[i], z, V[i], V[i + 1], cot]);   // nhiều dải cùng một hàng cột
 export const taiGan = c => { for (let i = cho.length - 1; i >= 0; i--) { const q = cho[i]; if (Math.hypot(c.x - q.c.x, c.z - q.c.z) < q.r + XA) { cho.splice(i, 1); q.tai(); } } };
 const cat = (P, k, v, d) => { const R = []; for (let i = 0; i < P.length; i++) { const a = P[i], e = P[(i + 1) % P.length], x = (a[k] - v) * d, y = (e[k] - v) * d; if (x >= 0) R.push(a); if ((x > 0 && y < 0) || (x < 0 && y > 0)) { const t = x / (x - y); R.push(a.map((q, j) => q + (e[j] - q) * t)); } } return R; };
-export function chieuAnh(C, url, rong, cao) {
+export function chieuAnh(C, url, rong, cao, { trong = 0 } = {}) {   // trong = 1 : tờ ảnh có chỗ trong suốt
   const P = [], U = [], K = [], I = [], sang = C.sang, cu = new Map();
   const ep = (v, a, e) => v < a ? a : v > e ? e : v;
   function bat(b, { hang, o = [-9, 9], bo = null, toi = 1 }) {
@@ -51,9 +51,11 @@ export function chieuAnh(C, url, rong, cao) {
   // chỉ phủ ảnh lên các tấm kính (kinh_o) : mỗi tấm một mẩu cửa [u0, u1, v trên, v dưới] ; khung, tường giữ như cũ
   function batO(b, chon, loai = 'kinh_o', toi = 1) { tat(b); const goc = b.mat; let k = 0; cu.set(b, goc); b.mat = (A, B, D, E, m, uv, sm = 1, lat) => { if (m[0] !== loai) return goc.call(b, A, B, D, E, m, uv, sm, lat); const h = chon(Math.abs(B[0] - A[0]) / Math.max(.01, E[1] - A[1]), k++, A, D); if (!h) return goc.call(b, A, B, D, E, m, uv, sm, lat);
     const Q = [A, B, D, E].map(q => b.ra(...q)), a = [0, 1, 2].map(i => Q[2][i] - Q[0][i]), e = [0, 1, 2].map(i => Q[3][i] - Q[1][i]), n = [a[1] * e[2] - a[2] * e[1], a[2] * e[0] - a[0] * e[2], a[0] * e[1] - a[1] * e[0]], L = Math.hypot(...n) || 1, S = sang(...n.map(v => v / L)).map(v => Math.min(255, v * 250 * sm * toi)), i0 = P.length / 3; [[h[0], h[3]], [h[1], h[3]], [h[1], h[2]], [h[0], h[2]]].forEach(([u, v], i) => { P.push(...Q[i]); U.push(u / rong, 1 - v / cao); K.push(...S); }); I.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3); }; }
+  // một tấm bốn góc G (khung của b, ngược chiều kim đồng hồ nhìn từ ngoài) với mẩu ảnh [u0, u1, v trên, v dưới]
+  function manh(b, G, [u0, u1, vt, vd], toi = 1) { const Q = G.map(q => b.ra(...q)), a = [0, 1, 2].map(i => Q[2][i] - Q[0][i]), e = [0, 1, 2].map(i => Q[3][i] - Q[1][i]), n = [a[1] * e[2] - a[2] * e[1], a[2] * e[0] - a[0] * e[2], a[0] * e[1] - a[1] * e[0]], L = Math.hypot(...n) || 1, S = sang(...n.map(v => v / L)).map(v => Math.min(255, v * 250 * toi)), k = P.length / 3; [[u0, vd], [u1, vd], [u1, vt], [u0, vt]].forEach(([u, v], i) => { P.push(...Q[i]); U.push(u / rong, 1 - v / cao); K.push(...S); }); I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   const tat = b => { if (cu.has(b)) { b.mat = cu.get(b); cu.delete(b); } };
   const dong = ten => { if (!P.length) return; const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); G.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); G.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(K), 3, true)); G.setIndex(I); G.computeBoundingSphere();
-    const t = new THREE.DataTexture(new Uint8Array([190, 188, 182, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; const v = CH.vl(new THREE.MeshBasicMaterial({ map: t, vertexColors: true, side: THREE.DoubleSide }), 1), a = new THREE.Mesh(G, v); a.name = ten; C.them(a);
+    const t = new THREE.DataTexture(new Uint8Array([190, 188, 182, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; const v = CH.vl(new THREE.MeshBasicMaterial({ map: t, vertexColors: true, side: THREE.DoubleSide, alphaTest: trong ? .5 : 0 }), 1), a = new THREE.Mesh(G, v); a.name = ten; C.them(a);
     cho.push({ c: G.boundingSphere.center, r: G.boundingSphere.radius, tai: () => new THREE.TextureLoader().load(url, x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = Math.min(8, CH.maxAniso); v.map = x; document.dispatchEvent(new Event('nha_hinh')); }) }); };
-  return { bat, batO, tat, dong };
+  return { bat, batO, manh, tat, dong };
 }
