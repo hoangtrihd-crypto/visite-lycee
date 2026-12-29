@@ -91,4 +91,4 @@ h = thay('index.html', h, [
   ['<body>\n', '<body>\n' + MO[1]],
 ]);
 h = doan('index.html', h, '<script type="importmap">', '</body>', `<script type="module" src="../happy-new-year/trang.js?${ma}"></script>\n`);
-fs.writeFileSync(RA + '/index.html', h); console.log('index.html', (h.length / 1e3) | 0, 'KB ; dữ liệu', (nang / 1e6).toFixed(2), 'MB');
+fs.writeFileSync(RA + '/trang.html', h); console.log('index.html', (h.length / 1e3) | 0, 'KB ; dữ liệu', (nang / 1e6).toFixed(2), 'MB');

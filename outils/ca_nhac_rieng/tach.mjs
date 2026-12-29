@@ -8,7 +8,7 @@ for (const f of fs.readdirSync(GOC + '/happy-new-year/du_lieu')) T.add('happy-ne
 for (const f of ['happy-new-year/trang.js', 'happy-new-year/ds_nhac.json']) T.add(f); T.delete('happy-new-year/index.html');
 let nang = 0; for (const f of T) { const d = path.join(RA, f.replace(/^happy-new-year\//, 'nhac/')); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(GOC, f), d); nang += fs.statSync(d).size; }
 // thẻ base trỏ vào v37/ nên « ../ » là gốc kho ; riêng chỗ tính từ địa chỉ trang thì đổi thành « ./ »
-let h = fs.readFileSync(GOC + '/happy-new-year/index.html', 'utf8');
+let h = fs.readFileSync(GOC + '/happy-new-year/trang.html', 'utf8');
 h = thay(h, '<base href="../v37/">', '<base href="./v37/">'); h = thay(h, "new URL('../' + p, location.href)", "new URL('./' + p, location.href)"); h = thay(h, 'happy-new-year/', 'nhac/'); h = thay(h, '../v7/personnage.html', '#');
 fs.writeFileSync(RA + '/index.html', h);
 let j = fs.readFileSync(RA + '/nhac/trang.js', 'utf8'); j = thay(j, '../happy-new-year/', '../nhac/'); j = j.replace(/new URL\("\.\.\/([^"]*)", ?location\.href\)/g, 'new URL("./$1",location.href)'); fs.writeFileSync(RA + '/nhac/trang.js', j);
