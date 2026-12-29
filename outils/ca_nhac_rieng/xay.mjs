@@ -49,6 +49,8 @@ const SUA = {
     // giữ chuột trái mà kéo : cùng chiều với bản đồ
     ["P.yaw += (e.clientX - keo[0]) * .2; P.pitch = Math.max(-80, Math.min(80, P.pitch + (e.clientY - keo[1]) * .2));", "P.yaw -= (e.clientX - keo[0]) * .12; P.pitch = Math.max(-89, Math.min(89, P.pitch - (e.clientY - keo[1]) * .12));"],
     ['>▴ Hiện bảng</button></div>', '>🎵 Đổi bài, chỉnh tempo</button></div>'],
+    // link sai : mở bài mặc định, đừng để màn chờ đứng mãi
+    ["const d = docCa(ca); if (!d) return ctx.indice(", "const d = docCa(ca); if (!d && ca !== 'yt:3Uo0JAUWijM') { ctx.indice('Link ca nhạc này không đúng, mở bài Happy New Year nhé.', 6000); return moLinkCa({ ca: 'yt:3Uo0JAUWijM', lap: true }); } if (!d) return ctx.indice("],
     ["if (CHI) return chamNghe();", "if (CHI) { if (!window.__som) window.__moXong?.(); setInterval(() => { const t = mayVideo()?.ten; if (t && t !== tenCu) $('skNoi').textContent = '🎵 ' + (tenCu = t); }, 1000); return chamNghe(); }"],
     // YouTube đang chiếu quảng cáo : trạng thái vẫn là « chưa chạy » nhưng đồng hồ chạy, khỏi hiện nút
     ["else if (performance.now() - t0 > 4000 && m && m.st !== 3) b.style.display = '';", "else { const v = m?.vt?.() || 0; if (v !== vCu) { vCu = v; tCu = performance.now(); } b.style.display = performance.now() - t0 > 1500 && m && m.st !== 3 && performance.now() - tCu > 1500 ? '' : 'none'; }"],
