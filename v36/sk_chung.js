@@ -45,7 +45,7 @@ body.cb #skMoi,body.dc #skMoi,body.ct #skMoi,body.baiOn #skMoi,body.xemCS #skMoi
     if (toi) { Object.assign(toi, o.docTrangThai(toi)); let n = 0; for (const a of M.autres.values()) if (a.d?.sk?.xem === M.uid) n++; o.soNguoi(n); }
     else if (chu) {
       const s = cua(chu);
-      if (!s) { matTu ||= performance.now(); if (performance.now() - matTu > 5000 || M.autres.has(chu)) { const t = ten(chu); o.tat(); ctx.indice(`Chương trình ${t === 'Một bạn' ? '' : 'của ' + t + ' '}đã kết thúc.`, 4000); } }
+      if (!s) { matTu ||= performance.now(); if (performance.now() - matTu > 5000 || M.autres.has(chu)) { const t = ten(chu); if (o.tiep?.()) { chu = null; them = {}; rieng = true; return ctx.indice(`${t} đã thoát, bạn vẫn xem tiếp một mình.`, 5000); } o.tat(); ctx.indice(`Chương trình ${t === 'Một bạn' ? '' : 'của ' + t + ' '}đã kết thúc.`, 4000); } }
       else { matTu = 0; if (s.id !== idXem) { boQua.add(s.id); o.batDau(s.c, { khach: chu, choi: !!them.choi }); } else o.apDung(s); }
     }
     const L = o.ct() ? [] : cacCt(); veDs(L); const d = o.ranh() ? L.find(([, s]) => !boQua.has(s.id)) : null;
