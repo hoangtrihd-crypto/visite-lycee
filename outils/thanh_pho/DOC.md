@@ -496,3 +496,12 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `v37/cong_trinh/nha_83c_pham_hong_thai.js` (mã PHT_83C, ba vòm, đầu phố Nhà Thờ) và `v37/cong_trinh/nha_8_bac_kinh.js` (mã ND_EP, góc Nguyễn Du). Hoa văn dùng chung : `nha_co_hoa.js` (vòm bầu dục, đầu cột lá, con tiện, `chay` = gờ chạy quanh góc nhà). `boNha` bỏ nhà tham số cũ cùng mã.
 - Bề mặt : GPT vẽ cả mặt nhà, `to_anh/nha_co.py <thư mục ảnh>` khớp từng mốc (cột, cửa, gờ) rồi ghi `anh/nha_co_*.webp` và bảng ô `nha_co_to.js`. Thêm nhà mới thì thêm một khối vào script này.
 - Đoán : mặt sau, mái, tường hông, tầng trệt số 8 phía ngõ, nhà xám sau số 8, chữ Hán bên trái trên đỉnh nhà 83C (vẽ 萬, chỉ chắc chữ 順 bên phải).
+
+## Chiếu ảnh vẽ lại lên tòa dựng 3D (29/12/2026)
+- Công cụ `v37/cong_trinh/chieu_anh.js` : `bat` / `tat` phủ ảnh lên mọi khối dựng trong khung hiện tại, `batO` chỉ thay ô kính, `manh` dán một mẩu lên một tứ giác, `dong` đóng lưới. `oCua`, `cotRieng`, `noi`, `va`, `dai` giúp lập bảng « mét ↔ điểm ảnh ». `trong: 1` khi tờ ảnh có chỗ trong suốt. Tờ ảnh chỉ tải khi người chơi tới gần (`hen`).
+- Mỗi tờ ảnh ghép bằng một script trong `outils/thanh_pho/to_anh/`, ra `v37/cong_trinh/anh/<tên>.webp`. `doc_lap.py` tự ghi tọa độ các mẩu vào `doc_lap.js` (dòng `const DLA`) ; các script khác in tọa độ để chép tay.
+- Kính có lam 3D ở trước : làm nhòe ảnh theo chiều dọc để bỏ lam vẽ phẳng, giữ mây và cây soi (`xu_dong_hong_quang.py`).
+- Vật đứng trước kính đã dựng riêng (hộp quảng cáo Bưu điện) thì xóa khỏi ảnh bằng cách chép lưới kính bên cạnh.
+
+### Tòa hạng hai (29/12/2026)
+`v37/cong_trinh/hang_hai.js` : `nanAnh(C, H, tên, loại)` phủ mẩu cửa ảnh lên mọi ô `H.kinh` của một tòa, tự chọn mẩu có tỉ lệ gần nhất. Tờ ảnh và tọa độ (`const TO`) do `to_anh/toa_hang_hai.py` ghi. Tòa mới : thêm một mục trong `S` rồi gọi `nanAnh` sau `boDo(C)`, `N.dong` sau `C.dong` cuối cùng.

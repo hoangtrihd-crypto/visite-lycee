@@ -2,13 +2,14 @@
 // Toạ độ là toạ độ map (ảnh vệ tinh, hướng nhìn lấy từ một điểm chụp 6/2025) ; cao suy từ góc nhìn, sai số ± 0,5 m. Đoán : mặt sau, mặt khuất cây.
 import { congCu } from './cong_cu.js';
 import { boDo } from './toa_lon.js';
+import { nanAnh } from './hang_hai.js';
 const EYE = [[-34130, 4580], [-34100, 4430], [-33890, 4395], [-33690, 4440], [-33680, 4860], [-34120, 4860]], MN = [[-33740, 4110], [-33400, 3800], [-33130, 4200], [-33510, 4340]];
 const sau = ([a, b], [c, d], m) => { const l = Math.hypot(c - a, d - b), u = -(d - b) / l * m * 39.37, v = (c - a) / l * m * 39.37; return [[a, b], [c, d], [c + u, d + v], [a + u, b + v]]; };
 const KM = [[-34945, 4205], [-34690, 4310]], PH = [[-34690, 4310], [-34485, 4440]], TR = [[-35110, 4110], [-34950, 4203]], BB = [[-35036, 3038], [-35282, 3259]], XM = [[-35000, 2460], [-35550, 2460]], TT = [[-35300, 3285], [-35340, 3590]];
 export const KHOI = [[EYE, 9.3], [MN, 9], [sau(...KM, 10), 7], [sau(...PH, 9), 14], [sau(...TR, 9), 8], [sau(...BB, 7), 5.2], [sau(...XM, 12), 13.3], [sau(...TT, .25), 5]];
 export const CAY = [[-34000, 4330, 'phuong', 8.5, 7, 2], [-34590, 4300, 'sau', 6.5, 5, 2], [-33730, 3900, 'phuong', 8.8, 7, 2], [-35330, 3990, 'sau', 8, 7, 3], [-35560, 3860, 'sau', 7.5, 6, 2], [-35010, 2905, 'sau', 6.2, 5, 2], [-34420, 3110, 'sau', 7, 6, 3], [-34130, 3020, 'sau', 6.4, 5.5, 2], [-33850, 2860, 'sau', 6.8, 5.5, 2]];
 export function dung({ sang, vN, them }) {
-  const C = congCu({ W: (x, y) => [x, y], sang, vN, them }), H = boDo(C), { khung, son, bong } = C; let b, D;
+  const C = congCu({ W: (x, y) => [x, y], sang, vN, them }), H = boDo(C), { khung, son, bong } = C; const N = nanAnh(C, H, 'nga_nam'); let b, D;
   const mo = () => { [b, D] = H.mo(); }, SON = m => ['s_nhe', m], cuon = (a, e, c, d, m = '#6e4a3c') => { b.tuong(a, e, c, d, 0, son(m), [[a + .08, e - .08, c, d - .08]], .12); b.tam(a + .08, e - .08, c, d - .08, -.1, ['s_ton', m]); };
   const napDa = (P, z, m) => { khung(P[0], P[1]); const [g, r, n, t] = C.luu(), q = P.map(([x, y]) => { const dx = x - g[0], dz = -y - g[2]; return [(dx * r[0] + dz * r[2]) / t, z, (dx * n[0] + dz * n[2]) / t]; }); D.tamGiac(q, m); };
   // ---- cửa hàng kính : tầng dưới cửa cuốn nâu, dải trắng, dải kính, chữ đỏ ; tầng ba xanh nhạt lùi vào
@@ -16,7 +17,7 @@ export function dung({ sang, vN, them }) {
     const w = khung(P, EYE[(i + 1) % 6]), T = SON('#eef0ee'); if (i > 2) { b.tam(0, w, 0, 9.3, 0, SON('#dfe2e0')); return; }
     b.tangZ = [0, 3.6]; const n = Math.max(1, Math.round(w / 2.7)), p = w / n; for (let k = 0; k < n; k++) { cuon(p * k + .32, p * (k + 1) - .32, .15, 2.75); for (const [x, y] of [[p * k, p * k + .32], [p * (k + 1) - .32, p * (k + 1)]]) b.hop(x, y, 0, 2.75, -.1, .06, son('#ac2a2c'), 'd'); b.hop(p * k + .02, p * k + .3, .5, 2.3, .06, .075, ['kinh_o', '#d8c060', '#3a2a28'], ''); }
     b.tam(0, w, 2.75, 3.6, .02, son('#7a4a40')); b.hop(0, w, 0, .15, 0, .3, ['gach_men', '#a05a48'], 'b');
-    b.tangZ = [3.6, 5.3]; b.hop(0, w, 3.6, 5.3, -.1, .28, T, ''); b.tangZ = [5.3, 9.3]; const g = Math.round(w / 1.3); for (let k = 0; k < g; k++) b.tam(w * k / g, w * (k + 1) / g, 5.3, 8, .05, ['kinh_o', k % 4 === 2 ? '#38444a' : '#a4c0c0', k % 4 === 2 ? '#20282c' : '#8eb0b2']); for (let k = 0; k <= g; k++) b.hop(w * k / g - .03, w * k / g + .03, 5.3, 8, .05, .1, son('#dfe6e6'), 'btd'); b.hop(0, w, 8, 9.3, -.1, .28, T, '');
+    b.tangZ = [3.6, 5.3]; b.hop(0, w, 3.6, 5.3, -.1, .28, T, ''); b.tangZ = [5.3, 9.3]; const g = Math.round(w / 1.3); for (let k = 0; k < g; k++) N.o(w * k / g, w * (k + 1) / g, 5.3, 8, .05, 'kinh', k) || b.tam(w * k / g, w * (k + 1) / g, 5.3, 8, .05, ['kinh_o', k % 4 === 2 ? '#38444a' : '#a4c0c0', k % 4 === 2 ? '#20282c' : '#8eb0b2']); for (let k = 0; k <= g; k++) b.hop(w * k / g - .03, w * k / g + .03, 5.3, 8, .05, .1, son('#dfe6e6'), 'btd'); b.hop(0, w, 8, 9.3, -.1, .28, T, '');
     if (i) H.chu(w * .12, w * .88, 8.15, 9.15, .3, 'EYEWEAR', '#d02026'); else H.chu(.3, w - .3, 8.3, 9, .3, 'MẮT KÍNH', '#d02026');
     if (i === 1) { D.tamGiac(D.tron(1.5, 4.45, .5, 16).map(q => [...q, .3]), son('#d0383c')); D.tamGiac(D.tron(1.5, 4.45, .36, 16).map(q => [...q, .31]), son('#ffffff')); D.tamGiac(D.tron(1.5, 4.45, .16, 12).map(q => [...q, .32]), son('#2a8a5a')); }
   }); b.tangZ = null; napDa(EYE, 9.3, ['bt_loang', '#b4b4ae']); C.dong('nn_kinh_goc');
@@ -46,5 +47,5 @@ export function dung({ sang, vN, them }) {
   // ---- nhà xám cao phía nam : đế hồng nhạt, hai tầng trên xám, tường chắn mái bậc
   mo(); { const w = khung(...XM), P = SON('#d8d0d0'), X = SON('#b4bcc6'), F = [0, 3.6, 7, 10.2, 13.3]; H.quanh(w, 12, (i, l) => { for (let f = 0; f < 4; f++) { b.tangZ = [F[f], F[f + 1]]; const L = i === 3 ? (f ? [[1, 1.9, F[f] + .1, F[f] + 2.3], [3, 5.2, F[f] + .8, F[f] + 2.2], [7, 9.2, F[f] + .8, F[f] + 2.2]] : [[.8, 5.4, .1, 2.8], [6.2, 11, .1, 2.8]]) : i === 0 && f === 3 ? [[8, 9, 11, 12.2], [10.4, 11.4, 11, 12.2]] : []; b.tuong(0, l, F[f], F[f + 1], 0, P, L, .15); for (const q of L) H.kinh(...q, -.13, { k: f ? '#58666c' : '#6a5a50', kh: '#e4e4e0', dung: 2 }); if (i === 3 && f) { b.hop(.3, l - .3, F[f] - .12, F[f] + .06, 0, 1.1, son('#e8d8a8'), ''); H.song(.35, l - .35, F[f] + .06, 1.05, son('#d8dce0')); } } });
     b.tangZ = [13.3, 18]; b.hop(1.2, w - 2.4, 13.3, 16.4, -11, -.6, X, ''); b.hop(1.2, 6.2, 16.4, 18.2, -11, -.6, X, ''); b.hop(6.2, 7.6, 16.4, 17.3, -11, -.6, X, ''); H.kinh(2.2, 4, 14.4, 15.8, -.58, { k: '#58666c', dung: 2 }); for (const x of [9.2, 10.6]) D.tien(x, -.2, 13.3, [[.45, 0], [.45, 1.2], [0, 1.35]], son('#d8dcdc'), 10); b.hop(-.1, w + .1, 13.2, 13.4, -12.1, .1, son('#ece8e8'), ''); } C.dong('nn_nha_xam');
-  return C.chu;
+  N.dong('anh_nga_nam'); return C.chu;
 }

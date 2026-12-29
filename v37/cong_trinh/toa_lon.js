@@ -1,20 +1,22 @@
 // Tòa lớn đặc trưng của thành phố, dựng lại theo ảnh Street View 6/2025 (28/12/2026) : Nhà khách Bạch Đằng, Viettel, nhà trắng kiểu Pháp (bộ phận một cửa).
 // Mỗi hàm nhận C = congCu(...) và số đo [đầu trái, đầu phải, sâu] ; s = trái sang phải khi nhìn từ phố, z = cao (m), o = nhô ra phố (m). Bề ngang và cao đo bằng giao hai tia nhìn. Đoán : mặt sau.
+import { nanAnh } from './hang_hai.js';
 import { chieuAnh, noi, oCua, va, dai } from './chieu_anh.js';
 const AN = t => new URL('./anh/' + t + '.webp', import.meta.url).href;
 const CK = '#1e2830', KH = '#2c3438';
 export function boDo(C) {
   const { luu, tra, xoay, son } = C; let b, D;
+  let nan = null;
   const H = {
     chu: (...q) => C.chuV(...q, { nen: 'khong' }),
-    mo() { [b, D] = C.mo(); return [b, D]; },
+    mo() { [b, D] = C.mo(); return [b, D]; }, khoi: () => b, datNan(f) { nan = f; },   // nan : phủ mẩu ảnh cửa thay kính (hang_hai.js)
     // bốn mặt một khối đặt ở khung hiện tại
     quanh(w, sau, f) { const K = luu(); for (let i = 0; i < 4; i++) { tra(K); f(i, xoay(i, w, sau)); } tra(K); },
     // dời khung : sang phải ds, ra phố do
     doi(ds, dv) { const [g, r, n, t] = luu(); C.tra([g.map((v, k) => v + (r[k] * ds + n[k] * dv) * t), r, n, t]); },
     // kính lùi trong lỗ, đố giữa
     kinh(a, e, c, d, o, { k = '#2a3a44', kh = KH, dung = 1, ngang = 0 } = {}) {
-      b.tam(a, e, c, d, o, ['kinh_o', k, k]); const m = son(kh), r = .035;
+      if (nan && nan(a, e, c, d, o, { k, kh, dung })) return; b.tam(a, e, c, d, o, ['kinh_o', k, k]); const m = son(kh), r = .035;
       for (let i = 0; i <= dung + 1; i++) { const x = a + (e - a) * i / (dung + 1); b.hop(Math.max(a, x - r), Math.min(e, x + r), c, d, o, o + .05, m, 'btd'); }
       for (const z of [c, ...Array.from({ length: ngang }, (_, i) => c + (d - c) * (i + 1) / (ngang + 1)), d]) b.hop(a, e, Math.max(c, z - r), Math.min(d, z + r), o, o + .05, m, 'blr');
     },
@@ -231,7 +233,7 @@ export function nhaPhap(C, [P, Q, sau]) {
 
 // ================ Bảo hiểm Xã hội tỉnh, đường Thanh Niên : đế đá nâu, bảy tầng trắng, băng kính giữa, mái đua, phù hiệu tròn xanh, hai hông có trụ kính tròn
 export function baoHiem(C) {
-  const H = boDo(C), { khung, luu, tra, son, bong } = C; let [b, D] = H.mo();
+  const H = boDo(C), { khung, luu, tra, son, bong } = C; const N = nanAnh(C, H, 'bao_hiem', ({ k }, r, h) => k === '#2a3238' || k === '#4a5a62' ? 'sanh' : k === '#7a8a90' ? 'dai' : k === '#8fa6ae' || r > 2.6 ? 'rong' : ['cua', 'sanh'][+(h > 2.5 && k !== '#5a7480')]); let [b, D] = H.mo();
   const X = ['s_nhe', '#eef0f1'], V = son('#fafafa'), DA = ['da_che', '#7a6656'], VI = son('#8a4a38'), KX = '#5a7480', KH0 = '#e4e8ea', XAM = son('#a9b0b6'), KN = '#5c4c3e';
   const w = khung([22340, 37.3], [23345, 37.3]), sau = 15, z0 = 1.8, zd = 12, F = Array.from({ length: 7 }, (_, f) => zd + .5 + f * 2.95), zt = 33.2;
   // ---- đế đá nâu, băng chữ vàng, sảnh cột tròn
@@ -266,7 +268,7 @@ export function baoHiem(C) {
   { const l = khung([22075, 52], [22075, 16]); b.tangZ = [0, 1.6]; b.hop(0, l, 0, .55, -.12, .12, ['s_mua', '#dedbd0'], 'd'); b.hop(0, l, 1.45, 1.62, -.15, .15, son('#e8e6dc'), ''); for (let x = .2; x < l; x += .34) b.hop(x - .07, x + .07, .55, 1.45, -.07, .07, son('#ece9e0'), 'td'); for (let x = 0; x <= l; x += 3.4) b.hop(x - .16, x + .16, 0, 1.75, -.18, .18, ['s_mua', '#e4e0d4'], 'd'); }
   // mái che xe tôn xanh cong
   { const l = khung([23180, 18.5], [23560, 18.5]), X2 = ['t_song', '#3f62a0']; for (let k = 0; k < 5; k++) { const f = t => [-5.5 * t, 2.35 + .75 * Math.sin(Math.PI * (.12 + t * .55))], [o0, z0] = f(k / 5), [o1, z1] = f((k + 1) / 5); b.mat([0, z0, o0], [l, z0, o0], [l, z1, o1], [0, z1, o1], X2); b.mat([l, z0 - .04, o0], [0, z0 - .04, o0], [0, z1 - .04, o1], [l, z1 - .04, o1], son('#4a5a70')); } for (let x = .4; x < l; x += (l - .8) / 3) b.hop(x - .06, x + .06, 0, 3, -5.1, -4.98, son('#9aa4ac'), ''); }
-  C.dong('bhxh_san');
+  C.dong('bhxh_san'); N.dong('anh_bao_hiem');
 }
 
 // ================ Nhà Thiếu nhi và khu thể thao, đường Hoàng Hoa Thám
