@@ -5,7 +5,7 @@ Trang này là v37 ở chế độ chỉ xem, nhưng :
 - hình : chỉ những tam giác nhìn thấy được từ sân (488 000 → 33 000), ảnh cùng cỡ như trong game, ánh sáng tính sẵn bỏ phần không dùng và bỏ nắng trực tiếp ;
 - không có thành phố ; mã gom thành một tệp `trang.js` ; người, khán giả, cửa nén gzip, tải trước cùng lúc ;
 - video YouTube mở ngay khi vào trang, sân trường tải xong thì chính trình phát đó lên màn sân khấu (`window.__som`) ;
-- người xem dán link khác, chọn trong `happy-new-year/ds_nhac.json` (`[{ "l": "yt:MÃ" hoặc link playlist YouTube, "ten": "…" }]`).
+- người xem dán link khác, chọn trong `happy-new-year/ds_nhac.json` (`[{ "l": "yt:MÃ" hoặc link playlist YouTube, "ten": "…", "nhip": 66 }]`, `nhip` = tempo mặc định của bài, từ 60 đến 170, có thể bỏ).
 - Link bài khác : `/happy-new-year/?ca=yt:MÃ` hoặc `?ca=pl:MÃ_PLAYLIST:MÃ_BÀI_ĐẦU`.
 
 Làm lại khi v37 đổi (cần máy chủ thử ở 127.0.0.1:8123, playwright, esbuild) :

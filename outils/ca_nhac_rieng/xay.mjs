@@ -29,18 +29,25 @@ const SUA = {
   },
   'perso.js': t => thay('perso.js', t, [["// v37 : danh sách cho bot (máy) chọn hình", `for (const k of Object.keys(MODELES)) if (!${JSON.stringify(NGUOI)}.includes(k)) delete MODELES[k];\n// v37 : danh sách cho bot`],
     ["corps: 'garcon', taille: 1.65,\n  tete: 'garcon', haut: 'garcon', bas: 'garcon', chaussures: 'garcon',", "corps: 'fille', taille: 1.6,\n  tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille',"]]),
-  'san_khau.js': t => thay('san_khau.js', t, [
+  'san_khau.js': t => { const cat = (a, b) => { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw Error('san_khau.js : thiếu ' + a); return t.slice(i, j); };
+    // menu « Chỉnh tempo » lấy nguyên từ bảng ca nhạc của v37 (nút, rồi các việc khi bấm)
+    const menuTempo = cat("t: ['🥁 Chỉnh tempo'", "        e: ['✨").trim().replace(/,$/, ''), viecTempo = cat("$('skTocDo').addEventListener", "let g = [];").replace(' veDem();', '') + cat("let g = [];", " }\n    if (ct === 'video')");
+    return thay('san_khau.js', t, [
     ['let ct = null, k = 0, kDich = 0,', 'let ct = null, k = 1, kDich = 1,'],   // vào là đêm luôn
     [`if (CHI) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng</button>'; $('skDungV').addEventListener('click', phatDung); return; }`,
-      `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, Dropbox, .mp4'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); return; }`],
-    ["'▴ Đến lượt bạn' : '▴ Hiện bảng'", "'▴ Đến lượt bạn' : '🎵 Đổi bài hát'"],
-    ['>▴ Hiện bảng</button></div>', '>🎵 Đổi bài hát</button></div>'],
+      `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, Dropbox, .mp4'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); N.append(...moCon({ ${menuTempo} })); ${viecTempo} return; }`],
+    // tempo ghi sẵn trong ds_nhac.json (« nhip ») ; người xem chỉnh thì nhớ riêng cho trang này, không đụng tới phần ca nhạc
+    ["localStorage.getItem('lycee-nhip')", "localStorage.getItem('lycee-nhip-rieng')"], ["localStorage.setItem('lycee-nhip',", "localStorage.setItem('lycee-nhip-rieng',"],
+    ['let NHO = {}, baiNhip = null;', "let NHO = {}, baiNhip = null, NHIP_SAN = {}; fetch('../happy-new-year/ds_nhac.json').then(r => r.json()).then(a => { for (const x of a) if (x.nhip >= 60 && x.nhip <= 170) NHIP_SAN[x.l] = x.nhip; baiNhip = null; }).catch(() => {});"],
+    ['if (NHO[m]) { baiNhip = m; return datNhip(NHO[m]); }', 'if (NHO[m] || NHIP_SAN[m]) { baiNhip = m; return datNhip(NHO[m] || NHIP_SAN[m]); }'],
+    ["'▴ Đến lượt bạn' : '▴ Hiện bảng'", "'▴ Đến lượt bạn' : '🎵 Đổi bài, chỉnh tempo'"],
+    ['>▴ Hiện bảng</button></div>', '>🎵 Đổi bài, chỉnh tempo</button></div>'],
     ["if (CHI) return chamNghe();", "if (CHI) { setInterval(() => { const t = mayVideo()?.ten; if (t && t !== tenCu) $('skNoi').textContent = '🎵 ' + (tenCu = t); }, 1000); return chamNghe(); }"],
     // YouTube đang chiếu quảng cáo : trạng thái vẫn là « chưa chạy » nhưng đồng hồ chạy, khỏi hiện nút
     ["else if (performance.now() - t0 > 4000 && m && m.st !== 3) b.style.display = '';", "else { const v = m?.vt?.() || 0; if (v !== vCu) { vCu = v; tCu = performance.now(); } b.style.display = performance.now() - t0 > 1500 && m && m.st !== 3 && performance.now() - tCu > 1500 ? '' : 'none'; }"],
     ['let xong = false; b.style.display', 'let xong = false, vCu = 0, tCu = -9e9; b.style.display'],
     ['async function moLinkCa({ ca, tu, lap, nhip }) {', "let tenCu = '';\n  async function moLinkCa({ ca, tu, lap, nhip }) {"],
-  ]),
+  ]); },
   // trình phát đã mở sẵn trong lúc tải (window.__som, happy-new-year/index.html) : sân khấu nhận luôn, nhạc không ngắt
   'sk_yt.js': t => thay('sk_yt.js', t, [
     ["if (!window.YT?.Player) await new Promise", 'if (!window.YT?.Player && !window.__som?.tai) await new Promise'],
