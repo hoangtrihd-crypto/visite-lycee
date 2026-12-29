@@ -478,3 +478,11 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - 127 nhà (61 bên hồ, 66 bên nam), d 730 → 1100 m của trục CD ; bảng nhà : `chuong_duong_nha` trong `quy_hoach.json`, chép từ dãy ảnh Street View 6/2025. Chân tường đo trên ảnh trải xuống mặt đất, hai bên cách nhau 9,5 → 10,7 m ; sâu 15 → 19 m theo vệ tinh.
 - `vong12.py` : lòng đường d 795 → 1108, nối vong6. Đoán : bó vỉa (hè gạch cách tường 1,3 → 1,6 m), loài cây, cột đèn, mặt sau.
 - Cây sau hai dãy nhà : `CAY` trong `v37/cong_trinh/chuong_duong.js`.
+
+## Vòng 13 và công trình 29/12/2026
+- `vong13.py` ghi `vong13_so_do.json` : Thanh Niên nam (y -19650 tới -48900), Tôn Đức Thắng đông, đường quanh quảng trường Xứ Đông, bùng binh và Trần Hưng Đạo đông, ngõ ven đường sắt, Tân Lập. Sửa số ở tệp .py, chạy lại rồi chạy cả chuỗi (ghep, via), sau đó `loi_pho.py . v37/tp` rồi `loi_mau.py v37/tp/loi_pho.bin`.
+- `vung` (đơn vị map) của một phố : gạch hè của phố đó phủ rộng tới đâu ; phố rộng hơn 11 m mỗi bên phải tăng. `nhua` chỉ nhận tên có trong NHUA_PHO (v37/via_he.js) ; « xm » chỉ dùng cho gạch.
+- `cong_trinh/cau_phu_luong.js` : cầu sắt, đường sắt, dốc. `khoi8(T, B)` tạo khối va chạm có mặt nghiêng nên đi bộ lên dốc được. `J.chan[i][4]` = cao trên của tường chắn mép nước (mặc định 400), hạ dưới gầm cầu.
+- `cong_trinh/xu_dong.js` : Trung tâm Văn hóa Xứ Đông, vườn, quảng trường. Độ ngả ảnh vệ tinh ở đó : x -17,8 u, y +5,8 u mỗi mét cao.
+- `b.hop(…, 'fblrtd')` : các chữ là mặt BỎ ĐI, không phải mặt vẽ.
+- Công trình khác cùng ngày : san_van_dong.js, khach_san_hoa_hong.js, uy_ban_quang_trung.js, chua_phong_hanh.js, truong_hong_quang_cu.js (bản 2017), quanh_hoi_truong.js, quanh_doc_lap.js.
