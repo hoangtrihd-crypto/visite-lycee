@@ -1,6 +1,7 @@
 // Đồ nghề chung để dựng công trình lớn (trụ sở, trường, nhà thờ…) : khung đặt theo phố, mặt nhà theo tầng, mái, hàng rào, biển hộp.
 // const C = congCu({ W, sang, vN, them }) ; W(d, o) : toạ độ dọc phố, cách tim (m) → toạ độ map ; mỗi cụm : const [b, D] = C.mo() ; … ; C.dong('tên') ; C.chu = chữ phải vẽ sau.
 import { luoiNha, moKhoi } from '../nha/nha.js';
+import { bam, cuaSo } from '../nha/cua_so.js';
 import { HE } from '../via_he.js';
 import { dungCu } from './nha_tho.js';
 const M = 39.37;
@@ -22,15 +23,16 @@ export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] })
   const chuV = (s0, s1, z0, z1, o, t, mau, q = {}) => b.viet([s0, z0, o], [s1, z0, o], [s1, z1, o], [s0, z1, o], { chu: t, m: mau, font: 'dam', ...q });
   const bienHop = (s0, s1, z0, z1, o, t, nen, mau, q = {}) => { b.hop(s0, s1, z0, z1, o - .14, o, son(nen), ''); chuV(s0, s1, z0, z1, o + .015, t, mau, { nen, ...q }); };
   // một mặt nhà : tang = [[cao, kiểu, …]] ; kiểu 'cua' cửa sổ, 'hanh' hành lang có cột, 'dac' tường đặc, 'dai' cửa băng dài
-  const mat = (w, tang, { m, nhip = 3.6, vien = m, cot = vien, kinh = '#4c6a70', kCua = 'cua_kinh', khungC = '#e8e8e4', lc = 'dac', mLc = vien, sauH = 2, z0 = 0 }) => {
+  const mat = (w, tang, { m, nhip = 3.6, vien = m, cot = vien, kinh = '#4c6a70', kCua = 'cua_kinh', khungC = '#e8e8e4', lc = 'dac', mLc = vien, sauH = 2, z0 = 0, cs }) => {
+    const sx = kCua === 'cua_kinh' && !b.doi, hat = bam(m, khungC, kinh, nhip, tang.map(t => t[0])), cua1 = (a, e, p, q, o) => sx ? cuaSo(b, a, e, p, q, o, { khung: khungC, kinh, hat, bo: cs }) : b.tam(a, e, p, q, o, [kCua, khungC, kinh]);
     const n = Math.max(1, Math.round(w / nhip)), c = w / n; let z = z0;
     tang.forEach(([h, k], f) => {
       const z1 = z + h; b.tangZ = [z, z1];
       if (k === 'trong') {} else if (k === 'dac') b.tam(0, w, z, z1, 0, m);
       else if (k === 'dai') { const a = .4, e = w - .4; b.tuong(0, w, z, z1, 0, m, [[a, e, z + 1, z1 - .55]], .16); b.tam(a, e, z + 1, z1 - .55, -.15, ['kinh_o', khungC, kinh]); }
-      else if (k === 'cua') { const lo = Array.from({ length: n }, (_, i) => [c * i + c * .22, c * (i + 1) - c * .22, z + (f ? .95 : 1), z1 - .7]); b.tuong(0, w, z, z1, 0, m, lo, .16); for (const [a, e, p, q] of lo) { b.tam(a, e, p, q, -.15, [kCua, khungC, kinh]); b.hop(a - .1, e + .1, p - .1, p, 0, .1, vien, 'b'); b.hop(a - .12, e + .12, q, q + .1, 0, .3, vien, 'b'); } }
+      else if (k === 'cua') { const lo = Array.from({ length: n }, (_, i) => [c * i + c * .22, c * (i + 1) - c * .22, z + (f ? .95 : 1), z1 - .7]); b.tuong(0, w, z, z1, 0, m, lo, .16); for (const [a, e, p, q] of lo) { cua1(a, e, p, q, -.15); b.hop(a - .1, e + .1, p - .1, p, 0, .1, vien, 'b'); b.hop(a - .12, e + .12, q, q + .1, 0, .3, vien, 'b'); } }
       else {   // hành lang
-        const lo = []; for (let i = 0; i < n; i++) lo.push([c * i + .35, c * i + 1.3, z + .05, z + 2.25, 1], [c * i + 1.65, c * (i + 1) - .35, z + .95, z + 2.25, 0]); b.tuong(0, w, z, z1, -sauH, m, lo.map(q => q.slice(0, 4)), .12); for (const [a, e, p, q, d] of lo) b.tam(a, e, p, q, -sauH - .1, [d ? 'cua_go_kinh' : 'cua_kinh', d ? '#6a4a34' : khungC, kinh]);
+        const lo = []; for (let i = 0; i < n; i++) lo.push([c * i + .35, c * i + 1.3, z + .05, z + 2.25, 1], [c * i + 1.65, c * (i + 1) - .35, z + .95, z + 2.25, 0]); b.tuong(0, w, z, z1, -sauH, m, lo.map(q => q.slice(0, 4)), .12); for (const [a, e, p, q, d] of lo) if (d) b.tam(a, e, p, q, -sauH - .1, ['cua_go_kinh', '#6a4a34', kinh]); else cuaSo(b, a, e, p, q, -sauH - .1, { khung: khungC, kinh, hat, bo: cs });
         b.mat([0, z1, -sauH], [0, z1, 0], [0, z, 0], [0, z, -sauH], m); b.mat([w, z, -sauH], [w, z, 0], [w, z1, 0], [w, z1, -sauH], m);
         bong(z + .01, gachSan, 0, w, -sauH, 0); b.mat([0, z1 - .14, -sauH], [w, z1 - .14, -sauH], [w, z1 - .14, .08], [0, z1 - .14, .08], son('#d8d2c2'), null, .7); b.hop(0, w, z1 - .42, z1, -.12, .1, vien, '');
         for (let i = 0; i <= n; i++) { const x = Math.min(w - .18, Math.max(.18, c * i)); b.hop(x - .18, x + .18, z, z1 - .4, -.32, .04, cot, 'dt'); }
@@ -49,5 +51,5 @@ export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] })
   const rao = (P, o, ve) => { for (let i = 0; i + 1 < P.length; i++) { const l0 = khung(P[i], P[i + 1]), n = Math.max(1, Math.round(l0 / o)), k = l0 / n, [g, r, ro, t] = luu(); for (let j = 0; j < n; j++) { b.datKhung(g.map((v, q) => v + r[q] * k * j * t), r, ro, t); ve(k, j, n, i); } } };
   const tru = (s, r, h, m, mu = m) => { b.hop(s - r, s + r, 0, h, -r, r, m, 'd'); b.hop(s - r - .06, s + r + .06, h, h + .1, -r - .06, r + .06, mu, ''); };
   const bui = (s, o, z, r, m = '#3f6a34') => D.tien(s, o, z, [[.5 * r, 0], [.92 * r, .3 * r], [r, .75 * r], [.82 * r, 1.3 * r], [.4 * r, 1.65 * r], [0, 1.72 * r]], son(m), 8);
-  return { sang, them, chu, mo, dong, khung, luu, tra, xoay, son, bong, chuV, bienHop, mat, maiBon, maiHoi, maiBang, nha, rao, tru, bui };
+  return { cuaSo: (a, e, p, q, o, v) => cuaSo(b, a, e, p, q, o, v), sang, them, chu, mo, dong, khung, luu, tra, xoay, son, bong, chuV, bienHop, mat, maiBon, maiHoi, maiBang, nha, rao, tru, bui };
 }
