@@ -123,7 +123,16 @@ def vang_ru():
       t=R.random(); x1,y1,_=doc(P,min(.99,t)); r=S*.05*(1.1-t); x1+=R.normal(0,r); a0=R.uniform(0,72); h=mau(.145,.78,.92,.008,.05)
       for j in range(5): c.la(x1,y1,a0+72*j,S*.034,.9,h,.6,.7,gan=0)
   return c.im
-them('muong_hoa',[vang_ru()])
+_=vang_ru(); R0=R; R=np.random.default_rng(5)   # (giữ nguyên dãy số ngẫu nhiên của các ô sau)
+def vang_dung():   # lim xẹt : chuỳ hoa vàng dựng đứng, nhiều bông nhỏ, nụ nâu ở ngọn ; gốc chuỳ ở cạnh TRÊN (cay_ve.js cắm ngược tấm)
+  c=Canh()
+  for k in range(9):
+    x=S*(.5+R.normal(0,.05)); P,_=nhanh(c,x,S*.03,-90+(k-4)*13+R.normal(0,4),S*R.uniform(.55,.86)*(1-.05*abs(k-4)),6,0,4); c.que(P,4,2,(112,116,58))
+    for i in range(46):
+      t=.22+.78*R.random(); x1,y1,_=doc(P,min(.99,t)); r=S*.05*(1.25-t); x1+=R.normal(0,r); y1+=R.normal(0,r*.6); a0=R.uniform(0,72); f=R.uniform(.72,1.08)*(1 if t<.86 else .8)
+      for j in range(5): h=mau(.138 if t<.88 else .105,.86,.93,.008,.05); c.la(x1,y1,a0+72*j,S*.026,.9,tuple(int(min(255,v*f)) for v in h),.6,.7,gan=0)
+  return c.im
+them('muong_hoa',[vang_dung()]); R=R0
 them('la_nho',[sprig(.042,.55,(.26,.55,.46),9,.6,.8,xoe=70,n=11,l=(.3,.55),khung=70),sprig(.042,.55,(.28,.55,.39),9,.6,.8,xoe=70,n=11,l=(.3,.55),khung=70)])
 them('da_si',[sprig(.16,.5,(.30,.58,.36),28,.45,1.2,n=7,la_ru=.3),sprig(.15,.5,(.285,.6,.44),27,.45,1.2,n=7,la_ru=.3)])
 them('hoang_nam',[sprig(.26,.15,(.30,.62,.36),22,.4,1.7,xoe=50,n=5,la_ru=.85),sprig(.25,.15,(.285,.64,.43),22,.4,1.7,xoe=50,n=5,la_ru=.85)])
