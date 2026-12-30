@@ -626,3 +626,8 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - `xoa_bong.py` : vá bóng tối in sẵn dưới các chồng gạch cũ trong tấm sáng gián tiếp → `v37/tex/lm_i00.jpg` (v37 dùng tấm này thay `v29/cong/lm_i00.jpg`).
 - Đọc theo ảnh Street View 7/2017 : Canh Nông hai bên, góc Chu Văn An. Phỏng theo kiểu phố, chưa có ảnh : trong lòng Chu Văn An, ngõ, hè tây Thanh Niên.
 - Chỉ có ở /v38/ (`MOI`). Hè đông Thanh Niên (x 1885 đến 2000) : hàng cây đều 8 m, ô tô đỗ sát gờ, bàn trà, xe máy, lá, nắp cống, theo kiểu ảnh Thanh Niên 6/2025 ; các cây pi_tree tối phía hồ bỏ khi thành phố đã tải.
+
+## Sửa tại chỗ một góc vỉa hè : `va_via.py`, `va_via.json` (30/12/2026)
+- Dùng khi chỉ một góc sai mà không muốn chạy lại cả bộ : mỗi mục cho mép hè mới, đa giác mặt đường, dải hè lấp lại, tim đường thay khúc cũ, cột phải dời. `python3 -I outils/thanh_pho/va_via.py v37/tp` ; chạy lại nhiều lần được.
+- Sau mỗi lần chạy lại cả bộ (ghep, via, cot_pho) phải chạy tệp này sau cùng, không thì góc cũ trở lại.
+- Mục đầu : góc đông nam vòng xuyến Lê Thanh Nghị × Trường Chinh. Vỉa hè từng chắn ngang nhánh đi về tây bắc ; ảnh phố 6/2025 cho thấy nhựa liền tới hè nhà, không có đảo.

@@ -3,6 +3,7 @@
 // (1 m ≈ 39,37 u), hệ Three = (x, z, -y). Mặt đường ở y = 24.
 // Luật chạy (anh LE, 30/12/2026) : làn đường, chiều đi, bùng binh, vỉa hè ở lan_duong.js (tự lập từ dữ liệu phố) ;
 // cách lái, tránh người, giữ khoảng cách ở xe_lai.js. File này lo hình xe, bóng, còi, rải xe quanh người chơi.
+import { veTay, DAO_NHO } from './re_ve_tay.js';
 import * as THREE from 'three';
 import { DEN } from './khan_gia.js';
 import { taiDoi, phepDoi } from './thanh_pho.js';
@@ -28,7 +29,7 @@ const luu = () => { try { localStorage.setItem('lycee-xe', JSON.stringify(CAI));
 const DOI = phepDoi(await taiDoi());
 let MG = dungMang({ hop: HOP, truong: TRUONG() });
 async function noiPho() {   // khi thành phố đã tải
-  const { J, V } = G.TPh, vao = { duong: J.duong, bo: [...V.bo, ...(V.dao?.bo || [])], rao: goRao(G.TPh.COT?.cot || []), cam: camVong(J.ten), hop: HOP, truong: TRUONG() };
+  const { J, V } = G.TPh, vao = { duong: J.duong, bo: [...V.bo, ...(V.dao?.bo || [])], rao: goRao(G.TPh.COT?.cot || []), cam: camVong(J.ten), ve: veTay(J.ten), dao: DAO_NHO, hop: HOP, truong: TRUONG() };
   try {
     MG = await new Promise((r, loi) => { const t = new Worker(new URL('./lan_tho.js', import.meta.url), { type: 'module' }); t.onmessage = e => { t.terminate(); r(e.data); }; t.onerror = e => { t.terminate(); loi(e); }; t.postMessage(vao); });
     Object.setPrototypeOf(MG.G, O.prototype); Object.setPrototypeOf(MG.Gh, O.prototype); Object.setPrototypeOf(MG.oDo, O.prototype);
@@ -172,7 +173,7 @@ function raiGan(x, xaToiThieu) {   // đặt xe lên một đường gần ngư�
   }
   for (let k = 0; k < 30 && cho.length; k++) {
     const [h, s, X, Y] = cho[Math.floor(Math.random() * cho.length)], d = Math.hypot(X - cx, Y - cy), p = v2(X, -Y);
-    if (s > h.len - (h.tat ? 30 : 6) * M || h.camVong && s < 25 * M || h.hep && x.oto || d < xaToiThieu || d > GAN_MAX || !trong(p, 10 * M)) continue;
+    if (s > h.len - (h.ve || h.tat ? 34 : 6) * M || h.veRa && s < 34 * M || h.camVong && s < 25 * M || h.hep && x.oto || d < xaToiThieu || d > GAN_MAX || !trong(p, 10 * M)) continue;
     moDuong(MG, x, h, Math.max(0, s - 3 * M)); if (!x.Q.length || x.Q.at(-1).s < 6 * M) continue;
     khoiHanh(x, 3 * M); x.vao = null; x.w = x.lai = 0; for (const b of x.banh) b.px = null;
     x.v = x.vmax * .5; x.song = true; x.g.visible = true; dat(x, 0); return true;

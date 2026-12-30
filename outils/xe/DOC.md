@@ -17,3 +17,7 @@ Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiệ
 - `CAM_VONG` trong `v37/xe_truong.js` : [x, y, tên đường] = không ra khỏi vòng xuyến vào đường đó. Quảng trường Độc Lập : cấm vòng xuyến vào Trần Hưng Đạo ; chỉ vào từ Hồ Chí Minh, phía nam hàng rào. Thêm chỗ cấm khác thì thêm một dòng.
 - `h.som`, `h.vaoSau` : ra sớm, vào muộn khi cung kế tiếp quá ngắn, để không ngoặt gấp.
 - Thử bản /v38/ : `BAN=38 node outils/xe/thu_xe.mjs 45 10`.
+
+## Đường rẽ vẽ tay : `v37/re_ve_tay.js`
+- Anh LE vẽ nét trên ảnh chụp từ trên cao thì ghi vào đây : phố vào, phố ra, các điểm đi qua. `duongVe` trong lan_duong.js nối thành đường cong, vẫn tránh gờ. Hướng nào không có thì tự tính như cũ.
+- Ngã Sáu : cả các hướng chính quanh bùng binh nhỏ (`DAO_NHO`). Vòng xuyến Thống Nhất : Tam Giang rẽ phải ra Trần Hưng Đạo, Thanh Niên ra Trần Hưng Đạo, hai nhánh xuống phía nam.
