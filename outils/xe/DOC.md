@@ -25,5 +25,7 @@ Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiệ
 ## Cua không trượt bánh (anh LE, 30/12/2026)
 - `datViTri` (v37/xe_lai.js) : trục trước đi theo đường, trục sau chỉ lăn dọc theo thân ; thân xe không quay gắt hơn `R_CUA` (3,05 m) với mọi loại xe. `x.lai` là góc bánh trước, dùng cho cả xe hai bánh. Trước đó đặt xe theo hướng của đường nên bánh trượt ngang.
 - `gatNhat` (v37/lan_duong.js) : chỗ nào của đường xe gắt hơn 3,8 m (ô tô 5,2 m) thì được nới ra ; ngả rẽ quá gắt thì xe chọn ngả khác.
-- Nghiêng : tan(góc) = v² / R / g (công thức anh LE), R là bán kính thật của đường bánh sau, tối đa 34 độ.
+- Nghiêng (`nghiengXe`, xe_lai.js) : tan(góc) = v² / R / g (công thức anh LE), tối đa 34 độ. R lấy trung bình 3 tới 7 m đường quanh chỗ xe sắp tới, thân xe ngả có quán tính. Đừng lấy R tức thời của từng khung hình : tối 30/12 làm vậy, xe nghiêng giật, anh LE chê.
+- Đường xe chạy được đọc bằng B-spline (`viTriMuot`) và làm mượt kiểu Taubin (`em` trong `noiDai`) : không co vào trong, không gãy ở chỗ nối hai đoạn, nhất là trong bùng binh.
+- Kiểm tra độ mượt : `node outils/xe/thu_nghieng.mjs 60 8` (« lắc » = nghiêng, thẳng, lại nghiêng cùng phía ; « rung » bản mượt khoảng 25).
 - Kiểm tra : `node outils/xe/thu_cua.mjs 40 10` (bán kính nhỏ nhất, độ trượt ngang từng bánh).

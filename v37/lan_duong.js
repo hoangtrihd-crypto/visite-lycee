@@ -350,14 +350,18 @@ export function noiDai(MG, xe, ngau) {
   // làm mượt chỗ nối, tính hướng, độ cong, quãng đường
   for (let v = 0; v < 2; v++) for (let i = Math.max(1, d0); i + 1 < Q.length; i++) { Q[i].x = (Q[i - 1].x + 2 * Q[i].x + Q[i + 1].x) / 4; Q[i].y = (Q[i - 1].y + 2 * Q[i].y + Q[i + 1].y) / 4; }
   if (t && t.r.hong < 9) {   // vào, ra, chạy trong bùng binh : cua rộng tay, không gãy khúc ; ngã rẽ nào cũng nới cho tới khi bán kính đủ lớn
-    const i0 = Math.max(1, (xe.i || 0) + 8, d0 - 14), i1 = Q.length - 1; let X = Q.slice(i0 - 1).map(q => [q.x, q.y]); const m = X.length - 1, vong = h.c.vong || t.k.c.vong;
+    const i0 = Math.max(1, (xe.i || 0) + 8, d0 - (h.c.vong || t.k.c.vong ? 30 : 14)), i1 = Q.length - 1; let X = Q.slice(i0 - 1).map(q => [q.x, q.y]); const m = X.length - 1, vong = h.c.vong || t.k.c.vong;
     const muot = (v, co) => { for (; v > 0; v--) X = X.map((c, i) => i && i < m && (!co || co[i]) ? [(X[i - 1][0] + 2 * c[0] + X[i + 1][0]) / 4, (X[i - 1][1] + 2 * c[1] + X[i + 1][1]) / 4] : c); };
+    // làm mượt không co đường vào trong (Taubin) : giữ bán kính vòng, không gãy ở chỗ nối hai đoạn ; trước đây mỗi chỗ nối trong bùng binh gắt gấp ba, xe nghiêng nhấp nhô
+    const em = (v, mu) => { let A = new Float64Array(m + 1), B = new Float64Array(m + 1), A2 = new Float64Array(m + 1), B2 = new Float64Array(m + 1); X.forEach((c, i) => { A[i] = A2[i] = c[0]; B[i] = B2[i] = c[1]; });
+      for (; v > 0; v--) for (const l of [.5, mu]) { for (let i = 1; i < m; i++) { A2[i] = A[i] + l * ((A[i - 1] + A[i + 1]) / 2 - A[i]); B2[i] = B[i] + l * ((B[i - 1] + B[i + 1]) / 2 - B[i]); } [A, A2, B, B2] = [A2, A, B2, B]; } X = X.map((c, i) => [A[i], B[i]]); };
     const day = () => { let sua = 0; for (let i = 1; i < m; i++) { const c = ganGo(MG.G, X[i][0], X[i][1], 5 * M); if (!c || c[5] >= w + .45 * M && c[4] <= 0) continue; const e = w + .5 * M; X[i] = [c[0] - c[2] * e, c[1] - c[3] * e]; sua++; } return sua; };
-    if (vong) { muot(60); for (let v = 0; v < 6 && day(); v++) muot(1); }
+    if (vong) { em(400, -.504); for (let v = 0; v < 6 && day(); v++) muot(1); }
     const kM = 1 / (xe.oto ? 5.2 : 3.8); for (let v = 0; v < 14; v++) { const k = gatNhat(X, kM); if (!k) break; muot(10, k); if (v < 12) for (let e = 0; e < 3 && day(); e++) muot(1, k); }
+    if (vong) em(200, -.504); else em(12, -.52);   // xoá gợn nhỏ còn lại, nếu không xe lắc tay lái trong khúc cua
     for (let i = i0; i < i1; i++) { Q[i].x = X[i - i0 + 1][0]; Q[i].y = X[i - i0 + 1][1]; }
   }
-  for (let i = Math.max(0, d0 - 16); i < Q.length; i++) { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)]; Q[i].h = Math.atan2(b.y - a.y, b.x - a.x); Q[i].s = i ? Q[i - 1].s + Math.hypot(Q[i].x - Q[i - 1].x, Q[i].y - Q[i - 1].y) : Q[0].s ?? 0; }
-  for (let i = Math.max(0, d0 - 18); i < Q.length; i++) { const a = Q[Math.max(0, i - 2)], b = Q[Math.min(Q.length - 1, i + 2)]; Q[i].k = b.s - a.s > 1 ? gocGan(b.h - a.h) / (b.s - a.s) : 0; }
+  for (let i = Math.max(0, d0 - 32); i < Q.length; i++) { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)]; Q[i].h = Math.atan2(b.y - a.y, b.x - a.x); Q[i].s = i ? Q[i - 1].s + Math.hypot(Q[i].x - Q[i - 1].x, Q[i].y - Q[i - 1].y) : Q[0].s ?? 0; }
+  for (let i = Math.max(0, d0 - 34); i < Q.length; i++) { const a = Q[Math.max(0, i - 2)], b = Q[Math.min(Q.length - 1, i + 2)]; Q[i].k = b.s - a.s > 1 ? gocGan(b.h - a.h) / (b.s - a.s) : 0; }
   return true;
 }

@@ -11,6 +11,21 @@ const KMAX = { oto: 1 / 5, may: 1 / 3.4, dap: 1 / 3.4 }, DOC = { oto: .5, may: .
 const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max((x.oto ? 1.3 : 2.2) * M, Math.sqrt((x.oto ? 1.2 : 2.4) * M / k)));
 
 export const viTri = (Q, s, i = 0) => { while (i < Q.length - 2 && Q[i + 1].s <= s) i++; while (i > 0 && Q[i].s > s) i--; const a = Q[i], b = Q[Math.min(Q.length - 1, i + 1)], t = kep((s - a.s) / (b.s - a.s || 1), 0, 1); return { i, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, h: a.h + gocGan(b.h - a.h) * t, tr: a.tr + (b.tr - a.tr) * t, ph: a.ph + (b.ph - a.ph) * t, k: a.k, hai: a.hai && b.hai }; };
+// như viTri nhưng đường cong liền (B-spline bậc ba qua các điểm), để tay lái và độ nghiêng không giật ở từng điểm của đường
+export function viTriMuot(Q, s, i = 0) {
+  while (i < Q.length - 2 && Q[i + 1].s <= s) i++; while (i > 0 && Q[i].s > s) i--; const n = Q.length - 1, a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[Math.min(n, i + 1)], d = Q[Math.min(n, i + 2)], t = kep((s - b.s) / (c.s - b.s || 1), 0, 1);
+  const u = 1 - t, A = u * u * u / 6, B = (3 * t * t * t - 6 * t * t + 4) / 6, C = (-3 * t * t * t + 3 * t * t + 3 * t + 1) / 6, D = t * t * t / 6, a1 = -u * u / 2, b1 = (3 * t * t - 4 * t) / 2, c1 = (-3 * t * t + 2 * t + 1) / 2, d1 = t * t / 2;
+  return { i, x: a.x * A + b.x * B + c.x * C + d.x * D, y: a.y * A + b.y * B + c.y * C + d.y * D, h: Math.atan2(a.y * a1 + b.y * b1 + c.y * c1 + d.y * d1, a.x * a1 + b.x * b1 + c.x * c1 + d.x * d1) };
+}
+// Nghiêng vào khúc cua (công thức anh LE) : tan(góc) = v² / R / g. Người lái nhìn trước : lấy độ cong trung bình của 3 tới 7 m đường (tuỳ tốc độ) quanh chỗ xe sắp tới, rồi thân xe ngả theo như có quán tính,
+// nên mỗi khúc cua nghiêng vào một lần và thẳng ra một lần, không lắc theo từng chỉnh tay lái nhỏ.
+const W_NGA = 6.5;
+export function nghiengXe(x, dt) {
+  if (dt <= 0 || x.nghieng === undefined || x.vNga === undefined) { x.nghieng = x.vNga = x.kLach = 0; if (dt <= 0) return 0; }
+  const v = Math.max(0, x.v), D = Math.max(1.5 * M, v * .4), s = x.s + v * 2 / W_NGA, a = viTriMuot(x.Q, Math.max(x.Q[0].s, s - D), x.i), b = viTriMuot(x.Q, Math.min(x.Q.at(-1).s, s + D), x.i), kd = v > .3 * M ? kep((Math.atan(x.doc) - (x.docCu ?? Math.atan(x.doc))) / (v * dt), -.4 / M, .4 / M) : 0; x.docCu = Math.atan(x.doc);
+  x.kLach += (kd - x.kLach) * (1 - Math.exp(-6 * dt)); const k = kep(gocGan(b.h - a.h) / (2 * D) + x.kLach, -1 / R_CUA, 1 / R_CUA), muc = x.oto ? 0 : kep(-Math.atan(v * v * k / M / 9.8), -.6, .6);
+  for (let n = Math.max(1, Math.ceil(dt / .02)), h = dt / n; n > 0; n--) { x.vNga += (W_NGA * W_NGA * (muc - x.nghieng) - 2 * W_NGA * x.vNga) * h; x.nghieng += x.vNga * h; } return x.nghieng;
+}
 // điểm (px, py) nhìn theo đường của xe : s dọc đường, l lệch trái ; null nếu ngoài tầm
 function chieu(x, px, py, sau, truoc) {
   const Q = x.Q; let hay = -1, d = 1e18; for (let i = x.i; i >= 0 && Q[i].s > x.s - sau; i--) { const e = (Q[i].x - px) ** 2 + (Q[i].y - py) ** 2; if (e < d) { d = e; hay = i; } }
@@ -21,15 +36,15 @@ function chieu(x, px, py, sau, truoc) {
 // x.tru = điểm chạm đất của trục sau, x.than = hướng thân, x.lai = góc bánh trước so với thân ; x.x, x.y, x.h = giữa xe và hướng thân.
 export function datViTri(x, moi = false) {
   const p = viTri(x.Q, x.s, x.i), zT = (x.zT ?? x.dai * .32) * M, zS = (x.zS ?? -x.dai * .32) * M, L = zT - zS; x.i = p.i; x.p = p;
-  const f = viTri(x.Q, x.s + zT, x.i), nf = x.ne + x.doc * zT, F = [f.x - Math.sin(f.h) * nf, f.y + Math.cos(f.h) * nf];
-  if (moi || !x.tru) { const b = viTri(x.Q, Math.max(x.Q[0].s, x.s + zS), x.i), nb = x.ne + x.doc * zS, bx = b.x - Math.sin(b.h) * nb, by = b.y + Math.cos(b.h) * nb; x.than = Math.atan2(F[1] - by, F[0] - bx); x.tru = [F[0] - Math.cos(x.than) * L, F[1] - Math.sin(x.than) * L]; x.lai = 0; x.kThan = 0; }
+  const f = viTriMuot(x.Q, x.s + zT, x.i), nf = x.ne + x.doc * zT, F = [f.x - Math.sin(f.h) * nf, f.y + Math.cos(f.h) * nf];
+  if (moi || !x.tru) { const b = viTriMuot(x.Q, Math.max(x.Q[0].s, x.s + zS), x.i), nb = x.ne + x.doc * zS, bx = b.x - Math.sin(b.h) * nb, by = b.y + Math.cos(b.h) * nb; x.than = Math.atan2(F[1] - by, F[0] - bx); x.tru = [F[0] - Math.cos(x.than) * L, F[1] - Math.sin(x.than) * L]; x.lai = 0; x.kThan = 0; }
   else {
     const dx = F[0] - x.tru[0], dy = F[1] - x.tru[1], g = gocGan(Math.atan2(dy, dx) - x.than); let d = Math.hypot(dx, dy) - L; if (x.v >= 0) d = kep(d, 0, x.v * .06 + .1 * M); else d = kep(d, -.06 * M, 0);
     if (Math.abs(d) > .002) { const q = kep(g, -Math.abs(d) / R_CUA, Math.abs(d) / R_CUA), h = x.than + q / 2; x.tru[0] += Math.cos(h) * d; x.tru[1] += Math.sin(h) * d; x.than = gocGan(x.than + q); x.kThan = q / d; x.lai = Math.atan(L * x.kThan); }
   }
   x.h = x.than; x.x = x.tru[0] - Math.cos(x.h) * zS; x.y = x.tru[1] - Math.sin(x.h) * zS; return x;
 }
-export function khoiHanh(x, s = 0) { x.i = 0; x.s = s; x.toi = null; x.tDung = 0; x.v = 0; x.a = 0; x.ne = x.doc = x.dich = 0; x.ket = x.ma = 0; x.chan = null; x.lui = false; x.F = null; return datViTri(x, true); }
+export function khoiHanh(x, s = 0) { x.i = 0; x.s = s; x.toi = null; x.tDung = 0; x.v = 0; x.a = 0; x.ne = x.doc = x.dich = 0; x.ket = x.ma = 0; x.chan = null; x.lui = false; x.F = null; x.vNga = undefined; x.docCu = undefined; return datViTri(x, true); }
 
 function duBao(x) {   // vị trí trong 3,5 giây tới, đi theo đường của mình
   const F = []; let i = x.i; const v = Math.max(Math.abs(x.v), 2 * M); for (let k = 0; k <= 10; k++) { const p = viTri(x.Q, x.s + v * .35 * k, i); i = p.i; F.push([p.x - Math.sin(p.h) * x.ne, p.y + Math.cos(p.h) * x.ne]); } return F;
@@ -54,7 +69,7 @@ export function buocLai(MG, XE, nguoi, dt, ngau = Math.random) {
 }
 function mot(MG, x, XE, nguoi, dt) {
   const Q = x.Q, w = x.rong / 2 * M, nua = x.dai / 2 * M, loai = x.oto ? 'oto' : x.kieu === 'dap' ? 'dap' : 'may', v0 = Math.max(x.v, 0), vm = v0 / M;
-  let vt = Math.min(x.vmax, vCong(x, Math.abs(x.kThan || 0))); for (let i = x.i; i < Q.length; i++) { const du = Math.max(0, Q[i].s - x.s); if (du > 45 * M) break; const vk = vCong(x, Math.abs(Q[i].k)); if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_CUA * du)); }
+  let vt = x.vmax; for (let i = x.i; i < Q.length; i++) { const du = Math.max(0, Q[i].s - x.s); if (du > 45 * M) break; const vk = vCong(x, Math.abs(Q[i].k)); if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_CUA * du)); }
   // ---- vật cản trên đường của mình : { s, a, b (khoảng lệch bị chiếm), nua, nguoi, toi, v }
   const V = [], nguoc = [];
   for (const p of nguoi) {

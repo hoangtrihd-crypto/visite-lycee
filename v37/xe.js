@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { DEN } from './khan_gia.js';
 import { taiDoi, phepDoi } from './thanh_pho.js';
 import { dungMang, goRao, datDo, moDuong, O } from './lan_duong.js';
-import { buocLai, khoiHanh, viTri } from './xe_lai.js';
+import { nghiengXe, buocLai, khoiHanh } from './xe_lai.js';
 import { TRUONG, HOP, camVong } from './xe_truong.js';
 import { GIO } from './gio_toi.js';
 import { taoDenXe } from './xe_den.js';   // đèn pha, đèn hậu khi trời tối
@@ -188,14 +188,12 @@ function dat(x, dt) {
   // như xe thật : bánh sau lăn đúng theo hướng thân, bánh trước xoay theo tay lái (tính trong datViTri của xe_lai.js), nên không bánh nào trượt ngang
   const c = Math.cos(x.than), n = Math.sin(x.than), ox = x.tru[0] - c * x.zS * M, oz = -(x.tru[1] - n * x.zS * M);
   x.pos.set(x.x, -x.y); x.yaw = x.than + Math.PI / 2;
-  // xe hai bánh nghiêng vào khúc cua (công thức anh LE) : a = v² / R, tan(góc) = a / g ; 1 / R = độ cong thật của đường bánh sau
-  const w = x.v * x.kThan; x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 22, dt) : 0;
-  const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-(x.v / M) * x.w / 9.8), -0.6, 0.6);
-  x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 13, dt) : muc;
+  const w = x.v * x.kThan; x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 8, dt) : 0;
+  nghiengXe(x, dt);   // xe hai bánh nghiêng vào khúc cua theo công thức anh LE (xe_lai.js)
   const sy = Math.sin(x.yaw), cy = Math.cos(x.yaw);
   x.g.position.set(ox, Y_DUONG, oz);
   x.g.rotation.y = x.yaw;
-  x.goc = dt > 0 ? THREE.MathUtils.damp(x.goc || 0, x.lai, 22, dt) : 0;
+  x.goc = dt > 0 ? THREE.MathUtils.damp(x.goc || 0, x.lai, 12, dt) : 0;
   // mỗi bánh quay đúng bằng quãng đường nó lăn trên mặt đất (theo hướng của chính bánh đó) ÷ bán kính
   for (const b of x.banh) {
     const bx = ox + (cy * b.lx + sy * b.lz) * M, bz = oz + (-sy * b.lx + cy * b.lz) * M;
