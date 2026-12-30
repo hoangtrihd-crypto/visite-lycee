@@ -30,13 +30,16 @@ function dungO(k, C) {
     if (loai > 8 && r % 3 && h > 5) { const z = h + (loai < 13 ? 2.75 : loai < 16 ? 2.2 : 2.45), p = w * .72, q = -sau * .78; if (loai >= 16) { b.hop(p - .7, p + .7, z, z + .95, q - .45, q + .45, son(r & 1 ? '#c8d0d4' : '#dde2e4'), 'd'); } }
   }
 }
-export function dungLoi({ J, tho, sang, vN, nhom, camPos }) {
+export function dungLoi({ J, tho, sang, vN, nhom, camPos, ds = [], che = () => false }) {   // ds : danh sách chung của thanh_pho.js (để đo che khuất) ; che(e) : khối bị nhà che
   const o = [...new Set([...Object.keys(J.cells), ...Object.keys(tho)])].map(c => { const [i, j] = c.split(',').map(Number), t = tho[c]; return { x: (i + .5) * O, y: (j + .5) * O, k: [...(J.cells[c]?.k || []), ...(t?.k || []).map(q => [...q.slice(0, 6), (Number.isFinite(q[6]) ? q[6] : 7) & 0x7fff])], t, m: null }; }).filter(e => e.k.length);
-  const dung1 = e => { const C = congCu({ W: (x, y) => [x, y], sang, vN, them: m => { m.matrixAutoUpdate = false; m.userData.khongBong = true; nhom.add(m); e.m = m; } }); dungO(e.k, C); C.dong('loi_pho'); };
+  // mỗi ô chia 3 × 3 lưới con (~104 m) : đứng dưới phố, lưới con khuất sau dãy nhà mặt phố thì thôi vẽ (che_khuat.js)
+  const dung1 = e => { const N = 3, con = new Map(); for (const q of e.k) { const i = Math.min(N - 1, Math.max(0, Math.floor((q[0] - e.x + O / 2) / (O / N)))), j = Math.min(N - 1, Math.max(0, Math.floor((q[1] - e.y + O / 2) / (O / N)))); (con.get(i * N + j) || con.set(i * N + j, []).get(i * N + j)).push(q); }
+    e.ms = []; for (const k of con.values()) { const C = congCu({ W: (x, y) => [x, y], sang, vN, them: m => { m.matrixAutoUpdate = false; m.userData.khongBong = true; nhom.add(m); const s = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); const c = { m, c: s.center, r: s.radius, rieng: 1 }; e.ms.push(c); ds.push(c); } }); dungO(k, C); C.dong('loi_pho'); } e.m = e.ms[0]?.m || null; };
+  const bo = e => { for (const c of e.ms) { nhom.remove(c.m); c.m.geometry.dispose(); const i = ds.indexOf(c); if (i >= 0) ds.splice(i, 1); } e.ms = []; e.m = null; };
   const kc = e => Math.hypot(Math.max(0, Math.abs(e.x - camPos.x) - O / 2), Math.max(0, Math.abs(e.y + camPos.z) - O / 2));
   return { o, khung(cao, dut) {   // mỗi khung hình dựng nhiều nhất một ô ; dut : dựng hết một lần (bản đồ từ trên cao)
     const xa = cao ? 1e9 : 20000 + Math.min(26000, Math.max(0, camPos.y - 600) * 9); let g = null, dg = 1e9;
-    for (const e of o) { const d = kc(e), v = d < xa; if (e.m) { e.m.visible = v; if (e.t?.tho) e.t.tho.visible = !v; if (d > 1.6 * xa + 12000) { nhom.remove(e.m); e.m.geometry.dispose(); e.m = null; if (e.t?.tho) e.t.tho.visible = true; } } else if (v && d < dg) { dg = d; g = e; } }
+    for (const e of o) { const d = kc(e), v = d < xa; if (e.m) { for (const c of e.ms) { c.xaOk = v; c.m.visible = v && !che(c); } if (e.t?.tho) e.t.tho.visible = !v; if (d > 1.6 * xa + 12000) { bo(e); if (e.t?.tho) e.t.tho.visible = true; } } else if (v && d < dg) { dg = d; g = e; } }
     if (g) { dung1(g); if (dut) this.khung(cao, dut); }
   } };
 }

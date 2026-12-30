@@ -116,8 +116,8 @@ export function dung({ sang, vN, them }) {
   { const l = khung([BIEN[0], -BIEN[1]], [BIEN[0], -BIEN[1] - 9]); for (const x of [.8, 4.5, 8.2]) for (const o of [0, -1.4]) b.hop(x - .08, x + .08, 0, 10.5, o - .08, o + .08, son('#8a8e92'), ''); for (const z of [2.5, 4.6]) for (const o of [0, -1.4]) b.hop(.8, 8.2, z - .04, z + .04, o - .04, o + .04, son('#8a8e92'), ''); b.hop(0, l, 5.6, 10.6, -.08, .1, son('#d8dcde'), ''); b.tam(.1, l - .1, 5.7, 10.5, .115, son('#2a62a8')); chuV(.6, l - .6, 8.1, 9.6, .13, 'HẢI DƯƠNG', '#ffffff', { nen: '#2a62a8' }); chuV(.6, l - .6, 6.5, 7.5, .13, 'THÀNH PHỐ XANH', '#f4e27a', { nen: '#2a62a8' }); }
   C.dong('pnl_phu');
   {   // ---- băng rôn ngang đường Hồ Chí Minh, ngay miệng Ngã Sáu
-    const E = congCu({ W: (x, y) => [x, y], sang, vN, them }), [e] = E.mo(), P = [-37980, -17700], Q = [-38120, -17375], l = E.khung(P, Q, 0), DO = ['son', '#c8202a'];
-    for (const [k, t] of [[1, 'CHÀO MỪNG QUÝ KHÁCH ĐẾN HẢI DƯƠNG'], [-1, 'CHÀO MỪNG QUÝ KHÁCH ĐẾN HẢI DƯƠNG']]) { const l2 = k > 0 ? l : E.khung(Q, P, 0); e.mat([.2, 5.4, .01], [l2 - .2, 5.4, .01], [l2 - .2, 6.2, .01], [.2, 6.2, .01], DO); E.chuV(.6, l2 - .6, 5.5, 6.1, .03, t, '#f8e040', { nen: '#c8202a' }); }
+    const E = congCu({ W: (x, y) => [x, y], sang, vN, them }), [e] = E.mo(), P = [-37809, -18098], Q = [-38119, -17378], l = E.khung(P, Q, 0), DO = ['son', '#c8202a'];
+    for (const [k, t] of [[1, 'CHÀO MỪNG QUÝ KHÁCH ĐẾN HẢI DƯƠNG'], [-1, 'CHÀO MỪNG QUÝ KHÁCH ĐẾN HẢI DƯƠNG']]) { const l2 = k > 0 ? l : E.khung(Q, P, 0); const g = l2 / 2, r = 5; e.mat([g - r, 5.4, .01], [g + r, 5.4, .01], [g + r, 6.2, .01], [g - r, 6.2, .01], DO); if (k > 0) for (const z of [5.41, 6.19]) e.hop(0, l2, z - .012, z + .012, -.012, .012, ['son', '#d8d4c8'], ''); E.chuV(g - r + .4, g + r - .4, 5.5, 6.1, .03, t, '#f8e040', { nen: '#c8202a' }); }
     for (const p of [P, Q]) { E.khung(p, [p[0] + 40, p[1]]); e.hop(-.06, .06, 0, 6.4, -.06, .06, ['son', '#8a8e90'], ''); }
     E.dong('pnl_bang_ron'); chu.push(...E.chu);
   }

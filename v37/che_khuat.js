@@ -15,11 +15,11 @@ export function taoCheKhuat({ renderer, scene, o, MET = 39.37, SO = 48, GAN = 40
   const vat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
   const hop = new THREE.BoxGeometry(1, 1, 1), canh = new THREE.Scene(); canh.matrixWorldAutoUpdate = false;
   const kho = [], dangHoi = new Map(), F = new THREE.Frustum(), PV = new THREE.Matrix4(), B = new THREE.Box3(), V = new THREE.Vector3();
-  let khungSo = 0, lanDo = -99, bat = false, cam = null;
+  let khungSo = 0, lanDo = -99, bat = false, cam = null, TL = 0;
   const may = i => { let m = kho[i]; if (!m) { m = kho[i] = new THREE.Mesh(hop, vat); m.matrixAutoUpdate = false; m.frustumCulled = false;
     m.onBeforeRender = () => { const q = gl.createQuery(); gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, q); m.userData.q = q; };
     m.onAfterRender = () => { gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE); dangHoi.set(m.userData.c, m.userData.q); }; } return m; };
-  const hopCua = c => { if (!c.hb) { const g = c.m.geometry; if (!g.boundingBox) g.computeBoundingBox(); c.hb = g.boundingBox.clone().applyMatrix4(c.m.matrixWorld).expandByScalar(1.5 * MET); } return c.hb; };
+  const hopCua = c => { if (!c.hb) { const g = c.m.geometry; if (!g.boundingBox) g.computeBoundingBox(); TL ||= new THREE.Vector3().setFromMatrixScale(c.m.matrixWorld).x; c.hb = g.boundingBox.clone().applyMatrix4(c.m.matrixWorld).expandByScalar(1.5 * MET * TL); } return c.hb; };   // TL : world có thể thu nhỏ (đơn vị map → mét)
   function doi() {    // nhận kết quả đã sẵn (thường của một hai khung trước)
     for (const [c, q] of dangHoi) { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) continue; c.che = !gl.getQueryParameter(q, gl.QUERY_RESULT); c.lucHoi = khungSo; gl.deleteQuery(q); dangHoi.delete(c); }
   }
@@ -27,7 +27,7 @@ export function taoCheKhuat({ renderer, scene, o, MET = 39.37, SO = 48, GAN = 40
     lanDo = khungSo; doi(); PV.multiplyMatrices(cm.projectionMatrix, cm.matrixWorldInverse); F.setFromProjectionMatrix(PV); cm.getWorldPosition(V);
     const ung = [];
     for (const c of o) { const tk = c.xaOk && F.intersectsBox(hopCua(c)); if (tk && !c.trongKhung) c.che = false; c.trongKhung = tk;   // vừa vào khung nhìn : vẽ đã
-      if (!tk || dangHoi.has(c) || c.r > 30000) continue; if (hopCua(c).distanceToPoint(V) < GAN * MET) { c.che = false; continue; }
+      if (!tk || dangHoi.has(c) || c.r > 30000) continue; if (hopCua(c).distanceToPoint(V) < GAN * MET * TL) { c.che = false; continue; }
       ung.push(c); }
     ung.sort((a, b) => (b.che ? 1e6 : 0) + (khungSo - (b.lucHoi ?? -1e5)) - (a.che ? 1e6 : 0) - (khungSo - (a.lucHoi ?? -1e5)));
     const n = Math.min(SO, ung.length); canh.children.length = 0;

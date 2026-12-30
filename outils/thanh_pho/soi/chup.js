@@ -1,0 +1,8 @@
+// node chup.js V.json thu_muc [gio] [i0 i1] : V = {ten:[x,y,z(m),huong°,ngẩng rad, fov?]}
+const {chromium}=require('playwright');const fs=require('fs');const [,,VF,OUT,GIO,I0,I1]=process.argv;(async()=>{fs.mkdirSync(OUT,{recursive:true});
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:960,height:640}});
+p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))console.log('C',m.text().slice(0,600))});await p.route(/firebasedatabase|identitytoolkit|securetoken/,r=>r.abort());
+await p.addInitScript(()=>{window.__noLoop=1});await p.goto('http://localhost:8123/v37/?khu=pho'+(GIO?'&buoi=toi':''));await p.waitForFunction(()=>window.__game&&window.__game.TPh?.J?.o&&!document.querySelector('#go')?.disabled,{timeout:100000,polling:300});await p.waitForTimeout(3000);
+const V=Object.entries(JSON.parse(fs.readFileSync(VF))).slice(+(I0||0),+(I1||99));let i=0;
+for(const [k,[x,y,z,h,g,f]] of V){const go=()=>p.evaluate(([x,y,z,h,g,f,gio])=>{const G=__game;document.querySelectorAll('body>*').forEach(e=>{if(e.id!='cv')e.style.visibility='hidden'});G.P.fly=true;G.camera.fov=f||75;G.camera.updateProjectionMatrix();G.P.pitch=g||0;const Z=z*39.37+28;G.teleporter([x,y,Z-28],h);G.P.eyeZ=Z-28;G.render();G.render();return document.querySelector('#cv').toDataURL('image/jpeg',.85)},[x,y,z,h,g,f,GIO]);await go();await p.waitForTimeout(i++?2200:6000);const q=await go();fs.writeFileSync(OUT+'/'+k+'.jpg',Buffer.from(q.split(',')[1],'base64'))}
+await b.close()})()

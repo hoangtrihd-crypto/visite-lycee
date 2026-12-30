@@ -1,5 +1,6 @@
 // Bóng nắng thật trên phố : mặt trời đứng yên nên bản đồ bóng không phải vẽ lại mỗi khung. Nhà, mái bạt, lan can, cây, cột điện, dây điện đều đổ bóng.
 import * as THREE from 'three';
+import { DEN_PHO } from './den_pho.js';
 const BAN = 5400;   // nửa cạnh tấm bóng (137 m), đơn vị map
 // Tấm rỗng 1 điểm : khi tắt « bóng » vẫn phải có một ảnh độ sâu thật ở đây, nếu không card đồ họa bỏ không vẽ cả thành phố (lỗi 26/12)
 const RONG = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); RONG.compareFunction = THREE.LessEqualCompare; RONG.needsUpdate = true;
@@ -36,5 +37,5 @@ export function taoBong({ renderer, nhom, sunDir, bo, camPos, MOBILE }) {   // b
     U.uBong.value = rt.depthTexture; U.uBongM.value.makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); U.uBongS.value.copy(L);
   }
   let can = true; document.addEventListener('nha_hinh', () => { can = true; });
-  return { rt, khung(bat, nhin) { if (bat && nhin) { dat.set(camPos.x, 0, camPos.z); if (can || dat.distanceTo(tam) > 1000) { can = false; ve(); } } U.uBongK.value = bat && U.uBong.value !== RONG ? 1 : 0; } };
+  return { rt, khung(bat, nhin) { if (bat && nhin) { dat.set(camPos.x, 0, camPos.z); if (can || dat.distanceTo(tam) > 1000) { can = false; ve(); } } U.uBongK.value = bat && U.uBong.value !== RONG ? 1 - DEN_PHO.dem : 0; } };
 }

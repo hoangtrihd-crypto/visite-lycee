@@ -214,8 +214,15 @@ function chonTiep(x) {
 }
 function lechPhai(x, e) {   // khoảng lệch phải trong làn (xe máy, xe đạp sát lề hơn ô tô)
   const nua = e.w / 2;
-  return x.L.kieu === 'oto' ? nua * 0.5 : nua * (x.ke + (e.hep ? -0.2 : 0));
+  const o = x.L.kieu === 'oto' ? nua * 0.5 : nua * (x.ke + (e.hep ? -0.2 : 0));
+  return coDo(e) ? Math.max(0.15 * nua, Math.min(o, nua - (3.1 + KICH[x.L.kieu][0] / 2) * M)) : o;
 }
+// đường có ô tô đỗ sát gờ (nha/he_that.js) : xe chạy dạt vào giữa cho khỏi xuyên qua ; đường vẽ lại mỗi khi danh sách đổi
+function coDo(e) {
+  const ds = G.TPh?.oDo; if (!ds) return false; if (e.doDs === ds) return e.coDo; e.doDs = ds; const p = v2(0, 0);
+  return e.coDo = ds.some(([x, y]) => { p.set(x, -y); return khoangCach(e, p) < nua2(e); });
+}
+const nua2 = e => e.w / 2 + 0.5 * M;
 function changRe(x, tiep) {
   const e1 = x.e, n = den(e1, x.tu), d1 = huong(e1, x.tu), o1 = x.lo;
   // vòng cua rộng : bắt đầu cua sớm hơn, ra khỏi cua xa hơn (rẽ trái rộng hơn rẽ phải, vì rẽ phải sát góc vỉa hè)
