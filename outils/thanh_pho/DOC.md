@@ -556,6 +556,12 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut.
 - Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
 
+## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
+- `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.
+- Cửa nào sáng : `nha.js` ghi khung tầng trệt vào `b.cuaTret` ; nhà có ảnh GPT chỉ sáng khi tên ảnh có trong `tp/den_nha.json` (khung cửa kính hoặc cửa mở) ; nhà không ảnh thì theo loại cửa (`mo`, `kinh`, `go_kinh`). Mỗi nhà có giờ đóng cửa riêng (`dong`), hàng ăn, cà phê, nhà thuốc muộn hơn. Giờ này là đoán.
+- Ảnh hắt ra hè : kênh thứ hai của ảnh đèn trong `den_pho.js`, tính lại khi đổi giờ. Cửa sáng : một lưới, một lần vẽ.
+- **Thêm ảnh mặt tiền mới** : chạy `soi/tret.py` (ra tờ ảnh có số, theo tờ và tên), xem tờ mới, thêm số cửa mở vào `soi/mo.txt`, chạy `soi/khung.py`. Chú ý số thứ tự đổi khi thêm ảnh ở giữa : khi đó nên giữ các tên cũ trong `den_nha.json` và chỉ thêm tên mới.
+
 ## Hồ Bạch Đằng, bán đảo (30/12/2026) : `v37/cong_trinh/ho_bach_dang.js`, `v37/cay_lieu_ho.js`, `v37/tp/ho_bach_dang.json`
 - Làm lại dữ liệu : `python3 cay_ve_tinh.py <ảnh vệ tinh> /tmp/bd/kq.pkl cay.json` (tán cây đọc trên ảnh) rồi `python3 so_do.py <repo>` (đường bờ, bó vỉa, cây, đèn, ghế, bụi → json), trong `outils/thanh_pho/ho_bach_dang/`. Ảnh vệ tinh, ảnh mạng và khung hình video flycam ở hồ sơ dự án (riêng tư), không đưa vào repo.
 - Cây : đi qua `V.that` như cây phố, thêm `{ nhe: 1 }` ở phần cuối → các ngưỡng đổi mức trong cay_ve.js gần lại 2,2 lần (rừng cây dày, LE muốn bản nhẹ). Vẫn theo thanh « Vẽ mô hình đầy đủ trong vòng ». Liễu có lưới gộp riêng (4 mức) ; quá 11000 đơn vị, cây bờ kia là hai tấm ảnh chéo `cay_ho_xa`.

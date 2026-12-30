@@ -9,6 +9,7 @@ import { taiCot, khoiCot, dungCot, suaCot } from './cot.js';
 import { ganDen, dungDen } from './den_pho.js';   // đèn đường sáng khi trời tối
 import { dungCo } from './co_pho.js';   // cờ trước nhà dân
 import { ganBong, taoBong } from './bong_pho.js';
+import { cuaSang, dungDenNha } from './den_nha.js';   // đèn cửa hàng buổi tối
 import { veXe } from './nha/xe_dung.js';
 import { xepHe, dungVet } from './nha/he_that.js';   // vỉa hè như thật : xe đỗ, hàng quán, rác, nắp cống, vết bẩn
 import { taoCheKhuat } from './che_khuat.js';   // bỏ vẽ khối bị nhà che
@@ -169,7 +170,7 @@ function datCong(e, N, bo) {
 // tien(đã tải, tổng) : số tệp dữ liệu
 export async function taiThanhPho(tien = () => {}) {
   let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
-  const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({}));
+  const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({})), pDN = fetch('tp/den_nha.json').then(r => r.json()).catch(() => ({}));   // pDN : khung cửa sáng buổi tối
   const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   await HBD.tai();
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
@@ -204,6 +205,7 @@ export async function taiThanhPho(tien = () => {}) {
   const san = (x0, y0, x1, y1) => hop((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0, -400, PHO);
   const luon = [san(bx0, by0, -3526, by1), ...J.san.map(e => san(...e)), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
   const HT_ = xepHe({ V, COT, nha: DO.da.filter(e => e.N), TH: await pTH });   // vỉa hè như thật
+  HT_.denNha = await pDN;
   for (const [x, y, dx, dy, d, w, h] of HT_.oto) khoi.push(hop(x, y, d * MET, w * MET, Math.atan2(dy, dx), PHO - 8, PHO + h * MET));
   return { J, V, COT, khoi, luon, DO, HT_ };
 }
@@ -286,8 +288,9 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
     // nhà dựng theo thông số : cứ 18 nhà gần nhau một lưới
     const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vN1 = vl(vatLieu(maxAniso, THREE.FrontSide), 1), vC = vl(new THREE.MeshBasicMaterial({ alphaTest: .4, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [], xeD = [];
     const them = m => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); };
-    CL.mo(V.mauThat?.o2);
-    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT), BX = moKhoi(sangT); B.khongDo = !!HT_; for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; const kq = dungNha(B, e.N, { w: e.w, than }); B.cong = null; BX.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); khoiXa(BX, e, kq); const nho = B.xongNho(); if (nho) { const m = luoiNha(nho, vN, vN1); m.name = 'nha_nho'; them(m); o.at(-1).xa = NHO_XA * MET; } } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN, vN1); m.name = 'nha'; them(m); o.at(-1).lod = 1; o.at(-1).lt = 'nha'; const mx = luoiNha(BX.xong(), vN); mx.name = 'nha_xa'; them(mx); o.at(-1).lod = 2; o.at(-1).lt = 'nha'; }
+    CL.mo(V.mauThat?.o2); const DN_ = HT_?.denNha, denNha = [];
+    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT), BX = moKhoi(sangT); B.khongDo = !!HT_; for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; const kq = dungNha(B, e.N, { w: e.w, than }); if (DN_) cuaSang(B, DN_, denNha); B.cong = null; BX.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); khoiXa(BX, e, kq); const nho = B.xongNho(); if (nho) { const m = luoiNha(nho, vN, vN1); m.name = 'nha_nho'; them(m); o.at(-1).xa = NHO_XA * MET; } } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN, vN1); m.name = 'nha'; them(m); o.at(-1).lod = 1; o.at(-1).lt = 'nha'; const mx = luoiNha(BX.xong(), vN); mx.name = 'nha_xa'; them(mx); o.at(-1).lod = 2; o.at(-1).lt = 'nha'; }
+    if (denNha.length) nhom.add(dungDenNha(denNha));
     TPh.nha1 = { vN, ds: nhom.children.filter(m => Array.isArray(m.material) && m.material[0] === vN), bat: true };   // Hiệu năng « khối nhà chỉ vẽ mặt ngoài » : tắt = một vật liệu hai mặt, một lần vẽ
     const veHet = anh => { for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso, 1), v = vl(new THREE.MeshBasicMaterial({ vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); } }; veHet(anh);
     datChieu({ vl, maxAniso }); chu.push(...Q10.dung({ sang: sangT, vN, them })); xeD.push(...Q10.XE); chu.push(...H8.dung({ sang: sangT, vN, them })); chu.push(...H83.dung({ sang: sangT, vN, them })); xeD.push(...H83.XE);
