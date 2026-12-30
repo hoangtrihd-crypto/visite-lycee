@@ -581,6 +581,7 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `ghep.py` : kéo miệng Tống Duy Tân và Nguyễn Hữu Cầu về đúng ảnh vệ tinh.
 - `v37/cong_trinh/tran_hung_dao_dong.js` : tường thấp + cổng vòm công viên bờ hồ, hai khách sạn, khu thể thao, cây xăng, nhà văn hoá. Phỏng đoán : mặt sau, mặt hông, tường nhà thi đấu trong khu thể thao.
 - `H.song` với đoạn dài 0 cho ra NaN, cả khối biến mất.
+- Vòng 18 (`vong18.py`, 30/12/2026) : ngõ rộng 8,5 m không có trên OSM, từ Trần Hưng Đạo d 1060 đi lên phía bắc cạnh tháp viễn thông (tim đo trên vệ tinh ; đầu bắc bỏ lửng ở nút (37200, 9700), ngoài đời nối vào một ngã tư có đảo chưa vẽ). Tháp cao 61 m, sân cơ quan d 1105 → 1125, nhà kho, biệt thự mái đỏ : `v37/cong_trinh/tran_hung_dao_dong.js`. Đoán : mặt biệt thự, nhà kho.
 
 ## Vòng 21 : khu Trần Phú (30/12/2026)
 - `vong21.py` → `vong21_so_do.json` : 14 đường (Trần Phú = Lý Thường Kiệt trong OSM, Ngân Sơn nam, Mạc Thị Bưởi nam, Bùi Thị Cúc, bờ hồ, trước T&T có đảo cây…). `ly_thuong_kiet` đã bỏ khỏi vong5.
