@@ -7,6 +7,7 @@ Object.assign(ANH, ANH2);   // các tờ sau : mặt tiền ChatGPT vẽ lại, 
 import { lamDay, veBien as veTam, taiChu, CHU_XONG } from './bien.js';
 import * as CL from './cay_leo.js';   // cây trên ban công, dây leo, cỏ mái
 import { xepDo, doNgau, xepRieng } from './do_dac.js';
+import { bam, cuaSo as cuaSoMau } from './cua_so.js';
 import { HINH, SO_LOP, VAT, veHinh, thayWad, thayVat, thuNho } from './thu_vien.js';
 
 const lin = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; }, NHO = new Map(), mau3 = c => { let v = NHO.get(c); if (!v) NHO.set(c, v = lin(c)); return v; };
@@ -209,6 +210,7 @@ function chonAnh(k, w, h, m, tren, hat = 0) {
   return g;
 }
 function cua(b, k, s0, s1, z0, z1, o, m, kinh, anh, tren) {
+  if (k === 'cuaso' && !anh && !b.doi && bam('cs', b.hat) < .55) return cuaSoMau(b, s0, s1, z0, z1, o, { khung: m || '#e8e8e4', kinh: kinh || KINH, hat: b.hat });   // nửa số nhà dùng ảnh chụp, nửa dùng các mẫu vẽ
   const A = anh === 'khong' ? null : ANH[anh] ? [anh, Math.max(1, Math.round((s1 - s0) / (z1 - z0) / ANH[anh][4] / 1.3))] : chonAnh(k, s1 - s0, z1 - z0, m || '#888888', tren, b.hat); if (A) return b.hinh(s0, s1, z0, z1, o, ...A);
   const l = CUA[k] || 'cua_go', w = s1 - s0; if (k === 'cuon') return b.tam(s0, s1, z0, z1, o, [l, m]);
   const u = k === 'keo' ? Math.max(1, Math.round(w / 2.4)) : CA_BO[k] ? Math.max(1, Math.round(w / CA_BO[k])) : k === 'vom' ? Math.max(1, Math.round(w / 1.4)) / 2 : Math.max(1, Math.round(w / .75)) / 4;
