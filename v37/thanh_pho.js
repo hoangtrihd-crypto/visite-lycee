@@ -374,7 +374,7 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
   const SO = DO.da.filter(e => e.mt || e.ma).map(e => ({ s: e.so || e.ma, that: !!e.mt, x: e.p.reduce((s, q) => s + q[0], 0) / e.p.length, y: e.p.reduce((s, q) => s + q[1], 0) / e.p.length, z: PHO + e.h }));
   dungMaNha({ nha: DO.da, nhom, vl, HE, maxAniso });
   const DAT_PHANG = new Set([mDat, mXom, mDuong, mNuoc]), bong = taoBong({ renderer, nhom, sunDir, camPos, MOBILE, bo: m => m.userData.khongBong || DAT_PHANG.has(m.material) || m === ngoai || [].concat(m.material)[0].transparent || [].concat(m.material)[0].userData.phang });
-  Object.assign(TPh, { k: 0, kn: 0, nhom, bong, tenPho, J, o, SO, NHA: DO.da,
+  Object.assign(TPh, { k: 0, kn: 0, nhom, bong, tenPho, J, V, COT, o, SO, NHA: DO.da,
     khung(cao) { this.khung0(cao); TPh.loi?.khung(cao); }, khung0(cao) {    // cao : đang nhìn từ trên cao, vẽ hết cả thành phố
       ngoai.visible = !!cao; if (xeDung) { xeDung.visible = !cao; if (!cao) xeDung.capNhat(camPos); } if (vetDat) { if (cao) vetDat.visible = false; else { vetDat.visible = true; vetDat.capNhat(camPos); } } if (cao) { TPh.ck?.khung(false); TPh.k = TPh.kn = 1; const g = PERF.cotXa !== false; for (const c of o) if (!c.rieng) c.m.visible = !c.lod || (c.lod === 2) === (c.lt === 'nha' || g); return; }
       theoGan(toAnh, camPos); taiGan(camPos);
