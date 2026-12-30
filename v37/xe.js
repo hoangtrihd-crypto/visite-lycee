@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { DEN } from './khan_gia.js';
 import { taiDoi, phepDoi } from './thanh_pho.js';
 import { luoiPho } from './xe_duong.js';
+import { GIO } from './gio_toi.js';
+import { taoDenXe } from './xe_den.js';   // đèn pha, đèn hậu khi trời tối
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
 import { clone as cloneXuong } from '../lib/addons/SkeletonUtils.js';
@@ -163,7 +165,7 @@ function datBongNang(x, dt) {
 }
 
 const groupe = new THREE.Group(); groupe.name = 'xe_co';
-G.world.parent.add(groupe);
+G.world.parent.add(groupe); const denXe = taoDenXe(groupe, G);
 
 // ---------- đường đi (chặng thẳng, chặng rẽ Bézier) ----------
 const v2 = (x, z) => new THREE.Vector2(x, z);
@@ -557,12 +559,12 @@ datSoXe();
 
 // ---------- ánh sáng trên xe : trời tối thì xe tối theo (đèn sân khấu ở xa, không chiếu tới đường) ----------
 const VL = new Map(), ghiMau = () => { for (const L of LOAI) L.scene?.traverse(m => { if (m.isMesh && !VL.has(m.material)) VL.set(m.material, m.material.color.clone()); }); }; ghiMau();
-let toiCu = -1;
+let toiCu = -1, demCu = false; addEventListener('gio-toi', () => { if (GIO.dem !== demCu) { demCu = GIO.dem; toiCu = -1; } });
 function trongSang() {
   const k = Math.min(1, DEN.uSk.value), h = G.H2T(...G.sunDir).normalize();   // k : 0 = ban ngày, 1 = đã tối
   if (h.distanceToSquared(matTroi) > 1e-5 && k < .5) { matTroi.copy(h); for (const b of KHO.values()) b.rt.dispose(); KHO.clear(); }
   MO.value = (1 - k) * (1 - k);
-  if (k !== toiCu) { toiCu = k; for (const [m, c] of VL) m.color.copy(c).multiply(_mt.setRGB(1 - .87 * k, 1 - .86 * k, 1 - .78 * k)); bongMat.opacity = 1 - .5 * k; }
+  if (k !== toiCu) { toiCu = k; for (const [m, c] of VL) m.color.copy(c).multiply(GIO.dem ? _mt.setRGB(.36, .33, .3) : _mt.setRGB(1 - .87 * k, 1 - .86 * k, 1 - .78 * k)); bongMat.opacity = 1 - .5 * k; }
 }
 const _mt = new THREE.Color();
 
@@ -580,6 +582,7 @@ addEventListener('frame', () => {
     if (x.song) x.g.visible = Math.hypot(x.pos.x - cam.x, x.pos.y - cam.z) < XA;
     if (x.g.visible) datBongNang(x, dt); else x.bongNang.visible = false;
   }
+  denXe(XE, KICH);
 });
 
 // ---------- bảng Cài đặt ----------

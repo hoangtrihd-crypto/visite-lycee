@@ -562,6 +562,12 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Ảnh hắt ra hè : kênh thứ hai của ảnh đèn trong `den_pho.js`, tính lại khi đổi giờ. Cửa sáng : một lưới, một lần vẽ.
 - **Thêm ảnh mặt tiền mới** : chạy `soi/tret.py` (ra tờ ảnh có số, theo tờ và tên), xem tờ mới, thêm số cửa mở vào `soi/mo.txt`, chạy `soi/khung.py`. Chú ý số thứ tự đổi khi thêm ảnh ở giữa : khi đó nên giữ các tên cũ trong `den_nha.json` và chỉ thêm tên mới.
 
+**Cửa sổ tầng trên, đèn biển, đèn xe** (anh LE, 2026-12-30)
+- Cửa sổ : khoảng một nửa số ô sáng lúc 20 giờ (`TY_LE` trong `v37/den_nha.js`), tắt dần, sau 23 giờ còn rất ít. Khung ô cửa đọc từ `tp/den_tang.json` (`outils/thanh_pho/soi/tang.py`, chạy lại khi có mặt tiền mới). Mỗi ô sáng là một mảnh của chính tờ ảnh mặt tiền, gộp trong lưới `anh_cua` : không thêm lần vẽ, ban ngày không vẽ.
+- Đèn biển : `denBien` (nha.js) dựng cần, chao đèn trên nóc biển và ghi `den` lên tấm chữ / tấm ảnh ; `ganDen` (den_pho.js) đọc thuộc tính `aB` và soi sáng tấm biển. Tắt sau giờ đóng cửa của nhà.
+- Đèn xe : `v37/xe_den.js` (xe đang chạy), một lưới điểm + một lưới vệt sáng trên đường, chỉ khi `DEN_PHO.dem` > 0.
+- Vật liệu muốn dùng `aB` thì đặt `userData.bien = 1` trước khi gọi `ganDen`.
+
 ## Hồ Bạch Đằng, bán đảo (30/12/2026) : `v37/cong_trinh/ho_bach_dang.js`, `v37/cay_lieu_ho.js`, `v37/tp/ho_bach_dang.json`
 - Làm lại dữ liệu : `python3 cay_ve_tinh.py <ảnh vệ tinh> /tmp/bd/kq.pkl cay.json` (tán cây đọc trên ảnh) rồi `python3 so_do.py <repo>` (đường bờ, bó vỉa, cây, đèn, ghế, bụi → json), trong `outils/thanh_pho/ho_bach_dang/`. Ảnh vệ tinh, ảnh mạng và khung hình video flycam ở hồ sơ dự án (riêng tư), không đưa vào repo.
 - Cây : đi qua `V.that` như cây phố, thêm `{ nhe: 1 }` ở phần cuối → các ngưỡng đổi mức trong cay_ve.js gần lại 2,2 lần (rừng cây dày, LE muốn bản nhẹ). Vẫn theo thanh « Vẽ mô hình đầy đủ trong vòng ». Liễu có lưới gộp riêng (4 mức) ; quá 11000 đơn vị, cây bờ kia là hai tấm ảnh chéo `cay_ho_xa`.
