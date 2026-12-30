@@ -29,8 +29,11 @@ import { initBai } from './bai/bai_map.js';
 import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chiếu lên bản đồ
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
+import { MOI } from './ban.js';   // /v37/ giữ bản cũ quanh trường, /v38/ bản đã chỉnh
+import * as TCG from './truoc_cong.js';   // đường đôi Thanh Niên trước cổng trường
 import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi, hop, cachTruong, VUNG_TRUONG } from './thanh_pho.js';
-import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';   // cây đứng trong nền nhà mới
+import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';
+import * as QTR from './cong_trinh/quanh_truong.js';   // cây đứng trong nền nhà mới
 import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng 2 : khu đang sửa thành lớp học
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
@@ -122,9 +125,9 @@ async function giaiMap() {
 let mapBuf = null, lmBufs = null, visBuf = null;
 async function taiTruong() {
   const anhLm = meta.lightmap.keys.flatMap(k => [k.direct, k.indirect]);
-  const [b, lm, vis] = await Promise.all([giaiMap(), Promise.all(anhLm.map(f => fetchBin(f.replace('tex/', '../v29/cong/'), g => { prog[f] = g; showProg(NANG_TRUONG); }))),
+  const [b, lm, vis] = await Promise.all([giaiMap(), Promise.all(anhLm.map(f => fetchBin(MOI && /lm_i00/.test(f) ? f : f.replace('tex/', '../v29/cong/'), g => { prog[f] = g; showProg(NANG_TRUONG); }))),
     fetch('../v29/cua/vis.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null), taiAnh()]);
-  mapBuf = b; lmBufs = lm; visBuf = vis;
+  mapBuf = b; lmBufs = lm; await TCG.tai(); visBuf = vis;
 }
 if (KHU === 'truong') await taiTruong(); else await Promise.all([taiPho(), taiAnh(TEX_PHO)]);
 $('prog').textContent = 'Đang chuẩn bị hình ảnh…';
@@ -654,6 +657,7 @@ function dungHoXa(wy) {
 const DOI = await doiHen;
 let VIS = null;
 function dungTruong() {   // hình của trường, khi đã tải xong map
+const SUA_TC = TCG.suaHinh(meta, mapBuf); mapBuf = SUA_TC.buf;
 const giuCu = !khu.pho && KHU === 'truong', goc = new Map(), lodcCu = giuCu ? (meta.lodc || []).map(c => [...c]) : null;   // chưa có thành phố : dựng thêm dãy nhà, rào, phông như cũ (« cu »)
 if (giuCu) for (const gi of Object.keys(DOI.tam)) { const g = meta.groups[gi]; goc.set(g, { pos: new Float32Array(mapBuf.slice(g.offset, g.offset + 12 * g.count)), nor: new Int8Array(mapBuf.slice(g.offset + 20 * g.count, g.offset + 24 * g.count)) }); }
 const DA_DOI = doiHinh(DOI, meta, mapBuf);   // v37 : lùi dãy nhà phía tây về chỗ thật
@@ -687,9 +691,10 @@ meta.groups.forEach((g, gi) => {
   if (g.lod) { inst = new Int32Array(n / 3); let t0 = 0; for (const [k, c] of g.runs) { inst.fill(k, t0, t0 + c); t0 += c; } g.inst = inst; }
   for (let t = 0; t < n / 3; t++) {
     if (g.tex === 'OPT_BON_HOA' && laTruCu(pos, t * 9)) continue;   // v28 : hai trụ cổng cũ, thay bằng tru_cong.js
+    if (SUA_TC.bo.get(g)?.[t]) continue;
     if (g.model && baoXiMang(pos, t * 9)) continue;
-    if (!g.model && laCuaCu(g.tex, pos, t * 9)) continue;   // v29
-    const dd = DA_DOI.get(g)?.[t], bo = dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && TN_boCay(meta.lodc[inst[t]]));   // v37 : rào, phông nền ở các đầu phố
+    if (!g.model && (laCuaCu(g.tex, pos, t * 9) || QTR.boGach(g.tex, pos, t * 9))) continue;   // v29 ; gạch chắn đường quanh trường
+    const dd = DA_DOI.get(g)?.[t], bo = dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && (TN_boCay(meta.lodc[inst[t]]) || QTR.boCay(meta.lodc[inst[t]])));   // v37 : rào, phông nền ở các đầu phố
     const nhet = (p, loai) => {
     const i = t * 9, x = (p[i] + p[i + 3] + p[i + 6]) / 3, z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3;
     const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}${loai}`;
@@ -810,7 +815,8 @@ function majVisibles() {
 }
 // vỏ rỗng, dungThanhPho đổ đầy khi thành phố đã tải
 const TPh = { k: 0, nhom: { visible: false }, J: { duong: [], ten: [] }, o: [], SO: [], NHA: [], tenPho: () => '', khung() {} };
-const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(+new URLSearchParams(location.search).get('nang') || 9.5), camPos, PERF, scene, maxAniso, renderer, MOBILE });   // nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
+const NANG_PHO = sunAt(+new URLSearchParams(location.search).get('nang') || 9.5);
+const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: NANG_PHO, camPos, PERF, scene, maxAniso, renderer, MOBILE });   // nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
 addEventListener('frame', majVisibles);
 addEventListener('frame', () => { denTheoGio(TOI.k > 0 ? TOI.k : 1 - smooth(-2, 3, Math.asin(sunDir[2]) * 180 / Math.PI), mauBo, (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
 
@@ -868,7 +874,8 @@ if (!TRU_CU.every(t => t.xong)) console.warn('trụ cổng : không thấy khố
     for (let i = 0; i < a.length; i += 9) if ([0, 3, 6].every(j => trong(a[i + j], 0) && trong(-a[i + j + 2], 1) && trong(a[i + j + 1], 2))) COT.phan.push({ q, i, cu: a.slice(i, i + 9) }); }
   for (let i = 0; i < NB; i++) if ([0, 1, 2].every(k => Math.abs(bInfo[i * 7 + k] - COT.lo[k]) < .1 && Math.abs(bInfo[i * 7 + 3 + k] - COT.hi[k]) < .1)) COT.khoi.push(i);
   if (!COT.phan.length || !COT.khoi.length) console.warn('cột cờ : không thấy', COT.phan.length, COT.khoi.length); }
-for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i)) boKhoi(i);
+for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i) || QTR.boKhoiGach(bInfo, i)) boKhoi(i);   // T2 ; gạch chắn đường quanh trường
+TCG.suaKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi);
 if (khu.pho) khoiDauPho();
 for (let i = 0; i < NTR; i++) vaoLuoi(i);
 }
@@ -884,16 +891,17 @@ function anCot(an) {
 let stampN = 0;
 
 // ---- nối hai khu
+let nhomTC = null; const ganTC = () => { if (!nhomTC) return; TPh.nhom.add(nhomTC); TPh.bong?.moi(); };   // vào chung nhóm thành phố để đổ bóng nắng
 let raoTam = [];   // tường vô hình ở ranh giới khi khu bên kia chưa có
 async function moPho() {
   const TP = await taiPho(); if (vaoRoi) { baoTai('Đang dựng thành phố…'); await new Promise(r => setTimeout(r, 60)); }
-  dungPho(TP); khu.pho = true; themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPho();
+  dungPho(TP); khu.pho = true; ganTC(); themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPho();
   for (let i = CHUNKS.length - 1; i >= 0; i--) if (CHUNKS[i].loai === '|cu') { const { mesh } = CHUNKS.splice(i, 1)[0]; world.remove(mesh); mesh.geometry.dispose(); }
   CULL.total = CHUNKS.length; xongKhu('pho');
 }
 async function moTruong() {
   if (!mapBuf) await taiTruong(); if (vaoRoi) { baoTai('Đang dựng trường…'); await new Promise(r => setTimeout(r, 60)); }
-  if (KHU !== 'truong') { dungTab(); dungTruong(); } khoiTruong(); khu.truong = true; mapBuf = null; if (vaoRoi) { setLightmapHour(hour); datMoc(); } xongKhu('truong');
+  if (KHU !== 'truong') { dungTab(); dungTruong(); } khoiTruong(); themKhoi(TCG.khoi()); world.add(nhomTC = TCG.dung({ patchPost, HO_BO, sunDir: NANG_PHO, maxAniso })); if (khu.pho) ganTC(); khu.truong = true; mapBuf = null; if (vaoRoi) { setLightmapHour(hour); datMoc(); } xongKhu('truong');
 }
 function xongKhu(k) { raoTam.forEach(boKhoi); raoTam = []; for (const m of datTam) m.visible = false; tpHen = null; baoTai(''); dispatchEvent(new Event('khu-' + k)); }
 // gọi khi cần khu k (trường, thành phố) : tải và dựng nếu chưa có
@@ -1218,7 +1226,7 @@ $('sf').addEventListener('submit', async e => {
 try { $('sf-a').value = localStorage.getItem('lycee-auteur') || ''; } catch {}
 let lieuSouv = null;   // v24 : chỗ đã bấm giữ (Hammer, mặt đất) ; null = ngay trước mặt
 function newSouvenir(lieu = null) { lieuSouv = lieu; openModal('sfm'); setTimeout(() => $('sf-t').focus(), 50); }
-for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = './personnage.html'; });
+for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = new URL('personnage.html', location.href).href; });
 // menu chính khi đang chơi đá cầu, cờ, bài (anh LE) : nút « ☰ Menu chính » hiện lại thanh dưới
 {
   const b = $('btnMenuJeu');
@@ -1948,7 +1956,12 @@ TT = initTheThao({ scene, camera, H2T, P, EXT, camPos, FX, AV, MU: () => MU, MOB
   ranh: () => playing && !modal && !SK?.ct && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
   avant: () => { if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); if (SK?.ct) SK.tat(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 // ---------- đua xe đạp trên các phố (dua_xe.js) : đi chung chỗ khóa, máy quay, phím với TT ----------
-const DX = initDuaXe({ scene, camera, P, EXT, AV, TPh, MU: () => MU, MOBILE, keys, trace, choTrong, openModal, closeModal, libererSouris, reprendreSouris, canKhu, khu, TT, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb,
+let perfCu = null;
+const veNhe = q => {   // lúc đua xe : đổi tạm mức vẽ, xong trả lại ; không ghi vào cài đặt của người chơi
+  if (perfCu) { Object.assign(PERF, perfCu); perfCu = null; } if (q) { perfCu = { ...PERF }; for (const k in q) PERF[k] = typeof q[k] === 'number' ? Math.min(PERF[k], q[k]) : q[k]; }
+  const pr = Math.min(devicePixelRatio, 2) * PERF.res; if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) { renderer.setPixelRatio(pr); tailleJeu(); }
+};
+const DX = initDuaXe({ veNhe, scene, camera, P, EXT, AV, TPh, MU: () => MU, MOBILE, keys, trace, choTrong, openModal, closeModal, libererSouris, reprendreSouris, canKhu, khu, TT, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb,
   ranh: () => playing && !modal && !TT.khoa && !SK?.ct && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
   avant: () => { if (TT.van) TT.thoat(true); if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); if (SK?.ct) SK.tat(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 const GIU = initGiu({

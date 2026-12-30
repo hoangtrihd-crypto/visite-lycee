@@ -118,8 +118,8 @@ Phạm Ngũ Lão (27/12) : khóa L… trong cg_nha.py (LW01 = nhà PN_W01), gắ
 
 ## Vòng 1 quanh trường (vong1.py, vong1_so_do.json, 26/12/2026)
 Thanh Niên ngoài map trường, Chu Văn An, Chợ Con, Phạm Sư Mệnh, vòng xuyến Thống Nhất, Trần Hưng Đạo tới vòng xuyến. `vong1_so_do.json` là số đo (tim đường, mặt cắt, góc, đảo, vạch, đồ vật, cây) ; `vong1.py` đổi thành hình, dùng chung trong ghep.py (lòng đường, lưới đường cho xe, vùng `V`), via.py (vỉa hè, gạch, nhựa, gờ, cỏ, hoa, rào cây, cây) và cot_pho.py (vạch, cột, biển, cờ, dây điện). Sửa số đo ở JSON, rồi chạy lại đủ thứ tự : ghep.py, quang_trung, tran_hung_dao, quang_truong, nan_pho, via, le_thanh_nghi, cot_pho.
-- KHÔNG đụng map trường : `TRUONG` là hai hộp giữ nguyên. Thanh Niên nối dần từ mép map (y -5302 và 7604) sang số đo thật tới y -6900 và 9100 (`k_`). Hai đoạn nối này không có trong thực tế. Dải phân cách phía nam vì vậy bắt đầu ở y -7000 thay vì -6300.
-- Đoạn trước trường mới có bản nháp bằng hình, không có trong mã : thật ra đường có dải phân cách 2,2 m và thêm một chiều phía hồ (mép đông x 1820 - 2050, map là 1536).
+- Từ 30/12/2026 (anh LE) có HAI BẢN chung một bộ tệp trong v37/ : `/v37/` giữ quanh trường đúng như anh LE vẽ, `/v38/` là bản đã chỉnh. `/v38/*.html` chỉ là trang nạp : đặt `window.__ban = 38` rồi mở trang v37. Mã đọc `MOI` trong `v37/ban.js` ; MỌI thứ đổi quanh trường (hình, khối, cây, cột, đồ vỉa hè trong map trường) phải nằm sau `MOI`. Thử cả hai địa chỉ. Phần thành phố sửa một lần cho cả hai.
+- Đường đôi Thanh Niên trước cổng (chỉ /v38/) : số đo trong vong1.py (mép tây E0, mép đông 1885, tim 1546, vỉa hè đông 1885 - 2000), `truoc_cong.py <repo>` → `tp/truoc_cong.json`, vẽ và cắt nền cũ trong `v37/truoc_cong.js`. Dữ liệu tp/ là của bản đường đôi ; hai đầu nối của /v37/ lấy từ `ban_cu_goc.json` (cũ, không đổi) qua `ban_cu.py` → `tp/ban_37.json`, cot_pho.py tự gọi ở cuối.
 - Khối nhà thô lấn vỉa hè đã đo thì ghep.py đẩy lùi vào trong, tối đa 4,9 m ; nhà đã vẽ kỹ không dời.
 - Đoán : Chu Văn An y 1200 → -5100 (không có Street View), Chợ Con x -2100 → 1200, góc tây nam vòng xuyến (± 1,5 m), Thanh Niên phía nam y -17300 và phía bắc y 13330, đoạn nối Trần Hưng Đạo x -2330 → -3000, loài cây. Chà là cảnh đang dùng mẫu cau vua ; muồng, phượng không hoa dùng mẫu sấu.
 - Tấm ảnh bờ hồ xa của map (`bo_kia`, v31/ho) cắt ngang Thanh Niên ở y khoảng 7950 và -7010, mờ đi khi ra xa ; thuộc map trường nên để nguyên.
@@ -555,6 +555,7 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `tu: 1` : vị trí đo máy, vướng thì dịch tối đa 1,2 m (xe) hoặc 2,2 m (hàng), không được thì bỏ. `da` = vòng đã soi, kiểu 0 mọi thứ theo ảnh, 1 xe và hàng theo ảnh, 2 chỉ xe theo ảnh.
 - Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut, ghedoi, bango ; ô che `du` có bốn màu (`LOAI_XE.du`, ảnh đổi màu từ một mẫu).
 - Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
+- Sạp hoa quả : `v37/nha/sap_qua.js` ghép từng két, thúng (`nha/do/q_*.glb`, Tripo) thành 4 kiểu sạp, gieo theo tọa độ nên không sạp nào giống sạp nào ; thay mọi món `traicay` và khoảng 2/3 món `dua` lúc dựng. Mỗi món có thể nghiêng (`nx`, `nz`) và tắt bóng khi kê cao (`kb`).
 
 ## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
 - `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.
@@ -599,11 +600,11 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Đoán : mặt đường và bó vỉa chính xác tới 0,5 m ; Nguyễn Trãi d < 125 m, Bình Minh d > 152 m, cả bờ đông Hào Thành (không có ảnh) ; mặt sau mọi nhà.
 
 ## Vòng 23 (30/12/2026) : Điện Biên Phủ, Lê Thanh Nghị hai bờ kênh, Cầu Cất
-- Đường, hè, cây, cột : `vong23.py` → `vong23_so_do.json`. LN_ đường đông (thay phố OSM Điện Biên Phủ từ Tuệ Tĩnh và Lê Thanh Nghị), LW_ đường bờ tây (phố `moi`), LS_ đoạn Cầu Cất. Ngã tư Nguyễn Lương Bằng và Nguyễn Văn Linh mở bằng `san`.
-- Kênh giữa hai đường : `kenh_them.json` (bảy đa giác), `ghep.py` cộng vào `nuoc` nên mặt đất bị đục thật ; mặt nước sẫm, gờ kè, lan can vẽ trong `khu_le_thanh_nghi.js`.
+- Đường, hè, cây, cột : `vong23.py` → `vong23_so_do.json`. LN_ đường đông (thay phố OSM Điện Biên Phủ từ Tuệ Tĩnh và Lê Thanh Nghị), LW_ đường bờ tây = phố Nhữ Đình Hiền (phố `moi`), LS_ đoạn Cầu Cất. Ngã tư Nguyễn Lương Bằng và Nguyễn Văn Linh mở bằng `san`.
+- Kênh giữa hai đường : `kenh_them.json` (bảy đa giác), `ghep.py` cộng vào `nuoc` nên mặt đất bị đục thật ; bờ và nước vẽ trong `muong.js` (30/12/2026, LE tả + ảnh) : bờ xây viên dốc 60 độ, nước sẫm thấp hơn đường 2 m (ảnh phố đo được 1,5 đến 1,7 m, theo lời LE), bèo cám và ảnh soi bờ, cây, trời tính trong shader. `boNuocChung` bỏ mặt nước chung (cao −1,2 m) trong lòng mương. Dầm cầu, miệng cống, lỗ thoát nước, bè cây trong `khu_le_thanh_nghi.js`. Mép mương chiếu lên 12 ảnh phố khớp trong khoảng 1 m, trừ đầu cầu LW 490 lệch chừng 3 m.
 - 349 nhà, mã LN_ LW_ LS_. Bảng nhà và đồ nghề : hồ sơ dự án, `releve/day_mat_tien/khu3_le_thanh_nghi_cau_cat/`. `nhà LN d 810` đã sửa tay trong quy_hoach.json (nhường góc cho TM_W98).
 - Công trình lớn : `v37/cong_trinh/khu_le_thanh_nghi.js` (BIDV, Agribank, Điện Máy Xanh, nhà trắng hành lang vòm, Viettel, trường, công viên hồ Bình Minh, khu tập thể, Vietcombank, hàng rào, Cầu Cất). Trong mô đun có `at(phố, d, o)` : đặt đồ theo mét dọc trục ; `RAO` : bảng hàng rào ; `SAN` : sân phải trống khối thô.
-- Đoán : LN d 870 → 950 và LW d 567 → 746 (Google không có ảnh phố, theo vệ tinh) ; khu vườn mái vàng LN 921 → 945 chưa biết là nơi nào ; Cầu Cất vẽ ngang mặt đất (thật cao hơn chừng 2,6 m) ; mặt sau mọi nhà.
+- Đoán : LN d 870 → 950 và LW d 567 → 746 (Google không có ảnh phố, theo vệ tinh) ; nghĩa trang liệt sĩ LN 921 → 950 (LE chỉ chỗ) : chữ trên cổng, số mộ, mặt sau đoán ; Cầu Cất vẽ ngang mặt đất (thật cao hơn chừng 2,6 m) ; mặt sau mọi nhà.
 
 ### Khu 4 : Nguyễn Lương Bằng, Ngô Quyền (vong24.py)
 
@@ -615,3 +616,12 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Loài `cay_bui` (bụi rậm 1 đến 3 m) thêm trong `cay_ve.js`.
 - Thanh Niên bắc, góc Đoàn Thượng : phòng khám răng (TB_E06) và nhà ống liền sau dựng riêng trong `v37/cong_trinh/nha_khoa.js`, không cần mặt tiền GPT ; đo bằng giao hai tia nhìn. Ảnh chữ mã nhà (`ma_nha.js`) xếp 32 cột để không cao quá 8192.
 - Bệnh viện Quân y 7 (Tuệ Tĩnh d 57 → 240) : `v37/cong_trinh/quan_y_7.js`, mặt bằng đo trên vệ tinh 2026, mặt tiền theo ảnh người xem 2017 → 2022 (cổng cũ ; cổng nay đã thay bằng cổng mái ngói cam). Bỏ TU_ZBVE, ZBAE, ZD2E, ZD3E khỏi bảng nhà. Đoán : số tầng hai nhà phía sau, mặt sau, mặt hông, cửa ; nhà mái xanh phía tây (cạnh TU_YTE) chưa vẽ.
+
+## Quanh trường (vỉa hè Canh Nông, Chu Văn An, ngõ, hè tây Thanh Niên)
+
+- `v37/cong_trinh/quanh_truong.js` + dữ liệu `quanh_truong_dl.js` (do `outils/thanh_pho/truong/quanh_truong.py` làm ra, không sửa tay). Không đụng vào map v14 : v37 chỉ bỏ qua hoặc thêm vào.
+- Bỏ hẳn : gạch `OPT_DONGGACH` nằm ngoài đường (hình và khối va chạm) ; gạch trong sân trường giữ nguyên. Cây tối cũ (`cayBo`, theo tâm lod) chỉ bỏ khi thành phố đã tải, vì cây mới là cây của thành phố.
+- Thêm : cây (`V.that`), cột và dây (`COT`, sau `suaCot`, có `z` = lệch so với HE), đồ bày và vết (`TH.pho.quanh_truong`). Hè của map trường cao 32 (phía rào), 25 đến 28 (phía nhà) : cao độ do `san.py` đo cho từng món. Vết : số thứ 7 lớn hơn 1 là cao độ tuyệt đối.
+- Chạy lại : `lietke.py` (danh sách khối gạch → gach.json) rồi `quanh_truong.py` (in ra món nào vướng tường, cây, cột), cùng một thư mục.
+- `xoa_bong.py` : vá bóng tối in sẵn dưới các chồng gạch cũ trong tấm sáng gián tiếp → `v37/tex/lm_i00.jpg` (v37 dùng tấm này thay `v29/cong/lm_i00.jpg`).
+- Đọc theo ảnh Street View 7/2017 : Canh Nông hai bên, góc Chu Văn An. Phỏng theo kiểu phố, chưa có ảnh : trong lòng Chu Văn An, ngõ, hè tây Thanh Niên.

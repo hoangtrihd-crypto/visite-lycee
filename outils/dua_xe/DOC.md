@@ -7,3 +7,5 @@ Chuyện (anh LE) : sáng dậy muộn, đạp xe vội tới trường, đườ
 - Mạng : `joueurs/{uid}.tt` với `c: 'dua'`, không cần luật Firebase mới.
 - Canh Nông trước trường bị kiện gạch chặn, ngõ phía nam có tường : đường nào cũng tới bằng Chợ Con rồi Thanh Niên. Cổng chỉ mở cánh phía bắc.
 - `tach_xe.mjs` : tách xe đạp Tripo thành thân, cụm lái, giò đạp, hai bánh. `hoa_qua.mjs` : giảm lưới bà bán hoa quả.
+- Hành lang : `lai()` giữ xe trong [-RP, RT] của đường ; `DG.rao` là rào ở mọi chỗ không có gờ vỉa hè, `DG.re` là các khúc rẽ (mũi tên trong canh.js, bảng trên màn hình).
+- « Vẽ nhẹ » (điện thoại bật sẵn) : `NHE` trong dua_xe.js, đổi tạm PERF qua `veNhe` của game.js, thoát ra thì trả lại. Người ở sau máy quay phải tự tắt (lưới có xương không tự bị bỏ vẽ).

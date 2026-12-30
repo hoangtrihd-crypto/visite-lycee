@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Trường em 3D — v38: cả thành phố, quanh trường đã chỉnh</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trường em 3D — vào chơi cùng mình!">
+<meta property="og:description" content="Đi dạo trong trường, đá cầu, đánh cờ, đánh bài, để lại kỉ niệm cùng bạn bè, ngay trên trình duyệt.">
+<meta property="og:image" content="https://hoangtrihd-crypto.github.io/visite-lycee/v19/og.jpg">
+<style>html,body{margin:0;height:100%;background:#14100e;color:#fff8ec;font:16px system-ui,sans-serif}</style>
+</head>
+<body>
+<script>
+// v38 dùng chung mọi tệp với /v37/ ; khác ở chỗ quanh trường (xem v37/ban.js). Mở trang v37 tại đây với số bản 38, nên sửa v37/index.html là cả hai cùng đổi.
+const tep = /\/(xem|personnage)\.html$/.exec(location.pathname)?.[0].slice(1) || 'index.html';
+fetch('../v37/' + tep, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => {
+  t = t.replace('<head>', '<head><base href="' + new URL('../v37/', location.href).href + '"><script>window.__ban = 38;<\/script>').replace(/(<title>[^<]*)v37[^<]*/, '$1v38: cả thành phố, quanh trường đã chỉnh').replaceAll('href="./"', 'href="../v38/"');
+  document.open(); document.write(t); document.close();
+}).catch(e => { document.body.textContent = 'Chưa mở được trang : ' + e + '. Bạn tải lại nhé.'; });
+</script>
+</body>
+</html>

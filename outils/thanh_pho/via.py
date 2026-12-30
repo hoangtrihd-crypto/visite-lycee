@@ -71,7 +71,7 @@ for l in getattr(L,'geoms',[L]):
   if phieu<0: c=c[::-1]
   via.append(c)
 CO=[DLP.DAO.buffer(-1.75*39.37,quad_segs=6),*V1.co(),NP_.hbt_dao().buffer(-.18*39.37,quad_segs=4)]; DO_=[]      # cỏ trên đảo và dải phân cách ; gờ sơn đỏ trắng
-V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI_MUI for b in(g.bounds[1],g.bounds[3]-100) if b<14700)]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
+V1DO=shapely.union_all([*V1.DAO,*(g.intersection(box(-1e5,b,1e5,b+100)) for g in V1.GIAI_MUI for b in(g.bounds[1],g.bounds[3]-100) if b<14700 and round(b) not in(7604,-5402))]); V1M=shapely.union_all([*V1.DAO,*V1.GIAI]).buffer(4)      # vòng 1 : đảo gờ đỏ trắng, dải phân cách chỉ sơn hai mũi 2,5 m
 manh=lambda g:[shapely.get_coordinates(q) for q in getattr(g,'geoms',[g]) if q.length>60]; V_=[]
 for c in via:
   l=LineString(c)

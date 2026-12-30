@@ -1074,7 +1074,7 @@ window.moKhu = khu => {
 };
 { // link mời, link người xem : vào trường ; link ?toi=… : vào thành phố ; ?khu=truong, ?khu=pho : vào thẳng khu đó
   const q = new URLSearchParams(location.search), k = q.get('khu'), chon = k === 'pho' || k === 'truong' ? k : q.has('toi') ? 'pho' : ['moi', 'vao', 'gap', 'ca', 'anh', 'xem', 'hoithao'].some(e => q.has(e)) ? 'truong' : null;
-  document.getElementById('btnXemKhac').addEventListener('click', () => { if (!window.__khu) location.href = 'xem.html'; });   // sau khi tải : xem.js lo
+  document.getElementById('btnXemKhac').addEventListener('click', () => { if (!window.__khu) location.href = new URL('xem.html', location.href).href; });   // sau khi tải : xem.js lo
   if (chon) window.moKhu(chon);
   else for (const b of document.querySelectorAll('#chonKhu button')) b.addEventListener('click', () => {
     if (!window.hoSo.kiemTra()) return; window.moKhu(b.dataset.khu);

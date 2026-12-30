@@ -31,7 +31,7 @@ P['le_thanh_nghi']=pho(LN,'Đại lộ Lê Thanh Nghị',DM,1278,tLN,nLN,loc(CAY
 # ---- LW : đường bờ tây kênh
 tLW,nLW=bien([(0,2.6),(800,2.6),(812,1.2),(842,.6)],[(0,3.4),(300,3.4),(330,3.1),(865,3)]); cLW=f(tLW); _M=LW.MP; LW.MT=lambda d:4.7 if d<806 else 2
 KW=[(12,97),(107,161),(168,287),(302,462),(492,650),(663,803)]
-P['le_thanh_nghi_tay']=pho(LW,'Phố Lê Thanh Nghị (bờ tây)',4,840,tLW,nLW,[c for i,(a,e) in enumerate(KW) for c in hang(1,a+4,e-4,8.2,[S,S,B,S,K,BL],.9,(6.5,9),i+7)]
+P['le_thanh_nghi_tay']=pho(LW,'Phố Nhữ Đình Hiền',4,840,tLW,nLW,[c for i,(a,e) in enumerate(KW) for c in hang(1,a+4,e-4,8.2,[S,S,B,S,K,BL],.9,(6.5,9),i+7)]
  +R(-1,[(12,6,NON),(50,10,B,2),(64,12,'đa',3),(86,8,B,2),(102.5,10,P_,1.6),(116,11,P_,1.6),(126,8,S,1.6),(151,11,X,1.6),(196,12,X,1.4),(201,9,K,1.4),(206,11,X,1.4),(213,12,X,1.2),(226,12,X,.9),(234,11,X,.9),(253,9,B,1),(265,10,S,1),(275,8,'tre',1),(283,9,K,1),(306,9,'tre',.9),(318,10,X,.9),(355,10,X,.9),(384,9,B,.9),(394,9,S,.9),(399,10,X,.9),(462,7,K,.9),(570,11,X,1),(577,11,X,1),(583,11,CT,1),(590,9,X,1),(598,6,K,1),(607,6,K,1),(614,6,K,1),(624,9,'cây tán rậm',1.4),(632,6,K,1.4),(655,9,B,1),(831,9,CT,1),(837,9,K,1)]),
  [(1,[-14,-47,-81,-116,-148,-181,-215,-249,-283,-323,-357,-391,-424,-456,-497,-530,-565,-600,-635,-670,-705,-740,-775,-805]),(-1,[-80,-190,-289,-374.5,-487,-577,-655,-760,-834])],((),[288.5,464.5,489.6]),[-64910,-9753],[-64198,-43296],nhua='bac')
 # ---- LS : qua Cầu Cất
@@ -43,8 +43,8 @@ P['cau_cat']=pho(LS,'Đại lộ Lê Thanh Nghị',14,366,tLS,nLS,R(1,[(27,6,K),
 # ---- phố nối, ngõ
 NO=lambda k,ten,Q,w,he=1.4:P.__setitem__(k,noi(ten,Q,w,he))
 sang=lambda d:(lambda p:[LW.at(d,cLW(d)),LN.at(p,cLN(p))])(min(np.arange(290,1110,.5),key=lambda e:math.dist(LN.at(e),LW.at(d))))
-NO('cau_kenh_1','Cầu qua kênh 1',sang(102),5.4,.25); NO('cau_kenh_2','Cầu qua kênh 2',sang(164.5),2.6,.2); NO('cau_kenh_3','Cầu qua kênh 3',sang(294.6),9,.6); NO('cau_kenh_4','Cầu qua kênh 4',sang(656.6),7.6,.4)
-NO('pho_bo_tay_1','Phố nối bờ tây 1',[LW.at(290.5,-.4),LW.at(290.5,-48)],7.4,1.4); NO('pho_bo_tay_2','Phố nối bờ tây 2',[LW.at(649,-.4),LW.at(648,-40)],5.4,1); NO('ngo_bo_tay_1','Ngõ bờ tây 1',[LW.at(323.6,-.4),LW.at(323.6,-44)],2.4,.2); NO('ngo_bo_tay_2','Ngõ bờ tây 2',[LW.at(580.5,-.4),LW.at(580.5,-46)],5,.6)
+NO('cau_kenh_1','Cầu qua kênh 1',sang(102),5.4,.25); NO('cau_kenh_2','Cầu qua kênh 2',sang(164.5),2.6,.2); NO('cau_kenh_3','Cầu Bà Triệu',sang(294.6),9,.6); NO('cau_kenh_4','Cầu qua kênh 4',sang(656.6),7.6,.4)
+NO('pho_bo_tay_1','Phố Bà Triệu',[LW.at(290.5,-.4),LW.at(290.5,-48)],7.4,1.4); NO('pho_bo_tay_2','Phố Nguyễn Chí Thanh',[LW.at(649,-.4),LW.at(648,-40)],5.4,1); NO('ngo_bo_tay_1','Ngõ bờ tây 1',[LW.at(323.6,-.4),LW.at(323.6,-44)],2.4,.2); NO('ngo_bo_tay_2','Ngõ bờ tây 2',[LW.at(580.5,-.4),LW.at(580.5,-46)],5,.6)
 NO('ngo_dbp_1','Ngõ Điện Biên Phủ 1',[LN.at(53.5,cLN(53)),LN.at(53.5,46)],4.6,.6); NO('ngo_ltn_1','Ngõ Lê Thanh Nghị 1',[LN.at(561.8,cLN(561)),LN.at(561.8,36)],2.7,.2); NO('ngo_ltn_2','Ngõ khu tập thể Lê Thanh Nghị',[LN.at(616.6,cLN(616)),LN.at(614,70)],6.4,1.4); NO('ngo_ltn_3','Ngõ Lê Thanh Nghị 3',[LN.at(729.2,cLN(729)),LN.at(729.2,34)],2.5,.15); NO('ngo_ltn_4','Ngõ Lê Thanh Nghị 4',[LN.at(882.9,cLN(882)),LN.at(882.9,52)],3.4,.4)
 # đường men sông dưới chân Cầu Cất
 NO('ven_song_dong','Đường ven sông (đông)',[LS.at(79,cLS(79)),LS.at(79.5,14),LS.at(74,26),LS.at(68,48)],4.6,.8); NO('ven_song_tay','Đường ven sông (tây)',[LS.at(78,cLS(78)),LS.at(78.5,-16),LS.at(75,-30),LS.at(71,-48)],4.6,.8); NO('ven_song_nam','Đường ven sông (nam)',[LS.at(133,cLS(133)),LS.at(133,-16),LS.at(137,-34),LS.at(142,-50)],4.8,.8)
