@@ -188,10 +188,11 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const O = 3000, o = new Map(); for (const e of ds) { const k = Math.floor(e.x / O) + ',' + Math.floor(e.y / O); (o.get(k) || o.set(k, []).get(k)).push(e); }
   const NGUONG = MOBILE ? [1100, 2900, 6200] : [1900, 4600, 8600], cu = new THREE.Vector3(1e9, 0, 0); let dung = 0;
   B.chon = p => {   // p : chỗ mắt nhìn ; làm lại khi đã đi quá 4 m
-    if (cu.distanceToSquared(p) < 160 * 160) return; cu.copy(p); const x = p.x, y = -p.z, z = Math.max(0, p.y - 700), XA = Math.min(36000, 11000 + z * 3), L = [];
+    const N0 = window.__lod?.uLodR.value || NGUONG[0], NG = [N0, Math.max(NGUONG[1], N0 * 1.6), Math.max(NGUONG[2], N0 * 2.4)];   // N0 : Cài đặt → Hiệu năng « Vẽ mô hình đầy đủ trong vòng »
+    if (cu.distanceToSquared(p) < 160 * 160 && N0 === B.userData.n0) return; cu.copy(p); B.userData.n0 = N0; const x = p.x, y = -p.z, z = Math.max(0, p.y - 700), XA = Math.min(36000, 11000 + z * 3), L = [];
     for (let i = Math.floor((x - XA) / O); i <= Math.floor((x + XA) / O); i++) for (let j = Math.floor((y - XA) / O); j <= Math.floor((y + XA) / O); j++) for (const e of o.get(i + ',' + j) || []) { const d = Math.hypot(e.x - x, e.y - y, z); if (d < XA) { e.k = d * (e.h > 420 ? .8 : 1); L.push(e); } }
     if (L.length > MAX) L.sort((a, b) => a.k - b.k).length = MAX;
-    L.forEach((e, i) => { const k = e.k < NGUONG[0] ? 0 : e.k < NGUONG[1] ? 1 : e.k < NGUONG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
+    L.forEach((e, i) => { const k = e.k < NG[0] ? 0 : e.k < NG[1] ? 1 : e.k < NG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
   };
   const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { GIO.value = window.__gio ?? performance.now() / 1000 % 3600; if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
   B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3 };
