@@ -35,6 +35,7 @@ import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
+import { initDuaXe } from './dua_xe.js';   // đua xe đạp trên phố
 import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
 
 const $ = id => document.getElementById(id);
@@ -1946,6 +1947,10 @@ TT = initTheThao({ scene, camera, H2T, P, EXT, camPos, FX, AV, MU: () => MU, MOB
   indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb, khanGia: co => HT.tam(co), reo: g => HT.kd?.reo?.(g), taiDong: ten => taiDongTac(AV.lib, ten),
   ranh: () => playing && !modal && !SK?.ct && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
   avant: () => { if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); if (SK?.ct) SK.tat(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
+// ---------- đua xe đạp trên các phố (dua_xe.js) : đi chung chỗ khóa, máy quay, phím với TT ----------
+const DX = initDuaXe({ scene, camera, P, EXT, AV, TPh, MU: () => MU, MOBILE, keys, trace, choTrong, openModal, closeModal, libererSouris, reprendreSouris, canKhu, khu, TT, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb,
+  ranh: () => playing && !modal && !TT.khoa && !SK?.ct && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
+  avant: () => { if (TT.van) TT.thoat(true); if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); if (SK?.ct) SK.tat(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 const GIU = initGiu({
   THREE, canvas, camera, trace, P, UNITE,
   duoc: () => playing && !modal && !TT?.khoa && !SK?.khoa && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
@@ -2071,7 +2076,7 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, TOI, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
+window.__game = { DX, TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, TOI, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, veTruong, khu, canKhu, canCho, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
   scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, DO_HO, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)
