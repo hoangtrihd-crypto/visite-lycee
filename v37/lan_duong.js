@@ -120,7 +120,8 @@ function baoLoi(P) { P.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const nua = Q
 
 // ---------- mạng ----------
 // D = { duong, bo, hop, truong : [{ p: [[x, y], …], r, hep, mep: [đầu là mép, cuối là mép] }] } → { chuoi, huong, G, vong }
-export function dungMang({ duong = [], bo = [], hop = [], truong = [], rao = [], cam = [] }) {
+export function dungMang({ duong = [], bo = [], hop = [], truong = [], rao = [], cam = [], ve = [], dao = [] }) {
+  rao = [...rao, ...dao.map(([x, y, r]) => Array.from({ length: 13 }, (_, i) => [x + Math.cos(i * Math.PI / 6) * r, y + Math.sin(i * Math.PI / 6) * r]).flat())];
   const Gh = luoiGo(bo); bo = [...bo, ...rao]; const G = luoiGo(bo), vong = timVong(bo, G); let manh = lamVong(catPho(duong, hop), vong);
   for (const t of truong) manh.push({ ten: -2, r: t.r, p: t.p.map(q => [...q]), cat: [!!t.mep?.[0], !!t.mep?.[1]], truong: true, hep: t.hep, mot: t.mot });
   // nối đường của map trường với đầu phố bị cắt ở mép map (đường đôi : cả hai chiều)
@@ -167,6 +168,8 @@ export function dungMang({ duong = [], bo = [], hop = [], truong = [], rao = [],
   for (const a of huong) if (a.c.vong) { const b = a.toi.ra.find(k => k.c.vong); if (b && b.len < 16 * M) a.som = b.toi.ra.filter(k => !k.c.vong && !k.camVong); }
   // vào vòng mà phải ngoặt gấp ngay một cung ngắn : nhập thẳng vào cung kế tiếp
   for (const h of huong) if (!h.c.vong) { const a = h.toi.ra.find(k => k.c.vong); if (a && a.len < 16 * M && Math.abs(gocRe(h, a)) > .9) { const b = a.toi.ra.find(k => k.c.vong); if (b) h.vaoSau = [a, b]; } }
+  // đường rẽ vẽ tay (re_ve_tay.js) : h.ve = hướng ra → { t1, t2, P }
+  for (const [a, b, P] of ve) { const gan = (n, e) => Math.hypot(n.x - e[1], n.y - e[2]) < 5 * M, H = huong.filter(h => h.c.ten === a[0] && gan(h.toi, a)), K = huong.filter(k => k.c.ten === b[0] && gan(k.tu, b)); for (const h of H) for (const k of K) if (k.c !== h.c) k.veRa = true, (h.ve ||= new Map()).set(k, { t1: a[3] * M, t2: b[3] * M, P }); }
   // bỏ mọi hướng dẫn vào chỗ không ra được (phố cụt) : khỏi phải quay đầu
   for (let doi = true; doi;) { doi = false; for (const h of huong) if (h.tot && !h.toi.mep && !keTiep(h).length) { h.tot = false; doi = true; } }
   const MG = { chuoi, huong, nut, G, vong: vong.filter(v => v.so), oDo: null, rao, Gh }; datDo(MG, []); return MG;
@@ -214,6 +217,7 @@ export const gocRe = (h, k) => gocGan(hDau(k) - hCuoi(h));   // dương = rẽ t
 export function keTiep(h, truoc = null) {
   const o = h.toi.ra.filter(k => k.tot && k.c !== h.c && !(k.camVong && h.c.vong) && (h.c.vong || k.c.vong || Math.abs(gocRe(h, k)) < 2.55) && !(truoc && !h.c.vong && h.len < 38 * M && Math.abs(gocGan(hDau(k) - hCuoi(truoc))) > 2.4));
   if (h.tat) for (const k of h.tat) if (k.tot) o.push(k); if (h.som) for (const k of h.som) if (k.tot) o.push(k);
+  if (h.ve) for (const k of h.ve.keys()) if (k.tot && !o.includes(k)) o.push(k);
   if (h.vaoSau) { const i = o.indexOf(h.vaoSau[0]); if (i >= 0) o[i] = h.vaoSau[1]; }
   if (truoc?.som && h.c.vong) { const e = o.filter(k => !truoc.som.includes(k)); if (e.length) return e; } return o;
 }
@@ -290,8 +294,20 @@ function motPhai(MG, h, k, xe, oh, ok, sMin, nhin) {
   R = chia(R); let hong = 0; for (let i = 1; i <= n; i++) { const c = ganGo(MG.G, R[i][0], R[i][1], 2.5 * M); if (c && (c[4] > 0 || c[5] < w * .9)) hong++; if (catGo(MG.G, R[i - 1], R[i])) hong += 9; if (i < n && Math.abs(gocGan(Math.atan2(R[i + 1][1] - R[i][1], R[i + 1][0] - R[i][0]) - Math.atan2(R[i][1] - R[i - 1][1], R[i][0] - R[i - 1][0]))) > .32) hong++; }
   return { P: raiDeu(R), t1, t2, p, q, hong };
 }
+// đường rẽ vẽ tay : đi qua các điểm đã cho, xe máy lệch nhau chút ít
+function duongVe(MG, h, k, xe, oh, ok, sMin, v) {
+  const t1 = Math.min(v.t1, .9 * (h.len - sMin)), t2 = Math.min(v.t2, .8 * k.len), p = taiLan(h, oh, h.len - t1), q = taiLan(k, ok, t2), w = xe.rong / 2 * M, mg = w + .5 * M, lech = xe.oto ? 0 : (.5 - xe.ke) * 1.1 * M, D = [[p.x, p.y], ...v.P, [q.x, q.y]], m = D.length;
+  const T = D.map((c, i) => { if (!i) return [Math.cos(p.g), Math.sin(p.g)]; if (i === m - 1) return [Math.cos(q.g), Math.sin(q.g)]; const a = D[i - 1], b = D[i + 1], la = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, lb = Math.hypot(b[0] - c[0], b[1] - c[1]) || 1, x = (c[0] - a[0]) / la * lb + (b[0] - c[0]) / lb * la, y = (c[1] - a[1]) / la * lb + (b[1] - c[1]) / lb * la, l = Math.hypot(x, y) || 1; return [x / l, y / l]; });
+  for (let i = 1; i < m - 1; i++) D[i] = [D[i][0] + T[i][1] * lech, D[i][1] - T[i][0] * lech];
+  let P = []; for (let i = 1; i < m; i++) { const a = D[i - 1], b = D[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(d / (.6 * M))), e = d / 3; for (let j = i > 1 ? 1 : 0; j <= n; j++) { const t = j / n, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, F = t * t * t; P.push([0, 1].map(z => A * a[z] + B * (a[z] + T[i - 1][z] * e) + C * (b[z] - T[i][z] * e) + F * b[z])); } }
+  const n = P.length - 1, muot = v => { for (; v > 0; v--) P = P.map((c, i) => i && i < n ? [(P[i - 1][0] + 2 * c[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * c[1] + P[i + 1][1]) / 4] : c); };
+  muot(16); for (let v = 0; v < 12; v++) { let sua = 0; for (let i = 1; i < n; i++) { const c = ganGo(MG.G, P[i][0], P[i][1], 5 * M); if (!c || c[4] <= 0 && c[5] >= mg) continue; let ux = -c[2], uy = -c[3]; if (c[4] <= 0 && c[5] > 4) { ux = (P[i][0] - c[0]) / c[5]; uy = (P[i][1] - c[1]) / c[5]; } P[i] = [c[0] + ux * mg, c[1] + uy * mg]; sua++; } if (!sua) break; if (v < 11) muot(4); }
+  let hong = 0; for (let i = 1; i <= n; i++) { const c = ganGo(MG.G, P[i][0], P[i][1], 2.5 * M); if (c && (c[4] > 0 || c[5] < w * .8)) hong++; if (catGo(MG.G, P[i - 1], P[i])) hong += 9; }
+  return { P: raiDeu(P), t1, t2, p, q, hong };
+}
 // đường cong từ hướng h (cách cuối t1) sang hướng k (cách đầu t2) ; null nếu phải leo qua gờ
 export function duongRe(MG, h, k, xe, oh, ok, sMin = 0) {
+  const vt = h.ve?.get(k); if (vt) { const r = duongVe(MG, h, k, xe, oh, ok, sMin, vt); if (r.hong < 1) return r; }
   const tat = h.tat?.includes(k), gr = gocRe(h, k); if (tat || !h.c.vong && !k.c.vong && !h.c.truong && !k.c.truong && gr < -.5 && gr > -2.3) { const r = duongPhai(MG, h, k, xe, oh, ok, sMin); if (tat || r.hong < 1) return r; }
   const g = Math.abs(gocRe(h, k)), rn = rongNut(h.toi, h.c, k.c), vg = h.c.vong || k.c.vong;
   let t0 = h.c.vong && k.c.vong ? 3 * M : g < .3 ? Math.max(7 * M, rn) : vg ? 9 * M : rn + (gocRe(h, k) > 0 ? 2.5 : 3.5) * M;
