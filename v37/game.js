@@ -737,7 +737,7 @@ docVis(); CULL.total = CHUNKS.length;
 for (const k of TEX_PHO) texSeule(k);   // v37
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
-const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: false };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
+const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: true };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
 const PERF = { ...PERF_DEF };
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 globalThis.__lc1 = PERF.lc1 !== false;   // nha.js đọc lúc dựng nhà (đổi xong phải tải lại trang)
