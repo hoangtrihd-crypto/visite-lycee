@@ -29,9 +29,11 @@ import { initBai } from './bai/bai_map.js';
 import { DEN, DEN_GLSL } from './khan_gia.js';   // v30 : đèn sân khấu chiếu lên bản đồ
 import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
+import { MOI } from './ban.js';   // /v37/ giữ bản cũ quanh trường, /v38/ bản đã chỉnh
 import * as TCG from './truoc_cong.js';   // đường đôi Thanh Niên trước cổng trường
 import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi, hop, cachTruong, VUNG_TRUONG } from './thanh_pho.js';
-import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';   // cây đứng trong nền nhà mới
+import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';
+import * as QTR from './cong_trinh/quanh_truong.js';   // cây đứng trong nền nhà mới
 import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng 2 : khu đang sửa thành lớp học
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
@@ -123,7 +125,7 @@ async function giaiMap() {
 let mapBuf = null, lmBufs = null, visBuf = null;
 async function taiTruong() {
   const anhLm = meta.lightmap.keys.flatMap(k => [k.direct, k.indirect]);
-  const [b, lm, vis] = await Promise.all([giaiMap(), Promise.all(anhLm.map(f => fetchBin(f.replace('tex/', '../v29/cong/'), g => { prog[f] = g; showProg(NANG_TRUONG); }))),
+  const [b, lm, vis] = await Promise.all([giaiMap(), Promise.all(anhLm.map(f => fetchBin(MOI && /lm_i00/.test(f) ? f : f.replace('tex/', '../v29/cong/'), g => { prog[f] = g; showProg(NANG_TRUONG); }))),
     fetch('../v29/cua/vis.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null), taiAnh()]);
   mapBuf = b; lmBufs = lm; await TCG.tai(); visBuf = vis;
 }
@@ -691,8 +693,8 @@ meta.groups.forEach((g, gi) => {
     if (g.tex === 'OPT_BON_HOA' && laTruCu(pos, t * 9)) continue;   // v28 : hai trụ cổng cũ, thay bằng tru_cong.js
     if (SUA_TC.bo.get(g)?.[t]) continue;
     if (g.model && baoXiMang(pos, t * 9)) continue;
-    if (!g.model && laCuaCu(g.tex, pos, t * 9)) continue;   // v29
-    const dd = DA_DOI.get(g)?.[t], bo = dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && TN_boCay(meta.lodc[inst[t]]));   // v37 : rào, phông nền ở các đầu phố
+    if (!g.model && (laCuaCu(g.tex, pos, t * 9) || QTR.boGach(g.tex, pos, t * 9))) continue;   // v29 ; gạch chắn đường quanh trường
+    const dd = DA_DOI.get(g)?.[t], bo = dd === 2 || (!dd && !g.model && boVe(g.tex, pos, t * 9)) || (inst && (TN_boCay(meta.lodc[inst[t]]) || QTR.boCay(meta.lodc[inst[t]])));   // v37 : rào, phông nền ở các đầu phố
     const nhet = (p, loai) => {
     const i = t * 9, x = (p[i] + p[i + 3] + p[i + 6]) / 3, z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3;
     const k = `${kind}${g.lod ? ':' + g.lod : ''}|${pt.tab.w}x${pt.tab.h}|${ti.alpha ? 1 : 0}|${g.model ? 1 : 0}|${Math.floor(x / S)}|${Math.floor(z / S)}${loai}`;
@@ -872,7 +874,7 @@ if (!TRU_CU.every(t => t.xong)) console.warn('trụ cổng : không thấy khố
     for (let i = 0; i < a.length; i += 9) if ([0, 3, 6].every(j => trong(a[i + j], 0) && trong(-a[i + j + 2], 1) && trong(a[i + j + 1], 2))) COT.phan.push({ q, i, cu: a.slice(i, i + 9) }); }
   for (let i = 0; i < NB; i++) if ([0, 1, 2].every(k => Math.abs(bInfo[i * 7 + k] - COT.lo[k]) < .1 && Math.abs(bInfo[i * 7 + 3 + k] - COT.hi[k]) < .1)) COT.khoi.push(i);
   if (!COT.phan.length || !COT.khoi.length) console.warn('cột cờ : không thấy', COT.phan.length, COT.khoi.length); }
-for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i)) boKhoi(i);
+for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i) || QTR.boKhoiGach(bInfo, i)) boKhoi(i);   // T2 ; gạch chắn đường quanh trường
 TCG.suaKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi);
 if (khu.pho) khoiDauPho();
 for (let i = 0; i < NTR; i++) vaoLuoi(i);
@@ -1224,7 +1226,7 @@ $('sf').addEventListener('submit', async e => {
 try { $('sf-a').value = localStorage.getItem('lycee-auteur') || ''; } catch {}
 let lieuSouv = null;   // v24 : chỗ đã bấm giữ (Hammer, mặt đất) ; null = ngay trước mặt
 function newSouvenir(lieu = null) { lieuSouv = lieu; openModal('sfm'); setTimeout(() => $('sf-t').focus(), 50); }
-for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = './personnage.html'; });
+for (const id of ['btnPerso', 'btnPerso2']) $(id)?.addEventListener('click', () => { location.href = new URL('personnage.html', location.href).href; });
 // menu chính khi đang chơi đá cầu, cờ, bài (anh LE) : nút « ☰ Menu chính » hiện lại thanh dưới
 {
   const b = $('btnMenuJeu');

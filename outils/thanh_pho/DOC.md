@@ -616,3 +616,12 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Loài `cay_bui` (bụi rậm 1 đến 3 m) thêm trong `cay_ve.js`.
 - Thanh Niên bắc, góc Đoàn Thượng : phòng khám răng (TB_E06) và nhà ống liền sau dựng riêng trong `v37/cong_trinh/nha_khoa.js`, không cần mặt tiền GPT ; đo bằng giao hai tia nhìn. Ảnh chữ mã nhà (`ma_nha.js`) xếp 32 cột để không cao quá 8192.
 - Bệnh viện Quân y 7 (Tuệ Tĩnh d 57 → 240) : `v37/cong_trinh/quan_y_7.js`, mặt bằng đo trên vệ tinh 2026, mặt tiền theo ảnh người xem 2017 → 2022 (cổng cũ ; cổng nay đã thay bằng cổng mái ngói cam). Bỏ TU_ZBVE, ZBAE, ZD2E, ZD3E khỏi bảng nhà. Đoán : số tầng hai nhà phía sau, mặt sau, mặt hông, cửa ; nhà mái xanh phía tây (cạnh TU_YTE) chưa vẽ.
+
+## Quanh trường (vỉa hè Canh Nông, Chu Văn An, ngõ, hè tây Thanh Niên)
+
+- `v37/cong_trinh/quanh_truong.js` + dữ liệu `quanh_truong_dl.js` (do `outils/thanh_pho/truong/quanh_truong.py` làm ra, không sửa tay). Không đụng vào map v14 : v37 chỉ bỏ qua hoặc thêm vào.
+- Bỏ hẳn : gạch `OPT_DONGGACH` nằm ngoài đường (hình và khối va chạm) ; gạch trong sân trường giữ nguyên. Cây tối cũ (`cayBo`, theo tâm lod) chỉ bỏ khi thành phố đã tải, vì cây mới là cây của thành phố.
+- Thêm : cây (`V.that`), cột và dây (`COT`, sau `suaCot`, có `z` = lệch so với HE), đồ bày và vết (`TH.pho.quanh_truong`). Hè của map trường cao 32 (phía rào), 25 đến 28 (phía nhà) : cao độ do `san.py` đo cho từng món. Vết : số thứ 7 lớn hơn 1 là cao độ tuyệt đối.
+- Chạy lại : `lietke.py` (danh sách khối gạch → gach.json) rồi `quanh_truong.py` (in ra món nào vướng tường, cây, cột), cùng một thư mục.
+- `xoa_bong.py` : vá bóng tối in sẵn dưới các chồng gạch cũ trong tấm sáng gián tiếp → `v37/tex/lm_i00.jpg` (v37 dùng tấm này thay `v29/cong/lm_i00.jpg`).
+- Đọc theo ảnh Street View 7/2017 : Canh Nông hai bên, góc Chu Văn An. Phỏng theo kiểu phố, chưa có ảnh : trong lòng Chu Văn An, ngõ, hè tây Thanh Niên.

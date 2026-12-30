@@ -1,6 +1,7 @@
 // Đường Thanh Niên trước cổng trường (anh LE 30/12/2026) : đường đôi chạy liên tục như thật, hè mới phía hồ, công viên bờ hồ hẹp lại.
 // Map trường (v14) dùng chung với các bản cũ nên không sửa tệp : lúc tải thì bỏ mặt đường, hè, cỏ cũ trong dải x = 1192 … mep, rồi dựng hình của tp/truoc_cong.json (outils/thanh_pho/truoc_cong.py).
 // Thuộc khu trường : có mặt cả khi chưa tải thành phố.
+import { MOI } from './ban.js';   // chỉ ở bản /v38/
 import * as THREE from 'three';
 import { dungVia, khoiVia, PHO, HE } from './via_he.js';
 import { dungCot, khoiCot, diemDen } from './cot.js';
@@ -11,10 +12,11 @@ const W = 1192, E = 1885, NAM = -5302, BAC = 7604, MAT = 34;      // MAT : chỉ
 const DOI = [[1755, 1845, 700, 745, 267, 130], [1755, 1845, 540, 575, 267, -130], [1935, 2025, 700, 745, 84, 0], [1935, 2025, 540, 575, 84, 0], [1945, 2030, 2340, 2420, 60, 0], [1970, 2050, -510, -430, 45, 0], [1995, 2075, 1260, 1340, 20, 0], [1705, 1915, 560, 590, null], [1705, 1915, 690, 716, null]];
 const TRONG = (x, y, [a, b, c, d]) => x >= a && x <= b && y >= c && y <= d;
 let D = null;
-export async function tai() { const r = await fetch('tp/truoc_cong.json'); if (!r.ok) throw new Error('truoc_cong.json : ' + r.status); D = await r.json(); }
+export async function tai() { if (!MOI || D) return; const r = await fetch('tp/truoc_cong.json'); if (!r.ok) throw new Error('truoc_cong.json : ' + r.status); D = await r.json(); }
 
 // sửa map vừa tải ; trả về { buf, bo } : buf = dữ liệu (thêm các mảnh cắt ở mép), bo : nhóm → tam giác phải bỏ
 export function suaHinh(meta, buf) {
+  if (!MOI) return { buf, bo: new Map() };
   const bo = new Map(), X = D.mep, them = [];
   meta.groups.forEach(g => {
     if (g.tex === 'R4_WATER') return; const n = g.count, o = g.offset, P = new Float32Array(buf, o, n * 3), dau = new Uint8Array(n / 3); let co = 0;
@@ -45,6 +47,7 @@ export function suaHinh(meta, buf) {
 }
 // va chạm cũ : bỏ sàn hè, lùi sàn công viên về mép mới, dời ghế
 export function suaKhoi(b, n, bI, bStart, planes, boKhoi) {
+  if (!MOI) return;
   for (let i = 0; i < n; i++) { const [x0, y0, z0, x1, y1, z1] = b.subarray(i * 7, i * 7 + 6); if (x0 > x1 || x1 < W + 1 || x0 > D.mep + 90 || y1 < NAM || y0 > BAC || y1 - y0 > 9000 || z1 > 80 || z0 < -1) continue;
     const mat = f => { for (let j = bStart[i]; j < bStart[i] + bI[i * 7 + 6]; j++) f(planes.subarray(j * 4, j * 4 + 4)); };
     if (z0 > 31) { const m = DOI.find(m => m[4] !== null && TRONG(x0, y0, m) && TRONG(x1, y1, m)); if (m) { b[i * 7] += m[4]; b[i * 7 + 3] += m[4]; b[i * 7 + 1] += m[5]; b[i * 7 + 4] += m[5]; mat(q => { q[3] += q[0] * m[4] + q[1] * m[5]; }); } continue; }
@@ -54,12 +57,13 @@ export function suaKhoi(b, n, bI, bStart, planes, boKhoi) {
 }
 const hop = (x0, y0, x1, y1, z) => [[x0, y0, -50], [x1, y1, z], [[1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, z], [0, 0, -1, 50]]];
 export function khoi() {
+  if (!MOI) return [];
   const K = []; for (let y = NAM; y < BAC; y += 1500) K.push(hop(W + 340, y, D.mep + 1, Math.min(BAC, y + 1500), PHO));
   return [...K, ...khoiVia({ he: {}, lat: D.lat, dao: D.dao, cay: [] }), ...khoiCot({ cot: D.cot }, HE)];
 }
 export const den = () => D ? D.cot.flatMap(diemDen) : [];      // bóng đèn đường, cho den_pho.js
 export function dung({ patchPost, HO_BO, sunDir, maxAniso }) {
-  const nhom = new THREE.Group(); nhom.name = 'truoc_cong'; const nen = [.5, .53, .58], nang = [.5, .44, .33], M = 39.37;
+  const nhom = new THREE.Group(); nhom.name = 'truoc_cong'; if (!MOI) return nhom; const nen = [.5, .53, .58], nang = [.5, .44, .33], M = 39.37;
   const sang = (x, y, z) => { const k = Math.max(0, x * sunDir[0] + y * sunDir[1] + z * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };      // như thanh_pho.js
   const vl = (m, k, lui) => { m.toneMapped = false; if (lui) { m.polygonOffset = true; m.polygonOffsetFactor = lui; m.polygonOffsetUnits = lui * 4; } ganDen(ganBong(m)); patchPost(m); m.userData.k = k; HO_BO.push(m); return m; };
   const them = m => { m.matrixAutoUpdate = false; nhom.add(m); };

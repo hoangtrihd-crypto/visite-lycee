@@ -262,7 +262,7 @@ export function initXem(ctx) {
     window.open('./?xem=' + m + (params.get('reseau') === 'local' ? '&reseau=local' : ''), '_blank');   // kiểu CS : máy người xem tự vẽ
   });
   // cửa sổ đầu : « 👀 Xem người khác chơi » → trang nhập mã
-  $('btnXemKhac')?.addEventListener('click', () => { location.href = 'xem.html' + (params.get('reseau') === 'local' ? '?reseau=local' : ''); });
+  $('btnXemKhac')?.addEventListener('click', () => { location.href = new URL('xem.html' + (params.get('reseau') === 'local' ? '?reseau=local' : ''), location.href).href; });
   // pas de chip au-dessus de l'image du casque téléphone
   setInterval(() => { $('xmChip').classList.toggle('cache', !!vrOn()); }, 500);
   addEventListener('pagehide', () => { if (E.dangPhat) dung(); });
@@ -375,7 +375,7 @@ export function initSpectateur(ctx) {
   $('xcLai').addEventListener('click', () => { $('xcLai').style.display = 'none'; brancher(); });
   $('xcFx').addEventListener('click', () => $('btnFx').click());
   $('xcFs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
-  $('xcThoi').addEventListener('click', () => { fermer(); location.href = 'xem.html'; });
+  $('xcThoi').addEventListener('click', () => { fermer(); location.href = new URL('xem.html', location.href).href; });
   addEventListener('keydown', e => {
     if (!S.actif || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); doiVue(S.vue === 'mat' ? 'quanh' : 'mat'); }

@@ -1,0 +1,13 @@
+# Xe cộ chạy đúng luật (v37)
+
+Luật của LE (30/12/2026) : xe chạy trong lòng đường, bên phải ; chỉ tránh vật cản, ưu tiên sang trái ; đi vòng bùng binh ;
+đường đôi không đi ngược chiều ; không quay đầu ; xe tự tránh người cho trơn tru ; ô tô nếu phải dừng thì dừng cách 5 m để còn đánh lái.
+
+- `v37/lan_duong.js` : bảng làn đường, tự lập từ `tp/thanh_pho.json` (`duong`), gờ trong `tp/via.json` (`bo`, `dao.bo`) và rào `rao_*` trong `tp/cot.json`. Thêm phố mới thì không phải làm gì. Game khác dùng lại được : `dungMang(...)` → `huong` (mỗi hướng đi : điểm, chiều, hướng đi tiếp được), `longDuong(MG, h)` (mép trái, mép phải), `lanXe(MG, h, xe)` (tim làn).
+- `v37/lan_tho.js` : lập bảng ở luồng phụ. `v37/xe_lai.js` : cách lái. `v37/xe.js` : hình xe, bóng, còi, rải xe quanh người chơi.
+- `v37/xe_truong.js` : đường trong map trường, vẽ tay. `THANH_NIEN_DOI` = true khi Thanh Niên trước cổng thành đường đôi.
+- Chiều của đường đôi : hai nét cùng tên chạy song song thì mỗi nét một chiều, chiều kia phải nằm bên trái. Phố cụt : xe không vào.
+
+Thử : `node outils/xe/thu_lan.mjs` (mạng đường, ngả rẽ chạm gờ), `node outils/xe/thu_xe.mjs 60 10` (giao thông 10 vùng + người đứng, đi ngang, bước ra, đi tới trên 5 đường).
+
+Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiện Thuật (19500, -23850) ; Hai Bà Trưng × Trần Hưng Đạo (-7100, -12500) ; ngõ chợ Nguyễn Lương Bằng (-77800, -12400) ; nhánh ngắn vào bùng binh (-57200, -49150), xe còn chạm nhau.
