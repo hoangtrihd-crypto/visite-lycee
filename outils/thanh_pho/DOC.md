@@ -393,6 +393,10 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - Gió : `ganGio` lắc trong shader (không tốn CPU), tắt dần từ 90 đến 150 m ; `gioCay.bat(false)` để tắt, `window.__gio` để đứng hình khi chụp. Lưới phải giữ tên `cay_pho`.
 - Cây không đâm vào nhà (30/12/2026, anh LE yêu cầu) : lúc tải trang, `trongCay` so từng cây với khối nhà (`V.khoiNha`, đặt trong thanh_pho.js trước các tường chắn vô hình). Gốc trong nhà : bỏ cây. Tán chạm nhà : quay lưng vào tường, dùng dáng cắt phẳng (`dungMau(…, cat)`, mức `MUC_CAT`). Nhà thứ hai bên hông : bóp ngang. Nhà mới thêm vào `khoi` tự được xét.
 - `cay/sua_loai.json` : loài do anh LE xác nhận, `cay_co.py` luôn áp sau cùng.
+- Dáng từng loài (30/12/2026, so với ảnh cây thật) : `hinh: 'trung'` = tán hình trứng (sấu, long não, sao đen, bằng lăng, lộc vừng), `tang` = tán tầng (bàng, hoa sữa), `du` = dù (phượng, muồng), `kieu: 'nam'` = nón hẹp lá rủ (hoàng nam). `SAC` = sắc lá riêng. Lộc vừng có chuỗi hoa đỏ rủ (`chuoi`, `no`). Anh LE : không cần đúng loài từng cây, nhưng vẽ loài nào phải ra loài đó.
+- Đợt hai (30/12/2026) : bàng giữ nguyên ; xoài, nhãn tán dày tròn, thân mập ; phượng, muồng có hoa phủ mặt tán, `it` trong từng dáng = hệ số số hoa (0 = không hoa), nên cây cùng loài có cây nở rộ, cây ít hoa ; ô `muong_hoa` là chuỳ hoa dựng đứng, cắm ngược tấm ; đa, si (`re`) có rễ ôm thân và rễ buông từ cành, là ống trong `que` ; cau vua thân trắng xám, bẹ xanh dài. Gọi mẫu : `[x, y, loài, cao m, tán m, 2, 0, {h, d}]` trong `V.that`.
+- Dáng tán (30/12/2026, học từ mô hình CC0 của Poly Haven và ez-tree, không chép lưới) : thân chẻ vài cành cái to dốc đứng (`vuon`), mỗi cành mang một khối tán riêng (`K`), giữa các khối có khe hở ; tán không tròn đều (`meo`, tầm với `bk`) ; bàng, hoa sữa một trục giữa và từng vòng cành ngang. Ba phần năm số tấm lá quay mặt ra ngoài tán (`A0`).
+- Hè chật : cây gần mặt tiền hơn tầm tán dùng dáng `hepHe` (phía nhà ngắn theo chỗ còn lại, phía đường dài thêm, thân ngả ra đường, vài cành cưa cụt). Tự tính lúc tải trang theo `V.khoiNha`, nhà mới thêm cũng được tính.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 
@@ -546,3 +550,16 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
+
+## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
+- `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.
+- Cửa nào sáng : `nha.js` ghi khung tầng trệt vào `b.cuaTret` ; nhà có ảnh GPT chỉ sáng khi tên ảnh có trong `tp/den_nha.json` (khung cửa kính hoặc cửa mở) ; nhà không ảnh thì theo loại cửa (`mo`, `kinh`, `go_kinh`). Mỗi nhà có giờ đóng cửa riêng (`dong`), hàng ăn, cà phê, nhà thuốc muộn hơn. Giờ này là đoán.
+- Ảnh hắt ra hè : kênh thứ hai của ảnh đèn trong `den_pho.js`, tính lại khi đổi giờ. Cửa sáng : một lưới, một lần vẽ.
+- **Thêm ảnh mặt tiền mới** : chạy `soi/tret.py` (ra tờ ảnh có số, theo tờ và tên), xem tờ mới, thêm số cửa mở vào `soi/mo.txt`, chạy `soi/khung.py`. Chú ý số thứ tự đổi khi thêm ảnh ở giữa : khi đó nên giữ các tên cũ trong `den_nha.json` và chỉ thêm tên mới.
+
+## Hồ Bạch Đằng, bán đảo (30/12/2026) : `v37/cong_trinh/ho_bach_dang.js`, `v37/cay_lieu_ho.js`, `v37/tp/ho_bach_dang.json`
+- Làm lại dữ liệu : `python3 cay_ve_tinh.py <ảnh vệ tinh> /tmp/bd/kq.pkl cay.json` (tán cây đọc trên ảnh) rồi `python3 so_do.py <repo>` (đường bờ, bó vỉa, cây, đèn, ghế, bụi → json), trong `outils/thanh_pho/ho_bach_dang/`. Ảnh vệ tinh, ảnh mạng và khung hình video flycam ở hồ sơ dự án (riêng tư), không đưa vào repo.
+- Cây : đi qua `V.that` như cây phố, thêm `{ nhe: 1 }` ở phần cuối → các ngưỡng đổi mức trong cay_ve.js gần lại 2,2 lần (rừng cây dày, LE muốn bản nhẹ). Vẫn theo thanh « Vẽ mô hình đầy đủ trong vòng ». Liễu có lưới gộp riêng (4 mức) ; quá 11000 đơn vị, cây bờ kia là hai tấm ảnh chéo `cay_ho_xa`.
+- Bụi xén, đèn, ghế, lá rụng chia ô 2500 / 3500 để chỉ vẽ phần ở gần.
+- `TPh.kn` : đứng sát mặt hồ thì nhìn xa hơn (sương lùi ra) ; `HO_REM` (rèm ảnh bờ kia của map trường) ẩn khi có thành phố ; `matNuocTam` : mặt nước tạm khi khu trường chưa tải.
+- Bán đảo trước cổng trường (v14) giữ nguyên. Phỏng đoán : vị trí từng ghế, đèn ; lối đi khuất dưới tán ; hai tượng ; tường nhà mái xanh xám góc tây nam.

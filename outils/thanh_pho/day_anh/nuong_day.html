@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Nướng ảnh dây rối quấn cột</title>
+<!-- Chụp chính các ống 3D của cột điện (cot.js : vongDay0, dayDoc0) thành ảnh trong suốt v37/tp/day_roi.webp.
+     Chạy : node outils/thanh_pho/day_anh/nuong.cjs (máy chủ http ở gốc repo). -->
+<script type="importmap">{"imports":{"three":"../../../lib/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { dayMau } from '../../../v37/cot.js';
+import { mergeVertices } from '../../../lib/addons/BufferGeometryUtils.js';
+const S = +(new URLSearchParams(location.search).get('s') || 4), Z = 2;   // mỗi ô vẽ to gấp S, ảnh cuối = khổ logic × Z (4096 × 3200)
+const D = dayMau(), M = 39.37;
+const g = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); g.setPixelRatio(1); g.setClearColor(0, 0);
+const kq = document.createElement('canvas'); kq.width = D.W * Z; kq.height = D.H * Z; const x2 = kq.getContext('2d'); x2.imageSmoothingQuality = 'high'; document.body.appendChild(kq);
+const sc = new THREE.Scene();
+sc.add(new THREE.HemisphereLight(0xdfe6ee, 0x4a463f, 1.6)); const L = new THREE.DirectionalLight(0xffffff, 2.2); L.position.set(.6, 1, .8); sc.add(L);
+const vat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 38, specular: 0x404040, side: THREE.DoubleSide });
+const lam = geo => { geo.deleteAttribute('uv'); geo.deleteAttribute('normal'); geo.scale(1 / M, 1 / M, 1 / M); geo = mergeVertices(geo, 1e-4); geo.computeVertexNormals(); return new THREE.Mesh(geo, vat); };
+const roi = lam(D.roi), doc = lam(D.doc);
+const chup = (m, o, w, h, yc, tu) => { sc.add(m); const [x, y, ww, hh] = o, c = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .01, 20);
+  c.position.set(tu[0] * 5, yc, tu[1] * 5); c.lookAt(0, yc, 0); g.setSize(ww * S, hh * S); g.clear(); g.render(sc, c); sc.remove(m);
+  // thu nhỏ từng nấc một nửa cho mịn
+  let a = g.domElement, k = S; while (k > Z) { const b = document.createElement('canvas'); b.width = ww * k / 2; b.height = hh * k / 2; const t = b.getContext('2d'); t.imageSmoothingQuality = 'high'; t.drawImage(a, 0, 0, b.width, b.height); a = b; k /= 2; }
+  x2.drawImage(a, x * Z, y * Z, ww * Z, hh * Z); };
+chup(roi, D.OT.roi1, D.roiW, D.roiH, D.roiY, [1, 0]); chup(roi, D.OT.roi2, D.roiW, D.roiH, D.roiY, [0, 1]);
+chup(doc, D.OT.doc1, D.docW, D.docH, D.docY, [1, 0]); chup(doc, D.OT.doc2, D.docW, D.docH, D.docY, [0, 1]);
+window.__anh = kq.toDataURL('image/png');
+</script>
