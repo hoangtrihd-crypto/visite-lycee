@@ -99,6 +99,7 @@ export function initThongSo(renderer, opts = {}) {
   function bangNhom() { const coGpu = [...NH.values()].some(r => r.gpu !== undefined); const ds = [...NH].filter(([, r]) => r.ve).sort((a, b) => coGpu ? (b[1].gpu ?? 0) - (a[1].gpu ?? 0) : b[1].tg - a[1].tg).slice(0, 14);
     if (!ds.length) return '';
     return '\n<span class="ct">' + 'nhóm'.padEnd(22) + 'lần vẽ'.padStart(7) + 'tam giác'.padStart(10) + (coGpu ? 'GPU ms' : 'CPU ms').padStart(8) + '\n' + ds.map(([k, r]) => k.slice(0, 21).replace(/[<>&]/g, '').padEnd(22) + String(r.ve).padStart(7) + ((r.tg / 1000).toFixed(r.tg < 1e4 ? 1 : 0) + 'k').padStart(10) + (coGpu ? (r.gpu ?? 0) : r.cpu).toFixed(2).padStart(8)).join('\n') + '\n(mỗi nhóm vẽ riêng một lần ; tổng có thể khác cả cảnh)</span>'; }
+  let so = null, ep = false;   // so : số đo nửa giây gần nhất, có cả khi bảng đang ẩn ; ep : tính chữ của bảng dù người chơi đang ẩn nó (đua xe đạp)
   function moiKhung() {
     if (chiTiet && hien) { try { doNhom(); docTqN(); } catch (e) { console.warn('thongso chi tiết', e); chiTiet = false; ap(); } }
     const now = performance.now(), dt = now - tPrev; tPrev = now;
@@ -114,7 +115,8 @@ export function initThongSo(renderer, opts = {}) {
       gl.deleteQuery(q); queries.shift();
     }
     while (giat10.length && now - giat10[0] > 10000) giat10.shift();
-    if (now - tAff < 500 || !hien) return;
+    if (now - tAff < 500) return;
+    so = { fps: n ? n * 1000 / sumDt : 0, cham: maxDt, giat: giat10.length }; if (!hien && !ep) { tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0; return; }
     const fps = n ? 1000 / (sumDt / n) : 0, moy = n ? sumDt / n : 0, cpuM = n ? cpu / n : 0;
     if (gpuN) gpuMs = gpuAcc / gpuN;
     const cls = fps >= 50 ? 'tot' : fps >= 30 ? 'vua' : 'xau';
@@ -130,5 +132,5 @@ export function initThongSo(renderer, opts = {}) {
     el.innerHTML = txt;
     tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0;
   }
-  return { moiKhung, get hien() { return hien; } };
+  return { moiKhung, get hien() { return hien; }, get so() { return so; }, ep(v) { ep = v; } };
 }
