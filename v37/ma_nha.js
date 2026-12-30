@@ -25,3 +25,11 @@ export function dungMaNha({ nha, nhom, vl, HE, maxAniso }) {
   dat(bat);
   if (o) { o.checked = bat; o.addEventListener('change', () => { dat(o.checked); try { localStorage.setItem(KHOA, bat ? '1' : '0'); } catch { } o.blur(); }); }
 }
+// Số nhà (biển xanh trước cửa) : gỡ hẳn khỏi nhóm khi tắt, vì vòng vẽ của thanh_pho.js tự đặt lại visible. Chưa chọn bao giờ thì theo lựa chọn của mã nhà.
+export function congTacSo(nhom, ds) {
+  const K = 'v37_so_nha', o = document.getElementById('hn-so'); let bat = true;
+  try { bat = (localStorage.getItem(K) ?? localStorage.getItem(KHOA)) !== '0'; } catch { }
+  const dat = v => { bat = v; for (const m of ds) if (v) nhom.add(m); else nhom.remove(m); };
+  dat(bat);
+  if (o) { o.checked = bat; o.addEventListener('change', () => { dat(o.checked); try { localStorage.setItem(K, bat ? '1' : '0'); } catch { } o.blur(); }); }
+}

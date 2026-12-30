@@ -1,6 +1,6 @@
 // v37 (anh LE) : cả thành phố Hải Dương nối liền với map trường, từ trường chạy ra được mọi phố chính và các phố nhỏ quanh trường.
 // Dữ liệu tp/thanh_pho.json do outils/thanh_pho/ghep.py làm ra (toạ độ Hammer) ; mỗi mái nhà là một khối, có mã riêng để sau này gắn ảnh.
-import { dungMaNha } from './ma_nha.js';
+import { dungMaNha, congTacSo } from './ma_nha.js';
 import * as THREE from 'three';
 import { langTru } from './canh_nong.js';
 import * as CL from './nha/cay_leo.js';
@@ -316,7 +316,7 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
       const q = [[-24, 0], [24, 0], [24, 24], [-24, 24]].map(([s, h]) => [mx + vx * s * co, z + h * co, -(my + vy * s * co)]), uv = [[X, Y + C], [X + O, Y + C], [X + O, Y], [X, Y]].map(([s, h]) => [s / cv.width, 1 - h / cv.height]);
       for (const k of [0, 1, 2, 0, 2, 3]) { p.push(...q[k]); u.push(...uv[k]); }
     });
-    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; if (p.length) luoi(new Float32Array(p), vl(new THREE.MeshBasicMaterial({ map: tx }), 1), new Float32Array(u)); }
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; if (p.length) { const vS = vl(new THREE.MeshBasicMaterial({ map: tx }), 1), n0 = nhom.children.length; luoi(new Float32Array(p), vS, new Float32Array(u)); congTacSo(nhom, nhom.children.slice(n0)); } }
   { const G = gom(), da = rgb('#a9a59a'), tr = rgb('#cfc4a4'), H = (e, z0, z1, m) => { const [a, b, c, d] = e, l = Math.hypot(c - a, d - b) || 1, n = [(d - b) / l, (a - c) / l, 0]; G.mat4([a, b, z0], [c, d, z0], [c, d, z1], [a, b, z1], m, n); G.mat4([c, d, z0], [a, b, z0], [a, b, z1], [c, d, z1], m, [-n[0], -n[1], 0]); };
     for (const e of J.bo) H(e, NUOC - 10, PHO, da);
     for (const e of J.rao) H(e, 0, PHO + 100, tr);
