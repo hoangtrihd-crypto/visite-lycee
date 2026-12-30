@@ -31,6 +31,7 @@ import { initSanKhau } from './san_khau.js';
 import { initHoiThao } from './hoi_thao.js';
 import { MOI } from './ban.js';   // /v37/ giữ bản cũ quanh trường, /v38/ bản đã chỉnh
 import * as TCG from './truoc_cong.js';   // đường đôi Thanh Niên trước cổng trường
+import { taoCheKhuat } from './che_khuat.js';
 import { taiThanhPho, dungThanhPho, boVe, boCham, taiDoi, doiHinh, doiKhoi, hop, cachTruong, VUNG_TRUONG } from './thanh_pho.js';
 import { boCay as TN_boCay } from './cong_trinh/thanh_nien.js';
 import * as QTR from './cong_trinh/quanh_truong.js';   // cây đứng trong nền nhà mới
@@ -785,6 +786,9 @@ const _cam = new THREE.Vector3();
 let TC = null;   // v37 : nhìn từ trên cao (tren_cao.js)
 function majVisibles() {
   _cam.copy(camPos); const cao = !!TC?.on;
+  TPh.ck ||= taoCheKhuat({ renderer, scene, goc: world, MET: 39.37 }); TPh.ck.khung(!cao && PERF.che !== false);   // bỏ vẽ vật bị che (che_khuat.js) : thành phố, xe chạy…
+  { const X = window.__xe?.XE || [], D = TPh.ckXe ||= []; if (!D.gan) { D.gan = 1; TPh.ck.dong(() => D); } D.length = 0;   // xe chạy : bị che thì thôi vẽ thân xe (x.o) ; x.g và bóng dưới xe vẫn để xe.js lo
+    for (const x of X) { const e = x.ckE ||= { m: x.o, dong: 1 }; e.xaOk = x.g.visible && !cao; if (e.xaOk) D.push(e); x.o.visible = cao || !(x.g.visible && TPh.ck.an(e)); } }
   TPh.khung(cao); const xa = cao ? 1e9 : PERF.xa * (1 + 2 * TPh.k);   // v37 : ra khỏi map trường thì nhìn xa hơn
   for (const m of HO_REM) m.visible = TPh.k < .6 && !khu.pho; for (const m of REM_CHAN) m.visible = !khu.pho;
   let ligne = null;
