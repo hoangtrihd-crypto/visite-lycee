@@ -97,9 +97,10 @@ export function initThongSo(renderer, opts = {}) {
     info.render.calls = c0; info.render.triangles = t0;
   }
   function docTqN() { while (tqN.length) { const [q, r] = tqN[0]; if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break; if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) r.gpu = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); tqN.shift(); } }
-  function bangNhom() { const coGpu = [...NH.values()].some(r => r.gpu !== undefined), nen = NH.get(NEN) || {}, b = coGpu ? nen.gpu || 0 : nen.cpu || 0, tg = r => Math.max(0, (coGpu ? r.gpu ?? 0 : r.cpu) - b); const ds = [...NH].filter(([k, r]) => r.ve && k !== NEN).sort((a, b) => tg(b[1]) - tg(a[1]) || b[1].tg - a[1].tg).slice(0, 14);
+  function bangNhom(tris = 0, calls = 0) { const coGpu = [...NH.values()].some(r => r.gpu !== undefined), nen = NH.get(NEN) || {}, b = coGpu ? nen.gpu || 0 : nen.cpu || 0, tg = r => Math.max(0, (coGpu ? r.gpu ?? 0 : r.cpu) - b); const ds = [...NH].filter(([k, r]) => r.ve && k !== NEN).sort((a, b) => tg(b[1]) - tg(a[1]) || b[1].tg - a[1].tg); const tat = ds.slice(14), sv = ds.reduce((s, [, r]) => s + r.ve, 0), st = ds.reduce((s, [, r]) => s + r.tg, 0); ds.length = Math.min(ds.length, 14);
+    const kk = (v, t) => String(v).padStart(7) + ((t / 1000).toFixed(t < 1e4 ? 1 : 0) + 'k').padStart(10), them = (tat.length ? '\n' + `còn ${tat.length} nhóm nhỏ khác`.padEnd(22) + kk(tat.reduce((s, [, r]) => s + r.ve, 0), tat.reduce((s, [, r]) => s + r.tg, 0)) : '') + (tris > st ? '\n' + 'bóng nắng, mặt hồ…'.padEnd(22) + kk(Math.max(0, calls - sv), tris - st) + '  (vẽ thêm ngoài khung nhìn chính)' : '');
     if (!ds.length) return '';
-    return '\n<span class="ct">' + 'nhóm'.padEnd(22) + 'lần vẽ'.padStart(7) + 'tam giác'.padStart(10) + (coGpu ? 'GPU ms' : 'CPU ms').padStart(8) + '\n' + ds.map(([k, r]) => k.slice(0, 21).replace(/[<>&]/g, '').padEnd(22) + String(r.ve).padStart(7) + ((r.tg / 1000).toFixed(r.tg < 1e4 ? 1 : 0) + 'k').padStart(10) + tg(r).toFixed(2).padStart(8)).join('\n') + `\n(mỗi nhóm vẽ riêng một lần, đã trừ ${b.toFixed(2)} ms của một lượt vẽ trống)</span>`; }
+    return '\n<span class="ct">' + 'nhóm'.padEnd(22) + 'lần vẽ'.padStart(7) + 'tam giác'.padStart(10) + (coGpu ? 'GPU ms' : 'CPU ms').padStart(8) + '\n' + ds.map(([k, r]) => k.slice(0, 21).replace(/[<>&]/g, '').padEnd(22) + String(r.ve).padStart(7) + ((r.tg / 1000).toFixed(r.tg < 1e4 ? 1 : 0) + 'k').padStart(10) + tg(r).toFixed(2).padStart(8)).join('\n') + them + `\n(mỗi nhóm vẽ riêng một lần, đã trừ ${b.toFixed(2)} ms của một lượt vẽ trống)</span>`; }
   let so = null, ep = false;   // so : số đo nửa giây gần nhất, có cả khi bảng đang ẩn ; ep : tính chữ của bảng dù người chơi đang ẩn nó (đua xe đạp)
   function moiKhung() {
     if (chiTiet && hien) { const t0 = performance.now(); try { doNhom(); docTqN(); ctAcc += performance.now() - t0; } catch (e) { console.warn('thongso chi tiết', e); chiTiet = false; ap(); } }
@@ -129,7 +130,7 @@ export function initThongSo(renderer, opts = {}) {
       + `điểm ảnh ${c.width}×${c.height} (×${pr.toFixed(2)})  hình học ${mem.geometries}  ảnh ${mem.textures}`;
     if (performance.memory) txt += `  JS ${(performance.memory.usedJSHeapSize / 1048576).toFixed(0)} MB`;
     const ex = opts.extra?.(); if (ex) txt += '\n' + ex;
-    if (chiTiet) txt += bangNhom();
+    if (chiTiet) txt += bangNhom(tris, calls);
     if (gpu) txt += '\n' + gpu.replace(/[<>&]/g, '');
     el.innerHTML = txt;
     tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0; jsAcc = 0; jsN = 0; ctAcc = 0;
