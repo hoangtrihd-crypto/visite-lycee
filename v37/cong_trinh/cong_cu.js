@@ -9,7 +9,9 @@ const M = 39.37;
 export function boKhoiTho(J, K) {
   const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
   const X = K.flat().map(p => p[0]), Y = K.flat().map(p => p[1]), h = [Math.min(...X) - 900, Math.max(...X) + 900, Math.min(...Y) - 900, Math.max(...Y) + 900];
-  for (const o of Object.values(J.cells)) o.k = o.k.filter(([x, y, w, s, a]) => { if (x < h[0] || x > h[1] || y < h[2] || y > h[3]) return true; let n = 0; const c = Math.cos(a), k = Math.sin(a); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const p = ((i + .5) / 8 - .5) * w, q = ((j + .5) / 8 - .5) * s; if (K.some(e => trong(x + p * c - q * k, y + p * k + q * c, e))) n++; } return n < 8; });
+  const HK = K.map(e => { const x = e.map(p => p[0]), y = e.map(p => p[1]); return [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; });   // khung của từng đa giác : chỉ thử đa giác nằm gần khối
+  for (const o of Object.values(J.cells)) o.k = o.k.filter(([x, y, w, s, a]) => { if (x < h[0] || x > h[1] || y < h[2] || y > h[3]) return true; const r = (Math.abs(w) + Math.abs(s)) / 2 + 1, KG = K.filter((e, i) => HK[i][0] < x + r && HK[i][1] > x - r && HK[i][2] < y + r && HK[i][3] > y - r); if (!KG.length) return true;
+    let n = 0; const c = Math.cos(a), k = Math.sin(a); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const p = ((i + .5) / 8 - .5) * w, q = ((j + .5) / 8 - .5) * s; if (KG.some(e => trong(x + p * c - q * k, y + p * k + q * c, e))) n++; } return n < 8; });
 }
 export function congCu({ W, sang, vN, them, gachSan = ['gach_men', '#c8a894'] }) {
   let b, D; const chu = [];
