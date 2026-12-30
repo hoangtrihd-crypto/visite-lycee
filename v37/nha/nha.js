@@ -831,12 +831,12 @@ export function veAnh(ds, maxAniso = 4, xaGan = 0) {   // xaGan = 1 : trong thà
 // tờ mặt tiền nét chỉ nằm trong bộ nhớ khi người chơi còn gần : dưới 90 m thì tải (tờ ở phía trước mặt, theo hướng đang đi, được ưu tiên), quá 150 m thì bỏ, giữ tối đa GIU tờ
 // gửi lên card từng dải ~4 MB mỗi khung (cả các mức mipmap, đã thu nhỏ sẵn ở luồng phụ) : trước đây gửi cả tờ 4096 (~85 MB với mipmap) trong một khung, giật nửa giây
 const NET_VAO = 90 / .0254, NET_RA = 150 / .0254, GIU = 6, DAI = 1 << 20; let dangTai = 0, viec = null; const camCu = { x: 0, z: 0, hx: 0, hz: 0, co: 0 };
-const taoNet = (R, I, G) => {   // R : renderer ; I : ImageBitmap đã lật ; trả về hàm gửi một dải, xong thì trả THREE.Texture
+const taoNet = (R, I, G, nua) => {   // R : renderer ; I : ImageBitmap đã lật ; trả về hàm gửi một dải, xong thì trả THREE.Texture
   const gl = R.getContext(), W = I.width, H = I.height, N = Math.floor(Math.log2(Math.max(W, H))) + 1, tx = gl.createTexture(), t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false;
   const P = R.properties.get(t); P.__webglTexture = tx; R.state.bindTexture(gl.TEXTURE_2D, tx); gl.texStorage2D(gl.TEXTURE_2D, N, gl.SRGB8_ALPHA8, W, H);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const an = R.extensions.get('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(G.maxAniso, R.capabilities.getMaxAnisotropy()));
-  t.userData.xoa = () => { gl.deleteTexture(tx); R.properties.remove(t); };
+  t.userData.nua = nua; t.userData.xoa = () => { gl.deleteTexture(tx); R.properties.remove(t); };
   const muc = [], dai = []; for (let l = 0; l < N; l++) { const w = Math.max(1, W >> l), h = Math.max(1, H >> l), n = Math.max(1, Math.min(h, Math.floor(DAI / w))); muc.push(l ? createImageBitmap(I, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }) : Promise.resolve(I)); for (let y = 0; y < h; y += n) dai.push([l, y, Math.min(n, h - y)]); }
   let k = 0, loi = false; const B = new Map(); Promise.all(muc).then(M => muc.splice(0, N, ...M), () => { loi = true; });
   return () => { if (loi) return -1; if (!(muc[0] instanceof ImageBitmap) || muc.some(m => m instanceof Promise)) return 0; const [l, y, h] = dai[k], m = muc[l], key = l + ' ' + y;
@@ -849,7 +849,8 @@ const taoNet = (R, I, G) => {   // R : renderer ; I : ImageBitmap đã lật ; t
 const boNet = (k, G) => { k.material.map = G.nho; G.net.userData.xoa(); G.net = null; };
 export function theoGan(ds, cam) {   // ds : các lưới mặt tiền
   if (globalThis.__matNet === false) { for (const k of ds) { const G = k.userData.gan; if (G.net) boNet(k, G); } return; }   // Hiệu năng : chỉ bản nhỏ
-  const R = globalThis.__game?.renderer; if (!R) return;
+  const R = globalThis.__game?.renderer; if (!R) return; const NUA = DT_NHO || !!globalThis.__mat2k;   // nửa : điện thoại hoặc ô « chỉ dùng 2048 »
+  for (const k of ds) { const G = k.userData.gan; if (G.net && G.net.userData.nua !== NUA) boNet(k, G); }
   if (viec) { const r = viec.gui(); if (r === -1) { viec.G.dang = 0; viec = null; } else if (r) { viec.k.material.map = viec.G.net = r; viec.G.dang = 0; viec = null; } }   // mỗi khung gửi một dải
   { const dx = cam.x - camCu.x, dz = cam.z - camCu.z, l = Math.hypot(dx, dz); if (l > 40) { camCu.hx = dx / l; camCu.hz = dz / l; camCu.x = cam.x; camCu.z = cam.z; camCu.co = 1; } }   // hướng đang đi (mỗi 1 m)
   let m = null, gan = NET_VAO, so = 0; const L = [];
@@ -859,7 +860,7 @@ export function theoGan(ds, cam) {   // ds : các lưới mặt tiền
   if (so > GIU) { L.sort((a, b) => b.userData.gan.uu - a.userData.gan.uu); const k = L[0], G = k.userData.gan; if (G.uu > NET_RA * .6) boNet(k, G); }   // quá nhiều tờ nét : bỏ tờ xa nhất (phía sau)
   else for (const k of L) { const G = k.userData.gan; if (G.uu > NET_RA) { boNet(k, G); break; } }
   if (!m || dangTai || so >= GIU + 1) return; const G = m.userData.gan; G.dang = dangTai = 1;
-  fetch(new URL(G.tep, import.meta.url).href).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(DT_NHO ? { resizeQuality: 'high' } : {}) }))
-    .then(I => DT_NHO ? createImageBitmap(I, { resizeWidth: I.width >> 1, resizeHeight: I.height >> 1, resizeQuality: 'high' }).then(J => { I.close(); return J; }) : I)
-    .then(I => new Promise(ok => { const cho = () => { if (viec) return setTimeout(cho, 100); viec = { gui: taoNet(R, I, G), G, k: m }; ok(); }; cho(); }), () => { setTimeout(() => { G.dang = 0; }, 8000); }).finally(() => { dangTai = 0; });
+  fetch(new URL(G.tep, import.meta.url).href).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+    .then(I => NUA ? createImageBitmap(I, { resizeWidth: I.width >> 1, resizeHeight: I.height >> 1, resizeQuality: 'high' }).then(J => { I.close(); return J; }) : I)
+    .then(I => new Promise(ok => { const cho = () => { if (viec) return setTimeout(cho, 100); viec = { gui: taoNet(R, I, G, NUA), G, k: m }; ok(); }; cho(); }), () => { setTimeout(() => { G.dang = 0; }, 8000); }).finally(() => { dangTai = 0; });
 }
