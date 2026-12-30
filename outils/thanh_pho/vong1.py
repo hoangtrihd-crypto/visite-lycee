@@ -10,7 +10,7 @@ TRUONG=shapely.union_all([box(-3430,-836,1100,3400),box(480,-5302,3640,7604)])  
 NAM,BAC,BAC2=-5302,7604,14900      # hai mép map trường trên Thanh Niên ; chỗ nối lại với hình OSM ở phía bắc
 mem=lambda t:(lambda t:t*t*(3-2*t))(np.clip(t,0,1))
 def k_(y):      # 0 : theo mép map trường (hay hình OSM ở đầu bắc) ; 1 : theo số đo
-  y=np.asarray(y,float); return np.where(y<1000,mem((NAM-y)/1600),np.minimum(mem((y-BAC)/1500),mem((BAC2-y)/1300)))
+  y=np.asarray(y,float); return mem((BAC2-y)/1300)      # từ 30/12/2026 đường đi đúng số đo cả đoạn trước trường (LE : không lượn) ; dãy nhà của map trường dịch theo, xem nan_truong.py
 _t=np.array(TN['truc'])[::-1]; _L=LineString(TN['truc'])      # tim dải phân cách
 _s=np.array([[ _L.interpolate(m[0]*M).y,m[1]*M,m[2]*M] for m in TN['mat_cat']])[::-1]
 tim=tim0=lambda y:np.interp(y,_t[:,1],_t[:,0]); W0,E0,T0=1192.,1885.,1546.      # trước trường : bó vỉa tây giữ của map trường ; đường đôi liên tục (LE 30/12/2026), bó vỉa đông và tim dải phân cách mới (truoc_cong.py)

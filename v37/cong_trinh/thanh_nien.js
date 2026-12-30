@@ -2,6 +2,9 @@
 // Dữ liệu : thanh_nien/dat.json (vị trí), nha.json + nha.bin (hình), NN.webp (ảnh) ; làm bằng outils/thanh_pho/thanh_nien_nha (dong.py, dat.py).
 import * as THREE from 'three';
 import { langTru } from '../canh_nong.js';
+import { MOI } from '../ban.js';
+import { nx as nan } from '../nan_truong.js';
+const dich = (x, y) => MOI && y > 6500 && y < 7690 ? nan(x, Math.min(y, 7600)) : x, dq = p => p.map(([x, y, ...z]) => [dich(x, y), y, ...z]);      // v38 : ba nhà nằm trong map trường dịch theo đường
 const M = 39.37, HE = 28, HE_TRUONG = 32, D = new URL('./thanh_nien/', import.meta.url).href;
 let DAT, HINH, BIN; const lay = (f, k) => fetch(D + f).then(r => { if (!r.ok) throw new Error(f + ' : ' + r.status); return r[k](); });
 
@@ -20,6 +23,7 @@ export async function tai(DO, V) {
   [DAT, HINH, BIN] = await Promise.all([lay('dat.json', 'json'), lay('nha.json', 'json'), lay('nha.bin', 'arrayBuffer')]);
   V.cay = V.cay.filter(c => !(Math.abs(c[0] - 2408) < 2 && Math.abs(c[1] - 29342) < 2));   // cây đứng trong nền nhà 20
   DO.bo.push(...DAT.bo); DO.da.push(...DAT.da);
+  if (MOI) { for (const q of Object.values(DAT.nha)) q[0] = dich(q[0], (q[1] + q[2]) / 2); for (const e of DAT.da) { const y = Math.min(...e.p.map(q => q[1])); if (y > 6500 && y < 7604) { const x = Math.max(...e.p.map(q => q[0])), d = dich(x, y) - x; for (const q of e.p) q[0] += d; } } }
 }
 // khung của một nhà : gốc giữa mặt tiền, hệ số kéo theo số đo
 function khung(ma) {
@@ -30,8 +34,8 @@ function khung(ma) {
 }
 export const khoi = () => {
   const K = []; for (const [ma, [x, y0, y1, cao, , s]] of Object.entries(DAT.nha)) { const F = khung(ma), x1 = x - s * F.sau * M; K.push(langTru({ p: [[x, y0], [x, y1], [x1, y1], [x1, y0]], z: [-50, F.z + cao * M * .96] })); }
-  K.push(langTru({ p: [[540, 6990], [1097, 6990], [1097, 7604], [540, 7604]], z: [-50, HE_TRUONG] }));   // nền sân trước nhà 02
-  for (const [a, b, c, d, z0, z1] of RAO) K.push(langTru({ p: [[a, b], [c, b], [c, d], [a, d]], z: [z0, z1] }));
+  K.push(langTru({ p: dq([[540, 6990], [1097, 6990], [1097, 7604], [540, 7604]]), z: [-50, HE_TRUONG] }));   // nền sân trước nhà 02
+  for (const [a, b, c, d, z0, z1] of RAO) K.push(langTru({ p: dq([[a, b], [c, b], [c, d], [a, d]]), z: [z0, z1] }));
   return K;
 };
 // hàng rào sắt, trụ cổng trước nhà 02 : [x0, y0, x1, y1, z0, z1, màu]
@@ -56,7 +60,7 @@ export function dung({ vl, sang, maxAniso, camPos, them }) {
     them(m, undefined, g.boundingSphere);
   }
   // sân, rào trước nhà 02 ; tường bắc của quán Hàn Quốc cũ
-  const p = [], c = [], ix = [], tu = (q, m, t) => { const k = p.length / 3, S = sang(...t); mau.set(m); for (const e of q) { p.push(e[0], e[2], -e[1]); c.push(...[mau.r, mau.g, mau.b].map((v, i) => Math.min(255, v * S[i] * 255))); } ix.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const p = [], c = [], ix = [], tu = (q, m, t) => { const k = p.length / 3, S = sang(...t); mau.set(m); for (const e of q) { p.push(dich(e[0], e[1]), e[2], -e[1]); c.push(...[mau.r, mau.g, mau.b].map((v, i) => Math.min(255, v * S[i] * 255))); } ix.push(k, k + 1, k + 2, k, k + 2, k + 3); };
   const hop = (a, b, d, e, z0, z1, m) => { tu([[d, b, z0], [d, e, z0], [d, e, z1], [d, b, z1]], m, [1, 0, 0]); tu([[a, e, z0], [a, b, z0], [a, b, z1], [a, e, z1]], m, [-1, 0, 0]); tu([[a, b, z0], [d, b, z0], [d, b, z1], [a, b, z1]], m, [0, -1, 0]); tu([[d, e, z0], [a, e, z0], [a, e, z1], [d, e, z1]], m, [0, 1, 0]); tu([[a, b, z1], [d, b, z1], [d, e, z1], [a, e, z1]], m, [0, 0, 1]); };
   tu([[540, 6990, 32], [1097, 6990, 32], [1097, 7604, 32], [540, 7604, 32]], '#a8a49a', [0, 0, 1]); tu([[762, 7075, 32.6], [1088, 7075, 32.6], [1088, 7326, 32.6], [762, 7326, 32.6]], '#a4583c', [0, 0, 1]);
   tu([[1096, 6990.2, 32], [540, 6990.2, 32], [540, 6990.2, 308], [1037, 6990.2, 308]], '#a45c48', [0, 1, 0]);

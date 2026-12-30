@@ -11,7 +11,7 @@ const tron = h => { let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; 
 // qua : các ngã rẽ phải đi qua, theo thứ tự ; 40 m đầu nằm sau lưng vạch xuất phát. Đường nào cũng kết thúc ở cổng trường, vào sân thêm một đoạn để phanh.
 const CC = [[-76, -146], [-54, -147], [37, -153], ...(MOI ? [] : [[37, 8]])], CONG = [[30, 18.7], [15, 18.7]], TOI = 30.2;   // CC : phố Chợ Con rồi đường Thanh Niên (Canh Nông trước trường bị kiện gạch chặn, ngõ phía nam có tường) ; CONG : cổng chỉ còn mở một cánh phía bắc, lọt rộng 1,6 m ; TOI : x của vạch đích, 2 m trước hai trụ cổng (tru_cong.js)
 // /v38/ : Thanh Niên là đường đôi (dải phân cách x 38 … 40,5 m, hở ở y 33 … 53 m) nên đi nửa phía hồ, vòng lại ở chỗ hở rồi mới rẽ vào cổng ; [x, y, nửa bề rộng]
-const VONG = MOI ? [[44.2, -147, 3], [44.2, 42.5, 3], [34.2, 42.5, 3], [34.2, 18.7, 3]] : [];
+const VONG = MOI ? [[48.7, -147, 3], [44.5, -5, 3], [43.7, 42.5, 3], [34, 42.5, 3], [34.5, 18.7, 3]] : [];
 export const DAU = 40;
 export const DUONG = [
   { ma: 'th_gan', ten: 'Nhà ở phố Quang Trung', nha: 'phố Quang Trung', kho: 'dễ', qua: [[-315, -269], [-285, -167], [-165, -170], [-162, -144], [-151, -54], [-65, -57], ...CC] },

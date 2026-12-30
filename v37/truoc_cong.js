@@ -2,6 +2,8 @@
 // Map trường (v14) dùng chung với các bản cũ nên không sửa tệp : lúc tải thì bỏ mặt đường, hè, cỏ cũ trong dải x = 1192 … mep, rồi dựng hình của tp/truoc_cong.json (outils/thanh_pho/truoc_cong.py).
 // Thuộc khu trường : có mặt cả khi chưa tải thành phố.
 import { MOI } from './ban.js';   // chỉ ở bản /v38/
+import * as NAN from './nan_truong.js';
+export const { nx, nanTam } = NAN;
 import * as THREE from 'three';
 import { dungVia, khoiVia, PHO, HE } from './via_he.js';
 import { dungCot, khoiCot, diemDen } from './cot.js';
@@ -12,7 +14,7 @@ const W = 1192, E = 1885, NAM = -5302, BAC = 7604, MAT = 34;      // MAT : chỉ
 const DOI = [[1755, 1845, 700, 745, 267, 130], [1755, 1845, 540, 575, 267, -130], [1935, 2025, 700, 745, 84, 0], [1935, 2025, 540, 575, 84, 0], [1945, 2030, 2340, 2420, 60, 0], [1970, 2050, -510, -430, 45, 0], [1995, 2075, 1260, 1340, 20, 0], [1705, 1915, 560, 590, null], [1705, 1915, 690, 716, null]];
 const TRONG = (x, y, [a, b, c, d]) => x >= a && x <= b && y >= c && y <= d;
 let D = null;
-export async function tai() { if (!MOI || D) return; const r = await fetch('tp/truoc_cong.json'); if (!r.ok) throw new Error('truoc_cong.json : ' + r.status); D = await r.json(); }
+export async function tai() { if (!MOI || D) return; const r = await fetch('tp/truoc_cong.json'); if (!r.ok) throw new Error('truoc_cong.json : ' + r.status); D = await r.json(); NAN.dat(D.nan); }
 
 // sửa map vừa tải ; trả về { buf, bo } : buf = dữ liệu (thêm các mảnh cắt ở mép), bo : nhóm → tam giác phải bỏ
 export function suaHinh(meta, buf) {
@@ -58,8 +60,16 @@ export function suaKhoi(b, n, bI, bStart, planes, boKhoi) {
 const hop = (x0, y0, x1, y1, z) => [[x0, y0, -50], [x1, y1, z], [[1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, z], [0, 0, -1, 50]]];
 export function khoi() {
   if (!MOI) return [];
-  const K = []; for (let y = NAM; y < BAC; y += 1500) K.push(hop(W + 340, y, D.mep + 1, Math.min(BAC, y + 1500), PHO));
+  const K = []; for (let y = NAM; y < BAC; y += 1500) K.push(...NAN.nanKhoi(...hop(W + 340, y, D.mep + 1, Math.min(BAC, y + 1500), PHO)));
   return [...K, ...khoiVia({ he: {}, lat: D.lat, dao: D.dao, cay: [] }), ...khoiCot({ cot: D.cot }, HE)];
+}
+// sau cùng, khi các bước khác đã nhận ra khối theo chỗ cũ : dịch khối của map ; trả về các khối cắt khúc để thêm vào
+export function nanKhoi(b, n, bI, bStart, planes, boKhoi) {
+  const them = []; if (!MOI) return them;
+  for (let i = 0; i < n; i++) { const q = b.subarray(i * 7, i * 7 + 6); if (q[0] > q[3]) continue; const mat = []; for (let j = bStart[i]; j < bStart[i] + bI[i * 7 + 6]; j++) mat.push([...planes.subarray(j * 4, j * 4 + 4)]);
+    const r = NAN.nanKhoi([...q.subarray(0, 3)], [...q.subarray(3, 6)], mat); if (!r) continue;
+    if (r.length > 1) { boKhoi(i); them.push(...r); } else { q.set([...r[0][0], ...r[0][1]]); r[0][2].forEach((m, j) => planes.set(m, (bStart[i] + j) * 4)); } }
+  return them;
 }
 export const den = () => D ? D.cot.flatMap(diemDen) : [];      // bóng đèn đường, cho den_pho.js
 export function dung({ patchPost, HO_BO, sunDir, maxAniso }) {
@@ -71,8 +81,8 @@ export function dung({ patchPost, HO_BO, sunDir, maxAniso }) {
   const phang = (a, z, mat, ti) => { const n = a.length / 2; if (!n) return; const p = new Float32Array(n * 3), u = ti && new Float32Array(n * 2); for (let i = 0; i < n; i++) { p.set([a[i * 2], z, -a[i * 2 + 1]], i * 3); if (u) u.set([a[i * 2] / ti, -a[i * 2 + 1] / ti], i * 2); } luoi(p, mat, u); };
   dungVia({ ...D, xam: [], vang: [], cay: [], that: [] }, { vl, phang, luoi, maxAniso, O: 3000, them });
   { // viền bê tông giữa hè mới và cỏ công viên
-    const x = D.mep, p = [], q = (a, b, c, d) => { for (const e of [a, b, c, a, c, d]) p.push(e[0], e[1], -e[2]); };
-    for (let y = NAM; y < BAC; y += 1600) { const y1 = Math.min(BAC, y + 1600); q([x, 22, y1], [x, 22, y], [x, 33, y], [x, 33, y1]); q([x, 33, y], [x + 6, 33, y], [x + 6, 33, y1], [x, 33, y1]); }
+    const X = y => nx(D.mep, y), p = [], q = (a, b, c, d) => { for (const e of [a, b, c, a, c, d]) p.push(e[0], e[1], -e[2]); };
+    for (let y = NAM; y < BAC; y += 160) { const y1 = Math.min(BAC, y + 160), x = X(y), z = X(y1); q([z, 22, y1], [x, 22, y], [x, 33, y], [z, 33, y1]); q([x, 33, y], [x + 6, 33, y], [z + 6, 33, y1], [z, 33, y1]); }
     const m = vl(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), .92); m.userData.mau = new THREE.Color('#96948c'); luoi(new Float32Array(p), m); }
   for (const [k, mau] of [['t', '#b7b5ae'], ['v', '#b8944a']]) if (D.son[k].length) { const a = []; for (const q of D.son[k]) for (const e of [[0, 1, 2], [0, 2, 3]]) { const [i, j, l] = e, s = (q[j * 2] - q[i * 2]) * (q[l * 2 + 1] - q[i * 2 + 1]) - (q[j * 2 + 1] - q[i * 2 + 1]) * (q[l * 2] - q[i * 2]); for (const v of s < 0 ? [i, l, j] : e) a.push(q[v * 2], q[v * 2 + 1]); }
     const m = vl(new THREE.MeshBasicMaterial(), .9, -2); m.userData.mau = new THREE.Color(mau); m.userData.phang = true; phang(a, PHO + .5, m); }
