@@ -198,6 +198,7 @@ export async function taiThanhPho(tien = () => {}) {
   const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V }), ...QH.chuanBi({ V }), ...TNH.chuanBi({ V, COT, DO }), ...PNL.chuanBi(), ...BD.chuanBi(), ...HQ.chuanBi({ V }), ...HQ2.chuanBi({ V }), ...GA.chuanBi({ V }), ...DLP.chuanBi({ V })];
   const khoiUB = chuanBiUyBan({ V, COT, DO });   // [UY_BAN] bỏ nhà tạm, cây đứng vào chỗ, trả khối va chạm
   let nhap = {}; try { nhap = JSON.parse(localStorage.getItem('lycee-nha') || '{}'); } catch { /* bản nháp hỏng thì bỏ qua */ }   // nhà vừa sửa ở nha/ trên máy này
+  const TH = await pTH; CVA.doNha(DO, TH);   // ngõ nhỏ Canh Nông (/v38/)
   const TS = new Map(PN.flatMap((q, i) => q.nha.map(N => [N.ma || N.so, [{ pho: q.ten.toUpperCase(), ...(nhap[PHO_NHA[i]]?.[N.ma || N.so] || N) }, q.truc]]))), KN = new Map();
   const nhaTS = DO.da.filter(e => TS.has(e.ma || e.so)), trongP = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
   DO.da = DO.da.filter(e => { if (!e.cua) return true; const n = e.p.length, x = e.p.reduce((s, q) => s + q[0], 0) / n, y = e.p.reduce((s, q) => s + q[1], 0) / n; return !nhaTS.some(q => trongP(x, y, q.p)); });   // tum cũ của nhà đã có thông số
@@ -205,12 +206,12 @@ export async function taiThanhPho(tien = () => {}) {
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const [x0, y0, x1, y1] = p.slice(i, i + 4), hop = HOP.filter(([a, b, c, d]) => Math.max(x0, x1) > a && Math.min(x0, x1) < b && Math.max(y0, y1) > c && Math.min(y0, y1) < d); if (!hop.length) continue; const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n; if (hop.some(([a, b, c, d]) => x > a && x < b && y > c && y < d)) o.push([x, y]); } } return o; });   // điểm trên gờ, gần phố có nhà theo thông số
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
   if (COT) suaCot(COT, COT.S);
-  const TH = await pTH; QTR.them(V, COT, TH);
+  QTR.them(V, COT, TH);
   const J = BAN.tra('thanh_pho', await r.json()), khoi = [...khoiUB, ...khoiHT, ...khoiVia(V), ...(lapHe(V, DO.da.filter(e => e.N && e.K)), khoiLap(V)), ...(COT ? khoiCot(COT, HE) : []), ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
   khoi.push(...HS.khoi(), ...Q10.khoi(), ...NKH.khoi(), ...QY7.khoi(), ...H83.khoi(), ...H8.khoi(), ...CP.khoi(), ...VK.khoi(), ...CDG.khoi(), ...TNT.khoi(), ...KTP.khoi(), ...KTM.khoi(), ...LTG.khoi(), ...NLG.khoi(), ...HQ3.khoi(), ...HQ4.khoi(), ...QDL.khoi(), ...SVD.khoi(), ...KSH.khoi(), ...UBQ.khoi(), ...CPH.khoi(), ...HQC.khoi(), ...QHT.khoi(), ...CPL.khoi(), ...XDO.khoi(), ...CTN.khoi(), ...TGI.khoi(), ...THD.khoi(), ...DSA.khoi(), ...HBD.khoi());
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
-  J.lung = CVA.lung(J.lung);
+  J.lung = CVA.lung(J.lung); J.rao = CVA.rao(J.rao);
   if (BAN.MOI) J.lung = J.lung.map(t => { const q = [...t]; for (const i of [0, 3, 6]) q[i] = TC.nx(t[i], t[i + 1]); return q; });   // lưng nhà của map trường dịch theo nhà
   const boTho = new Set(DO.bo);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !boTho.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào

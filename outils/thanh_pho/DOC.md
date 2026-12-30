@@ -660,3 +660,7 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Ánh sáng riêng của phần mới : `noc_d.png`, `noc_i.png` (trên = bóng nắng trên nóc, dưới = bảng màu d × i).
 - Cây : `CAY` trong chu_van_an.js (hai bằng lăng ở cổng sau, sáu cây nhỏ trong bồn đỏ) ; chưa tải thành phố thì `dungCay` tự dựng, thành phố tới thì cây phố thay vào. Đổi chỗ hai cây cổng thì đổi cả `CAY_CONG` trong dung.py (bồn tròn).
 - Đồ vỉa hè hai bên Chu Văn An dời theo thềm mới trong `doHe`.
+- Canh Nông (31/12/2026, dung.py mục 8 ; chỉ ở /v38/) : bỏ `SOL_BETON` và gờ đỏ giữa đường, mọi tấm `PAVEMENT001` của Canh Nông, Chu Văn An, ngõ cạnh trường vẽ lại bằng nhựa `cn` / `cva` của via_he.js (`hinhPho`, vật liệu có khóa `pho` hoặc `gach` trong sua.json), giữ ánh sáng in sẵn (dưới dải cũ thì soi gương qua y = 1800) ; hè bắc một mặt cao 28, bó vỉa lượn ở đầu ngõ ; hè nam cao 32 thay gạch `cn`.
+- Đếm trên Street View 7/2017 (tiêu cự 384 điểm ảnh cho khung 1024 × 768, fov 90 là góc DỌC) : bên trường 11 cây, bên nhà dân 4 cây, một cây phía tây Chu Văn An (`CAY_CN`) ; cột bắc x = -1725 và -140, cột nam -2700 và -1890, đèn -311 và 945 (`COT_CN`, dây nối lại trong `doHe`). Chu Văn An chỉ hai cột (y 1600, 850).
+- Ngõ nhỏ 3 m (x -2995 → -2877) giữa tòa nhà xanh và CNG_CN67 : `doNha` thu 14 nhà CN45 → CN67 còn 85 % bề ngang lúc tải ; `rao` cắt tường chắn cũ. Số đo gốc ở khoi_do.json không đổi (v37 vẫn như cũ).
+- Tường hai bên cổng nhà xanh cao thêm 14 u ; tường trước dãy nhà vàng lùi 34 u, đầu tây nối vào góc nhà.

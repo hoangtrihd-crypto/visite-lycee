@@ -2,6 +2,7 @@
 // Số liệu do outils/truong/dung.py làm ra (truong_tex/sua.json, sua.bin) ; map v14 không đổi, chỉ sửa lúc tải.
 import * as THREE from 'three';
 import { MOI } from './ban.js';
+import { hinhPho } from './via_he.js';
 let D = null, B = null, A = null;
 export const NANG = 13, X_DAY = [-2400, -2262], Y_DAY = [-168, 1600];
 export async function tai() {
@@ -30,7 +31,7 @@ export function dung(lmMaterial, aniso) {
   const bang = (b, truc) => { const t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; if (truc) { t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; } else t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return { value: t }; };
   const d = bang(A.noc_d, true), i = bang(A.noc_i, false), LMP = { dA: d, dB: d, iA: i, iB: i }, anh = {};
   for (const m of D.mat) {
-    let t = null; if (m.anh) { t = anh[m.anh] ||= new THREE.Texture(A[m.anh]); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); t.needsUpdate = true; }
+    let t = null; if (m.anh) { t = anh[m.anh] ||= new THREE.Texture(A[m.anh]); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); t.needsUpdate = true; } else if (m.pho || m.gach) t = anh[m.pho + '/' + m.gach] ||= hinhPho(m.pho, m.gach, aniso);   // mặt nhựa, gạch vẽ như các phố của thành phố
     const ib = new THREE.InterleavedBuffer(new Float32Array(B, m.o, m.n * 10), 10), g = new THREE.BufferGeometry(); for (const [k, n, o] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['lmuv', 2, 8]]) g.setAttribute(k, new THREE.InterleavedBufferAttribute(ib, n, o));
     const v = lmMaterial(t, false, null, m.atlas ? null : LMP); if (m.mau) v.color.set(m.mau); v.customProgramCacheKey = () => 'cva' + (t ? 1 : 0);
     const e = new THREE.Mesh(g, v); e.name = 'cva_' + m.ten; nhom.add(e);
@@ -54,13 +55,38 @@ export const CAY = [[-2010, 75, 'bang_lang_hoa', 8.6, 6.8, 2, 0, { h: 0, d: 2, g
   ...[-1806, -1578, -1354, -1118, -874, -640].map((x, i) => [x, 224, i % 2 ? 'bang_lang_hoa' : 'phuong_hoa', [4.3, 4, 4.5, 3.8, 4.2, 4.1][i], [3.9, 3.1, 4.1, 3, 3.8, 3.2][i], 2, 0, { h: 90, d: i % 4, giu: 1 }])];
 // đồ vỉa hè hai bên Chu Văn An (quanh_truong_dl.js) : lên thềm mới phía tây, theo bó vỉa mới phía đông
 export function doHe(D) {
-  const tay = (x, y) => x > -2330 && x < -2255 && y > -168 && y < 1600;
-  for (const c of D.cay) if (tay(c[0], c[1])) c[0] -= 30;
-  D.cay.push(...CAY);
-  for (const m of D.mon) if (tay(m[1], m[2])) { m[1] = /^(vision|lead|wave|dream)$/.test(m[0]) ? -2349 : -2340; m[5] = .229; } else if (m[0] === 'mazda3' && m[1] === -2136) m[1] = -2152;
+  const tay = (x, y) => x > -2330 && x < -2255 && y > -168 && y < 1600, bac = (x, y) => x > -3000 && x < 1100 && y > 1905 && y < 2240;
+  // cây (anh LE 31/12/2026) : bỏ cây phía nhà dân Chu Văn An ; Canh Nông đếm lại trên ảnh 7/2017
+  D.cay = D.cay.filter(c => !tay(c[0], c[1]) && !(c[0] < 1100 && c[1] > 1600 && c[1] < 2000)); D.cay.push(...CAY, ...CAY_CN);
+  // cột : Chu Văn An hai cột (đầu đường, cạnh cổng) ; Canh Nông bốn cột điện, ba cột đèn
+  const giu = new Map(), cot = []; D.cot.forEach((c, i) => { const q = COT_CN[i]; if (q === 0) return; if (q) { c[1] = q[0]; c[2] = q[1]; if (q[2] !== undefined) c[5].z = q[2]; } giu.set(i, cot.length); cot.push(c); });
+  const gocDN = cot.push(['cot_tron', -1890, 1650, 0, 1, { hop: 2, z: 4 }]) - 1; D.cot = cot;
+  const i = k => k === 't' ? k : giu.get(k); D.day = D.day.filter(([a, b]) => a > 14 || (a === 't')).map(([a, b, k]) => [i(a), i(b), k]);
+  D.day.push([i(0), gocDN, 'ha'], [gocDN, i(2), 'ha'], [i(2), i(5), 'ha'], [i(5), i(15), 'ha'], [gocDN, i(11), 'ha'], [i(11), i(13), 'ha']);
+  D.mon = D.mon.filter(m => !(/^(ranger|mazda3)$/.test(m[0]) && m[1] < 0));
+  for (const m of D.mon) if (tay(m[1], m[2])) { m[1] = /^(vision|lead|wave|dream)$/.test(m[0]) ? -2349 : -2340; m[5] = .229; }
+    else if (m[2] > 1905 && m[2] < 2240 && m[1] < -2820) { m[1] = m[0] === 'ma_no' ? m[1] - 300 : m[1] - 105; if (m[0] === 'ma_no') m[2] = 2064; m[5] = 0; }      // chỗ đầu ngõ nhỏ phải trống
+    else if (bac(m[1], m[2]) && m[5] < .05) m[5] = 0;      // hè bắc Canh Nông nay một mặt cao 28
   for (const v of D.vet) if (tay(v[1], v[2])) { if (v[6] < 26) v[1] -= 31; else { v[1] = v[0] === 10 && v[2] % 10 === 0 ? v[1] - 30 : Math.min(v[1] - 33, -2338); v[6] = 37.8; } } else if (v[1] > -2130 && v[1] < -2095 && v[2] < 1620 && v[2] > -170) v[1] -= v[6] < 26 ? 16 : 0;
-  for (const c of D.cot) if (c[1] === -2082 && c[2] === 520) c[2] = 850;   // ảnh toàn cảnh : cột cách trụ cổng chừng 9 m về phía bắc
+    else if (bac(v[1], v[2])) v[6] = 28.8; else if (v[1] > -3072 && v[1] < 1190 && v[2] > 1690 && v[2] < 1905 && v[6] < 27) v[6] = 24.9;
+  D.vet = D.vet.filter(v => !(v[0] === 10 && v[1] > -2900 && v[1] < 1100 && v[2] > 1600 && v[2] < 2000));      // gốc cây cũ : cây mới tự có gốc (goc_cay.js)
 }
+// Canh Nông theo ảnh 7/2017 : bên trường 11 cây, bên nhà dân 4 cây, một cây phía tây Chu Văn An
+const CAY_CN = [[-2560, 'sau', 7.2, 6.2, 2], [-1290, 'hoa_sua', 8.4, 6, 2], [-1150, 'sau', 8.6, 7, 2], [-960, 'sau', 9.2, 7.4, 2], [-800, 'hoa_sua', 9.6, 6.2, 1], [-690, 'sau', 8.4, 6.2, 2], [-570, 'sau', 9.4, 7.6, 2], [-430, 'hoa_sua', 9.8, 6.6, 2], [140, 'hoa_sua', 10.6, 6.8, 2], [265, 'hoa_sua', 10.2, 6.2, 1], [520, 'sau', 9.4, 7.6, 2], [852, 'bang', 9.2, 8.2, 2]].map(([x, k, h, t, m], i) => [x, 1662, k, h, t, m, 0, { h: 90, d: i % 4 }])
+  .concat([[-816, 'bang', 9.4, 8, 2], [-70, 'bang', 9, 7.6, 2], [146, 'bang', 9.6, 8.4, 2], [1046, 'sau', 9, 7.6, 2]].map(([x, k, h, t, m], i) => [x, 1928, k, h, t, m, 0, { h: 270, d: (i + 1) % 4 }]));
+// chỉ số cột trong quanh_truong_dl.js → 0 : bỏ ; [x, y, z] : dời
+const COT_CN = { 1: 0, 2: [-1725, 1932, 0], 3: 0, 4: 0, 5: [-140, 1932, 0], 6: 0, 7: 0, 8: 0, 9: [-311, 1668], 10: [945, 1668], 12: 0, 13: [-2082, 850], 14: 0 };
+// ngõ nhỏ 3 m cạnh tòa nhà xanh (ảnh 5 Canh Nông) : 14 nhà từ CN45 tới CN67 thu lại theo chiều ngang, nhà cuối dừng ở x = -2995
+const NGO = { x0: -4162.9, x1: -2796, toi: -2995 };
+export function doNha(DO, TH) {
+  if (!MOI) return; const ds = DO.da.filter(e => /^CNG_CN(4[59]|5\d|6\d)$/.test(e.ma || '')); if (!ds.length) return;
+  const mt = []; for (const e of ds) mt.push(e.p[0], e.p[1]); mt.sort((a, b) => a[0] - b[0]); const k = (NGO.toi - NGO.x0) / (NGO.x1 - NGO.x0), X = x => NGO.x0 + (x - NGO.x0) * k;
+  const Y = x => { if (x <= mt[0][0]) return mt[0][1]; for (let i = 1; i < mt.length; i++) if (x <= mt[i][0]) { const [a, b] = mt[i - 1], [c, d] = mt[i]; return c === a ? d : b + (d - b) * (x - a) / (c - a); } return mt[mt.length - 1][1]; };
+  const F = ([x, y]) => { const u = X(x); return [u, y + Y(u) - Y(x)]; };
+  for (const e of ds) for (const t of ['p', 'f', 's']) if (e[t]) e[t] = e[t].map(F);
+  for (const m of TH?.pho?.nguyen_van_to_canh_nong?.mon || []) if (m[1] > NGO.x0 && m[1] < NGO.x1 + 40 && m[2] > Y(m[1]) - 60 && m[2] < Y(m[1]) + 260) [m[1], m[2]] = F([m[1], m[2]]);
+}
+export const rao = R => MOI ? R.map(e => e[0] === -2880 && e[1] === 2130 ? [-2880, 3060, ...e.slice(2)] : e) : R;   // tường chắn cũ đứng dọc ngõ nhỏ : chỉ giữ đoạn sau tòa nhà xanh
 export const boCay = c => MOI && Math.abs(c[0] + 2034) < 2 && Math.abs(c[2] + 54) < 2;   // cây cũ của map ở góc nam, thay bằng bằng lăng
 // chưa có thành phố (vào bằng khu trường) : tự dựng hai cây ; thành phố tới thì cây phố (cay_ve.js) thay vào
 export async function dungCay(world, vl) {

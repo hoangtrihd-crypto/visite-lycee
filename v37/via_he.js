@@ -111,6 +111,7 @@ export function khoiVia(V) {
 // phần lát thêm sát nhà (lap_he.js) : mỗi mảnh một khối bốn cạnh
 export function khoiLap(V, day) { return (V.lapKhoi || []).map(Q => { const X = Q.map(q => q[0]), Y = Q.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), dt = Q.reduce((s, [a, b], j) => { const [c, d] = Q[(j + 1) % 4]; return s + a * d - c * b; }, 0) < 0 ? -1 : 1;
   return [[x0, y0, PHO - 20], [x1, y1, HE], [...Q.map(([a, b], j) => { const [c, d] = Q[(j + 1) % 4], l = Math.hypot(c - a, d - b) || 1, u = (d - b) / l * dt, v = (a - c) / l * dt; return [u, v, 0, u * a + v * b]; }), [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, HE], [0, 0, -1, 20 - PHO]]]; }); }
+export const hinhPho = (k, g, an) => to(1024, 1024, g ? GACH_PHO[g] : NHUA_PHO[k], an);   // cho đường của map trường (chu_van_an.js)
 export const hinhDuong = an => to(1024, 1024, nhua, an);
 // dựng : phang(a, z, mat, ti) và luoi(pos, mat, uv, mau, idx) của thanh_pho.js ; them(m, xa) = thêm lưới, xa = tầm nhìn tối đa
 export function dungVia(V, { vl, phang, luoi, them, maxAniso, O }) {

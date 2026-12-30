@@ -194,7 +194,7 @@ for t in range(len(Pp)):
     lo,hi=Pp[t].min(0),Pp[t].max(0)
     if abs(lo[0]+2304)<1 and abs(hi[0]+2096)<1 and lo[1]<-700 and Np[t,0,1]>100:
         au,al=aff(Pp[t],Up[t]),aff(Pp[t],Lp[t])
-        for y in np.arange(NHA[0],NHA[1],221): q=[(X2-1,y,24.12),(-2244,y,24.12),(-2244,y+221,24.12),(X2-1,y+221,24.12)]; cu4(gp,q,[np.array([a,b,1])@au for a,b,_ in q],[np.array([-2232,b,1])@al for k,(a,b,_) in enumerate(q)])
+        for y in []: q=[(X2-1,y,24.12),(-2244,y,24.12),(-2244,y+221,24.12),(X2-1,y+221,24.12)]; cu4(gp,q,[np.array([a,b,1])@au for a,b,_ in q],[np.array([-2232,b,1])@al for k,(a,b,_) in enumerate(q)])
         break
 # bệ kín phía dưới (hai đầu dãy) và đầu vỉa hè cũ
 hop(XM,(-2624,NHA[0],16),(X1,NHA[1]-.3,ZT-.4),72,0,'z+ z- x+'); hop(XM,(X1-1,NHA[0],16),(X2,NHA[1]-.3,ZB-.4),72,0,'z+ z- x+ x-'); hop(XM,(X2-.2,NHA[0]-.4,16),(-2272,NHA[0]-.2,30),72,0,'z- x+ x- y-',.45)
@@ -358,12 +358,129 @@ for t,d in ((t0,-1),(t1,1)):
         p=p if np.cross(np.subtract(p[1],p[0]),np.subtract(p[2],p[0]))@np.r_[E1*d,0]>0 else p[::-1]; tam(XM,p,[((v[0]-v[1])/90,v[2]/72) for v in p],[ld(0,.45)]*3)
 g=[[*map(float,E1),0,float(O_@E1+t1)],[*map(float,-E1),0,float(-(O_@E1+t0))],[*map(float,S1),0,float(O_@S1+88)],[*map(float,-S1),0,float(-(O_@S1+s0))],[0,0,-1,0]]; g.append([*map(float,nz),float(nz@np.array(W(0,0,32.8)))])
 v=np.array([W(a,b,0) for a in(s0,88) for b in(t0,t1)]); KMOI.append([[float(v[:,0].min()),float(v[:,1].min()),0],[float(v[:,0].max()),float(v[:,1].max()),65.],g])
+# ==== 8. Canh Nông : bỏ dải bê tông cũ giữa đường, nhựa và gạch như các phố khác, hè liền hai bên, đầu ngõ ; tường hai bên cổng nhà xanh, tường nhà vàng (anh LE 31/12/2026)
+tx=lambda T:next(i for i,g in enumerate(Gs) if g['tex']==T)
+CNY=1908.; NG0,NG1=-2995.,-2877.      # bó vỉa bắc ; ngõ nhỏ 3 m giữa nhà dân và tòa nhà xanh
+BO_CN={'RUE_BORDURE','RUE_TROTTOIR','SOL_BETON','SOL_CARBRUN','SOL_CARROUGE','SOL_HEXGRIS','SOL_HEXROUGE','B912_PAVING'}
+for gi,g in enumerate(Gs):
+    if g['tex'] not in BO_CN: continue
+    P,U,L,N=nhom(gi); lo,hi=P.min(1),P.max(1)
+    for t in np.nonzero((lo[:,0]>-2880)&(hi[:,0]<1100)&(lo[:,1]>1700)&(hi[:,1]<2236)&(hi[:,2]<31))[0]: them(bo,gi,t)
+P13,U13,L13,N13=nhom(gp)
+def bien(gi,t):      # ánh sáng cũ của một tấm sàn : (x, y) → lmuv, kẹp trong tấm
+    P,U,L,N=nhom(gi); q=np.concatenate([P[t],P[t+1]]); l=np.concatenate([L[t],L[t+1]]); return aff(P[t],L[t]),q[:,:2].min(0)+3,q[:,:2].max(0)-3
+def lay(b,x,y):
+    a,lo,hi=b[:3]
+    if len(b)>3 and y<b[3]: y=2*b[3]-y      # soi gương : dưới dải bê tông cũ không có ánh sáng in sẵn
+    return np.array([min(max(x,lo[0]),hi[0]),min(max(y,lo[1]),hi[1]),1])@a
+def nen(ten,p,z,b,ti,**k):      # mặt nằm ngang z theo đa giác p ; ti : bề rộng một ảnh
+    mt=mat(ten,atlas=1,**k)
+    for g in (p.geoms if hasattr(p,'geoms') else [p]):
+        if g.area<4: continue
+        for t in chia(g):
+            c=np.array(t.exterior.coords)[:3]
+            if np.cross(np.r_[c[1]-c[0],0],np.r_[c[2]-c[0],0])[2]<0: c=c[::-1]
+            tam(mt,[(x,y,z) for x,y in c],[(x/ti,y/ti) for x,y in c],[lay(b,x,y) for x,y in c])
+g28=tx('SOL_BETON'); dai_cu=bien(g28,18); nh=bien(gp,36); T12=12*M
+nh=(nh[0],np.array([-3069.,1691.]),np.array([1189.,1980.])); nh_giua=(nh[0],np.array([-3069.,1808.]),np.array([1189.,1900.]))
+# nhựa : mọi tấm PAVEMENT001 của Canh Nông, Chu Văn An, ngõ cạnh trường
+for t in (0,1,18,19,20,21,22,23,28,29,32,33,36,37): them(bo,gp,t)
+CN_=dict(pho='cn'); CV_=dict(pho='cva')
+nh2=(nh[0],np.array([-3069.,1691.]),np.array([1189.,1896.]),1800.)
+for x0,x1 in ((-3072,-2064),(-2064,1192)):
+    nen('nhua_cn',box(x0,1688,x1,1800),24,nh2,T12,**CN_); nen('nhua_cn',box(x0,1800,x1,1984),24,nh2,T12,**CN_)
+cv=bien(gp,0); cvt=(cv[0],np.array([-2232.,-765.]),np.array([-2099.,1560.]))
+for y in range(-768,1688,614): nen('nhua_cva',box(-2302,y,-2096,min(1688,y+614)),24,cvt,T12,**CV_)
+nen('nhua_cva',box(-2344,1600,-2302,1688),24,bien(gp,28),T12,**CV_); nen('nhua_cva',box(-2096,1664,-2056,1688),24,bien(gp,18),T12,**CV_)
+nen('nhua_cva',box(-3072,-128,-2688,1600),24,bien(gp,20),T12,**CV_); nen('nhua_cva',box(-3072,-256,-2336,-128),24,bien(gp,22),T12,**CV_); nen('nhua_cva',box(-3072,1600,-2880,1688),24,bien(gp,32),T12,**CV_)
+# vạch vàng đứt giữa Canh Nông (3 m, cách 6 m), vạch trắng đứt giữa Chu Văn An (ảnh 7/2017)
+VV=mat('vach_vang',mau='#b8944a'); VT=mat('vach_trang',mau='#b7b5ae')
+for x in np.arange(-3010,1090,354.):
+    if x+118>-2300 and x<-2100: continue
+    tu(VV,[(x,1795,24.35),(x+118,1795,24.35),(x+118,1801,24.35),(x,1801,24.35)],[(0,0)]*4,[ld(.22,.54)]*4)
+for y in np.arange(-700,1560,236.): tu(VT,[(-2208,y,24.35),(-2203,y,24.35),(-2203,y+79,24.35),(-2208,y+79,24.35)],[(0,0)]*4,[ld(.08,.5)]*4)
+# vỉa hè bắc, một mặt phẳng cao 10 cm ; ngõ nhỏ phía tây và ngõ cạnh hàng photo : bó vỉa lượn tròn
+ZN8=28.; HB=unary_union([box(NG1,CNY,-1778,2092),box(-1778,CNY,-912,2016),box(-920,CNY,-480,2032),box(-480,CNY,-413,2232),box(-162,CNY,-16,2032),box(-16,CNY,128,2024),box(128,CNY,528,2038),box(528,CNY,784,2046),box(784,CNY,1096,2034)])
+def luon(p,x,y,sx,sy,r):      # vát tròn một góc ; sx, sy : phía trong hè
+    o=box(min(x,x+sx*r),min(y,y+sy*r),max(x,x+sx*r),max(y,y+sy*r)); return p.difference(o.difference(Point(x+sx*r,y+sy*r).buffer(r,quad_segs=8)))
+HB=luon(HB,NG1,CNY,1,1,50.); HB=luon(HB,-413.,CNY,-1,1,50.); HB=luon(HB,-162.,CNY,1,1,50.); HB=luon(HB,1096.,CNY,-1,1,40.)
+SAN_CU=[('SOL_CARROUGE',8,-2877,-2387),('SOL_HEXROUGE',18,-2387,-2187),('SOL_HEXROUGE',28,-2187,-1780),('SOL_HEXGRIS',24,-1780,-1480),('SOL_HEXGRIS',34,-1480,-1220),('SOL_HEXGRIS',44,-1220,-920),('B912_PAVING',0,-920,-480),('B912_PAVING',2,-480,-413),(None,36,-413,-16),('SOL_CARBRUN',8,-16,128),('SOL_HEXGRIS',14,128,384),('SOL_CARBRUN',18,384,528),('SOL_CARBRUN',28,528,784),('SOL_BETON',8,784,960),('SOL_HEXROUGE',8,960,1100)]
+T3=3*M; GACH=dict(gach='cn')
+for T,t,x0,x1 in SAN_CU: nen('he_cn',HB.intersection(box(x0,1900,x1,2240)),ZN8,bien(tx(T),t) if T else nh,T3,**GACH)
+# vỉa hè nam : giữ mặt cũ (cao 32), thay gạch
+P8,U8,L8,N8=nhom(608)
+for t in range(len(P8)):
+    lo,hi=P8[t].min(0),P8[t].max(0)
+    if N8[t,0,1]>100 and lo[1]>1595 and hi[1]<1725 and lo[0]>-2890 and hi[0]<1190: them(bo,608,t); tam(mat('he_cn',atlas=1,**GACH),P8[t],[(x/T3,y/T3) for x,y,_ in P8[t]],L8[t])
+# bó vỉa nam cũ tối đen : cùng viên bó vỉa sáng như phía bắc
+for gi,ds in ((tx('SILO2_WET1B'),[12,13,14,*range(20,26),*range(28,32),*range(60,73)]),(gp,[2,3,24,25,26,27])):
+    P,U,L,N=nhom(gi)
+    for t in ds:
+        p=P[t]; n=np.cross(p[1]-p[0],p[2]-p[0]); n/=np.linalg.norm(n); them(bo,gi,t)
+        if abs(n[2])>.7: tam(mat('xi_mang',anh='xi_mang'),p,[(x/72,(y%8)/60) for x,y,_ in p],[ld(.2,.54)]*3)
+        else: h=np.array([-n[1],n[0]]); tam(mat('xi_mang',anh='xi_mang'),p,[(q[:2]@h/72,.1*(34-q[2])/10) for q in p],[ld(max(0,n@SUN)*.5,.47)]*3)
+# bó vỉa bắc : mặt đứng và viên trên
+GB=mat('xi_mang',anh='xi_mang')
+for g in (HB.geoms if hasattr(HB,'geoms') else [HB]):
+    c=np.array(g.exterior.coords); c=c if g.exterior.is_ccw else c[::-1]
+    for a,b in zip(c,c[1:]):
+        m_=(a+b)/2; d=b-a; l=np.hypot(*d)
+        if l<.5 or not (m_[1]<CNY+52 and not (m_[1]>CNY+1 and abs(m_[0]+16)<2) or (abs(m_[0]+413)<1) or (abs(m_[0]+162)<1) or (abs(m_[0]-NG1)<1)): continue
+        d/=l; w=np.array([-d[1],d[0]])*7; s0=(a@d)/72; s1=s0+l/72; o=(d[1],-d[0],0); li=ld(max(0,np.array(o)@SUN)*.6,.5)
+        tu(GB,[(*a,23.),(*b,23.),(*b,ZN8+.4),(*a,ZN8+.4)],[(s0,.1),(s1,.1),(s1,0),(s0,0)],[li]*4); tu(GB,[(*a,ZN8+.4),(*b,ZN8+.4),(*(b+w),ZN8+.4),(*(a+w),ZN8+.4)],[(s0,0),(s1,0),(s1,.12),(s0,.12)],[ld(.2,.54)]*4)
+for x0,y0,x1,y1 in ((NG1,CNY+15,-1778,2092),(-1778,CNY,-912,2016),(-920,CNY,-430,2032),(-480,CNY+30,-413,2232),(-147,CNY,-16,2032),(-162,CNY+30,-16,2032),(-16,CNY,128,2024),(128,CNY,528,2038),(528,CNY,784,2046),(784,CNY,1090,2034),(NG1+20,CNY,-1778,1960)): hk((x0,y0,0),(x1,y1,ZN8))
+# ngõ nhỏ : bê tông, dốc lên từ mặt đường, chạy vào trong
+NGO=mat('ngo',gach='xm')
+for y0,y1,z0,z1,i in ((1912,1985,24.2,28.4,.54),(1985,2110,28.4,28.4,.5),(2110,3060,28.4,28.4,.40)):
+    q=[(NG0,y0,z0),(NG1,y0,z0),(NG1,y1,z1),(NG0,y1,z1)]; tu(NGO,q,[(a/T3,b/T3) for a,b,_ in q],[ld(.14 if y0<2100 else .02,i)]*4)
+hk((NG0,1985,0),(NG1,3060,28.4))
+# tường hai bên cổng nhà xanh cao thêm 14 u (36 cm)
+CAO_T=14.; g64,g47=tx('CN_LOWALL'),tx('B6_WHITE')
+for gi in (g64,g47):
+    P,U,L,N=nhom(gi)
+    for t in range(len(P)):
+        lo,hi=P[t].min(0),P[t].max(0)
+        if lo[0]>-2879 and hi[0]<-1765 and lo[1]>2086 and hi[1]<2098 and hi[2]<83 and lo[2]>7:
+            them(bo,gi,t); p=P[t].copy(); p[p[:,2]>70,2]+=CAO_T; u=U[t].copy(); cu(gi,p,u,L[t])
+        elif lo[1]>1977 and hi[1]<1990 and lo[0]>-1782 and hi[0]<-906 and hi[2]<99: them(bo,gi,t); p=P[t].copy(); p[:,1]+=34.; cu(gi,p,U[t],L[t])      # tường trước dãy nhà vàng lùi 34 u
+TV,W2=34.,-1778.
+P4,U4,L4,N4=nhom(g64); kt=next(t for t in range(4,6)); uw=np.ptp(U4[4:6].reshape(-1,2)[:,0])/868; vw=np.ptp(U4[4:6].reshape(-1,2)[:,1])/86; v0=U4[4:6].reshape(-1,2)[P4[4:6].reshape(-1,3)[:,2]>90][0][1]
+lw=L4[4:6].reshape(-1,2).mean(0)
+def tuong_noi(x0,x1,y0,y1,zt,mui):      # đoạn tường vữa vàng dọc trục y, cùng vân tường cũ
+    lm=lw
+    for x,s in ((x0,-1),(x1,1)):
+        q=[(x,y1,8),(x,y0,8),(x,y0,zt),(x,y1,zt)]; q=q if s<0 else [q[1],q[0],q[3],q[2]]; cu4(g64,q,[(y*uw,v0+(zt-z)*vw) for _,y,z in q],[lm]*4)
+    hop(XM,(x0-2,y0-1,zt),(x1+2,y1+1,zt+4),72,.6,'')
+    hk((x0,y0,0),(x1,y1,zt+4))
+tuong_noi(W2,W2+7,1980+TV+7,2089,94,4)      # đóng kín đầu tường phía Chu Văn An, nối vào góc nhà
+tuong_noi(NG1,NG1+7,2095,2190,78+CAO_T,4)   # tường nối bên ngõ nhỏ
+hk((-1778,2014,0),(-910,2021,98)); hk((-2876,2089,0),(-2388,2095,96)); hk((-2204,2089,0),(-1768,2095,96))
+# cột cũ của map trên Canh Nông : ảnh 2017 chỉ còn hai cột phía bắc
+for T,f in (('HB6_CON128',lambda a,b:a[1]>1900 and b[1]<1930 and a[0]>-1810 and b[0]<-890),('B8_GRAY',lambda a,b:a[1]>1905 and b[1]<1935 and a[2]>180 and b[0]-a[0]<30),('RUE_POTEAU',lambda a,b:a[1]>1905 and b[1]<1925),('RUE_GRIS',lambda a,b:a[1]>1900 and b[1]<1912 and a[0]>-90 and b[0]<-50)):
+    gi=tx(T); P,U,L,N=nhom(gi)
+    for t in range(len(P)):
+        if f(P[t].min(0),P[t].max(0)): them(bo,gi,t)
+# bao xi măng (dongximang.mdl) trong Chu Văn An
+for gi,g in enumerate(Gs):
+    if 'dongximang' not in (g['tex'] or ''): continue
+    t=0
+    for k,c in g['runs']:
+        q=m['lodc'][k]
+        if -2170<q[0]<-2040 and 600<-q[2]<900: [them(bo,gi,j) for j in range(t,t+c)]
+        t+=c
+CB={(-1803,1921),(-903,1921),(-76,1910)}
+for i in range(C['count']):
+    lo,hi=raw[i,:3],raw[i,3:6]
+    if lo[0]>-2880 and hi[0]<1100 and lo[1]>1700 and hi[1]<2236 and hi[2]<30.5 and lo[2]<23 and hi[1]-lo[1]>50 and lo[1]<1950: kbo.append(i)      # mặt hè cũ, dải bê tông cũ
+    elif (round(float(lo[0])),round(float(lo[1]))) in CB: kbo.append(i)
+    elif lo[1]>1977 and hi[1]<2098 and hi[2]<99 and hi[2]>77 and lo[0]>-2880 and hi[0]<-906 and hi[0]-lo[0]>400: kbo.append(i)
+print('khối bỏ',len(set(kbo)))
 # ==== ghi
 ra=b''; ds=[]
 for k,v in MAT.items():
     if not v['P']: continue
     a=np.array(v['P'],np.float32); a=np.stack([a[:,0],a[:,2],-a[:,1]],-1); n=np.array(v['N'],np.float32); n=np.stack([n[:,0],n[:,2],-n[:,1]],-1); c=np.c_[a,n,np.array(v['U'],np.float32),np.array(v['L'],np.float32)].astype(np.float32)
-    ds.append({'ten':k,'n':len(a),'o':len(ra),**{q:v[q] for q in('anh','mau','atlas') if q in v}}); ra+=c.tobytes()
+    ds.append({'ten':k,'n':len(a),'o':len(ra),**{q:v[q] for q in('anh','mau','atlas','pho','gach') if q in v}}); ra+=c.tobytes()
 gm=[]
 for gi,v in GMOI.items(): c=np.array(v,np.float32); c=np.c_[c[:,0],c[:,2],-c[:,1],c[:,7],c[:,9],-c[:,8],c[:,3:7]].astype(np.float32); gm.append([gi,len(c),len(ra)]); ra+=c.tobytes()
 for p,z0,z1 in KH:      # khối nóc, lan can
