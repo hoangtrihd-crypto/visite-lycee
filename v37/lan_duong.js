@@ -212,10 +212,12 @@ function motChieu(chuoi, bo) {
   }
 }
 const hDau = h => h.d > 0 ? h.c.H[Math.min(2, h.c.n - 1)] : h.c.H[Math.max(0, h.c.n - 3)] + Math.PI, hCuoi = h => h.d > 0 ? h.c.H[Math.max(0, h.c.n - 3)] : h.c.H[Math.min(2, h.c.n - 1)] + Math.PI;
+// hướng của phố nhìn từ đầu tới chỗ cách 20 m : có phố mà vài mét đầu trong dữ liệu bẻ ngoặt (Đoàn Kết), nhìn gần tưởng là quay đầu
+const hXa = h => { let i = h.d > 0 ? 0 : h.c.n - 1; const x = h.c.X[i], y = h.c.Y[i]; while (i + h.d >= 0 && i + h.d < h.c.n && Math.hypot(h.c.X[i] - x, h.c.Y[i] - y) < 20 * M) i += h.d; return Math.atan2(h.c.Y[i] - y, h.c.X[i] - x); };
 export const gocRe = (h, k) => gocGan(hDau(k) - hCuoi(h));   // dương = rẽ trái
 // các hướng được đi tiếp : không quay đầu, không vòng ngược sang chiều kia của đường đôi qua một khúc nối ngắn
 export function keTiep(h, truoc = null) {
-  const o = h.toi.ra.filter(k => k.tot && k.c !== h.c && !(k.camVong && h.c.vong) && (h.c.vong || k.c.vong || Math.abs(gocRe(h, k)) < 2.55) && !(truoc && !h.c.vong && h.len < 38 * M && Math.abs(gocGan(hDau(k) - hCuoi(truoc))) > 2.4));
+  const o = h.toi.ra.filter(k => k.tot && k.c !== h.c && !(k.toi === h.toi && k.len < 12 * M) && !(k.camVong && h.c.vong) && (h.c.vong || k.c.vong || Math.abs(gocRe(h, k)) < 2.55 || k.len > 60 * M && Math.abs(gocGan(hXa(k) - hCuoi(h))) < 1.9) && !(truoc && !h.c.vong && h.len < 38 * M && Math.abs(gocGan(hDau(k) - hCuoi(truoc))) > 2.4));
   if (h.tat) for (const k of h.tat) if (k.tot) o.push(k); if (h.som) for (const k of h.som) if (k.tot) o.push(k);
   if (h.ve) for (const k of h.ve.keys()) if (k.tot && !o.includes(k)) o.push(k);
   if (h.vaoSau) { const i = o.indexOf(h.vaoSau[0]); if (i >= 0) o[i] = h.vaoSau[1]; }
@@ -328,11 +330,14 @@ export function duongRe(MG, h, k, xe, oh, ok, sMin = 0) {
 function raiDeu(P) { const o = [P[0]]; let du = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let s = M - du; while (s < l) { o.push([a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l]); s += M; } du = l - (s - M); } if (o.length > 1 && du < .5 * M) o.pop(); o.push(P.at(-1)); return o; }
 function catGo(G, p, q) { const dx = q[0] - p[0], dy = q[1] - p[1]; for (const g of G.gan((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 4 * M)) { const ex = g[2] - g[0], ey = g[3] - g[1], d = dx * ey - dy * ex; if (Math.abs(d) < 1e-6) continue; const a = ((g[0] - p[0]) * ey - (g[1] - p[1]) * ex) / d, s = ((g[0] - p[0]) * dy - (g[1] - p[1]) * dx) / d; if (a >= 0 && a <= 1 && s >= 0 && s <= 1) return true; } return false; }
 const lanCua = (MG, h, xe) => { const c = xe.lan; if (c.lanDo !== MG.lanDo) { c.lanDo = MG.lanDo; c.m = new Map(); } let o = c.m.get(h); if (!o) { if (c.m.size > 24) c.m.clear(); c.m.set(h, o = lanXe(MG, h, xe)); } return o; };
-export function moDuong(MG, xe, h, s) { xe.lan = { m: new Map() }; xe.Q = []; xe.hC = h; xe.sC = s; xe.hT = null; xe.het = false; noiDai(MG, xe); }
+export function moDuong(MG, xe, h, s) { xe.lan = { m: new Map() }; xe.Q = []; xe.hC = h; xe.sC = s; xe.hT = null; xe.hD = null; xe.het = false; noiDai(MG, xe); }
 // chọn ngả rẽ : ưu tiên đi thẳng ; trong bùng binh gặp lối ra thì thường ra, nhưng không ra lại đúng đường vừa vào
 export function chonRe(MG, xe, h, ngau = Math.random) {
   let ds = keTiep(h, xe.hT).filter(k => !(k.hep && xe.oto)); if (!ds.length) return null; const oh = lanCua(MG, h, xe);
   if (h.c.vong) { const vao = xe.vao; const kq = ds.filter(k => !(vao && !k.c.vong && (k.c === vao.c || k.c.ten === vao.c.ten && Math.abs(gocGan(hDau(k) - hCuoi(vao))) > 2.3))); if (kq.length) ds = kq; if (vao?.tatOk?.[xe.kieu]) { const kq = ds.filter(k => !vao.tat.includes(k)); if (kq.length) ds = kq; } }
+  // không quay đầu qua nhiều khúc nối ngắn liền nhau (khe dải phân cách) : so hướng với mọi đoạn dài hơn 15 m vừa đi trong 45 m
+  const D = [...(xe.hD || []).map(e => ({ h: e.h, d: e.d + h.len })), { h, d: 0 }].filter(e => e.d < 45 * M), nguoc = (k, d) => !k.c.vong && D.some(e => e.h.len > 15 * M && !e.h.c.vong && e.d + d < 45 * M && Math.abs(gocGan(hDau(k) - hCuoi(e.h))) > 2.4 && Math.abs(gocGan(hXa(k) - hCuoi(e.h))) > 1.9);
+  if (!h.c.vong && !D.some(e => e.h.c.vong)) { const kq = ds.filter(k => !nguoc(k, 0) && (k.c.vong || k.len >= 38 * M || keTiep(k, h).some(e => !(e.hep && xe.oto) && !nguoc(e, k.len)))); if (kq.length) ds = kq; }
   const nang = k => h.tat?.includes(k) ? 1 : h.tat ? 2.5 : h.c.vong ? (k.c.vong ? 1 : (xe.quaRa || 0) > 3 ? 9 : 1.1) : Math.abs(gocRe(h, k)) < .5 ? 3 : 1;
   ds = ds.map(k => [k, nang(k) * (-Math.log(1 - ngau() * .999999)) ** -1]).sort((a, b) => b[1] - a[1]).map(e => e[0]); let tam = null;   // rút thăm có trọng số, rồi thử lần lượt
   for (const k of ds) { const sau = k.toi.mep || keTiep(k, h).some(e => !(e.hep && xe.oto)); if (!sau) continue; const r = duongRe(MG, h, k, xe, oh, lanCua(MG, k, xe), xe.sC); if (r.hong < 1 && !(gatNhat(r.P, xe.oto ? 1 / 3.5 : 1 / 2.4) && (r.hong = 1))) { if (h.tat?.includes(k)) (h.tatOk ||= {})[xe.kieu] = 1; return { k, r }; } if (r.hong < 9 && (!tam || r.hong < tam.r.hong)) tam = { k, r }; }
@@ -342,11 +347,18 @@ export function chonRe(MG, xe, h, ngau = Math.random) {
 export function gatNhat(X, kM) { const n = X.length; let o = null; for (let i = 2; i < n - 2; i++) { const a = X[i - 2], b = X[i], c = X[i + 2], l = (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / 2 / M; if (l < .05) continue; const g = Math.abs(gocGan(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]))) / l; if (g > kM) { o ||= new Uint8Array(n); o.fill(1, Math.max(0, i - 7), Math.min(n, i + 8)); } } return o; }
 export function noiDai(MG, xe, ngau) {
   if (xe.het) return false; const h = xe.hC, oh = lanCua(MG, h, xe), mep = h.toi.mep, t = mep ? null : chonRe(MG, xe, h, ngau); if (!t && !mep) { xe.het = true; xe.tac = true; }
-  const them = [], s1 = t ? h.len - t.r.t1 : h.len, n = Math.max(1, Math.round((s1 - xe.sC) / M)), w = xe.rong / 2 * M;
+  const xe0 = xe.sC, them = [], s1 = t ? h.len - t.r.t1 : h.len, n = Math.max(1, Math.round((s1 - xe.sC) / M)), w = xe.rong / 2 * M;
   for (let i = 0; i < n + (t ? 0 : 1); i++) { const s = xe.sC + (s1 - xe.sC) * i / n, q = taiLan(h, oh, s); them.push({ x: q.x, y: q.y, tr: q.l - q.a - w, ph: q.b - q.l - w, hai: !h.c.chieu && q.a < 1, ga: 0, hd: h }); }
   if (t) { const { P, p, q } = t.r; P.slice(0, -1).forEach((e, i) => { const f = i / (P.length - 1); let tr = (p.l - p.a) * (1 - f) + (q.l - q.a) * f - w, ph = (p.b - p.l) * (1 - f) + (q.b - q.l) * f - w; const c = ganGo(MG.G, e[0], e[1], 5 * M); if (c) { const i0 = Math.max(0, i - 1), dx = P[i + 1][0] - P[i0][0], dy = P[i + 1][1] - P[i0][1], ben = dx * (c[1] - e[1]) - dy * (c[0] - e[0]); if (ben < 0) ph = Math.min(ph, c[5] - w); else tr = Math.min(tr, c[5] - w); } them.push({ x: e[0], y: e[1], tr, ph, hai: false, ga: 1, hd: f < .5 ? h : t.k }); });
-    if (!h.c.vong && t.k.c.vong) { xe.vao = h; xe.quaRa = 0; } else if (h.c.vong && t.k.c.vong) xe.quaRa = (xe.quaRa || 0) + 1; else if (!t.k.c.vong) xe.vao = null; xe.hT = h; xe.hC = t.k; xe.sC = t.r.t2; } else xe.het = true;
-  const Q = xe.Q, d0 = Math.max(0, Q.length - 3); Q.push(...them);
+    if (!h.c.vong && t.k.c.vong) { xe.vao = h; xe.quaRa = 0; } else if (h.c.vong && t.k.c.vong) xe.quaRa = (xe.quaRa || 0) + 1; else if (!t.k.c.vong) xe.vao = null; xe.hD = [...(xe.hD || []).map(e => ({ h: e.h, d: e.d + h.len })), { h, d: 0 }].filter(e => e.d < 45 * M); xe.hT = h; xe.hC = t.k; xe.sC = t.r.t2; } else xe.het = true;
+  const Q = xe.Q; let d0 = Math.max(0, Q.length - 3);
+  // hai ngã rẽ sát nhau, ngược chiều nhau (Cựu Khê → Thanh Niên → Đoàn Kết) : không đủ chỗ rẽ hai lần, xe từng quay một vòng giữa ngã tư ; đi một đường cong liền từ phố này sang phố kia
+  if (t && !h.c.vong && !t.k.c.vong && s1 - xe0 < 12 * M && Q.length && Q.at(-1).ga) {
+    let a = Q.length - 1; while (a > 0 && Q[a - 1].ga) a--; const A = Q[a], a0 = Q[a - 1], P = t.r.P, B = P.at(-1), b0 = P.at(-2);
+    if (a0 && a > (xe.i || 0) + 4) { const ha = Math.atan2(A.y - a0.y, A.x - a0.x), hb = Math.atan2(B[1] - b0[1], B[0] - b0[0]), l = Math.hypot(B[0] - A.x, B[1] - A.y);
+      if (Math.abs(gocGan(hb - ha)) < 1.2 && l > 6 * M) { const n = Math.round(l / M), hq = Q[a].hd, C = []; for (let i = 0; i < n; i++) { const u = i / n, h0 = (1 + 2 * u) * (1 - u) ** 2, h1 = u * (1 - u) ** 2 * l, h2 = u * u * (3 - 2 * u), h3 = u * u * (u - 1) * l; C.push({ x: h0 * A.x + h1 * Math.cos(ha) + h2 * B[0] + h3 * Math.cos(hb), y: h0 * A.y + h1 * Math.sin(ha) + h2 * B[1] + h3 * Math.sin(hb), tr: .3 * M, ph: .3 * M, hai: false, ga: 1, hd: u < .5 ? hq : t.k }); } Q.length = a; d0 = Math.max(0, a - 3); them.length = 0; them.push(...C); } }
+  }
+  Q.push(...them);
   // làm mượt chỗ nối, tính hướng, độ cong, quãng đường
   for (let v = 0; v < 2; v++) for (let i = Math.max(1, d0); i + 1 < Q.length; i++) { Q[i].x = (Q[i - 1].x + 2 * Q[i].x + Q[i + 1].x) / 4; Q[i].y = (Q[i - 1].y + 2 * Q[i].y + Q[i + 1].y) / 4; }
   if (t && t.r.hong < 9) {   // vào, ra, chạy trong bùng binh : cua rộng tay, không gãy khúc ; ngã rẽ nào cũng nới cho tới khi bán kính đủ lớn

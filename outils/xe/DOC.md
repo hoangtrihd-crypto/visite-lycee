@@ -29,3 +29,4 @@ Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiệ
 - Đường xe chạy được đọc bằng B-spline (`viTriMuot`) và làm mượt kiểu Taubin (`em` trong `noiDai`) : không co vào trong, không gãy ở chỗ nối hai đoạn, nhất là trong bùng binh.
 - Kiểm tra độ mượt : `node outils/xe/thu_nghieng.mjs 60 8` (« lắc » = nghiêng, thẳng, lại nghiêng cùng phía ; « rung » bản mượt khoảng 25).
 - Kiểm tra : `node outils/xe/thu_cua.mjs 40 10` (bán kính nhỏ nhất, độ trượt ngang từng bánh).
+- Hai ngã rẽ sát nhau (Cựu Khê – Thanh Niên – Đoàn Kết) : `noiDai` nối thẳng một đường cong ; khúc thừa vài mét nối vào chính nó trong dữ liệu đường thì bỏ (`keTiep`) ; `chonRe` không cho quay đầu qua các khúc nối ngắn, xét mọi đoạn vừa đi trong 45 m. Kiểm tra : `node outils/xe/thu_vong.mjs [x y mét]` (phải ra 0 vòng tự cắt ; « quay đầu » còn lại là phố cong thành vòng trong dữ liệu).
