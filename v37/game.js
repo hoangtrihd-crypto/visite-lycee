@@ -867,6 +867,11 @@ function themKhoi(ds, luon = []) {   // ds, luon : [mins, maxs, các mặt] ; tr
 }
 moRong(NTR, C.planes + KHOI_MOI.reduce((a, k) => a + k[2].length, 0)); for (let i = 0; i < NTR; i++) boKhoi(i);
 // v37 : mở các đầu phố, lùi khối của dãy nhà phía tây (chỉ khi có thành phố)
+let GOC_NAN = null;   // v38 : trường tải trước thành phố thì giữ khối lúc chưa nắn, để khi có phố còn nhận ra rào cũ ở đầu phố (so theo toạ độ gốc)
+function nanTruong() { const them = TCG.nanKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi); return them.length ? themKhoi(them) : []; }   // v38 : dãy nhà, hè đi theo đường
+function khoiDauPhoSau() {
+  if (!GOC_NAN) { khoiDauPho(); return; } const g = GOC_NAN; GOC_NAN = null; g.them.forEach(boKhoi); const cc = COT.khoi.map(i => bInfo[i * 7]); bInfoI.set(g.b); COT.khoi.forEach((i, j) => { bInfo[i * 7] = cc[j]; }); planes.set(g.p); khoiDauPho(); nanTruong(); for (let i = 0; i < C.count; i++) vaoLuoi(i);
+}
 function khoiDauPho() { for (let i = 0; i < C.count; i++) if (boCham(bInfo, i)) boKhoi(i); doiKhoi(DOI, bInfo, bInfoI, bStart, planes); for (const i of DOI.khoi) vaoLuoi(i); }
 function khoiTruong() {
 bInfoI.set(new Int32Array(mapBuf, C.offset, C.count * 7));
@@ -893,9 +898,9 @@ if (!TRU_CU.every(t => t.xong)) console.warn('trụ cổng : không thấy khố
 for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i) || QTR.boKhoiGach(bInfo, i)) boKhoi(i);   // T2 ; gạch chắn đường quanh trường
 TCG.suaKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi);
 if (khu.pho) khoiDauPho();
-const NAN_THEM = TCG.nanKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi);   // v38 : dãy nhà, hè đi theo đường
+if (MOI && !khu.pho) GOC_NAN = { b: bInfoI.slice(0, C.count * 7), p: planes.slice(0, C.planes * 4), them: [] };
+const idNan = nanTruong(); if (GOC_NAN) GOC_NAN.them = idNan;
 for (let i = 0; i < NTR; i++) vaoLuoi(i);
-if (NAN_THEM.length) themKhoi(NAN_THEM);
 }
 // cửa ra vào thứ i (trong CUA.o) : chan = true thì không đi qua được
 const chanCua = (i, chan) => { const j = CUA_HOP.findIndex(h => h.i === i); if (j >= 0) bInfo[(C.count + CUA.them.length + j) * 7] = chan ? CUA_HOP[j].lo[0] : 1e9; };
@@ -913,7 +918,7 @@ let nhomTC = null; const ganTC = () => { if (!nhomTC) return; TPh.nhom.add(nhomT
 let raoTam = [];   // tường vô hình ở ranh giới khi khu bên kia chưa có
 async function moPho() {
   const TP = await taiPho(); if (vaoRoi) { baoTai('Đang dựng thành phố…'); await new Promise(r => setTimeout(r, 60)); }
-  dungPho(TP); khu.pho = true; ganTC(); themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPho();
+  dungPho(TP); khu.pho = true; ganTC(); themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPhoSau();
   for (let i = CHUNKS.length - 1; i >= 0; i--) if (CHUNKS[i].loai === '|cu') { const { mesh } = CHUNKS.splice(i, 1)[0]; world.remove(mesh); mesh.geometry.dispose(); }
   CULL.total = CHUNKS.length; xongKhu('pho');
 }
