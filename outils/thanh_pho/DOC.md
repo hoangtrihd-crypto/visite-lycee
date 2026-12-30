@@ -383,11 +383,14 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - Thử bằng máy : phải mở `/v37/?khu=pho` hoặc `/v37/?khu=truong`, trang trơn chỉ có hai nút.
 
 ### Cây vẽ lại và cây leo (nhánh cay_moi)
-- Thứ tự chạy : `cay_pho.py` → `via.py` → **`cay/cay_loai.py ../../../v37/tp .`** → `cot_pho.py`. Chạy lại `via.py` mà quên `cay_loai.py` thì mất loài, dáng, độ nghiêng (đã lưu vị trí gốc trong `cay/that_goc.json`).
+- Thứ tự chạy : `cay_pho.py` → `via.py` → **`cay/cay_loai.py ../../../v37/tp .`** → **`cay/cay_co.py`** (cùng tham số) → `cot_pho.py`. Chạy lại `via.py` mà quên `cay_loai.py` thì mất loài, dáng, độ nghiêng (đã lưu vị trí gốc trong `cay/that_goc.json`).
 - `cay/la_cay.py ../../../v37/tp` : vẽ tấm lá, hoa, vỏ cây `cay_la2.webp` + `cay_la2.json` (tự vẽ, không lấy từ ảnh khảo sát).
 - `cay/doc_anh.py` : bảng đọc tay từng cây (Phạm Ngũ Lão hai bên, Bạch Đằng dãy nhà). Phố khác dùng ghi chú khảo sát cũ.
 - `cay/bang_dang.csv` : từng cây, cột « nguon » nói rõ đọc trên ảnh / loài đoán / đoán.
 - `v37/cay_ve.js` : bảng loài `LOAI`, mỗi loài nhiều dáng, 4 mức chi tiết, tất cả cây gần nằm trong một BatchedMesh. Trục +x của cây hướng ra lòng đường.
+- `cay/cay_co.py` (30/12/2026) : chỉnh chiều cao, bề rộng tán từ `do_tan.json` (đo trên ảnh), hệ số theo loài, tỉ lệ tán tối thiểu `TL` ; đổi cây tự rải dọc phố đã có nhà thành loài của phố đó. Chạy lại nhiều lần vẫn ra một kết quả. **Quên chạy sau `cay_loai.py` thì cây thấp, hẹp trở lại.** Ra `bang_co.csv` (từng cây) và `bang_pho.csv` (từng phố : đo, theo loài, tự rải).
+- Tán mới `dungTan` (bảng `TAN` trong cay_ve.js) : thân thoáng, cành cái, chùm lá, cành nối vào nút gần nhất, cỡ cành theo số ngọn nuôi. Sao đen, hoàng nam, cau, cây non, cây cắt trụi giữ cách cũ. Tấm lá `t_*` trong cay_la2 (đã đầy 64 ô).
+- Gió : `ganGio` lắc trong shader (không tốn CPU), tắt dần từ 90 đến 150 m ; `gioCay.bat(false)` để tắt, `window.__gio` để đứng hình khi chụp. Lưới phải giữ tên `cay_pho`.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 
