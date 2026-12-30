@@ -26,16 +26,22 @@ export function taoBong({ renderer, nhom, sunDir, bo, camPos, MOBILE }) {   // b
   U.uBongP.value.set(2.5 / D, 1.3 / S);
   const kho = new Map(), canh = new THREE.Scene(); canh.matrixWorldAutoUpdate = false; canh.children = [nhom]; let ds = null;
   const vat = m => { let v = kho.get(m); if (!v) { v = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false }); if (m.alphaTest && m.map) { v.map = m.map; v.alphaTest = m.alphaTest; } kho.set(m, v); } return v; };
-  function ve() {
-    if (!ds) { ds = []; nhom.updateWorldMatrix(true, true); nhom.traverse(m => { if (m.isMesh && !m.name.startsWith('xe_') && !bo(m)) ds.push(m); }); }
+  // vẽ dần : tấm mới vẽ vào rt2 qua PHAN khung (mỗi khung một phần các lưới), xong mới đổi với tấm đang dùng → không còn một khung chậm hẳn mỗi 25 m
+  const PHAN = 4, rt2 = rt.clone(); rt2.depthTexture = rt.depthTexture.clone(); let ve2 = -1, dsSet = null; const M2 = new THREE.Matrix4(); let rtDung = rt, rtVe = rt2;
+  function batDau() {
+    if (!ds) { ds = []; nhom.updateWorldMatrix(true, true); nhom.traverse(m => { if (m.isMesh && !m.name.startsWith('xe_') && !bo(m)) ds.push(m); }); dsSet = null; }
     tam.copy(dat); const u = Math.round(tam.dot(X) / vuong) * vuong, v = Math.round(tam.dot(Y) / vuong) * vuong, c = X.clone().multiplyScalar(u).addScaledVector(Y, v).addScaledVector(L, tam.dot(L) + D / 2);
-    M.makeBasis(X, Y, L).setPosition(c); cam.matrix.copy(M); cam.updateMatrixWorld(true);
-    const dung = new Set(ds), cu = [], rtCu = renderer.getRenderTarget(), xr = renderer.xr.enabled, tu = renderer.autoClear, on = nhom.visible;
-    nhom.traverse(m => { if (!m.isMesh) return; cu.push(m, m.material, m.visible); m.visible = dung.has(m); if (m.visible) m.material = vat(m.material); });
-    renderer.xr.enabled = false; renderer.autoClear = true; nhom.visible = true; renderer.setRenderTarget(rt); renderer.render(canh, cam);
+    M.makeBasis(X, Y, L).setPosition(c); cam.matrix.copy(M); cam.updateMatrixWorld(true); ve2 = 0;
+  }
+  function veTiep() {
+    const phan = new Set(); for (let i = ve2; i < ds.length; i += PHAN) phan.add(ds[i]);
+    const cu = [], rtCu = renderer.getRenderTarget(), xr = renderer.xr.enabled, tu = renderer.autoClear, on = nhom.visible;
+    nhom.traverse(m => { if (!m.isMesh) return; cu.push(m, m.material, m.visible); m.visible = phan.has(m); if (m.visible) m.material = vat(m.material); });
+    renderer.xr.enabled = false; nhom.visible = true; renderer.setRenderTarget(rtVe); renderer.autoClear = false; if (ve2 === 0) renderer.clear(); renderer.render(canh, cam);
     renderer.setRenderTarget(rtCu); renderer.xr.enabled = xr; renderer.autoClear = tu; nhom.visible = on; for (let i = 0; i < cu.length; i += 3) { cu[i].material = cu[i + 1]; cu[i].visible = cu[i + 2]; }
-    U.uBong.value = rt.depthTexture; U.uBongM.value.makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); U.uBongS.value.copy(L);
+    if (++ve2 < PHAN) return; ve2 = -1;
+    [rtDung, rtVe] = [rtVe, rtDung]; U.uBong.value = rtDung.depthTexture; U.uBongM.value.makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); U.uBongS.value.copy(L);
   }
   let can = true; document.addEventListener('nha_hinh', () => { can = true; });
-  return { rt, moi() { ds = null; can = true; }, khung(bat, nhin) { if (bat && nhin) { dat.set(camPos.x, 0, camPos.z); if (can || dat.distanceTo(tam) > 1000) { can = false; ve(); } } U.uBongK.value = bat && U.uBong.value !== RONG ? 1 - DEN_PHO.dem : 0; } };
+  return { get rt() { return rtDung; }, moi() { ds = null; can = true; }, khung(bat, nhin) { if (bat && nhin) { dat.set(camPos.x, 0, camPos.z); if (ve2 >= 0) veTiep(); else if (can || dat.distanceTo(tam) > 1000) { can = false; batDau(); veTiep(); } } U.uBongK.value = bat && U.uBong.value !== RONG ? 1 - DEN_PHO.dem : 0; } };
 }
