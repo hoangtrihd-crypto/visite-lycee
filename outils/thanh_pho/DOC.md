@@ -521,6 +521,11 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 ## Vòng 15 : Tuệ Tĩnh (Hoàng Hoa Thám → gần Ngô Quyền)
 358 nhà khối (`tue_tinh_nha`, mã `TU_`, phía bắc tận cùng `E`, nhà đoán bắt đầu bằng `Z`) ; bảng nhà `lam_nha_tt.py` cùng kho khảo sát với vòng 14 (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột, 14 miệng ngõ : `vong15.py` + `vong15_so_do.json`. ĐOÁN : đoạn Bệnh viện Quân y 7 (d 57 → 240 m, không có Street View), đoạn sau d 1300, hướng và độ dài các ngõ, mặt sau, loài cây. Chưa có : hai cái ao ở d ≈ 300. Mẫu `bien_pho` chỉ có chữ « PHỐ QUANG TRUNG » nên không đặt ở đây.
 
+## Vòng 16 : Tam Giang, đầu Nguyễn Hữu Cầu, Nguyễn Thiện Thuật (30/12/2026)
+- `vong16.py` ghi `vong16_so_do.json` (hai tim đo trên Street View, 12 ngõ đặt đúng khe giữa hai nhà theo `v37/tp/khoi_do.json` của lần chạy trước). Bảng nhà : mã `TG_` (264 nhà), `TH_` (44 nhà) trong `quy_hoach.json`.
+- `v37/cong_trinh/tam_giang.js` : hồ dọc Nguyễn Thiện Thuật (bỏ hồ OSM trong `ghep.py`), khu tiệc cưới, đền góc Trần Thánh Tông.
+- Ảnh 11/2023 chụp từ máy thấp (1,85 m), ảnh 6/2025 từ 2,5 m : dùng sai chiều cao máy thì tường lệch 3 đến 4 m.
+- `sau` của một nhà tính cả sân `lui` : phải để `sau` lớn hơn `lui` ít nhất 4 m, nếu không mái bị kéo dài vô tận.
 ## Soi dây điện, cột, đèn, cờ, băng rôn, biển báo (30/12/2026) : `soi/`, `v37/tp/cot_sua.json`
 
 - `tp/cot.json` (do `cot_pho.py` sinh) giữ nguyên. Mọi chỗ sửa nằm ở **`tp/cot_sua.json`**, khóa « mẫu,x,y », áp lúc tải bằng `suaCot` (`cot.js`) ; khóa không còn khớp thì bỏ qua, nên chạy lại `cot_pho.py` không hỏng gì.

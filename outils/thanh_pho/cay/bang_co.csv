@@ -570,10 +570,10 @@
 -13986,-11344,sao_den,8.2,8.3,6,6.1,theo loài
 -16037,-11029,bang,10.3,11.5,6.9,10.7,theo loài
 -18001,-10391,bang,8.4,9.4,7.4,9.0,theo loài
-3723,-17072,sao_den,8.6,8.7,6.8,6.9,theo loài
+3754,-17040,sau,8.1,8.5,6.9,7.2,theo loài
 3561,-17447,muong,4.5,5.0,4.8,5.3,theo loài
-4945,-17810,sao_den,9.9,10.1,7.3,7.4,theo loài
-5044,-17872,sau,10,10.4,7,7.3,theo loài
+5009,-17809,nhan,9.4,10.3,8.1,8.9,theo loài
+5040,-17868,sau,10,10.4,7,7.6,theo loài
 5644,-18078,sau,11.2,11.7,8.4,8.8,theo loài
 5262,-18351,bang_dai_loan,10.3,10.3,7.6,7.6,giữ cỡ cũ
 6704,-18505,bang_dai_loan,8.9,8.9,7.3,7.3,giữ cỡ cũ
@@ -2680,6 +2680,182 @@
 -41669,2427,phuong,10.2,10.2,6.2,10.3,theo loài
 -42470,2225,sau,9,9.4,7.4,7.7,theo loài
 -43196,2042,phuong,10.8,10.8,5.5,12.5,theo loài
+3788,-17090,sau,8,8.4,4.5,6.1,theo loài
+4979,-17769,bang,8.2,9.1,5.6,7.9,theo loài
+5118,-17892,long_nao,9.2,9.5,6.4,7.0,theo loài
+5422,-18017,xoai,10.8,10.8,6.8,8.9,theo loài
+5660,-18112,sau,10.3,10.8,6.1,7.4,theo loài
+5799,-18168,cay_non,6.4,6.4,4.1,4.1,giữ cỡ cũ
+6574,-18461,xa_cu,9.6,10.0,8.7,9.1,theo loài
+6815,-18548,phuong,9,9,7.4,9.6,theo loài
+7240,-18704,phuong,10.8,10.8,6.7,11.0,theo loài
+7760,-18893,phuong,9.9,9.9,6.3,11.0,theo loài
+7887,-18940,sau,12.5,13.1,7,8.7,theo loài
+8109,-19021,sau,11.3,11.8,9.4,9.8,theo loài
+8867,-19298,phuong,10.2,10.2,5.4,11.6,theo loài
+9182,-19413,phuong,9.7,9.7,6.5,10.6,theo loài
+10162,-19771,sau,7.2,7.5,6.5,6.8,theo loài
+10790,-20000,sau,8.5,8.9,7.1,7.4,theo loài
+11345,-20203,bang,10.6,11.8,6,10.2,theo loài
+11541,-20212,phuong,7.9,7.9,5.5,8.2,theo loài
+11949,-20356,bang,13.8,15.4,9.6,14.9,theo loài
+12686,-20693,xa_cu,11.9,12.4,8.2,10.3,theo loài
+13576,-21054,sau,11.3,11.8,5.9,7.8,theo loài
+13758,-21129,sau,9.8,10.2,7.2,7.5,theo loài
+13981,-21220,sau,11.6,12.1,7.5,9.2,theo loài
+14609,-21523,xa_cu,10.5,11.0,9.7,10.1,theo loài
+14927,-21679,sau,9,9.4,6,6.6,theo loài
+15255,-21817,sau,9.4,9.8,6.2,7.5,theo loài
+15980,-22197,bang,11.5,12.8,6.6,12.4,theo loài
+16192,-22301,sau,10.4,10.9,7.8,8.2,theo loài
+16676,-22539,sau,10.9,11.4,5.7,8.7,theo loài
+16905,-22652,sau,8.9,9.3,6.1,7.0,theo loài
+17789,-23086,phuong,9.4,9.4,6.7,10.8,theo loài
+18896,-23624,sau,9.7,10.1,7.7,8.0,theo loài
+19092,-23671,sau,8.7,9.1,5.1,6.1,theo loài
+3260.8,-17135.4,bang,9.6,10.7,5.5,9.3,theo loài
+3127,-17129,sau,8.2,8.6,5.7,6.3,theo loài
+4050,-17739,sau,8.3,8.7,5.9,6.2,theo loài
+4351,-17933,sau,10.2,10.7,5.4,7.2,theo loài
+4829,-18155,bang,8.5,9.5,4.7,8.3,theo loài
+5252,-18335,sau,7.8,8.2,6.7,7.0,theo loài
+5529,-18492,bang,9.6,10.7,6.9,10.2,theo loài
+5950,-18614,sau,12.6,13.2,7.2,9.9,theo loài
+6156,-18689,sau,10.3,10.8,6.4,7.4,theo loài
+6378,-18770,sau,10,10.4,7.6,7.9,theo loài
+6577,-18843,bang,9,10.0,6.9,9.7,theo loài
+7044.6,-19030.6,sau,11,11.5,5.7,8.8,theo loài
+7428,-19157,phuong,9.4,9.4,6.5,9.5,theo loài
+8300,-19472,sau,10.7,11.2,8.6,9.0,theo loài
+8929,-19702,sau,8.8,9.2,7.9,8.3,theo loài
+8759,-19640,sau,9.9,10.3,5.7,7.8,theo loài
+9613,-19952,sau,8.9,9.3,6.1,7.1,theo loài
+9787,-20016,sau,10.1,10.6,6.9,7.7,theo loài
+10150,-20148,xa_cu,12.5,13.1,9.5,10.1,theo loài
+10297,-20202,bang_lang,9.1,9.1,5,5.9,theo loài
+11703,-20715,loc_vung,10.2,12.3,5.8,8.5,theo loài
+11927,-20797,xa_cu,12.1,12.6,7.9,10.4,theo loài
+13186,-21282,sau,10.7,11.2,8.4,8.8,theo loài
+14031,-21637,bang,11.5,12.8,5.3,11.8,theo loài
+14133,-21688,bang,10.3,11.5,6.7,10.6,theo loài
+15458,-22339,sau,11.4,11.9,8,8.4,theo loài
+16182,-22695,sau,8.6,9.0,7.6,7.9,theo loài
+16306,-22756,sau,11,11.5,5.4,8.4,theo loài
+16401,-22803,sau,9.8,10.2,5,7.7,theo loài
+16924,-23060,sau,7.4,7.7,6.2,6.5,theo loài
+17666,-23425,sau,8.8,9.2,6.9,7.2,theo loài
+18069,-23622,sau,9.9,10.3,5.5,7.2,theo loài
+18690,-23921,sau,9.6,10.0,6.3,7.1,theo loài
+18976,-24012,sau,10.4,10.9,7.8,8.2,theo loài
+19293,-24152,long_nao,10.6,11.0,9.1,9.4,theo loài
+20378,-24411,sau,11.1,11.6,5.2,8.6,theo loài
+20556,-24514,bang,10.5,11.7,6.9,10.3,theo loài
+20982,-24841,bang,12.1,13.5,7,12.6,theo loài
+21086,-24911,bang,11,12.3,7.4,12.0,theo loài
+21912,-25147,loc_vung,8,9.6,6,7.2,theo loài
+22258,-25295,nhan,8.9,9.8,6.7,8.0,theo loài
+22351,-25295,bang_lang,10.1,10.1,6.6,6.6,theo loài
+22744,-25504,sau,9.3,9.7,7.6,7.9,theo loài
+23053,-25637,xa_cu,12.1,12.6,7.3,10.6,theo loài
+23352,-25751,cay_non,5.4,5.4,4.4,4.4,giữ cỡ cũ
+23618.6,-25830.2,sau,10.2,10.7,6,8.0,theo loài
+24408,-26113,xa_cu,12.2,12.7,9,10.6,theo loài
+24501,-26141,sau,12.7,13.3,7.4,9.5,theo loài
+24983,-26287,sau,11,11.5,7.3,8.0,theo loài
+25680,-26494,cay_non,6.2,6.2,5.1,5.1,giữ cỡ cũ
+26879,-26735,nhan,11.4,12.5,7,9.6,theo loài
+27182,-26781,xa_cu,12.8,13.4,6.5,10.1,theo loài
+27489,-26827,sau,9.3,9.7,6.3,6.7,theo loài
+27732,-26829,bang,9.9,11.0,6.2,10.6,theo loài
+28027,-26830,sau,11.1,11.6,7.4,8.3,theo loài
+30031,-26729,sau,12.6,13.2,7.1,10.1,theo loài
+30525,-26686,phuong,10.4,10.4,6.3,10.7,theo loài
+31193,-26594,xoai,10.6,10.6,8.3,8.4,theo loài
+31676,-26508,bang,12.3,13.7,9.2,12.1,theo loài
+33412,-26214,long_nao,13.9,14.4,7.9,11.6,theo loài
+33884,-26080,bang,11.5,12.8,7.1,12.2,theo loài
+34075,-26033,xa_cu,9.3,9.7,5.9,7.7,theo loài
+20039,-24630,muong,7.9,8.7,4.7,7.6,theo loài
+20268,-24761,phuong,10.4,10.4,5.9,11.7,theo loài
+20426,-24852,phuong,9.2,9.2,5.7,9.5,theo loài
+21033,-25246,sau,7.1,7.4,5.8,6.1,theo loài
+21698,-25445,bang,9.7,10.8,8.5,10.0,theo loài
+22024,-25585,bang_lang,8.9,8.9,4.3,6.0,theo loài
+22968,-25990,sau,10.7,11.2,5.9,8.3,theo loài
+23710,-26255,xoai,10,10,6.1,7.9,theo loài
+23978,-26348,phuong,8.6,8.6,7.7,9.4,theo loài
+24472,-26506,bang,10.1,11.3,5.9,10.2,theo loài
+24887,-26632,bang,8.8,9.8,7.3,9.7,theo loài
+25113,-26700,sao_den,10.3,10.5,6.1,6.2,theo loài
+25301,-26758,sau,10.6,11.1,9.7,10.1,theo loài
+25486,-26816,bang_lang,9.4,9.4,6.3,6.6,theo loài
+25962,-26931,sao_den,9.1,9.2,4.8,4.9,theo loài
+26154,-26974,nhan,7.7,8.5,4.8,5.9,theo loài
+26451,-27041,muong,8.5,9.4,5.6,7.8,theo loài
+26785,-27094,sau,7.4,7.7,4.9,5.1,theo loài
+27907,-27202,muong,6.2,6.8,4.7,5.2,theo loài
+28222,-27204,sau,7.6,7.9,5.5,5.7,theo loài
+28546,-27200,loc_vung,6.5,7.8,6,7.2,theo loài
+28950,-27178,hoa_sua,6.5,7.3,3.4,4.0,theo loài
+29138,-27168,bang,6.6,7.4,3.9,5.7,theo loài
+29382,-27155,bang,6.8,7.6,4.7,6.4,theo loài
+29883,-27120,long_nao,6.8,7.0,5.2,5.4,theo loài
+30048,-27106,nhan,6.8,7.5,3.2,5.1,theo loài
+30244,-27089,sau,6.4,6.7,4.3,4.5,theo loài
+30962,-27017,nhan,5.4,5.9,3.2,3.5,theo loài
+31159,-26984,long_nao,6.3,6.5,5.1,5.3,theo loài
+31314,-26959,bang,6.7,7.5,3.7,5.7,theo loài
+31471,-26933,bang,6.2,6.9,3.7,5.4,theo loài
+32073,-26756,nhan,15.4,16.9,10.2,12.3,theo loài
+32327,-26667,hoa_sua,12.7,14.2,8.8,9.9,theo loài
+32774,-26728,bang,11.5,12.8,6.4,11.1,theo loài
+33314,-26637,bang,11.1,12.4,6.9,10.6,theo loài
+33781,-26475,bang,9.6,10.7,6.7,9.4,theo loài
+34142,-26386,bang_lang,12.4,12.4,8.2,8.8,theo loài
+17472,-11278,sau,9.6,10.0,4.8,6.6,theo loài
+17770,-11842,sau,9.7,10.1,6.7,7.2,theo loài
+18056,-12548,nhan,8,8.8,6,6.6,theo loài
+18188,-13222,sau,9.2,9.6,7.1,7.4,theo loài
+18209,-13359,sau,9,9.4,5,6.4,theo loài
+18284,-13841,sau,8.6,9.0,5.4,6.4,theo loài
+18327,-14117,long_nao,6.6,6.8,4.3,4.4,theo loài
+18491,-15168,nhan,9.6,10.5,7.5,8.7,theo loài
+18652,-16198,sao_den,16.1,16.4,9,9.1,theo loài
+18702,-16521,bang,10.1,11.3,6.5,9.7,theo loài
+18816,-17251,bang,10.2,11.4,6,11.0,theo loài
+18869,-17686,sau,12.6,13.2,8.5,8.9,theo loài
+18960,-18214,nhan,10.1,11.1,7,8.9,theo loài
+19066,-18754,nhan,10.9,12.0,5.6,9.2,theo loài
+19178,-19326,nhan,9.1,10.0,6.4,7.3,theo loài
+19296,-19929,sau,9.6,10.0,8.3,8.7,theo loài
+19468,-20802,nhan,9.2,10.1,5.9,8.3,theo loài
+19525,-21083,sau,9.8,10.2,6.7,7.3,theo loài
+19622,-21438,sau,11.5,12.0,9.6,10.0,theo loài
+19724,-21861,nhan,9.8,10.8,7,8.3,theo loài
+19798,-22399,sau,10.7,11.2,6,8.0,theo loài
+19809,-22500,xoai,10.2,10.2,5.7,8.3,theo loài
+19797,-23004,sau,10.3,10.8,6.7,7.6,theo loài
+17125,-11449,xoai,8.5,8.5,7.9,7.9,theo loài
+17679,-12609,phuong,10.1,10.1,6.3,10.8,theo loài
+17914,-13923,phuong,10.6,10.6,5.9,11.2,theo loài
+18025,-14650,bang,9,10.0,5.1,8.7,theo loài
+18088,-15071,phuong,11,11,6.8,11.2,theo loài
+18126,-15324,phuong,11,11,7.2,11.5,theo loài
+18206,-15861,phuong,12.6,12.6,6.7,13.8,theo loài
+18329,-16667,sau,9.3,9.7,6.8,7.4,theo loài
+18382,-17009,xoai,9.1,9.1,6.5,6.7,theo loài
+18445,-17422,sau,10,10.4,6.5,7.3,theo loài
+18468,-17633,phuong,10.2,10.2,7.4,10.9,theo loài
+18527,-18048,phuong,11.8,11.8,8.9,12.4,theo loài
+18616,-18498,xoai,8.1,8.1,7,7,theo loài
+18566,-18251,xoai,8.6,8.6,4.7,6.1,theo loài
+18743,-19114,xoai,8.7,8.7,6,6.2,theo loài
+18818,-19477,xoai,7.1,7.1,5.8,5.8,theo loài
+18958,-20164,xoai,7.7,7.7,5.9,5.9,theo loài
+19039,-20565,cay_non,7.9,7.9,4.4,4.4,giữ cỡ cũ
+19336,-21785,xoai,10.2,10.2,6.4,8.3,theo loài
+19450,-22669,phuong,9.4,9.4,7.2,10.5,theo loài
+19420,-23164,phuong,11.8,11.8,8.9,13.4,theo loài
 -18764,-6231,cay_non,4.5,4.5,3,3,giữ cỡ cũ
 -14618,-6377,sau,8.2,8.6,8.5,8.9,theo loài
 -13750,-6395,bang,6.6,7.4,5.3,6.1,theo loài
@@ -2719,66 +2895,67 @@
 -89251,713,sau,,11.1,,11.4,"tự rải, theo cây cùng phố"
 -89198,392,sau,,10.7,,11.0,"tự rải, theo cây cùng phố"
 -88334,932,sau,,11.9,,12.2,"tự rải, theo cây cùng phố"
--88184,290,bang_lang_hoa,,9.1,,9.2,"tự rải, theo cây cùng phố"
+-88141,293,bang_lang_hoa,,10.6,,10.7,"tự rải, theo cây cùng phố"
 -87988,697,sau,,10.0,,10.3,"tự rải, theo cây cùng phố"
--87848,313,sau,,11.4,,8.1,"tự rải, theo cây cùng phố"
--87525,336,sau,,9.5,,9.7,"tự rải, theo cây cùng phố"
+-87805,316,bang_lang_hoa,,10.0,,10.1,"tự rải, theo cây cùng phố"
+-87482,339,sau,,9.0,,9.3,"tự rải, theo cây cùng phố"
 -87252,749,sau,,12.3,,8.7,"tự rải, theo cây cùng phố"
--87118,364,sau,,10.8,,11.1,"tự rải, theo cây cùng phố"
--86799,387,sau,,9.0,,9.2,"tự rải, theo cây cùng phố"
--86521,801,sau,,9.4,,9.6,"tự rải, theo cây cùng phố"
--86484,409,sau,,8.5,,8.7,"tự rải, theo cây cùng phố"
--86128,829,sau,,10.8,,7.7,"tự rải, theo cây cùng phố"
--86115,435,sau,,12.1,,8.6,"tự rải, theo cây cùng phố"
--85784,458,sau,,12.6,,8.9,"tự rải, theo cây cùng phố"
--85777,853,sau,,8.1,,8.3,"tự rải, theo cây cùng phố"
--85471,480,sau,,10.1,,10.3,"tự rải, theo cây cùng phố"
+-87075,367,sau,,10.3,,10.6,"tự rải, theo cây cùng phố"
+-86757,390,sau,,11.2,,11.5,"tự rải, theo cây cùng phố"
+-86521,801,sau,,8.9,,9.2,"tự rải, theo cây cùng phố"
+-86441,412,sau,,9.9,,10.2,"tự rải, theo cây cùng phố"
+-86128,829,bang_lang_hoa,,9.5,,9.6,"tự rải, theo cây cùng phố"
+-86072,438,sau,,10.7,,11.1,"tự rải, theo cây cùng phố"
+-85777,853,sau,,10.2,,7.2,"tự rải, theo cây cùng phố"
+-85742,461,sau,,8.9,,9.2,"tự rải, theo cây cùng phố"
+-85428,483,sau,,9.1,,9.4,"tự rải, theo cây cùng phố"
 -85398,880,phuong,,8.9,,9.0,"tự rải, theo cây cùng phố"
--85159,501,sau,,12.3,,8.7,"tự rải, theo cây cùng phố"
--65173,-28451,sau,,8.3,,6.4,"tự rải, theo cây cùng phố"
--65141,-28723,sau,,8.7,,6.7,"tự rải, theo cây cùng phố"
--65031,-26839,sau,,8.9,,6.8,"tự rải, theo cây cùng phố"
--65030,-28078,sau,,8.8,,6.8,"tự rải, theo cây cùng phố"
--65024,-26484,sau,,8.5,,6.5,"tự rải, theo cây cùng phố"
--65022,-27162,sau,,8.5,,6.5,"tự rải, theo cây cùng phố"
--65019,-26114,sau,,8.6,,6.5,"tự rải, theo cây cùng phố"
--65013,-27474,sau,,8.3,,6.2,"tự rải, theo cây cùng phố"
--65002,-27874,sau,,8.6,,6.5,"tự rải, theo cây cùng phố"
--64977,-28597,sau,,7.6,,5.7,"tự rải, theo cây cùng phố"
--64959,-29094,sau,,8.7,,6.6,"tự rải, theo cây cùng phố"
--64957,-29430,sau,,7.9,,6.0,"tự rải, theo cây cùng phố"
--64953,-29788,sau,,8.2,,6.2,"tự rải, theo cây cùng phố"
--64948,-30182,sau,,7.2,,5.4,"tự rải, theo cây cùng phố"
--64944,-30587,sau,,8.3,,6.2,"tự rải, theo cây cùng phố"
--64940,-30922,sau,,9.4,,7.3,"tự rải, theo cây cùng phố"
--64936,-31319,sau,,7.7,,6.0,"tự rải, theo cây cùng phố"
--64931,-31726,sau,,6.9,,5.4,"tự rải, theo cây cùng phố"
--64927,-32115,sau,,7.5,,5.6,"tự rải, theo cây cùng phố"
--64923,-32441,sau,,9.2,,7.1,"tự rải, theo cây cùng phố"
--64916,-32851,sau,,9.9,,7.7,"tự rải, theo cây cùng phố"
--64435,-27097,sau,,7.7,,5.9,"tự rải, theo cây cùng phố"
--64425,-27440,sau,,8.4,,6.5,"tự rải, theo cây cùng phố"
--64415,-27801,sau,,7.9,,5.9,"tự rải, theo cây cùng phố"
--64406,-28146,sau,,7.7,,5.8,"tự rải, theo cây cùng phố"
--64391,-28525,sau,,7.5,,5.7,"tự rải, theo cây cùng phố"
--64375,-28897,sau,,7.3,,5.5,"tự rải, theo cây cùng phố"
--64371,-29281,sau,,8.0,,6.1,"tự rải, theo cây cùng phố"
--64367,-29631,sau,,8.0,,6.1,"tự rải, theo cây cùng phố"
--64363,-29969,sau,,8.8,,6.7,"tự rải, theo cây cùng phố"
--64359,-30323,sau,,7.9,,6.0,"tự rải, theo cây cùng phố"
--64355,-30653,sau,,8.6,,6.5,"tự rải, theo cây cùng phố"
--64351,-31024,sau,,8.0,,6.0,"tự rải, theo cây cùng phố"
--64347,-31373,sau,,8.5,,6.3,"tự rải, theo cây cùng phố"
--64343,-31764,sau,,8.3,,6.2,"tự rải, theo cây cùng phố"
--64339,-32098,sau,,8.1,,6.1,"tự rải, theo cây cùng phố"
--64335,-32415,sau,,7.0,,5.5,"tự rải, theo cây cùng phố"
--64331,-32736,sau,,9.5,,7.4,"tự rải, theo cây cùng phố"
--64323,-33103,sau,,10.1,,7.9,"tự rải, theo cây cùng phố"
+-85116,504,sau,,10.1,,7.1,"tự rải, theo cây cùng phố"
+-65236,-28451,sau,,8.6,,6.5,"tự rải, theo cây cùng phố"
+-65045,-29094,sau,,8.8,,6.6,"tự rải, theo cây cùng phố"
+-65037,-28723,sau,,7.7,,5.9,"tự rải, theo cây cùng phố"
+-65031,-26839,sau,,9.2,,7.0,"tự rải, theo cây cùng phố"
+-65030,-28078,sau,,7.8,,5.9,"tự rải, theo cây cùng phố"
+-65024,-26484,sau,,8.0,,6.0,"tự rải, theo cây cùng phố"
+-65022,-27162,sau,,7.8,,5.9,"tự rải, theo cây cùng phố"
+-65019,-26114,sau,,7.9,,5.9,"tự rải, theo cây cùng phố"
+-65013,-27474,sau,,7.4,,5.7,"tự rải, theo cây cùng phố"
+-65002,-27874,sau,,7.4,,5.7,"tự rải, theo cây cùng phố"
+-64979,-28536,sau,,7.5,,5.8,"tự rải, theo cây cùng phố"
+-64958,-29323,sau,,8.8,,6.7,"tự rải, theo cây cùng phố"
+-64954,-29666,sau,,8.5,,6.5,"tự rải, theo cây cùng phố"
+-64951,-29990,sau,,7.6,,5.8,"tự rải, theo cây cùng phố"
+-64947,-30327,sau,,7.3,,5.7,"tự rải, theo cây cùng phố"
+-64943,-30651,sau,,8.8,,6.8,"tự rải, theo cây cùng phố"
+-64939,-31034,sau,,8.3,,6.4,"tự rải, theo cây cùng phố"
+-64935,-31380,sau,,7.4,,5.8,"tự rải, theo cây cùng phố"
+-64931,-31748,sau,,9.5,,7.4,"tự rải, theo cây cùng phố"
+-64927,-32067,sau,,9.3,,7.2,"tự rải, theo cây cùng phố"
+-64923,-32430,sau,,10.0,,7.8,"tự rải, theo cây cùng phố"
+-64918,-32794,sau,,8.9,,6.8,"tự rải, theo cây cùng phố"
+-64435,-27097,sau,,7.0,,5.3,"tự rải, theo cây cùng phố"
+-64425,-27440,sau,,7.7,,5.9,"tự rải, theo cây cùng phố"
+-64415,-27801,sau,,7.8,,6.0,"tự rải, theo cây cùng phố"
+-64406,-28146,sau,,8.0,,6.0,"tự rải, theo cây cùng phố"
+-64391,-28525,sau,,7.4,,5.8,"tự rải, theo cây cùng phố"
+-64375,-28897,sau,,8.5,,6.3,"tự rải, theo cây cùng phố"
+-64371,-29281,sau,,9.4,,7.1,"tự rải, theo cây cùng phố"
+-64367,-29631,sau,,7.8,,6.1,"tự rải, theo cây cùng phố"
+-64363,-29969,sau,,8.9,,6.9,"tự rải, theo cây cùng phố"
+-64359,-30323,sau,,7.5,,5.9,"tự rải, theo cây cùng phố"
+-64355,-30653,sau,,8.2,,6.4,"tự rải, theo cây cùng phố"
+-64351,-31024,sau,,7.2,,5.7,"tự rải, theo cây cùng phố"
+-64347,-31373,sau,,9.0,,7.0,"tự rải, theo cây cùng phố"
+-64343,-31764,sau,,7.7,,6.0,"tự rải, theo cây cùng phố"
+-64339,-32098,sau,,10.1,,7.8,"tự rải, theo cây cùng phố"
+-64335,-32415,sau,,6.8,,5.3,"tự rải, theo cây cùng phố"
+-64331,-32736,sau,,8.6,,6.5,"tự rải, theo cây cùng phố"
+-64323,-33103,sau,,9.1,,7.0,"tự rải, theo cây cùng phố"
 -63285,-10006,long_nao,,7.7,,5.5,"tự rải, theo cây cùng phố"
 -62372,1811,phuong,,11.0,,12.2,"tự rải, theo cây cùng phố"
--56729,-47670,xa_cu,,10.2,,8.6,"tự rải, theo cây cùng phố"
+-56878,-47459,sau,,13.0,,9.6,"tự rải, theo cây cùng phố"
 -56636,-47103,sau,,13.7,,10.0,"tự rải, theo cây cùng phố"
--56630,-47991,sau,,14.9,,10.8,"tự rải, theo cây cùng phố"
+-56626,-48065,bang_lang,,12.3,,10.0,"tự rải, theo cây cùng phố"
 -56470,-46608,sau,,14.9,,10.8,"tự rải, theo cây cùng phố"
 -56405,-47197,xa_cu,,9.6,,8.0,"tự rải, theo cây cùng phố"
 -56307,-46897,sau,,14.3,,10.5,"tự rải, theo cây cùng phố"
@@ -2787,9 +2964,9 @@
 -56187,-47913,sau,,16.2,,11.7,"tự rải, theo cây cùng phố"
 -56083,-47597,sau,,16.2,,11.7,"tự rải, theo cây cùng phố"
 -56070,-45683,xa_cu,,9.0,,7.6,"tự rải, theo cây cùng phố"
--55985,-47296,xa_cu,,10.6,,8.9,"tự rải, theo cây cùng phố"
+-55985,-47296,sau,,15.5,,11.2,"tự rải, theo cây cùng phố"
 -55873,-46955,sau,,14.4,,10.5,"tự rải, theo cây cùng phố"
--55757,-46641,xa_cu,,11.2,,9.4,"tự rải, theo cây cùng phố"
+-55757,-46641,sau,,16.3,,11.8,"tự rải, theo cây cùng phố"
 -55648,-46344,sau,,15.0,,10.9,"tự rải, theo cây cùng phố"
 -55533,-46030,xa_cu,,9.4,,7.9,"tự rải, theo cây cùng phố"
 -55357,-45829,sau,,12.1,,8.9,"tự rải, theo cây cùng phố"
@@ -2822,9 +2999,8 @@
 -33281,-38313,sau,,5.7,,5.5,"tự rải, theo cây cùng phố"
 -32967,-38088,sau,,6.5,,6.2,"tự rải, theo cây cùng phố"
 -32879,-38337,sau,,5.4,,5.2,"tự rải, theo cây cùng phố"
--26154,26901,bang_lang_hoa,,11.6,,8.1,"tự rải, theo cây cùng phố"
--25797,26922,bang,,6.8,,6.3,"tự rải, theo cây cùng phố"
--25391,26921,bang_lang_hoa,,11.6,,8.1,"tự rải, theo cây cùng phố"
+-26009,26918,sau,,6.2,,3.9,"tự rải, theo cây cùng phố"
+-25598,26927,bang,,9.0,,8.4,"tự rải, theo cây cùng phố"
 -24036,-6300,sau,,9.5,,7.3,"tự rải, theo cây cùng phố"
 -23833,-6022,sau,,13.4,,14.5,"tự rải, theo cây cùng phố"
 -23023,-6555,sau,,8.6,,6.5,"tự rải, theo cây cùng phố"
@@ -2838,37 +3014,44 @@
 -20123,-6142,sau,,9.5,,7.8,"tự rải, theo cây cùng phố"
 -19770,-6482,long_nao,,11.1,,9.2,"tự rải, theo cây cùng phố"
 -19733,-6171,sau,,9.4,,10.1,"tự rải, theo cây cùng phố"
--15400,-6350,bang,,8.7,,8.2,"tự rải, theo cây cùng phố"
--14185,-6653,sau,,13.8,,11.5,"tự rải, theo cây cùng phố"
--14123,-6378,sau,,12.4,,10.3,"tự rải, theo cây cùng phố"
+-15412,-6350,sau,,13.0,,10.0,"tự rải, theo cây cùng phố"
+-15086,-6357,sau,,13.9,,10.7,"tự rải, theo cây cùng phố"
+-14171,-6653,bang,,9.9,,9.3,"tự rải, theo cây cùng phố"
 -13067,-10886,bang,,15.0,,14.5,"tự rải, theo cây cùng phố"
--13059,-6665,sau,,14.2,,11.9,"tự rải, theo cây cùng phố"
--13013,-6390,sau,,10.3,,7.1,"tự rải, theo cây cùng phố"
--12693,-6671,sau,,9.7,,8.6,"tự rải, theo cây cùng phố"
+-13042,-6389,sau,,14.2,,11.9,"tự rải, theo cây cùng phố"
+-13033,-6665,sau,,9.7,,8.6,"tự rải, theo cây cùng phố"
+-12656,-6672,da_si,,11.2,,9.8,"tự rải, theo cây cùng phố"
 -10324,-6435,sau,,9.3,,8.2,"tự rải, theo cây cùng phố"
--10274,-6708,bang,,11.5,,11.1,"tự rải, theo cây cùng phố"
--9930,-6441,bang,,8.6,,7.6,"tự rải, theo cây cùng phố"
--9870,-6716,sau,,11.7,,10.0,"tự rải, theo cây cùng phố"
--9559,-6447,bang,,9.1,,7.9,"tự rải, theo cây cùng phố"
--9181,-6453,sau,,9.2,,8.1,"tự rải, theo cây cùng phố"
--8896,-6739,sau,,8.9,,7.9,"tự rải, theo cây cùng phố"
--8821,-6462,sau,,9.0,,8.0,"tự rải, theo cây cùng phố"
--8526,-6751,sau,,8.7,,7.7,"tự rải, theo cây cùng phố"
+-10260,-6708,nhan,,7.8,,6.0,"tự rải, theo cây cùng phố"
+-9949,-6714,nhan,,7.3,,5.6,"tự rải, theo cây cùng phố"
+-9930,-6441,nhan,,7.0,,5.4,"tự rải, theo cây cùng phố"
+-9579,-6725,nhan,,6.9,,5.4,"tự rải, theo cây cùng phố"
+-9559,-6447,nhan,,6.9,,5.3,"tự rải, theo cây cùng phố"
+-9181,-6453,nhan,,7.7,,6.0,"tự rải, theo cây cùng phố"
+-8821,-6462,nhan,,7.8,,6.0,"tự rải, theo cây cùng phố"
+-8717,-6746,nhan,,7.0,,5.4,"tự rải, theo cây cùng phố"
 -8418,-6471,sau,,10.3,,9.3,"tự rải, theo cây cùng phố"
--8116,-6763,sau,,10.0,,9.0,"tự rải, theo cây cùng phố"
--8008,-6483,sau,,9.9,,7.7,"tự rải, theo cây cùng phố"
--7769,-6778,sau,,6.1,,4.7,"tự rải, theo cây cùng phố"
--6066,-6844,sau,,6.9,,5.4,"tự rải, theo cây cùng phố"
--5307,-6876,bang,,9.1,,8.3,"tự rải, theo cây cùng phố"
+-8389,-6755,bang,,8.6,,7.6,"tự rải, theo cây cùng phố"
+-8071,-6765,bang,,8.3,,7.3,"tự rải, theo cây cùng phố"
+-8008,-6483,bang,,8.5,,7.5,"tự rải, theo cây cùng phố"
+-7759,-6779,bang,,7.9,,7.0,"tự rải, theo cây cùng phố"
+-5987,-6848,sau,,5.8,,4.5,"tự rải, theo cây cùng phố"
+-5330,-6875,sau,,5.8,,4.5,"tự rải, theo cây cùng phố"
 -5211,779,sau,,10.5,,7.8,"tự rải, theo cây cùng phố"
--4593,-6905,bang,,7.5,,6.2,"tự rải, theo cây cùng phố"
--4461,-6623,sau,,11.3,,7.6,"tự rải, theo cây cùng phố"
--4240,-6919,bang,,8.9,,8.1,"tự rải, theo cây cùng phố"
+-4658,-6902,sau,,7.3,,5.0,"tự rải, theo cây cùng phố"
+-4456,-6623,sau,,6.1,,4.7,"tự rải, theo cây cùng phố"
+-4324,-6916,sau,,7.9,,5.2,"tự rải, theo cây cùng phố"
+-3629,-6935,sau,,7.7,,7.5,"tự rải, theo cây cùng phố"
 -3342,1700,sau,,9.3,,7.0,"tự rải, theo cây cùng phố"
 1753,34149,bang_lang_hoa,,5.3,,6.3,"tự rải, theo cây cùng phố"
 2067,34063,bang_lang_hoa,,5.4,,6.4,"tự rải, theo cây cùng phố"
-2228,-19270,bang_lang,,9.1,,6.2,"tự rải, theo cây cùng phố"
+2331,-19195,xa_cu,,12.6,,10.1,"tự rải, theo cây cùng phố"
 2352,34135,bang_lang_hoa,,5.0,,6.0,"tự rải, theo cây cùng phố"
-18385,-8920,muong,,9.7,,8.9,"tự rải, theo cây cùng phố"
-18516,-9346,muong,,7.4,,7.3,"tự rải, theo cây cùng phố"
-18624,-9429,muong,,9.3,,8.2,"tự rải, theo cây cùng phố"
+18262,-8998,muong,,7.1,,7.0,"tự rải, theo cây cùng phố"
+18619,-9432,muong,,7.3,,7.2,"tự rải, theo cây cùng phố"
+32047,-26084,long_nao,,6.5,,5.3,"tự rải, theo cây cùng phố"
+32479,-26076,long_nao,,6.4,,5.2,"tự rải, theo cây cùng phố"
+34750,-25850,bang,,11.9,,10.3,"tự rải, theo cây cùng phố"
+34999,-26168,bang,,11.5,,11.0,"tự rải, theo cây cùng phố"
+35111,-25735,xa_cu,,9.5,,7.5,"tự rải, theo cây cùng phố"
+35296,-26026,bang,,11.1,,10.6,"tự rải, theo cây cùng phố"
