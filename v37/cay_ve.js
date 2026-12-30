@@ -31,14 +31,60 @@ const LOAI = {
   cau_vua: { la: 'cau', vo: 5, r: .2, kieu: 'cau', dang: [{ tau: 14, cao: .7 }, { tau: 11, cao: .74 }, { tau: 16, cao: .66 }] },
   cau_bui: { la: 'cau', vo: 5, r: .05, kieu: 'bui_cau', dang: [{ tau: 7, goc: 5 }, { tau: 6, goc: 7 }, { tau: 7, goc: 3 }] },
 };
-LOAI.muong_hoa = { ...LOAI.muong, hoa: 'muong_hoa' }; LOAI.phuong_hoa = { ...LOAI.phuong, it: 1.4 };
+// TÁN MỚI (30/12/2026, dungTan) : thân trơn cao, cành cái vươn ngang, tán ghép từ nhiều chùm. Mỗi loài : t ô lá, co cỡ tấm lá (m), n số tấm, r bán kính thân ở cây 8 m
+// dáng : the chỗ chẻ, rx bán kính tán (m, ở cây 8 m), day chỗ thấp nhất của tán, nh số cành cái, c số chùm, rc cỡ chùm, hinh cau | du | tang ; lech tán ngả ra phố, ep tán phía nhà
+const T0 = { the: .46, rx: 3.1, day: .5, nh: 4, c: 24, rc: .95, hinh: 'cau', cong: .08, lech: .14, ep: .82 };
+const TAN = {
+  sau: { t: 't_sau', co: 1.14, n: 345, r: .114, dang: [{}, { the: .39, nh: 3, cong: .16, lech: .26, rx: 3.3 }, { the: .52, nh: 5, day: .55, rx: 2.9 }, { the: .36, nh: 2, rx: 3.2, cong: .12, c: 20 }, { the: .48, nh: 3, cong: .24, lech: .36, ep: .62, rx: 3.3 }, { the: .56, nh: 4, day: .60, rx: 2.5, c: 18 }] },
+  xoai: { t: 't_xoai', co: 1.14, n: 345, r: .122, ru: .3, dang: [{ the: .36, nh: 4, rx: 3.3, day: .41 }, { the: .42, nh: 3, rx: 3.1, cong: .14, day: .47 }, { the: .38, nh: 5, rx: 3.4, day: .43, lech: .24 }] },
+  nhan: { t: 't_nhan', co: 1.14, n: 345, r: .122, dang: [{ the: .36, nh: 4, rx: 3.4, day: .43, cong: .12 }, { the: .32, nh: 2, rx: 3.3, day: .45, c: 22 }, { the: .42, nh: 5, rx: 3.2, day: .47, lech: .24 }] },
+  bang: { t: 't_bang', co: 1.32, n: 312, r: .129, dang: [{ hinh: 'tang', tangs: 3, the: .42, rx: 3.9, nh: 5, c: 27 }, { hinh: 'tang', tangs: 2, the: .50, rx: 3.9, nh: 5, c: 22, cong: .18, lech: .28 }, { hinh: 'tang', tangs: 4, the: .39, rx: 3.7, nh: 5, c: 30 }, { the: .44, nh: 4, rx: 3.8, day: .53, c: 24, cong: .12, hinh: 'du' }] },
+  bang_lang: { t: 't_bang_lang', co: 1.01, n: 312, r: .084, dang: [{ the: .36, nh: 4, rx: 2.6, day: .45 }, { the: .44, nh: 3, rx: 2.7, day: .51, cong: .16, lech: .2 }, { the: .26, nh: 5, rx: 2.7, day: .43 }, { the: .50, nh: 4, rx: 2.8, day: .55 }] },
+  hoa_sua: { t: 't_hoa_sua', co: 1.14, n: 323, r: .122, dang: [{ hinh: 'tang', tangs: 3, the: .46, rx: 3, nh: 5, c: 24 }, { hinh: 'tang', tangs: 3, the: .42, rx: 3.1, nh: 4, c: 24, cong: .12 }, { the: .52, nh: 4, rx: 2.9, day: .57 }, { the: .40, nh: 3, rx: 3, day: .51, cong: .18, lech: .22 }] },
+  long_nao: { t: 't_long_nao', co: 1.10, n: 367, r: .129, dang: [{ the: .38, nh: 5, rx: 3.4, day: .47 }, { the: .46, nh: 4, rx: 3.3, day: .51 }, { the: .34, nh: 3, rx: 3.5, day: .47, cong: .14 }, { the: .42, nh: 5, rx: 3.3, day: .49, lech: .22 }] },
+  xa_cu: { t: 't_xa_cu', co: 0.97, n: 434, r: .152, bk: .55, dang: [{ the: .46, nh: 5, rx: 3.1, day: .55, c: 34, rc: .92 }, { the: .52, nh: 3, rx: 3.2, day: .59, c: 30, rc: .95, cong: .08, lech: .2 }, { the: .40, nh: 4, rx: 3.5, day: .53, c: 36, rc: .92 }] },
+  phuong: { t: 't_phuong', co: 1.23, n: 312, r: .122, hoa: 'phuong_hoa', it: .3, dang: [{ hinh: 'du', the: .42, nh: 4, rx: 4.8, day: .65, c: 26, rc: 1.2 }, { hinh: 'du', the: .36, nh: 3, rx: 4.7, day: .63, c: 25, rc: 1.2, cong: .22, lech: .26 }, { hinh: 'du', the: .48, nh: 5, rx: 4.6, day: .69, c: 26, rc: 1.15 }, { hinh: 'du', the: .39, nh: 3, rx: 4.8, day: .61, c: 26, rc: 1.2, cong: .28, lech: .34 }] },
+  muong: { t: 't_phuong', co: 1.14, n: 333, r: .099, dang: [{ the: .46, nh: 4, rx: 3.5, day: .55, c: 26, hinh: 'du' }, { the: .40, nh: 3, rx: 3.5, day: .51, cong: .18, c: 26 }, { the: .52, nh: 5, rx: 3.3, day: .59, c: 26 }] },
+  da_si: { t: 't_da_si', co: 1.10, n: 423, r: .228, bk: .6, re: 1, dang: [{ the: .30, nh: 5, rx: 4.3, day: .43, c: 34 }, { the: .36, nh: 4, rx: 4.4, day: .47, c: 34, cong: .2, lech: .2 }] },
+  loc_vung: { t: 't_da_si', co: 1.01, n: 312, r: .114, dang: [{ the: .38, nh: 3, rx: 3.1, day: .47, cong: .26 }, { the: .32, nh: 4, rx: 3.2, day: .45, cong: .16 }] },
+};
+for (const k in TAN) LOAI[k] = { ...LOAI[k], ...TAN[k], la: TAN[k].t, moi: 1 }; LOAI.sao_den.la = 't_sao_den'; LOAI.cay_non.la = 't_long_nao';
+LOAI.muong_hoa = { ...LOAI.muong, hoa: 'muong_hoa' }; LOAI.phuong_hoa = { ...LOAI.phuong, it: 1.6 };
 LOAI.bang_lang_hoa = { ...LOAI.bang_lang, hoa: 'bang_lang_hoa', cohoa: .75 };
 for (const k of ['sau', 'nhan', 'long_nao', 'bang_lang', 'hoa_sua']) LOAI[k].dang.push({ the: .4, nh: 4, nga: 34, dai: .26, tia: 1, cong: .14 });   // cây vừa tỉa : cành cụt, chùm lá ngắn quanh đầu cành
 export const LOAI_CAY = LOAI;
 
+// ---- khung cành và chùm lá của tán mới : que (ống), chum [tâm, bán kính, hướng ra ngoài]
+function dungTan(L, D, R, V, que) {
+  const H = T8, r0 = L.r, C = [], N = [], nut = (p, cha, goc) => N.push({ p, cha, w: 0, goc }) - 1, hc = H * D.the, dinhT = H * .94;
+  // thân : cong nhẹ, trơn tới chỗ chẻ
+  const c0 = R() * 6.3, cx = Math.cos(c0) * D.cong, cz = Math.sin(c0) * D.cong; let cu = -1; for (let i = 0; i <= 7; i++) { const t = i / 7, s = Math.sin(t * 3.1416) * hc * .22; cu = nut(V(cx * s + (R() - .5) * .04, -.08 + t * (hc + .08), cz * s + (R() - .5) * .04), cu, 1); }
+  const goc = cu, G = N[goc].p, bk = (x, z) => { const a = x / (Math.hypot(x, z) || 1); return D.rx * (a < 0 ? 1 - (1 - D.ep) * -a : 1 + D.lech * a) * (1 + .1 * Math.sin(Math.atan2(z, x) * 3 + c0)); };
+  // chùm : chọn dần chỗ xa các chùm đã có nhất
+  const y0 = H * D.day, y1 = dinhT - D.rc * .45, tang = D.hinh === 'tang', du = D.hinh === 'du';
+  const thu = k => { const t = R() * 6.283, q = Math.sqrt(R()); let y, m;
+    if (tang) { const j = k % D.tangs, u = j / Math.max(1, D.tangs - 1); y = y0 + H * .03 + (y1 - y0 - H * .03) * u; m = (1 - .6 * u ** 1.3) * (.3 + .7 * q); y += (R() - .5) * .3 - m * .15; }
+    else if (du) { m = q; y = y1 - (y1 - y0) * (.12 + .88 * m * m) * (.75 + R() * .4); }
+    else { const u = R(); y = y0 + (y1 - y0) * u; m = Math.sqrt(Math.max(.04, 1 - Math.pow(Math.abs(u - .36) / .68, 2.2))) * (.4 + .6 * q); }
+    const x = Math.cos(t), z = Math.sin(t), b = (bk(x, z) - D.rc * .55) * m; return V(G.x + x * b, Math.max(y, y0 - .1), G.z + z * b); };
+  for (let k = 0; k < D.c; k++) { let tot = null, xa = -1; for (let j = 0; j < 14; j++) { const p = thu(k), d = C.reduce((a, c) => Math.min(a, Math.hypot(c[0].x - p.x, (c[0].y - p.y) * 1.25, c[0].z - p.z)), 9); if (d > xa) { xa = d; tot = p; } } C.push([tot, D.rc * (.82 + R() * .36)]); }
+  // cành cái : từ quanh chỗ chẻ vươn tới khoảng giữa tán
+  const noi = (a, b, n, len) => { const A = N[a].p, d = A.distanceTo(b); let t = a; for (let i = 1; i <= n; i++) { const u = i / n, p = A.clone().lerp(b, u); p.y += Math.sin(u * 3.1416) * d * len; if (i < n) p.add(V((R() - .5) * d * .1, (R() - .5) * d * .05, (R() - .5) * d * .1)); t = nut(p, t); } return t; };
+  if (tang || D.day > .5 && !du) { const b = V(G.x + cx * .4, y1 - .5, G.z + cz * .4); noi(goc, b, 5, 0); }
+  const t0 = R() * 6.3; for (let j = 0; j < D.nh; j++) { const t = t0 + (j + R() * .4) / D.nh * 6.283, x = Math.cos(t), z = Math.sin(t), m = bk(x, z) * (du ? .5 : .46) * (.85 + R() * .3), g = goc - (j % 3 === 2 ? 1 : 0); noi(g, V(G.x + x * m, tang ? hc + H * .1 : hc + (y1 - hc) * (du ? .52 : .3 + R() * .35), G.z + z * m), 4, du ? .1 : .07); }
+  // cành nhánh : mỗi chùm nối vào nút gần nhất (ưu tiên nút thấp hơn chùm, xa thân), chùm gần trước
+  const thuTu = C.map((c, i) => i).sort((a, b) => C[a][0].distanceTo(G) - C[b][0].distanceTo(G));
+  for (const i of thuTu) { const p = C[i][0]; let tot = goc, g = 1e9; for (let j = goc; j < N.length; j++) { const q = N[j].p, d = q.distanceTo(p) + Math.max(0, q.y - p.y + .1) * 1.6; if (d < g) { g = d; tot = j; } } const e = noi(tot, p.clone().add(V(0, -C[i][1] * .15, 0)), N[tot].p.distanceTo(p) > 1.2 ? 3 : 2, .08); C[i][2] = e; for (let k = 0; k < 2; k++) { const t = R() * 6.3; noi(e, p.clone().add(V(Math.cos(t) * C[i][1] * .6, C[i][1] * .2 * R(), Math.sin(t) * C[i][1] * .6)), 1, 0); } }
+  // cỡ cành theo số ngọn nuôi
+  const con = N.map(() => []); N.forEach((n, i) => n.cha >= 0 && con[n.cha].push(i)); for (let i = N.length - 1; i >= 0; i--) { if (!con[i].length) N[i].w = 1; if (N[i].cha >= 0) N[N[i].cha].w += N[i].w; }
+  const W = N[0].w, cb = i => N[i].goc ? r0 * (1 - .28 * i / goc) : Math.max(.011, r0 * .92 * Math.pow(N[i].w / W, L.bk || .52)), di = (i, P, a) => { let j = i, nhon = 0; for (;;) { P.push(N[j].p); const k = con[j].sort((a, b) => N[b].w - N[a].w); if (!k.length) break; for (const z of k.slice(1)) nhanhCho.push([j, z]); j = k[0]; const gap = N[j].cha > goc && N[N[j].cha].cha >= 0 && N[j].p.clone().sub(N[N[j].cha].p).normalize().dot(N[N[j].cha].p.clone().sub(N[N[N[j].cha].cha].p).normalize()) < .3; const het = N[i].goc && !N[j].goc; if (het || gap || P.length > 8 && !N[i].goc) { nhon = gap && !het; nhanhCho.push([N[j].cha, j]); break; } } que.push({ P, a, b: cb(j) * (nhon ? .3 : 1), goc: N[i].goc && i === 0 ? 1 : 0 }); };
+  const nhanhCho = []; di(0, [], r0); que[0].b = r0 * .72; while (nhanhCho.length) { const [a, b] = nhanhCho.pop(), P = [N[a].p]; di(b, P, cb(b)); }
+  return C;
+}
+
 // ---- dựng một dáng : trả về bốn mức [{ pos, uv, col, idx }]
 function dungMau(L, d, hat, O_) {
-  const R = hatR(hat), V = (x, y, z) => new THREE.Vector3(x, y, z), H = T8, r0 = L.r, D = { ...D0, ...d }, que = [], ngon = [], len1 = V(0, 1, 0);
+  const R = hatR(hat), V = (x, y, z) => new THREE.Vector3(x, y, z), H = T8, r0 = L.r, D = { ...(L.moi && !d.tia ? T0 : D0), ...d }, que = [], ngon = [], len1 = V(0, 1, 0);
   // đường cong : điểm đầu, hướng, dài ; keo > 0 vươn lên trời, < 0 rủ
   const cay = (p, h, l, a, b, k, keo, run) => { const P = [p.clone()]; h = h.clone().normalize(); for (let i = 0; i < k; i++) { h.add(V((R() - .5) * run, (R() - .5) * run * .5 + keo / k, (R() - .5) * run)).normalize(); P.push(P[i].clone().addScaledVector(h, l / k)); } que.push({ P, a, b }); return { P, h, b }; };
   const ngang = (t, nghieng) => V(Math.cos(t) * Math.sin(nghieng), Math.cos(nghieng), Math.sin(t) * Math.sin(nghieng));
@@ -48,9 +94,10 @@ function dungMau(L, d, hat, O_) {
     if (D.tia && cap === 1) { const e = c.P[c.P.length - 1]; for (let i = 0; i < 5; i++) ngon.push([e.clone().lerp(c.P[1], R() * .6), ngang(R() * 6.3, .2 + R() * 1.1)]); return; }
     const m = cap >= 2 ? 0 : cap ? 3 : 4; if (cap >= 1) for (let i = 1; i < c.P.length; i++) for (let j = 0; j < (cap > 1 ? 2 : 1); j++) ngon.push([c.P[i], c.h.clone().multiplyScalar(.6).add(ngang(R() * 6.3, .3 + R() * 1.3).multiplyScalar(.9)).normalize()]);
     for (let i = 0; i < m; i++) { const q = cap ? 1 + Math.floor(R() * 2) + (i ? 0 : 0) : 1 + i, u = c.P[Math.min(q + (cap ? 1 : 1), c.P.length - 1)], t = R() * 6.283, e = c.h.clone().addScaledVector(V(Math.cos(t), .1 + R() * .3, Math.sin(t)), D.vong === 1 ? .95 : .7).normalize(); nhanh(u, e, l * (.52 + R() * .2) * eoNha(e), r * .5, cap + 1); } };
-  let hoa = [], tau = [];
+  let tau = [], chum = null;
   if (L.kieu === 'cau') { const h = H * D.cao, c = cay(V(0, -.05, 0), V((R() - .5) * .08, 1, 0), h, r0 * 1.25, r0 * .62, 9, .02, .035), e = c.P[9]; que.push({ P: [e, e.clone().add(V(0, 1, 0))], a: r0 * .72, b: r0 * .4, xanh: 1 }); const g = e.clone().add(V(0, .85, 0)); for (let i = 0; i < D.tau; i++) tau.push([g, i * 2.4 + R() * .4, 1.15 - 1.5 * i / D.tau + (R() - .5) * .2, 2.6 + R() * .7]); }
   else if (L.kieu === 'bui_cau') for (let j = 0; j < D.goc; j++) { const t = j * 2.4 + R(), h = H * (.3 + R() * .32), c = cay(V(Math.cos(t) * .3, -.05, Math.sin(t) * .3), V(Math.cos(t) * .28, 1, Math.sin(t) * .28), h, r0 * 1.2, r0 * .7, 5, .05, .08), e = c.P[5]; for (let i = 0; i < D.tau; i++) tau.push([e, i * 2.4 + R() * .5, 1.25 - 1.15 * i / D.tau, 2.1 + R() * .8]); }
+  else if (L.moi && !D.tia) { chum = dungTan(L, D, R, V, que); const cT = chum.reduce((a, c) => a.add(c[0]), V(0, 0, 0)).divideScalar(chum.length); chum.forEach(([p, rc], ci) => { const ra = p.clone().sub(cT).setY(0).multiplyScalar(.28), sac = R(); for (let i = 0, m = Math.ceil(L.n / chum.length); i < m; i++) { const t = i * 2.4 + ci, u = 1 - (i + .5) / m * 1.45, k = Math.sqrt(Math.max(0, 1 - u * u)), h = V(Math.cos(t) * k, u, Math.sin(t) * k), q = p.clone().add(V(h.x * rc * .62, h.y * rc * .42, h.z * rc * .62)); ngon.push([q, h.clone().add(ra).add(V(0, .22, 0)).normalize(), u, sac]); } }); }
   else {
     const cot = D.kieu === 'cot', hc = H * (cot ? .97 : D.the), c = cay(V(0, -.08, 0), V((R() - .4) * D.cong * 2, 1, (R() - .5) * D.cong * 2), hc, r0, cot ? r0 * .15 : r0 * .72, cot ? 12 : 7, D.cong * .8, D.cong * .9 + .04), n = c.P.length - 1; que[0].goc = 1;
     if (cot) { const m = L.la === 'hoang_nam' ? 60 : 34; for (let i = 0; i < m; i++) { const u = D.the + (1 - D.the) * ((i + R()) / m), f = u * n, k = Math.min(n - 1, Math.floor(f)), p = c.P[k].clone().lerp(c.P[k + 1], f - k), v = (u - D.the) / (1 - D.the), rg = H * D.rong * (D.chop ? 1 - v * .93 : Math.sin(Math.PI * (.16 + .82 * v)) ** .7) * (.75 + R() * .5), t = i * 2.4 + R(), e = ngang(t, L.ru === 1 ? 1.7 : .95 + .4 * (1 - v)); const q = cay(p, e, rg * eoNha(e), r0 * .22 * (1.1 - v), r0 * .06, 3, L.ru === 1 ? -.5 : .35, .3); for (let j = 1; j < 4; j++) { ngon.push([q.P[j], q.h.clone().add(ngang(R() * 6.3, 1).multiplyScalar(.7)).normalize()]); if (R() < .6) ngon.push([q.P[j], ngang(R() * 6.3, .7 + R() * .6)]); } } }
@@ -64,20 +111,20 @@ function dungMau(L, d, hat, O_) {
   let y0 = 1e9, y1 = 0; const tr = V(0, 0, 0); for (const [p] of ngon) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); tr.add(p); } tr.divideScalar(ngon.length || 1); let rg = .5; for (const [p] of ngon) rg = Math.max(rg, Math.hypot(p.x - tr.x, p.z - tr.z));
   const tron = ngon.map(e => [R(), e]).sort((a, b) => a[0] - b[0]).map(e => e[1]), muc = [], u8 = (o, dem = 2.5) => { const x = o % 8 * 256 + dem, y = Math.floor(o / 8) * 256 + dem, w = 256 - 2 * dem; return [x / 2048, y / 2048, w / 2048]; };
   for (const [iv, [ty, to]] of [[1, 1], [.42, 1.42], [.16, 2.1], [.05, 3.1]].entries()) {
-    const Q = hatR(hat + 5 + iv), P = [], U = [], C = [], I = [], dinh = (p, u, v, k, m = 1) => { P.push(p.x * M, p.y * M, p.z * M); U.push(u, v); const g = Math.max(0, Math.min(1, k)); C.push(Math.pow(g, 2.2) * 255 * (m === 1 ? 1 : .78), Math.pow(g, 2.2) * 255, Math.pow(g, 2.2) * 255 * (m === 1 ? .97 : .6)); return P.length / 3 - 1; };
+    const Q = hatR(hat + 5 + iv), P = [], U = [], C = [], I = [], dinh = (p, u, v, k, m = 1, sac = .5) => { P.push(p.x * M, p.y * M, p.z * M); U.push(u, v); const g = Math.max(0, Math.min(1, k)); const g2 = Math.pow(g, 2.2) * 255; C.push(g2 * (m === 1 ? .92 + .08 * sac : .78), g2 * (m === 1 ? .84 + .08 * sac : 1), g2 * (m === 1 ? .97 - .1 * sac : .6)); return P.length / 3 - 1; };
     // thân cành : ống, vỏ cây lặp gương theo chiều dài
     const [vx, vy, vw] = u8(O_.vo[L.vo], 1);
-    que.forEach((e, qi) => { const beMin = [.012, .028, .055, .1][iv]; if (e.a < beMin) return; const m = [e.a > .09 ? 9 : e.a > .04 ? 6 : 4, e.a > .08 ? 6 : 4, 4, 3][iv], buoc = iv < 1 ? 1 : iv < 2 ? 2 : 99, S = e.P.filter((_, i) => i % buoc === 0 || i === e.P.length - 1); if (iv > 1 && !e.goc) S.splice(1, S.length - 2); const n = S.length - 1, K = [];
-      for (let i = 0; i <= n; i++) { const a = S[Math.max(0, i - 1)], b = S[Math.min(n, i + 1)], d = b.clone().sub(a).normalize(), X = V(d.y, -d.x, 0).normalize(), Y = d.clone().cross(X); let r = e.a + (e.b - e.a) * i / n; const goc = e.goc && i === 0; for (let j = 0; j <= m; j++) { const t = j / m * 6.2832, k = r * (goc ? 1.55 + .3 * Math.sin(t * 3 + hat) : 1) * (1 + .06 * Math.sin(t * 2 + i)), p = S[i].clone().addScaledVector(X, Math.cos(t) * k).addScaledVector(Y, Math.sin(t) * k); K.push(dinh(p, vx + vw * (j / m), vy + vw * (i & 1 ? .02 : .98), (.86 + .22 * Math.cos(t - 1)) * (e.goc ? 1 : .86) * (p.y > y0 + .5 ? .82 : 1), e.xanh ? 2 : 1)); } }
+    que.forEach((e, qi) => { const beMin = [.012, .028, .055, .1][iv]; if (e.a < beMin) return; const m = [e.a > .09 ? 9 : e.a > .04 ? 6 : 4, e.a > .08 ? 6 : 4, 4, 3][iv], buoc = iv < 1 ? 1 : iv < 2 ? 2 : 99, S = e.P.filter((_, i) => i % buoc === 0 || i === e.P.length - 1); if (iv > 1 && !e.goc) S.splice(1, S.length - 2); const n = S.length - 1, K = []; let Xt = null;
+      for (let i = 0; i <= n; i++) { const a = S[Math.max(0, i - 1)], b = S[Math.min(n, i + 1)], d = b.clone().sub(a).normalize(), X = Xt ? Xt.clone().addScaledVector(d, -Xt.dot(d)) : V(d.y, -d.x, 0); if (X.lengthSq() < 1e-4) X.set(0, d.z, -d.y); X.normalize(); Xt = X; const Y = d.clone().cross(X); let r = e.a + (e.b - e.a) * i / n; const goc = e.goc && i === 0; for (let j = 0; j <= m; j++) { const t = j / m * 6.2832, k = r * (goc ? 1.55 + .3 * Math.sin(t * 3 + hat) : 1) * (1 + .06 * Math.sin(t * 2 + i)), p = S[i].clone().addScaledVector(X, Math.cos(t) * k).addScaledVector(Y, Math.sin(t) * k); K.push(dinh(p, vx + vw * (j / m), vy + vw * (i & 1 ? .02 : .98), (.86 + .22 * Math.cos(t - 1)) * (e.goc ? 1 : .86) * (p.y > y0 + .5 ? .82 : 1), e.xanh ? 2 : 1)); } }
       for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j; I.push(K[a], K[a + 1], K[a + m + 2], K[a], K[a + m + 2], K[a + m + 1]); } });
     if (iv < 2 && L.kieu !== 'bui_cau') { const c0 = dinh(V(0, .05, 0), vx + vw * .5, vy + vw * .5, .5), K = []; for (let i = 0; i < 9; i++) { const t = i * .69813 + .2, r = (.36 + .1 * Math.sin(i * 2.7 + hat)) * (r0 > .1 ? 1.15 : .8); K.push(dinh(V(Math.cos(t) * r, .015, Math.sin(t) * r), vx + vw * (.5 + .45 * Math.cos(t)), vy + vw * (.5 + .45 * Math.sin(t)), .46)); } for (let i = 0; i < 9; i++) I.push(c0, K[(i + 1) % 9], K[i]); }   // đất quanh gốc
     if (L.re && iv < 2) for (let i = 0; i < 14; i++) { const t = Q() * 6.3, g = .5 + Q() * 1.1, x = Math.cos(t) * g, z = Math.sin(t) * g, h = 2 + Q() * 1.6, k = [dinh(V(x - .02, -.05, z), vx, vy, .7), dinh(V(x + .03, -.05, z + .02), vx + .02, vy, .8), dinh(V(x * .8 + .02, h, z * .8), vx + .02, vy + vw, .6), dinh(V(x * .8 - .02, h, z * .8), vx, vy + vw, .6)]; I.push(k[0], k[1], k[2], k[0], k[2], k[3]); }
     if (L.coc && iv < 2) { const [cx, cy, cw] = u8(O_.vo[3], 1); for (let i = 0; i < 3; i++) { const t = i * 2.1 + .4, a = V(Math.cos(t) * .62, 0, Math.sin(t) * .62), b = V(Math.cos(t) * -.05, 2.3, Math.sin(t) * -.05), w = .028; for (const [ex, ez] of [[1, 0], [0, 1]]) { const k = [[a, -1], [a, 1], [b, 1], [b, -1]].map(([p, s], j) => dinh(V(p.x + ex * s * w, p.y, p.z + ez * s * w), cx + (s > 0 ? .02 : 0), cy + (j > 1 ? cw : 0), .95)); I.push(k[0], k[1], k[2], k[0], k[2], k[3]); } } }
     // cành lá : tấm có gốc ở cành, ngọn hướng ra ngoài, gập giữa cho cong ; càng vào trong, càng thấp càng tối
-    const tamLa = (p, h, co, o, k, ru, lat) => { const [x, y, w] = u8(o); h = h.clone(); const A = h.clone().cross(V(Q() - .5, Q() - .5, Q() - .5)).normalize(), h2 = h.clone().add(V(0, -ru, 0)).normalize(), g = p.clone().addScaledVector(h, co * .5), n = g.clone().addScaledVector(h2, co * .5), b = co * .5, l = lat ? -1 : 1, q = (c, s, v, kk) => dinh(c.clone().addScaledVector(A, s * b), x + w * (s * l + 1) / 2, y + w * (1 - v), kk);
-      if (iv === 0) { const k0 = [q(p, -1, 0, k * .8), q(p, 1, 0, k * .8), q(g, 1, .5, k), q(g, -1, .5, k), q(n, 1, 1, k * 1.1), q(n, -1, 1, k * 1.1)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3], k0[3], k0[2], k0[4], k0[3], k0[4], k0[5]); } else { const k0 = [q(p, -1, 0, k * .84), q(p, 1, 0, k * .84), q(n, 1, 1, k * 1.08), q(n, -1, 1, k * 1.08)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3]); } };
+    const tamLa = (p, h, co, o, k, ru, lat, sac) => { const [x, y, w] = u8(o); h = h.clone(); const A = h.clone().cross(V(Q() - .5, Q() - .5, Q() - .5)).normalize(), h2 = h.clone().add(V(0, -ru, 0)).normalize(), g = p.clone().addScaledVector(h, co * .5), n = g.clone().addScaledVector(h2, co * .5), b = co * .5, l = lat ? -1 : 1, q = (c, s, v, kk) => dinh(c.clone().addScaledVector(A, s * b), x + w * (s * l + 1) / 2, y + w * (1 - v), kk, 1, sac);
+      if (iv === 0 && !chum) { const k0 = [q(p, -1, 0, k * .8), q(p, 1, 0, k * .8), q(g, 1, .5, k), q(g, -1, .5, k), q(n, 1, 1, k * 1.1), q(n, -1, 1, k * 1.1)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3], k0[3], k0[2], k0[4], k0[3], k0[4], k0[5]); } else { const k0 = [q(p, -1, 0, k * .84), q(p, 1, 0, k * .84), q(n, 1, 1, k * 1.08), q(n, -1, 1, k * 1.08)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3]); } };
     const N = Math.min(D.cut ? L.n : Math.round(L.n * ty), D.cut ? Math.round(ngon.length * 2) : 1e9), o = O_[L.la], sang = p => { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01); return .40 + .30 * cao ** 1.2 + .26 * ho * (.6 + .4 * cao); };
-    if (tron.length) for (let i = 0; i < N; i++) { const [p, h0] = tron[i % tron.length], h = h0.clone().add(V((Q() - .5) * .9, (Q() - .4) * .7 - (L.ru || 0) * .6, (Q() - .5) * .9)).normalize(), s = L.co * (D.tia ? .85 : 1) * to * (.72 + Q() * .5), g = p.clone().add(V((Q() - .5) * .4, (Q() - .5) * .35, (Q() - .5) * .4)).addScaledVector(h, -s * .3); tamLa(g, h, s, o[Math.floor(Q() * o.length)], sang(p) * (.82 + Q() * .3), (L.ru || 0) * .9 + .12 + Q() * .35, Q() < .5); }
+    if (tron.length) for (let i = 0; i < N; i++) { const [p, h0] = tron[i % tron.length], h = chum ? h0.clone().add(V((Q() - .5) * .6, (Q() - .5) * .5 - (L.ru || 0) * .5, (Q() - .5) * .6)).normalize() : h0.clone().add(V((Q() - .5) * .9, (Q() - .4) * .7 - (L.ru || 0) * .6, (Q() - .5) * .9)).normalize(), s = L.co * (D.tia ? .85 : 1) * to * (.72 + Q() * .5), g = p.clone().add(V((Q() - .5) * .4, (Q() - .5) * .35, (Q() - .5) * .4)).addScaledVector(h, -s * .3); if (chum) { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01), u = tron[i % tron.length][2]; tamLa(p.clone().addScaledVector(h, -s * .34), h, s, o[Math.floor(Q() * o.length)], (.70 + .24 * Math.max(-.9, u) + .12 * cao + .09 * ho) * (.9 + Q() * .2), (L.ru || 0) + .08 + Q() * .3, Q() < .5, tron[i % tron.length][3]); } else tamLa(g, h, s, o[Math.floor(Q() * o.length)], sang(p) * (.94 + Q() * .3), (L.ru || 0) * .9 + .12 + Q() * .35, Q() < .5); }
     if (L.hoa && iv < 3) { const oh = O_[L.hoa], T = tron.filter(([p]) => p.y > y0 + (y1 - y0) * (L.hoa === 'muong_hoa' ? .2 : .5) || Math.hypot(p.x - tr.x, p.z - tr.z) > rg * .7), n = Math.round([34, 22, 10][iv] * (L.it || 1)); if (T.length) for (let i = 0; i < n; i++) { const [p, h0] = T[Math.floor(Q() * T.length)], s = (L.cohoa || .8) * (.8 + Q() * .5) * (1 + iv * .3), v = L.hoa === 'muong_hoa', h = v ? V((Q() - .5) * .2, 1, (Q() - .5) * .2).normalize() : h0.clone().add(V(0, .9, 0)).normalize(); tamLa(v ? p.clone().add(V(0, -s, 0)) : p.clone().addScaledVector(h, .25), h, s, oh[Math.floor(Q() * oh.length)], 1.02, 0, Q() < .5); } }
     // tàu cau, dừa : bốn đoạn cong xuống, hai nửa phiến gập chữ V
     if (iv < 3 || tau.length) tau.filter((_, i) => iv < 2 || i % 2 === 0).forEach(([p, t, a, l], ti) => { const [x, y, w] = u8(O_.cau[ti % 2]), ra = V(Math.cos(t), 0, Math.sin(t)), be = V(-Math.sin(t), 0, Math.cos(t)), k = iv < 2 ? 4 : 2, rong = l * .27 * (iv < 2 ? 1 : 1.5), G = [p.clone()]; let g = a; for (let i = 0; i < k; i++) { G.push(G[i].clone().addScaledVector(ra, Math.cos(g) * l / k).add(V(0, Math.sin(g) * l / k, 0))); g -= 1.7 / k; }
@@ -88,6 +135,32 @@ function dungMau(L, d, hat, O_) {
   const Pm = muc[0].P; let cao = 0; const X = []; for (let i = 0; i < Pm.length; i += 3) { cao = Math.max(cao, Pm[i + 1] / M); X.push(Math.hypot(Pm[i], Pm[i + 2]) / M); } X.sort((a, b) => a - b); return { muc, cao, tan: 2 * X[Math.floor(X.length * .93)] };
 }
 
+// ---- gió : cả cây đung đưa nhẹ (càng cao càng nhiều, mỗi cây một nhịp, thỉnh thoảng có cơn mạnh hơn), chùm lá rung thêm ; tính trong shader nên không thêm tam giác, không thêm lần vẽ.
+// Chỉ cho lưới gộp cây phố (USE_BATCHING) : chậu cây, dây leo dùng chung vật liệu thì đứng yên. Vỏ cây (hàng ô 5, 6 của tờ lá) không rung.
+const GIO = { value: 0 }, GIO_K = { value: 1 };
+export const gioCay = { bat: v => { GIO_K.value = v ? 1 : 0; }, U: { t: GIO, k: GIO_K } };
+function ganGio(m) {
+  const cu = m.onBeforeCompile, k = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { cu?.call(m, sh, r); sh.uniforms.uGio = GIO; sh.uniforms.uGioK = GIO_K;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGio, uGioK;').replace('#include <project_vertex>', `
+#if defined(USE_BATCHING) && defined(USE_MAP)
+{ vec3 g = batchingMatrix[3].xyz; float xa = distance(g.xz, cameraPosition.xz), gan = 1. - smoothstep(3500., 6000., xa); if (gan > 0. && uGioK > 0.) {
+  float ph = dot(g.xz, vec2(.0031, .0047)), h = max(0., position.y - 60.) / 255., con = .55 + .45 * sin(uGio * .23 + g.x * .00021) * sin(uGio * .37 + g.z * .00017);
+  vec2 lay = vec2(sin(uGio * 1.05 + ph) + .45 * sin(uGio * 2.3 + ph * 1.7 + position.z * .012), .7 * sin(uGio * .83 + ph * 1.3) + .4 * sin(uGio * 1.9 + position.x * .012));
+  vec3 d = vec3(lay.x, 0., lay.y) * h * h * 3.4 * con; d.y += sin(uGio * 1.4 + ph + position.x * .02 + position.z * .017) * h * 1.3 * con;
+  bool vo = vMapUv.y > .75 || (vMapUv.y > .625 && vMapUv.x > .374 && vMapUv.y < .75) ; vo = vo && !(vMapUv.y > .75 && (vMapUv.x > .124 || vMapUv.y > .875));
+  if (!vo) d += vec3(sin(uGio * 4.1 + position.y * .11 + position.x * .07), sin(uGio * 4.9 + position.z * .09), cos(uGio * 3.7 + position.x * .1)) * .9 * con;
+  transformed += d * uGioK * gan; } }
+#endif
+#include <project_vertex>`);
+    // lá thu nhỏ theo khoảng cách không bị rụng dần (mipmap làm alpha loãng)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `#ifdef USE_MAP
+{ vec2 q = vMapUv * vec2(textureSize(map, 0)), a = dFdx(q), b = dFdy(q); diffuseColor.a *= 1. + .1 * max(0., .5 * log2(max(dot(a, a), dot(b, b)))); }
+#endif
+#include <alphatest_fragment>`); };
+  m.customProgramCacheKey = () => k.call(m) + '_gio'; return m;
+}
+
 // ---- loài khi chưa đọc được trên ảnh (cây tự rải ngoài vùng khảo sát) : theo kiểu cũ 0, 1, 2 của via.json
 const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoai'], ['long_nao', 'sau', 'nhan', 'bang', 'xa_cu', 'bang_lang_hoa'], ['cay_non', 'bang_lang', 'xoai', 'nhan', 'cay_non']];
 // V.that : [x, y, loài, cao m, tán m, độ dày 0-2, _, { h hướng ra đường (độ, map), n [nghiêng đông, bắc] m trên m, d dáng, g hệ số thân }] ; phần cuối có thể thiếu (cây các file cong_trinh thêm vào)
@@ -95,7 +168,8 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const { la2, o2: O_ } = V.mauThat; la2.flipY = false; la2.colorSpace = THREE.SRGBColorSpace; la2.anisotropy = Math.min(4, maxAniso); la2.needsUpdate = true; const cu0 = V.mauThat.la; cu0.flipY = false; cu0.colorSpace = THREE.SRGBColorSpace; cu0.anisotropy = la2.anisotropy; cu0.needsUpdate = true;   // tờ lá cũ : cây già nhà thờ, sân uỷ ban
   const vat = vl(new THREE.MeshBasicMaterial({ map: la2, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide }), 1.12), kho = new Map(), ds = [], luoi = [];
   const lay = (k, d) => { const L = LOAI[k], i = d % L.dang.length, key = k + i; let m = kho.get(key); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_); m.id = m.muc.map(g => luoi.push(g) - 1); kho.set(key, m); } return m; };
-  const m4 = new THREE.Matrix4(), DOI = { cay_non: 'cay_non' };
+  ganGio(vat);
+  const m4 = new THREE.Matrix4();
   const trong = (x, y, loai, cao, tan, day, e, r) => {
     const L = LOAI[loai]; if (!L) return; const m = lay(loai, e.d ?? Math.floor(r * 97)), sy = cao / m.cao, sx = Math.min(sy * 1.7, Math.max(sy * .5, tan / m.tan)) * (.95 + .1 * (r * 13 % 1)), sz = sx * (.86 + .3 * (r * 31 % 1)) * (r * 7 % 1 < .5 ? -1 : 1), g = (e.h !== undefined ? e.h + (r - .5) * 46 : r * 360) * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), n = e.n || [(r * 17 % 1 - .5) * .09, (r * 23 % 1 - .5) * .09];
     // trục x mẫu → (c, s) trên bản đồ (z = -y) ; nghiêng : đẩy ngang theo chiều cao
@@ -119,7 +193,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     if (L.length > MAX) L.sort((a, b) => a.k - b.k).length = MAX;
     L.forEach((e, i) => { const k = e.k < NGUONG[0] ? 0 : e.k < NGUONG[1] ? 1 : e.k < NGUONG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
   };
-  const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
+  const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { GIO.value = window.__gio ?? performance.now() / 1000 % 3600; if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
   B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3 };
   them(B, 1e12, new THREE.Sphere(new THREE.Vector3(), 1e12)); return vat;
 }
