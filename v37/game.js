@@ -743,10 +743,10 @@ docVis(); CULL.total = CHUNKS.length;
 for (const k of TEX_PHO) texSeule(k);   // v37
 
 // réglages de performance (panneau Cài đặt), gardés d'une visite à l'autre
-const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: true };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
+const PERF_DEF = { res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: true, dayAnh: true };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
 const PERF = { ...PERF_DEF };
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
-globalThis.__lc1 = PERF.lc1 !== false;   // nha.js đọc lúc dựng nhà (đổi xong phải tải lại trang)
+globalThis.__lc1 = PERF.lc1 !== false; globalThis.__dayAnh = PERF.dayAnh !== false;   // nha.js đọc lúc dựng nhà (đổi xong phải tải lại trang)
 const CULL = { vus: 0, total: CHUNKS.length, tris: 0, ligne: null, idx: -2, ok: false };
 // table de visibilité précalculée (outils/vis.py) : pour chaque case de 256 unités où l'œil peut se trouver,
 // les morceaux de la map qu'on peut voir de là ; les autres (cachés derrière les murs) ne sont pas dessinés
@@ -1674,9 +1674,9 @@ function applyPerf() {
   const bu = $('cd-buoi'), doiBuoi = () => { TOI.dem = bu.value === 'toi'; troiToi(TOI.show); }; try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
   bu.addEventListener('change', () => { doiBuoi(); try { localStorage.setItem('lycee-buoi', bu.value); } catch {} bu.blur(); });
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
-  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
+  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
   $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod', 'xacua', 'nhaXa']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
-    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
+    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
 }
 applyPerf();
 // v24 (anh LE) : menu tối giản. ☰ (hoặc phím M) mở menu ; ⚙️ Cài đặt gom nhân vật, di chuyển, giọng nói, đồ họa, chia sẻ màn hình
