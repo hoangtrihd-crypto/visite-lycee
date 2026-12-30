@@ -72,10 +72,11 @@ export function initThongSo(renderer, opts = {}) {
 
   // mỗi khung hình : đọc số liệu của khung trước rồi đặt lại
   let tPrev = performance.now(), n = 0, sumDt = 0, maxDt = 0, giat = 0, tAff = tPrev;
-  let calls = 0, tris = 0, cpu = 0, gpuN = 0;
+  let calls = 0, tris = 0, cpu = 0, gpuN = 0, jsAcc = 0, jsN = 0, ctAcc = 0;
   const giat10 = [];   // thời điểm các lần giật (khung > 50 ms) trong 10 giây gần nhất
   // --- chi tiết theo nhóm ---
-  const NEN = '\u0000nền', NH = new Map(), tqN = [];   // NEN : vẽ cảnh không có vật nào (xoá màn, bầu trời…) để trừ ra let dsDo = [], iDo = 0, rt = null, tChuKy = 0;
+  const NEN = '\u0000nền', NH = new Map(), tqN = [];   // NEN : vẽ cảnh không có vật nào (xoá màn, bầu trời…) để trừ ra
+  let dsDo = [], iDo = 0, rt = null, tChuKy = 0;
   const tenNhom = m => { let n = m.name; for (let p = m.parent; !n && p; p = p.parent) n = p.name; return opts.nhom?.(n || '', m) || n || '(không tên)'; };
   function doNhom() {
     if (opts.canh) [canh, may] = opts.canh(); if (!canh || !may) return;
@@ -101,7 +102,7 @@ export function initThongSo(renderer, opts = {}) {
     return '\n<span class="ct">' + 'nhóm'.padEnd(22) + 'lần vẽ'.padStart(7) + 'tam giác'.padStart(10) + (coGpu ? 'GPU ms' : 'CPU ms').padStart(8) + '\n' + ds.map(([k, r]) => k.slice(0, 21).replace(/[<>&]/g, '').padEnd(22) + String(r.ve).padStart(7) + ((r.tg / 1000).toFixed(r.tg < 1e4 ? 1 : 0) + 'k').padStart(10) + tg(r).toFixed(2).padStart(8)).join('\n') + `\n(mỗi nhóm vẽ riêng một lần, đã trừ ${b.toFixed(2)} ms của một lượt vẽ trống)</span>`; }
   let so = null, ep = false;   // so : số đo nửa giây gần nhất, có cả khi bảng đang ẩn ; ep : tính chữ của bảng dù người chơi đang ẩn nó (đua xe đạp)
   function moiKhung() {
-    if (chiTiet && hien) { try { doNhom(); docTqN(); } catch (e) { console.warn('thongso chi tiết', e); chiTiet = false; ap(); } }
+    if (chiTiet && hien) { const t0 = performance.now(); try { doNhom(); docTqN(); ctAcc += performance.now() - t0; } catch (e) { console.warn('thongso chi tiết', e); chiTiet = false; ap(); } }
     const now = performance.now(), dt = now - tPrev; tPrev = now;
     if (dt < 1000) { n++; sumDt += dt; if (dt > maxDt) maxDt = dt; if (dt > 50) { giat++; giat10.push(now); } }
     calls = info.render.calls; tris = info.render.triangles; cpu += cpuAcc; cpuAcc = 0;
@@ -124,13 +125,14 @@ export function initThongSo(renderer, opts = {}) {
     const mem = info.memory;
     let txt = `<b class="${cls}">${fps.toFixed(0)} FPS</b>  khung ${moy.toFixed(1)} ms (chậm nhất ${maxDt.toFixed(0)})  giật/10s <span class="${giat10.length ? 'xau' : 'tot'}">${giat10.length}</span>\n`
       + `lần vẽ ${calls}  tam giác ${(tris / 1000).toFixed(0)}k  CPU vẽ ${cpuM.toFixed(1)} ms` + (gpuMs !== null ? `  GPU ${gpuMs.toFixed(1)} ms` : '') + '\n'
+      + (jsN ? `JS cả khung ${(jsAcc / jsN).toFixed(1)} ms (ngoài vẽ ${Math.max(0, (jsAcc - ctAcc) / jsN - cpuM).toFixed(1)} ms` + (ctAcc ? `, riêng phép đo chi tiết ${(ctAcc / jsN).toFixed(1)} ms` : '') + ')\n' : '')
       + `điểm ảnh ${c.width}×${c.height} (×${pr.toFixed(2)})  hình học ${mem.geometries}  ảnh ${mem.textures}`;
     if (performance.memory) txt += `  JS ${(performance.memory.usedJSHeapSize / 1048576).toFixed(0)} MB`;
     const ex = opts.extra?.(); if (ex) txt += '\n' + ex;
     if (chiTiet) txt += bangNhom();
     if (gpu) txt += '\n' + gpu.replace(/[<>&]/g, '');
     el.innerHTML = txt;
-    tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0;
+    tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0; jsAcc = 0; jsN = 0; ctAcc = 0;
   }
-  return { moiKhung, get hien() { return hien; }, get so() { return so; }, ep(v) { ep = v; } };
+  return { moiKhung, ghiKhung(ms) { jsAcc += ms; jsN++; }, get hien() { return hien; }, get so() { return so; }, ep(v) { ep = v; } };
 }
