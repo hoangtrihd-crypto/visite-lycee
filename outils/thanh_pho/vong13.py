@@ -81,9 +81,9 @@ thd2['do_vat']=[den(H,d,f(d,gK)+5,'den_xanh_can',90,False) for d in range(240,59
 # bùng binh (43800, 6500) : đảo hoa r 12, lòng đường r 24, năm nhánh
 B=np.array([43710,6610.]); vong=lambda R,n=48:[[round(float(B[0]+R*M*math.cos(q)),1),round(float(B[1]+R*M*math.sin(q)),1)] for q in np.linspace(0,2*math.pi,n,endpoint=False)]
 def nhanh(P,Q_,w): P,Q_=np.array(P,float),np.array(Q_,float); u=(Q_-P)/np.hypot(*(Q_-P)); n=np.array([-u[1],u[0]])*w/2*M; return [[round(float(v),1) for v in p] for p in(P+n,Q_+n,Q_-n,P-n)]
-SAN+=[vong(25.5),nhanh(B,[42450,5150],25),nhanh(B,H(64,11),20.6),[H(199,8),H(199,21.6),H(206,20.4),H(216,17.4),H(216,8)]]
+SAN+=[vong(25.5),[[44082.6,6288.5],[42990,5120],[42240,5620],[43337.4,6931.5]],nhanh(B,H(64,11),20.6),[H(199,8),H(199,21.6),H(206,20.4),H(216,17.4),H(216,8)]]
 thd1['dai_phan_cach'].append(dict(poly=vong(12,36),loai='đảo hoa giữa bùng binh',do=True))
-thd1['dai_phan_cach'].append(dict(poly=[[42190,5540],[42790,5985],[42960,5630]],loai='đảo cỏ',do=True))
+# đảo phía tây bùng binh : vẽ ở vong17.py
 # ---- ngõ bê tông phía bắc đường sắt, chui gầm cầu ; đường ven sông bờ đông
 def ngo(ten,P,w,nhua='bac',gach=(None,None),mau='Phố Nguyễn Hữu Cầu',he=.1):
   L=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(P,float),axis=0).T))]/M; return dict(ten=ten,truc=P,mat_cat=[[round(float(l),1),w/2,w/2,w/2+he,w/2+he] for l in L],goc=[],vach=[],do_vat=[],day_dien=[],cay=[],dai_phan_cach=[],chac=dict(do=['tim : vệ tinh'],doan=[]),gach=list(gach),nhua=nhua,moi=ten,mau_osm=mau,dau=P[0],cuoi=P[-1])
@@ -94,6 +94,6 @@ TL2=[[85064,5506],[85180,4950],[85150,4380],[85050,3400],[84770,2420],[84460,158
 def tl(P,w,hop): q=ngo('Phố Tân Lập',P,w,'bac'); q.pop('moi'); q.pop('mau_osm'); return dict(q,osm=['Phố Tân Lập',hop])
 tnb['vung']=900; tnn['vung']=6600; tdt['vung']=1000; thd1['vung']=1400; thd2['vung']=500
 json.dump(dict(ghi_chu='Vòng 13 (29/12/2026) : Thanh Niên nam, Tôn Đức Thắng đông, quảng trường và Trung tâm Văn hóa Xứ Đông, Trần Hưng Đạo đông tới cầu Phú Lương cũ. Do vong13.py ghi ra.',
-  nut=[[[50782,9928],thd1['truc'][-1]],[[84397,1091],[84280,1091]]],bo=[[*Q(108,-66),9],[*Q(108,-98),9],[*T(166,f(166,tT)),4],[*T(328,f(328,tT)),4],[*H(209,3.5),5],[*Q(44,-62),4],[*Q(60,-62),4]],san=SAN,
+  nut=[[[50782,9928],[50632,9875],'Phố Nguyễn Hữu Cầu'],[[50782,9928],thd1['truc'][-1]],[[84397,1091],[84280,1091]]],bo=[[*Q(108,-66),9],[*Q(108,-98),9],[*T(166,f(166,tT)),4],[*T(328,f(328,tT)),4],[50470,9560,5],[50800,9640,5],[*Q(44,-62),4],[*Q(60,-62),4]],san=SAN,
   pho=dict(thanh_nien_chuong_duong=tnb,thanh_nien_nam=tnn,ton_duc_thang_dong=tdt,tran_hung_dao_dong_doi=thd1,tran_hung_dao_dong=thd2,ngo_ven_duong_sat=ngo('Ngõ ven đường sắt cầu Phú Lương',NGO,3.5),ngo_ke_ao=ngo('Ngõ bờ ao Phú Lương',NG2,4.6),tan_lap_dong=tl(TL1,9,[85063,5200,98000,9300]),tan_lap_gam_cau=tl(TL2,6.6,[84000,1000,85300,5507]))),open(G+'/vong13_so_do.json','w'),ensure_ascii=False,separators=(',',':'),default=float)
 print(tnn['truc'][-1],tdt['truc'][-1],thd1['truc'][-1],thd2['truc'][-1],Q(108,0),T(464,-17))

@@ -568,3 +568,10 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Bụi xén, đèn, ghế, lá rụng chia ô 2500 / 3500 để chỉ vẽ phần ở gần.
 - `TPh.kn` : đứng sát mặt hồ thì nhìn xa hơn (sương lùi ra) ; `HO_REM` (rèm ảnh bờ kia của map trường) ẩn khi có thành phố ; `matNuocTam` : mặt nước tạm khi khu trường chưa tải.
 - Bán đảo trước cổng trường (v14) giữ nguyên. Phỏng đoán : vị trí từng ghế, đèn ; lối đi khuất dưới tán ; hai tượng ; tường nhà mái xanh xám góc tây nam.
+
+## Vòng 17 : Trần Hưng Đạo phía đông (30/12/2026)
+- `vong17.py` → `vong17_so_do.json` : đường đôi từ d 401 tới 1160 m, dải phân cách có bụi xén, gờ đỏ trắng suốt dọc, đảo hoa trước bùng binh Phú Lương (hai mảnh, cách nhau một vạch qua đường). Đảo cũ ở vong13 đã bỏ, đừng thêm lại.
+- Nhà : mã TD_ (265) và TE_ (6, dãy uốn theo bùng binh). Bảng nhà ghi đè cả phố : giữ trường `anh` khi đã dán mặt tiền.
+- `ghep.py` : kéo miệng Tống Duy Tân và Nguyễn Hữu Cầu về đúng ảnh vệ tinh.
+- `v37/cong_trinh/tran_hung_dao_dong.js` : tường thấp + cổng vòm công viên bờ hồ, hai khách sạn, khu thể thao, cây xăng, nhà văn hoá. Phỏng đoán : mặt sau, mặt hông, tường nhà thi đấu trong khu thể thao.
+- `H.song` với đoạn dài 0 cho ra NaN, cả khối biến mất.
