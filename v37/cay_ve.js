@@ -27,7 +27,7 @@ const LOAI = {
   la_ru: { la: 'xoai', co: 1.05, n: 486, vo: 3, r: .1, ru: .5, dang: [{ kieu: 'cot', the: .3, rong: .34 }, { the: .42, nh: 4, nga: 30, dai: .36, len: .7 }, { kieu: 'cot', the: .4, rong: .4, cong: .15 }] },
   cay_non: { la: 'long_nao', co: .85, n: 121, vo: 3, r: .045, coc: 1, dang: [{ the: .45, nh: 4, nga: 32, dai: .3 }, { the: .55, nh: 3, nga: 28, dai: .28, cong: .1 }, { kieu: 'cot', the: .36, rong: .2 }] },
   cay_cut: { la: 'sau', co: .8, n: 37, vo: 0, r: .15, dang: [{ the: .6, nh: 4, nga: 36, dai: .22, cut: 1, cong: .1 }, { the: .5, nh: 3, nga: 30, dai: .3, cut: 1, cong: .2 }, { the: .7, nh: 5, nga: 44, dai: .16, cut: 1 }] },
-  hoang_nam: { la: 'hoang_nam', co: 1.1, n: 284, vo: 1, r: .09, ru: 1, dang: [{ kieu: 'cot', the: .06, rong: .12, chop: 1 }, { kieu: 'cot', the: .1, rong: .15, chop: 1, cong: .06 }, { kieu: 'cot', the: .16, rong: .13, chop: 1 }] },
+  hoang_nam: { la: 'hoang_nam', co: .92, n: 330, vo: 1, r: .07, dang: [{ kieu: 'nam', rong: .125 }, { kieu: 'nam', rong: .15 }, { kieu: 'nam', rong: .11, the: .1 }] },
   cau_vua: { la: 'cau', vo: 5, r: .2, kieu: 'cau', dang: [{ tau: 14, cao: .7 }, { tau: 11, cao: .74 }, { tau: 16, cao: .66 }] },
   cau_bui: { la: 'cau', vo: 5, r: .05, kieu: 'bui_cau', dang: [{ tau: 7, goc: 5 }, { tau: 6, goc: 7 }, { tau: 7, goc: 3 }] },
 };
@@ -35,23 +35,27 @@ const LOAI = {
 // dáng : the chỗ chẻ, rx bán kính tán (m, ở cây 8 m), day chỗ thấp nhất của tán, nh số cành cái, c số chùm, rc cỡ chùm, hinh cau | du | tang ; lech tán ngả ra phố, ep tán phía nhà
 const T0 = { the: .46, rx: 3.1, day: .5, nh: 4, c: 24, rc: .95, hinh: 'cau', cong: .08, lech: .14, ep: .82 };
 const TAN = {
-  sau: { t: 't_sau', co: 1.14, n: 345, r: .114, dang: [{}, { the: .39, nh: 3, cong: .16, lech: .26, rx: 3.3 }, { the: .52, nh: 5, day: .55, rx: 2.9 }, { the: .36, nh: 2, rx: 3.2, cong: .12, c: 20 }, { the: .48, nh: 3, cong: .24, lech: .36, ep: .62, rx: 3.3 }, { the: .56, nh: 4, day: .60, rx: 2.5, c: 18 }] },
+  sau: { t: 't_sau', co: 1.1, n: 360, r: .114, dang: [{ hinh: 'trung', day: .43, rx: 2.8, c: 27 }, { hinh: 'trung', the: .39, nh: 3, cong: .16, lech: .26, rx: 3, day: .44 }, { hinh: 'trung', the: .48, nh: 5, day: .5, rx: 2.7 }, { the: .36, nh: 2, rx: 3.2, cong: .12, c: 20 }, { hinh: 'trung', the: .46, nh: 3, cong: .24, lech: .36, ep: .62, rx: 3, day: .47 }, { hinh: 'trung', the: .5, nh: 4, day: .52, rx: 2.4, c: 20 }] },
   xoai: { t: 't_xoai', co: 1.14, n: 345, r: .122, ru: .3, dang: [{ the: .36, nh: 4, rx: 3.3, day: .41 }, { the: .42, nh: 3, rx: 3.1, cong: .14, day: .47 }, { the: .38, nh: 5, rx: 3.4, day: .43, lech: .24 }] },
   nhan: { t: 't_nhan', co: 1.14, n: 345, r: .122, dang: [{ the: .36, nh: 4, rx: 3.4, day: .43, cong: .12 }, { the: .32, nh: 2, rx: 3.3, day: .45, c: 22 }, { the: .42, nh: 5, rx: 3.2, day: .47, lech: .24 }] },
   bang: { t: 't_bang', co: 1.32, n: 312, r: .129, dang: [{ hinh: 'tang', tangs: 3, the: .42, rx: 3.9, nh: 5, c: 27 }, { hinh: 'tang', tangs: 2, the: .50, rx: 3.9, nh: 5, c: 22, cong: .18, lech: .28 }, { hinh: 'tang', tangs: 4, the: .39, rx: 3.7, nh: 5, c: 30 }, { the: .44, nh: 4, rx: 3.8, day: .53, c: 24, cong: .12, hinh: 'du' }] },
-  bang_lang: { t: 't_bang_lang', co: 1.01, n: 312, r: .084, dang: [{ the: .36, nh: 4, rx: 2.6, day: .45 }, { the: .44, nh: 3, rx: 2.7, day: .51, cong: .16, lech: .2 }, { the: .26, nh: 5, rx: 2.7, day: .43 }, { the: .50, nh: 4, rx: 2.8, day: .55 }] },
-  hoa_sua: { t: 't_hoa_sua', co: 1.14, n: 323, r: .122, dang: [{ hinh: 'tang', tangs: 3, the: .46, rx: 3, nh: 5, c: 24 }, { hinh: 'tang', tangs: 3, the: .42, rx: 3.1, nh: 4, c: 24, cong: .12 }, { the: .52, nh: 4, rx: 2.9, day: .57 }, { the: .40, nh: 3, rx: 3, day: .51, cong: .18, lech: .22 }] },
-  long_nao: { t: 't_long_nao', co: 1.10, n: 367, r: .129, dang: [{ the: .38, nh: 5, rx: 3.4, day: .47 }, { the: .46, nh: 4, rx: 3.3, day: .51 }, { the: .34, nh: 3, rx: 3.5, day: .47, cong: .14 }, { the: .42, nh: 5, rx: 3.3, day: .49, lech: .22 }] },
+  bang_lang: { t: 't_bang_lang', co: .98, n: 330, r: .084, dang: [{ hinh: 'trung', the: .34, nh: 4, rx: 2.5, day: .4 }, { hinh: 'trung', the: .4, nh: 3, rx: 2.6, day: .46, cong: .16, lech: .2 }, { the: .26, nh: 5, rx: 2.6, day: .4 }, { hinh: 'trung', the: .46, nh: 4, rx: 2.7, day: .5 }] },
+  hoa_sua: { t: 't_hoa_sua', co: 1.06, n: 330, r: .122, dang: [{ hinh: 'tang', tangs: 3, the: .42, rx: 2.9, nh: 5, c: 19, rc: .92, day: .46 }, { hinh: 'tang', tangs: 4, the: .38, rx: 2.9, nh: 4, c: 21, rc: .86, cong: .12, day: .43 }, { the: .5, nh: 4, rx: 2.9, day: .55, c: 17 }, { hinh: 'tang', tangs: 3, the: .40, nh: 3, rx: 3, day: .48, c: 18, cong: .18, lech: .22 }] },
+  long_nao: { t: 't_long_nao', co: 1.02, n: 400, r: .129, dang: [{ hinh: 'trung', the: .34, nh: 5, rx: 3, day: .4, c: 28 }, { hinh: 'trung', the: .42, nh: 4, rx: 2.9, day: .45, c: 26 }, { the: .34, nh: 3, rx: 3.4, day: .44, cong: .14 }, { hinh: 'trung', the: .38, nh: 5, rx: 3, day: .43, lech: .22, c: 28 }] },
   xa_cu: { t: 't_xa_cu', co: 0.97, n: 434, r: .152, bk: .55, dang: [{ the: .46, nh: 5, rx: 3.1, day: .55, c: 34, rc: .92 }, { the: .52, nh: 3, rx: 3.2, day: .59, c: 30, rc: .95, cong: .08, lech: .2 }, { the: .40, nh: 4, rx: 3.5, day: .53, c: 36, rc: .92 }] },
   phuong: { t: 't_phuong', co: 1.23, n: 312, r: .122, hoa: 'phuong_hoa', it: .3, dang: [{ hinh: 'du', the: .42, nh: 4, rx: 4.8, day: .65, c: 26, rc: 1.2 }, { hinh: 'du', the: .36, nh: 3, rx: 4.7, day: .63, c: 25, rc: 1.2, cong: .22, lech: .26 }, { hinh: 'du', the: .48, nh: 5, rx: 4.6, day: .69, c: 26, rc: 1.15 }, { hinh: 'du', the: .39, nh: 3, rx: 4.8, day: .61, c: 26, rc: 1.2, cong: .28, lech: .34 }] },
   muong: { t: 't_phuong', co: 1.14, n: 333, r: .099, dang: [{ the: .46, nh: 4, rx: 3.5, day: .55, c: 26, hinh: 'du' }, { the: .40, nh: 3, rx: 3.5, day: .51, cong: .18, c: 26 }, { the: .52, nh: 5, rx: 3.3, day: .59, c: 26 }] },
   da_si: { t: 't_da_si', co: 1.10, n: 423, r: .228, bk: .6, re: 1, dang: [{ the: .30, nh: 5, rx: 4.3, day: .43, c: 34 }, { the: .36, nh: 4, rx: 4.4, day: .47, c: 34, cong: .2, lech: .2 }] },
-  loc_vung: { t: 't_da_si', co: 1.01, n: 312, r: .114, dang: [{ the: .38, nh: 3, rx: 3.1, day: .47, cong: .26 }, { the: .32, nh: 4, rx: 3.2, day: .45, cong: .16 }] },
+  loc_vung: { t: 't_da_si', co: .95, n: 300, r: .114, chuoi: 1, dang: [{ hinh: 'trung', the: .3, nh: 4, rx: 2.7, day: .44, cong: .2, no: 1 }, { hinh: 'trung', the: .26, nh: 5, rx: 2.8, day: .42, cong: .14 }, { the: .32, nh: 3, rx: 3, day: .45, cong: .24, no: 1 }] },
+  // sao đen : thân thẳng một trục, tán hẹp hình trứng
+  sao_den: { t: 't_sao_den', co: .96, n: 360, r: .1, dang: [{ hinh: 'trung', the: .44, nh: 4, rx: 2.1, day: .42, c: 25, rc: .8, cong: .03, lech: .05 }, { hinh: 'trung', the: .5, nh: 4, rx: 1.9, day: .47, c: 21, rc: .78, cong: .04, lech: .05 }, { hinh: 'trung', the: .38, nh: 5, rx: 2.3, day: .38, c: 27, rc: .84, cong: .04, lech: .08 }] },
 };
-for (const k in TAN) LOAI[k] = { ...LOAI[k], ...TAN[k], la: TAN[k].t, moi: 1 }; LOAI.sao_den.la = 't_sao_den'; LOAI.cay_non.la = 't_long_nao';
+for (const k in TAN) LOAI[k] = { ...LOAI[k], ...TAN[k], la: TAN[k].t, moi: 1 }; LOAI.cay_non.la = 't_long_nao';
 LOAI.muong_hoa = { ...LOAI.muong, hoa: 'muong_hoa' }; LOAI.phuong_hoa = { ...LOAI.phuong, it: 1.6 };
-LOAI.bang_lang_hoa = { ...LOAI.bang_lang, hoa: 'bang_lang_hoa', cohoa: .75 };
+LOAI.bang_lang_hoa = { ...LOAI.bang_lang, hoa: 'bang_lang_hoa', cohoa: .8, it: 3 };
 for (const k of ['sau', 'nhan', 'long_nao', 'bang_lang', 'hoa_sua']) LOAI[k].dang.push({ the: .4, nh: 4, nga: 34, dai: .26, tia: 1, cong: .14 });   // cây vừa tỉa : cành cụt, chùm lá ngắn quanh đầu cành
+// độ sáng, sắc lá riêng (nhân vào màu cả cây)
+const SAC = { sau: [1.12, 1.14, 1], long_nao: [1.12, 1.16, .92], hoa_sua: [1.2, 1.2, .9], sao_den: [1.2, 1.22, 1.05], hoang_nam: [2.1, 2.3, 1.5], loc_vung: [1.35, 1.35, .95], bang_lang: [1.1, 1.12, 1] };
 export const LOAI_CAY = LOAI;
 
 // ---- khung cành và chùm lá của tán mới : que (ống), chum [tâm, bán kính, hướng ra ngoài]
@@ -65,12 +69,13 @@ function dungTan(L, D, R, V, que) {
   const thu = k => { const t = R() * 6.283, q = Math.sqrt(R()); let y, m;
     if (tang) { const j = k % D.tangs, u = j / Math.max(1, D.tangs - 1); y = y0 + H * .03 + (y1 - y0 - H * .03) * u; m = (1 - .6 * u ** 1.3) * (.3 + .7 * q); y += (R() - .5) * .3 - m * .15; }
     else if (du) { m = q; y = y1 - (y1 - y0) * (.12 + .88 * m * m) * (.75 + R() * .4); }
+    else if (D.hinh === 'trung') { const u = R(); y = y0 + (H * .97 - D.rc * .4 - y0) * u; m = (u < .3 ? .72 + .28 * Math.sin(u / .3 * 1.57) : 1 - .86 * ((u - .3) / .7) ** 1.7) * (.35 + .65 * q); }
     else { const u = R(); y = y0 + (y1 - y0) * u; m = Math.sqrt(Math.max(.04, 1 - Math.pow(Math.abs(u - .36) / .68, 2.2))) * (.4 + .6 * q); }
     const x = Math.cos(t), z = Math.sin(t), b = (bk(x, z) - D.rc * .55) * m; return V(G.x + x * b, Math.max(y, y0 - .1), G.z + z * b); };
   for (let k = 0; k < D.c; k++) { let tot = null, xa = -1; for (let j = 0; j < 14; j++) { const p = thu(k), d = C.reduce((a, c) => Math.min(a, Math.hypot(c[0].x - p.x, (c[0].y - p.y) * 1.25, c[0].z - p.z)), 9); if (d > xa) { xa = d; tot = p; } } C.push([tot, D.rc * (.82 + R() * .36)]); }
   // cành cái : từ quanh chỗ chẻ vươn tới khoảng giữa tán
   const noi = (a, b, n, len) => { const A = N[a].p, d = A.distanceTo(b); let t = a; for (let i = 1; i <= n; i++) { const u = i / n, p = A.clone().lerp(b, u); p.y += Math.sin(u * 3.1416) * d * len; if (i < n) p.add(V((R() - .5) * d * .1, (R() - .5) * d * .05, (R() - .5) * d * .1)); t = nut(p, t); } return t; };
-  if (tang || D.day > .5 && !du) { const b = V(G.x + cx * .4, y1 - .5, G.z + cz * .4); noi(goc, b, 5, 0); }
+  if (tang || D.hinh === 'trung' || D.day > .5 && !du) { const b = V(G.x + cx * .4, y1 - .5, G.z + cz * .4); noi(goc, b, 5, 0); }
   const t0 = R() * 6.3; for (let j = 0; j < D.nh; j++) { const t = t0 + (j + R() * .4) / D.nh * 6.283, x = Math.cos(t), z = Math.sin(t), m = bk(x, z) * (du ? .5 : .46) * (.85 + R() * .3), g = goc - (j % 3 === 2 ? 1 : 0); noi(g, V(G.x + x * m, tang ? hc + H * .1 : hc + (y1 - hc) * (du ? .52 : .3 + R() * .35), G.z + z * m), 4, du ? .1 : .07); }
   // cành nhánh : mỗi chùm nối vào nút gần nhất (ưu tiên nút thấp hơn chùm, xa thân), chùm gần trước
   const thuTu = C.map((c, i) => i).sort((a, b) => C[a][0].distanceTo(G) - C[b][0].distanceTo(G));
@@ -83,7 +88,7 @@ function dungTan(L, D, R, V, que) {
 }
 
 // ---- dựng một dáng : trả về bốn mức [{ pos, uv, col, idx }]
-function dungMau(L, d, hat, O_) {
+function dungMau(L, d, hat, O_, cat = 0) {   // cat : mét, tán chỉ được lùi về phía nhà (−x) chừng đó, phần vượt quá thì bỏ (dáng khác giữ nguyên)
   const R = hatR(hat), V = (x, y, z) => new THREE.Vector3(x, y, z), H = T8, r0 = L.r, D = { ...(L.moi && !d.tia ? T0 : D0), ...d }, que = [], ngon = [], len1 = V(0, 1, 0);
   // đường cong : điểm đầu, hướng, dài ; keo > 0 vươn lên trời, < 0 rủ
   const cay = (p, h, l, a, b, k, keo, run) => { const P = [p.clone()]; h = h.clone().normalize(); for (let i = 0; i < k; i++) { h.add(V((R() - .5) * run, (R() - .5) * run * .5 + keo / k, (R() - .5) * run)).normalize(); P.push(P[i].clone().addScaledVector(h, l / k)); } que.push({ P, a, b }); return { P, h, b }; };
@@ -98,6 +103,9 @@ function dungMau(L, d, hat, O_) {
   if (L.kieu === 'cau') { const h = H * D.cao, c = cay(V(0, -.05, 0), V((R() - .5) * .08, 1, 0), h, r0 * 1.25, r0 * .62, 9, .02, .035), e = c.P[9]; que.push({ P: [e, e.clone().add(V(0, 1, 0))], a: r0 * .72, b: r0 * .4, xanh: 1 }); const g = e.clone().add(V(0, .85, 0)); for (let i = 0; i < D.tau; i++) tau.push([g, i * 2.4 + R() * .4, 1.15 - 1.5 * i / D.tau + (R() - .5) * .2, 2.6 + R() * .7]); }
   else if (L.kieu === 'bui_cau') for (let j = 0; j < D.goc; j++) { const t = j * 2.4 + R(), h = H * (.3 + R() * .32), c = cay(V(Math.cos(t) * .3, -.05, Math.sin(t) * .3), V(Math.cos(t) * .28, 1, Math.sin(t) * .28), h, r0 * 1.2, r0 * .7, 5, .05, .08), e = c.P[5]; for (let i = 0; i < D.tau; i++) tau.push([e, i * 2.4 + R() * .5, 1.25 - 1.15 * i / D.tau, 2.1 + R() * .8]); }
   else if (L.moi && !D.tia) { chum = dungTan(L, D, R, V, que); const cT = chum.reduce((a, c) => a.add(c[0]), V(0, 0, 0)).divideScalar(chum.length); chum.forEach(([p, rc], ci) => { const ra = p.clone().sub(cT).setY(0).multiplyScalar(.28), sac = R(); for (let i = 0, m = Math.ceil(L.n / chum.length); i < m; i++) { const t = i * 2.4 + ci, u = 1 - (i + .5) / m * 1.45, k = Math.sqrt(Math.max(0, 1 - u * u)), h = V(Math.cos(t) * k, u, Math.sin(t) * k), q = p.clone().add(V(h.x * rc * .62, h.y * rc * .42, h.z * rc * .62)); ngon.push([q, h.clone().add(ra).add(V(0, .22, 0)).normalize(), u, sac]); } }); }
+  else if (D.kieu === 'nam') {   // hoàng nam : nón hẹp, nhọn, lá dài rủ sát thân từ gần gốc
+    cay(V(0, -.08, 0), V(0, 1, 0), H * .95, r0, .02, 8, .02, .02); que[0].goc = 1; const m = 150;
+    for (let i = 0; i < m; i++) { const u = (i + R()) / m, v = 1 - Math.pow(1 - u, .8), t = i * 2.4 + R() * .6, g = H * D.rong * Math.min(1, .55 + v * 2.2) * (1.05 - v) ** .6 * (.62 + R() * .38), y = H * ((D.the === .42 ? .05 : D.the) + .06 + (.9 - (D.the === .42 ? .05 : D.the)) * v); ngon.push([V(Math.cos(t) * g, y, Math.sin(t) * g), V(Math.cos(t) * .5, v > .93 ? 1 : -1, Math.sin(t) * .5).normalize()]); } }
   else {
     const cot = D.kieu === 'cot', hc = H * (cot ? .97 : D.the), c = cay(V(0, -.08, 0), V((R() - .4) * D.cong * 2, 1, (R() - .5) * D.cong * 2), hc, r0, cot ? r0 * .15 : r0 * .72, cot ? 12 : 7, D.cong * .8, D.cong * .9 + .04), n = c.P.length - 1; que[0].goc = 1;
     if (cot) { const m = L.la === 'hoang_nam' ? 60 : 34; for (let i = 0; i < m; i++) { const u = D.the + (1 - D.the) * ((i + R()) / m), f = u * n, k = Math.min(n - 1, Math.floor(f)), p = c.P[k].clone().lerp(c.P[k + 1], f - k), v = (u - D.the) / (1 - D.the), rg = H * D.rong * (D.chop ? 1 - v * .93 : Math.sin(Math.PI * (.16 + .82 * v)) ** .7) * (.75 + R() * .5), t = i * 2.4 + R(), e = ngang(t, L.ru === 1 ? 1.7 : .95 + .4 * (1 - v)); const q = cay(p, e, rg * eoNha(e), r0 * .22 * (1.1 - v), r0 * .06, 3, L.ru === 1 ? -.5 : .35, .3); for (let j = 1; j < 4; j++) { ngon.push([q.P[j], q.h.clone().add(ngang(R() * 6.3, 1).multiplyScalar(.7)).normalize()]); if (R() < .6) ngon.push([q.P[j], ngang(R() * 6.3, .7 + R() * .6)]); } } }
@@ -107,8 +115,14 @@ function dungMau(L, d, hat, O_) {
       else { const t0 = R() * 6; for (let j = 0; j < D.nh; j++) { const h = ngang(t0 + (j + R() * .55) / D.nh * 6.283, nga * (.7 + R() * .5)); nhanh(e.clone().lerp(c.P[n - 1], R() * .7), h, H * D.dai * (.78 + R() * .4) * eoNha(h), r0 * (.62 - .05 * D.nh + R() * .1), 0); } }
     }
   }
+  // cây sát nhà : bỏ chùm lá, tàu lá, khúc cành vượt mặt nhà ; tiLe : phần lá còn lại, để bớt tam giác theo
+  let tiLe = 1; const tamTan = ngon.length ? ngon.map(e => e[0]) : null;
+  if (cat) {
+    const n0 = ngon.length || 1, giu = ngon.filter(([p, h]) => p.x + Math.min(0, h.x) * L.co * .55 > .2 - cat); tiLe = giu.length / n0; ngon.splice(0, 1e9, ...giu); tau = tau.filter(([p, t, , l]) => p.x + Math.cos(t) * l * .8 > -cat);
+    for (let i = que.length - 1; i >= 0; i--) { const e = que[i], P = e.P; if (e.goc) continue; const k = P.findIndex(p => p.x < -cat + e.a); if (k < 0) continue; if (k === 0) { que.splice(i, 1); continue; } const a = P[k - 1], b = P[k], u = (a.x + cat - e.a) / (a.x - b.x || 1); e.b = e.a + (e.b - e.a) * (k - 1 + u) / (P.length - 1); e.P = [...P.slice(0, k), a.clone().lerp(b, Math.max(.05, u))]; }
+  }
   // gom tán, chia mức
-  let y0 = 1e9, y1 = 0; const tr = V(0, 0, 0); for (const [p] of ngon) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); tr.add(p); } tr.divideScalar(ngon.length || 1); let rg = .5; for (const [p] of ngon) rg = Math.max(rg, Math.hypot(p.x - tr.x, p.z - tr.z));
+  let y0 = 1e9, y1 = 0; const tr = V(0, 0, 0); for (const p of tamTan || []) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); tr.add(p); } tr.divideScalar(tamTan?.length || 1); let rg = .5; for (const p of tamTan || []) rg = Math.max(rg, Math.hypot(p.x - tr.x, p.z - tr.z));
   const tron = ngon.map(e => [R(), e]).sort((a, b) => a[0] - b[0]).map(e => e[1]), muc = [], u8 = (o, dem = 2.5) => { const x = o % 8 * 256 + dem, y = Math.floor(o / 8) * 256 + dem, w = 256 - 2 * dem; return [x / 2048, y / 2048, w / 2048]; };
   for (const [iv, [ty, to]] of [[1, 1], [.42, 1.42], [.16, 2.1], [.05, 3.1]].entries()) {
     const Q = hatR(hat + 5 + iv), P = [], U = [], C = [], I = [], dinh = (p, u, v, k, m = 1, sac = .5) => { P.push(p.x * M, p.y * M, p.z * M); U.push(u, v); const g = Math.max(0, Math.min(1, k)); const g2 = Math.pow(g, 2.2) * 255; C.push(g2 * (m === 1 ? .92 + .08 * sac : .78), g2 * (m === 1 ? .84 + .08 * sac : 1), g2 * (m === 1 ? .97 - .1 * sac : .6)); return P.length / 3 - 1; };
@@ -123,16 +137,17 @@ function dungMau(L, d, hat, O_) {
     // cành lá : tấm có gốc ở cành, ngọn hướng ra ngoài, gập giữa cho cong ; càng vào trong, càng thấp càng tối
     const tamLa = (p, h, co, o, k, ru, lat, sac) => { const [x, y, w] = u8(o); h = h.clone(); const A = h.clone().cross(V(Q() - .5, Q() - .5, Q() - .5)).normalize(), h2 = h.clone().add(V(0, -ru, 0)).normalize(), g = p.clone().addScaledVector(h, co * .5), n = g.clone().addScaledVector(h2, co * .5), b = co * .5, l = lat ? -1 : 1, q = (c, s, v, kk) => dinh(c.clone().addScaledVector(A, s * b), x + w * (s * l + 1) / 2, y + w * (1 - v), kk, 1, sac);
       if (iv === 0 && !chum) { const k0 = [q(p, -1, 0, k * .8), q(p, 1, 0, k * .8), q(g, 1, .5, k), q(g, -1, .5, k), q(n, 1, 1, k * 1.1), q(n, -1, 1, k * 1.1)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3], k0[3], k0[2], k0[4], k0[3], k0[4], k0[5]); } else { const k0 = [q(p, -1, 0, k * .84), q(p, 1, 0, k * .84), q(n, 1, 1, k * 1.08), q(n, -1, 1, k * 1.08)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3]); } };
-    const N = Math.min(D.cut ? L.n : Math.round(L.n * ty), D.cut ? Math.round(ngon.length * 2) : 1e9), o = O_[L.la], sang = p => { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01); return .40 + .30 * cao ** 1.2 + .26 * ho * (.6 + .4 * cao); };
+    const N = Math.min(Math.round((D.cut ? L.n : L.n * ty) * tiLe), D.cut ? Math.round(ngon.length * 2) : 1e9), o = O_[L.la], sang = p => { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01); return .40 + .30 * cao ** 1.2 + .26 * ho * (.6 + .4 * cao); };
     if (tron.length) for (let i = 0; i < N; i++) { const [p, h0] = tron[i % tron.length], h = chum ? h0.clone().add(V((Q() - .5) * .6, (Q() - .5) * .5 - (L.ru || 0) * .5, (Q() - .5) * .6)).normalize() : h0.clone().add(V((Q() - .5) * .9, (Q() - .4) * .7 - (L.ru || 0) * .6, (Q() - .5) * .9)).normalize(), s = L.co * (D.tia ? .85 : 1) * to * (.72 + Q() * .5), g = p.clone().add(V((Q() - .5) * .4, (Q() - .5) * .35, (Q() - .5) * .4)).addScaledVector(h, -s * .3); if (chum) { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01), u = tron[i % tron.length][2]; tamLa(p.clone().addScaledVector(h, -s * .34), h, s, o[Math.floor(Q() * o.length)], (.70 + .24 * Math.max(-.9, u) + .12 * cao + .09 * ho) * (.9 + Q() * .2), (L.ru || 0) + .08 + Q() * .3, Q() < .5, tron[i % tron.length][3]); } else tamLa(g, h, s, o[Math.floor(Q() * o.length)], sang(p) * (.94 + Q() * .3), (L.ru || 0) * .9 + .12 + Q() * .35, Q() < .5); }
     if (L.hoa && iv < 3) { const oh = O_[L.hoa], T = tron.filter(([p]) => p.y > y0 + (y1 - y0) * (L.hoa === 'muong_hoa' ? .2 : .5) || Math.hypot(p.x - tr.x, p.z - tr.z) > rg * .7), n = Math.round([34, 22, 10][iv] * (L.it || 1)); if (T.length) for (let i = 0; i < n; i++) { const [p, h0] = T[Math.floor(Q() * T.length)], s = (L.cohoa || .8) * (.8 + Q() * .5) * (1 + iv * .3), v = L.hoa === 'muong_hoa', h = v ? V((Q() - .5) * .2, 1, (Q() - .5) * .2).normalize() : h0.clone().add(V(0, .9, 0)).normalize(); tamLa(v ? p.clone().add(V(0, -s, 0)) : p.clone().addScaledVector(h, .25), h, s, oh[Math.floor(Q() * oh.length)], 1.02, 0, Q() < .5); } }
+    if (L.chuoi && D.no && iv < 3 && tron.length) { const [x, y, w] = u8(O_.phuong_hoa[0]); for (let i = 0; i < [90, 60, 26][iv]; i++) { const [p] = tron[Math.floor(Q() * tron.length)], t = Q() * 6.3, b = [.035, .055, .1][iv], l = .5 + Q() * .5, a = Math.cos(t) * b, c = Math.sin(t) * b, k = [dinh(V(p.x - a, p.y - .3, p.z - c), x + w * .3, y + w * .3, .95), dinh(V(p.x + a, p.y - .3, p.z + c), x + w * .6, y + w * .3, .95), dinh(V(p.x + a, p.y - .3 - l, p.z + c), x + w * .6, y + w * .7, .9), dinh(V(p.x - a, p.y - .3 - l, p.z - c), x + w * .3, y + w * .7, .9)]; I.push(k[0], k[1], k[2], k[0], k[2], k[3]); } }   // chuỗi hoa đỏ rủ của lộc vừng
     // tàu cau, dừa : bốn đoạn cong xuống, hai nửa phiến gập chữ V
     if (iv < 3 || tau.length) tau.filter((_, i) => iv < 2 || i % 2 === 0).forEach(([p, t, a, l], ti) => { const [x, y, w] = u8(O_.cau[ti % 2]), ra = V(Math.cos(t), 0, Math.sin(t)), be = V(-Math.sin(t), 0, Math.cos(t)), k = iv < 2 ? 4 : 2, rong = l * .27 * (iv < 2 ? 1 : 1.5), G = [p.clone()]; let g = a; for (let i = 0; i < k; i++) { G.push(G[i].clone().addScaledVector(ra, Math.cos(g) * l / k).add(V(0, Math.sin(g) * l / k, 0))); g -= 1.7 / k; }
       for (const s of [-1, 1]) for (let i = 0; i < k; i++) { const q = (j, m) => dinh(G[j].clone().addScaledVector(be, m * s * rong).add(V(0, -m * rong * .45, 0)), x + w * (.5 + s * m * .5), y + w * (1 - j / k), .78 + .2 * j / k), e = [q(i, 0), q(i, 1), q(i + 1, 1), q(i + 1, 0)]; I.push(e[0], e[1], e[2], e[0], e[2], e[3]); } });
     muc.push({ P, U, C, I });
   }
   // cỡ thật của mẫu : cao = đỉnh lá, tán = bề rộng ở phân vị 95
-  const Pm = muc[0].P; let cao = 0; const X = []; for (let i = 0; i < Pm.length; i += 3) { cao = Math.max(cao, Pm[i + 1] / M); X.push(Math.hypot(Pm[i], Pm[i + 2]) / M); } X.sort((a, b) => a - b); return { muc, cao, tan: 2 * X[Math.floor(X.length * .93)] };
+  const Pm = muc[0].P; let cao = 0; const X = []; for (let i = 0; i < Pm.length; i += 3) { cao = Math.max(cao, Pm[i + 1] / M); X.push(Math.hypot(Pm[i], Pm[i + 2]) / M); } X.sort((a, b) => a - b); const pv = (k, d) => { const Y = []; for (let i = 0; i < Pm.length; i += 3) Y.push(d * Pm[i + k] / M); return Y.sort((a, b) => a - b)[Math.floor(Y.length * .985)]; }; return { muc, cao, tan: 2 * X[Math.floor(X.length * .93)], sau: pv(0, -1), ben: Math.max(pv(2, 1), pv(2, -1)) };
 }
 
 // ---- gió : cả cây đung đưa nhẹ (càng cao càng nhiều, mỗi cây một nhịp, thỉnh thoảng có cơn mạnh hơn), chùm lá rung thêm ; tính trong shader nên không thêm tam giác, không thêm lần vẽ.
@@ -167,14 +182,26 @@ const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoa
 export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const { la2, o2: O_ } = V.mauThat; la2.flipY = false; la2.colorSpace = THREE.SRGBColorSpace; la2.anisotropy = Math.min(4, maxAniso); la2.needsUpdate = true; const cu0 = V.mauThat.la; cu0.flipY = false; cu0.colorSpace = THREE.SRGBColorSpace; cu0.anisotropy = la2.anisotropy; cu0.needsUpdate = true;   // tờ lá cũ : cây già nhà thờ, sân uỷ ban
   const vat = vl(new THREE.MeshBasicMaterial({ map: la2, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide }), 1.12), kho = new Map(), ds = [], luoi = [];
-  const lay = (k, d) => { const L = LOAI[k], i = d % L.dang.length, key = k + i; let m = kho.get(key); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_); m.id = m.muc.map(g => luoi.push(g) - 1); kho.set(key, m); } return m; };
+  // nhà đủ cao để tán đâm vào : ô lưới 800 → [mins, maxs, các mặt đứng]
+  const ON = 800, oNha = new Map(); for (const [lo, hi, mat] of V.khoiNha || []) { if (hi[2] < HE + 80 || lo[2] > HE + 900 || Math.min(hi[0] - lo[0], hi[1] - lo[1]) < 30 || Math.max(hi[0] - lo[0], hi[1] - lo[1]) < 60) continue; const e = [lo, hi, mat.filter(q => !q[2])]; for (let i = Math.floor((lo[0] - 240) / ON); i <= Math.floor((hi[0] + 240) / ON); i++) for (let j = Math.floor((lo[1] - 240) / ON); j <= Math.floor((hi[1] + 240) / ON); j++) { const k = i + ',' + j; (oNha.get(k) || oNha.set(k, []).get(k)).push(e); } }
+  const nhaGan = (x, y, cao, R) => { const kq = []; for (const [lo, hi, mat] of oNha.get(Math.floor(x / ON) + ',' + Math.floor(y / ON)) || []) { if (x < lo[0] - R || x > hi[0] + R || y < lo[1] - R || y > hi[1] + R) continue; let d = -1e9, m = null; for (const q of mat) { const v = q[0] * x + q[1] * y - q[3]; if (v > d) { d = v; m = q; } } if (d < 0 ? lo[2] < HE + 60 : d < R && hi[2] > HE + cao * M * .42 + 20 && lo[2] < HE + cao * M) kq.push([d, m[0], m[1]]); } return kq.sort((a, b) => a[0] - b[0]); };
+  const MUC_CAT = [.4, 1, 1.7, 2.5], dem = { trongNha: 0, cat: 0, bop: 0 };
+  const lay = (k, d, cat = 0) => { const L = LOAI[k], i = d % L.dang.length, key = k + i, kc = cat ? key + '|' + cat : key; let m = kho.get(kc); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_, cat); m.id = m.muc.map(g => luoi.push(g) - 1); kho.set(kc, m); } return m; };
   ganGio(vat);
   const m4 = new THREE.Matrix4();
   const trong = (x, y, loai, cao, tan, day, e, r) => {
-    const L = LOAI[loai]; if (!L) return; const m = lay(loai, e.d ?? Math.floor(r * 97)), sy = cao / m.cao, sx = Math.min(sy * 1.7, Math.max(sy * .5, tan / m.tan)) * (.95 + .1 * (r * 13 % 1)), sz = sx * (.86 + .3 * (r * 31 % 1)) * (r * 7 % 1 < .5 ? -1 : 1), g = (e.h !== undefined ? e.h + (r - .5) * 46 : r * 360) * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), n = e.n || [(r * 17 % 1 - .5) * .09, (r * 23 % 1 - .5) * .09];
+    const L = LOAI[loai]; if (!L) return; const dg = e.d ?? Math.floor(r * 97); let id = 0; const m = lay(loai, dg), sy = cao / m.cao, sx = Math.min(sy * 1.7, Math.max(sy * .5, tan / m.tan)) * (.95 + .1 * (r * 13 % 1)), sz0 = sx * (.86 + .3 * (r * 31 % 1)) * (r * 7 % 1 < .5 ? -1 : 1), n = e.n ? [...e.n] : [(r * 17 % 1 - .5) * .09, (r * 23 % 1 - .5) * .09];
+    let g = (e.h !== undefined ? e.h + (r - .5) * 46 : r * 360) * Math.PI / 180, sz = sz0; id = m.id;
+    // cây sát nhà : quay lưng vào tường, tán cắt bằng mặt nhà ; gốc nằm trong nhà thì bỏ ; nhà thứ hai bên hông thì bóp ngang
+    const gan = nhaGan(x, y, cao, Math.max(m.sau * sx, m.ben * Math.abs(sz0)) * M); if (gan.length) {
+      const [d0, nx, ny] = gan[0]; if (d0 < 0) { dem.trongNha++; return; }
+      const cho = (d0 / M - .15) / sx; if (cho < m.sau) { const k = MUC_CAT.findLast(q => q <= cho) ?? MUC_CAT[0]; id = lay(loai, dg % L.dang.length % 2, k).id; g = Math.atan2(ny, nx) + (r - .5) * .1; dem.cat++; const v = n[0] * nx + n[1] * ny; if (v < 0) { n[0] -= v * nx; n[1] -= v * ny; } }
+      const b = gan.find(q => Math.abs(q[1] * Math.cos(g) + q[2] * Math.sin(g)) < .6); if (b) { const w = Math.max(.45, (b[0] / M - .1) / (m.ben * Math.abs(sz))); if (w < 1) { sz *= w; dem.bop++; } }
+    }
+    const c = Math.cos(g), s = Math.sin(g);
     // trục x mẫu → (c, s) trên bản đồ (z = -y) ; nghiêng : đẩy ngang theo chiều cao
     m4.set(c * sx, n[0] * sy, s * sz, x, 0, sy, 0, HE - 2, -s * sx, -n[1] * sy, c * sz, -y, 0, 0, 0, 1);
-    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14; ds.push({ x, y, h: cao * M, m: m4.clone(), id: m.id, c: [f * (1 + v), f, f * (1 - v * .9)], thua: day < 1 ? 1 : 0 });
+    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14, q = SAC[loai] || [1, 1, 1]; ds.push({ x, y, h: cao * M, m: m4.clone(), id, c: [f * (1 + v) * q[0], f * q[1], f * (1 - v * .9) * q[2]], thua: day < 1 ? 1 : 0 });
   };
   const ng = (x, y, k) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k) * 43758.5453; return v - Math.floor(v); };
   for (const [x, y, k, cao, tan, day, , e] of V.that || []) trong(x, y, k, cao, tan, day, e || {}, ng(x, y, 1));
@@ -195,6 +222,6 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     L.forEach((e, i) => { const k = e.k < NG[0] ? 0 : e.k < NG[1] ? 1 : e.k < NG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
   };
   const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { GIO.value = window.__gio ?? performance.now() / 1000 % 3600; if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
-  B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3 };
+  B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3, ...dem }; V.khoiNha = null;
   them(B, 1e12, new THREE.Sphere(new THREE.Vector3(), 1e12)); return vat;
 }

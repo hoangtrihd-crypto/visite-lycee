@@ -148,7 +148,7 @@ surf=shapely.union_all([surf.difference(shapely.union_all([DLP.VUNG,V1.V])),DLP.
 w=[shapely.from_wkb(x) for x in pq.read_table(D+'water.parquet',columns=['geometry'])['geometry'].to_pylist()]
 w=[g for g in w if g.geom_type.endswith('Polygon') and g.area<.01]
 w=[shapely.transform(shapely.segmentize(g,3e-4),lambda c:W(LL(c[:,0],c[:,1]))).buffer(0) for g in w]
-w=[g for g in w if g.intersects(zone) and g.intersection(lake).area<.3*g.area and g.area>4e5]
+w=[g for g in w if g.intersects(zone) and g.intersection(lake).area<.3*g.area and g.area>4e5 and not g.intersects(Point(19500,-17000).buffer(400))]      # hồ Nguyễn Thiện Thuật : vẽ riêng, v37/cong_trinh/tam_giang.js
 song=shapely.union_all(w).intersection(zone).simplify(12).difference(shapely.union_all([mask.buffer(200),lake.buffer(300),dat.buffer(300)]))
 nuoc=shapely.union_all([song,L_])
 # ---- nhà

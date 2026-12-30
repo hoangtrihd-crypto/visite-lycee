@@ -692,6 +692,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <label for="fx-contrast"><span>Độ tương phản</span><input id="fx-contrast" type="range" min="0.5" max="1.6" step="0.05" value="1"><output id="fxv-contrast">100 %</output></label>
   <label for="fx-fov"><span>Góc nhìn (dùng chung cho tham quan và đá cầu; kính có góc nhìn riêng)</span><input id="fx-fov" type="range" min="40" max="100" step="1" value="75"><output id="fxv-fov">75°</output></label>
   <label for="fx-sat"><span>Độ bão hòa màu</span><input id="fx-sat" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-sat">100 %</output></label>
+  <label for="cd-buoi" class="hn-l"><span>Buổi</span><select id="cd-buoi"><option value="ngay">Ban ngày</option><option value="toi">Buổi tối, đèn đường sáng</option></select></label>
   <label for="cd-troi" class="hn-l"><span>Bầu trời</span><select id="cd-troi"><option value="trang">Trời xanh, mây trắng</option><option value="nhieu">Nhiều mây, nắng dịu</option><option value="goc">Ảnh gốc ở hồ Bạch Đằng</option></select></label>
   <h3 style="margin-top:14px">Hiệu năng (cho máy yếu)</h3>
   <label for="hn-res"><span>Độ phân giải (thấp hơn = nhanh hơn, hơi mờ)</span><input id="hn-res" type="range" min="0.4" max="1" step="0.05" value="1"><output id="hn-resv">100 %</output></label>
@@ -713,6 +714,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <label class="hn-c"><input id="hn-nha1" type="checkbox"> Thành phố : khối nhà kín chỉ vẽ mặt ngoài (thử ; trên máy thử không nhanh hơn vì phải vẽ thêm lần)</label>
   <label class="hn-c"><input id="hn-vis" type="checkbox"> Bỏ vẽ vật bị tường che (tính trước)</label>
   <label class="hn-c"><input id="hn-ma" type="checkbox"> Hiện mã nhà (nhãn vàng cạnh cửa, khu thành phố)</label>
+  <label class="hn-c"><input id="hn-so" type="checkbox"> Hiện số nhà (biển xanh trước cửa, khu thành phố)</label>
   <label class="hn-c"><input id="xe-on" type="checkbox" checked> Xe cộ chạy trên đường</label>
   <label for="xe-so"><span>Số xe trên các đường</span><input id="xe-so" type="range" min="0" max="60" step="1" value="20"><output id="xe-sov">20</output></label>
   <p style="margin:4px 0 8px;font-size:12px;opacity:.8">Phím I hoặc F3 : hiện / ẩn bảng thông số FPS.</p>

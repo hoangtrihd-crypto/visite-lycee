@@ -1,34 +1,36 @@
 ﻿ma,pho,dai_m,so_nha,so_cay,do_tren_anh,theo_loai,tu_rai,giu_co_cu,cao_giua,tan_giua,loai
 an_ninh_ga,Phố An Ninh,152,58,47,0,43,0,4,8.9,6.4,sau:27 bang:16 cay_non:4
 bac_son,Bắc Sơn,281,82,33,1,27,0,5,8.6,6.7,sau:10 cay_non:5 bang:5 phuong:3 nhan:3 bang_lang:2
-bach_dang,Đường Bạch Đằng,1161,103,267,148,85,6,28,9.6,8.3,sao_den:57 sau:49 phuong:32 long_nao:18 bang_lang_hoa:16 cau_bui:14
+bach_dang,Đường Bạch Đằng,1161,103,267,148,85,6,28,9.6,8.3,sao_den:57 sau:49 phuong:32 long_nao:18 bang_lang_hoa:16 xa_cu:14
 canh_nong,Canh Nông,377,60,45,0,42,1,2,9.0,6.9,sau:34 bang:4 bang_lang:3 cay_non:2 phuong:1 loc_vung:1
 cho_con,Chợ Con,110,44,14,0,14,0,0,7.7,6.6,bang:4 sau:2 phuong:2 xoai:1 hoa_sua:1 muong:1
 chuong_duong_nha,Phố Chương Dương,1108,126,153,31,88,5,29,7.4,5.5,sau:45 bang_lang:30 hoa_sua:23 cau_vua:23 phuong:17 cay_non:4
-doan_ket,Phố Đoàn Kết,763,108,163,54,86,3,20,9.4,8.8,muong:114 cau_vua:9 xa_cu:7 hoang_nam:6 bang_lang:5 cay_non:5
+doan_ket,Phố Đoàn Kết,763,108,162,54,86,2,20,9.4,8.8,muong:113 cau_vua:9 xa_cu:7 hoang_nam:6 bang_lang:5 cay_non:5
 hai_ba_trung,Hai Bà Trưng,387,141,53,5,38,2,8,9.1,7.2,sau:27 bang:13 cay_non:5 hoang_nam:2 loc_vung:2 bang_lang:1
 ho_chi_minh,Đại lộ Hồ Chí Minh,203,48,35,0,27,3,5,9.3,7.3,sau:27 cay_non:5 bang:3
 ho_chi_minh_tay,Đại lộ Hồ Chí Minh,473,25,79,0,52,1,26,8.4,6.7,sau:44 cay_non:26 bang:4 xa_cu:3 muong:1 bang_lang:1
 hoang_hoa_tham,Đường Hoàng Hoa Thám,286,17,58,48,10,0,0,7.2,6.8,sau:11 long_nao:7 hoa_sua:7 bang:6 xoai:5 loc_vung:5
-hong_quang,Đường Hồng Quang,760,83,158,124,17,4,13,8.2,6.0,sau:49 sao_den:39 cay_non:13 xa_cu:10 bang:10 long_nao:8
-le_loi,Lê Lợi,76,18,12,3,8,1,0,10.1,9.2,sau:6 bang:4 da_si:1 xoai:1
-le_thanh_nghi,Lê Thanh Nghị,154,11,39,0,0,39,0,8.3,6.2,sau:39
+hong_quang,Đường Hồng Quang,760,83,157,124,17,3,13,8.2,6.0,sau:50 sao_den:39 cay_non:13 xa_cu:10 bang:10 long_nao:8
+le_loi,Lê Lợi,76,18,13,3,8,2,0,11.0,9.6,sau:8 bang:3 da_si:1 xoai:1
+le_thanh_nghi,Lê Thanh Nghị,154,11,40,0,0,40,0,8.0,6.0,sau:40
 mac_thi_buoi,Phố Mạc Thị Bưởi,95,31,10,0,10,0,0,7.2,5.3,long_nao:3 bang:3 nhan:1 bang_lang_hoa:1 sau:1 bang_lang:1
 nga_sau,Ngã Sáu,28,15,3,0,3,0,0,9.4,8.6,bang:2 bang_lang:1
 ngan_son,Phố Ngân Sơn,110,19,4,0,4,0,0,9.7,8.6,bang:2 sau:1 long_nao:1
-nguyen_du,Phố Nguyễn Du,201,43,18,0,17,1,0,8.6,7.0,nhan:4 bang:3 sau:3 da_si:2 long_nao:2 sao_den:1
+nguyen_du,Phố Nguyễn Du,201,43,18,0,17,1,0,8.7,7.0,nhan:4 bang:3 sau:3 da_si:2 long_nao:2 sao_den:1
+nguyen_thien_thuat_nha,Phố Nguyễn Thiện Thuật,348,44,50,2,47,0,1,10.1,8.2,sau:16 xoai:9 phuong:9 nhan:7 bang:3 long_nao:2
 nguyen_van_to,Nguyễn Văn Tố,377,50,45,0,42,1,2,9.0,6.9,sau:34 bang:4 bang_lang:3 cay_non:2 phuong:1 loc_vung:1
-pham_hong_thai,Phạm Hồng Thái,484,146,69,1,34,30,4,9.4,8.1,sau:45 bang:17 cay_non:4 da_si:1 nhan:1 long_nao:1
+pham_hong_thai,Phạm Hồng Thái,484,146,71,1,34,32,4,8.8,7.6,sau:40 bang:15 nhan:9 cay_non:4 da_si:2 long_nao:1
 pham_ngu_lao,Phố Phạm Ngũ Lão,642,222,95,27,65,1,2,7.7,6.3,sau:49 muong:9 bang:6 long_nao:6 bang_lang:6 sao_den:4
-pham_su_menh,Phạm Sư Mệnh,194,35,26,1,21,0,4,9.2,6.8,sau:8 phuong:4 bang:4 cau_vua:3 nhan:2 cay_cut:1
+pham_su_menh,Phạm Sư Mệnh,194,35,26,1,21,0,4,9.2,6.9,sau:8 phuong:4 bang:4 cau_vua:3 nhan:2 cay_cut:1
 quang_trung,Quang Trung,345,86,57,17,30,0,10,10.9,8.7,bang:13 sau:10 hoa_sua:7 cay_non:5 da_si:5 nhan:4
 quang_trung_bac,Quang Trung,90,2,9,7,1,0,1,10.6,7.7,sau:3 nhan:1 bang_lang:1 da_si:1 hoa_sua:1 bang:1
 quang_trung_bac_nha,Phố Quang Trung,707,197,111,55,39,0,17,10.0,7.7,sau:41 bang:16 cay_non:12 bang_lang:7 xa_cu:7 phuong:7
 quang_truong,Quảng trường Độc Lập,45,8,4,0,0,4,0,9.4,7.6,sau:4
+tam_giang_nha,"Phố Tam Giang, Nguyễn Hữu Cầu",884,264,147,0,136,6,5,10.2,8.2,sau:56 bang:29 phuong:12 xa_cu:10 long_nao:8 nhan:7
 thanh_nien,Đường Thanh Niên,597,5,63,52,3,0,8,7.3,6.5,long_nao:9 bang_lang_hoa:9 sau:9 bang:9 cay_non:7 nhan:4
 thanh_nien_bac,Đường Thanh Niên,704,34,155,102,40,3,10,6.8,6.4,long_nao:34 sau:24 bang_lang_hoa:19 bang:14 nhan:11 sao_den:10
-thong_nhat_nha,Đường Thống Nhất,670,118,92,37,11,41,3,9.6,8.1,sau:41 xa_cu:22 bang_lang:8 nhan:5 bang_lang_hoa:4 bang:3
+thong_nhat_nha,Đường Thống Nhất,670,118,92,37,11,41,3,9.6,8.1,sau:43 xa_cu:19 bang_lang:9 nhan:5 bang_lang_hoa:4 bang:3
 tran_hung_dao,Trần Hưng Đạo,564,141,125,70,26,3,26,10.0,8.0,sau:65 hoang_nam:15 bang:11 phuong:7 cay_non:6 xa_cu:5
 tran_hung_dao_dong,Đại lộ Trần Hưng Đạo,367,8,94,90,2,0,2,8.5,7.6,muong:78 xa_cu:5 muong_hoa:2 hoa_sua:2 cay_non:2 sau:1
-tue_tinh_nha,Phố Tuệ Tĩnh,1401,358,198,115,53,21,9,10.4,8.8,sau:88 bang_lang:18 bang_lang_hoa:15 xa_cu:14 bang:13 cay_non:9
+tue_tinh_nha,Phố Tuệ Tĩnh,1401,358,198,115,53,21,9,10.3,8.9,sau:85 bang_lang:18 bang_lang_hoa:17 xa_cu:14 bang:13 cay_non:9
 xuan_dai,Phố Xuân Đài,209,43,4,0,3,1,0,10.4,9.8,bang:3 sao_den:1

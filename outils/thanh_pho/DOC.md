@@ -391,6 +391,9 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `cay/cay_co.py` (30/12/2026) : chỉnh chiều cao, bề rộng tán từ `do_tan.json` (đo trên ảnh), hệ số theo loài, tỉ lệ tán tối thiểu `TL` ; đổi cây tự rải dọc phố đã có nhà thành loài của phố đó. Chạy lại nhiều lần vẫn ra một kết quả. **Quên chạy sau `cay_loai.py` thì cây thấp, hẹp trở lại.** Ra `bang_co.csv` (từng cây) và `bang_pho.csv` (từng phố : đo, theo loài, tự rải).
 - Tán mới `dungTan` (bảng `TAN` trong cay_ve.js) : thân thoáng, cành cái, chùm lá, cành nối vào nút gần nhất, cỡ cành theo số ngọn nuôi. Sao đen, hoàng nam, cau, cây non, cây cắt trụi giữ cách cũ. Tấm lá `t_*` trong cay_la2 (đã đầy 64 ô).
 - Gió : `ganGio` lắc trong shader (không tốn CPU), tắt dần từ 90 đến 150 m ; `gioCay.bat(false)` để tắt, `window.__gio` để đứng hình khi chụp. Lưới phải giữ tên `cay_pho`.
+- Cây không đâm vào nhà (30/12/2026, anh LE yêu cầu) : lúc tải trang, `trongCay` so từng cây với khối nhà (`V.khoiNha`, đặt trong thanh_pho.js trước các tường chắn vô hình). Gốc trong nhà : bỏ cây. Tán chạm nhà : quay lưng vào tường, dùng dáng cắt phẳng (`dungMau(…, cat)`, mức `MUC_CAT`). Nhà thứ hai bên hông : bóp ngang. Nhà mới thêm vào `khoi` tự được xét.
+- `cay/sua_loai.json` : loài do anh LE xác nhận, `cay_co.py` luôn áp sau cùng.
+- Dáng từng loài (30/12/2026, so với ảnh cây thật) : `hinh: 'trung'` = tán hình trứng (sấu, long não, sao đen, bằng lăng, lộc vừng), `tang` = tán tầng (bàng, hoa sữa), `du` = dù (phượng, muồng), `kieu: 'nam'` = nón hẹp lá rủ (hoàng nam). `SAC` = sắc lá riêng. Lộc vừng có chuỗi hoa đỏ rủ (`chuoi`, `no`). Anh LE : không cần đúng loài từng cây, nhưng vẽ loài nào phải ra loài đó.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 
@@ -519,12 +522,28 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 ## Vòng 15 : Tuệ Tĩnh (Hoàng Hoa Thám → gần Ngô Quyền)
 358 nhà khối (`tue_tinh_nha`, mã `TU_`, phía bắc tận cùng `E`, nhà đoán bắt đầu bằng `Z`) ; bảng nhà `lam_nha_tt.py` cùng kho khảo sát với vòng 14 (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột, 14 miệng ngõ : `vong15.py` + `vong15_so_do.json`. ĐOÁN : đoạn Bệnh viện Quân y 7 (d 57 → 240 m, không có Street View), đoạn sau d 1300, hướng và độ dài các ngõ, mặt sau, loài cây. Chưa có : hai cái ao ở d ≈ 300. Mẫu `bien_pho` chỉ có chữ « PHỐ QUANG TRUNG » nên không đặt ở đây.
 
+## Vòng 16 : Tam Giang, đầu Nguyễn Hữu Cầu, Nguyễn Thiện Thuật (30/12/2026)
+- `vong16.py` ghi `vong16_so_do.json` (hai tim đo trên Street View, 12 ngõ đặt đúng khe giữa hai nhà theo `v37/tp/khoi_do.json` của lần chạy trước). Bảng nhà : mã `TG_` (264 nhà), `TH_` (44 nhà) trong `quy_hoach.json`.
+- `v37/cong_trinh/tam_giang.js` : hồ dọc Nguyễn Thiện Thuật (bỏ hồ OSM trong `ghep.py`), khu tiệc cưới, đền góc Trần Thánh Tông.
+- Ảnh 11/2023 chụp từ máy thấp (1,85 m), ảnh 6/2025 từ 2,5 m : dùng sai chiều cao máy thì tường lệch 3 đến 4 m.
+- `sau` của một nhà tính cả sân `lui` : phải để `sau` lớn hơn `lui` ít nhất 4 m, nếu không mái bị kéo dài vô tận.
+## Soi dây điện, cột, đèn, cờ, băng rôn, biển báo (30/12/2026) : `soi/`, `v37/tp/cot_sua.json`
+
+- `tp/cot.json` (do `cot_pho.py` sinh) giữ nguyên. Mọi chỗ sửa nằm ở **`tp/cot_sua.json`**, khóa « mẫu,x,y », áp lúc tải bằng `suaCot` (`cot.js`) ; khóa không còn khớp thì bỏ qua, nên chạy lại `cot_pho.py` không hỏng gì.
+  `cot` (p chỗ mới, r hướng, den gắn tay đèn, bo bỏ, o tham số), `them` cột thêm, `day_bo` / `day` nhịp dây bỏ / thêm, `nha` dây từ cột vào nhà (dừng ở mặt tường), `tn` đường luồn bó dây dọc mặt tiền từng nhà (0 = không luồn), `co` cờ trước nhà.
+- **Làm lại sau khi thêm phố hay thay mặt tiền** : chép `soi/` sang `/home/user/kt`, `python3 -m http.server 8123` ở gốc repo, `pip install trimesh embreex shapely scipy rtree`, rồi
+  `node xuat.js luoi_tho tho` (lưới thành phố chưa sửa) → `python3 giai.py` (ghi `cot_sua.json`) → `node xuat.js luoi` → `python3 soi.py`, `python3 soi_nha.py` (đếm chỗ còn chạm ; thêm `phat` để nhà còn chạm bị đẩy dây ra xa hơn ở lần giải sau), `chan.py` nói chạm ở đâu, `bang.py` băng rôn, `so.py` bảng theo phố. Mỗi bước khoảng một phút.
+- Lưới xuất không có cây ; cây chỉ tính theo gốc (`via.json`, `that`).
+- **Đèn đường ban đêm** (`den_pho.js`) : không dùng đèn three.js. Đầu đèn của mọi cột vẽ vào một ảnh nhìn từ trên, vật liệu thành phố đọc một lần trong shader và chỉ khi trời tối ; quầng sáng là một lệnh vẽ. Mẫu cột mới có đèn : gọi `denLed` hoặc đẩy vào `B.den`.
+- « Buổi tối » : Cài đặt đồ họa, hoặc `?buoi=toi` (`TOI.dem`, `mauDem` trong `game.js`). Trong trường sáng kiểu đêm trăng, chưa có cột đèn.
+- Cờ trước nhà : `co_pho.js`, khoảng 1 nhà trên 4, chỗ treo tính theo mặt tường thật ; `do_dac` loại `co` không vẽ nữa.
+
 ## Vỉa hè như thật (30/12/2026) : `v37/nha/he_that.js`, `v37/nha/xe_dung.js`, `v37/tp/he_that.json`, `v37/tp/ve_dat.webp`
 - `xepHe` chạy một lần khi tải map, chỉ ra số liệu : món đồ, ô tô đỗ (có hộp va chạm), vết riêng từng nhà. Mọi nhà có thông số (`e.N`) đều được xếp, có hay chưa có mặt tiền GPT ; nhà thêm vào map sau này tự có đồ.
 - Chỗ đã soi ảnh ghi ở `tp/he_that.json` : `pho.<tên>.da` = vòng tròn đã soi [x, y, bán kính m] (trong đó không xếp ngẫu nhiên), `mon` = [loại, x, y, góc độ, màu?, cao?], `vet` = [ô, x, y, góc, rộng, sâu, 1 nếu ở lòng đường]. Màu bỏ trống = màu gốc của mô hình.
 - Ngoài vòng đó : hàng sát tường theo nghề (`t1.bien`, `t1.do`, `t1.hang`), xe máy xếp vuông góc với gờ (đuôi ra đường, cách nhau 0,6 đến 0,7 m), hè dưới 2,95 m thì dọc gờ, dưới 1,75 m thì thôi ; ô tô chỉ đỗ khi đường rộng từ 7,4 m và không ở góc phố.
 - Đồ vẽ tay cũ (`do_dac.js`, `t1.hang`) không vẽ nữa khi `B.khongDo`, thay bằng mô hình (`THAY`, `HANG`). Thư viện nhà vẫn vẽ kiểu cũ.
-- Mô hình `v37/nha/do/*.glb`, `v37/nha/xe/*.glb` : Tripo, hai mức (gần dưới 30 m, xa tới 95 m), chỉ tải khi đến gần 120 m.
+- Mô hình `v37/nha/do/*.glb`, `v37/nha/xe/*.glb` : Tripo, hai mức : gần (xe khoảng 4 000 tam giác) trong vòng của thanh « Vẽ mô hình đầy đủ trong vòng » (`window.__lod`), xa tới 95 m hay tới hết vòng đó ; chỉ tải khi đến gần. Giảm lưới gần mà giữ hình : `outils/thanh_pho/giam_xe/lam.sh <do|xe> <tên>` (cần thư mục g4, moi).
 - Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
