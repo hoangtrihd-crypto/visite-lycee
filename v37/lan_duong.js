@@ -154,6 +154,7 @@ export function dungMang({ duong = [], bo = [], hop = [], truong = [], rao = [] 
     const P = [], xuoi = []; for (const { d, x } of ds) { const p = x > 0 ? d.p : [...d.p].reverse(); p.forEach((q, i) => { if (i || !P.length) P.push([q[0], q[1], d.m, x]); else P.at(-1)[4] = 1; }); xuoi.push([x, d]); }
     chuoi.push(lamChuoi(P, ds, layNut, chuoi.length));
   }
+  { const v = new Set(chuoi.filter(c => c.vong).flatMap(c => [c.a, c.b])); for (let i = chuoi.length - 1; i >= 0; i--) { const c = chuoi[i]; if (!c.vong && c.len < 15 * M && v.has(c.a) && v.has(c.b)) chuoi.splice(i, 1); } }   // mẩu nối tắt hai chỗ của cùng một bùng binh : bỏ, xe đi theo vòng
   motChieu(chuoi, bo);
   // hướng đi : mỗi chuỗi một hoặc hai chiều
   const huong = []; for (const c of chuoi) for (const d of [1, -1]) { if (c.chieu && c.chieu !== d) continue; const h = { i: huong.length, c, d, tu: d > 0 ? c.a : c.b, toi: d > 0 ? c.b : c.a, len: c.len, hep: c.hep, tot: true, lan: new Map() }; c.h[d] = h; h.tu.ra.push(h); h.toi.vao.push(h); huong.push(h); }
