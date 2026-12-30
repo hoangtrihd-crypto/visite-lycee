@@ -235,7 +235,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   // ô 30 m cho phép bỏ vẽ cây bị nhà che (che_khuat.js đo hộp của từng ô, thanh_pho.js nối vào qua B.userData.oCay / an)
   const OC = new Map(); for (const e of ds) { const k = Math.floor(e.x / 1181) + ',' + Math.floor(e.y / 1181), r = e.h * .45; let c = OC.get(k); if (!c) OC.set(k, c = { m: B, hbL: new THREE.Box3(), xaOk: false, x: e.x, y: e.y }); c.hbL.union(new THREE.Box3(new THREE.Vector3(e.x - r, HE - 2, -e.y - r), new THREE.Vector3(e.x + r, HE - 2 + e.h, -e.y + r))); e.oc = c; }
   const OCs = B.userData.oCay = [...OC.values()];
-  const NGUONG = MOBILE ? [1100, 2900, 6200] : [1900, 4600, 8600], cu = new THREE.Vector3(1e9, 0, 0); let dung = 0;
+  const NGUONG = MOBILE ? [1100, 2900, 6200] : [1900, 4600, 8600], cu = new THREE.Vector3(1e9, 0, 0); let dung = new Set(); const TRONG = Array.from({ length: MAX }, (_, i) => MAX - 1 - i);   // chỗ trống trong BatchedMesh ; mỗi cây giữ chỗ của nó khi còn hiện (khỏi gửi lại cả bảng ma trận lên card mỗi lần chọn)
   B.chon = p => {   // p : chỗ mắt nhìn ; làm lại khi đã đi quá 4 m
     const N0 = window.__lod?.uLodR.value || NGUONG[0], NG = [N0, Math.max(NGUONG[1], N0 * 1.6), Math.max(NGUONG[2], N0 * 2.4)];   // N0 : Cài đặt → Hiệu năng « Vẽ mô hình đầy đủ trong vòng »
     const an = B.userData.an; let sig = 7; if (an) for (let i = 0; i < OCs.length; i++) if (OCs[i].xaOk && an(OCs[i])) sig = (sig * 31 + i) % 1e9;
@@ -243,7 +243,8 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     if (doi) for (const c of OCs) c.xaOk = Math.hypot(c.x - x, c.y - y) < XA + 1500;
     for (let i = Math.floor((x - XA) / O); i <= Math.floor((x + XA) / O); i++) for (let j = Math.floor((y - XA) / O); j <= Math.floor((y + XA) / O); j++) for (const e of o.get(i + ',' + j) || []) { if (an && an(e.oc)) continue; const d = Math.hypot(e.x - x, e.y - y, z); if (d < XA) { e.k = d * (e.h > 420 ? .8 : 1); if (e.nhe) e.k *= 2.2; L.push(e); } }
     if (L.length > MAX) L.sort((a, b) => a.k - b.k).length = MAX;
-    L.forEach((e, i) => { const k = e.k < NG[0] ? 0 : e.k < NG[1] ? 1 : e.k < NG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
+    const moi = new Set(L); for (const e of dung) if (!moi.has(e)) { B.setVisibleAt(e.cho, false); TRONG.push(e.cho); e.cho = -1; e.g = -1; }
+    for (const e of L) { const k = e.k < NG[0] ? 0 : e.k < NG[1] ? 1 : e.k < NG[2] ? 2 : 3, g = GID[e.id[Math.min(3, k)]]; if (!(e.cho >= 0)) { e.cho = TRONG.pop(); B.setMatrixAt(e.cho, e.m); B.setColorAt(e.cho, mau.setRGB(...e.c)); B.setVisibleAt(e.cho, true); e.g = -1; } if (e.g !== g) { B.setGeometryIdAt(e.cho, g); e.g = g; } } dung = moi;
   };
   const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { GIO.value = window.__gio ?? performance.now() / 1000 % 3600; if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
   B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3, ...dem }; V.khoiNha = null;
