@@ -9,6 +9,7 @@ import { taiCot, khoiCot, dungCot, suaCot } from './cot.js';
 import { ganDen, dungDen } from './den_pho.js';   // đèn đường sáng khi trời tối
 import { dungCo } from './co_pho.js';   // cờ trước nhà dân
 import { ganBong, taoBong } from './bong_pho.js';
+import { cuaSang, dungDenNha } from './den_nha.js';   // đèn cửa hàng buổi tối
 import { veXe } from './nha/xe_dung.js';
 import { xepHe, dungVet } from './nha/he_that.js';   // vỉa hè như thật : xe đỗ, hàng quán, rác, nắp cống, vết bẩn
 import { taoCheKhuat } from './che_khuat.js';   // bỏ vẽ khối bị nhà che
@@ -34,6 +35,7 @@ import * as H8 from './cong_trinh/nha_8_bac_kinh.js';
 import * as H83 from './cong_trinh/nha_83c_pham_hong_thai.js';
 import * as CTN from './cong_trinh/cung_thieu_nhi.js';   // Cung thiếu nhi bên hồ sen, trụ sở mái ngói cam
 import * as XDO from './cong_trinh/xu_dong.js';   // Trung tâm Văn hóa Xứ Đông, vườn, quảng trường
+import * as THD from './cong_trinh/tran_hung_dao_dong.js';   // Trần Hưng Đạo phía đông : tường công viên, khách sạn, khu thể thao, cây xăng
 import * as TGI from './cong_trinh/tam_giang.js';   // hồ Nguyễn Thiện Thuật, khu tiệc cưới và đền trên Nguyễn Hữu Cầu
 import * as CPL from './cong_trinh/cau_phu_luong.js';   // cầu Phú Lương cũ, đường sắt đắp cao, bốn dốc lên cầu
 import * as CPH from './cong_trinh/chua_phong_hanh.js';   // chùa Phong Hanh, ao tròn, tháp giữa ao
@@ -136,7 +138,7 @@ const khoiCT = ([, a, b]) => { const s = a.map((q, i) => [q, b[i]]), d = ([q]) =
   return langTru({ p: [A[0], B[0], B[1], A[1]].map(q => q.slice(0, 2)), z: [PHO + Math.min(...z), PHO + Math.max(...z)] }); };
 
 // phố có nhà dựng theo thông số (v37/nha) : tìm cạnh mặt tiền của từng nhà, tính chiều cao và khối va chạm từng tầng
-const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'quang_trung_bac', 'nguyen_van_to', 'canh_nong', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'le_loi', 'ho_chi_minh_tay', 'thanh_nien', 'ho_chi_minh', 'doan_ket', 'hong_quang', 'hoang_hoa_tham', 'thanh_nien_bac', 'tran_hung_dao_dong', 'pham_ngu_lao', 'mac_thi_buoi', 'ngan_son', 'nga_sau', 'bach_dang', 'nguyen_du', 'xuan_dai', 'an_ninh_ga', 'thong_nhat_nha', 'chuong_duong_nha', 'quang_trung_bac_nha', 'tue_tinh_nha', 'tam_giang_nha', 'nguyen_thien_thuat_nha'];
+const MET = 39.37, PHO_NHA = ['hai_ba_trung', 'le_thanh_nghi', 'quang_trung', 'quang_trung_bac', 'nguyen_van_to', 'canh_nong', 'tran_hung_dao', 'quang_truong', 'pham_su_menh', 'cho_con', 'bac_son', 'pham_hong_thai', 'le_loi', 'ho_chi_minh_tay', 'thanh_nien', 'ho_chi_minh', 'doan_ket', 'hong_quang', 'hoang_hoa_tham', 'thanh_nien_bac', 'tran_hung_dao_dong', 'pham_ngu_lao', 'mac_thi_buoi', 'ngan_son', 'nga_sau', 'bach_dang', 'nguyen_du', 'xuan_dai', 'an_ninh_ga', 'thong_nhat_nha', 'chuong_duong_nha', 'quang_trung_bac_nha', 'tue_tinh_nha', 'tam_giang_nha', 'nguyen_thien_thuat_nha', 'tran_hung_dao_dong_xa', 'bung_binh_phu_luong'];
 function datNha(e, N, truc, bo) {
   N = chuan(N); if (e.f) return datCong(e, N, bo); const n = e.p.length, g = e.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); let hay = null;
   if (e.mt) hay = e.mt; else { let gan = 1e9, t = null; for (let i = 0; i + 1 < truc.length; i++) { const [a, b] = truc[i], dx = truc[i + 1][0] - a, dy = truc[i + 1][1] - b, k = Math.max(0, Math.min(1, ((g[0] - a) * dx + (g[1] - b) * dy) / (dx * dx + dy * dy))), x = a + k * dx, y = b + k * dy, d = Math.hypot(x - g[0], y - g[1]); if (d < gan) { gan = d; t = [x - g[0], y - g[1]]; } }
@@ -169,11 +171,11 @@ function datCong(e, N, bo) {
 // tien(đã tải, tổng) : số tệp dữ liệu
 export async function taiThanhPho(tien = () => {}) {
   let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
-  const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({}));
+  const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({})), pDN = Promise.all(['den_nha', 'den_tang'].map(t => fetch(`tp/${t}.json`).then(r => r.json()).catch(() => ({}))));   // pDN : khung cửa sáng buổi tối
   const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
   await HBD.tai();
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
-  CP.boNha(DO); V.that?.push(...CP.CAY, ...VK.CAY, ...CDG.CAY, ...TNT.CAY, ...HQ3.CAY, ...HQ4.CAY, ...QDL.CAY, ...SVD.CAY, ...KSH.CAY, ...UBQ.CAY, ...CPH.CAY, ...HQC.CAY, ...QHT.CAY, ...CPL.CAY, ...XDO.CAY, ...CTN.CAY, ...TGI.CAY, ...HBD.CAY);
+  CP.boNha(DO); V.that?.push(...CP.CAY, ...VK.CAY, ...CDG.CAY, ...TNT.CAY, ...HQ3.CAY, ...HQ4.CAY, ...QDL.CAY, ...SVD.CAY, ...KSH.CAY, ...UBQ.CAY, ...CPH.CAY, ...HQC.CAY, ...QHT.CAY, ...CPL.CAY, ...XDO.CAY, ...CTN.CAY, ...TGI.CAY, ...THD.CAY, ...HBD.CAY);
   Q10.boNha(DO); H83.boNha(DO, V); H8.boNha(DO, V); HS.boNha(DO);   // số 19 : dựng riêng
   NT.sua(DO, V, COT);   // nhà thờ : bỏ nhà tạm và khối thô đứng trong khu đất (cong_trinh/nha_tho.js)
   const khoiHT = [...HT.chuanBi({ V }), ...QT.chuanBi({ V }), ...NVT.chuanBi({ V }), ...BS.chuanBi({ V }), ...QH.chuanBi({ V }), ...TNH.chuanBi({ V, COT, DO }), ...PNL.chuanBi(), ...BD.chuanBi(), ...HQ.chuanBi({ V }), ...HQ2.chuanBi({ V }), ...GA.chuanBi({ V }), ...DLP.chuanBi({ V })];
@@ -187,13 +189,13 @@ export async function taiThanhPho(tien = () => {}) {
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
   if (COT) suaCot(COT, COT.S);
   const J = await r.json(), khoi = [...khoiUB, ...khoiHT, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
-  khoi.push(...HS.khoi(), ...Q10.khoi(), ...H83.khoi(), ...H8.khoi(), ...CP.khoi(), ...VK.khoi(), ...CDG.khoi(), ...TNT.khoi(), ...HQ3.khoi(), ...HQ4.khoi(), ...QDL.khoi(), ...SVD.khoi(), ...KSH.khoi(), ...UBQ.khoi(), ...CPH.khoi(), ...HQC.khoi(), ...QHT.khoi(), ...CPL.khoi(), ...XDO.khoi(), ...CTN.khoi(), ...TGI.khoi(), ...HBD.khoi());
+  khoi.push(...HS.khoi(), ...Q10.khoi(), ...H83.khoi(), ...H8.khoi(), ...CP.khoi(), ...VK.khoi(), ...CDG.khoi(), ...TNT.khoi(), ...HQ3.khoi(), ...HQ4.khoi(), ...QDL.khoi(), ...SVD.khoi(), ...KSH.khoi(), ...UBQ.khoi(), ...CPH.khoi(), ...HQC.khoi(), ...QHT.khoi(), ...CPL.khoi(), ...XDO.khoi(), ...CTN.khoi(), ...TGI.khoi(), ...THD.khoi(), ...HBD.khoi());
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   const boTho = new Set(DO.bo);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !boTho.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
   const LOI = await taiLoi().then(chiaO).catch(e => { console.warn('lõi phố', e); return { cells: {} }; }); J.loi = LOI;
-  for (const Q of [J, LOI]) for (const T of [HT, QT, NVT, BS, QH, HQ, HQ2, GA, DLP, TNH, CDG, TNT, HQ3, HQ4, QDL, SVD, KSH, UBQ, CPH, QHT, CPL, XDO, CTN, TGI, HBD]) T.boThua(Q);
+  for (const Q of [J, LOI]) for (const T of [HT, QT, NVT, BS, QH, HQ, HQ2, GA, DLP, TNH, CDG, TNT, HQ3, HQ4, QDL, SVD, KSH, UBQ, CPH, QHT, CPL, XDO, CTN, TGI, THD, HBD]) T.boThua(Q);
   locLoi(LOI, khoi, PHO + 70);
   for (const o of Object.values(LOI.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
@@ -204,6 +206,7 @@ export async function taiThanhPho(tien = () => {}) {
   const san = (x0, y0, x1, y1) => hop((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0, -400, PHO);
   const luon = [san(bx0, by0, -3526, by1), ...J.san.map(e => san(...e)), san(-3526, by0, 1100, -768), san(-3526, 3392, 1100, by1), san(1100, by0, bx1, -4700), san(1100, 6560, bx1, by1), san(3600, -4700, bx1, 6560)];
   const HT_ = xepHe({ V, COT, nha: DO.da.filter(e => e.N), TH: await pTH });   // vỉa hè như thật
+  HT_.denNha = await pDN;
   for (const [x, y, dx, dy, d, w, h] of HT_.oto) khoi.push(hop(x, y, d * MET, w * MET, Math.atan2(dy, dx), PHO - 8, PHO + h * MET));
   return { J, V, COT, khoi, luon, DO, HT_ };
 }
@@ -284,12 +287,13 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
     });
     G.xong();
     // nhà dựng theo thông số : cứ 18 nhà gần nhau một lưới
-    const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vN1 = vl(vatLieu(maxAniso, THREE.FrontSide), 1), vC = vl(new THREE.MeshBasicMaterial({ alphaTest: .4, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [], xeD = [];
+    const nhaTS = DO.da.filter(e => e.N).sort((a, b) => a.K.r[0] - b.K.r[0] > 1 ? 1 : a.K.r[0] - b.K.r[0] < -1 ? -1 : a.K.a[1] - b.K.a[1]), vN = vl(vatLieu(maxAniso), 1), vN1 = vl(vatLieu(maxAniso, THREE.FrontSide), 1), vC = vl(new THREE.MeshBasicMaterial({ userData: { bien: 1 }, alphaTest: .4, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1), sangT = (x, y, z) => sang(x, -z, y), chu = [], anh = [], xeD = [];
     const them = m => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }); };
-    CL.mo(V.mauThat?.o2);
-    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT), BX = moKhoi(sangT); B.khongDo = !!HT_; for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; const kq = dungNha(B, e.N, { w: e.w, than }); B.cong = null; BX.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); khoiXa(BX, e, kq); const nho = B.xongNho(); if (nho) { const m = luoiNha(nho, vN, vN1); m.name = 'nha_nho'; them(m); o.at(-1).xa = NHO_XA * MET; } } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN, vN1); m.name = 'nha'; them(m); o.at(-1).lod = 1; o.at(-1).lt = 'nha'; const mx = luoiNha(BX.xong(), vN); mx.name = 'nha_xa'; them(mx); o.at(-1).lod = 2; o.at(-1).lt = 'nha'; }
+    CL.mo(V.mauThat?.o2); const DN_ = HT_?.denNha, denNha = [];
+    for (let i = 0; i < nhaTS.length; i += 18) { const B = moKhoi(sangT), BX = moKhoi(sangT); B.khongDo = !!HT_; for (const e of nhaTS.slice(i, i + 18)) { const { a, u, r, than } = e.K; B.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); B.cong = e.K.cong ? uonCong(B.goc, B.rs, B.ro, MET, ...e.K.cong) : null; const kq = dungNha(B, e.N, { w: e.w, than }); if (DN_) cuaSang(B, DN_[0], denNha, DN_[1]); B.cong = null; BX.datKhung([a[0], HE, -a[1]], [u[0], 0, -u[1]], [r[0], 0, -r[1]], MET); khoiXa(BX, e, kq); const nho = B.xongNho(); if (nho) { const m = luoiNha(nho, vN, vN1); m.name = 'nha_nho'; them(m); o.at(-1).xa = NHO_XA * MET; } } chu.push(...B.chu); anh.push(...B.anh); xeD.push(...B.xe); const m = luoiNha(B.xong(), vN, vN1); m.name = 'nha'; them(m); o.at(-1).lod = 1; o.at(-1).lt = 'nha'; const mx = luoiNha(BX.xong(), vN); mx.name = 'nha_xa'; them(mx); o.at(-1).lod = 2; o.at(-1).lt = 'nha'; }
+    if (denNha.length) nhom.add(dungDenNha(denNha));
     TPh.nha1 = { vN, ds: nhom.children.filter(m => Array.isArray(m.material) && m.material[0] === vN), bat: true };   // Hiệu năng « khối nhà chỉ vẽ mặt ngoài » : tắt = một vật liệu hai mặt, một lần vẽ
-    const veHet = anh => { for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso, 1), v = vl(new THREE.MeshBasicMaterial({ vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); } }; veHet(anh);
+    const veHet = anh => { for (const ds of tachAnh(anh)) { const m = veAnh(ds, maxAniso, 1), v = vl(new THREE.MeshBasicMaterial({ userData: { bien: m.geometry.attributes.aB ? 1 : 0 }, vertexColors: true, alphaTest: m.material.alphaTest, side: m.material.side, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1); v.map = m.material.map; m.material = v; m.name = 'anh_cua'; them(m); } }; veHet(anh);
     datChieu({ vl, maxAniso }); chu.push(...Q10.dung({ sang: sangT, vN, them })); xeD.push(...Q10.XE); chu.push(...H8.dung({ sang: sangT, vN, them })); chu.push(...H83.dung({ sang: sangT, vN, them })); xeD.push(...H83.XE);
     if (HT_) { xeD.push(...HT_.mon); vetDat = dungVet({ ...HT_, V, vl, maxAniso }); nhom.add(vetDat); TPh.oDo = HT_.oto; TPh.viaHe = HT_; }
     veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
@@ -305,7 +309,7 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
     { const q = HQ.dung({ V, sang: sangT, vN, vl, them, maxAniso }); chu.push(...q.chu); veHet(q.anh); const r = HQ2.dung({ sang: sangT, vN, them }); chu.push(...r.chu); veHet(r.anh); }
     chu.push(...DLP.dung({ sang: sangT, vN, them, vl, maxAniso }).chu);
     { const q = GA.dung({ sang: sangT, vN, them }); chu.push(...q.chu); veHet(q.anh); }
-    chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }), ...QH.dung({ sang: sangT, vN, them }), ...TNH.dung({ sang: sangT, vN, them }), ...PNL.dung({ sang: sangT, vN, them }), ...CP.dung({ sang: sangT, vN, them }), ...(VK.dung({ sang: sangT, vN, them }) || []), ...CDG.dung({ sang: sangT, vN, them }), ...TNT.dung({ sang: sangT, vN, them }), ...HQ3.dung({ sang: sangT, vN, them }), ...HQ4.dung({ sang: sangT, vN, them }), ...QDL.dung({ sang: sangT, vN, them }), ...SVD.dung({ sang: sangT, vN, them }), ...UBQ.dung({ sang: sangT, vN, them }), ...CPL.dung({ sang: sangT, vN, them }), ...XDO.dung({ sang: sangT, vN, them }), ...CTN.dung({ sang: sangT, vN, them }), ...TGI.dung({ sang: sangT, vN, them }), ...CPH.dung({ sang: sangT, vN, them }), ...HQC.dung({ sang: sangT, vN, them }), ...QHT.dung({ sang: sangT, vN, them }), ...KSH.dung({ sang: sangT, vN, them }), ...BD.dung({ sang: sangT, vN, them }));
+    chu.push(...QT.dung({ sang: sangT, vN, them })); chu.push(...NVT.dung({ sang: sangT, vN, them })); chu.push(...BS.dung({ sang: sangT, vN, them }), ...QH.dung({ sang: sangT, vN, them }), ...TNH.dung({ sang: sangT, vN, them }), ...PNL.dung({ sang: sangT, vN, them }), ...CP.dung({ sang: sangT, vN, them }), ...(VK.dung({ sang: sangT, vN, them }) || []), ...CDG.dung({ sang: sangT, vN, them }), ...TNT.dung({ sang: sangT, vN, them }), ...HQ3.dung({ sang: sangT, vN, them }), ...HQ4.dung({ sang: sangT, vN, them }), ...QDL.dung({ sang: sangT, vN, them }), ...SVD.dung({ sang: sangT, vN, them }), ...UBQ.dung({ sang: sangT, vN, them }), ...CPL.dung({ sang: sangT, vN, them }), ...XDO.dung({ sang: sangT, vN, them }), ...CTN.dung({ sang: sangT, vN, them }), ...TGI.dung({ sang: sangT, vN, them }), ...THD.dung({ sang: sangT, vN, them }), ...CPH.dung({ sang: sangT, vN, them }), ...HQC.dung({ sang: sangT, vN, them }), ...QHT.dung({ sang: sangT, vN, them }), ...KSH.dung({ sang: sangT, vN, them }), ...BD.dung({ sang: sangT, vN, them }));
     chu.push(...HBD.dung({ sang: sangT, vN, them, vl, ngoai: { MOBILE, maxAniso, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); }, phu: (m, k) => { patchPost(m); m.userData.k = k; HO_BO.push(m); return m; } } }));
     TPh.cayLeo = CL.dong({ vat: V.vatCay, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });   // sau mọi công trình : bụi, cây thế của chúng cũng dùng lá thật
     if (chu.length) { const m = veChu(chu, sangT, 2048, maxAniso); vC.map = m.material.map; m.material = vC; m.name = 'bien_hieu'; them(m); }

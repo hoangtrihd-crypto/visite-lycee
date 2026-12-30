@@ -551,9 +551,33 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
 
+**Đặt theo ảnh tự động (30/12/2026).** Ảnh phố đã chụp → YOLOX nhận ra xe máy, xe đạp, ô tô, ghế, ô che → chiếu xuống mặt đất (máy ảnh cao 2,5 m) → `tp/he_that.json`, thêm ghi chú bằng mắt cho hàng quán, bàn ghế, lá, rác, vết bẩn. Công cụ và ghi chú nằm trong tệp dự án `releve/via_he/`, không đưa ảnh Google vào kho công khai.
+- `tu: 1` : vị trí đo máy, vướng thì dịch tối đa 1,2 m (xe) hoặc 2,2 m (hàng), không được thì bỏ. `da` = vòng đã soi, kiểu 0 mọi thứ theo ảnh, 1 xe và hàng theo ảnh, 2 chỉ xe theo ảnh.
+- Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut, ghedoi, bango ; ô che `du` có bốn màu (`LOAI_XE.du`, ảnh đổi màu từ một mẫu).
+- Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
+
+## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
+- `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.
+- Cửa nào sáng : `nha.js` ghi khung tầng trệt vào `b.cuaTret` ; nhà có ảnh GPT chỉ sáng khi tên ảnh có trong `tp/den_nha.json` (khung cửa kính hoặc cửa mở) ; nhà không ảnh thì theo loại cửa (`mo`, `kinh`, `go_kinh`). Mỗi nhà có giờ đóng cửa riêng (`dong`), hàng ăn, cà phê, nhà thuốc muộn hơn. Giờ này là đoán.
+- Ảnh hắt ra hè : kênh thứ hai của ảnh đèn trong `den_pho.js`, tính lại khi đổi giờ. Cửa sáng : một lưới, một lần vẽ.
+- **Thêm ảnh mặt tiền mới** : chạy `soi/tret.py` (ra tờ ảnh có số, theo tờ và tên), xem tờ mới, thêm số cửa mở vào `soi/mo.txt`, chạy `soi/khung.py`. Chú ý số thứ tự đổi khi thêm ảnh ở giữa : khi đó nên giữ các tên cũ trong `den_nha.json` và chỉ thêm tên mới.
+
+**Cửa sổ tầng trên, đèn biển, đèn xe** (anh LE, 2026-12-30)
+- Cửa sổ : khoảng một nửa số ô sáng lúc 20 giờ (`TY_LE` trong `v37/den_nha.js`), tắt dần, sau 23 giờ còn rất ít. Khung ô cửa đọc từ `tp/den_tang.json` (`outils/thanh_pho/soi/tang.py`, chạy lại khi có mặt tiền mới). Mỗi ô sáng là một mảnh của chính tờ ảnh mặt tiền, gộp trong lưới `anh_cua` : không thêm lần vẽ, ban ngày không vẽ.
+- Đèn biển : `denBien` (nha.js) dựng cần, chao đèn trên nóc biển và ghi `den` lên tấm chữ / tấm ảnh ; `ganDen` (den_pho.js) đọc thuộc tính `aB` và soi sáng tấm biển. Tắt sau giờ đóng cửa của nhà.
+- Đèn xe : `v37/xe_den.js` (xe đang chạy), một lưới điểm + một lưới vệt sáng trên đường, chỉ khi `DEN_PHO.dem` > 0.
+- Vật liệu muốn dùng `aB` thì đặt `userData.bien = 1` trước khi gọi `ganDen`.
+
 ## Hồ Bạch Đằng, bán đảo (30/12/2026) : `v37/cong_trinh/ho_bach_dang.js`, `v37/cay_lieu_ho.js`, `v37/tp/ho_bach_dang.json`
 - Làm lại dữ liệu : `python3 cay_ve_tinh.py <ảnh vệ tinh> /tmp/bd/kq.pkl cay.json` (tán cây đọc trên ảnh) rồi `python3 so_do.py <repo>` (đường bờ, bó vỉa, cây, đèn, ghế, bụi → json), trong `outils/thanh_pho/ho_bach_dang/`. Ảnh vệ tinh, ảnh mạng và khung hình video flycam ở hồ sơ dự án (riêng tư), không đưa vào repo.
 - Cây : đi qua `V.that` như cây phố, thêm `{ nhe: 1 }` ở phần cuối → các ngưỡng đổi mức trong cay_ve.js gần lại 2,2 lần (rừng cây dày, LE muốn bản nhẹ). Vẫn theo thanh « Vẽ mô hình đầy đủ trong vòng ». Liễu có lưới gộp riêng (4 mức) ; quá 11000 đơn vị, cây bờ kia là hai tấm ảnh chéo `cay_ho_xa`.
 - Bụi xén, đèn, ghế, lá rụng chia ô 2500 / 3500 để chỉ vẽ phần ở gần.
 - `TPh.kn` : đứng sát mặt hồ thì nhìn xa hơn (sương lùi ra) ; `HO_REM` (rèm ảnh bờ kia của map trường) ẩn khi có thành phố ; `matNuocTam` : mặt nước tạm khi khu trường chưa tải.
 - Bán đảo trước cổng trường (v14) giữ nguyên. Phỏng đoán : vị trí từng ghế, đèn ; lối đi khuất dưới tán ; hai tượng ; tường nhà mái xanh xám góc tây nam.
+
+## Vòng 17 : Trần Hưng Đạo phía đông (30/12/2026)
+- `vong17.py` → `vong17_so_do.json` : đường đôi từ d 401 tới 1160 m, dải phân cách có bụi xén, gờ đỏ trắng suốt dọc, đảo hoa trước bùng binh Phú Lương (hai mảnh, cách nhau một vạch qua đường). Đảo cũ ở vong13 đã bỏ, đừng thêm lại.
+- Nhà : mã TD_ (265) và TE_ (6, dãy uốn theo bùng binh). Bảng nhà ghi đè cả phố : giữ trường `anh` khi đã dán mặt tiền.
+- `ghep.py` : kéo miệng Tống Duy Tân và Nguyễn Hữu Cầu về đúng ảnh vệ tinh.
+- `v37/cong_trinh/tran_hung_dao_dong.js` : tường thấp + cổng vòm công viên bờ hồ, hai khách sạn, khu thể thao, cây xăng, nhà văn hoá. Phỏng đoán : mặt sau, mặt hông, tường nhà thi đấu trong khu thể thao.
+- `H.song` với đoạn dài 0 cho ra NaN, cả khối biến mất.
