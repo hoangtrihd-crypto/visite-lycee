@@ -786,7 +786,7 @@ const _cam = new THREE.Vector3();
 let TC = null;   // v37 : nhìn từ trên cao (tren_cao.js)
 function majVisibles() {
   _cam.copy(camPos); const cao = !!TC?.on;
-  TPh.ck ||= taoCheKhuat({ renderer, scene, goc: world, MET: 39.37 }); TPh.ck.khung(!cao && PERF.che !== false);   // bỏ vẽ vật bị che (che_khuat.js) : thành phố, xe chạy…
+  TPh.ck ||= globalThis.__ck = taoCheKhuat({ renderer, scene, goc: world, MET: 39.37 }); TPh.ck.khung(!cao && PERF.che !== false);   // bỏ vẽ vật bị che (che_khuat.js) : thành phố, xe chạy…
   { const X = window.__xe?.XE || [], D = TPh.ckXe ||= []; if (!D.gan) { D.gan = 1; TPh.ck.dong(() => D); } D.length = 0;   // xe chạy : bị che thì thôi vẽ thân xe (x.o) ; x.g và bóng dưới xe vẫn để xe.js lo
     for (const x of X) { const e = x.ckE ||= { m: x.o, dong: 1 }; e.xaOk = x.g.visible && !cao; if (e.xaOk) D.push(e); x.o.visible = cao || !(x.g.visible && TPh.ck.an(e)); } }
   TPh.khung(cao); const xa = cao ? 1e9 : PERF.xa * (1 + 2 * TPh.k);   // v37 : ra khỏi map trường thì nhìn xa hơn
