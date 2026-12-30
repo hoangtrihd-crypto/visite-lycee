@@ -600,11 +600,11 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Đoán : mặt đường và bó vỉa chính xác tới 0,5 m ; Nguyễn Trãi d < 125 m, Bình Minh d > 152 m, cả bờ đông Hào Thành (không có ảnh) ; mặt sau mọi nhà.
 
 ## Vòng 23 (30/12/2026) : Điện Biên Phủ, Lê Thanh Nghị hai bờ kênh, Cầu Cất
-- Đường, hè, cây, cột : `vong23.py` → `vong23_so_do.json`. LN_ đường đông (thay phố OSM Điện Biên Phủ từ Tuệ Tĩnh và Lê Thanh Nghị), LW_ đường bờ tây (phố `moi`), LS_ đoạn Cầu Cất. Ngã tư Nguyễn Lương Bằng và Nguyễn Văn Linh mở bằng `san`.
-- Kênh giữa hai đường : `kenh_them.json` (bảy đa giác), `ghep.py` cộng vào `nuoc` nên mặt đất bị đục thật ; mặt nước sẫm, gờ kè, lan can vẽ trong `khu_le_thanh_nghi.js`.
+- Đường, hè, cây, cột : `vong23.py` → `vong23_so_do.json`. LN_ đường đông (thay phố OSM Điện Biên Phủ từ Tuệ Tĩnh và Lê Thanh Nghị), LW_ đường bờ tây = phố Nhữ Đình Hiền (phố `moi`), LS_ đoạn Cầu Cất. Ngã tư Nguyễn Lương Bằng và Nguyễn Văn Linh mở bằng `san`.
+- Kênh giữa hai đường : `kenh_them.json` (bảy đa giác), `ghep.py` cộng vào `nuoc` nên mặt đất bị đục thật ; bờ và nước vẽ trong `muong.js` (30/12/2026, LE tả + ảnh) : bờ xây viên dốc 60 độ, nước sẫm thấp hơn đường 2 m (ảnh phố đo được 1,5 đến 1,7 m, theo lời LE), bèo cám và ảnh soi bờ, cây, trời tính trong shader. `boNuocChung` bỏ mặt nước chung (cao −1,2 m) trong lòng mương. Dầm cầu, miệng cống, lỗ thoát nước, bè cây trong `khu_le_thanh_nghi.js`. Mép mương chiếu lên 12 ảnh phố khớp trong khoảng 1 m, trừ đầu cầu LW 490 lệch chừng 3 m.
 - 349 nhà, mã LN_ LW_ LS_. Bảng nhà và đồ nghề : hồ sơ dự án, `releve/day_mat_tien/khu3_le_thanh_nghi_cau_cat/`. `nhà LN d 810` đã sửa tay trong quy_hoach.json (nhường góc cho TM_W98).
 - Công trình lớn : `v37/cong_trinh/khu_le_thanh_nghi.js` (BIDV, Agribank, Điện Máy Xanh, nhà trắng hành lang vòm, Viettel, trường, công viên hồ Bình Minh, khu tập thể, Vietcombank, hàng rào, Cầu Cất). Trong mô đun có `at(phố, d, o)` : đặt đồ theo mét dọc trục ; `RAO` : bảng hàng rào ; `SAN` : sân phải trống khối thô.
-- Đoán : LN d 870 → 950 và LW d 567 → 746 (Google không có ảnh phố, theo vệ tinh) ; khu vườn mái vàng LN 921 → 945 chưa biết là nơi nào ; Cầu Cất vẽ ngang mặt đất (thật cao hơn chừng 2,6 m) ; mặt sau mọi nhà.
+- Đoán : LN d 870 → 950 và LW d 567 → 746 (Google không có ảnh phố, theo vệ tinh) ; nghĩa trang liệt sĩ LN 921 → 950 (LE chỉ chỗ) : chữ trên cổng, số mộ, mặt sau đoán ; Cầu Cất vẽ ngang mặt đất (thật cao hơn chừng 2,6 m) ; mặt sau mọi nhà.
 
 ### Khu 4 : Nguyễn Lương Bằng, Ngô Quyền (vong24.py)
 
