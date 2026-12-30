@@ -605,6 +605,10 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Công trình lớn : `v37/cong_trinh/khu_le_thanh_nghi.js` (BIDV, Agribank, Điện Máy Xanh, nhà trắng hành lang vòm, Viettel, trường, công viên hồ Bình Minh, khu tập thể, Vietcombank, hàng rào, Cầu Cất). Trong mô đun có `at(phố, d, o)` : đặt đồ theo mét dọc trục ; `RAO` : bảng hàng rào ; `SAN` : sân phải trống khối thô.
 - Đoán : LN d 870 → 950 và LW d 567 → 746 (Google không có ảnh phố, theo vệ tinh) ; khu vườn mái vàng LN 921 → 945 chưa biết là nơi nào ; Cầu Cất vẽ ngang mặt đất (thật cao hơn chừng 2,6 m) ; mặt sau mọi nhà.
 
+### Khu 4 : Nguyễn Lương Bằng, Ngô Quyền (vong24.py)
+
+Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng 15 m, T = nam), NQ (đi về nam, T = đông). 132 nhà trong quy_hoach.json (NLB_, NLN_, NQ_), 32 công trình lớn trong v37/cong_trinh/khu_nguyen_luong_bang.js, ao Ngô Quyền thêm vào kenh_them.json. Xe hơi trước Mazda và nhà nghỉ đặt trong tp/he_that.json (phố nguyen_luong_bang) : phần tử thứ sáu của « mon » là cao độ so với mặt hè (m), nay dùng được cho cả ô tô. Đoán : đoạn d 300 đến 485 theo ảnh 9/2022, mặt sau mọi nhà, vạch sơn, loài cây.
+
 ## Đường sắt và phố Cựu Khê (30/12/2026)
 - `v37/cong_trinh/duong_sat.js` : ray theo OSM từ Ngô Quyền tới x = 31500 (nối `cau_phu_luong.js`), nối ba đường ray của `ga.js` ; chắn tàu, chòi gác Thanh Niên ; bãi cỏ và hàng bụi phía bắc Cựu Khê. Phố này không có nhà mặt phố (bắc là đường sắt, nam là công viên).
 - Bảng `CAT` : khoảng x của mỗi chỗ cắt đường (ray chìm, tấm đan). Đoán : chỗ rẽ hai đầu ga, các chỗ cắt phía tây ga chưa có chắn.
