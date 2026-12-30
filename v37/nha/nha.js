@@ -784,10 +784,10 @@ let TEX; export function vatLieu(maxAniso = 4, side = THREE.DoubleSide) {
 export function luoiNha(K, vl, vl1) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(K.pos, 3)); g.setAttribute('m1', new THREE.BufferAttribute(K.m1, 4, true)); g.setAttribute('m2', new THREE.BufferAttribute(K.m2, 4, true)); g.setAttribute('uvn', new THREE.BufferAttribute(K.uv, 2)); g.setIndex(new THREE.BufferAttribute(K.idx, 1)); g.computeBoundingSphere(); if (!vl1 || K.n2 == null || K.n2 >= K.idx.length) return new THREE.Mesh(g, vl); g.addGroup(0, K.n2, 0); g.addGroup(K.n2, K.idx.length - K.n2, 1); return new THREE.Mesh(g, [vl, vl1]); }   // vl1 : vật liệu một mặt cho mặt hộp kín
 
 // ---- chữ trên biển, mái bạt : tất cả vẽ chung một tờ
-export function veChu(ds, sang, rong = 2048, maxAniso = 4) {
-  if (!ds.length) return null; const px = ds.length > 60 ? 88 : 150, o = []; let x = 0, y = 0, hang = 0;
+export function veChu(ds, sang, rong = 2048, maxAniso = 4, pxDat = 0) {   // pxDat : nét chữ định sẵn ; tờ cao quá 8192 thì trả về null để nơi gọi chia nhỏ
+  if (!ds.length) return null; const px = pxDat || (ds.length > 60 ? 88 : 150), o = []; let x = 0, y = 0, hang = 0;
   const xep = ds.map((t, i) => { let k = px; k = Math.min(k, rong / 2 / t.w, 360 / t.h); return { t, i, w: Math.max(24, Math.ceil(t.w * k)), h: Math.max(20, Math.ceil(t.h * k)) }; }).sort((a, b) => b.h - a.h);
-  for (const e of xep) { if (x + e.w + 4 > rong) { x = 0; y += hang + 4; hang = 0; } e.x = x; e.y = y; x += e.w + 4; hang = Math.max(hang, e.h); } const cao = Math.ceil((y + hang) / 4) * 4, cv = document.createElement('canvas'); cv.width = rong; cv.height = cao; const g = cv.getContext('2d'); 
+  for (const e of xep) { if (x + e.w + 4 > rong) { x = 0; y += hang + 4; hang = 0; } e.x = x; e.y = y; x += e.w + 4; hang = Math.max(hang, e.h); } const cao = Math.ceil((y + hang) / 4) * 4; if (pxDat && cao > 8192 && ds.length > 1) return null; const cv = document.createElement('canvas'); cv.width = rong; cv.height = cao; const g = cv.getContext('2d'); 
   const P = [], U = [], M = [];
   const veHet = () => { g.clearRect(0, 0, rong, cao); for (const { t, x, y, w, h } of xep) veTam(g, t, x, y, w, h, HINH_BIEN); }; veHet();
   for (const e of xep) { const { t, y, h } = e, x0 = e.x, w0 = e.w;
