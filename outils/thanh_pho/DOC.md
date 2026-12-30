@@ -405,6 +405,14 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 
 **Chỗ đứng của cây (30/12/2026, `v37/cay_cho.js`)** : LE không muốn cây nào mọc giữa lòng đường hay chắn cổng. Lúc tải trang, sau khi mọi file cong_trinh đã thêm cây, `xepCay` soát từng cây : gốc trên mặt nhựa mà không trên hè thì dời tới hè gần nhất trong 3 m, xa hơn thì bỏ ; gốc đứng trước cổng (giữa hai trụ to cách nhau 2,4 đến 11 m, hoặc trước lối xe dốc `V.doc`, trong 6 m) thì bỏ. Kết quả ở `V.soatCay`. Giữ một cây đúng chỗ : `{ giu: 1 }` ở ô thứ 8, hoặc danh sách `GIU`. Cổng của map trường không có trong danh sách trụ, nên cây trong `quanh_truong.py` phải tự chừa (cổng tây : x = -2060, y 250 đến 440).
 
+## Gốc cây trên vỉa hè (30/12/2026)
+LE : « gốc cây em xem trên map người ta vẽ vỉa hè như thế nào ». Xem khoảng 290 gốc cây trên ảnh phố, rồi vẽ 11 kiểu.
+- `v37/goc_cay.js` : `xepGoc()` chọn kiểu cho từng cây đứng trên vỉa hè (cây trên cỏ, dải phân cách, bãi đất thì bỏ qua) ; `dungGoc()` chỉ dựng trong 75 m quanh người chơi, hai lần vẽ (`goc_cay` sát mặt hè, `goc_cay_noi` cho bồn nổi và cỏ).
+- Phố đã xem ảnh : tỉ lệ kiểu ở `outils/thanh_pho/cay/goc_cay_pho.py` (→ `v37/goc_cay_pho.js`). Phố khác : theo loại vỉa hè (`KIEU` : đá xám, gạch, xi măng). Cây và phố mới tự có gốc, không phải làm gì.
+- Hố xoay theo bó vỉa, tự thu nhỏ để không lấn bó vỉa hay ra khỏi hè ; bồn nổi tránh xe và đồ trên hè ; hai cây sát nhau thì cây sau chỉ có khe đất.
+- Hình : `outils/thanh_pho/cay/goc_cay.py` → `v37/tp/goc_cay.webp` (vẽ bằng máy, không dùng ảnh Google).
+- Công trình đã tự vẽ hố (nhà thờ) : khai [x, y, bán kính] trong `tranh` (xem `HO_CAY` ở `nha_tho.js`).
+
 ## Đèn dưới ban công (28/12)
 GPT vẽ đèn ngay trong ảnh gầm : bảng `DEN` trong chatgpt.py ghi chỗ từng đèn, `doi_den` xoá nó khỏi ảnh lúc gộp (tệp gốc giữ nguyên), `denGam` trong v37/nha/nha.js dựng khối (tròn 22 tam giác, hộp 10), chỉ hiện trong 30 m. Phiếu GPT từ nay dặn không vẽ đèn và vẽ gầm vuông góc.
 Phạm Ngũ Lão W81–W114, E79–E109 : GPT đặt nhầm tên tệp W106↔W107, W110↔W114, W111/W112/W113 ; ảnh đã đổi lại đúng nhà trong tu_lieu_cg.
@@ -561,6 +569,10 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut, ghedoi, bango ; ô che `du` có bốn màu (`LOAI_XE.du`, ảnh đổi màu từ một mẫu).
 - Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
 - Sạp hoa quả : `v37/nha/sap_qua.js` ghép từng két, thúng (`nha/do/q_*.glb`, Tripo) thành 4 kiểu sạp, gieo theo tọa độ nên không sạp nào giống sạp nào ; thay mọi món `traicay` và khoảng 2/3 món `dua` lúc dựng. Mỗi món có thể nghiêng (`nx`, `nz`) và tắt bóng khi kê cao (`kb`).
+
+- **Đồ đạc không nằm dưới lòng đường** (anh LE 30/12/2026) : chỉ ô tô được đỗ dưới đường. Cuối `xepHe` (`v37/nha/he_that.js`), món nào có góc chạm lòng đường được chuyển tới chỗ trống gần nhất trên hè trong 6 m, không có chỗ thì bỏ ; số đếm ở `rot.doi` (chuyển) và `rot.duong` (bỏ).
+- `v37/lap_he.js` : khoảng đất giữa hè và mặt nhà được lát nốt cùng loại gạch (`V.lap`, khối va chạm `V.lapKhoi`), tính lúc tải nên phố mới tự có. Chỉ lát khi hè cách nhà dưới 8,5 m và không có lòng đường ở giữa.
+- Quanh trường : `outils/thanh_pho/truong/len_he.py` chuyển các món trong `quanh_truong_dl.js` ; chạy lại nhiều lần không sao. Đừng tạo lại file đó bằng `quanh_truong.py` (đã có sửa tay).
 
 ## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
 - `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.

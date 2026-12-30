@@ -108,18 +108,23 @@ export function khoiVia(V) {
     K.push([[x0, y0, PHO - 20], [x1, y1, HE], [...p.map(([a, b], j) => { const [c, d] = p[(j + 1) % 3], l = Math.hypot(c - a, d - b) || 1, u = (d - b) / l, v = (a - c) / l; return [u, v, 0, u * a + v * b]; }), [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, HE], [0, 0, -1, 20 - PHO]]]); }
   return K;
 }
+// phần lát thêm sát nhà (lap_he.js) : mỗi mảnh một khối bốn cạnh
+export function khoiLap(V, day) { return (V.lapKhoi || []).map(Q => { const X = Q.map(q => q[0]), Y = Q.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), dt = Q.reduce((s, [a, b], j) => { const [c, d] = Q[(j + 1) % 4]; return s + a * d - c * b; }, 0) < 0 ? -1 : 1;
+  return [[x0, y0, PHO - 20], [x1, y1, HE], [...Q.map(([a, b], j) => { const [c, d] = Q[(j + 1) % 4], l = Math.hypot(c - a, d - b) || 1, u = (d - b) / l * dt, v = (a - c) / l * dt; return [u, v, 0, u * a + v * b]; }), [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, HE], [0, 0, -1, 20 - PHO]]]; }); }
 export const hinhDuong = an => to(1024, 1024, nhua, an);
 // dựng : phang(a, z, mat, ti) và luoi(pos, mat, uv, mau, idx) của thanh_pho.js ; them(m, xa) = thêm lưới, xa = tầm nhìn tối đa
 export function dungVia(V, { vl, phang, luoi, them, maxAniso, O }) {
   const mHe = vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, gach, maxAniso) }), .92), mGo = vl(new THREE.MeshBasicMaterial({ map: to(512, 128, goBo, maxAniso) }), .92, -1);
   for (const t of Object.values(V.he)) phang(t, HE, mHe, 3 * M);
   // phố lát đá xám : [góc của phố, tam giác] ; vang : dải dẫn đường, từng đoạn [x0, y0, x1, y1]
-  if (V.xam?.length) { const mXam = vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, daXam, maxAniso) }), .92), mVang = vl(new THREE.MeshBasicMaterial({ map: to(512, 128, daiVang, maxAniso) }), .92, -1);
+  let mXam; if (V.xam?.length) { mXam = vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, daXam, maxAniso) }), .92); const mVang = vl(new THREE.MeshBasicMaterial({ map: to(512, 128, daiVang, maxAniso) }), .92, -1);
     for (const [goc, t] of V.xam) { const c = Math.cos(goc), s = Math.sin(goc), n = t.length / 2, p = new Float32Array(n * 3), u = new Float32Array(n * 2), T = 3.2 * M; for (let i = 0; i < n; i++) { const x = t[i * 2], y = t[i * 2 + 1]; p.set([x, HE, -y], i * 3); u.set([(x * c + y * s) / T, (y * c - x * s) / T], i * 2); } luoi(p, mXam, u); }
     const p = [], u = [], r = .2 * M; for (const [x, y, X, Y] of V.vang) { const l = Math.hypot(X - x, Y - y) || 1, a = -(Y - y) / l * r, b = (X - x) / l * r, w = l / (1.6 * M); for (const [e, f, g, h] of [[x - a, y - b, 0, 0], [X - a, Y - b, w, 0], [X + a, Y + b, w, 1], [x - a, y - b, 0, 0], [X + a, Y + b, w, 1], [x + a, y + b, 0, 1]]) { p.push(e, HE + .25, -f); u.push(g, h); } } if (p.length) luoi(new Float32Array(p), mVang, new Float32Array(u)); }
   // phố nhỏ quanh trường : gạch và mặt nhựa riêng, [kiểu, góc của phố, tam giác] ; các mảnh cùng kiểu gộp theo ô
   for (const [ds, BO, cao, ti, lop] of [[V.lat, GACH_PHO, HE, 3 * M, 0], [V.nhua, NHUA_PHO, PHO + .15, 12 * M, -1]]) { const kho = new Map(), vat = {};
     for (const [k, goc, t] of ds || []) { const c = Math.cos(goc), s = Math.sin(goc), key = k + ',' + Math.floor(t[0] / O) + ',' + Math.floor(t[1] / O); let G = kho.get(key); if (!G) kho.set(key, G = { k, p: [], u: [] }); for (let i = 0; i < t.length; i += 2) { const x = t[i], y = t[i + 1]; G.p.push(x, cao, -y); G.u.push((x * c + y * s) / ti, (y * c - x * s) / ti); } }
+    if (ds === V.lat) for (const [k, goc, t] of V.lap || []) { const c = Math.cos(goc), s = Math.sin(goc), ti = (k === 'xam' ? 3.2 : 3) * M, n = t.length / 2, p = new Float32Array(n * 3), u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = t[i * 2], y = t[i * 2 + 1]; p.set([x, HE - .7, -y], i * 3); u.set(k === 'he' ? [x / ti, -y / ti] : [(x * c + y * s) / ti, (y * c - x * s) / ti], i * 2); }
+      if (k === 'he') vat.he = mHe; if (k === 'xam') vat.xam = mXam; luoi(p, vat[k] ||= phangLi(vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, BO[k], maxAniso) }), .92, lop)), u); }
     for (const G of kho.values()) luoi(new Float32Array(G.p), vat[G.k] ||= phangLi(vl(new THREE.MeshBasicMaterial({ map: to(1024, 1024, BO[G.k], maxAniso) }), .92, lop)), new Float32Array(G.u)); }
   if (V.dao) dungDao(V.dao, { vl, phang, them, maxAniso });
   // gờ : ba dải dọc theo đường, gộp theo ô ; đi từng đoạn, nối góc
