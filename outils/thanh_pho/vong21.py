@@ -67,7 +67,7 @@ P['truoc_tt']['cay']=[dict(loai='cây cắt phẳng',x=round(-41120+i*175+k*30),
 P['nguyen_thai_hoc']=noi('Phố Nguyễn Thái Học',[[-34126,-19376],[-35040,-21070],[-35900,-22300],BC.at(80,0)],5.6)
 P['bui_thi_cuc_dong']=noi('Phố Bùi Thị Cúc (đông)',[N2,[-30600,-28600]],5.6); P['ngan_son_dong']=noi('Phố Ngân Sơn (đông)',[N1,[-28700,-25450]],5.6)
 P['tran_quoc_toan']=noi('Phố Trần Quốc Toản',[TP.at(354,cTP(354)),[-31450,-29780]],5.6); P['tran_thu_do']=noi('Phố Trần Thủ Độ',[TP.at(390.5,cTP(390.5)),[-32300,-30870]],6); P['tran_khanh_du']=noi('Phố Trần Khánh Dư',[TP.at(415,cTP(415)),[-33380,-31670]],5)
-P['truong_my_dau']=noi('Phố Trương Mỹ (đầu phố)',[NH,[-41150,-26560],[-41945,-26927]],6)
+# Trương Mỹ từ Mạc Thị Bưởi : vong22.py
 q0=lambda k,i:P[k]['truc'][i]
 json.dump(dict(ghi_chu='Vòng 21 (30/12/2026) : khu Trần Phú. Do vong21.py ghi ra.',nut=[],bo=[[*HV0,2.2],[*N1,3],[*N2,3],[*NH,3],[*NK,4],[*q0('nguyen_thai_hoc',-1),3],[*q0('tran_quoc_toan',0),3],[*q0('tran_thu_do',0),3],[*q0('tran_khanh_du',0),3],[-34126,-19376,2.5],[-35040,-21070,2.5]],san=[],pho=P),open(G+'/vong21_so_do.json','w'),ensure_ascii=False,separators=(',',':'),default=float)
 print({k:[len(p['truc']),p['mat_cat'][0][1:],p['mat_cat'][-1][0]] for k,p in P.items()})
