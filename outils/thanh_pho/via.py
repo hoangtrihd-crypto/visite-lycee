@@ -176,7 +176,7 @@ for c in via:
     p,q=l.interpolate(s),l.interpolate(s+4); d=np.array([q.x-p.x,q.y-p.y]); d/=np.hypot(*d)+1e-9; o=np.array([p.x-d[1]*38,p.y+d[0]*38]); P=Point(o); xa=np.array([p.x-d[1]*62,p.y+d[0]*62])
     if he.contains(P.buffer(22)) and he.contains(Point(xa)) and not len(N.query(P.buffer(46),'intersects')) and road.distance(P)>26: cay.append([round(o[0]),round(o[1]),loai if rng.random()<.8 else int(rng.integers(3)),int(rng.integers(1000))])
     s+=rng.uniform(310,420)
-TRONG=[(-6900,-8233,230)]; cay=[c for c in cay if all(np.hypot(c[0]-x,c[1]-y)>r for x,y,r in TRONG) and not(-16700<c[0]<-5700 and 1900<c[1]<3300) and not(-10500<c[0]<-8000 and 500<c[1]<4500)]   # không trồng cây che cổng chùa Thiên Phúc
+TRONG=[(-6900,-8233,230)]; TT_=Polygon([(-41100,-35050),(-40600,-34800),(-38600,-33750),(-37600,-33350),(-37600,-32700),(-41100,-34000)]); cay=[c for c in cay if not TT_.contains(Point(c[:2])) and all(np.hypot(c[0]-x,c[1]-y)>r for x,y,r in TRONG) and not(-16700<c[0]<-5700 and 1900<c[1]<3300) and not(-10500<c[0]<-8000 and 500<c[1]<4500)]   # không trồng cây che cổng chùa Thiên Phúc, trước trung tâm thương mại T&T (ảnh 6/2025 : chỉ có chậu cây thấp)
 cay=[c for c in cay if not DLP.VUNG.contains(Point(c[:2])) and not V1.VC.contains(Point(c[:2]))]+[[*(int(round(float(w))) for w in DLP.px(p)),i%3,(i*379)%1000] for i,p in enumerate(DLP.CAY)]
 # cây thật đã khảo sát (cay/cay_pho.py) : bỏ cây tự rải ở Quang Trung và quanh cây thật ở Trần Hưng Đạo ; cây vỉa hè kéo về cách bó vỉa 1 m, tránh lòng đường
 that=[]; F=O+'/cay_pho.json'
