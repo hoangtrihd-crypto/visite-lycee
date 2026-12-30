@@ -193,6 +193,8 @@ function ganGio(m) {
   m.customProgramCacheKey = () => k.call(m) + '_gio'; return m;
 }
 
+// bụi rậm ven đường ray, bờ sông : lá sát đất, tán tròn thấp (cao 1 đến 3 m)
+LOAI.cay_bui = { ...LOAI.long_nao, co: 1.7, n: 190, r: .05, vo: 0, dang: [{ the: .1, nh: 5, rx: 4.4, day: .06, c: 17, rc: 1.35, hinh: 'cau' }, { the: .08, nh: 6, rx: 5, day: .04, c: 19, rc: 1.3, hinh: 'cau', lech: .2 }, { the: .14, nh: 4, rx: 3.8, day: .06, c: 15, rc: 1.35, hinh: 'trung', cong: .1 }] };
 // ---- loài khi chưa đọc được trên ảnh (cây tự rải ngoài vùng khảo sát) : theo kiểu cũ 0, 1, 2 của via.json
 const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoai'], ['long_nao', 'sau', 'nhan', 'bang', 'xa_cu', 'bang_lang_hoa'], ['cay_non', 'bang_lang', 'xoai', 'nhan', 'cay_non']];
 // V.that : [x, y, loài, cao m, tán m, độ dày 0-2, _, { h hướng ra đường (độ, map), n [nghiêng đông, bắc] m trên m, d dáng, g hệ số thân, nhe 1 : rừng cây dày (công viên hồ), mọi ngưỡng đổi mức gần lại 2,2 lần }] ; phần cuối có thể thiếu (cây các file cong_trinh thêm vào)

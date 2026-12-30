@@ -581,3 +581,8 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `ghep.py` : kéo miệng Tống Duy Tân và Nguyễn Hữu Cầu về đúng ảnh vệ tinh.
 - `v37/cong_trinh/tran_hung_dao_dong.js` : tường thấp + cổng vòm công viên bờ hồ, hai khách sạn, khu thể thao, cây xăng, nhà văn hoá. Phỏng đoán : mặt sau, mặt hông, tường nhà thi đấu trong khu thể thao.
 - `H.song` với đoạn dài 0 cho ra NaN, cả khối biến mất.
+
+## Đường sắt và phố Cựu Khê (30/12/2026)
+- `v37/cong_trinh/duong_sat.js` : ray theo OSM từ Ngô Quyền tới x = 31500 (nối `cau_phu_luong.js`), nối ba đường ray của `ga.js` ; chắn tàu, chòi gác Thanh Niên ; bãi cỏ và hàng bụi phía bắc Cựu Khê. Phố này không có nhà mặt phố (bắc là đường sắt, nam là công viên).
+- Bảng `CAT` : khoảng x của mỗi chỗ cắt đường (ray chìm, tấm đan). Đoán : chỗ rẽ hai đầu ga, các chỗ cắt phía tây ga chưa có chắn.
+- Loài `cay_bui` (bụi rậm 1 đến 3 m) thêm trong `cay_ve.js`.
