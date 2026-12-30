@@ -550,3 +550,9 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
+
+## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
+- `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.
+- Cửa nào sáng : `nha.js` ghi khung tầng trệt vào `b.cuaTret` ; nhà có ảnh GPT chỉ sáng khi tên ảnh có trong `tp/den_nha.json` (khung cửa kính hoặc cửa mở) ; nhà không ảnh thì theo loại cửa (`mo`, `kinh`, `go_kinh`). Mỗi nhà có giờ đóng cửa riêng (`dong`), hàng ăn, cà phê, nhà thuốc muộn hơn. Giờ này là đoán.
+- Ảnh hắt ra hè : kênh thứ hai của ảnh đèn trong `den_pho.js`, tính lại khi đổi giờ. Cửa sáng : một lưới, một lần vẽ.
+- **Thêm ảnh mặt tiền mới** : chạy `soi/tret.py` (ra tờ ảnh có số, theo tờ và tên), xem tờ mới, thêm số cửa mở vào `soi/mo.txt`, chạy `soi/khung.py`. Chú ý số thứ tự đổi khi thêm ảnh ở giữa : khi đó nên giữ các tên cũ trong `den_nha.json` và chỉ thêm tên mới.
