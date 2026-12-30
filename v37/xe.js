@@ -8,7 +8,7 @@ import { DEN } from './khan_gia.js';
 import { taiDoi, phepDoi } from './thanh_pho.js';
 import { dungMang, goRao, datDo, moDuong, O } from './lan_duong.js';
 import { buocLai, khoiHanh, viTri } from './xe_lai.js';
-import { TRUONG, HOP } from './xe_truong.js';
+import { TRUONG, HOP, camVong } from './xe_truong.js';
 import { GIO } from './gio_toi.js';
 import { taoDenXe } from './xe_den.js';   // đèn pha, đèn hậu khi trời tối
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
@@ -28,10 +28,10 @@ const luu = () => { try { localStorage.setItem('lycee-xe', JSON.stringify(CAI));
 const DOI = phepDoi(await taiDoi());
 let MG = dungMang({ hop: HOP, truong: TRUONG() });
 async function noiPho() {   // khi thành phố đã tải
-  const { J, V } = G.TPh, vao = { duong: J.duong, bo: [...V.bo, ...(V.dao?.bo || [])], rao: goRao(G.TPh.COT?.cot || []), hop: HOP, truong: TRUONG() };
+  const { J, V } = G.TPh, vao = { duong: J.duong, bo: [...V.bo, ...(V.dao?.bo || [])], rao: goRao(G.TPh.COT?.cot || []), cam: camVong(J.ten), hop: HOP, truong: TRUONG() };
   try {
     MG = await new Promise((r, loi) => { const t = new Worker(new URL('./lan_tho.js', import.meta.url), { type: 'module' }); t.onmessage = e => { t.terminate(); r(e.data); }; t.onerror = e => { t.terminate(); loi(e); }; t.postMessage(vao); });
-    Object.setPrototypeOf(MG.G, O.prototype); Object.setPrototypeOf(MG.oDo, O.prototype);
+    Object.setPrototypeOf(MG.G, O.prototype); Object.setPrototypeOf(MG.Gh, O.prototype); Object.setPrototypeOf(MG.oDo, O.prototype);
   } catch (e) { MG = dungMang(vao); }
   doDs = null;
 }
@@ -172,7 +172,7 @@ function raiGan(x, xaToiThieu) {   // đặt xe lên một đường gần ngư�
   }
   for (let k = 0; k < 30 && cho.length; k++) {
     const [h, s, X, Y] = cho[Math.floor(Math.random() * cho.length)], d = Math.hypot(X - cx, Y - cy), p = v2(X, -Y);
-    if (h.hep && x.oto || d < xaToiThieu || d > GAN_MAX || !trong(p, 10 * M)) continue;
+    if (s > h.len - (h.tat ? 30 : 6) * M || h.camVong && s < 25 * M || h.hep && x.oto || d < xaToiThieu || d > GAN_MAX || !trong(p, 10 * M)) continue;
     moDuong(MG, x, h, Math.max(0, s - 3 * M)); if (!x.Q.length || x.Q.at(-1).s < 6 * M) continue;
     khoiHanh(x, 3 * M); x.vao = null; x.w = x.lai = 0; for (const b of x.banh) b.px = null;
     x.v = x.vmax * .5; x.song = true; x.g.visible = true; dat(x, 0); return true;

@@ -13,3 +13,6 @@ export const TRUONG = (doi = THANH_NIEN_DOI) => doi ? [
   { p: [[1364, 6620], [1364, 1836]], r: 172, mep: [1, 0] }, { p: [[1364, 1836], [1364, -2850], [1364, -4765]], r: 172, mep: [0, 1] },   // Thanh Niên trước cổng ; hẻm phía nam là ngõ cụt : không có xe vào
   { p: [[1364, 1836], [-2200, 1836], [-2880, 1836]], r: 148 }, ...CANH_NONG,   // Canh Nông
 ];
+// Cấm rẽ từ vòng xuyến ra phố (anh LE gạch trên ảnh, 30/12/2026) : [x, y gần chỗ ra, tên phố]
+export const CAM_VONG = [[-21517, -5828, 'Đại lộ Trần Hưng Đạo']];   // quảng trường Độc Lập : vào Trần Hưng Đạo chỉ từ Hồ Chí Minh, đi phía nam hàng rào
+export const camVong = ten => CAM_VONG.map(([x, y, t]) => [x, y, ten.indexOf(t)]);
