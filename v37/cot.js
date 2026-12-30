@@ -202,7 +202,7 @@ export const taiCot = () => Promise.all([fetch('tp/cot.json').then(r => { if (!r
 export function suaCot(D, S) {
   if (!S) return;
   const o = new Map(); D.cot.forEach((c, i) => { const k = c.slice(0, 3).join(','); if (!o.has(k)) o.set(k, i); });
-  for (const [k, q] of Object.entries(S.cot || {})) { const c = D.cot[o.get(k)]; if (!c) continue; if (q.p) [c[1], c[2]] = q.p; if (q.r) [c[3], c[4]] = q.r; if (q.den) c[5] = { ...c[5], den: 1 }; if (q.bo) c.bo = 1; }
+  for (const [k, q] of Object.entries(S.cot || {})) { const c = D.cot[o.get(k)]; if (!c) continue; if (q.p) [c[1], c[2]] = q.p; if (q.r) [c[3], c[4]] = q.r; if (q.den) c[5] = { ...c[5], den: 1 }; if (q.o) c[5] = { ...c[5], ...q.o }; if (q.bo) c.bo = 1; }
   for (const [k, ...c] of S.them || []) { o.set(k, D.cot.length); D.cot.push(c); }
   const bo = new Set((S.day_bo || []).map(e => e.join('|'))), ten = new Map([...o].map(([k, i]) => [i, k]));
   D.day = D.day.filter(([a, b]) => !bo.has(ten.get(a) + '|' + ten.get(b))); for (const [a, b, k] of S.day || []) if (o.has(a) && o.has(b)) D.day.push([o.get(a), o.get(b), k]);

@@ -246,7 +246,9 @@ function setHour(h) {
   renderer.toneMappingExposure = FX.bright;
   setLightmapHour(h); if (TOI.dem) mauDem();
 }
-function mauDem() { mauBo.setRGB(.075, .088, .16); scene.fog.color.setRGB(.012, .016, .034); for (const m of skyMats) m.color.setRGB(.075, .085, .15); }
+// khu trường không có đèn đường : giữ sáng như đêm trăng ; ngoài phố tối hơn (DEM_PHO) để đèn đường nổi lên
+const DEM_PHO = .28;
+function mauDem() { mauBo.setRGB(.3, .33, .48); LM.kD.value = FX.direct * .16; LM.kI.value = FX.indirect * .62; scene.fog.color.setRGB(.012, .016, .034); for (const m of skyMats) m.color.setRGB(.075, .085, .15); }
 // v30 : trời hoàng hôn khi sân khấu có chương trình. k = 0 (sáng như cũ) → 1 (mặt trời sắp lặn)
 const TOI = { k: 0, show: 0, dem: false, vom: null, lan: H2T(-0.985, 0.12, 0.085).normalize() };
 // TOI.dem : người chơi chọn « Buổi tối » trong Cài đặt (đêm hẳn, đèn đường ngoài phố sáng) ; k của sân khấu chỉ là hoàng hôn
@@ -258,7 +260,7 @@ function troiToi(k) {
       fragmentShader: `uniform float uK, uD; uniform vec3 uL; varying vec3 vD; void main() { vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0), g = max(0.0, dot(normalize(d.xz), normalize(uL.xz))) , s = max(0.0, dot(d, uL));
         vec3 c = mix(vec3(.36, .22, .34), vec3(.045, .06, .17), pow(h, .5)); c = mix(c, vec3(.95, .38, .13), exp(-h * 6.0) * (.12 + .88 * pow(g, 3.0)) * .85); c += vec3(1.0, .5, .18) * (pow(s, 60.0) * .5 + pow(s, 9.0) * .16);
         c = mix(c, mix(vec3(.085, .08, .105), vec3(.012, .018, .05), pow(h, .4)), uD); gl_FragColor = vec4(c, uK * mix(.74, .93, uD)); }` }));
-    TOI.vom.renderOrder = -0.5; TOI.vom.frustumCulled = false; scene.add(TOI.vom);
+    TOI.vom.renderOrder = -0.5; TOI.vom.frustumCulled = false; TOI.vom.onBeforeRender = (r, sc, cam) => { TOI.vom.position.setFromMatrixPosition(cam.matrixWorld); TOI.vom.updateMatrixWorld(); }; scene.add(TOI.vom);
   }
   TOI.vom.visible = k > 0.001; TOI.vom.material.uniforms.uK.value = k; TOI.vom.material.uniforms.uD.value = TOI.dem ? 1 : 0; TOI.vom.position.copy(camPos);
   DEN.uSk.value = k; DEN.uSkT.value.setRGB(1 - 0.38 * k, 1 - 0.42 * k, 1 - 0.12 * k);
@@ -806,7 +808,7 @@ function majVisibles() {
 const TPh = { k: 0, nhom: { visible: false }, J: { duong: [], ten: [] }, o: [], SO: [], NHA: [], tenPho: () => '', khung() {} };
 const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(+new URLSearchParams(location.search).get('nang') || 9.5), camPos, PERF, scene, maxAniso, renderer, MOBILE });   // nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
 addEventListener('frame', majVisibles);
-addEventListener('frame', () => { denTheoGio(TOI.k > 0 ? TOI.k : 1 - smooth(-2, 3, Math.asin(sunDir[2]) * 180 / Math.PI), mauBo, 1 - 0.45 * TOI.k); for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
+addEventListener('frame', () => { denTheoGio(TOI.k > 0 ? TOI.k : 1 - smooth(-2, 3, Math.asin(sunDir[2]) * 180 / Math.PI), mauBo, (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
 
 // ---------- collisions : brosses convexes (traçage de boîte façon Quake) ----------
 const C = meta.collision;

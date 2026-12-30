@@ -22,7 +22,7 @@ export function dungDen(ds) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(S, 1));
   if (ds.length) {
     const le = (TAM + 3) * M; x0 -= le; y0 -= le; const w = Math.ceil((x1 + le - x0) / O), h = Math.ceil((y1 + le - y0) / O), A = new Float32Array(w * h), n = Math.ceil(TAM * M / O);
-    for (const [x, y, , s] of ds) { const cx = (x - x0) / O - .5, cy = (-y - y0) / O - .5; for (let j = Math.max(0, Math.floor(cy) - n); j <= Math.min(h - 1, cy + n); j++) for (let i = Math.max(0, Math.floor(cx) - n); i <= Math.min(w - 1, cx + n); i++) { const d = Math.hypot(i - cx, j - cy) * O / M; if (d < TAM) A[j * w + i] += s * .95 * (1 - d / TAM) ** 1.3 / (1 + d * d / 26); } }
+    for (const [x, y, , s] of ds) { const cx = (x - x0) / O - .5, cy = (-y - y0) / O - .5; for (let j = Math.max(0, Math.floor(cy) - n); j <= Math.min(h - 1, cy + n); j++) for (let i = Math.max(0, Math.floor(cx) - n); i <= Math.min(w - 1, cx + n); i++) { const d = Math.hypot(i - cx, j - cy) * O / M; if (d < TAM) A[j * w + i] += s * 1.25 * (1 - d / TAM) ** 1.3 / (1 + d * d / 26); } }
     const B = new Uint8Array(w * h); for (let i = 0; i < B.length; i++) B[i] = Math.min(255, A[i] * 255);
     const t = new THREE.DataTexture(B, w, h, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; U.uDen.value = t; U.uDenO.value.set(x0, y0, 1 / (w * O), 1 / (h * O));
   }

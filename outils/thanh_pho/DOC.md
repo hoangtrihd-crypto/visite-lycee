@@ -518,3 +518,14 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ## Vòng 15 : Tuệ Tĩnh (Hoàng Hoa Thám → gần Ngô Quyền)
 358 nhà khối (`tue_tinh_nha`, mã `TU_`, phía bắc tận cùng `E`, nhà đoán bắt đầu bằng `Z`) ; bảng nhà `lam_nha_tt.py` cùng kho khảo sát với vòng 14 (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột, 14 miệng ngõ : `vong15.py` + `vong15_so_do.json`. ĐOÁN : đoạn Bệnh viện Quân y 7 (d 57 → 240 m, không có Street View), đoạn sau d 1300, hướng và độ dài các ngõ, mặt sau, loài cây. Chưa có : hai cái ao ở d ≈ 300. Mẫu `bien_pho` chỉ có chữ « PHỐ QUANG TRUNG » nên không đặt ở đây.
+
+## Soi dây điện, cột, đèn, cờ, băng rôn, biển báo (30/12/2026) : `soi/`, `v37/tp/cot_sua.json`
+
+- `tp/cot.json` (do `cot_pho.py` sinh) giữ nguyên. Mọi chỗ sửa nằm ở **`tp/cot_sua.json`**, khóa « mẫu,x,y », áp lúc tải bằng `suaCot` (`cot.js`) ; khóa không còn khớp thì bỏ qua, nên chạy lại `cot_pho.py` không hỏng gì.
+  `cot` (p chỗ mới, r hướng, den gắn tay đèn, bo bỏ, o tham số), `them` cột thêm, `day_bo` / `day` nhịp dây bỏ / thêm, `nha` dây từ cột vào nhà (dừng ở mặt tường), `tn` đường luồn bó dây dọc mặt tiền từng nhà (0 = không luồn), `co` cờ trước nhà.
+- **Làm lại sau khi thêm phố hay thay mặt tiền** : chép `soi/` sang `/home/user/kt`, `python3 -m http.server 8123` ở gốc repo, `pip install trimesh embreex shapely scipy rtree`, rồi
+  `node xuat.js luoi_tho tho` (lưới thành phố chưa sửa) → `python3 giai.py` (ghi `cot_sua.json`) → `node xuat.js luoi` → `python3 soi.py`, `python3 soi_nha.py` (đếm chỗ còn chạm ; thêm `phat` để nhà còn chạm bị đẩy dây ra xa hơn ở lần giải sau), `chan.py` nói chạm ở đâu, `bang.py` băng rôn, `so.py` bảng theo phố. Mỗi bước khoảng một phút.
+- Lưới xuất không có cây ; cây chỉ tính theo gốc (`via.json`, `that`).
+- **Đèn đường ban đêm** (`den_pho.js`) : không dùng đèn three.js. Đầu đèn của mọi cột vẽ vào một ảnh nhìn từ trên, vật liệu thành phố đọc một lần trong shader và chỉ khi trời tối ; quầng sáng là một lệnh vẽ. Mẫu cột mới có đèn : gọi `denLed` hoặc đẩy vào `B.den`.
+- « Buổi tối » : Cài đặt đồ họa, hoặc `?buoi=toi` (`TOI.dem`, `mauDem` trong `game.js`). Trong trường sáng kiểu đêm trăng, chưa có cột đèn.
+- Cờ trước nhà : `co_pho.js`, khoảng 1 nhà trên 4, chỗ treo tính theo mặt tường thật ; `do_dac` loại `co` không vẽ nữa.
