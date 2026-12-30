@@ -1915,6 +1915,7 @@ CT = initCoTuong({
   camMetres: passerEnMetres,
   retour: (p, yaw) => { retourVisite(p, yaw); document.body.classList.remove('ct'); },
   ouvrirBans: () => MU?.ouvrirListe(),
+  indice: (t, ms) => indice(t, ms),
   evenement: o => CS?.evenement(o),
 });
 if (AV.lib) CT.restaurer(AV.lib);
@@ -2007,6 +2008,7 @@ function batDauCoTuong() {
   if (r === 'etroit') indice('Chỗ này chật quá: cần khoảng 2 m trống phía trước để đặt bàn và hai ghế. Ra chỗ rộng hơn rồi bấm C.', 3500);
 }
 for (const id of ['btnCoTuong', 'btnCoTuong2']) $(id)?.addEventListener('click', batDauCoTuong);
+$('ctDonPres')?.addEventListener('click', e => { e.stopPropagation(); if (CT.donBan()) indice('Đã dọn bàn cờ.', 2000); });   // anh LE : dọn bàn tạo nhầm
 // v18 : đánh bài ngay chỗ đang đứng
 function batDauBai() {
   if (!AV.lib) { indice('Đang tải nhân vật, chờ một chút…', 1500); return; }

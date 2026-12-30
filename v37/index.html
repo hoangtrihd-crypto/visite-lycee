@@ -268,7 +268,8 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 #muAvert.on{display:block}
 #muAvert button{margin:10px 6px 0;border:0;border-radius:10px;padding:8px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:0}
 #muAvertOui{background:#2f9d62;color:#fff}#muAvertNon{background:#4a5568;color:#fff}
-#ctBans,#ctDung{display:none}body.ctLigne #ctBans,body.ctLigne #ctDung{display:inline-block}
+#ctBans{display:none}body.ctLigne #ctBans{display:inline-block}
+#ctProche button{pointer-events:auto;margin-left:10px;border:0;border-radius:10px;padding:4px 10px;font:600 13px system-ui,sans-serif;background:#7a2a1e;color:#fff;cursor:pointer;min-height:0}
 
 /* v23 : 🎤 giọng nói */
 #gnp{position:fixed;right:16px;bottom:84px;z-index:7;width:min(400px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid #7fd6a0;border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
@@ -613,7 +614,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
 <div id="muAvert"><div id="muAvertTxt"></div><button id="muAvertOui" type="button">Quay lại bàn</button><button id="muAvertNon" type="button">Để bàn bị dọn</button></div>
 <button id="muXin" type="button">⚽ Xin vào đá cầu cùng <b>(J)</b></button>
 <div id="muInv"><div id="muInvTxt"></div><button id="muOui" type="button">Nhận lời (Y)</button><button id="muNon" type="button">Để sau (N)</button><small>Nhận lời: bàn cờ hiện ra giữa hai người</small></div>
-<div id="ctProche">♟ Bấm <b>C</b> (hoặc nút ♟ Đánh cờ ở đây) để ngồi vào bàn cờ</div>
+<div id="ctProche">♟ Bấm <b>C</b> (hoặc nút ♟ Đánh cờ ở đây) để ngồi vào bàn cờ <button id="ctDonPres" type="button" title="Dọn bàn cờ này đi (bấm hai lần)">🗑 Dọn bàn</button></div>
 <div id="ct">
   <div id="ctHud"><div class="pill do" id="ctTour"><i></i><span>Đỏ đi</span></div><div class="pill" id="ctPense">Máy đang nghĩ…</div></div>
   <div id="ctBtns">
@@ -648,6 +649,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     <button class="go" id="ctGo">Chơi</button>
     <button class="go" id="ctNouveau" style="background:#3a5f9a">Ván mới</button>
     <button class="go" id="ctLever2" style="background:#3a475c">Đứng dậy, đi dạo</button>
+    <button class="go" id="ctDon" style="background:#7a2a1e">🗑 Dọn bàn này</button>
   </div></div>
 </div>
 <!-- v24 : menu tối giản -->

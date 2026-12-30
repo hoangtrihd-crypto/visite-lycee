@@ -143,6 +143,15 @@ export function initCoTuong(ctx) {
   }
   // uống trà : de temps en temps, celui qui attend prend son ly, boit une gorgée et le repose
   const _m = new THREE.Vector3();
+  // creux de la main droite (entre pouce et doigts), dans le repère de la table
+  const _c = new THREE.Vector3();
+  function creuxMain(j) {
+    const o = j.os, b = [o.R_Thumb2, o.R_Index1, o.R_Mid1, o.R_Mid2].filter(Boolean);
+    if (!b.length) return null;
+    const m = new THREE.Vector3();
+    for (const x of b) m.add(ban.worldToLocal(x.getWorldPosition(_c)));
+    return m.divideScalar(b.length);
+  }
   function majBoire(j, dt) {
     if (!j) return;
     const ly = lys[j.cote], base = LY[j.cote];
@@ -157,8 +166,8 @@ export function initCoTuong(ctx) {
     const t = B.t, os = j.os;
     // bouche : devant la tête
     ban.worldToLocal((os.FacialBone || os.Head).getWorldPosition(_m));
-    const bouche = _m.clone().add(new THREE.Vector3(0, -0.13, -j.s * 0.12));   // poignet sous la bouche, le ly arrive aux lèvres
-    const prise = base.clone().add(new THREE.Vector3(0, 0.06, 0));
+    const bouche = _m.clone().add(new THREE.Vector3(0, -0.12, -j.s * 0.11));   // le creux de la main sous la bouche : le bord du ly arrive aux lèvres
+    const prise = base.clone().add(new THREE.Vector3(0, 0.045, 0));   // creux de la main autour du ly, un peu au-dessus du fond
     const lerp = (a, c, k) => a.clone().lerp(c, k * k * (3 - 2 * k));
     let cible, tient = false;
     if (t < 0.7) cible = prise;
@@ -166,13 +175,17 @@ export function initCoTuong(ctx) {
     else if (t < 2.8) { cible = bouche; tient = true; }
     else if (t < 3.6) { cible = lerp(bouche, prise, (t - 2.8) / 0.8); tient = true; }
     else { cible = prise; }
-    j.bras.cible.copy(cible);
+    // anh LE : le ly doit être dans la main (pas contre l'avant-bras). L'IK place le poignet : on le vise un peu
+    // en deçà du point voulu, dans la direction épaule → point, pour que le creux de la main tombe sur le ly
+    const epaule = ban.worldToLocal(os.R_Upperarm.getWorldPosition(_m)).clone();
+    j.bras.cible.copy(cible).addScaledVector(cible.clone().sub(epaule).normalize(), -0.075 * j.taille / 1.65);   // le poignet 7–8 cm avant le creux de la main
     if (t > 3.8) j.bras.vise = 0;
     if (t > 4.6) { j.boire = null; }
     // le ly suit la main tant qu'on le tient, penché quand il est à la bouche
     if (tient) {
-      ban.worldToLocal(os.R_Hand.getWorldPosition(_m));
-      ly.position.copy(_m).add(new THREE.Vector3(0, -0.05, -j.s * 0.025));
+      const c = creuxMain(j) || ban.worldToLocal(os.R_Hand.getWorldPosition(_m)).clone();
+      const w = Math.min(1, (t - 0.7) / 0.2, (3.6 - t) / 0.2);   // glisse doucement de la table à la main (et retour)
+      ly.position.copy(base).lerp(c.add(new THREE.Vector3(0, -0.045, 0)), THREE.MathUtils.clamp(w, 0, 1));   // le ly est posé par son fond
       const pench = t < 1.5 ? (t - 0.7) / 0.8 : t < 2.8 ? 1 : 1 - (t - 2.8) / 0.8;
       ly.rotation.set(j.s * 0.9 * Math.max(0, pench), 0, 0);
     } else { ly.position.copy(base); ly.rotation.set(0, 0, 0); }
@@ -192,6 +205,7 @@ export function initCoTuong(ctx) {
   const tourHumain = () => !fini && (enLigne ? s.rouge === (enLigne.cote === 'r') : (reg.mode === '2' || s.rouge === (reg.cote === 'r')));
   let pensee = false;
   function majHud() {
+    const bd = $('ctDung'); if (bd) { bd.textContent = enLigne ? '⏹ Dừng ván' : '🗑 Dọn bàn'; bd.title = enLigne ? 'Dừng ván, dọn bàn' : 'Dọn bàn cờ này đi (bấm hai lần)'; }
     const t = $('ctTour'), cote = s.rouge ? 'r' : 'b', nomCote = A.cotes[cote];
     t.className = 'pill ' + A.classes[cote];
     let txt = nomCote + ' đi';
@@ -559,8 +573,22 @@ export function initCoTuong(ctx) {
     enLigne.assisAdv = v;
     message(v ? enLigne.nomAdv + ' đã ngồi vào bàn' : enLigne.nomAdv + ' đã đứng dậy', v ? '' : 'Bạn vẫn có thể đi nước của mình', 2);
   }
+  // anh LE : dọn bàn chơi với máy (bàn tạo nhầm) : bấm hai lần cho chắc
+  let confirmDon = 0;
+  function donBan() {
+    if (!posee || enLigne) return false;
+    if (Date.now() - confirmDon > 3000) {
+      confirmDon = Date.now();
+      if (actif) message('Bấm 🗑 lần nữa để dọn bàn', 'Bàn, ghế và ván cờ này sẽ mất', 2.5); else ctx.indice?.('Bấm 🗑 Dọn bàn lần nữa để dọn bàn cờ này.', 2800);
+      return false;
+    }
+    confirmDon = 0;
+    if (actif) sortir();
+    return api.ranger();
+  }
+  $('ctDon')?.addEventListener('click', () => { if (donBan()) ctx.indice?.('Đã dọn bàn cờ.', 2000); });
   $('ctDung').addEventListener('click', () => {
-    if (!enLigne) return;
+    if (!enLigne) { if (donBan()) ctx.indice?.('Đã dọn bàn cờ.', 2000); return; }
     if (!confirmDung) { confirmDung = true; message('Bấm ⏹ lần nữa để dừng ván này', 'Bàn cờ sẽ bị dọn đi', 2.5); setTimeout(() => { confirmDung = false; }, 3000); return; }
     confirmDung = false; const a = enLigne.arreter; sortir(); a?.();
   });
@@ -667,13 +695,13 @@ export function initCoTuong(ctx) {
   const distance = p => (posee ? p.distanceTo(ban.position) / UNITE : Infinity);
 
   window.__cotuong = { get A() { return A; }, get dbg() { return { jeu: A.id, th: tourHumain(), actif, rj: s.rouge, el: enLigne && enLigne.cote, menu: $('ctMenu').className, occupe, anims: anims.length, pensee, enCours, sel: selection, hist: historique.length, cible: cibleCoups && cibleCoups.length, fini }; }, get s() { return s; }, get fini() { return fini; }, executer, cliquer, caseSous, ban, get moi() { return moi; }, get adv() { return adv; }, vue, basculerVue, reg, nouvellePartie, poser, choisirJeu, meshes };
-  return {
+  const api = {
     get actif() { return actif; }, get posee() { return posee; }, get enLigne() { return !!enLigne; }, get jeu() { return A.id; },
     // v12 : ma table contre la machine (ou à deux sur la même machine), pour que les passants la voient
     infoTable: () => (posee && !enLigne ? { jeu: A.id, centre: ban.position.clone(), rot: ban.rotation.y, coups: historique.map(h => h.m),
       coteMoi: moi?.cote || 'r', cfgAdv: cfgAdvCourant, nomAdv: reg.mode === 'ia' ? 'Máy' : 'Bạn', assis: actif } : null),
     preJeu(id) { if (JEUX[id]) { reg.jeu = id; sauverReg(); } },   // v17 : bảng 🎮 Game chọn sẵn cờ tướng / cờ vua / caro
-    entrer, sortir, entrerEnLigne, coupsDistants, adversaireParti, majAssisAdv, image, soleil, restaurer, distance, ouvrirMenu,
+    entrer, sortir, entrerEnLigne, donBan, coupsDistants, adversaireParti, majAssisAdv, image, soleil, restaurer, distance, ouvrirMenu,
     // v12 : table laissée vide trop longtemps : on la range (elle disparaît, la partie est oubliée)
     ranger: () => {
       if (!posee || actif || enLigne) return false;
@@ -683,4 +711,5 @@ export function initCoTuong(ctx) {
       return true;
     },
   };
+  return api;
 }
