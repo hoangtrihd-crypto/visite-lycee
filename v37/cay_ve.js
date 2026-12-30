@@ -195,7 +195,7 @@ function ganGio(m) {
 
 // ---- loài khi chưa đọc được trên ảnh (cây tự rải ngoài vùng khảo sát) : theo kiểu cũ 0, 1, 2 của via.json
 const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoai'], ['long_nao', 'sau', 'nhan', 'bang', 'xa_cu', 'bang_lang_hoa'], ['cay_non', 'bang_lang', 'xoai', 'nhan', 'cay_non']];
-// V.that : [x, y, loài, cao m, tán m, độ dày 0-2, _, { h hướng ra đường (độ, map), n [nghiêng đông, bắc] m trên m, d dáng, g hệ số thân }] ; phần cuối có thể thiếu (cây các file cong_trinh thêm vào)
+// V.that : [x, y, loài, cao m, tán m, độ dày 0-2, _, { h hướng ra đường (độ, map), n [nghiêng đông, bắc] m trên m, d dáng, g hệ số thân, nhe 1 : rừng cây dày (công viên hồ), mọi ngưỡng đổi mức gần lại 2,2 lần }] ; phần cuối có thể thiếu (cây các file cong_trinh thêm vào)
 export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const { la2, o2: O_ } = V.mauThat; la2.flipY = false; la2.colorSpace = THREE.SRGBColorSpace; la2.anisotropy = Math.min(4, maxAniso); la2.needsUpdate = true; const cu0 = V.mauThat.la; cu0.flipY = false; cu0.colorSpace = THREE.SRGBColorSpace; cu0.anisotropy = la2.anisotropy; cu0.needsUpdate = true;   // tờ lá cũ : cây già nhà thờ, sân uỷ ban
   const vat = vl(new THREE.MeshBasicMaterial({ map: la2, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide }), 1.12), kho = new Map(), ds = [], luoi = [];
@@ -218,7 +218,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     const c = Math.cos(g), s = Math.sin(g);
     // trục x mẫu → (c, s) trên bản đồ (z = -y) ; nghiêng : đẩy ngang theo chiều cao
     m4.set(c * sx, n[0] * sy, s * sz, x, 0, sy, 0, HE - 2, -s * sx, -n[1] * sy, c * sz, -y, 0, 0, 0, 1);
-    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14, q = SAC[loai] || [1, 1, 1]; ds.push({ x, y, h: cao * M, m: m4.clone(), id, c: [f * (1 + v) * q[0], f * q[1], f * (1 - v * .9) * q[2]], thua: day < 1 ? 1 : 0 });
+    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14, q = SAC[loai] || [1, 1, 1]; ds.push({ x, y, h: cao * M, m: m4.clone(), id, c: [f * (1 + v) * q[0], f * q[1], f * (1 - v * .9) * q[2]], thua: day < 1 ? 1 : 0, nhe: e.nhe || 0 });
   };
   const ng = (x, y, k) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k) * 43758.5453; return v - Math.floor(v); };
   for (const [x, y, k, cao, tan, day, , e] of V.that || []) trong(x, y, k, cao, tan, day, e || {}, ng(x, y, 1));
@@ -234,7 +234,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   B.chon = p => {   // p : chỗ mắt nhìn ; làm lại khi đã đi quá 4 m
     const N0 = window.__lod?.uLodR.value || NGUONG[0], NG = [N0, Math.max(NGUONG[1], N0 * 1.6), Math.max(NGUONG[2], N0 * 2.4)];   // N0 : Cài đặt → Hiệu năng « Vẽ mô hình đầy đủ trong vòng »
     if (cu.distanceToSquared(p) < 160 * 160 && N0 === B.userData.n0) return; cu.copy(p); B.userData.n0 = N0; const x = p.x, y = -p.z, z = Math.max(0, p.y - 700), XA = Math.min(36000, 11000 + z * 3), L = [];
-    for (let i = Math.floor((x - XA) / O); i <= Math.floor((x + XA) / O); i++) for (let j = Math.floor((y - XA) / O); j <= Math.floor((y + XA) / O); j++) for (const e of o.get(i + ',' + j) || []) { const d = Math.hypot(e.x - x, e.y - y, z); if (d < XA) { e.k = d * (e.h > 420 ? .8 : 1); L.push(e); } }
+    for (let i = Math.floor((x - XA) / O); i <= Math.floor((x + XA) / O); i++) for (let j = Math.floor((y - XA) / O); j <= Math.floor((y + XA) / O); j++) for (const e of o.get(i + ',' + j) || []) { const d = Math.hypot(e.x - x, e.y - y, z); if (d < XA) { e.k = d * (e.h > 420 ? .8 : 1); if (e.nhe) e.k *= 2.2; L.push(e); } }
     if (L.length > MAX) L.sort((a, b) => a.k - b.k).length = MAX;
     L.forEach((e, i) => { const k = e.k < NG[0] ? 0 : e.k < NG[1] ? 1 : e.k < NG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
   };

@@ -13,6 +13,7 @@
 // Visite du lycée — moteur de déplacement et rendu (Three.js).
 // Coordonnées : la physique travaille en unités Hammer (Z vers le haut, 1 unité ≈ 2,5 cm),
 // le rendu Three.js utilise (x, z, -y).
+import { datGio } from './gio_toi.js';
 import { denTheoGio } from './den_pho.js';   // đèn đường ngoài phố, sáng khi trời tối
 import { initGiu } from './giu.js';
 import * as THREE from 'three';
@@ -184,9 +185,11 @@ const HO_BO = [];                        // rèm bờ bên kia, đất hai bán 
   const m = patchPost(new THREE.MeshBasicMaterial({ map: mauCho, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false }));
   skyMats.push(m);
   // v36 : vẽ sau mọi vật đục và nằm ở xa vô tận (z = w), nên phần trời bị nhà che không tốn công vẽ
-  const cu = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { cu?.(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\ngl_Position.z = gl_Position.w;'); };
+  const uCat = { value: 0 };   // bóng trời dưới hồ : bỏ dải đất, hàng cây vẽ sẵn ở chân ảnh trời (đã có bờ thật)
+  const cu = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { cu?.(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\ngl_Position.z = gl_Position.w;');
+    sh.uniforms.uCat = uCat; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCat;').replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('vMapUv', 'vec2(vMapUv.x, max(vMapUv.y, uCat))')); };
   m.customProgramCacheKey = () => 'troi_xa';
-  const sky = new THREE.Mesh(geo, m); sky.frustumCulled = false; sky.renderOrder = 40; scene.add(sky);
+  const sky = new THREE.Mesh(geo, m); sky.frustumCulled = false; sky.renderOrder = 40; scene.add(sky); sky.onBeforeRender = (r, sc, cam) => { uCat.value = khu.pho && r.getRenderTarget() && !r.xr.isPresenting && cam !== camera ? .05 : 0; };
   addEventListener('frame', () => sky.position.copy(camPos));
 }
 // v32 : chọn bầu trời (Cài đặt), nhớ cho lần sau ; chỉ tải ảnh đang dùng, ảnh cũ được giải phóng khỏi bộ nhớ
@@ -774,7 +777,7 @@ let TC = null;   // v37 : nhìn từ trên cao (tren_cao.js)
 function majVisibles() {
   _cam.copy(camPos); const cao = !!TC?.on;
   TPh.khung(cao); const xa = cao ? 1e9 : PERF.xa * (1 + 2 * TPh.k);   // v37 : ra khỏi map trường thì nhìn xa hơn
-  for (const m of HO_REM) m.visible = TPh.k < .6; for (const m of REM_CHAN) m.visible = !khu.pho;
+  for (const m of HO_REM) m.visible = TPh.k < .6 && !khu.pho; for (const m of REM_CHAN) m.visible = !khu.pho;
   let ligne = null;
   if (VIS && PERF.vis && !cao) { const r = visLigne(_cam.x, _cam.y, _cam.z); if (r >= 0) ligne = VIS.rows.subarray(r * VIS.bytes, (r + 1) * VIS.bytes); }
   CULL.ok = !!ligne;
@@ -799,7 +802,7 @@ function majVisibles() {
   // (le brouillard de three.js travaille dans le repère de la caméra : divisé par l'agrandissement du rig en VR / đá cầu)
   const ech = camera.matrixWorld.getMaxScaleOnAxis() || 1;
   if (cao) { scene.fog.near = TC.d * 3; scene.fog.far = TC.d * 8; for (const e of EAUX) { e.material.uniforms.uFogN.value = TC.d * 3; e.material.uniforms.uFogF.value = TC.d * 8; } return; }
-  const fF = Math.min(12000 * (1 + 2 * TPh.k), xa), fN = Math.min(3000 * (1 + 2 * TPh.k), xa * 0.3);
+  const kn = TPh.kn ?? TPh.k, fF = Math.min(12000 * (1 + 2 * kn), PERF.xa * (1 + 2 * kn)), fN = Math.min(3000 * (1 + 2 * kn), fF * 0.3);
   scene.fog.far = fF / ech; scene.fog.near = fN / ech;
   // v31 : mặt hồ không chìm vào sương (trước đây mép nước bên kia thành một vệt trắng) : bờ bên kia là ảnh thật, đã có sẵn sương
   for (const e of EAUX) { e.material.uniforms.uFogN.value = 40000; e.material.uniforms.uFogF.value = 90000; }
@@ -1671,7 +1674,8 @@ function applyPerf() {
   R('hn-nhaXa', 'nhaXa', v => Math.round(v) + ' m');
   const st = $('cd-troi'); st.value = troiChon;
   st.addEventListener('change', () => { datTroi(st.value); setHour(hour); if (TOI.k > 0) troiToi(TOI.show); try { localStorage.setItem('lycee-troi', st.value); } catch {} st.blur(); });
-  const bu = $('cd-buoi'), doiBuoi = () => { TOI.dem = bu.value === 'toi'; troiToi(TOI.show); }; try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
+  const bu = $('cd-buoi'), gt = $('cd-gio'), doiBuoi = () => { TOI.dem = bu.value === 'toi'; $('cd-gioL').hidden = !TOI.dem; const p = Math.round(gt.value * 60); $('cd-giov').textContent = Math.floor(p / 60) + ':' + String(p % 60).padStart(2, '0'); datGio(TOI.dem, +gt.value); troiToi(TOI.show); };
+  try { gt.value = new URLSearchParams(location.search).get('gio') || localStorage.getItem('lycee-gio-toi') || 19.5; } catch {} gt.addEventListener('input', () => { doiBuoi(); try { localStorage.setItem('lycee-gio-toi', gt.value); } catch {} }); try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
   bu.addEventListener('change', () => { doiBuoi(); try { localStorage.setItem('lycee-buoi', bu.value); } catch {} bu.blur(); });
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
   for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }

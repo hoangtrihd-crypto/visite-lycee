@@ -505,8 +505,9 @@ function trem(b, N, w, H, zn, tren) {
   const bayDo = () => { if (G.phan || b.khongDo && !N.dat) return; if (N.dat) { xepRieng(b, N.dat); return; } const d = G.do || doNgau(b.hat, B?.chu); if (!d.includes('khong') && !(G.lui > 1)) xepDo(b, d, w, lui, G.hang || G.cay?.length > 1, N.he); };
   if (G.chung) { b.toi = null; if (G.bien) veBien(); if (G.mai) treoMai(); if (!b.khongDo && /vai|ban|rau/.test(G.hang)) bayHang(b, G.hang, w, lui); if (G.lui && G.cong) congRao(b, G.cong, w, G.lui, N.mau); if (G.cay) cayDat(b, G.cay, w, zn); bayDo(); return; }   // phần chung của mặt tiền chia nhiều gian
   if (ANH[G.anh] && N.noi && (!b.cong || b.cong.thang)) noiTang(b, N, w, zn, H, zn, G.anh, tren); else if (ANH[G.anh]) { const zt = B ? zb - .04 : Math.min(H - .1, day - .06); b.tuong(0, w, -.1, H, lui, op); b.hinh(.03, w - .03, zn, zt, lui + .012, G.anh); }
+  if (ANH[G.anh]) (b.cuaTret ||= []).push([.03, w - .03, zn, B ? zb - .04 : Math.min(H - .1, day - .06), lui + .012, G, [b.goc, b.rs, b.ro, b.cong], G.anh]);   // khung cửa cho đèn buổi tối (den_nha.js)
   const lo = [], ve = [], tr = G.tru ? .3 : .16, trong = w - 2 * tr; let W = trong * (C.r || (k === 'go' && !C.n ? .6 : 1)); if (C.n && C.r === undefined && k !== 'sat') W = Math.min(trong, C.n * .95);
-  let g = C.v === 'trai' ? tr + W / 2 : C.v === 'phai' ? w - tr - W / 2 : w / 2; const Q = G.cuaphu; if ((Q || G.so_) && !C.v) g = Q?.v === 'trai' || G.so_ ? w - tr - W / 2 : tr + W / 2; const s0 = g - W / 2, s1 = g + W / 2, m = C.m || '#7a7672', o = lui - .22;
+  let g = C.v === 'trai' ? tr + W / 2 : C.v === 'phai' ? w - tr - W / 2 : w / 2; const Q = G.cuaphu; if ((Q || G.so_) && !C.v) g = Q?.v === 'trai' || G.so_ ? w - tr - W / 2 : tr + W / 2; const s0 = g - W / 2, s1 = g + W / 2, m = C.m || '#7a7672', o = lui - .22; if (!ANH[G.anh]) (b.cuaTret ||= []).push([s0, s1, zn + .05, zc, o, G, [b.goc, b.rs, b.ro, b.cong]]);
   if (!ANH[G.anh]) { if (k !== 'tuong') {
     if (!/^vom_/.test(k)) lo.push([s0, s1, zn, zc]); const mo = k === 'mo' ? 1 : C.mo || 0, trongNha = C.trong || (k === 'mo' ? 'mo' : 'mo');
     ve.push(() => {
