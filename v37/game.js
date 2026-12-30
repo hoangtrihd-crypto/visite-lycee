@@ -13,6 +13,7 @@
 // Visite du lycée — moteur de déplacement et rendu (Three.js).
 // Coordonnées : la physique travaille en unités Hammer (Z vers le haut, 1 unité ≈ 2,5 cm),
 // le rendu Three.js utilise (x, z, -y).
+import { datGio } from './gio_toi.js';
 import { denTheoGio } from './den_pho.js';   // đèn đường ngoài phố, sáng khi trời tối
 import { initGiu } from './giu.js';
 import * as THREE from 'three';
@@ -1671,7 +1672,8 @@ function applyPerf() {
   R('hn-nhaXa', 'nhaXa', v => Math.round(v) + ' m');
   const st = $('cd-troi'); st.value = troiChon;
   st.addEventListener('change', () => { datTroi(st.value); setHour(hour); if (TOI.k > 0) troiToi(TOI.show); try { localStorage.setItem('lycee-troi', st.value); } catch {} st.blur(); });
-  const bu = $('cd-buoi'), doiBuoi = () => { TOI.dem = bu.value === 'toi'; troiToi(TOI.show); }; try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
+  const bu = $('cd-buoi'), gt = $('cd-gio'), doiBuoi = () => { TOI.dem = bu.value === 'toi'; $('cd-gioL').hidden = !TOI.dem; const p = Math.round(gt.value * 60); $('cd-giov').textContent = Math.floor(p / 60) + ':' + String(p % 60).padStart(2, '0'); datGio(TOI.dem, +gt.value); troiToi(TOI.show); };
+  try { gt.value = new URLSearchParams(location.search).get('gio') || localStorage.getItem('lycee-gio-toi') || 19.5; } catch {} gt.addEventListener('input', () => { doiBuoi(); try { localStorage.setItem('lycee-gio-toi', gt.value); } catch {} }); try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
   bu.addEventListener('change', () => { doiBuoi(); try { localStorage.setItem('lycee-buoi', bu.value); } catch {} bu.blur(); });
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
   for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
