@@ -610,3 +610,4 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Bảng `CAT` : khoảng x của mỗi chỗ cắt đường (ray chìm, tấm đan). Đoán : chỗ rẽ hai đầu ga, các chỗ cắt phía tây ga chưa có chắn.
 - Loài `cay_bui` (bụi rậm 1 đến 3 m) thêm trong `cay_ve.js`.
 - Thanh Niên bắc, góc Đoàn Thượng : phòng khám răng (TB_E06) và nhà ống liền sau dựng riêng trong `v37/cong_trinh/nha_khoa.js`, không cần mặt tiền GPT ; đo bằng giao hai tia nhìn. Ảnh chữ mã nhà (`ma_nha.js`) xếp 32 cột để không cao quá 8192.
+- Bệnh viện Quân y 7 (Tuệ Tĩnh d 57 → 240) : `v37/cong_trinh/quan_y_7.js`, mặt bằng đo trên vệ tinh 2026, mặt tiền theo ảnh người xem 2017 → 2022 (cổng cũ ; cổng nay đã thay bằng cổng mái ngói cam). Bỏ TU_ZBVE, ZBAE, ZD2E, ZD3E khỏi bảng nhà. Đoán : số tầng hai nhà phía sau, mặt sau, mặt hông, cửa ; nhà mái xanh phía tây (cạnh TU_YTE) chưa vẽ.
