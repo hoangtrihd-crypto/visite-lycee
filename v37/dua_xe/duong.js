@@ -1,5 +1,6 @@
 // Đường đua xe đạp : lấy thẳng lưới phố của thành phố (tp/thanh_pho.json) và gờ vỉa hè đang có, nên phố sửa thì đường đua theo.
 // Mọi thứ tính bằng mét, trục như Hammer (x đông, y bắc). Vị trí trên đường = (s : mét từ vạch xuất phát, l : lệch ngang, dương = bên trái).
+import { MOI } from '../ban.js';
 export const U = 39.37, BUOC = .5;
 export const kep = (x, a, b) => Math.min(b, Math.max(a, x));
 export const gocGan = d => Math.atan2(Math.sin(d), Math.cos(d));
@@ -8,7 +9,9 @@ const tron = h => { let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; 
 
 // Chuyện : sáng ngủ dậy muộn, đạp xe từ nhà tới cổng trường cho kịp trống 7 giờ (anh LE).
 // qua : các ngã rẽ phải đi qua, theo thứ tự ; 40 m đầu nằm sau lưng vạch xuất phát. Đường nào cũng kết thúc ở cổng trường, vào sân thêm một đoạn để phanh.
-const CC = [[-76, -146], [-54, -147], [37, -153], [37, 8]], CONG = [[30, 18.7], [15, 18.7]], TOI = 30.2;   // CC : phố Chợ Con rồi đường Thanh Niên (Canh Nông trước trường bị kiện gạch chặn, ngõ phía nam có tường) ; CONG : cổng chỉ còn mở một cánh phía bắc, lọt rộng 1,6 m ; TOI : x của vạch đích, 2 m trước hai trụ cổng (tru_cong.js)
+const CC = [[-76, -146], [-54, -147], [37, -153], ...(MOI ? [] : [[37, 8]])], CONG = [[30, 18.7], [15, 18.7]], TOI = 30.2;   // CC : phố Chợ Con rồi đường Thanh Niên (Canh Nông trước trường bị kiện gạch chặn, ngõ phía nam có tường) ; CONG : cổng chỉ còn mở một cánh phía bắc, lọt rộng 1,6 m ; TOI : x của vạch đích, 2 m trước hai trụ cổng (tru_cong.js)
+// /v38/ : Thanh Niên là đường đôi (dải phân cách x 38 … 40,5 m, hở ở y 33 … 53 m) nên đi nửa phía hồ, vòng lại ở chỗ hở rồi mới rẽ vào cổng ; [x, y, nửa bề rộng]
+const VONG = MOI ? [[44.2, -147, 3], [44.2, 42.5, 3], [34.2, 42.5, 3], [34.2, 18.7, 3]] : [];
 export const DAU = 40;
 export const DUONG = [
   { ma: 'th_gan', ten: 'Nhà ở phố Quang Trung', nha: 'phố Quang Trung', kho: 'dễ', qua: [[-315, -269], [-285, -167], [-165, -170], [-162, -144], [-151, -54], [-65, -57], ...CC] },
@@ -39,7 +42,7 @@ export function dungDuong(D, J, L) {
   for (let i = 0; i + 1 < W.length; i++) { const p = nganNhat(W[i], W[i + 1], daQua); if (!p) throw new Error('đường đứt ở ' + D.qua[i]); for (const n of p) daQua.add(n); di.push(...p.slice(1)); }
   for (let i = 1; i + 1 < di.length;) if (di[i - 1] === di[i + 1]) { di.splice(i, 2); i = Math.max(1, i - 1); } else i++;   // bỏ đoạn đi rồi quay lại ngay
   // rải điểm đều, làm mượt góc
-  let P = []; const n0 = di.length, moc = [...di.map((a, i) => [a.x, a.y, a.ke.get(di[i + 1])?.w || 3]), ...CONG.map(c => [...c, 2.8])];
+  let P = []; const n0 = di.length, moc = [...di.map((a, i) => [a.x, a.y, a.ke.get(di[i + 1])?.w || 3]), ...VONG, ...CONG.map(c => [...c, 2.8])];
   for (let i = 0; i + 1 < moc.length; i++) { const a = moc[i], b = moc[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(d / BUOC)); for (let j = 0; j < m; j++) P.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m, a[2]]); }
   const muot = (P, r) => P.map((_, i) => { const o = [0, 0, 0], q = Math.min(r, i, P.length - 1 - i); for (let j = -q; j <= q; j++) for (let k = 0; k < 3; k++) o[k] += P[i + j][k] / (2 * q + 1); return o; });
   P = muot(muot(muot(P, 5), 4), 3);

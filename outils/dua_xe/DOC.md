@@ -9,3 +9,7 @@ Chuyện (anh LE) : sáng dậy muộn, đạp xe vội tới trường, đườ
 - `tach_xe.mjs` : tách xe đạp Tripo thành thân, cụm lái, giò đạp, hai bánh. `hoa_qua.mjs` : giảm lưới bà bán hoa quả.
 - Hành lang : `lai()` giữ xe trong [-RP, RT] của đường ; `DG.rao` là rào ở mọi chỗ không có gờ vỉa hè, `DG.re` là các khúc rẽ (mũi tên trong canh.js, bảng trên màn hình).
 - « Vẽ nhẹ » (điện thoại bật sẵn) : `NHE` trong dua_xe.js, đổi tạm PERF qua `veNhe` của game.js, thoát ra thì trả lại. Người ở sau máy quay phải tự tắt (lưới có xương không tự bị bỏ vẽ).
+
+## /v37/ và /v38/
+
+Trước cổng, /v38/ có đường đôi (dải phân cách x 38 … 40,5 m, chỗ hở y 33 … 53 m). Dải này nằm trong `tp/truoc_cong.json`, không có trong lưới gờ `viaHe.L`, nên `VONG` ở đầu `duong.js` ghi thẳng đường đi : nửa phía hồ, vòng lại ở chỗ hở, rồi vào cổng (dài thêm 61 m). Dời dải hay chỗ hở thì sửa `VONG`. Hai bản không đua chung : mã cuộc đua của /v38/ bắt đầu bằng `~`.
