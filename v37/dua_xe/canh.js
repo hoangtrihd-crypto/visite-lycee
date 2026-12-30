@@ -1,4 +1,4 @@
-// Hình của cuộc đua : xe đạp (bánh lăn, bẻ lái, giò đạp), người đạp xe (chân tay tính bằng hình học), nón, rào, xe cộ, người qua đường.
+// Hình của cuộc đua : xe đạp (bánh lăn, bẻ lái, giò đạp), người đạp xe (chân tay tính bằng hình học), đồ bày lấn đường, ô tô chặn lối, xe cộ, người qua đường.
 import * as THREE from 'three';
 import { GLTFLoader } from '../../lib/addons/GLTFLoader.js';
 import { MeshoptDecoder } from '../../lib/addons/meshopt_decoder.module.js';
@@ -66,8 +66,6 @@ export { cfgMay, cfgDoi };
 // ---------- đồ tĩnh ----------
 const mau = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 const hop = (w, h, d, x, y, z, c) => mau(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c);
-function hinhNon() { const o = [hop(.36, .035, .36, 0, .0175, 0, '#2b2b2b')], R = y => .135 - (y - .03) / .67 * .108, bac = [[.03, .2, '#e8501c'], [.2, .33, '#f3f1ea'], [.33, .46, '#e8501c'], [.46, .56, '#f3f1ea'], [.56, .7, '#e8501c']]; for (const [a, b, c] of bac) o.push(mau(new THREE.CylinderGeometry(R(b), R(a), b - a, 14, 1, b < .69).translate(0, (a + b) / 2, 0), c)); return mergeGeometries(o); }
-function hinhRao() { const o = []; for (const y of [.55, .85]) for (let i = 0; i < 6; i++) { const s = new THREE.Shape(), x = -.75 + i * .25; s.moveTo(x, 0); s.lineTo(x + .25, 0); s.lineTo(Math.min(.75, x + .33), .18); s.lineTo(Math.min(.75, x + .08), .18); s.closePath(); if (!i) { s.curves.length = 0; s.moveTo(-.75, 0); s.lineTo(-.5, 0); s.lineTo(-.42, .18); s.lineTo(-.75, .18); s.closePath(); } o.push(mau(new THREE.ExtrudeGeometry(s, { depth: .025, bevelEnabled: false }).translate(0, y, -.0125), i % 2 ? '#f2f0ea' : '#d3281f')); } for (const x of [-.6, .6]) for (const s of [-1, 1]) o.push(mau(new THREE.BoxGeometry(.04, 1.1, .03).rotateX(s * .3).translate(x, .53, s * .16), '#c9ccd0')); return mergeGeometries(o); }
 const vlMau = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 const hoaTiet = (w, h, ve) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ve(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const oGa = () => hoaTiet(256, 256, (g, W) => { const R = (a, k) => k * (1 + .13 * Math.sin(a * 3 + 1) + .09 * Math.sin(a * 5 + 2) + .05 * Math.sin(a * 9)); const v = (k, m) => { g.fillStyle = m; g.beginPath(); for (let i = 0; i < 80; i++) { const a = i / 80 * 6.283, r = R(a, k); g.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r); } g.closePath(); g.fill(); };
@@ -85,18 +83,17 @@ let TEX = null;
 const XM = ['../../v27/xe/xe_may_do_chay.glb', '../../v27/xe/xe_may_den_chay.glb', '../xe/xe2612_01_chay.glb', '../xe/xe2612_08_chay.glb', '../xe/xeb_02_chay.glb'], XD = ['../xe/xec_05_chay.glb', '../xe/xec_10_chay.glb'];
 const DO_DUNG = ['wave', 'lead', 'vision', 'dream', 'sh'];
 
-export async function dungCanh({ scene, lib, DG, VC, soXeMay, soXeDap, nguoiNhe }) {
+export async function dungCanh({ scene, TPh, lib, DG, VC, soXeMay, soXeDap, nguoiNhe, camP }) {
   const G = new THREE.Group(); G.name = 'dua_xe'; const bo = []; const giu = m => { bo.push(m); return m; };
   TEX ||= { ga: oGa(), trai: muiTen(true), phai: muiTen(false), dTrai: muiDuong(true), dPhai: muiDuong(false) };
   const T3 = (x, y, z = DUONG_Z) => V(x * U, z, -y * U), M4 = new THREE.Matrix4(), E = new THREE.Euler(), q = Q(), mot = V(U, U, U);
   const rai = (geo, mat, ds, bongDo = true) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, ds.length)); m.count = ds.length; ds.forEach(([p, r, s], i) => m.setMatrixAt(i, M4.compose(p, q.setFromEuler(E.set(0, r, 0)), s || mot))); m.computeBoundingSphere(); m.castShadow = bongDo; G.add(m); giu(geo); return m; };
-  // nón : chia theo hàng để máy bỏ vẽ hàng ở xa ; đổ nón thì đổi ma trận
-  const gNon = giu(hinhNon()), hang = VC.filter(v => v.k === 'non'); for (const v of hang) { v.luoi = rai(gNon, vlMau, v.non.map(c => [T3(c.x, c.y), v.h, mot])); v.non.forEach((c, i) => { c.i = i; c.v = v; }); }
-  const gRao = giu(hinhRao()), dsRao = DG.rao.map(([x, y, h]) => [T3(x, y), h, mot]);
-  for (const v of VC) if (v.k === 'rao') for (const [a, b, r] of [[-.75, 0, Math.PI / 2], [.75, 0, Math.PI / 2], [0, .62, 0], [0, -.62, 0]]) { const c = Math.cos(v.h), s = Math.sin(v.h); dsRao.push([T3(v.x + c * a - s * b, v.y + s * a + c * b), v.h + r]); }
-  { const o = new Map(); for (const e of dsRao) { const k = Math.floor(e[0].x / 2400) + ',' + Math.floor(e[0].z / 2400); (o.get(k) || o.set(k, []).get(k)).push(e); } for (const ds of o.values()) rai(gRao, vlMau, ds, false); }   // chia ô 60 m để bỏ vẽ ô ở xa
+  // đồ bày lấn đường, sạp hàng, ô tô chặn lối : mô hình có ảnh thật của vỉa hè (nha/xe_dung.js), đổ thì đổi ma trận
+  const hang = VC.filter(v => v.k === 'non'), DO = [], dat = (x, y, h, k, r) => { const m = { k, p: [x * U, DUONG_Z, -y * U], q: [x * U + Math.cos(h), DUONG_Z, -y * U - Math.sin(h)], r }; DO.push(m); return m; };
+  for (const v of hang) for (const c of v.non) { c.m = dat(c.x, c.y, c.h, c.k, c.r); c.x0 = c.x; c.y0 = c.y; } for (const v of VC) if (v.k === 'sap') dat(v.x, v.y, v.h + Math.PI, v.t, .5); for (const c of DG.chan) dat(c.x, c.y, c.h, c.k, c.r);
+  const doXe = await TPh.xeThem(DO); G.add(doXe); for (const v of hang) for (const c of v.non) c.m0 = c.m.x.m.clone();
   // ổ gà, hố đào
-  const mGa = giu(new THREE.MeshLambertMaterial({ map: TEX.ga, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })), ga = rai(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mGa, VC.filter(v => v.k === 'oga' || v.k === 'rao').map(v => { const r = v.k === 'rao' ? 1.35 : v.r * 2.7; return [T3(v.x, v.y, DUONG_Z + .6), v.g || 0, V(r * U, 1, r * U * (v.k === 'rao' ? .8 : 1))]; }), false); ga.renderOrder = 1;
+  const mGa = giu(new THREE.MeshLambertMaterial({ map: TEX.ga, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })), ga = rai(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mGa, VC.filter(v => v.k === 'oga').map(v => [T3(v.x, v.y, DUONG_Z + .6), v.g || 0, V(v.r * 2.7 * U, 1, v.r * 2.7 * U)]), false); ga.renderOrder = 1;
   // mỗi khúc rẽ : hai mũi tên sơn trên mặt đường, một biển lớn ở phía ngoài, một mũi tên to treo giữa ngã rẽ
   const MUI = [];
   { const gB = giu(new THREE.PlaneGeometry(3.4, 1.275)), gC = giu(mergeGeometries([hop(.09, 2.6, .09, -1.2, 1.3, -.06, '#8d9298'), hop(.09, 2.6, .09, 1.2, 1.3, -.06, '#8d9298'), hop(3.46, 1.33, .03, 0, 1.95, -.02, '#9a9ea3')])), mB = [giu(new THREE.MeshBasicMaterial({ map: TEX.trai })), giu(new THREE.MeshBasicMaterial({ map: TEX.phai }))], gM = giu(hinhMui()), vM = giu(new THREE.MeshBasicMaterial({ vertexColors: true })), gD = giu(new THREE.PlaneGeometry(2, 3).rotateX(-Math.PI / 2)), mD = [TEX.dTrai, TEX.dPhai].map(map => giu(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }))), kD = [[], []];
@@ -123,9 +120,9 @@ export async function dungCanh({ scene, lib, DG, VC, soXeMay, soXeDap, nguoiNhe 
   scene.add(G);
   return { G, XE, NG, capNguoi, T3,
     muiTen(s, t) { for (const q of MUI) { const a = q.s - s; q.m.visible = a > -1 && a < 75; if (q.m.visible) q.m.position.y = q.y + Math.sin(t * 4) * .12 * U; } },
-    doNon(c, huong) { if (c.do) return; c.do = .001; c.hg = huong; c.x0 = c.x; c.y0 = c.y; },
-    khungNon(dt) { for (const v of hang) { let co = false; for (const c of v.non) if (c.do && c.do < 1) { c.do = Math.min(1, c.do + dt * 1.9); const u = c.do, x = c.x0 + Math.cos(c.hg) * u * 1.3, y = c.y0 + Math.sin(c.hg) * u * 1.3, k = V(Math.sin(c.hg), 0, Math.cos(c.hg)); c.x = x; c.y = y; const cao = .12 * Math.min(1, u * 3) + Math.sin(Math.PI * u) * .3; q.setFromAxisAngle(k, 1.42 * Math.min(1, u * 1.6)); v.luoi.setMatrixAt(c.i, M4.compose(T3(x, y, DUONG_Z + cao * U), q, mot)); co = true; } if (co) v.luoi.instanceMatrix.needsUpdate = true; } },
-    dungLai() { for (const v of hang) { v.non.forEach((c, i) => { if (!c.do) return; c.do = 0; c.x = c.x0; c.y = c.y0; v.luoi.setMatrixAt(i, M4.compose(T3(c.x, c.y), q.setFromEuler(E.set(0, v.h, 0)), mot)); }); v.luoi.instanceMatrix.needsUpdate = true; } },
+    doNon(c, huong) { if (c.do) return; c.do = .001; c.hg = huong; },
+    khungNon(dt) { let co = false; for (const v of hang) for (const c of v.non) if (c.do && c.do < 1) { c.do = Math.min(1, c.do + dt * 1.9); const u = c.do, xa = u * (c.k === 'ma_no' ? .5 : .9), nga = (c.k === 'ma_no' ? 1.45 : .5) * Math.min(1, u * 1.6); c.x = c.x0 + Math.cos(c.hg) * xa; c.y = c.y0 + Math.sin(c.hg) * xa; q.setFromAxisAngle(V(Math.sin(c.hg), 0, Math.cos(c.hg)), nga); c.m.x.m.copy(c.m0).setPosition(0, 0, 0).premultiply(M4.makeRotationFromQuaternion(q)).setPosition(T3(c.x, c.y, DUONG_Z + Math.sin(nga) * (c.k === 'ma_no' ? .18 : c.w * .35) * U + Math.sin(Math.PI * u) * .15 * U)); co = true; } if (co) doXe.lai(); doXe.capNhat(camP); },
+    dungLai() { for (const v of hang) for (const c of v.non) if (c.do) { c.do = 0; c.x = c.x0; c.y = c.y0; c.m.x.m.copy(c.m0); } doXe.lai(); },
     datXe(x, p, h, nghieng, d) { x.g.position.copy(T3(p.x, p.y)); x.g.rotation.y = h + Math.PI / 2; x.o.rotation.z = -nghieng; for (const [m, r] of x.banh) m.rotation.x += d / r; },
-    libere() { G.removeFromParent(); for (const n of NG) n.p?.libere(); G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); for (const m of bo) m.dispose?.(); } };
+    libere() { TPh.boXeThem(doXe); G.removeFromParent(); for (const n of NG) n.p?.libere(); G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); for (const m of bo) m.dispose?.(); } };
 }

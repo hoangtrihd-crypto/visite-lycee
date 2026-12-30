@@ -319,6 +319,8 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
     datChieu({ vl, maxAniso }); chu.push(...Q10.dung({ sang: sangT, vN, them })); xeD.push(...Q10.XE, ...QY7.XE); chu.push(...H8.dung({ sang: sangT, vN, them })); chu.push(...H83.dung({ sang: sangT, vN, them })); xeD.push(...H83.XE);
     if (HT_) { xeD.push(...HT_.mon); vetDat = dungVet({ ...HT_, V, vl, maxAniso }); nhom.add(vetDat); TPh.oDo = HT_.oto; TPh.viaHe = HT_; }
     { const c = dungGoc({ V, mon: HT_?.mon, tranh: NT.HO_CAY, vl, maxAniso }); nhom.add(c); TPh.gocCay = c; gocCay = c; }
+    TPh.xeThem = ds => veXe(ds, { ti: MET, nang: sunDir, XA: 150, sua: m => vl(m, 1), luon: true });      // đồ, xe đỗ của trò chơi, cùng màu trời với thành phố
+    TPh.boXeThem = g => { for (const m of g.bo()) { const i = HO_BO.indexOf(m); if (i >= 0) HO_BO.splice(i, 1); } };
     veXe(xeD, { ti: MET, nang: sunDir, sua: m => vl(m, 1) }).then(g => { nhom.add(g); xeDung = g; g.capNhat(camPos); }).catch(e => console.warn('xe dựng', e));
     { // bó dây dọc mặt nhà ở phố có dây hạ thế đi nổi, vết bẩn trên tường mọi phố
       const D = COT ? COT.day.filter(d => d[2] === 'ha').map(([i, j]) => [COT.cot[i], COT.cot[j]].flatMap(c => [c[1], c[2]])) : [], gan = e => { const x = e.K.a[0] + e.K.u[0] * e.w * MET / 2, y = e.K.a[1] + e.K.u[1] * e.w * MET / 2; return D.some(([a, b, c, d]) => { const p = c - a, q = d - b, t = Math.max(0, Math.min(1, ((x - a) * p + (y - b) * q) / (p * p + q * q || 1))); return Math.hypot(a + p * t - x, b + q * t - y) < 14 * MET; }); };
