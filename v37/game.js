@@ -13,6 +13,7 @@
 // Visite du lycée — moteur de déplacement et rendu (Three.js).
 // Coordonnées : la physique travaille en unités Hammer (Z vers le haut, 1 unité ≈ 2,5 cm),
 // le rendu Three.js utilise (x, z, -y).
+import { denTheoGio } from './den_pho.js';   // đèn đường ngoài phố, sáng khi trời tối
 import { initGiu } from './giu.js';
 import * as THREE from 'three';
 import { chargerBiblio, construire, lireConfig, taiDongTac } from './perso.js';
@@ -243,21 +244,23 @@ function setHour(h) {
   for (const m of skyMats) m.color.copy(tint).lerp(TRANG, troiChon === 'goc' ? 0 : 0.75 * day);
   mauBo.copy(tint); scene.fog.color.set(0x9db8d6).multiply(tint);
   renderer.toneMappingExposure = FX.bright;
-  setLightmapHour(h);
+  setLightmapHour(h); if (TOI.dem) mauDem();
 }
+function mauDem() { mauBo.setRGB(.075, .088, .16); scene.fog.color.setRGB(.012, .016, .034); for (const m of skyMats) m.color.setRGB(.075, .085, .15); }
 // v30 : trời hoàng hôn khi sân khấu có chương trình. k = 0 (sáng như cũ) → 1 (mặt trời sắp lặn)
-const TOI = { k: 0, vom: null, lan: H2T(-0.985, 0.12, 0.085).normalize() };
+const TOI = { k: 0, show: 0, dem: false, vom: null, lan: H2T(-0.985, 0.12, 0.085).normalize() };
+// TOI.dem : người chơi chọn « Buổi tối » trong Cài đặt (đêm hẳn, đèn đường ngoài phố sáng) ; k của sân khấu chỉ là hoàng hôn
 function troiToi(k) {
-  TOI.k = k;
+  TOI.show = k; if (TOI.dem) k = 1; TOI.k = k;
   if (!TOI.vom) {
-    TOI.vom = new THREE.Mesh(new THREE.SphereGeometry(30000, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, uniforms: { uK: { value: 0 }, uL: { value: TOI.lan } },
+    TOI.vom = new THREE.Mesh(new THREE.SphereGeometry(30000, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, uniforms: { uK: { value: 0 }, uD: { value: 0 }, uL: { value: TOI.lan } },
       vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float uK; uniform vec3 uL; varying vec3 vD; void main() { vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0), g = max(0.0, dot(normalize(d.xz), normalize(uL.xz))) , s = max(0.0, dot(d, uL));
+      fragmentShader: `uniform float uK, uD; uniform vec3 uL; varying vec3 vD; void main() { vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0), g = max(0.0, dot(normalize(d.xz), normalize(uL.xz))) , s = max(0.0, dot(d, uL));
         vec3 c = mix(vec3(.36, .22, .34), vec3(.045, .06, .17), pow(h, .5)); c = mix(c, vec3(.95, .38, .13), exp(-h * 6.0) * (.12 + .88 * pow(g, 3.0)) * .85); c += vec3(1.0, .5, .18) * (pow(s, 60.0) * .5 + pow(s, 9.0) * .16);
-        gl_FragColor = vec4(c, uK * .74); }` }));
+        c = mix(c, mix(vec3(.085, .08, .105), vec3(.012, .018, .05), pow(h, .4)), uD); gl_FragColor = vec4(c, uK * mix(.74, .93, uD)); }` }));
     TOI.vom.renderOrder = -0.5; TOI.vom.frustumCulled = false; scene.add(TOI.vom);
   }
-  TOI.vom.visible = k > 0.001; TOI.vom.material.uniforms.uK.value = k; TOI.vom.position.copy(camPos);
+  TOI.vom.visible = k > 0.001; TOI.vom.material.uniforms.uK.value = k; TOI.vom.material.uniforms.uD.value = TOI.dem ? 1 : 0; TOI.vom.position.copy(camPos);
   DEN.uSk.value = k; DEN.uSkT.value.setRGB(1 - 0.38 * k, 1 - 0.42 * k, 1 - 0.12 * k);
   LM.kD.value = FX.direct * (1 - k) * (1 - k); LM.kI.value = FX.indirect * (1 - 0.66 * k);
   if (k <= 0) { setHour(hour); return; }
@@ -265,6 +268,7 @@ function troiToi(k) {
   sunDir[0] = d[0]; sunDir[1] = d[1]; sunDir[2] = d[2];
   for (const m of skyMats) m.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.34, 0.26, 0.36), k);
   mauBo.setRGB(1, 1, 1).lerp(new THREE.Color(0.34, 0.26, 0.36), k); scene.fog.color.set(0x9db8d6).lerp(new THREE.Color(0x3b2f4a), k);
+  if (TOI.dem) mauDem();
 }
 // disque du soleil visible dans le ciel (masqué par les bâtiments)
 const sunDisc = (() => {
@@ -282,7 +286,7 @@ addEventListener('frame', () => {
   // un sprite garde sa taille en unités de vue : caméra dans un rig agrandi (VR, đá cầu) → on le réduit d'autant
   sunDisc.scale.setScalar(1500 / rig.scale.x);
   sunDisc.position.copy(camPos).add(H2T(sunDir[0], sunDir[1], sunDir[2]).normalize().multiplyScalar(9000));
-  sunDisc.visible = sunDir[2] > -0.03;
+  sunDisc.visible = sunDir[2] > -0.03 && !TOI.dem;
   if (TOI.k > 0.5) sunDisc.material.color.setRGB(1, 0.42, 0.12); else sunDisc.material.color.copy(sun.color);
 });
 addEventListener('frame', () => {
@@ -801,7 +805,7 @@ function majVisibles() {
 const TPh = { k: 0, nhom: { visible: false }, J: { duong: [], ten: [] }, o: [], SO: [], NHA: [], tenPho: () => '', khung() {} };
 const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: sunAt(+new URLSearchParams(location.search).get('nang') || 9.5), camPos, PERF, scene, maxAniso, renderer, MOBILE });   // nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
 addEventListener('frame', majVisibles);
-addEventListener('frame', () => { for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
+addEventListener('frame', () => { denTheoGio(TOI.k > 0 ? TOI.k : 1 - smooth(-2, 3, Math.asin(sunDir[2]) * 180 / Math.PI), mauBo, 1 - 0.45 * TOI.k); for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
 
 // ---------- collisions : brosses convexes (traçage de boîte façon Quake) ----------
 const C = meta.collision;
@@ -1662,7 +1666,9 @@ function applyPerf() {
   R('hn-lod', 'lod', v => Math.round(v) + ' m');
   R('hn-xacua', 'xacua', v => Math.round(v) + ' m');
   const st = $('cd-troi'); st.value = troiChon;
-  st.addEventListener('change', () => { datTroi(st.value); setHour(hour); if (TOI.k > 0) troiToi(TOI.k); try { localStorage.setItem('lycee-troi', st.value); } catch {} st.blur(); });
+  st.addEventListener('change', () => { datTroi(st.value); setHour(hour); if (TOI.k > 0) troiToi(TOI.show); try { localStorage.setItem('lycee-troi', st.value); } catch {} st.blur(); });
+  const bu = $('cd-buoi'), doiBuoi = () => { TOI.dem = bu.value === 'toi'; troiToi(TOI.show); }; try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
+  bu.addEventListener('change', () => { doiBuoi(); try { localStorage.setItem('lycee-buoi', bu.value); } catch {} bu.blur(); });
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
   for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
   $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod', 'xacua']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
@@ -2057,7 +2063,7 @@ function frame(now) {
 renderer.setAnimationLoop(frame);
 
 // accès pour les tests automatiques
-window.__game = { TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
+window.__game = { TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, TOI, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, veTruong, khu, canKhu, canCho, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
   scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, DO_HO, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)

@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { langTru } from './canh_nong.js';
 import * as CL from './nha/cay_leo.js';
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
-import { taiCot, khoiCot, dungCot } from './cot.js';
+import { taiCot, khoiCot, dungCot, suaCot } from './cot.js';
+import { ganDen, dungDen } from './den_pho.js';   // đèn đường sáng khi trời tối
+import { dungCo } from './co_pho.js';   // cờ trước nhà dân
 import { ganBong, taoBong } from './bong_pho.js';
 import { veXe } from './nha/xe_dung.js';
 import { dungDayNha, dungVetBan } from './nha/lon_xon.js';
@@ -177,6 +179,7 @@ export async function taiThanhPho(tien = () => {}) {
   const HOP = PN.flatMap(q => q.truc.map(([a, b], i) => { const [c, d] = q.truc[Math.min(i + 1, q.truc.length - 1)]; return [Math.min(a, c) - 900, Math.max(a, c) + 900, Math.min(b, d) - 900, Math.max(b, d) + 900]; }));
   const bo = V.bo.flatMap(p => { const o = []; for (let i = 0; i + 3 < p.length; i += 2) { const [x0, y0, x1, y1] = p.slice(i, i + 4), hop = HOP.filter(([a, b, c, d]) => Math.max(x0, x1) > a && Math.min(x0, x1) < b && Math.max(y0, y1) > c && Math.min(y0, y1) < d); if (!hop.length) continue; const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l / 40); for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n; if (hop.some(([a, b, c, d]) => x > a && x < b && y > c && y < d)) o.push([x, y]); } } return o; });   // điểm trên gờ, gần phố có nhà theo thông số
   for (const e of DO.da) { const q = TS.get(e.ma || e.so); if (q) { delete e.ct; KN.set(e, datNha(e, ...q, bo)); } }
+  if (COT) suaCot(COT, COT.S);
   const J = await r.json(), khoi = [...khoiUB, ...khoiHT, ...khoiVia(V), ...(COT ? khoiCot(COT, HE) : []), ...DO.da.flatMap(e => KN.get(e) || (e.ct ? e.ct.map(khoiCT) : [langTru({ p: e.p, z: [-50, PHO + e.h] })]))], [bx0, by0, bx1, by1] = J.bien;
   khoi.push(...HS.khoi(), ...Q10.khoi(), ...H83.khoi(), ...H8.khoi(), ...CP.khoi(), ...VK.khoi(), ...CDG.khoi(), ...TNT.khoi(), ...HQ3.khoi(), ...HQ4.khoi(), ...QDL.khoi(), ...SVD.khoi(), ...KSH.khoi(), ...UBQ.khoi(), ...CPH.khoi(), ...HQC.khoi(), ...QHT.khoi(), ...CPL.khoi(), ...XDO.khoi(), ...CTN.khoi());
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
@@ -211,7 +214,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
   const nhom = new THREE.Group(); nhom.name = 'thanh_pho'; world.add(nhom); let xeDung = null;
   const O = J.o, o = [], T = TUONG.map(rgb), M = MAI.map(rgb), nen = [.5, .53, .58], nang = [.5, .44, .33];
   const sang = (nx, ny, nz) => { const k = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]); return nen.map((v, i) => v + nang[i] * k); };
-  const vl = (m, k, lui) => { m.toneMapped = false; if (lui) { m.polygonOffset = true; m.polygonOffsetFactor = lui; m.polygonOffsetUnits = lui * 4; } ganBong(m); patchPost(m); m.userData.k = k; HO_BO.push(m); return m; };
+  const vl = (m, k, lui) => { m.toneMapped = false; if (lui) { m.polygonOffset = true; m.polygonOffsetFactor = lui; m.polygonOffsetUnits = lui * 4; } ganDen(ganBong(m)); patchPost(m); m.userData.k = k; HO_BO.push(m); return m; };
   const mDat = vl(new THREE.MeshBasicMaterial({ map: texSeule('MILGROUND002') }), .75, 3), mDuong = vl(new THREE.MeshBasicMaterial({ map: hinhDuong(maxAniso) }), .92, 1), mNuoc = vl(new THREE.MeshBasicMaterial(), 1), mKhoi = vl(new THREE.MeshBasicMaterial({ vertexColors: true }), 1);
   mNuoc.userData.mau = new THREE.Color('#6d93a3');
   const mXom = vl(new THREE.MeshBasicMaterial({ map: mDuong.map }), .9, 3); mXom.userData.mau = new THREE.Color('#d9cfbd');   // đất trong xóm nhà dày : bê tông, gạch vụn, không phải cỏ
@@ -227,7 +230,8 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
   };
   phang(V.dat, DAT, mDat, 128); phang(V.duong, PHO, mDuong, 12 * MET); dungDoc(V, luoi, mDuong, 12 * MET);   // lấp dải hở ở đầu phố Chu Văn An
   dungVia(V, { vl, phang, luoi, maxAniso, O: J.o, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });
-  if (COT) dungCot(COT, { vl, sang, maxAniso, HE, them: (m, xa, q, lod) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, lod, c: q.center, r: q.radius }); } });   // cột, biển báo, dây điện
+  if (COT) { const them = (m, xa, q, lod) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, lod, c: q.center, r: q.radius }); };   // cột, biển báo, dây điện
+    nhom.add(dungDen(dungCot(COT, { vl, sang, maxAniso, HE, them }))); if (COT.S?.co) dungCo(COT.S.co, { vl, sang, HE, them }); }
   dungUyBan({ V }, { vl, sang, maxAniso, MOBILE, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });   // [UY_BAN]
   // hình khối : nhà, kè bờ nước, tường rào, lưng nhà của map ; gộp theo ô, màu tính sẵn theo hướng nắng
   function gom() {
@@ -274,7 +278,7 @@ export function dungThanhPho({ J, V, COT, DO }, { TPh, DOI, world, texSeule, pat
     { // bó dây dọc mặt nhà ở phố có dây hạ thế đi nổi, vết bẩn trên tường mọi phố
       const D = COT ? COT.day.filter(d => d[2] === 'ha').map(([i, j]) => [COT.cot[i], COT.cot[j]].flatMap(c => [c[1], c[2]])) : [], gan = e => { const x = e.K.a[0] + e.K.u[0] * e.w * MET / 2, y = e.K.a[1] + e.K.u[1] * e.w * MET / 2; return D.some(([a, b, c, d]) => { const p = c - a, q = d - b, t = Math.max(0, Math.min(1, ((x - a) * p + (y - b) * q) / (p * p + q * q || 1))); return Math.hypot(a + p * t - x, b + q * t - y) < 14 * MET; }); };
       const chung = { vl, HE, it: MOBILE ? 1 : 0, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } };
-      dungDayNha(nhaTS.filter(e => !e.K.cong && !(e.N.t1?.lui > .5)), { ...chung, lay: gan }); dungVetBan(nhaTS, chung);
+      dungDayNha(nhaTS.filter(e => !e.K.cong && !(e.N.t1?.lui > .5)), { ...chung, lay: gan, TN: COT?.S?.tn }); dungVetBan(nhaTS, chung);
     }
     TPh.loi = dungLoi({ J: J.loi, tho: J.cells, sang: sangT, vN, nhom, camPos });
     chu.push(...HS.dungHieuSach({ sang: sangT, vN, them, vl, maxAniso }));
