@@ -11,3 +11,9 @@ Luật của LE (30/12/2026) : xe chạy trong lòng đường, bên phải ; ch
 Thử : `node outils/xe/thu_lan.mjs` (mạng đường, ngả rẽ chạm gờ), `node outils/xe/thu_xe.mjs 60 10` (giao thông 10 vùng + người đứng, đi ngang, bước ra, đi tới trên 5 đường).
 
 Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiện Thuật (19500, -23850) ; Hai Bà Trưng × Trần Hưng Đạo (-7100, -12500) ; ngõ chợ Nguyễn Lương Bằng (-77800, -12400) ; nhánh ngắn vào bùng binh (-57200, -49150), xe còn chạm nhau.
+
+## Rẽ phải bám hè, chỗ cấm rẽ (anh LE, 30/12/2026)
+- `h.tat` : ở bùng binh, hai đường cạnh nhau (cung ≤ 75 m) thì rẽ phải bám mép hè (`duongPhai`), không vào vòng. Chỗ mép hè không cho đường cong sạch thì vẫn đi qua vòng.
+- `CAM_VONG` trong `v37/xe_truong.js` : [x, y, tên đường] = không ra khỏi vòng xuyến vào đường đó. Quảng trường Độc Lập : cấm vòng xuyến vào Trần Hưng Đạo ; chỉ vào từ Hồ Chí Minh, phía nam hàng rào. Thêm chỗ cấm khác thì thêm một dòng.
+- `h.som`, `h.vaoSau` : ra sớm, vào muộn khi cung kế tiếp quá ngắn, để không ngoặt gấp.
+- Thử bản /v38/ : `BAN=38 node outils/xe/thu_xe.mjs 45 10`.

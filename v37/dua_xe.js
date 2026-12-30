@@ -3,6 +3,7 @@
 // Qua mạng : mỗi người ghi vào joueurs/{uid}.tt = { c: 'dua', id, chu (uid người mở), g (đường), md, may (số máy), hat, t0 (giờ xuất phát, 0 = còn chờ), s, l, x, y, h, v, n (nghiêng), f (giây về đích) }.
 //   Đường, vật cản, máy, xe máy ngược chiều đều tính từ hat và giờ máy chủ nên máy nào cũng thấy giống nhau ; chỉ người qua đường là riêng từng máy.
 import * as THREE from 'three';
+import { MOI } from './ban.js';
 import { DUONG, DAU, dungDuong, doSan, datVatCan, chayMay, lan, lanTai, muc, kep, gocGan, U, BUOC } from './dua_xe/duong.js';
 import { dungCanh, taoXeDap, taoNguoiDap, tai, MAU_XE, cfgMay, cfgDoi, DUONG_Z, HE_Z } from './dua_xe/canh.js';
 import { lireConfig } from './perso.js';
@@ -23,7 +24,7 @@ export function initDuaXe(ctx) {   // ctx : { scene, camera, P, EXT, AV, TPh, MU
 
   let ds = null;   // cuộc đua : { id, chu, g, md, vong, may, hat, t0, DG, VC, C, MAY, NGUOI: Map uid → tay đua, toi, … }
   let dangTai = false, luotTai = 0;
-  const tinCua = u => { const t = MU()?.autres.get(u)?.d?.tt; return t?.c === 'dua' && typeof t.id === 'string' && DUONG[t.g] ? t : null; };
+  const tinCua = u => { const t = MU()?.autres.get(u)?.d?.tt; return t?.c === 'dua' && typeof t.id === 'string' && (t.id[0] === '~') === MOI && DUONG[t.g] ? t : null; };   // /v37/ và /v38/ khác đường về cổng nên không đua chung : mã bên v38 bắt đầu bằng ~
 
   // ---------- giao diện ----------
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -72,7 +73,8 @@ body.dx #dxHud{display:block}body.dx :is(#btnMenuJeu,#btnShow,#cross,#btnTS,#tho
   }
   async function coPho() { if (ctx.TPh.viaHe && ctx.khu.truong) return true; ctx.indice('Đang tải thành phố và trường, chờ một chút…', 20000); try { await Promise.all([ctx.canKhu('pho'), ctx.canKhu('truong')]); ctx.indice('', 1); return !!ctx.TPh.viaHe && !!ctx.khu.truong; } catch { return false; } }
   $('dxMd').addEventListener('change', e => { REG.md = e.target.value; luu(); }); $('dxMay').addEventListener('change', e => { REG.may = +e.target.value; luu(); }); $('dxNhe').addEventListener('change', e => { REG.nhe = e.target.checked; luu(); }); $('dxTD2').addEventListener('change', e => { REG.tuDap = e.target.checked; luu(); });
-  const moi = () => ({ id: uidToi().slice(0, 8) + Math.round(gio()).toString(36), chu: uidToi(), g: REG.g, md: REG.md, may: REG.may, hat: Math.floor(Math.random() * 1e9) });
+  const maMoi = () => (MOI ? '~' + uidToi().slice(0, 7) : uidToi().slice(0, 8)) + Math.round(gio()).toString(36);
+  const moi = () => ({ id: maMoi(), chu: uidToi(), g: REG.g, md: REG.md, may: REG.may, hat: Math.floor(Math.random() * 1e9) });
   $('dxVao').addEventListener('click', () => vao({ ...moi(), t0: 0, rieng: 1 })); $('dxMo').addEventListener('click', () => vao({ ...moi(), t0: 0 })); $('dxDong').addEventListener('click', () => ctx.closeModal('dxBox'));
 
   // ---------- vào, ra ----------
@@ -238,7 +240,7 @@ body.dx #dxHud{display:block}body.dx :is(#btnMenuJeu,#btnShow,#cross,#btnTS,#tho
   function veDich(t) { const ma = DUONG[ds.g].ma, q = t - ds.han, h = xepHang().findIndex(e => e.o === ds.toi) + 1, moi = !KL[ma] || t < KL[ma]; if (moi) { KL[ma] = Math.round(t * 10) / 10; try { localStorage.setItem('lycee-duaxe-kl', JSON.stringify(KL)); } catch {} }
     bao(q < 0 ? '🎉 Kịp giờ rồi!' : '😅 Muộn mất rồi!', (q < 0 ? `Tới cổng trường sớm ${noiGiay(q)}` : `Muộn ${noiGiay(q)}, vào sổ sao đỏ nhé`) + (ds.NGUOI.size + ds.MAY.length > 1 ? ` · tới thứ ${h}` : ''), 3.2); if (q < 0) { AM.reo(2.6, .12); AM.voTay(4, .45); } MU()?.publier?.(true); }
   let ketCu = ''; function veKet(X) { const j = X.map(e => (e.o.uid || e.o.ten) + (e.tg ?? '')).join() + ds.id; if (j === ketCu && $('dxKet').classList.contains('on')) return; ketCu = j; if (tBao > 0 && !$('dxKet').classList.contains('on')) { ketCu = ''; return; } const T = ds.toi;
-    const hg = el('div', 'dxHang'), n = (t, f, k) => { const b = el('button', k, t); b.type = 'button'; b.addEventListener('click', f); hg.append(b); }; if (ds.rieng || ds.chu === uidToi()) n('Đi lại', () => vao({ id: uidToi().slice(0, 8) + Math.round(gio()).toString(36), chu: uidToi(), g: ds.g, md: ds.md, may: ds.may, hat: Math.floor(Math.random() * 1e9), t0: 0, ...(ds.rieng ? { rieng: 1 } : {}) }), 'chinh'); n('Đổi đường', () => { thoat(true); moBang(); }); n('Thoát', () => thoat());
+    const hg = el('div', 'dxHang'), n = (t, f, k) => { const b = el('button', k, t); b.type = 'button'; b.addEventListener('click', f); hg.append(b); }; if (ds.rieng || ds.chu === uidToi()) n('Đi lại', () => vao({ id: maMoi(), chu: uidToi(), g: ds.g, md: ds.md, may: ds.may, hat: Math.floor(Math.random() * 1e9), t0: 0, ...(ds.rieng ? { rieng: 1 } : {}) }), 'chinh'); n('Đổi đường', () => { thoat(true); moBang(); }); n('Thoát', () => thoat());
     $('dxKet').replaceChildren(el('h3', '', T.xong < ds.han ? '🎉 Kịp giờ vào lớp!' : '😅 Vào lớp muộn'), el('div', '', `Bạn tới cổng trường lúc ${dongHo(T.xong - ds.han)}, đi hết ${phut(T.xong)}.`), ...X.map((e, i) => { const d = el('div', 'd' + (e.o === ds.toi ? ' t' : ''), `${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${e.o === ds.toi ? 'Bạn' : e.o.ten}`); d.append(el('i', '', e.tg != null ? dongHo(e.tg - ds.han) + (e.tg < ds.han ? ' ✓' : ' muộn') : 'đang đi')); return d; }), hg); $('dxKet').classList.add('on'); }
 
   // ---------- mời, tham gia ----------
