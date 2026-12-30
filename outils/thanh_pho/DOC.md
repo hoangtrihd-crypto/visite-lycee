@@ -657,3 +657,8 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 ## Bóng mềm nướng sẵn (thử, 30/12/2026) : `v37/bong_mem.js`, `outils/thanh_pho/bong_mem/`
 Chỉ bật khi địa chỉ có `?khu=pho&bongmem=1`, và chỉ có một đoạn Trần Hưng Đạo 127 × 107 m (nhà thờ → Quang Trung). Lưới điểm 1 m trong không gian, không gắn với hình từng nhà : sửa nhà thì chỉ nướng lại ô đó.
 Làm lại (đường dẫn trong máy là /tmp/n) : `srv.cjs` → `dump.cjs` (tam giác quanh đoạn phố) → `nuong.py` (Embree, 128 tia, tầm 12 m) → `goi.py` → `goi2.py` (bốn ảnh webp). `chup.cjs` : hình trước / sau.
+
+### Nướng đầy đủ một giờ (thử, 31/12/2026) : `v37/nuong_du.js`, chỉ bật khi có `?khu=pho&nuong=1`
+Cùng đoạn phố, nắng 9 giờ (15/9). Tường, mái, biển : ảnh ánh sáng 10 cm một điểm, mỗi mặt bốn góc một ô, `xep()` dùng chung cho game và máy nướng ; mặt đường : ảnh nhìn từ trên xuống ; cây, xe, cột : lưới 1 m + bóng trực tiếp. Nhà sửa rồi thì khoá không khớp, mặt của nó lấy sáng từ lưới 1 m tới khi nướng lại.
+Làm lại : `srv.cjs` → `dump2.cjs 8` → `nuong2.py 9` (Embree, 2 lần dội, khoảng 50 giây trên 4 nhân) ; `chup2.cjs` : hình.
+Đo : 1,2 MB cho đoạn 127 × 107 m ; ảnh 4096 × 6020 = khoảng 98 MB trên card nếu không nén.
