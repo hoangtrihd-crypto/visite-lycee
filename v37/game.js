@@ -672,6 +672,7 @@ meta.groups.forEach((g, gi) => {
   const kind = !g.model ? 'mur' : HERBE.test(g.tex) ? 'herbe' : ARBRE.test(g.tex) ? 'arbre' : 'objet';
   const n = g.count, o = g.offset;
   if (g.additive || g.opacity < 1) {   // rares : comme avant, un maillage à part
+    if (MOI) for (let i = 0, p = new Float32Array(mapBuf, o, n * 3); i < n; i += 3) TCG.nanTam(p, null, i);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(mapBuf, o, n * 3), 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(mapBuf, o + 12 * n, n * 2), 2));
@@ -721,9 +722,10 @@ for (const l of LOTS.values()) {
       U[v * 2] = uv[s * 2]; U[v * 2 + 1] = uv[s * 2 + 1]; L[v * 2] = lm[s * 2]; L[v * 2 + 1] = lm[s * 2 + 1];
       N[v * 4] = nor[s * 4]; N[v * 4 + 1] = nor[s * 4 + 1]; N[v * 4 + 2] = nor[s * 4 + 2];
       C[v] = couche;
-      if (CE) { const c = (cu ? lodcCu : LODC)[g.inst[t]]; CE[v * 3] = c[0]; CE[v * 3 + 1] = c[1]; CE[v * 3 + 2] = c[2]; }
+      if (CE) { const c = (cu ? lodcCu : LODC)[g.inst[t]], dx = MOI ? TCG.nx(c[0], -c[2]) - c[0] : 0; P[v * 3] += dx; CE[v * 3] = c[0] + dx; CE[v * 3 + 1] = c[1]; CE[v * 3 + 2] = c[2]; }
     }
   }
+  if (MOI && !CE) for (let i = 0; i < m; i += 3) TCG.nanTam(P, U, i);   // v38 : dãy nhà, hè đi theo đường Thanh Niên thật
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
@@ -877,7 +879,9 @@ if (!TRU_CU.every(t => t.xong)) console.warn('trụ cổng : không thấy khố
 for (let i = 0; i < C.count; i++) if (boKhoiT2(bInfo, i) || QTR.boKhoiGach(bInfo, i)) boKhoi(i);   // T2 ; gạch chắn đường quanh trường
 TCG.suaKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi);
 if (khu.pho) khoiDauPho();
+const NAN_THEM = TCG.nanKhoi(bInfo, C.count, bInfoI, bStart, planes, boKhoi);   // v38 : dãy nhà, hè đi theo đường
 for (let i = 0; i < NTR; i++) vaoLuoi(i);
+if (NAN_THEM.length) themKhoi(NAN_THEM);
 }
 // cửa ra vào thứ i (trong CUA.o) : chan = true thì không đi qua được
 const chanCua = (i, chan) => { const j = CUA_HOP.findIndex(h => h.i === i); if (j >= 0) bInfo[(C.count + CUA.them.length + j) * 7] = chan ? CUA_HOP[j].lo[0] : 1e9; };
