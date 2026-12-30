@@ -68,6 +68,7 @@ import * as TC from './truoc_cong.js';   // đường đôi trước cổng trư
 import * as HBD from './cong_trinh/ho_bach_dang.js';   // hồ Bạch Đằng : bờ kè, lối dạo, bán đảo, công viên, liễu
 import * as QY7 from './cong_trinh/quan_y_7.js';   // bệnh viện Quân y 7, phố Tuệ Tĩnh
 import * as NKH from './cong_trinh/nha_khoa.js';   // phòng khám răng góc Thanh Niên × Đoàn Thượng
+import * as CVA from './chu_van_an.js';
 import * as QTR from './cong_trinh/quanh_truong.js';   // vỉa hè quanh trường
 import * as TN from './cong_trinh/thanh_nien.js';   // 19 nhà đường Thanh Niên (mô hình ChatGPT dựng)
 
@@ -209,6 +210,7 @@ export async function taiThanhPho(tien = () => {}) {
   khoi.push(...HS.khoi(), ...Q10.khoi(), ...NKH.khoi(), ...QY7.khoi(), ...H83.khoi(), ...H8.khoi(), ...CP.khoi(), ...VK.khoi(), ...CDG.khoi(), ...TNT.khoi(), ...KTP.khoi(), ...KTM.khoi(), ...LTG.khoi(), ...NLG.khoi(), ...HQ3.khoi(), ...HQ4.khoi(), ...QDL.khoi(), ...SVD.khoi(), ...KSH.khoi(), ...UBQ.khoi(), ...CPH.khoi(), ...HQC.khoi(), ...QHT.khoi(), ...CPL.khoi(), ...XDO.khoi(), ...CTN.khoi(), ...TGI.khoi(), ...THD.khoi(), ...DSA.khoi(), ...HBD.khoi());
   khoi.push(...NT.khoi());   // nhà thờ : va chạm
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
+  J.lung = CVA.lung(J.lung);
   if (BAN.MOI) J.lung = J.lung.map(t => { const q = [...t]; for (const i of [0, 3, 6]) q[i] = TC.nx(t[i], t[i + 1]); return q; });   // lưng nhà của map trường dịch theo nhà
   const boTho = new Set(DO.bo);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !boTho.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào

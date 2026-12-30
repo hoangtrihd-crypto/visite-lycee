@@ -653,3 +653,10 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Vật liệu nhà (`vatLieu`) vẽ cả hai mặt. Tấm mỏng gồm hai mặt lưng áp lưng (hàm `hai`, hộp dày dưới 7 cm) nên tranh nhau. `mat()` trong nha.js tự nhận ra hai mặt liền nhau, ngược hướng, cách dưới 7 cm và ghi cờ vào m2.a (64 hoặc 191) ; vật liệu bỏ mặt sau của chúng. Muốn cờ có tác dụng thì hai mặt phải gọi `mat` ngay sau nhau.
 - `GAN_CAM` = 4 (10 cm) trong game.js : mặt cắt gần, tăng gấp đôi độ sâu ở xa.
 - Đo : lap_lanh.js (tệp dự án, releve/cong_cu_v37/) đổi mặt cắt gần rồi đếm điểm đổi màu, tô hồng chỗ tranh nhau.
+
+## Sửa trường và Chu Văn An theo ảnh của anh LE (31/12/2026, chỉ ở /v38/)
+- `v37/chu_van_an.js` (mọi thứ sau `MOI`) đọc `v37/truong_tex/sua.json` + `sua.bin`. Làm lại dữ liệu : `outils/truong/tuong_anh.py` (cắt ảnh thật thành vân, 7 tham số ảnh) rồi `outils/truong/dung.py <repo> <rmf>`. Map v14 không bị sửa : tam giác bỏ, nâng, lùi được áp lúc tải (`suaHinh`, `suaKhoi`).
+- Nóc trường gạch đỏ `SANGACHDO2_256`, lan can đặc, cột thu lôi ; thềm Chu Văn An cao thêm 13 u (hai bậc), rộng 1,8 m ; nhà h43 lùi 66 u ; tường cam, trụ cổng, biển trường, dây thép gai ; thanh sắt vàng ba cầu thang ; lan can và dốc dắt xe ở bậc thang đầu hồi.
+- Ánh sáng riêng của phần mới : `noc_d.png`, `noc_i.png` (trên = bóng nắng trên nóc, dưới = bảng màu d × i).
+- Cây : `CAY` trong chu_van_an.js (hai bằng lăng ở cổng sau, sáu cây nhỏ trong bồn đỏ) ; chưa tải thành phố thì `dungCay` tự dựng, thành phố tới thì cây phố thay vào. Đổi chỗ hai cây cổng thì đổi cả `CAY_CONG` trong dung.py (bồn tròn).
+- Đồ vỉa hè hai bên Chu Văn An dời theo thềm mới trong `doHe`.
