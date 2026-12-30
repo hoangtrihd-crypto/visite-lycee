@@ -625,3 +625,4 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Chạy lại : `lietke.py` (danh sách khối gạch → gach.json) rồi `quanh_truong.py` (in ra món nào vướng tường, cây, cột), cùng một thư mục.
 - `xoa_bong.py` : vá bóng tối in sẵn dưới các chồng gạch cũ trong tấm sáng gián tiếp → `v37/tex/lm_i00.jpg` (v37 dùng tấm này thay `v29/cong/lm_i00.jpg`).
 - Đọc theo ảnh Street View 7/2017 : Canh Nông hai bên, góc Chu Văn An. Phỏng theo kiểu phố, chưa có ảnh : trong lòng Chu Văn An, ngõ, hè tây Thanh Niên.
+- Chỉ có ở /v38/ (`MOI`). Hè đông Thanh Niên (x 1885 đến 2000) : hàng cây đều 8 m, ô tô đỗ sát gờ, bàn trà, xe máy, lá, nắp cống, theo kiểu ảnh Thanh Niên 6/2025 ; các cây pi_tree tối phía hồ bỏ khi thành phố đã tải.
