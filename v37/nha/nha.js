@@ -825,7 +825,10 @@ export function veAnh(ds, maxAniso = 4, xaGan = 0) {   // xaGan = 1 : trong thà
 const NET_VAO = 90 / .0254, NET_RA = 150 / .0254; let dangTai = 0;
 export function theoGan(ds, cam) {   // ds : các lưới mặt tiền ; tờ gần nhất tải trước
   let m = null, gan = NET_VAO;
-  for (const k of ds) { const G = k.userData.gan; let d = 1e12; for (const [x, z] of G.o) d = Math.min(d, (x - cam.x) ** 2 + (z - cam.z) ** 2); d = Math.sqrt(d); if (G.net) { if (d > NET_RA) { k.material.map = G.nho; G.net.dispose(); G.net = null; } } else if (!G.dang && d < gan) { m = k; gan = d; } }
-  if (!m || dangTai) return; const G = m.userData.gan, I = new Image(); G.dang = dangTai = 1; I.src = new URL(G.tep, import.meta.url).href;
-  I.decode().then(() => { const t = new THREE.Texture(I); if (DT_NHO) thuTo(t); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = G.maxAniso; t.needsUpdate = true; m.material.map = G.net = t; G.dang = 0; }, () => { setTimeout(() => { G.dang = 0; }, 8000); }).finally(() => { dangTai = 0; });
+  for (const k of ds) { const G = k.userData.gan; let d = 1e12; for (const [x, z] of G.o) d = Math.min(d, (x - cam.x) ** 2 + (z - cam.z) ** 2); d = Math.sqrt(d); if (G.net) { if (d > NET_RA && ds.filter(q => q.userData.gan.net).length > 3) { k.material.map = G.nho; G.net.dispose(); G.net = null; } }   /* giữ tối đa 3 tờ nét : quay lại không phải tải lại */ else if (!G.dang && d < gan) { m = k; gan = d; } }
+  if (!m || dangTai) return; const G = m.userData.gan; G.dang = dangTai = 1;
+  // giải nén và lật ảnh ở luồng phụ (createImageBitmap) : trước đây trình duyệt phải lật 16 triệu điểm ảnh ngay lúc gửi lên card, gây giật khi đi
+  fetch(new URL(G.tep, import.meta.url).href).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(DT_NHO ? { resizeQuality: 'high' } : {}) }))
+    .then(I => DT_NHO ? createImageBitmap(I, { resizeWidth: I.width >> 1, resizeHeight: I.height >> 1, resizeQuality: 'high' }).then(J => { I.close(); return J; }) : I)
+    .then(I => { const t = new THREE.Texture(I); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = G.maxAniso; t.needsUpdate = true; t.addEventListener('dispose', () => I.close?.()); m.material.map = G.net = t; G.dang = 0; }, () => { setTimeout(() => { G.dang = 0; }, 8000); }).finally(() => { dangTai = 0; });
 }
