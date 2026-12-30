@@ -28,8 +28,9 @@ road0=road; LONG=[g.difference(V1.V) for g in LONG]; road=shapely.union_all([roa
 for (x,y),r in NP_.GOC:
   for k,(i,j) in dict(SW=(-1,-1),SE=(1,-1),NW=(-1,1),NE=(1,1)).items():
     q=(r[k] if isinstance(r,dict) else r)*39.37; z=road.intersection(box(x-900,y-900,x+900,y+900)).buffer(q,quad_segs=8).buffer(-q,quad_segs=8); road=road.union(z.intersection(box(min(x,x+i*450),min(y,y+j*450),max(x,x+i*450),max(y,y+j*450))))
+GIAI_VS=shapely.union_all([g for v in V1.VS for g in v.GIAI])      # dải phân cách hẹp không bị cung bo góc lấp mất
 for x,y,r in V1.BO:      # miệng phố của vòng 1 : bo cả hai góc
-  q=r*39.37; z=road.intersection(box(x-900,y-900,x+900,y+900)).buffer(q,quad_segs=8).buffer(-q,quad_segs=8); road=road.union(z.intersection(box(x-420,y-420,x+420,y+420)).difference(V1.TRUONG))
+  q=r*39.37; z=road.intersection(box(x-900,y-900,x+900,y+900)).buffer(q,quad_segs=8).buffer(-q,quad_segs=8); road=road.union(z.intersection(box(x-420,y-420,x+420,y+420)).difference(V1.TRUONG).difference(GIAI_VS))
 # góc phố bo tròn (goc_do.json : bó vỉa và mặt nhà đo trên ảnh, vài góc đoán) : phía nhà là vỉa hè, phía kia là lòng đường, hai đầu nối dần vào bó vỉa cũ
 def doc_goc():
   O_=[]
@@ -81,7 +82,7 @@ via=V_
 mat=he.difference(shapely.union_all([road.buffer(GO,quad_segs=3),*CO])).union(walk.difference(road).intersection(box(-3083,1600,-2880,2100))).simplify(1.5)
 VUNG_NAN=box(-21700,-7300,-2900,4400)
 for e in D['da']:
-  if ((e.get('ma') or '')[:2] in('QT','TH','TG') or VUNG_NAN.contains(Point(e['p'][0][:2]))) and (v:=Polygon(e['p']).buffer(0).intersection(road.buffer(8)).area/1550)>1: print('nhà lấn đường',e.get('ma') or e.get('so') or e['p'][0],round(v),'m²')
+  if ((e.get('ma') or '')[:2] in('QT','TH','TG','TD') or VUNG_NAN.contains(Point(e['p'][0][:2]))) and (v:=Polygon(e['p']).buffer(0).intersection(road.buffer(8)).area/1550)>1: print('nhà lấn đường',e.get('ma') or e.get('so') or e['p'][0],round(v),'m²')
 print('gờ',len(via),'đoạn',round(sum(LineString(c).length for c in via)/39.37/1000,1),'km')
 def tri(g):
   V=[]
