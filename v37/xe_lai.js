@@ -6,7 +6,8 @@
 import { M, kep, gocGan, noiDai, ganGo } from './lan_duong.js';
 const NHIN = 35 * M, A_EM = 1.8 * M, A_CUA = .9 * M, A_GAP = 5.5 * M, A_TANG = 1.2 * M, GIAT = 2.2 * M;
 export const CACH_OTO = 5 * M, CACH_MAY = 2.2 * M;
-const KMAX = { oto: 1 / 5, may: 1 / 2.2, dap: 1 / 1.8 }, DOC = { oto: .5, may: .7, dap: .7 };   // cua gắt nhất (1/m), góc đánh lái lớn nhất
+export const R_CUA = 3.05 * M;   // anh LE 30/12/2026 : không xe nào cua với bán kính nhỏ hơn 3 m
+const KMAX = { oto: 1 / 5, may: 1 / 3.4, dap: 1 / 3.4 }, DOC = { oto: .5, may: .7, dap: .7 };   // cua gắt nhất (1/m), góc đánh lái lớn nhất
 const vCong = (x, k) => k < 1e-6 ? x.vmax : Math.min(x.vmax, Math.max((x.oto ? 1.3 : 2.2) * M, Math.sqrt((x.oto ? 1.2 : 2.4) * M / k)));
 
 export const viTri = (Q, s, i = 0) => { while (i < Q.length - 2 && Q[i + 1].s <= s) i++; while (i > 0 && Q[i].s > s) i--; const a = Q[i], b = Q[Math.min(Q.length - 1, i + 1)], t = kep((s - a.s) / (b.s - a.s || 1), 0, 1); return { i, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, h: a.h + gocGan(b.h - a.h) * t, tr: a.tr + (b.tr - a.tr) * t, ph: a.ph + (b.ph - a.ph) * t, k: a.k, hai: a.hai && b.hai }; };
@@ -16,8 +17,19 @@ function chieu(x, px, py, sau, truoc) {
   for (let i = x.i + 1; i < Q.length && Q[i].s < x.s + truoc; i++) { const e = (Q[i].x - px) ** 2 + (Q[i].y - py) ** 2; if (e < d) { d = e; hay = i; } }
   if (hay < 0) return null; const q = Q[hay], c = Math.cos(q.h), s = Math.sin(q.h), dx = px - q.x, dy = py - q.y; return { s: q.s + dx * c + dy * s, l: -dx * s + dy * c, q };
 }
-export function datViTri(x) { const p = viTri(x.Q, x.s, x.i); x.i = p.i; x.x = p.x - Math.sin(p.h) * x.ne; x.y = p.y + Math.cos(p.h) * x.ne; x.h = p.h + Math.atan(x.doc) * (x.v < 0 ? 1 : 1); x.p = p; return x; }
-export function khoiHanh(x, s = 0) { x.i = 0; x.s = s; x.toi = null; x.tDung = 0; x.v = 0; x.a = 0; x.ne = x.doc = x.dich = 0; x.ket = x.ma = 0; x.chan = null; x.lui = false; x.F = null; return datViTri(x); }
+// Thân xe lăn như xe thật : bánh trước (hay trục trước) đi theo đường, bánh sau chỉ lăn dọc theo thân, không trượt ngang ; mỗi mét thân xe quay không quá 1 / R_CUA.
+// x.tru = điểm chạm đất của trục sau, x.than = hướng thân, x.lai = góc bánh trước so với thân ; x.x, x.y, x.h = giữa xe và hướng thân.
+export function datViTri(x, moi = false) {
+  const p = viTri(x.Q, x.s, x.i), zT = (x.zT ?? x.dai * .32) * M, zS = (x.zS ?? -x.dai * .32) * M, L = zT - zS; x.i = p.i; x.p = p;
+  const f = viTri(x.Q, x.s + zT, x.i), nf = x.ne + x.doc * zT, F = [f.x - Math.sin(f.h) * nf, f.y + Math.cos(f.h) * nf];
+  if (moi || !x.tru) { const b = viTri(x.Q, Math.max(x.Q[0].s, x.s + zS), x.i), nb = x.ne + x.doc * zS, bx = b.x - Math.sin(b.h) * nb, by = b.y + Math.cos(b.h) * nb; x.than = Math.atan2(F[1] - by, F[0] - bx); x.tru = [F[0] - Math.cos(x.than) * L, F[1] - Math.sin(x.than) * L]; x.lai = 0; x.kThan = 0; }
+  else {
+    const dx = F[0] - x.tru[0], dy = F[1] - x.tru[1], g = gocGan(Math.atan2(dy, dx) - x.than); let d = Math.hypot(dx, dy) - L; if (x.v >= 0) d = kep(d, 0, x.v * .06 + .1 * M); else d = kep(d, -.06 * M, 0);
+    if (Math.abs(d) > .002) { const q = kep(g, -Math.abs(d) / R_CUA, Math.abs(d) / R_CUA), h = x.than + q / 2; x.tru[0] += Math.cos(h) * d; x.tru[1] += Math.sin(h) * d; x.than = gocGan(x.than + q); x.kThan = q / d; x.lai = Math.atan(L * x.kThan); }
+  }
+  x.h = x.than; x.x = x.tru[0] - Math.cos(x.h) * zS; x.y = x.tru[1] - Math.sin(x.h) * zS; return x;
+}
+export function khoiHanh(x, s = 0) { x.i = 0; x.s = s; x.toi = null; x.tDung = 0; x.v = 0; x.a = 0; x.ne = x.doc = x.dich = 0; x.ket = x.ma = 0; x.chan = null; x.lui = false; x.F = null; return datViTri(x, true); }
 
 function duBao(x) {   // vị trí trong 3,5 giây tới, đi theo đường của mình
   const F = []; let i = x.i; const v = Math.max(Math.abs(x.v), 2 * M); for (let k = 0; k <= 10; k++) { const p = viTri(x.Q, x.s + v * .35 * k, i); i = p.i; F.push([p.x - Math.sin(p.h) * x.ne, p.y + Math.cos(p.h) * x.ne]); } return F;
@@ -42,7 +54,7 @@ export function buocLai(MG, XE, nguoi, dt, ngau = Math.random) {
 }
 function mot(MG, x, XE, nguoi, dt) {
   const Q = x.Q, w = x.rong / 2 * M, nua = x.dai / 2 * M, loai = x.oto ? 'oto' : x.kieu === 'dap' ? 'dap' : 'may', v0 = Math.max(x.v, 0), vm = v0 / M;
-  let vt = x.vmax; for (let i = x.i; i < Q.length; i++) { const du = Math.max(0, Q[i].s - x.s); if (du > 45 * M) break; const vk = vCong(x, Math.abs(Q[i].k)); if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_CUA * du)); }
+  let vt = Math.min(x.vmax, vCong(x, Math.abs(x.kThan || 0))); for (let i = x.i; i < Q.length; i++) { const du = Math.max(0, Q[i].s - x.s); if (du > 45 * M) break; const vk = vCong(x, Math.abs(Q[i].k)); if (vk < vt) vt = Math.min(vt, Math.sqrt(vk * vk + 2 * A_CUA * du)); }
   // ---- vật cản trên đường của mình : { s, a, b (khoảng lệch bị chiếm), nua, nguoi, toi, v }
   const V = [], nguoc = [];
   for (const p of nguoi) {
@@ -105,7 +117,7 @@ function mot(MG, x, XE, nguoi, dt) {
   // ---- kẹt giữa các xe với nhau : một lúc thì bỏ qua nhau cho thông
   if (Math.abs(x.v) < .1 * M && !n0) { x.ket += dt; if (x.ket > 5) { x.ma = 3; x.ket = 0; } } else x.ket = 0; x.ma = Math.max(0, x.ma - dt);
   // ---- đánh lái : độ dốc đổi dần theo quãng đường đi, không trượt ngang khi đứng yên
-  const ds = x.v * dt; if (ds > 0) { const e = dich - x.ne, k = Math.min(KMAX[loai], 2.4 / Math.max(.5, vm * vm)) / M, mx = DOC[loai], xa = !cum.length && !can.length ? .35 : 1, mt = Math.sign(e) * Math.min(mx * (xa < 1 ? .3 : 1), Math.sqrt(2 * k * .6 * Math.abs(e)), Math.abs(e) / (.7 * M)); x.doc += kep(mt - x.doc, -k * ds, k * ds); x.ne += x.doc * ds; }
+  const ds = x.v * dt; if (ds > 0) { const e = dich - x.ne, k = Math.max(.06, Math.min(KMAX[loai], 2.4 / Math.max(.5, vm * vm), 1 / 3.2 - Math.abs(x.p.k) * M)) / M, mx = DOC[loai], xa = !cum.length && !can.length ? .35 : 1, mt = Math.sign(e) * Math.min(mx * (xa < 1 ? .3 : 1), Math.sqrt(2 * k * .6 * Math.abs(e)), Math.abs(e) / (.7 * M)); x.doc += kep(mt - x.doc, -k * ds, k * ds); x.ne += x.doc * ds; }
   else if (ds < 0) { x.doc += kep(-x.doc, .8 / M * ds, -.8 / M * ds); x.ne += x.doc * ds; }   // lùi : trả thẳng lái
   x.s += ds; x.dich = dich; if (x.het && x.s >= Q.at(-1).s - .5 * M) { x.song = false; return; } datViTri(x);
 }

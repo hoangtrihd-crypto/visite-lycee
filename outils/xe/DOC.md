@@ -21,3 +21,9 @@ Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiệ
 ## Đường rẽ vẽ tay : `v37/re_ve_tay.js`
 - Anh LE vẽ nét trên ảnh chụp từ trên cao thì ghi vào đây : phố vào, phố ra, các điểm đi qua. `duongVe` trong lan_duong.js nối thành đường cong, vẫn tránh gờ. Hướng nào không có thì tự tính như cũ.
 - Ngã Sáu : cả các hướng chính quanh bùng binh nhỏ (`DAO_NHO`). Vòng xuyến Thống Nhất : Tam Giang rẽ phải ra Trần Hưng Đạo, Thanh Niên ra Trần Hưng Đạo, hai nhánh xuống phía nam.
+
+## Cua không trượt bánh (anh LE, 30/12/2026)
+- `datViTri` (v37/xe_lai.js) : trục trước đi theo đường, trục sau chỉ lăn dọc theo thân ; thân xe không quay gắt hơn `R_CUA` (3,05 m) với mọi loại xe. `x.lai` là góc bánh trước, dùng cho cả xe hai bánh. Trước đó đặt xe theo hướng của đường nên bánh trượt ngang.
+- `gatNhat` (v37/lan_duong.js) : chỗ nào của đường xe gắt hơn 3,8 m (ô tô 5,2 m) thì được nới ra ; ngả rẽ quá gắt thì xe chọn ngả khác.
+- Nghiêng : tan(góc) = v² / R / g (công thức anh LE), R là bán kính thật của đường bánh sau, tối đa 34 độ.
+- Kiểm tra : `node outils/xe/thu_cua.mjs 40 10` (bán kính nhỏ nhất, độ trượt ngang từng bánh).
