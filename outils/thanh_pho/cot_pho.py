@@ -192,3 +192,4 @@ for a,b in {('cot_vuong',-5588,2058):(-5817,2017),('den_pha',-22175,-3282):(-220
 json.dump(dict(cot=C,day=D,nha=VAO,son=SON),open(TP+'/cot.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs(RA,exist_ok=True); w=csv.DictWriter(open(RA+'/bang_cot.csv','w',encoding='utf-8-sig',newline=''),R[0].keys()); w.writeheader(); w.writerows(R)
 from collections import Counter; print(len(C),'cái',len(D),'đoạn dây')
+if os.path.basename(TP.rstrip('/'))=='tp': import subprocess; subprocess.run([sys.executable,G+'/ban_cu.py',os.path.dirname(os.path.dirname(os.path.abspath(TP)))],check=True)      # miếng vá cho /v37/ (quanh trường như cũ)

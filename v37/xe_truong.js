@@ -1,7 +1,8 @@
 // Đường trong map trường (vẽ tay, đo trên các mặt PAVEMENT001 của map.json v14) ; tọa độ Hammer.
 export const HOP = [[-3430, 1100, -900, 3400], [240, 2900, -5300, 7600]];   // [x0, x1, y0, y1] như VUNG_TRUONG của thanh_pho.js
 // Thanh Niên trước cổng thành đường đôi (dải phân cách quanh x = 1546, hở ở y 1290 … 2010) : đổi thành true trong cùng commit với hình đường mới.
-export const THANH_NIEN_DOI = false;
+import { MOI } from './ban.js';
+export const THANH_NIEN_DOI = MOI;   // /v38/ : đường đôi ; /v37/ : một dải như cũ
 // p : tim đường ; r : nửa bề rộng ; mep : [đầu, cuối] là mép map ; mot : một chiều theo thứ tự các điểm
 const CANH_NONG = [{ p: [[-2880, 1836], [-3430, 1898]], r: 148, mep: [0, 1] }, { p: [[-2880, 1836], [-2880, -128]], r: 192, mep: [0, 1] }];
 export const TRUONG = (doi = THANH_NIEN_DOI) => doi ? [
