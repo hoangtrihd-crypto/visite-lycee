@@ -12,4 +12,4 @@ Chuyện (anh LE) : sáng dậy muộn, đạp xe vội tới trường, đườ
 
 ## /v37/ và /v38/
 
-Trước cổng, /v38/ có đường đôi (dải phân cách x 38 … 40,5 m, chỗ hở y 33 … 53 m). Dải này nằm trong `tp/truoc_cong.json`, không có trong lưới gờ `viaHe.L`, nên `VONG` ở đầu `duong.js` ghi thẳng đường đi : nửa phía hồ, vòng lại ở chỗ hở, rồi vào cổng (dài thêm 61 m). Dời dải hay chỗ hở thì sửa `VONG`. Hai bản không đua chung : mã cuộc đua của /v38/ bắt đầu bằng `~`.
+Trước cổng, /v38/ có đường đôi (dải phân cách quanh x = 39 … 43 m, chỗ hở y 33 … 53 m, ô tô đỗ sát lề phía hồ). Dải này nằm trong `tp/truoc_cong.json`, không có trong lưới gờ `viaHe.L`, nên `VONG` ở đầu `duong.js` ghi thẳng đường đi : nửa phía hồ, vòng lại ở chỗ hở, rồi vào cổng (dài thêm khoảng 65 m). Dời dải hay chỗ hở thì sửa `VONG`. Hai bản không đua chung : mã cuộc đua của /v38/ bắt đầu bằng `~`.
