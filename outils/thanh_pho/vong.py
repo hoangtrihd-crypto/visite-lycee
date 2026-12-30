@@ -41,6 +41,7 @@ class Vong:
     HOP=[(p['osm'][0],box(*p['osm'][1])) for p in s.S.values() if p.get('osm')]; cu=[]
     for l,w,r in rs:
       h=[b for n,b in HOP if n==r['n']]
+      h=[shapely.union_all(h)] if h else h      # một phố có hai hộp (hai bờ hồ Hào Thành)
       if h and l.geom_type=='LineString' and l.intersects(h[0]):
         cu+=[[[tuple(q) for q in g.coords],w,r] for u in h for g in (lambda z:getattr(z,'geoms',[z]))(l.difference(u)) if g.geom_type=='LineString' and g.length>60]
       else: cu.append([[tuple(q) for q in l.coords] if l.geom_type=='LineString' else l,w,r])

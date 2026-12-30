@@ -581,6 +581,22 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `ghep.py` : kéo miệng Tống Duy Tân và Nguyễn Hữu Cầu về đúng ảnh vệ tinh.
 - `v37/cong_trinh/tran_hung_dao_dong.js` : tường thấp + cổng vòm công viên bờ hồ, hai khách sạn, khu thể thao, cây xăng, nhà văn hoá. Phỏng đoán : mặt sau, mặt hông, tường nhà thi đấu trong khu thể thao.
 - `H.song` với đoạn dài 0 cho ra NaN, cả khối biến mất.
+- Vòng 18 (`vong18.py`, 30/12/2026) : ngõ rộng 8,5 m không có trên OSM, từ Trần Hưng Đạo d 1060 đi lên phía bắc cạnh tháp viễn thông (tim đo trên vệ tinh ; đầu bắc bỏ lửng ở nút (37200, 9700), ngoài đời nối vào một ngã tư có đảo chưa vẽ). Tháp cao 61 m, sân cơ quan d 1105 → 1125, nhà kho, biệt thự mái đỏ : `v37/cong_trinh/tran_hung_dao_dong.js`. Đoán : mặt biệt thự, nhà kho.
+
+## Vòng 21 : khu Trần Phú (30/12/2026)
+- `vong21.py` → `vong21_so_do.json` : 14 đường (Trần Phú = Lý Thường Kiệt trong OSM, Ngân Sơn nam, Mạc Thị Bưởi nam, Bùi Thị Cúc, bờ hồ, trước T&T có đảo cây…). `ly_thuong_kiet` đã bỏ khỏi vong5.
+- Nhà : TP_ NB_ BC_ MB_ KV_ TO_ HV_ DX_ MK_ DC_ BT_ (646 nhà). 37 nhà góc có trường `goc` = mặt tiền thứ hai {"v","n","k","m","cua"}. Bảng nhà ở kho dự án, releve/day_mat_tien/khu1_tran_phu_tuy_hoa_ngan_son/cong_cu ; chạy `lam_nha.py` rồi `goc.py` (lam_nha xóa `goc`), giữ trường `anh`.
+- `v37/cong_trinh/khu_tran_phu.js` : chợ Phú Yên, T&T (đế 30 m, tháp chữ L 68 m, đo tam giác từ bốn ảnh 6/2025, vật liệu theo ảnh 11/2026), cổng Hoàng Văn Thụ. Ảnh tự vẽ : `khu_tran_phu/to_tt.py`.
+- `via.py` : đa giác TT_ cấm rải cây tự động trước T&T.
+
+## Vòng 22 (30/12/2026) : Nguyễn Trãi, Trương Mỹ, Lê Chân, Bình Minh, Hào Thành hai bờ
+- Đường, hè, cây, cột : `vong22.py` → `vong22_so_do.json`. Trừ Nguyễn Trãi (thay phố OSM), các phố đều là phố `moi` vì bộ OSM gốc phía tây x ≈ -42000 chỉ có đường lớn. `vong.py` nhận nhiều hộp cho một phố.
+- Đã bỏ `nguyen_trai` ở vong5, `tue_tinh_ngo_3` và `tue_tinh_ngo_5` ở vong15 : **đừng chạy lại vong15.py** mà không bỏ hai ngõ này, chúng trùng đường bờ hồ mới.
+- 560 nhà, mã NY_ TM_ NM_ BM_ HW_ (bờ tây) HE_ (bờ đông). Bảng nhà và đồ nghề : hồ sơ dự án, `releve/day_mat_tien/khu2_nguyen_trai_truong_my/`.
+- Công trình lớn : `v37/cong_trinh/khu_truong_my.js`. Mái đình dùng chung : `mai_dao.js` (`boMai(b)` cho `maiDao`, `thanhXien`, `daoCuon`).
+- `D.vanh` chỉ vẽ nửa vòng trên ; vòng tròn trọn dùng `vong` trong khu_truong_my.js. Phông của `chuV` : tên phông lạ làm hỏng cả tờ chữ.
+- Hồ Hào Thành : đa giác `KENH` do `kenh.py` tính (hồ OSM + kênh giữa hai bờ, trừ đường, hè, nhà).
+- Đoán : mặt đường và bó vỉa chính xác tới 0,5 m ; Nguyễn Trãi d < 125 m, Bình Minh d > 152 m, cả bờ đông Hào Thành (không có ảnh) ; mặt sau mọi nhà.
 
 ## Đường sắt và phố Cựu Khê (30/12/2026)
 - `v37/cong_trinh/duong_sat.js` : ray theo OSM từ Ngô Quyền tới x = 31500 (nối `cau_phu_luong.js`), nối ba đường ray của `ga.js` ; chắn tàu, chòi gác Thanh Niên ; bãi cỏ và hàng bụi phía bắc Cựu Khê. Phố này không có nhà mặt phố (bắc là đường sắt, nam là công viên).
