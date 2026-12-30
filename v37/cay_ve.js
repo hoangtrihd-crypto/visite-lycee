@@ -55,7 +55,7 @@ LOAI.muong_hoa = { ...LOAI.muong, dang: LOAI.muong.dang.map(d => ({ ...d, it: 1.
 LOAI.bang_lang_hoa = { ...LOAI.bang_lang, hoa: 'bang_lang_hoa', cohoa: .8, it: 3 };
 for (const k of ['sau', 'nhan', 'long_nao', 'bang_lang', 'hoa_sua']) LOAI[k].dang.push({ the: .4, nh: 4, nga: 34, dai: .26, tia: 1, cong: .14 });   // cây vừa tỉa : cành cụt, chùm lá ngắn quanh đầu cành
 // độ sáng, sắc lá riêng (nhân vào màu cả cây)
-const SAC = { cau_vua: [1.25, 1.3, 1.15], sau: [1.12, 1.14, 1], long_nao: [1.12, 1.16, .92], hoa_sua: [1.2, 1.2, .9], sao_den: [1.2, 1.22, 1.05], hoang_nam: [2.1, 2.3, 1.5], loc_vung: [1.35, 1.35, .95], bang_lang: [1.1, 1.12, 1] };
+export const SAC = { cau_vua: [1.25, 1.3, 1.15], sau: [1.12, 1.14, 1], long_nao: [1.12, 1.16, .92], hoa_sua: [1.2, 1.2, .9], sao_den: [1.2, 1.22, 1.05], hoang_nam: [2.1, 2.3, 1.5], loc_vung: [1.35, 1.35, .95], bang_lang: [1.1, 1.12, 1] };
 export const LOAI_CAY = LOAI;
 
 // ---- khung cành và chùm lá của tán mới : que (ống), chum [tâm, bán kính, hướng ra ngoài]
@@ -99,7 +99,7 @@ function dungTan(L, D, R, V, que) {
 const hepHe = (d, L, cat) => { const rx = d.rx || T0.rx, ep = Math.min(.9, Math.max(.1, (cat + .15) / rx)); return { ep, lech: (d.lech ?? .12) + .5 * (1 - ep), ngaRa: .16 * (1 - ep), chat: 1 }; };
 
 // ---- dựng một dáng : trả về bốn mức [{ pos, uv, col, idx }]
-function dungMau(L, d, hat, O_, cat = 0) {   // cat : mét, tán chỉ được lùi về phía nhà (−x) chừng đó, phần vượt quá thì bỏ (dáng khác giữ nguyên)
+export function dungMau(L, d, hat, O_, cat = 0) {   // cat : mét, tán chỉ được lùi về phía nhà (−x) chừng đó, phần vượt quá thì bỏ (dáng khác giữ nguyên)
   const R = hatR(hat), V = (x, y, z) => new THREE.Vector3(x, y, z), H = T8, r0 = L.r, D = { ...(L.moi && !d.tia ? T0 : D0), ...d, ...(cat && !d.tia ? hepHe(d, L, cat) : 0) }, que = [], ngon = [], len1 = V(0, 1, 0);
   // đường cong : điểm đầu, hướng, dài ; keo > 0 vươn lên trời, < 0 rủ
   const cay = (p, h, l, a, b, k, keo, run) => { const P = [p.clone()]; h = h.clone().normalize(); for (let i = 0; i < k; i++) { h.add(V((R() - .5) * run, (R() - .5) * run * .5 + keo / k, (R() - .5) * run)).normalize(); P.push(P[i].clone().addScaledVector(h, l / k)); } que.push({ P, a, b }); return { P, h, b }; };
