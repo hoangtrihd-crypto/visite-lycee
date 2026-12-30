@@ -2092,7 +2092,8 @@ function frame(now) {
   CS?.apresRendu();   // v19 : chụp ảnh / chép khung cho video ngay sau khi vẽ
   if (window.__noLoop) renderer.setAnimationLoop(null);
 }
-renderer.setAnimationLoop(frame);
+const frameDo = now => { const t = performance.now(); try { frame(now); } finally { TS.ghiKhung(performance.now() - t); } };   // bảng FPS : thời gian JS của cả khung
+renderer.setAnimationLoop(frameDo);
 
 // accès pour les tests automatiques
 window.__game = { DX, TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, TOI, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
