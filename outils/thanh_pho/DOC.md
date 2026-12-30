@@ -550,3 +550,10 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
+
+## Hồ Bạch Đằng, bán đảo (30/12/2026) : `v37/cong_trinh/ho_bach_dang.js`, `v37/cay_lieu_ho.js`, `v37/tp/ho_bach_dang.json`
+- Làm lại dữ liệu : `python3 cay_ve_tinh.py <ảnh vệ tinh> /tmp/bd/kq.pkl cay.json` (tán cây đọc trên ảnh) rồi `python3 so_do.py <repo>` (đường bờ, bó vỉa, cây, đèn, ghế, bụi → json), trong `outils/thanh_pho/ho_bach_dang/`. Ảnh vệ tinh, ảnh mạng và khung hình video flycam ở hồ sơ dự án (riêng tư), không đưa vào repo.
+- Cây : đi qua `V.that` như cây phố, thêm `{ nhe: 1 }` ở phần cuối → các ngưỡng đổi mức trong cay_ve.js gần lại 2,2 lần (rừng cây dày, LE muốn bản nhẹ). Vẫn theo thanh « Vẽ mô hình đầy đủ trong vòng ». Liễu có lưới gộp riêng (4 mức) ; quá 11000 đơn vị, cây bờ kia là hai tấm ảnh chéo `cay_ho_xa`.
+- Bụi xén, đèn, ghế, lá rụng chia ô 2500 / 3500 để chỉ vẽ phần ở gần.
+- `TPh.kn` : đứng sát mặt hồ thì nhìn xa hơn (sương lùi ra) ; `HO_REM` (rèm ảnh bờ kia của map trường) ẩn khi có thành phố ; `matNuocTam` : mặt nước tạm khi khu trường chưa tải.
+- Bán đảo trước cổng trường (v14) giữ nguyên. Phỏng đoán : vị trí từng ghế, đèn ; lối đi khuất dưới tán ; hai tượng ; tường nhà mái xanh xám góc tây nam.
