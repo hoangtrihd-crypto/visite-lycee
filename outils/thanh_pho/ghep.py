@@ -151,7 +151,7 @@ w=[g for g in w if g.geom_type.endswith('Polygon') and g.area<.01]
 w=[shapely.transform(shapely.segmentize(g,3e-4),lambda c:W(LL(c[:,0],c[:,1]))).buffer(0) for g in w]
 w=[g for g in w if g.intersects(zone) and g.intersection(lake).area<.3*g.area and g.area>4e5 and not g.intersects(Point(19500,-17000).buffer(400))]      # hồ Nguyễn Thiện Thuật : vẽ riêng, v37/cong_trinh/tam_giang.js
 song=shapely.union_all(w).intersection(zone).simplify(12).difference(shapely.union_all([mask.buffer(200),lake.buffer(300),dat.buffer(300)]))
-nuoc=shapely.union_all([song,L_])
+nuoc=shapely.union_all([song,L_,*[Polygon(k).buffer(0) for k in json.load(open(os.path.dirname(os.path.abspath(__file__))+'/kenh_them.json'))['kenh']]])      # kênh giữa phố Lê Thanh Nghị (vòng 23)
 # ---- nhà
 blk=[];st=collections.Counter(); sp=surf; V1_=V1.V.buffer(-12); shapely.prepare(V1_); GAN_DO=shapely.union_all([DLP.VUNG,*(v.V for v in V1.VS[2:])]).buffer(200); shapely.prepare(GAN_DO); shapely.prepare(sp); shapely.prepare(mask); shapely.prepare(maskN); shapely.prepare(nuoc); shapely.prepare(zone)
 C0=np.array([[q['x'],q['y']] for q in B['out']]); A0=np.array([q['a'] for q in B['out']]); e=np.stack([np.cos(A0),np.sin(A0)],1); f=np.stack([-e[:,1],e[:,0]],1)
