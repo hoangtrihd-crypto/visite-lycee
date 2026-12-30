@@ -4,6 +4,7 @@ import { dungMaNha, congTacSo } from './ma_nha.js';
 import * as THREE from 'three';
 import { langTru } from './canh_nong.js';
 import * as CL from './nha/cay_leo.js';
+import { xepCay, khoiCay } from './cay_cho.js';   // cây không đứng giữa đường, không chắn cổng
 import { taiVia, khoiVia, dungVia, hinhDuong, HE } from './via_he.js';
 import { taiCot, khoiCot, dungCot, suaCot } from './cot.js';
 import { ganDen, dungDen } from './den_pho.js';   // đèn đường sáng khi trời tối
@@ -211,6 +212,7 @@ export async function taiThanhPho(tien = () => {}) {
   locLoi(LOI, khoi, PHO + 70);
   for (const o of Object.values(LOI.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
+  xepCay(V, khoi); khoi.push(...khoiCay(V));
   V.khoiNha = khoi.slice();   // cho cây tránh nhà (cay_ve.js), chưa gồm tường chắn vô hình
   for (const e of J.chan) khoi.push(canh(e, 16, -300, e[4] || 400));
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
