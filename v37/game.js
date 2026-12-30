@@ -153,8 +153,9 @@ renderer.shadowMap.enabled = false;   // v2 : ombres déjà calculées dans les 
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xa9cfee, 3000, 12000);
+const GAN_CAM = 4;   // 10 cm : gần hơn nữa thì nhà ở xa thiếu độ sâu, mặt mỏng lấp lánh
 const LOIN_CAM = 45000;   // v31 : góc xa nhất của hồ thật cách phố khoảng 550 m
-const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 2, LOIN_CAM);
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, GAN_CAM, LOIN_CAM);
 camera.rotation.order = 'YXZ';
 // le « rig » porte la caméra : en VR le casque bouge la caméra à l'intérieur du rig.
 // WebXR travaille en mètres, la map en unités Hammer (≈ 2,54 cm) : le rig est donc agrandi ×39,37.
@@ -1451,7 +1452,7 @@ async function startVR() {
   session.addEventListener('end', () => {
     vr.on = false; vr.walk = false; vr.menu = false; vrPanel.hide();
     if (DC?.actif) { DC.finVR(); camera.near = 0.05; camera.far = LOIN_CAM / UNITE; }
-    else { rig.scale.setScalar(1); camera.near = 2; camera.far = LOIN_CAM; }
+    else { rig.scale.setScalar(1); camera.near = GAN_CAM; camera.far = LOIN_CAM; }
     camera.updateProjectionMatrix();
     P.pitch = 0;
   });
@@ -1855,7 +1856,7 @@ function retourVisite(p, yaw) {   // fin de partie : on reprend la visite là o�
     P.pos = [p.x, -p.z, p.y + EXT[2] + 2]; P.vel = [0, 0, 0]; P.yaw = yaw * 180 / Math.PI; P.pitch = 0; P.fly = false;
     for (let i = 0; i < 20 && trace(P.pos, P.pos).start; i++) P.pos[2] += 16;
     P.eyeZ = P.pos[2];
-    rig.scale.setScalar(1); camera.near = 2; camera.far = LOIN_CAM; camera.fov = FX.fov; camera.updateProjectionMatrix();
+    rig.scale.setScalar(1); camera.near = GAN_CAM; camera.far = LOIN_CAM; camera.fov = FX.fov; camera.updateProjectionMatrix();
     scene.fog.near = FOG0.near; scene.fog.far = FOG0.far;
     sun.castShadow = false; renderer.shadowMap.enabled = false;
     if (!vr.on) { playing = true; if (!matchMedia('(pointer:coarse)').matches) canvas.requestPointerLock?.()?.catch?.(() => {}); }

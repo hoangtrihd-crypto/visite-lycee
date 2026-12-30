@@ -636,3 +636,8 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Dùng khi chỉ một góc sai mà không muốn chạy lại cả bộ : mỗi mục cho mép hè mới, đa giác mặt đường, dải hè lấp lại, tim đường thay khúc cũ, cột phải dời. `python3 -I outils/thanh_pho/va_via.py v37/tp` ; chạy lại nhiều lần được.
 - Sau mỗi lần chạy lại cả bộ (ghep, via, cot_pho) phải chạy tệp này sau cùng, không thì góc cũ trở lại.
 - Mục đầu : góc đông nam vòng xuyến Lê Thanh Nghị × Trường Chinh. Vỉa hè từng chắn ngang nhánh đi về tây bắc ; ảnh phố 6/2025 cho thấy nhựa liền tới hè nhà, không có đảo.
+
+## Mặt mỏng lấp lánh (30/12/2026)
+- Vật liệu nhà (`vatLieu`) vẽ cả hai mặt. Tấm mỏng gồm hai mặt lưng áp lưng (hàm `hai`, hộp dày dưới 7 cm) nên tranh nhau. `mat()` trong nha.js tự nhận ra hai mặt liền nhau, ngược hướng, cách dưới 7 cm và ghi cờ vào m2.a (64 hoặc 191) ; vật liệu bỏ mặt sau của chúng. Muốn cờ có tác dụng thì hai mặt phải gọi `mat` ngay sau nhau.
+- `GAN_CAM` = 4 (10 cm) trong game.js : mặt cắt gần, tăng gấp đôi độ sâu ở xa.
+- Đo : lap_lanh.js (tệp dự án, releve/cong_cu_v37/) đổi mặt cắt gần rồi đếm điểm đổi màu, tô hồng chỗ tranh nhau.
