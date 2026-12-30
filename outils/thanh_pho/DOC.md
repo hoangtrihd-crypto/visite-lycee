@@ -515,3 +515,13 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ## Vòng 15 : Tuệ Tĩnh (Hoàng Hoa Thám → gần Ngô Quyền)
 358 nhà khối (`tue_tinh_nha`, mã `TU_`, phía bắc tận cùng `E`, nhà đoán bắt đầu bằng `Z`) ; bảng nhà `lam_nha_tt.py` cùng kho khảo sát với vòng 14 (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột, 14 miệng ngõ : `vong15.py` + `vong15_so_do.json`. ĐOÁN : đoạn Bệnh viện Quân y 7 (d 57 → 240 m, không có Street View), đoạn sau d 1300, hướng và độ dài các ngõ, mặt sau, loài cây. Chưa có : hai cái ao ở d ≈ 300. Mẫu `bien_pho` chỉ có chữ « PHỐ QUANG TRUNG » nên không đặt ở đây.
+
+## Vỉa hè như thật (30/12/2026) : `v37/nha/he_that.js`, `v37/nha/xe_dung.js`, `v37/tp/he_that.json`, `v37/tp/ve_dat.webp`
+- `xepHe` chạy một lần khi tải map, chỉ ra số liệu : món đồ, ô tô đỗ (có hộp va chạm), vết riêng từng nhà. Mọi nhà có thông số (`e.N`) đều được xếp, có hay chưa có mặt tiền GPT ; nhà thêm vào map sau này tự có đồ.
+- Chỗ đã soi ảnh ghi ở `tp/he_that.json` : `pho.<tên>.da` = vòng tròn đã soi [x, y, bán kính m] (trong đó không xếp ngẫu nhiên), `mon` = [loại, x, y, góc độ, màu?, cao?], `vet` = [ô, x, y, góc, rộng, sâu, 1 nếu ở lòng đường]. Màu bỏ trống = màu gốc của mô hình.
+- Ngoài vòng đó : hàng sát tường theo nghề (`t1.bien`, `t1.do`, `t1.hang`), xe máy xếp vuông góc với gờ (đuôi ra đường, cách nhau 0,6 đến 0,7 m), hè dưới 2,95 m thì dọc gờ, dưới 1,75 m thì thôi ; ô tô chỉ đỗ khi đường rộng từ 7,4 m và không ở góc phố.
+- Đồ vẽ tay cũ (`do_dac.js`, `t1.hang`) không vẽ nữa khi `B.khongDo`, thay bằng mô hình (`THAY`, `HANG`). Thư viện nhà vẫn vẽ kiểu cũ.
+- Mô hình `v37/nha/do/*.glb`, `v37/nha/xe/*.glb` : Tripo, hai mức (gần dưới 30 m, xa tới 95 m), chỉ tải khi đến gần 120 m.
+- Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
+- `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
+- Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
