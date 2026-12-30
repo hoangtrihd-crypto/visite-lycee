@@ -524,7 +524,7 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Chỗ đã soi ảnh ghi ở `tp/he_that.json` : `pho.<tên>.da` = vòng tròn đã soi [x, y, bán kính m] (trong đó không xếp ngẫu nhiên), `mon` = [loại, x, y, góc độ, màu?, cao?], `vet` = [ô, x, y, góc, rộng, sâu, 1 nếu ở lòng đường]. Màu bỏ trống = màu gốc của mô hình.
 - Ngoài vòng đó : hàng sát tường theo nghề (`t1.bien`, `t1.do`, `t1.hang`), xe máy xếp vuông góc với gờ (đuôi ra đường, cách nhau 0,6 đến 0,7 m), hè dưới 2,95 m thì dọc gờ, dưới 1,75 m thì thôi ; ô tô chỉ đỗ khi đường rộng từ 7,4 m và không ở góc phố.
 - Đồ vẽ tay cũ (`do_dac.js`, `t1.hang`) không vẽ nữa khi `B.khongDo`, thay bằng mô hình (`THAY`, `HANG`). Thư viện nhà vẫn vẽ kiểu cũ.
-- Mô hình `v37/nha/do/*.glb`, `v37/nha/xe/*.glb` : Tripo, hai mức (gần dưới 30 m, xa tới 95 m), chỉ tải khi đến gần 120 m.
+- Mô hình `v37/nha/do/*.glb`, `v37/nha/xe/*.glb` : Tripo, hai mức : gần (xe khoảng 4 000 tam giác) trong vòng của thanh « Vẽ mô hình đầy đủ trong vòng » (`window.__lod`), xa tới 95 m hay tới hết vòng đó ; chỉ tải khi đến gần. Giảm lưới gần mà giữ hình : `outils/thanh_pho/giam_xe/lam.sh <do|xe> <tên>` (cần thư mục g4, moi).
 - Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
