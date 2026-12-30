@@ -11,7 +11,7 @@ import { boKhoiTho, congCu } from './cong_cu.js';
 import { boDo } from './toa_lon.js';
 const M = 39.37, PI = Math.PI, X0 = 8000, Y0 = 3000, L = ([x, y], z) => [(x - X0) / M, z, -(y - Y0) / M], ZC = -.1, ZL = -.085;   // cỏ, lối : gần bằng sàn va chạm (PHO)
 let S = null; export const CAY = [], DEN = [];
-const c = (x, y, l, h, t) => [x, y, l, h, t, 2], BE = [5250, -6190, 520], QUAN = [5905, -12630], QT = [7300, 16070];
+const c = (x, y, l, h, t) => [x, y, l, h, t, 2, 0, { nhe: 1 }], BE = [5250, -6190, 520], QUAN = [5905, -12630], QT = [7300, 16070];
 const vongTron = (x, y, r, n, a0 = 0, a1 = 2 * PI) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * i / (Math.abs(a1 - a0) > 6.28 ? n : n - 1); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
 export async function tai() {
   S = await fetch('tp/ho_bach_dang.json').then(r => r.json()); CAY.length = 0; DEN.length = 0;
@@ -131,8 +131,8 @@ export function dung({ sang, vN, them, vl, ngoai }) {
 
   // ================ đèn, ghế, thuyền : tắt khi ở xa
   const ve = { den: [], ghe: [] }; for (const e of S.den) ve.den.push(e); for (const e of S.ghe) ve.ghe.push(e);
-  const O = new Map(); for (const [t, ds] of Object.entries(ve)) for (const e of ds) { const k = Math.floor(e[0] / 5000) + ',' + Math.floor(e[1] / 5000); (O.get(k) || O.set(k, []).get(k)).push([t, ...e]); }
-  const CN = congCu({ W: (x, y) => [x, y], sang, vN, them: m => ngoai.them(m, 7500, m.geometry.boundingSphere) }), HN = boDo(CN);
+  const O = new Map(); for (const [t, ds] of Object.entries(ve)) for (const e of ds) { const k = Math.floor(e[0] / 3500) + ',' + Math.floor(e[1] / 3500); (O.get(k) || O.set(k, []).get(k)).push([t, ...e]); }
+  const CN = congCu({ W: (x, y) => [x, y], sang, vN, them: m => ngoai.them(m, 5000, m.geometry.boundingSphere) }), HN = boDo(CN);
   const LR = ['#8a6a34', '#a08038', '#6e5030', '#94883c', '#7c4a2a'].map(m => ['son', m]); let hl = 991; const Rl = () => (hl = hl * 16807 % 2147483647) / 2147483647;
   for (const [k, ds] of O) { [b, D] = HN.mo(); for (const [t, x, y, g] of ds) {
     CN.khung([x, y], [x + 60, y]); for (let i = 0; i < 12; i++) { const s = (Rl() - .5) * 9, o = (Rl() - .5) * 9, a = Rl() * 6.28, l = .05 + Rl() * .05, c = Math.cos(a) * l, d = Math.sin(a) * l; b.mat([s - c, -.068, o - d], [s + d * .5, -.066, o - c * .5], [s + c, -.06, o + d], [s - d * .5, -.066, o + c * .5].map((v, q) => v), LR[Math.floor(Rl() * 5)]); } const a = g * PI / 180, u = [Math.sin(a), -Math.cos(a)]; CN.khung([x, y], [x + u[0] * 60, y + u[1] * 60]);
@@ -153,7 +153,10 @@ export function dung({ sang, vN, them, vl, ngoai }) {
   C.dong('hbd_thuyen');
 
   for (const [x, y, r, d] of S.bui) laTien(x, y, ZC, d ? [[r * .9, 0], [r, .15], [r * .8, .34], [0, .4]] : [[r * .7, 0], [r, r * .5], [r * .9, r], [r * .45, r * 1.35], [0, r * 1.42]], d ? CXD : r > .5 ? CX2 : CX, 10);
-  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(XL.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(XL.u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(XL.c), 3, true)); g.setIndex(XL.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, vl(new THREE.MeshBasicMaterial({ map: anhLa(ngoai.maxAniso), vertexColors: true, side: THREE.DoubleSide }), 1.15)); m.name = 'cay_xen_ho'; ngoai.them(m, 14000, g.boundingSphere); }
+  // bụi xén : chia ô 2500 để chỉ vẽ phần ở gần
+  { const vat = vl(new THREE.MeshBasicMaterial({ map: anhLa(ngoai.maxAniso), vertexColors: true, side: THREE.DoubleSide }), 1.15), o = new Map(); for (let i = 0; i < XL.i.length; i += 3) { const v = XL.i[i] * 3, k = Math.floor(XL.p[v] / 2500) + ',' + Math.floor(XL.p[v + 2] / 2500); (o.get(k) || o.set(k, []).get(k)).push(XL.i[i], XL.i[i + 1], XL.i[i + 2]); }
+    for (const I of o.values()) { const m2 = new Map(), P = [], U = [], K = [], J = I.map(a => { let n = m2.get(a); if (n === undefined) { m2.set(a, n = m2.size); P.push(...XL.p.slice(a * 3, a * 3 + 3)); U.push(...XL.u.slice(a * 2, a * 2 + 2)); K.push(...XL.c.slice(a * 3, a * 3 + 3)); } return n; });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(K), 3, true)); g.setIndex(J); g.computeBoundingSphere(); const m = new THREE.Mesh(g, vat); m.name = 'cay_xen_ho'; ngoai.them(m, 6500, g.boundingSphere); } }
   matNuocTam(ngoai);
   phunNuoc(ngoai); dungLieu({ ds: S.lieu, khac: CAY, ...ngoai, vl }); return C.chu;
 }
