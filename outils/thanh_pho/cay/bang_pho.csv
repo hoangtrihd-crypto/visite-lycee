@@ -25,7 +25,7 @@ le_chan_nha,Phố Lê Chân,166,40,32,0,31,0,1,9.8,8.2,sau:16 bang:7 phuong:3 xa
 le_loi,Lê Lợi,76,18,11,3,8,0,0,10.3,9.5,sau:6 bang:3 da_si:1 xoai:1
 le_thanh_nghi,Lê Thanh Nghị,154,11,36,0,34,0,2,9.2,6.8,sau:16 bang:12 bang_lang:4 cay_non:2 sao_den:1 long_nao:1
 le_thanh_nghi_dong_nha,Đại lộ Lê Thanh Nghị,1284,183,222,0,210,2,10,9.5,7.7,bang:110 sau:67 bang_lang:18 cay_non:10 long_nao:6 xa_cu:3
-le_thanh_nghi_tay_nha,Phố Lê Thanh Nghị (bờ tây),844,60,126,0,121,2,3,8.9,6.7,sau:46 bang:26 bang_lang:19 xa_cu:15 long_nao:5 cay_non:3
+le_thanh_nghi_tay_nha,Phố Nhữ Đình Hiền,844,60,126,0,121,2,3,8.9,6.7,sau:46 bang:26 bang_lang:19 xa_cu:15 long_nao:5 cay_non:3
 mac_thi_buoi,Phố Mạc Thị Bưởi,95,31,13,0,13,0,0,7.5,5.4,bang:5 long_nao:3 sau:2 nhan:1 bang_lang_hoa:1 bang_lang:1
 mac_thi_buoi_nam_nha,Phố Mạc Thị Bưởi (nam),390,72,44,0,43,0,1,9.1,6.8,sau:17 bang:10 xoai:6 long_nao:4 bang_lang:2 nhan:1
 minh_khai_nha,Phố Minh Khai,141,44,8,0,6,0,2,9.2,6.6,sau:5 cay_non:2 bang_lang:1
