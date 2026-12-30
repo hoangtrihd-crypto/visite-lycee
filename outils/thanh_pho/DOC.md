@@ -581,3 +581,9 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `ghep.py` : kéo miệng Tống Duy Tân và Nguyễn Hữu Cầu về đúng ảnh vệ tinh.
 - `v37/cong_trinh/tran_hung_dao_dong.js` : tường thấp + cổng vòm công viên bờ hồ, hai khách sạn, khu thể thao, cây xăng, nhà văn hoá. Phỏng đoán : mặt sau, mặt hông, tường nhà thi đấu trong khu thể thao.
 - `H.song` với đoạn dài 0 cho ra NaN, cả khối biến mất.
+
+## Vòng 21 : khu Trần Phú (30/12/2026)
+- `vong21.py` → `vong21_so_do.json` : 14 đường (Trần Phú = Lý Thường Kiệt trong OSM, Ngân Sơn nam, Mạc Thị Bưởi nam, Bùi Thị Cúc, bờ hồ, trước T&T có đảo cây…). `ly_thuong_kiet` đã bỏ khỏi vong5.
+- Nhà : TP_ NB_ BC_ MB_ KV_ TO_ HV_ DX_ MK_ DC_ BT_ (646 nhà). 37 nhà góc có trường `goc` = mặt tiền thứ hai {"v","n","k","m","cua"}. Bảng nhà ở kho dự án, releve/day_mat_tien/khu1_tran_phu_tuy_hoa_ngan_son/cong_cu ; chạy `lam_nha.py` rồi `goc.py` (lam_nha xóa `goc`), giữ trường `anh`.
+- `v37/cong_trinh/khu_tran_phu.js` : chợ Phú Yên, T&T (đế 30 m, tháp chữ L 68 m, đo tam giác từ bốn ảnh 6/2025, vật liệu theo ảnh 11/2026), cổng Hoàng Văn Thụ. Ảnh tự vẽ : `khu_tran_phu/to_tt.py`.
+- `via.py` : đa giác TT_ cấm rải cây tự động trước T&T.
