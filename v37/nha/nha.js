@@ -16,7 +16,7 @@ const dam = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString(),
 // ---- gom hình : mỗi mặt có lớp vật liệu, màu chính, màu phụ ; ánh sáng tính sẵn theo hướng
 export const NHO_XA = 30;   // m : xa hơn thì chi tiết nhỏ chỉ còn hình phẳng
 export function moKhoi(sang) {
-  let P = [], M1 = [], M2 = [], U = [], I = [], F = [], C = [], kia = [[], [], [], [], [], []];   // F : mỗi mặt một cờ, 1 = mặt hộp kín (vẽ một mặt được, xem luoiNha)
+  let truoc = null, P = [], M1 = [], M2 = [], U = [], I = [], F = [], C = [], kia = [[], [], [], [], [], []];   // F : mỗi mặt một cờ, 1 = mặt hộp kín (vẽ một mặt được, xem luoiNha)
   const doiKho = () => { [[P, M1, M2, U, I, F], kia] = [kia, [P, M1, M2, U, I, F]]; }, goi = (P, M1, M2, U, I, F) => { const J = [], J1 = []; for (let i = 0; i < I.length; i += 6) (F[i / 6] ? J1 : J).push(I[i], I[i + 1], I[i + 2], I[i + 3], I[i + 4], I[i + 5]); const X = J.concat(J1); return { pos: new Float32Array(P), m1: new Uint8Array(M1), m2: new Uint8Array(M2), uv: new Float32Array(U), idx: P.length / 3 > 65535 ? new Uint32Array(X) : new Uint16Array(X), n2: J.length }; };
   const b = { sang, chu: C, anh: [], xe: [], doi: null, l: (t, c) => b.doi ? b.doi(t, c) : t, k: 1, toi: null, goc: [0, 0, 0], rs: [1, 0, 0], ro: [0, 0, 1], tl: 1,
     datKhung(goc, rs, ro, tl) { Object.assign(b, { goc, rs, ro, tl }); },
@@ -37,6 +37,13 @@ export function moKhoi(sang) {
       uv ||= [[0, 0], [1, 0], [1, 1], [0, 1]]; if (!h[1]) { const e = V ? .018 : .006, g = v => kep(v, e, 1 - e); uv = uv.map(([x, y]) => [V && !h[0] && !uv.some(q => q[0] > 1) ? g(x) : x, g(y)]); }   // hình một lần : không để mép trên dính mép dưới
       [A, B, D, E].forEach((q, i) => { P.push(...b.ra(...q)); const k = sm * b.k * (b.toi ? b.toi(...q) : 1); for (let j = 0; j < 3; j++) { M1.push(Math.min(255, Math.sqrt(a[j] * S[j] * k) * 255)); M2.push(Math.min(255, Math.sqrt(d[j] * S[j] * k) * 255)); } M1.push(lop); M2.push(V ? 255 : 0); U.push(uv[i][0], uv[i][1]); });
       I.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); F.push(b.kin ? 1 : 0);
+      // hai mặt lưng áp lưng (tấm mỏng dưới 7 cm) : mỗi mặt chỉ hiện từ phía của nó, không thì hai mặt trùng nhau tranh chỗ và lấp lánh ; cờ nằm ở m2.a, xem vatLieu
+      const nay = { P, M2, k0, n: [nx, ny, nz], ro: b.ro }, t = truoc; truoc = nay;
+      if (t && t.P === P && t.ro === b.ro && t.n[0] * nx + t.n[1] * ny + t.n[2] * nz < -.95) {
+        const e = (.07 * b.tl) ** 2, da = [0, 0, 0, 0]; let n = 0;
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const u = (k0 + i) * 3, v = (t.k0 + j) * 3; if (!da[j] && (P[u] - P[v]) ** 2 + (P[u + 1] - P[v + 1]) ** 2 + (P[u + 2] - P[v + 2]) ** 2 < e) { da[j] = 1; n++; break; } }
+        if (n === 4) for (const k of [t.k0, k0]) for (let i = 0; i < 4; i++) { const u = (k + i) * 4 + 3; M2[u] = M2[u] > 127 ? 191 : 64; }
+      }
     },
     // hộp thẳng trục ; bo = các mặt không vẽ : t(rên) d(ưới) l(trái) r(phải) f(trước) b(sau)
     hop(s0, s1, z0, z1, o0, o1, m, bo = 'b') {
@@ -788,8 +795,8 @@ let TEX; export function vatLieu(maxAniso = 4, side = THREE.DoubleSide) {
   m.onBeforeCompile = sh => { sh.uniforms.tNha = { value: TEX };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 m1; attribute vec4 m2; attribute vec2 uvn; varying vec3 vN1; varying vec3 vN2; varying vec4 vNu;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvN1 = m1.rgb; vN2 = m2.rgb; vNu = vec4(uvn, floor(m1.a * 255. + .5), m2.a);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray tNha; varying vec3 vN1; varying vec3 vN2; varying vec4 vNu;')
-      .replace('#include <map_fragment>', 'vec3 nhaUv = vec3(vNu.xy, floor(vNu.z + .5)); vec4 nh = texture(tNha, nhaUv); vec2 nhD = max(abs(dFdx(vNu.xy)), abs(dFdy(vNu.xy))) * 256.; float nhL = max(0., log2(max(max(nhD.x, nhD.y), 1e-4))); diffuseColor *= vec4(vNu.w > .5 ? vN1 * vN1 * nh.rgb * nh.rgb * 2. : mix(vN1 * vN1, vN2 * vN2, nh.r) * nh.g * 1.25 * mix(vec3(1.), vec3(.52, .47, .38), nh.b), min(1., nh.a * (1. + .3 * nhL)));'); };
-  m.customProgramCacheKey = () => 'nha_tham_so2'; return m;
+      .replace('#include <map_fragment>', 'if (!gl_FrontFacing && abs(vNu.w - .5) < .4) discard; vec3 nhaUv = vec3(vNu.xy, floor(vNu.z + .5)); vec4 nh = texture(tNha, nhaUv); vec2 nhD = max(abs(dFdx(vNu.xy)), abs(dFdy(vNu.xy))) * 256.; float nhL = max(0., log2(max(max(nhD.x, nhD.y), 1e-4))); diffuseColor *= vec4(vNu.w > .5 ? vN1 * vN1 * nh.rgb * nh.rgb * 2. : mix(vN1 * vN1, vN2 * vN2, nh.r) * nh.g * 1.25 * mix(vec3(1.), vec3(.52, .47, .38), nh.b), min(1., nh.a * (1. + .3 * nhL)));'); };
+  m.customProgramCacheKey = () => 'nha_tham_so3'; return m;
 }
 export function luoiNha(K, vl, vl1) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(K.pos, 3)); g.setAttribute('m1', new THREE.BufferAttribute(K.m1, 4, true)); g.setAttribute('m2', new THREE.BufferAttribute(K.m2, 4, true)); g.setAttribute('uvn', new THREE.BufferAttribute(K.uv, 2)); g.setIndex(new THREE.BufferAttribute(K.idx, 1)); g.computeBoundingSphere(); if (!vl1 || K.n2 == null || K.n2 >= K.idx.length) return new THREE.Mesh(g, vl); g.addGroup(0, K.n2, 0); g.addGroup(K.n2, K.idx.length - K.n2, 1); return new THREE.Mesh(g, [vl, vl1]); }   // vl1 : vật liệu một mặt cho mặt hộp kín
 
