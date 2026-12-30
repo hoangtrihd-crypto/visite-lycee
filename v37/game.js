@@ -2034,7 +2034,9 @@ function syncCamera() {
   }
   rig.updateMatrixWorld(true); camera.getWorldPosition(camPos);
 }
-const TS = initThongSo(renderer, { extra: () => `v13 : ${CULL.vus}/${CULL.total} phần bản đồ trong tầm (${(CULL.tris / 1000).toFixed(0)}k tam giác)` + (!VIS ? ' · chưa có bảng vis' : !PERF.vis ? ' · tắt bỏ vật bị che' : CULL.ok ? ' · bỏ vật bị che : bật' : ' · chỗ này chưa tính vis') });
+// nhóm cho bảng chi tiết (🔍) : gộp tên lưới thành loại dễ hiểu
+const NHOM_TS = [[/^nha_xa/, 'nhà xa (khối)'], [/^nha_nho/, 'nhà: chi tiết nhỏ'], [/^nha/, 'nhà'], [/loi_pho/, 'lõi phố'], [/^cay|bui|thien_tue|_la$|_cay$|rao_cay|cay_leo|lieu|arbre/, 'cây'], [/^cot_day_anh/, 'dây quấn cột (ảnh)'], [/^cot_dien|day_dien|day_nha|day_/, 'cột, dây điện'], [/^xe|than_xe|xe_dung/, 'xe'], [/anh_cua/, 'ảnh cửa, biển'], [/vet_/, 'vết bẩn mặt đất'], [/^thanh_pho$/, 'thành phố: vật khác'], [/^chu|bien/, 'chữ, biển hiệu']];
+const TS = window.__TS = initThongSo(renderer, { THREE, canh: () => [scene, camera], nhom: (n, m) => { for (const [r, t] of NHOM_TS) if (r.test(n)) return t; let p = m; while (p && p !== TPh.nhom) p = p.parent; return p ? n : 'map trường, nhân vật'; }, extra: () => `v13 : ${CULL.vus}/${CULL.total} phần bản đồ trong tầm (${(CULL.tris / 1000).toFixed(0)}k tam giác)` + (!VIS ? ' · chưa có bảng vis' : !PERF.vis ? ' · tắt bỏ vật bị che' : CULL.ok ? ' · bỏ vật bị che : bật' : ' · chỗ này chưa tính vis') });
 function frame(now) {
   TS.moiKhung();
   now = now || performance.now();

@@ -9,16 +9,24 @@ export function initThongSo(renderer, opts = {}) {
     #btnTS{position:fixed;right:10px;top:8px;z-index:31;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff4;
       border-radius:14px;padding:4px 11px;font:600 13px system-ui,sans-serif;cursor:pointer;min-height:0;line-height:1.3}
     #btnTS.on{background:#ffd277;color:#1d2430;border-color:#ffd277}
+    #btnTSct{position:fixed;right:10px;top:40px;z-index:31;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff4;border-radius:14px;padding:3px 10px;font:600 12px system-ui,sans-serif;cursor:pointer;min-height:0;line-height:1.3}
+    #btnTSct.on{background:#9fd8ff;color:#1d2430}
+    #thongso .ct{color:#cfe3ff}
     @media (max-width:600px),(max-height:500px){#thongso{font-size:10px;padding:4px 7px}}
-    body.dc #btnTS,body.ct #btnTS,body.baiOn #btnTS{top:52px;right:52px;left:auto;bottom:auto}   /* anh LE : góc trên bên phải, cạnh nút ☰, không vướng nút đi lại */
+    body.dc #btnTS,body.ct #btnTS,body.baiOn #btnTS{top:52px;right:52px;left:auto;bottom:auto}
+    body.dc #btnTSct,body.ct #btnTSct,body.baiOn #btnTSct{top:84px;right:52px}   /* anh LE : góc trên bên phải, cạnh nút ☰, không vướng nút đi lại */
     body.dc #thongso,body.ct #thongso{top:auto;right:auto;left:8px;bottom:44px}
-    body.tsOv #thongso,body.tsOv #btnTS,body.cb #thongso,body.cb #btnTS,body.tcPhu #btnTS,body.tcPhu #thongso{display:none!important}`;
+    body.tsOv #thongso,body.tsOv #btnTS,body.cb #thongso,body.cb #btnTS,body.tcPhu #btnTS,body.tcPhu #thongso,body.tsOv #btnTSct,body.cb #btnTSct,body.tcPhu #btnTSct{display:none!important}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'thongso'; document.body.appendChild(el);
   const nut = document.createElement('button'); nut.id = 'btnTS'; nut.type = 'button'; nut.title = 'Ẩn / hiện bảng FPS (phím I)';
   document.body.appendChild(nut);
-  let hien = localStorage.getItem('lycee-thongso') !== '0';
-  const ap = () => { el.style.display = hien ? 'block' : 'none'; nut.textContent = hien ? '📊 Ẩn FPS' : '📊 FPS'; nut.classList.toggle('on', hien); };
+  // « 🔍 Chi tiết » : mỗi khung vẽ riêng một nhóm vật (tên lưới) vào ảnh ẩn để đếm lần vẽ, tam giác, thời gian GPU / CPU của nhóm đó
+  const nutCt = document.createElement('button'); nutCt.id = 'btnTSct'; nutCt.type = 'button'; nutCt.title = 'Tam giác, lần vẽ, thời gian vẽ của từng loại vật (phím Shift+I)'; document.body.appendChild(nutCt);
+  let hien = localStorage.getItem('lycee-thongso') !== '0', chiTiet = localStorage.getItem('lycee-thongso-ct') === '1';
+  const ap = () => { el.style.display = hien ? 'block' : 'none'; nut.textContent = hien ? '📊 Ẩn FPS' : '📊 FPS'; nut.classList.toggle('on', hien); nutCt.style.display = hien ? '' : 'none'; nutCt.textContent = chiTiet ? '🔍 Ẩn chi tiết' : '🔍 Chi tiết'; nutCt.classList.toggle('on', chiTiet); };
+  const batCt = () => { chiTiet = !chiTiet; localStorage.setItem('lycee-thongso-ct', chiTiet ? '1' : '0'); NH.clear(); ap(); };
+  nutCt.addEventListener('click', e => { e.stopPropagation(); batCt(); nutCt.blur(); }); nutCt.addEventListener('pointerdown', e => e.stopPropagation()); nutCt.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
   ap();
   // ẩn nút + bảng khi đang ở cửa sổ vào trường
   const ov = document.getElementById('ov');
@@ -31,6 +39,7 @@ export function initThongSo(renderer, opts = {}) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.code === 'F3' || ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.altKey && !e.metaKey)) {
       if (e.code === 'F3') e.preventDefault();
+      if (e.shiftKey && e.code !== 'F3') { if (!hien) bat(); batCt(); return; }
       bat();
     }
   });
@@ -49,8 +58,9 @@ export function initThongSo(renderer, opts = {}) {
   const info = renderer.info; info.autoReset = false;
   const render0 = renderer.render.bind(renderer);
   let sau = 0, cpuAcc = 0;
+  let canh = null, may = null;
   renderer.render = (sc, cam) => {
-    if (sau++ === 0) {
+    if (sau++ === 0) { if (!opts.canh && !renderer.getRenderTarget() && cam.isPerspectiveCamera) { canh = sc; may = cam; }
       if (tq && !qOpen && queries.length < 4) { qOpen = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, qOpen); }
       const t0 = performance.now();
       try { render0(sc, cam); } finally {
@@ -64,7 +74,33 @@ export function initThongSo(renderer, opts = {}) {
   let tPrev = performance.now(), n = 0, sumDt = 0, maxDt = 0, giat = 0, tAff = tPrev;
   let calls = 0, tris = 0, cpu = 0, gpuN = 0;
   const giat10 = [];   // thời điểm các lần giật (khung > 50 ms) trong 10 giây gần nhất
+  // --- chi tiết theo nhóm ---
+  const NH = new Map(), tqN = []; let dsDo = [], iDo = 0, rt = null, tChuKy = 0;
+  const tenNhom = m => { let n = m.name; for (let p = m.parent; !n && p; p = p.parent) n = p.name; return opts.nhom?.(n || '', m) || n || '(không tên)'; };
+  function doNhom() {
+    if (opts.canh) [canh, may] = opts.canh(); if (!canh || !may) return;
+    const tat = []; canh.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) tat.push(o); });   // vật đang hiện ở khung này
+    const ten = new Map(); for (const o of tat) ten.set(o, o.userData.tenTS ??= tenNhom(o));
+    if (iDo >= dsDo.length) {   // chu kỳ mới : danh sách nhóm
+      const g = new Set(ten.values()); dsDo = [...g]; iDo = 0; tChuKy = performance.now();
+      for (const k of NH.keys()) if (!g.has(k)) NH.delete(k);
+    }
+    const d = { k: dsDo[iDo++] }, cu = [];
+    for (const o of tat) if (ten.get(o) !== d.k) { o.visible = false; cu.push(o); }
+    const w = renderer.domElement.width, h = renderer.domElement.height;
+    if (!rt || rt.width !== w || rt.height !== h) { rt?.dispose(); rt = new (opts.THREE?.WebGLRenderTarget || renderer.constructor.RT)(w, h, { samples: 0 }); }
+    const c0 = info.render.calls, t0 = info.render.triangles, tt = performance.now(), bg = canh.background, rtCu = renderer.getRenderTarget(), sx = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+    let q = null; if (tq && tqN.length < 40) { q = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, q); }
+    try { renderer.setRenderTarget(rt); renderer.clear(); render0(canh, may); } finally { if (q) gl.endQuery(tq.TIME_ELAPSED_EXT); renderer.setRenderTarget(rtCu); renderer.shadowMap.autoUpdate = sx; for (const o of cu) o.visible = true; }
+    const r = NH.get(d.k) || NH.set(d.k, {}).get(d.k); r.ve = info.render.calls - c0; r.tg = info.render.triangles - t0; r.cpu = performance.now() - tt; if (q) tqN.push([q, r]);
+    info.render.calls = c0; info.render.triangles = t0;
+  }
+  function docTqN() { while (tqN.length) { const [q, r] = tqN[0]; if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break; if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) r.gpu = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); tqN.shift(); } }
+  function bangNhom() { const coGpu = [...NH.values()].some(r => r.gpu !== undefined); const ds = [...NH].filter(([, r]) => r.ve).sort((a, b) => coGpu ? (b[1].gpu ?? 0) - (a[1].gpu ?? 0) : b[1].tg - a[1].tg).slice(0, 14);
+    if (!ds.length) return '';
+    return '\n<span class="ct">' + 'nhóm'.padEnd(22) + 'lần vẽ'.padStart(7) + 'tam giác'.padStart(10) + (coGpu ? 'GPU ms' : 'CPU ms').padStart(8) + '\n' + ds.map(([k, r]) => k.slice(0, 21).replace(/[<>&]/g, '').padEnd(22) + String(r.ve).padStart(7) + ((r.tg / 1000).toFixed(r.tg < 1e4 ? 1 : 0) + 'k').padStart(10) + (coGpu ? (r.gpu ?? 0) : r.cpu).toFixed(2).padStart(8)).join('\n') + '\n(mỗi nhóm vẽ riêng một lần ; tổng có thể khác cả cảnh)</span>'; }
   function moiKhung() {
+    if (chiTiet && hien) { try { doNhom(); docTqN(); } catch (e) { console.warn('thongso chi tiết', e); chiTiet = false; ap(); } }
     const now = performance.now(), dt = now - tPrev; tPrev = now;
     if (dt < 1000) { n++; sumDt += dt; if (dt > maxDt) maxDt = dt; if (dt > 50) { giat++; giat10.push(now); } }
     calls = info.render.calls; tris = info.render.triangles; cpu += cpuAcc; cpuAcc = 0;
@@ -89,6 +125,7 @@ export function initThongSo(renderer, opts = {}) {
       + `điểm ảnh ${c.width}×${c.height} (×${pr.toFixed(2)})  hình học ${mem.geometries}  ảnh ${mem.textures}`;
     if (performance.memory) txt += `  JS ${(performance.memory.usedJSHeapSize / 1048576).toFixed(0)} MB`;
     const ex = opts.extra?.(); if (ex) txt += '\n' + ex;
+    if (chiTiet) txt += bangNhom();
     if (gpu) txt += '\n' + gpu.replace(/[<>&]/g, '');
     el.innerHTML = txt;
     tAff = now; n = 0; sumDt = 0; maxDt = 0; cpu = 0; gpuAcc = 0; gpuN = 0;
