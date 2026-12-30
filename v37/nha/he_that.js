@@ -4,6 +4,7 @@
 import { thaySap } from './sap_qua.js';
 import * as THREE from 'three';
 import { HE, PHO } from '../via_he.js';
+import { longDuong } from '../lap_he.js';
 const T = 39.37;
 const HN = (a, b) => { let x = Math.imul((a | 0) + 911, 2246822519) ^ Math.imul((b | 0) + 31, 3266489917); x = Math.imul(x ^ x >>> 14, 1274126177); return ((x ^ x >>> 16) >>> 0) / 4294967296; };
 const gieo = (x, y) => { const h = Math.imul(Math.round(x * 3), 73856093) ^ Math.imul(Math.round(y * 3), 19349663); let i = 0; return () => HN(h, ++i); };
@@ -41,14 +42,14 @@ export function xepHe({ V, COT, nha, khoi = [], TH }) {
   // món chiếm mấy vòng tròn dọc theo chiều dài ; trống thì đặt
   const vong = (x, y, dx, dy, w, d) => { const r = Math.min(w, d) / 2, l = Math.max(w, d), n = Math.max(1, Math.ceil(l / (r * 2.2))), [ex, ey] = d >= w ? [dx, dy] : [-dy, dx]; return Array.from({ length: n }, (_, i) => { const t = n === 1 ? 0 : -l / 2 + r + (l - 2 * r) * i / (n - 1); return [x + ex * t * T, y + ey * t * T, r]; }); };
   const trong = C => C.every(([x, y, r]) => { for (const c of chan.gan(x, y, 3 * T)) if (Math.hypot(c[0] - x, c[1] - y) < (c[2] + r) * T * .94) return false; return !trongNha(x, y); });
-  const dat = (t, x, y, dx, dy, o = {}) => { const [w, d] = o.co || CO[t] || [.7, .7], C = vong(x, y, dx, dy, w, d); if (!o.ep && !trong(C)) return false; for (const c of C) chan.them(c[0], c[1], c); mon.push({ k: t, p: [x, o.z ?? HE, -y], q: [x + dx * T, o.z ?? HE, -y - dy * T], r: o.r ?? HN(x | 0, y | 0), mau: o.mau }); return true; };
+  const dat = (t, x, y, dx, dy, o = {}) => { const [w, d] = o.co || CO[t] || [.7, .7], C = vong(x, y, dx, dy, w, d); if (!o.ep && !trong(C)) return false; for (const c of C) chan.them(c[0], c[1], c); mon.push({ k: t, p: [x, o.z ?? HE, -y], q: [x + dx * T, o.z ?? HE, -y - dy * T], r: o.r ?? HN(x | 0, y | 0), mau: o.mau, C, giu: o.giu }); return true; };
   const datOto = (x, y, dx, dy, r, t, mau, z = PHO + .3) => { const d = t === 'xetai' ? 5.2 : 4.6, C = vong(x, y, dx, dy, 1.95, d); for (const c of C) chan.them(c[0], c[1], c); t ||= chon([['altis', 4], ['mazda3', 4], ['rio', 3], ['cross', 4], ['fadil', 3], ['innova', 4], ['i10', 4], ['ranger', 2], ['vf5', 3], ['santafe', 3], ['taxi', 2], ['xetai', 1]], HN(x | 0, 7)); mon.push({ k: t, p: [x, z, -y], q: [x + dx * T, z, -y - dy * T], r, mau }); oto.push([x, y, dx, dy, t === 'xetai' ? 5.2 : 4.55, 1.85, t === 'xetai' ? 2 : 1.5]); if (r > .55) vet.push([8, x, y, dx, dy, 1.5, 1.8, PHO + 1, .8, 0]); };
   // vị trí đo tự động từ ảnh (tu = 1) sai vài chục cm : vướng cây, cột, nhà thì dịch dần tới chỗ trống gần nhất, tối đa 1,2 m
   const rot = {}; const datGan = (t, x, y, dx, dy, mau) => { const hai = CO[t] === CO.xe_may || CO[t] === CO.xe_dap, co = hai ? [.46, 1.75] : undefined; for (const l of hai ? [0, .25, .5, .8, 1.2] : [0, .25, .5, .8, 1.2, 1.7, 2.2]) for (let i = 0; i < (l ? 8 : 1); i++) { const a = i * Math.PI / 4; if (dat(t, x + (dx * Math.cos(a) - dy * Math.sin(a)) * l * T, y + (dy * Math.cos(a) + dx * Math.sin(a)) * l * T, dx, dy, { mau, co })) return true; } rot[t] = (rot[t] || 0) + 1; return false; };
   // ---- chỗ đã soi ảnh ; vòng da : [x, y, bán kính m, kiểu] : 0 = mọi thứ lấy theo ảnh, 1 = xe và hàng theo ảnh (thêm hàng ghi sẵn ở mặt tiền), 2 = chỉ xe theo ảnh
   const DA = new Luoi(20 * T); for (const P of Object.values(TH?.pho || {})) {
     for (const [x, y, r, kieu] of P.da || []) DA.them(x, y, [x, y, r * T, kieu || 0]);
-    for (const [t, x, y, g, mau, z] of P.mon || []) { const a = g * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a); O_TO.includes(t) ? datOto(x, y, dx, dy, .3, t, mau ?? 0, z === undefined ? undefined : HE + z * T) : P.tu ? datGan(t, x, y, dx, dy, mau ?? 0) : dat(t, x, y, dx, dy, { ep: 1, mau: mau ?? 0, z: z === undefined ? HE : HE + z * T }); }
+    for (const [t, x, y, g, mau, z] of P.mon || []) { const a = g * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a); O_TO.includes(t) ? datOto(x, y, dx, dy, .3, t, mau ?? 0, z === undefined ? undefined : HE + z * T) : P.tu ? datGan(t, x, y, dx, dy, mau ?? 0) : dat(t, x, y, dx, dy, { ep: 1, giu: P.xong, mau: mau ?? 0, z: z === undefined ? HE : HE + z * T }); }
     for (const [o, x, y, g, w, d, duong] of P.vet || []) { const a = g * Math.PI / 180; vet.push([o, x, y, Math.cos(a), Math.sin(a), w, d, duong > 1 ? duong : duong ? PHO + 1 : HE + .5, 1, o < 3 ? 1 : 2]); }
   }
   const daSoi = (x, y) => { let k = 0; for (const [a, b, r, kieu] of DA.gan(x, y, 40 * T)) if (Math.hypot(a - x, b - y) < r) { if (!kieu) return 1; k = 1 + kieu; } return k; };   // 0 chưa soi, 1 soi hết, 2 xe và hàng, 3 chỉ xe
@@ -77,7 +78,13 @@ export function xepHe({ V, COT, nha, khoi = [], TH }) {
   }
   // ---- rác ở gốc cây, chân cột gần phố có nhà
   for (const [x, y] of [...(V.that || []), ...V.cay]) { const R = gieo(x, y); if (R() > .06) continue; let co = false; for (const e of NG.gan(x, y, 14 * T)) { co = true; break; } if (!co || daSoi(x, y) === 1) continue; let g = null; for (const q of L.gan(x, y, 3 * T)) { const d = Math.hypot((q[0] + q[2]) / 2 - x, (q[1] + q[3]) / 2 - y); if (!g || d < g[1]) g = [q, d]; } if (!g) continue; const [q] = g, l = Math.hypot(q[2] - q[0], q[3] - q[1]), dx = (q[2] - q[0]) / l, dy = (q[3] - q[1]) / l; dat(R() < .1 ? 'xerac' : 'rac', x + dx * 1.15 * T, y + dy * 1.15 * T, -q[4], -q[5], { r: R() }); }
-  return { mon: thaySap(mon, T), oto, vet, L, rot };
+  // ---- không món nào nằm dưới lòng đường (anh LE 30/12/2026), trừ ô tô : món có góc lấn xuống đường thì dời tới chỗ trống gần nhất trên hè, tối đa 6 m ; hè hẹp thì xe quay dọc ; hết chỗ thì bỏ
+  { const { he, duoi } = longDuong(V), SAP = [3.4, 1.4], lan = (t, x, y, dx, dy) => { const [w, d] = t === 'traicay' || t === 'dua' ? SAP : CO[t] || [.7, .7]; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (duoi(x + (dx * d * i - dy * w * j) * .45 * T, y + (dy * d * i + dx * w * j) * .45 * T)) return true; return false; };
+    const tim = m => { const t = m.k, x = m.p[0], y = -m.p[2], dx = (m.q[0] - x) / T, dy = -(m.q[2] - m.p[2]) / T, hai = CO[t] === CO.xe_may || CO[t] === CO.xe_dap, [w, d] = hai ? [.5, 1.75] : CO[t] || [.7, .7];
+      for (let l = .15; l < 6; l += l < 2 ? .15 : .3) for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, X = x + Math.cos(a) * l * T, Y = y + Math.sin(a) * l * T; if (!he(X, Y)) continue; for (const [e, f] of hai && l > .9 ? [[dx, dy], [-dy, dx]] : [[dx, dy]]) { if (lan(t, X, Y, e, f)) continue; const C = vong(X, Y, e, f, w, d); if (trong(C)) return [X, Y, e, f, C]; } } return null; };
+    let doi = 0; for (const m of mon) { if (m.giu || O_TO.includes(m.k)) continue; const x = m.p[0], y = -m.p[2]; if (!lan(m.k, x, y, (m.q[0] - x) / T, -(m.q[2] - m.p[2]) / T)) continue; for (const c of m.C) c[2] = -9; const n = tim(m); if (!n) { m.bo = 1; rot.duong = (rot.duong || 0) + 1; continue; } doi++; m.p = [n[0], HE, -n[1]]; m.q = [n[0] + n[2] * T, HE, -n[1] - n[3] * T]; for (const c of n[4]) chan.them(c[0], c[1], c); }
+    rot.doi = doi; }
+  return { mon: thaySap(mon.filter(m => !m.bo), T), oto, vet, L, rot };
 }
 
 // ---- vết trên mặt đất. Ô trong tờ hình : 0 nắp thu nước, 1 nắp vuông, 2 nắp gang tròn, 3 lá rải, 4 lá thưa, 5 lá dồn dải, 6 hoa phượng, 7 8 dầu, 9 nước, 10 đen, 11 vá, 12 13 rác vụn, 14 cỏ, 15 đất cát sát gờ

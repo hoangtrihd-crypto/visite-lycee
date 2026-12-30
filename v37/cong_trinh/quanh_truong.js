@@ -18,5 +18,5 @@ export function them(V, COT, TH) {
   V.that?.push(...D.cay);
   if (COT) { const n = COT.cot.length; let t = -1, g = 300; COT.cot.forEach((c, i) => { const d = Math.hypot(c[1] + 3086, c[2] - 1668); if (!c.bo && /^cot_/.test(c[0]) && d < g) { g = d; t = i; } });   // nối vào cột cuối của Canh Nông phía tây
     COT.cot.push(...D.cot); for (const [a, b, k] of D.day) if (a !== 't') COT.day.push([a + n, b + n, k]); else if (t >= 0) COT.day.push([t, b + n, k]); }
-  if (TH?.pho) TH.pho.quanh_truong = { mon: D.mon, vet: D.vet };
+  if (TH?.pho) TH.pho.quanh_truong = { mon: D.mon, vet: D.vet, xong: 1 }   /* đã soát chỗ bằng len_he.py */;
 }

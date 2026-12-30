@@ -562,6 +562,10 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
 - Sạp hoa quả : `v37/nha/sap_qua.js` ghép từng két, thúng (`nha/do/q_*.glb`, Tripo) thành 4 kiểu sạp, gieo theo tọa độ nên không sạp nào giống sạp nào ; thay mọi món `traicay` và khoảng 2/3 món `dua` lúc dựng. Mỗi món có thể nghiêng (`nx`, `nz`) và tắt bóng khi kê cao (`kb`).
 
+- **Đồ đạc không nằm dưới lòng đường** (anh LE 30/12/2026) : chỉ ô tô được đỗ dưới đường. Cuối `xepHe` (`v37/nha/he_that.js`), món nào có góc chạm lòng đường được chuyển tới chỗ trống gần nhất trên hè trong 6 m, không có chỗ thì bỏ ; số đếm ở `rot.doi` (chuyển) và `rot.duong` (bỏ).
+- `v37/lap_he.js` : khoảng đất giữa hè và mặt nhà được lát nốt cùng loại gạch (`V.lap`, khối va chạm `V.lapKhoi`), tính lúc tải nên phố mới tự có. Chỉ lát khi hè cách nhà dưới 8,5 m và không có lòng đường ở giữa.
+- Quanh trường : `outils/thanh_pho/truong/len_he.py` chuyển các món trong `quanh_truong_dl.js` ; chạy lại nhiều lần không sao. Đừng tạo lại file đó bằng `quanh_truong.py` (đã có sửa tay).
+
 ## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
 - `GIO` (`dem`, `gio` 18 → 23,5) và sự kiện `gio-toi` : mọi thứ đổi theo giờ đọc ở đây. Thử : `?khu=pho&buoi=toi&gio=22`.
 - Cửa nào sáng : `nha.js` ghi khung tầng trệt vào `b.cuaTret` ; nhà có ảnh GPT chỉ sáng khi tên ảnh có trong `tp/den_nha.json` (khung cửa kính hoặc cửa mở) ; nhà không ảnh thì theo loại cửa (`mo`, `kinh`, `go_kinh`). Mỗi nhà có giờ đóng cửa riêng (`dong`), hàng ăn, cà phê, nhà thuốc muộn hơn. Giờ này là đoán.
