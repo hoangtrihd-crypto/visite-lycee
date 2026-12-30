@@ -824,6 +824,7 @@ export function veAnh(ds, maxAniso = 4, xaGan = 0) {   // xaGan = 1 : trong thà
 // tờ mặt tiền nét chỉ nằm trong bộ nhớ khi người chơi còn gần (m) : dưới 90 m thì tải, quá 150 m thì bỏ ; mỗi lúc tải một tờ
 const NET_VAO = 90 / .0254, NET_RA = 150 / .0254; let dangTai = 0;
 export function theoGan(ds, cam) {   // ds : các lưới mặt tiền ; tờ gần nhất tải trước
+  if (globalThis.__matNet === false) { for (const k of ds) { const G = k.userData.gan; if (G.net) { k.material.map = G.nho; G.net.dispose(); G.net = null; } } return; }   // Hiệu năng : chỉ bản nhỏ
   let m = null, gan = NET_VAO;
   for (const k of ds) { const G = k.userData.gan; let d = 1e12; for (const [x, z] of G.o) d = Math.min(d, (x - cam.x) ** 2 + (z - cam.z) ** 2); d = Math.sqrt(d); if (G.net) { if (d > NET_RA && ds.filter(q => q.userData.gan.net).length > 3) { k.material.map = G.nho; G.net.dispose(); G.net = null; } }   /* giữ tối đa 3 tờ nét : quay lại không phải tải lại */ else if (!G.dang && d < gan) { m = k; gan = d; } }
   if (!m || dangTai) return; const G = m.userData.gan; G.dang = dangTai = 1;
