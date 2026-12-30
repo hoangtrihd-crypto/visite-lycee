@@ -401,6 +401,8 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 
+**Xuất GLB (30/12/2026)** : `node outils/thanh_pho/cay/xuat_glb.js /tmp/cay.json` rồi `python3 outils/thanh_pho/cay/xuat_glb.py /tmp/cay.json <thư mục>` : 18 loài, `nang/` (mức gần) và `nhe/` (mức xa hơn, ảnh lá nhỏ một nửa), mét, vật liệu không cần đèn như trong game.
+
 **Chỗ đứng của cây (30/12/2026, `v37/cay_cho.js`)** : LE không muốn cây nào mọc giữa lòng đường hay chắn cổng. Lúc tải trang, sau khi mọi file cong_trinh đã thêm cây, `xepCay` soát từng cây : gốc trên mặt nhựa mà không trên hè thì dời tới hè gần nhất trong 3 m, xa hơn thì bỏ ; gốc đứng trước cổng (giữa hai trụ to cách nhau 2,4 đến 11 m, hoặc trước lối xe dốc `V.doc`, trong 6 m) thì bỏ. Kết quả ở `V.soatCay`. Giữ một cây đúng chỗ : `{ giu: 1 }` ở ô thứ 8, hoặc danh sách `GIU`. Cổng của map trường không có trong danh sách trụ, nên cây trong `quanh_truong.py` phải tự chừa (cổng tây : x = -2060, y 250 đến 440).
 
 ## Đèn dưới ban công (28/12)
