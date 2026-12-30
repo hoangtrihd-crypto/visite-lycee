@@ -1948,7 +1948,12 @@ TT = initTheThao({ scene, camera, H2T, P, EXT, camPos, FX, AV, MU: () => MU, MOB
   ranh: () => playing && !modal && !SK?.ct && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
   avant: () => { if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); if (SK?.ct) SK.tat(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 // ---------- đua xe đạp trên các phố (dua_xe.js) : đi chung chỗ khóa, máy quay, phím với TT ----------
-const DX = initDuaXe({ scene, camera, P, EXT, AV, TPh, MU: () => MU, MOBILE, keys, trace, choTrong, openModal, closeModal, libererSouris, reprendreSouris, canKhu, khu, TT, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb,
+let perfCu = null;
+const veNhe = q => {   // lúc đua xe : đổi tạm mức vẽ, xong trả lại ; không ghi vào cài đặt của người chơi
+  if (perfCu) { Object.assign(PERF, perfCu); perfCu = null; } if (q) { perfCu = { ...PERF }; for (const k in q) PERF[k] = typeof q[k] === 'number' ? Math.min(PERF[k], q[k]) : q[k]; }
+  const pr = Math.min(devicePixelRatio, 2) * PERF.res; if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) { renderer.setPixelRatio(pr); tailleJeu(); }
+};
+const DX = initDuaXe({ veNhe, scene, camera, P, EXT, AV, TPh, MU: () => MU, MOBILE, keys, trace, choTrong, openModal, closeModal, libererSouris, reprendreSouris, canKhu, khu, TT, indice: (t, ms) => indice(t, ms), vrOn: () => vr.on || vr.cb,
   ranh: () => playing && !modal && !TT.khoa && !SK?.ct && !SK?.may && !vr.on && !vr.cb && !XS?.actif && !DC?.actif && !CT?.actif && !BAI?.actif && ov.style.display === 'none',
   avant: () => { if (TT.van) TT.thoat(true); if (DC?.actif) DC.sortir(); if (CT?.actif) CT.sortir(); if (BAI?.actif) BAI.sortir?.(); if (SK?.ct) SK.tat(); fermerMenu(); $('cdat').style.display = 'none'; $('poi').style.display = 'none'; P.fly = false; ov.style.display = 'none'; playing = true; } });
 const GIU = initGiu({
