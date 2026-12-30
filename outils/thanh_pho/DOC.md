@@ -393,6 +393,7 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - Gió : `ganGio` lắc trong shader (không tốn CPU), tắt dần từ 90 đến 150 m ; `gioCay.bat(false)` để tắt, `window.__gio` để đứng hình khi chụp. Lưới phải giữ tên `cay_pho`.
 - Cây không đâm vào nhà (30/12/2026, anh LE yêu cầu) : lúc tải trang, `trongCay` so từng cây với khối nhà (`V.khoiNha`, đặt trong thanh_pho.js trước các tường chắn vô hình). Gốc trong nhà : bỏ cây. Tán chạm nhà : quay lưng vào tường, dùng dáng cắt phẳng (`dungMau(…, cat)`, mức `MUC_CAT`). Nhà thứ hai bên hông : bóp ngang. Nhà mới thêm vào `khoi` tự được xét.
 - `cay/sua_loai.json` : loài do anh LE xác nhận, `cay_co.py` luôn áp sau cùng.
+- Dáng từng loài (30/12/2026, so với ảnh cây thật) : `hinh: 'trung'` = tán hình trứng (sấu, long não, sao đen, bằng lăng, lộc vừng), `tang` = tán tầng (bàng, hoa sữa), `du` = dù (phượng, muồng), `kieu: 'nam'` = nón hẹp lá rủ (hoàng nam). `SAC` = sắc lá riêng. Lộc vừng có chuỗi hoa đỏ rủ (`chuoi`, `no`). Anh LE : không cần đúng loài từng cây, nhưng vẽ loài nào phải ra loài đó.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 
