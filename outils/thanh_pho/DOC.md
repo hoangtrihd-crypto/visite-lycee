@@ -391,6 +391,8 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `cay/cay_co.py` (30/12/2026) : chỉnh chiều cao, bề rộng tán từ `do_tan.json` (đo trên ảnh), hệ số theo loài, tỉ lệ tán tối thiểu `TL` ; đổi cây tự rải dọc phố đã có nhà thành loài của phố đó. Chạy lại nhiều lần vẫn ra một kết quả. **Quên chạy sau `cay_loai.py` thì cây thấp, hẹp trở lại.** Ra `bang_co.csv` (từng cây) và `bang_pho.csv` (từng phố : đo, theo loài, tự rải).
 - Tán mới `dungTan` (bảng `TAN` trong cay_ve.js) : thân thoáng, cành cái, chùm lá, cành nối vào nút gần nhất, cỡ cành theo số ngọn nuôi. Sao đen, hoàng nam, cau, cây non, cây cắt trụi giữ cách cũ. Tấm lá `t_*` trong cay_la2 (đã đầy 64 ô).
 - Gió : `ganGio` lắc trong shader (không tốn CPU), tắt dần từ 90 đến 150 m ; `gioCay.bat(false)` để tắt, `window.__gio` để đứng hình khi chụp. Lưới phải giữ tên `cay_pho`.
+- Cây không đâm vào nhà (30/12/2026, anh LE yêu cầu) : lúc tải trang, `trongCay` so từng cây với khối nhà (`V.khoiNha`, đặt trong thanh_pho.js trước các tường chắn vô hình). Gốc trong nhà : bỏ cây. Tán chạm nhà : quay lưng vào tường, dùng dáng cắt phẳng (`dungMau(…, cat)`, mức `MUC_CAT`). Nhà thứ hai bên hông : bóp ngang. Nhà mới thêm vào `khoi` tự được xét.
+- `cay/sua_loai.json` : loài do anh LE xác nhận, `cay_co.py` luôn áp sau cùng.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 

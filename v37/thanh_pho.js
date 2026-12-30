@@ -194,6 +194,7 @@ export async function taiThanhPho(tien = () => {}) {
   locLoi(LOI, khoi, PHO + 70);
   for (const o of Object.values(LOI.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
   for (const o of Object.values(J.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
+  V.khoiNha = khoi.slice();   // cho cây tránh nhà (cay_ve.js), chưa gồm tường chắn vô hình
   for (const e of J.chan) khoi.push(canh(e, 16, -300, e[4] || 400));
   for (const e of J.rao) khoi.push(canh(e, 16, -64, 1000));
   // mặt đất phẳng ngoài map trường (map trường giữ sàn riêng của nó) : ít khối mà rất rộng nên để riêng, lúc nào cũng xét

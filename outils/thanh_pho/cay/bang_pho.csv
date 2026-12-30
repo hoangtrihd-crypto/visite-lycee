@@ -16,11 +16,11 @@ le_thanh_nghi,Lê Thanh Nghị,154,11,39,0,0,39,0,8.3,6.2,sau:39
 mac_thi_buoi,Phố Mạc Thị Bưởi,95,31,10,0,10,0,0,7.2,5.3,long_nao:3 bang:3 nhan:1 bang_lang_hoa:1 sau:1 bang_lang:1
 nga_sau,Ngã Sáu,28,15,3,0,3,0,0,9.4,8.6,bang:2 bang_lang:1
 ngan_son,Phố Ngân Sơn,110,19,4,0,4,0,0,9.7,8.6,bang:2 sau:1 long_nao:1
-nguyen_du,Phố Nguyễn Du,201,43,18,0,17,1,0,8.6,7.0,nhan:4 bang:3 sau:3 da_si:2 long_nao:2 sao_den:1
+nguyen_du,Phố Nguyễn Du,201,43,18,0,17,1,0,8.7,7.0,nhan:4 bang:3 sau:3 da_si:2 long_nao:2 sao_den:1
 nguyen_van_to,Nguyễn Văn Tố,377,50,45,0,42,1,2,9.0,6.9,sau:34 bang:4 bang_lang:3 cay_non:2 phuong:1 loc_vung:1
 pham_hong_thai,Phạm Hồng Thái,484,146,69,1,34,30,4,9.4,8.1,sau:45 bang:17 cay_non:4 da_si:1 nhan:1 long_nao:1
 pham_ngu_lao,Phố Phạm Ngũ Lão,642,222,95,27,65,1,2,7.7,6.3,sau:49 muong:9 bang:6 long_nao:6 bang_lang:6 sao_den:4
-pham_su_menh,Phạm Sư Mệnh,194,35,26,1,21,0,4,9.2,6.8,sau:8 phuong:4 bang:4 cau_vua:3 nhan:2 cay_cut:1
+pham_su_menh,Phạm Sư Mệnh,194,35,26,1,21,0,4,9.2,6.9,sau:8 phuong:4 bang:4 cau_vua:3 nhan:2 cay_cut:1
 quang_trung,Quang Trung,345,86,57,17,30,0,10,10.9,8.7,bang:13 sau:10 hoa_sua:7 cay_non:5 da_si:5 nhan:4
 quang_trung_bac,Quang Trung,90,2,9,7,1,0,1,10.6,7.7,sau:3 nhan:1 bang_lang:1 da_si:1 hoa_sua:1 bang:1
 quang_trung_bac_nha,Phố Quang Trung,707,197,111,55,39,0,17,10.0,7.7,sau:41 bang:16 cay_non:12 bang_lang:7 xa_cu:7 phuong:7
@@ -30,5 +30,5 @@ thanh_nien_bac,Đường Thanh Niên,704,34,155,102,40,3,10,6.8,6.4,long_nao:34 
 thong_nhat_nha,Đường Thống Nhất,670,118,92,37,11,41,3,9.6,8.1,sau:41 xa_cu:22 bang_lang:8 nhan:5 bang_lang_hoa:4 bang:3
 tran_hung_dao,Trần Hưng Đạo,564,141,125,70,26,3,26,10.0,8.0,sau:65 hoang_nam:15 bang:11 phuong:7 cay_non:6 xa_cu:5
 tran_hung_dao_dong,Đại lộ Trần Hưng Đạo,367,8,94,90,2,0,2,8.5,7.6,muong:78 xa_cu:5 muong_hoa:2 hoa_sua:2 cay_non:2 sau:1
-tue_tinh_nha,Phố Tuệ Tĩnh,1401,358,198,115,53,21,9,10.4,8.8,sau:88 bang_lang:18 bang_lang_hoa:15 xa_cu:14 bang:13 cay_non:9
+tue_tinh_nha,Phố Tuệ Tĩnh,1401,358,198,115,53,21,9,10.4,8.8,sau:87 bang_lang:18 bang_lang_hoa:15 xa_cu:14 bang:13 cay_non:9
 xuan_dai,Phố Xuân Đài,209,43,4,0,3,1,0,10.4,9.8,bang:3 sao_den:1

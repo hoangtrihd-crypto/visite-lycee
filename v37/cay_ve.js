@@ -83,7 +83,7 @@ function dungTan(L, D, R, V, que) {
 }
 
 // ---- dựng một dáng : trả về bốn mức [{ pos, uv, col, idx }]
-function dungMau(L, d, hat, O_) {
+function dungMau(L, d, hat, O_, cat = 0) {   // cat : mét, tán chỉ được lùi về phía nhà (−x) chừng đó, phần vượt quá thì bỏ (dáng khác giữ nguyên)
   const R = hatR(hat), V = (x, y, z) => new THREE.Vector3(x, y, z), H = T8, r0 = L.r, D = { ...(L.moi && !d.tia ? T0 : D0), ...d }, que = [], ngon = [], len1 = V(0, 1, 0);
   // đường cong : điểm đầu, hướng, dài ; keo > 0 vươn lên trời, < 0 rủ
   const cay = (p, h, l, a, b, k, keo, run) => { const P = [p.clone()]; h = h.clone().normalize(); for (let i = 0; i < k; i++) { h.add(V((R() - .5) * run, (R() - .5) * run * .5 + keo / k, (R() - .5) * run)).normalize(); P.push(P[i].clone().addScaledVector(h, l / k)); } que.push({ P, a, b }); return { P, h, b }; };
@@ -107,8 +107,14 @@ function dungMau(L, d, hat, O_) {
       else { const t0 = R() * 6; for (let j = 0; j < D.nh; j++) { const h = ngang(t0 + (j + R() * .55) / D.nh * 6.283, nga * (.7 + R() * .5)); nhanh(e.clone().lerp(c.P[n - 1], R() * .7), h, H * D.dai * (.78 + R() * .4) * eoNha(h), r0 * (.62 - .05 * D.nh + R() * .1), 0); } }
     }
   }
+  // cây sát nhà : bỏ chùm lá, tàu lá, khúc cành vượt mặt nhà ; tiLe : phần lá còn lại, để bớt tam giác theo
+  let tiLe = 1; const tamTan = ngon.length ? ngon.map(e => e[0]) : null;
+  if (cat) {
+    const n0 = ngon.length || 1, giu = ngon.filter(([p, h]) => p.x + Math.min(0, h.x) * L.co * .55 > .2 - cat); tiLe = giu.length / n0; ngon.splice(0, 1e9, ...giu); tau = tau.filter(([p, t, , l]) => p.x + Math.cos(t) * l * .8 > -cat);
+    for (let i = que.length - 1; i >= 0; i--) { const e = que[i], P = e.P; if (e.goc) continue; const k = P.findIndex(p => p.x < -cat + e.a); if (k < 0) continue; if (k === 0) { que.splice(i, 1); continue; } const a = P[k - 1], b = P[k], u = (a.x + cat - e.a) / (a.x - b.x || 1); e.b = e.a + (e.b - e.a) * (k - 1 + u) / (P.length - 1); e.P = [...P.slice(0, k), a.clone().lerp(b, Math.max(.05, u))]; }
+  }
   // gom tán, chia mức
-  let y0 = 1e9, y1 = 0; const tr = V(0, 0, 0); for (const [p] of ngon) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); tr.add(p); } tr.divideScalar(ngon.length || 1); let rg = .5; for (const [p] of ngon) rg = Math.max(rg, Math.hypot(p.x - tr.x, p.z - tr.z));
+  let y0 = 1e9, y1 = 0; const tr = V(0, 0, 0); for (const p of tamTan || []) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); tr.add(p); } tr.divideScalar(tamTan?.length || 1); let rg = .5; for (const p of tamTan || []) rg = Math.max(rg, Math.hypot(p.x - tr.x, p.z - tr.z));
   const tron = ngon.map(e => [R(), e]).sort((a, b) => a[0] - b[0]).map(e => e[1]), muc = [], u8 = (o, dem = 2.5) => { const x = o % 8 * 256 + dem, y = Math.floor(o / 8) * 256 + dem, w = 256 - 2 * dem; return [x / 2048, y / 2048, w / 2048]; };
   for (const [iv, [ty, to]] of [[1, 1], [.42, 1.42], [.16, 2.1], [.05, 3.1]].entries()) {
     const Q = hatR(hat + 5 + iv), P = [], U = [], C = [], I = [], dinh = (p, u, v, k, m = 1, sac = .5) => { P.push(p.x * M, p.y * M, p.z * M); U.push(u, v); const g = Math.max(0, Math.min(1, k)); const g2 = Math.pow(g, 2.2) * 255; C.push(g2 * (m === 1 ? .92 + .08 * sac : .78), g2 * (m === 1 ? .84 + .08 * sac : 1), g2 * (m === 1 ? .97 - .1 * sac : .6)); return P.length / 3 - 1; };
@@ -123,7 +129,7 @@ function dungMau(L, d, hat, O_) {
     // cành lá : tấm có gốc ở cành, ngọn hướng ra ngoài, gập giữa cho cong ; càng vào trong, càng thấp càng tối
     const tamLa = (p, h, co, o, k, ru, lat, sac) => { const [x, y, w] = u8(o); h = h.clone(); const A = h.clone().cross(V(Q() - .5, Q() - .5, Q() - .5)).normalize(), h2 = h.clone().add(V(0, -ru, 0)).normalize(), g = p.clone().addScaledVector(h, co * .5), n = g.clone().addScaledVector(h2, co * .5), b = co * .5, l = lat ? -1 : 1, q = (c, s, v, kk) => dinh(c.clone().addScaledVector(A, s * b), x + w * (s * l + 1) / 2, y + w * (1 - v), kk, 1, sac);
       if (iv === 0 && !chum) { const k0 = [q(p, -1, 0, k * .8), q(p, 1, 0, k * .8), q(g, 1, .5, k), q(g, -1, .5, k), q(n, 1, 1, k * 1.1), q(n, -1, 1, k * 1.1)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3], k0[3], k0[2], k0[4], k0[3], k0[4], k0[5]); } else { const k0 = [q(p, -1, 0, k * .84), q(p, 1, 0, k * .84), q(n, 1, 1, k * 1.08), q(n, -1, 1, k * 1.08)]; I.push(k0[0], k0[1], k0[2], k0[0], k0[2], k0[3]); } };
-    const N = Math.min(D.cut ? L.n : Math.round(L.n * ty), D.cut ? Math.round(ngon.length * 2) : 1e9), o = O_[L.la], sang = p => { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01); return .40 + .30 * cao ** 1.2 + .26 * ho * (.6 + .4 * cao); };
+    const N = Math.min(Math.round((D.cut ? L.n : L.n * ty) * tiLe), D.cut ? Math.round(ngon.length * 2) : 1e9), o = O_[L.la], sang = p => { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01); return .40 + .30 * cao ** 1.2 + .26 * ho * (.6 + .4 * cao); };
     if (tron.length) for (let i = 0; i < N; i++) { const [p, h0] = tron[i % tron.length], h = chum ? h0.clone().add(V((Q() - .5) * .6, (Q() - .5) * .5 - (L.ru || 0) * .5, (Q() - .5) * .6)).normalize() : h0.clone().add(V((Q() - .5) * .9, (Q() - .4) * .7 - (L.ru || 0) * .6, (Q() - .5) * .9)).normalize(), s = L.co * (D.tia ? .85 : 1) * to * (.72 + Q() * .5), g = p.clone().add(V((Q() - .5) * .4, (Q() - .5) * .35, (Q() - .5) * .4)).addScaledVector(h, -s * .3); if (chum) { const ho = Math.min(1, Math.hypot(p.x - tr.x, p.z - tr.z) / rg), cao = (p.y - y0) / (y1 - y0 + .01), u = tron[i % tron.length][2]; tamLa(p.clone().addScaledVector(h, -s * .34), h, s, o[Math.floor(Q() * o.length)], (.70 + .24 * Math.max(-.9, u) + .12 * cao + .09 * ho) * (.9 + Q() * .2), (L.ru || 0) + .08 + Q() * .3, Q() < .5, tron[i % tron.length][3]); } else tamLa(g, h, s, o[Math.floor(Q() * o.length)], sang(p) * (.94 + Q() * .3), (L.ru || 0) * .9 + .12 + Q() * .35, Q() < .5); }
     if (L.hoa && iv < 3) { const oh = O_[L.hoa], T = tron.filter(([p]) => p.y > y0 + (y1 - y0) * (L.hoa === 'muong_hoa' ? .2 : .5) || Math.hypot(p.x - tr.x, p.z - tr.z) > rg * .7), n = Math.round([34, 22, 10][iv] * (L.it || 1)); if (T.length) for (let i = 0; i < n; i++) { const [p, h0] = T[Math.floor(Q() * T.length)], s = (L.cohoa || .8) * (.8 + Q() * .5) * (1 + iv * .3), v = L.hoa === 'muong_hoa', h = v ? V((Q() - .5) * .2, 1, (Q() - .5) * .2).normalize() : h0.clone().add(V(0, .9, 0)).normalize(); tamLa(v ? p.clone().add(V(0, -s, 0)) : p.clone().addScaledVector(h, .25), h, s, oh[Math.floor(Q() * oh.length)], 1.02, 0, Q() < .5); } }
     // tàu cau, dừa : bốn đoạn cong xuống, hai nửa phiến gập chữ V
@@ -132,7 +138,7 @@ function dungMau(L, d, hat, O_) {
     muc.push({ P, U, C, I });
   }
   // cỡ thật của mẫu : cao = đỉnh lá, tán = bề rộng ở phân vị 95
-  const Pm = muc[0].P; let cao = 0; const X = []; for (let i = 0; i < Pm.length; i += 3) { cao = Math.max(cao, Pm[i + 1] / M); X.push(Math.hypot(Pm[i], Pm[i + 2]) / M); } X.sort((a, b) => a - b); return { muc, cao, tan: 2 * X[Math.floor(X.length * .93)] };
+  const Pm = muc[0].P; let cao = 0; const X = []; for (let i = 0; i < Pm.length; i += 3) { cao = Math.max(cao, Pm[i + 1] / M); X.push(Math.hypot(Pm[i], Pm[i + 2]) / M); } X.sort((a, b) => a - b); const pv = (k, d) => { const Y = []; for (let i = 0; i < Pm.length; i += 3) Y.push(d * Pm[i + k] / M); return Y.sort((a, b) => a - b)[Math.floor(Y.length * .985)]; }; return { muc, cao, tan: 2 * X[Math.floor(X.length * .93)], sau: pv(0, -1), ben: Math.max(pv(2, 1), pv(2, -1)) };
 }
 
 // ---- gió : cả cây đung đưa nhẹ (càng cao càng nhiều, mỗi cây một nhịp, thỉnh thoảng có cơn mạnh hơn), chùm lá rung thêm ; tính trong shader nên không thêm tam giác, không thêm lần vẽ.
@@ -167,14 +173,26 @@ const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoa
 export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const { la2, o2: O_ } = V.mauThat; la2.flipY = false; la2.colorSpace = THREE.SRGBColorSpace; la2.anisotropy = Math.min(4, maxAniso); la2.needsUpdate = true; const cu0 = V.mauThat.la; cu0.flipY = false; cu0.colorSpace = THREE.SRGBColorSpace; cu0.anisotropy = la2.anisotropy; cu0.needsUpdate = true;   // tờ lá cũ : cây già nhà thờ, sân uỷ ban
   const vat = vl(new THREE.MeshBasicMaterial({ map: la2, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide }), 1.12), kho = new Map(), ds = [], luoi = [];
-  const lay = (k, d) => { const L = LOAI[k], i = d % L.dang.length, key = k + i; let m = kho.get(key); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_); m.id = m.muc.map(g => luoi.push(g) - 1); kho.set(key, m); } return m; };
+  // nhà đủ cao để tán đâm vào : ô lưới 800 → [mins, maxs, các mặt đứng]
+  const ON = 800, oNha = new Map(); for (const [lo, hi, mat] of V.khoiNha || []) { if (hi[2] < HE + 80 || lo[2] > HE + 900 || Math.min(hi[0] - lo[0], hi[1] - lo[1]) < 30 || Math.max(hi[0] - lo[0], hi[1] - lo[1]) < 60) continue; const e = [lo, hi, mat.filter(q => !q[2])]; for (let i = Math.floor((lo[0] - 240) / ON); i <= Math.floor((hi[0] + 240) / ON); i++) for (let j = Math.floor((lo[1] - 240) / ON); j <= Math.floor((hi[1] + 240) / ON); j++) { const k = i + ',' + j; (oNha.get(k) || oNha.set(k, []).get(k)).push(e); } }
+  const nhaGan = (x, y, cao, R) => { const kq = []; for (const [lo, hi, mat] of oNha.get(Math.floor(x / ON) + ',' + Math.floor(y / ON)) || []) { if (x < lo[0] - R || x > hi[0] + R || y < lo[1] - R || y > hi[1] + R) continue; let d = -1e9, m = null; for (const q of mat) { const v = q[0] * x + q[1] * y - q[3]; if (v > d) { d = v; m = q; } } if (d < 0 ? lo[2] < HE + 60 : d < R && hi[2] > HE + cao * M * .42 + 20 && lo[2] < HE + cao * M) kq.push([d, m[0], m[1]]); } return kq.sort((a, b) => a[0] - b[0]); };
+  const MUC_CAT = [.4, 1, 1.7, 2.5], dem = { trongNha: 0, cat: 0, bop: 0 };
+  const lay = (k, d, cat = 0) => { const L = LOAI[k], i = d % L.dang.length, key = k + i, kc = cat ? key + '|' + cat : key; let m = kho.get(kc); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_, cat); m.id = m.muc.map(g => luoi.push(g) - 1); kho.set(kc, m); } return m; };
   ganGio(vat);
   const m4 = new THREE.Matrix4();
   const trong = (x, y, loai, cao, tan, day, e, r) => {
-    const L = LOAI[loai]; if (!L) return; const m = lay(loai, e.d ?? Math.floor(r * 97)), sy = cao / m.cao, sx = Math.min(sy * 1.7, Math.max(sy * .5, tan / m.tan)) * (.95 + .1 * (r * 13 % 1)), sz = sx * (.86 + .3 * (r * 31 % 1)) * (r * 7 % 1 < .5 ? -1 : 1), g = (e.h !== undefined ? e.h + (r - .5) * 46 : r * 360) * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), n = e.n || [(r * 17 % 1 - .5) * .09, (r * 23 % 1 - .5) * .09];
+    const L = LOAI[loai]; if (!L) return; const dg = e.d ?? Math.floor(r * 97); let id = 0; const m = lay(loai, dg), sy = cao / m.cao, sx = Math.min(sy * 1.7, Math.max(sy * .5, tan / m.tan)) * (.95 + .1 * (r * 13 % 1)), sz0 = sx * (.86 + .3 * (r * 31 % 1)) * (r * 7 % 1 < .5 ? -1 : 1), n = e.n ? [...e.n] : [(r * 17 % 1 - .5) * .09, (r * 23 % 1 - .5) * .09];
+    let g = (e.h !== undefined ? e.h + (r - .5) * 46 : r * 360) * Math.PI / 180, sz = sz0; id = m.id;
+    // cây sát nhà : quay lưng vào tường, tán cắt bằng mặt nhà ; gốc nằm trong nhà thì bỏ ; nhà thứ hai bên hông thì bóp ngang
+    const gan = nhaGan(x, y, cao, Math.max(m.sau * sx, m.ben * Math.abs(sz0)) * M); if (gan.length) {
+      const [d0, nx, ny] = gan[0]; if (d0 < 0) { dem.trongNha++; return; }
+      const cho = (d0 / M - .15) / sx; if (cho < m.sau) { const k = MUC_CAT.findLast(q => q <= cho) ?? MUC_CAT[0]; id = lay(loai, dg % L.dang.length % 2, k).id; g = Math.atan2(ny, nx) + (r - .5) * .1; dem.cat++; const v = n[0] * nx + n[1] * ny; if (v < 0) { n[0] -= v * nx; n[1] -= v * ny; } }
+      const b = gan.find(q => Math.abs(q[1] * Math.cos(g) + q[2] * Math.sin(g)) < .6); if (b) { const w = Math.max(.45, (b[0] / M - .1) / (m.ben * Math.abs(sz))); if (w < 1) { sz *= w; dem.bop++; } }
+    }
+    const c = Math.cos(g), s = Math.sin(g);
     // trục x mẫu → (c, s) trên bản đồ (z = -y) ; nghiêng : đẩy ngang theo chiều cao
     m4.set(c * sx, n[0] * sy, s * sz, x, 0, sy, 0, HE - 2, -s * sx, -n[1] * sy, c * sz, -y, 0, 0, 0, 1);
-    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14; ds.push({ x, y, h: cao * M, m: m4.clone(), id: m.id, c: [f * (1 + v), f, f * (1 - v * .9)], thua: day < 1 ? 1 : 0 });
+    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14; ds.push({ x, y, h: cao * M, m: m4.clone(), id, c: [f * (1 + v), f, f * (1 - v * .9)], thua: day < 1 ? 1 : 0 });
   };
   const ng = (x, y, k) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k) * 43758.5453; return v - Math.floor(v); };
   for (const [x, y, k, cao, tan, day, , e] of V.that || []) trong(x, y, k, cao, tan, day, e || {}, ng(x, y, 1));
@@ -194,6 +212,6 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     L.forEach((e, i) => { const k = e.k < NGUONG[0] ? 0 : e.k < NGUONG[1] ? 1 : e.k < NGUONG[2] ? 2 : 3; B.setMatrixAt(i, e.m); B.setGeometryIdAt(i, GID[e.id[Math.min(3, k)]]); B.setColorAt(i, mau.setRGB(...e.c)); B.setVisibleAt(i, true); }); for (let i = L.length; i < dung; i++) B.setVisibleAt(i, false); dung = L.length;
   };
   const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { GIO.value = window.__gio ?? performance.now() / 1000 % 3600; if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
-  B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3 };
+  B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3, ...dem }; V.khoiNha = null;
   them(B, 1e12, new THREE.Sphere(new THREE.Vector3(), 1e12)); return vat;
 }
