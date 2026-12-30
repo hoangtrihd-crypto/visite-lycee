@@ -343,3 +343,5 @@ export function dung({ V, sang, vN, vl, them, maxAniso }) {
   return { chu: [...B.chu, ...B2.chu], tam: (m1.geometry.index.count + m2.geometry.index.count) / 3 };
 }
 export const THU = { map, ve, RAO, SAN };
+// chỗ đã vẽ hố đất quanh gốc cây ở dungCu : goc_cay.js không vẽ chồng
+export const HO_CAY = [[LC - 7, 2.1, 160], [20.3, 2.2, 50], [12.8, 2.2, 50], [5.2, 2.2, 50], [DV.tay[0], 2.2, 50]].map(([s, o, r]) => [...RAO.V(s, o), r]);
