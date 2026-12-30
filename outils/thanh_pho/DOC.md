@@ -602,3 +602,4 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - `v37/cong_trinh/duong_sat.js` : ray theo OSM từ Ngô Quyền tới x = 31500 (nối `cau_phu_luong.js`), nối ba đường ray của `ga.js` ; chắn tàu, chòi gác Thanh Niên ; bãi cỏ và hàng bụi phía bắc Cựu Khê. Phố này không có nhà mặt phố (bắc là đường sắt, nam là công viên).
 - Bảng `CAT` : khoảng x của mỗi chỗ cắt đường (ray chìm, tấm đan). Đoán : chỗ rẽ hai đầu ga, các chỗ cắt phía tây ga chưa có chắn.
 - Loài `cay_bui` (bụi rậm 1 đến 3 m) thêm trong `cay_ve.js`.
+- Thanh Niên bắc, góc Đoàn Thượng : phòng khám răng (TB_E06) và nhà ống liền sau dựng riêng trong `v37/cong_trinh/nha_khoa.js`, không cần mặt tiền GPT ; đo bằng giao hai tia nhìn. Ảnh chữ mã nhà (`ma_nha.js`) xếp 32 cột để không cao quá 8192.
