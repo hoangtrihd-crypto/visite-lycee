@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """vong23.py : ghi vong23_so_do.json (30/12/2026) : Điện Biên Phủ, Lê Thanh Nghị (đường đông LN_, đường bờ tây kênh LW_), đoạn Cầu Cất (LS_).
 d, o : mét dọc trục trong quy_hoach.json, o + trái (đi từ Tuệ Tĩnh xuống nam : trái = đông). Bó vỉa, chân tường, cây, cột : dãy ảnh Street View 6/2025 trải ra mặt đất, ảnh vệ tinh nắn theo phố.
-Kênh giữa hai đường : kenh_them.json (ghep.py đục vào mặt đất). Đoán : LN d 870 → 1046 và LW d 567 → 746 (không có ảnh phố, theo vệ tinh), loài cây, mặt cắt phố nối."""
+Kênh giữa hai đường : kenh_them.json (ghep.py đục vào mặt đất). Đoán : LN d 870 → 950 và LW d 567 → 746 (không có ảnh phố, theo vệ tinh), loài cây, mặt cắt phố nối."""
 import os,math,numpy as np
 _f=open(os.path.dirname(os.path.abspath(__file__))+'/vong21.py').read(); exec(_f[:_f.index('TP,NB,BC,MB,KV=')])
 LN,LW,LS=(Truc(k) for k in('LN_','LW_','LS_')); S,B,K,X,NON,P_,BL,XO,NH_,MU,CT='sấu','bàng','cây tán rậm','xà cừ','cây non','phượng','bằng lăng','xoài','nhãn','muồng hoàng yến','cổ thụ'
