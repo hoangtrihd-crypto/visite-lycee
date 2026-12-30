@@ -16,6 +16,8 @@ const TRONG = (x, y, [a, b, c, d]) => x >= a && x <= b && y >= c && y <= d;
 let D = null;
 export async function tai() { if (!MOI || D) return; const r = await fetch('tp/truoc_cong.json'); if (!r.ok) throw new Error('truoc_cong.json : ' + r.status); D = await r.json(); NAN.dat(D.nan); }
 
+// mặt nhựa và mặt hè mới (tam giác phẳng) : cho cay_cho.js soát chỗ đứng của cây
+export const mat = () => D ? { duong: D.nhua.map(e => e[2]), he: [...D.lat.map(e => e[2]), D.dao.vien || [], D.dao.co || []] } : { duong: [], he: [] };
 // sửa map vừa tải ; trả về { buf, bo } : buf = dữ liệu (thêm các mảnh cắt ở mép), bo : nhóm → tam giác phải bỏ
 export function suaHinh(meta, buf) {
   if (!MOI) return { buf, bo: new Map() };

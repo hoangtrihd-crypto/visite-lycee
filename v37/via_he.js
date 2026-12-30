@@ -101,12 +101,11 @@ function dungDao(D, { vl, phang, them, maxAniso }) {
   const mat = vl(new THREE.MeshBasicMaterial({ map: to(128, 512, (q, w, h) => { q.clearRect(0, 0, w, h); q.strokeStyle = '#6a7a34'; q.lineWidth = 6; q.beginPath(); q.moveTo(w / 2, 0); q.lineTo(w / 2, h); q.stroke(); for (let y = 0; y < h; y += 9) for (const e of [-1, 1]) { q.strokeStyle = ['#2f5426', '#3f6a2c', '#4c7a34'][(y / 9) % 3]; q.lineWidth = 5; const l = w * .48 * Math.sin(Math.PI * (.12 + .86 * y / h)); q.beginPath(); q.moveTo(w / 2, y); q.lineTo(w / 2 + e * l, y - 16); q.stroke(); } }, maxAniso), alphaTest: .4, side: THREE.DoubleSide }), 1.05), I = new THREE.InstancedMesh(g, mat, D.tue.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), tr = new THREE.Vector3(0, 1, 0);
   D.tue.forEach(([x, y], i) => { const k = 1.15 + (i % 4) * .13; I.setMatrixAt(i, m4.compose(new THREE.Vector3(x, HE + 4, -y), q4.setFromAxisAngle(tr, i * 1.3), new THREE.Vector3(k, k, k))); }); I.computeBoundingSphere(); I.name = 'thien_tue'; them(I, 9000, I.boundingSphere);
 }
-// va chạm : vỉa hè (từng tam giác, nhấc lên 10 cm) và thân cây
+// va chạm : vỉa hè (từng tam giác, nhấc lên 10 cm) ; thân cây ở cay_cho.js
 export function khoiVia(V) {
   const K = [];
   for (const t of [...Object.values(V.he), ...(V.xam || []).map(e => e[1]), ...(V.lat || []).map(e => e[2]), V.dao?.vien || [], V.dao?.co || []]) for (let i = 0; i < t.length; i += 6) { const p = [[t[i], t[i + 1]], [t[i + 2], t[i + 3]], [t[i + 4], t[i + 5]]], X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
     K.push([[x0, y0, PHO - 20], [x1, y1, HE], [...p.map(([a, b], j) => { const [c, d] = p[(j + 1) % 3], l = Math.hypot(c - a, d - b) || 1, u = (d - b) / l, v = (a - c) / l; return [u, v, 0, u * a + v * b]; }), [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, 1, HE], [0, 0, -1, 20 - PHO]]]); }
-  for (const [x, y] of [...V.cay, ...(V.that || []).filter(c => c[3] > 2)]) K.push([[x - 6, y - 6, PHO], [x + 6, y + 6, 130], [[1, 0, 0, x + 6], [-1, 0, 0, 6 - x], [0, 1, 0, y + 6], [0, -1, 0, 6 - y], [0, 0, 1, 130], [0, 0, -1, -PHO]]]);
   return K;
 }
 export const hinhDuong = an => to(1024, 1024, nhua, an);
