@@ -48,11 +48,11 @@ class Vong:
     for c,w,r in cu:
       if not isinstance(c,list): o.append((c,w,r)); continue
       for i,q in enumerate(c):
-        v=next((tuple(b) for a,b in s.nut if math.hypot(a[0]-q[0],a[1]-q[1])<30),None)
-        if not v and i in(0,len(c)-1) and r['n'] in s.ten: v=min(dau,key=lambda z:math.hypot(z[0]-q[0],z[1]-q[1])); v=v if math.hypot(v[0]-q[0],v[1]-q[1])<80 else None
+        v=next((tuple(b) for a,b,*n in s.nut if (not n or n[0]==r['n']) and math.hypot(a[0]-q[0],a[1]-q[1])<30),None)
+        if not v and i in(0,len(c)-1) and r['n'] in s.ten and dau: v=min(dau,key=lambda z:math.hypot(z[0]-q[0],z[1]-q[1])); v=v if math.hypot(v[0]-q[0],v[1]-q[1])<80 else None
         if v: c[i]=v
       o.append([c,w,r])
-    diem=[tuple(b) for _,b in s.nut]+dau
+    diem=[tuple(b) for _,b,*n in s.nut]+dau
     for e in[*moi,*(e for e in o if isinstance(e[0],list))]:      # điểm chung : mọi phố đi qua nút đều có đỉnh ở đó, để xe rẽ được
       for q in diem:
         L=LineString(e[0]); P=Point(q)
