@@ -1,5 +1,6 @@
 // Đồ để ngoài vỉa hè : quầy hàng, bàn ghế, xe, chậu cây, thùng, lốp… theo những thứ nhìn thấy trên các phố Hải Dương.
 // Mỗi món vẽ quanh gốc riêng : s ngang, z lên, o ra phố ; dat() đặt món vào chỗ và xoay.
+import { THAY } from './he_that.js';
 const son = m => ['son', m], THEP = son('#a4a8ac'), DEN = son('#232326'), GO = son('#8a5a34');
 const HN = (h, i) => { let x = Math.imul(h + 911, 2246822519) ^ Math.imul(i + 31, 3266489917); x = Math.imul(x ^ x >>> 14, 1274126177); return ((x ^ x >>> 16) >>> 0) / 4294967296; };
 export function dat(b, s, o, g, ve) {
@@ -61,7 +62,7 @@ export function xepDo(b, ds, w, lui, co = 0, he = 4) {
   let tong = 0; const N = he < 1.5 ? [] : ngoai.filter(([D]) => !hep || D[1] < 1 || DOC.has(D) || (he > 2.1 && D === DO.tra_da)).filter(([D]) => (tong += rong(D) + .1) < w); tong = N.reduce((t, [D]) => t + rong(D), 0); const ho = (w - tong) / (N.length + 1); let s = ho; for (const [D, i] of N) { ve(D, i, s + rong(D) / 2, hep ? he - .55 : Math.min(he - 1.1, lui + 1.75)); s += rong(D) + ho; }
 }
 // đồ đặt đúng chỗ thấy trên ảnh : [tên, s (m), o cách mặt nhà (m), góc xoay, cao chân (m), kiểu 0-1]
-export function xepRieng(b, ds) { ds.forEach(([k, s, o, g = 0, z = 0, kieu], i) => { const D = DO[k]; if (!D) return; dat(b, s, o, g, () => { const ra = b.ra; if (z) b.ra = (x, y, q) => ra(x, y + z, q); D[4](b, j => j === 1 && kieu !== undefined ? kieu : j === 2 && (k === 'xe_may' || k === 'xe_dap') ? .9 : HN(b.hat + i * 131, Math.round(j * 10))); b.ra = ra; }); }); }
+export function xepRieng(b, ds) { ds.forEach(([k, s, o, g = 0, z = 0, kieu], i) => { const D = DO[k]; if (!D) return; if (b.khongDo && !z && THAY[k] && k !== THAY[k]) { dat(b, s, o, g, () => b.xe?.push({ k: THAY[k], p: b.ra(0, 0, 0), q: b.ra(0, 0, 1), r: HN(b.hat, i) })); return; } dat(b, s, o, g, () => { const ra = b.ra; if (z) b.ra = (x, y, q) => ra(x, y + z, q); D[4](b, j => j === 1 && kieu !== undefined ? kieu : j === 2 && (k === 'xe_may' || k === 'xe_dap') ? .9 : HN(b.hat + i * 131, Math.round(j * 10))); b.ra = ra; }); }); }
 // nhà chưa ghi đồ : chọn theo nghề và số ngẫu nhiên của nhà
 export function doNgau(hat, chu = '') {
   const r = i => HN(hat, i + 200), H = [[/PHỞ|BÚN|CƠM|LẨU|ỐC|BIA|BÁNH CUỐN/, ['ban_nhua', 'xe_kinh', 'ban_inox', 'ket_bia', 'binh_gas']], [/CÀ PHÊ|TRÀ|NƯỚC/, ['ban_nhua', 'xe_nuoc_mia', 'tra_da', 'du']], [/XE|LỐP|PHỤ TÙNG|ẮC QUY/, ['lop', 'xe_may', 'xe_may', 'bom_xe', 'bien_dung']], [/THỜI TRANG|QUẦN|ÁO|SHOP|MAY|TRẺ/, ['ma_no', 'gia_ao', 'ma_no', 'ke_giay', 'ma_no', 'xe_may']], [/TẠP|BÁNH|GẠO|SỮA|ĐẶC SẢN/, ['tu_kinh', 'thung', 'ket_bia', 'bao', 'xe_may']], [/ĐIỆN|SƠN|VẬT LIỆU|NHÔM|INOX/, ['thung', 'thang', 'thung_phuy', 'xe_may']]].find(h => h[0].test(chu))?.[1] || ['xe_may', 'xe_dap', 'chau_canh', 'thung', 'xe_may', 'tra_da', 'thung_rac', 'thung_phuy', 'phu_bat', 'co'];
