@@ -15,6 +15,12 @@ that=[t for t in V['that'] if not(len(t)>7 and t[7].get('t'))]; bo=[t for t in V
 for t in that:
   while len(t)<8: t.append({} if len(t)==7 else 0)
   if 'g' in t[7]: t[3],t[4]=t[7]['g']
+# loài do anh LE xác nhận : sua_loai.json = [x, y, loài, ghi chú], thắng mọi bảng khác ; ghi lại cả vào bang_dang.csv
+SL=json.load(open(H+'/sua_loai.json')); _f=RA+'/bang_dang.csv'; BD=list(csv.DictReader(open(_f,encoding='utf-8-sig'))); TENL=dict(nhan='nhãn',xoai='xoài',sau='sấu',bang='bàng',bang_lang='bằng lăng',bang_lang_hoa='bằng lăng (có hoa)',hoa_sua='hoa sữa',sao_den='sao đen',long_nao='long não',xa_cu='xà cừ',phuong='phượng',muong='muồng',da_si='đa, si',loc_vung='lộc vừng')
+for x,y,k,gc in SL:
+  t=min(that,key=lambda t:math.hypot(t[0]-x,t[1]-y)); assert math.hypot(t[0]-x,t[1]-y)<60,(x,y); t[2]=k
+  r=min(BD,key=lambda r:math.hypot(float(r['x'])-x,float(r['y'])-y)); r['loai']=TENL.get(k,k); r['nguon']='đọc trên ảnh'; r['ghi_chu']=gc
+with open(_f,'w',encoding='utf-8-sig',newline='') as h: w=csv.DictWriter(h,BD[0].keys()); w.writeheader(); w.writerows(BD)
 # lần 1 : cây đo được
 kq={}; HS=collections.defaultdict(list)
 for i,t in enumerate(that):

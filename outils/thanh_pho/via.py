@@ -81,7 +81,7 @@ via=V_
 mat=he.difference(shapely.union_all([road.buffer(GO,quad_segs=3),*CO])).union(walk.difference(road).intersection(box(-3083,1600,-2880,2100))).simplify(1.5)
 VUNG_NAN=box(-21700,-7300,-2900,4400)
 for e in D['da']:
-  if ((e.get('ma') or '')[:2] in('QT','TH') or VUNG_NAN.contains(Point(e['p'][0][:2]))) and (v:=Polygon(e['p']).buffer(0).intersection(road.buffer(8)).area/1550)>1: print('nhà lấn đường',e.get('ma') or e.get('so') or e['p'][0],round(v),'m²')
+  if ((e.get('ma') or '')[:2] in('QT','TH','TG') or VUNG_NAN.contains(Point(e['p'][0][:2]))) and (v:=Polygon(e['p']).buffer(0).intersection(road.buffer(8)).area/1550)>1: print('nhà lấn đường',e.get('ma') or e.get('so') or e['p'][0],round(v),'m²')
 print('gờ',len(via),'đoạn',round(sum(LineString(c).length for c in via)/39.37/1000,1),'km')
 def tri(g):
   V=[]

@@ -51,7 +51,7 @@ export const DO = {
   phu_bat: ['Xe máy phủ bạt', 1.9, 0, 0, (b, r) => b.xe?.push({ k: 'phu_bat', p: b.ra(0, 0, 0), q: b.ra(1, 0, .06), r: r(1) })],
   binh_gas: ['Bình ga', .8, 0, 0, (b, r) => { for (const x of [-.2, .2]) { const m = son(r(1) < .5 ? '#c8282c' : '#8a949c'); ong(b, x, 0, .03, .5, .16, m, 10); b.tru(x, 0, .5, .6, .09, m, 8); } }],
   thang: ['Thang dựng', .6, 0, 0, b => { for (const x of [-.2, .2]) nghieng(b, .35, 0, -.3, 2.5, .02, x, son('#c8ccd0')); for (let i = 1; i < 8; i++) { const k = i / 8; b.hop(-.2, .2, 2.5 * k - .012, 2.5 * k + .012, .35 - .65 * k - .012, .35 - .65 * k + .012, son('#c8ccd0'), ''); } }],
-  co: ['Cờ treo trước nhà', .3, 0, 0, b => { nghieng(b, -.4, 2.3, .55, 3.2, .015, 0, son('#d8d0b8')); hai(b, ['vai', '#d0181e'], [0, 2.25, .1], [0, 2.4, .5], [0, 3.12, .5], [0, 2.8, .12]); }],
+  co: ['Cờ treo trước nhà', .3, 0, 0, () => {}],   // cờ thật do v37/co_pho.js treo, chỗ treo đã soi trong tp/cot_sua.json (cờ cũ ở đây lơ lửng, không có sao)
 };
 // xếp : đồ sát tường chia hai bên cửa, đồ ngoài vỉa hè rải đều ; hết chỗ thì thôi
 // he = bề rộng vỉa hè trước nhà (m) : hẹp thì xe dựng dọc theo gờ, bàn ghế và quầy hàng to thì bỏ

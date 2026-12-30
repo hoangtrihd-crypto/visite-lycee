@@ -391,6 +391,8 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 - `cay/cay_co.py` (30/12/2026) : chỉnh chiều cao, bề rộng tán từ `do_tan.json` (đo trên ảnh), hệ số theo loài, tỉ lệ tán tối thiểu `TL` ; đổi cây tự rải dọc phố đã có nhà thành loài của phố đó. Chạy lại nhiều lần vẫn ra một kết quả. **Quên chạy sau `cay_loai.py` thì cây thấp, hẹp trở lại.** Ra `bang_co.csv` (từng cây) và `bang_pho.csv` (từng phố : đo, theo loài, tự rải).
 - Tán mới `dungTan` (bảng `TAN` trong cay_ve.js) : thân thoáng, cành cái, chùm lá, cành nối vào nút gần nhất, cỡ cành theo số ngọn nuôi. Sao đen, hoàng nam, cau, cây non, cây cắt trụi giữ cách cũ. Tấm lá `t_*` trong cay_la2 (đã đầy 64 ô).
 - Gió : `ganGio` lắc trong shader (không tốn CPU), tắt dần từ 90 đến 150 m ; `gioCay.bat(false)` để tắt, `window.__gio` để đứng hình khi chụp. Lưới phải giữ tên `cay_pho`.
+- Cây không đâm vào nhà (30/12/2026, anh LE yêu cầu) : lúc tải trang, `trongCay` so từng cây với khối nhà (`V.khoiNha`, đặt trong thanh_pho.js trước các tường chắn vô hình). Gốc trong nhà : bỏ cây. Tán chạm nhà : quay lưng vào tường, dùng dáng cắt phẳng (`dungMau(…, cat)`, mức `MUC_CAT`). Nhà thứ hai bên hông : bóp ngang. Nhà mới thêm vào `khoi` tự được xét.
+- `cay/sua_loai.json` : loài do anh LE xác nhận, `cay_co.py` luôn áp sau cùng.
 - `v37/nha/cay_leo.js` : hoa giấy, dây leo, bụi, chậu, cỏ mái ; bảng `BANG` = mã nhà → cây thấy trên ảnh ; nhà không có trong bảng rải thưa (đoán).
 - Còn thiếu : đọc lại từng cây bằng ảnh ở các phố khác và dãy ven hồ Bạch Đằng ; thân quét vôi ; 65 cây nằm ngoài mặt hè đã vẽ, 6 cây sát cột dưới 0,6 m.
 
@@ -518,6 +520,22 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ## Vòng 15 : Tuệ Tĩnh (Hoàng Hoa Thám → gần Ngô Quyền)
 358 nhà khối (`tue_tinh_nha`, mã `TU_`, phía bắc tận cùng `E`, nhà đoán bắt đầu bằng `Z`) ; bảng nhà `lam_nha_tt.py` cùng kho khảo sát với vòng 14 (chạy lại giữ trường `anh`). Đường, bó vỉa, cây, cột, 14 miệng ngõ : `vong15.py` + `vong15_so_do.json`. ĐOÁN : đoạn Bệnh viện Quân y 7 (d 57 → 240 m, không có Street View), đoạn sau d 1300, hướng và độ dài các ngõ, mặt sau, loài cây. Chưa có : hai cái ao ở d ≈ 300. Mẫu `bien_pho` chỉ có chữ « PHỐ QUANG TRUNG » nên không đặt ở đây.
+
+## Vòng 16 : Tam Giang, đầu Nguyễn Hữu Cầu, Nguyễn Thiện Thuật (30/12/2026)
+- `vong16.py` ghi `vong16_so_do.json` (hai tim đo trên Street View, 12 ngõ đặt đúng khe giữa hai nhà theo `v37/tp/khoi_do.json` của lần chạy trước). Bảng nhà : mã `TG_` (264 nhà), `TH_` (44 nhà) trong `quy_hoach.json`.
+- `v37/cong_trinh/tam_giang.js` : hồ dọc Nguyễn Thiện Thuật (bỏ hồ OSM trong `ghep.py`), khu tiệc cưới, đền góc Trần Thánh Tông.
+- Ảnh 11/2023 chụp từ máy thấp (1,85 m), ảnh 6/2025 từ 2,5 m : dùng sai chiều cao máy thì tường lệch 3 đến 4 m.
+- `sau` của một nhà tính cả sân `lui` : phải để `sau` lớn hơn `lui` ít nhất 4 m, nếu không mái bị kéo dài vô tận.
+## Soi dây điện, cột, đèn, cờ, băng rôn, biển báo (30/12/2026) : `soi/`, `v37/tp/cot_sua.json`
+
+- `tp/cot.json` (do `cot_pho.py` sinh) giữ nguyên. Mọi chỗ sửa nằm ở **`tp/cot_sua.json`**, khóa « mẫu,x,y », áp lúc tải bằng `suaCot` (`cot.js`) ; khóa không còn khớp thì bỏ qua, nên chạy lại `cot_pho.py` không hỏng gì.
+  `cot` (p chỗ mới, r hướng, den gắn tay đèn, bo bỏ, o tham số), `them` cột thêm, `day_bo` / `day` nhịp dây bỏ / thêm, `nha` dây từ cột vào nhà (dừng ở mặt tường), `tn` đường luồn bó dây dọc mặt tiền từng nhà (0 = không luồn), `co` cờ trước nhà.
+- **Làm lại sau khi thêm phố hay thay mặt tiền** : chép `soi/` sang `/home/user/kt`, `python3 -m http.server 8123` ở gốc repo, `pip install trimesh embreex shapely scipy rtree`, rồi
+  `node xuat.js luoi_tho tho` (lưới thành phố chưa sửa) → `python3 giai.py` (ghi `cot_sua.json`) → `node xuat.js luoi` → `python3 soi.py`, `python3 soi_nha.py` (đếm chỗ còn chạm ; thêm `phat` để nhà còn chạm bị đẩy dây ra xa hơn ở lần giải sau), `chan.py` nói chạm ở đâu, `bang.py` băng rôn, `so.py` bảng theo phố. Mỗi bước khoảng một phút.
+- Lưới xuất không có cây ; cây chỉ tính theo gốc (`via.json`, `that`).
+- **Đèn đường ban đêm** (`den_pho.js`) : không dùng đèn three.js. Đầu đèn của mọi cột vẽ vào một ảnh nhìn từ trên, vật liệu thành phố đọc một lần trong shader và chỉ khi trời tối ; quầng sáng là một lệnh vẽ. Mẫu cột mới có đèn : gọi `denLed` hoặc đẩy vào `B.den`.
+- « Buổi tối » : Cài đặt đồ họa, hoặc `?buoi=toi` (`TOI.dem`, `mauDem` trong `game.js`). Trong trường sáng kiểu đêm trăng, chưa có cột đèn.
+- Cờ trước nhà : `co_pho.js`, khoảng 1 nhà trên 4, chỗ treo tính theo mặt tường thật ; `do_dac` loại `co` không vẽ nữa.
 
 ## Vỉa hè như thật (30/12/2026) : `v37/nha/he_that.js`, `v37/nha/xe_dung.js`, `v37/tp/he_that.json`, `v37/tp/ve_dat.webp`
 - `xepHe` chạy một lần khi tải map, chỉ ra số liệu : món đồ, ô tô đỗ (có hộp va chạm), vết riêng từng nhà. Mọi nhà có thông số (`e.N`) đều được xếp, có hay chưa có mặt tiền GPT ; nhà thêm vào map sau này tự có đồ.
