@@ -35,7 +35,7 @@ ngan_son_nam_nha,Phố Ngân Sơn (nam),237,32,14,0,14,0,0,9.4,8.4,bang:6 sau:4 
 ngo_quyen_nha,Đường Ngô Quyền,415,48,39,0,34,3,2,7.2,5.4,xa_cu:17 sau:9 long_nao:4 sao_den:2 nhan:2 cay_non:2
 nguyen_du,Phố Nguyễn Du,201,43,19,0,17,2,0,8.5,6.9,nhan:4 bang:3 da_si:3 sau:3 long_nao:2 sao_den:1
 nguyen_luong_bang_bac_nha,Đại lộ Nguyễn Lương Bằng (bắc),650,62,90,0,34,0,56,4.5,3.0,cay_non:56 phuong:9 xa_cu:8 sau:4 xoai:3 long_nao:3
-nguyen_luong_bang_nam_nha,Đại lộ Nguyễn Lương Bằng (nam),669,22,77,0,19,0,58,4.5,2.7,cay_non:58 xa_cu:7 sau:4 bang_lang:2 phuong:2 xoai:1
+nguyen_luong_bang_nam_nha,Đại lộ Nguyễn Lương Bằng (nam),669,24,77,0,19,0,58,4.5,2.7,cay_non:58 xa_cu:7 sau:4 bang_lang:2 phuong:2 xoai:1
 nguyen_thien_thuat_nha,Phố Nguyễn Thiện Thuật,348,44,50,2,47,0,1,10.1,8.1,sau:16 xoai:9 phuong:9 nhan:7 bang:3 long_nao:2
 nguyen_trai_nha,Phố Nguyễn Trãi,572,138,73,3,69,0,1,9.8,7.9,sau:29 bang:21 bang_lang:5 phuong:4 xoai:3 nhan:3
 nguyen_van_to,Nguyễn Văn Tố,377,50,45,0,42,1,2,9.0,6.9,sau:34 bang:4 bang_lang:3 cay_non:2 phuong:1 loc_vung:1
@@ -56,6 +56,6 @@ tran_hung_dao_dong,Đại lộ Trần Hưng Đạo,367,6,95,90,3,0,2,8.5,7.6,muo
 tran_hung_dao_dong_xa,Đại lộ Trần Hưng Đạo (đông),1354,265,249,88,148,1,12,9.3,7.6,muong:77 sau:69 bang_lang:20 xa_cu:17 bang:15 phuong:12
 tran_phu_nha,Phố Trần Phú (Lý Thường Kiệt),511,174,47,0,45,0,2,9.6,7.7,sau:25 bang:8 phuong:4 xa_cu:3 xoai:2 cay_non:2
 truong_my_nha,Phố Trương Mỹ,639,220,89,0,86,0,3,10.3,7.9,sau:36 bang:24 bang_lang:12 xa_cu:6 xoai:3 cay_non:3
-tue_tinh_nha,Phố Tuệ Tĩnh,1401,357,196,115,56,16,9,10.3,8.6,sau:75 bang_lang:18 bang:16 xa_cu:15 bang_lang_hoa:14 phuong:12
+tue_tinh_nha,Phố Tuệ Tĩnh,1401,353,196,115,56,16,9,10.3,8.6,sau:75 bang_lang:18 bang:16 xa_cu:15 bang_lang_hoa:14 phuong:12
 tuy_hoa_nha,Phố Tuy Hòa,345,90,24,0,24,0,0,9.7,8.8,bang:11 sau:3 nhan:2 muong:2 bang_lang:2 xa_cu:2
 xuan_dai,Phố Xuân Đài,209,43,4,0,3,1,0,8.9,7.5,bang:2 sao_den:1 da_si:1

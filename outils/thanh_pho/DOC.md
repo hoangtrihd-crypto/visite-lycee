@@ -607,10 +607,11 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 ### Khu 4 : Nguyễn Lương Bằng, Ngô Quyền (vong24.py)
 
-Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng 15 m, T = nam), NQ (đi về nam, T = đông). 132 nhà trong quy_hoach.json (NLB_, NLN_, NQ_), 32 công trình lớn trong v37/cong_trinh/khu_nguyen_luong_bang.js, ao Ngô Quyền thêm vào kenh_them.json. Xe hơi trước Mazda và nhà nghỉ đặt trong tp/he_that.json (phố nguyen_luong_bang) : phần tử thứ sáu của « mon » là cao độ so với mặt hè (m), nay dùng được cho cả ô tô. Đoán : đoạn d 300 đến 485 theo ảnh 9/2022, mặt sau mọi nhà, vạch sơn, loài cây.
+Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng 15 m, T = nam), NQ (đi về nam, T = đông). 134 nhà trong quy_hoach.json (NLB_, NLN_, NQ_), 32 công trình lớn trong v37/cong_trinh/khu_nguyen_luong_bang.js, ao Ngô Quyền thêm vào kenh_them.json. Xe hơi trước Mazda và nhà nghỉ đặt trong tp/he_that.json (phố nguyen_luong_bang) : phần tử thứ sáu của « mon » là cao độ so với mặt hè (m), nay dùng được cho cả ô tô. Đoán : đoạn d 300 đến 485 theo ảnh 9/2022, mặt sau mọi nhà, vạch sơn, loài cây.
 
 ## Đường sắt và phố Cựu Khê (30/12/2026)
 - `v37/cong_trinh/duong_sat.js` : ray theo OSM từ Ngô Quyền tới x = 31500 (nối `cau_phu_luong.js`), nối ba đường ray của `ga.js` ; chắn tàu, chòi gác Thanh Niên ; bãi cỏ và hàng bụi phía bắc Cựu Khê. Phố này không có nhà mặt phố (bắc là đường sắt, nam là công viên).
 - Bảng `CAT` : khoảng x của mỗi chỗ cắt đường (ray chìm, tấm đan). Đoán : chỗ rẽ hai đầu ga, các chỗ cắt phía tây ga chưa có chắn.
 - Loài `cay_bui` (bụi rậm 1 đến 3 m) thêm trong `cay_ve.js`.
 - Thanh Niên bắc, góc Đoàn Thượng : phòng khám răng (TB_E06) và nhà ống liền sau dựng riêng trong `v37/cong_trinh/nha_khoa.js`, không cần mặt tiền GPT ; đo bằng giao hai tia nhìn. Ảnh chữ mã nhà (`ma_nha.js`) xếp 32 cột để không cao quá 8192.
+- Bệnh viện Quân y 7 (Tuệ Tĩnh d 57 → 240) : `v37/cong_trinh/quan_y_7.js`, mặt bằng đo trên vệ tinh 2026, mặt tiền theo ảnh người xem 2017 → 2022 (cổng cũ ; cổng nay đã thay bằng cổng mái ngói cam). Bỏ TU_ZBVE, ZBAE, ZD2E, ZD3E khỏi bảng nhà. Đoán : số tầng hai nhà phía sau, mặt sau, mặt hông, cửa ; nhà mái xanh phía tây (cạnh TU_YTE) chưa vẽ.
