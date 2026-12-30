@@ -653,3 +653,7 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Vật liệu nhà (`vatLieu`) vẽ cả hai mặt. Tấm mỏng gồm hai mặt lưng áp lưng (hàm `hai`, hộp dày dưới 7 cm) nên tranh nhau. `mat()` trong nha.js tự nhận ra hai mặt liền nhau, ngược hướng, cách dưới 7 cm và ghi cờ vào m2.a (64 hoặc 191) ; vật liệu bỏ mặt sau của chúng. Muốn cờ có tác dụng thì hai mặt phải gọi `mat` ngay sau nhau.
 - `GAN_CAM` = 4 (10 cm) trong game.js : mặt cắt gần, tăng gấp đôi độ sâu ở xa.
 - Đo : lap_lanh.js (tệp dự án, releve/cong_cu_v37/) đổi mặt cắt gần rồi đếm điểm đổi màu, tô hồng chỗ tranh nhau.
+
+## Bóng mềm nướng sẵn (thử, 30/12/2026) : `v37/bong_mem.js`, `outils/thanh_pho/bong_mem/`
+Chỉ bật khi địa chỉ có `?khu=pho&bongmem=1`, và chỉ có một đoạn Trần Hưng Đạo 127 × 107 m (nhà thờ → Quang Trung). Lưới điểm 1 m trong không gian, không gắn với hình từng nhà : sửa nhà thì chỉ nướng lại ô đó.
+Làm lại (đường dẫn trong máy là /tmp/n) : `srv.cjs` → `dump.cjs` (tam giác quanh đoạn phố) → `nuong.py` (Embree, 128 tia, tầm 12 m) → `goi.py` → `goi2.py` (bốn ảnh webp). `chup.cjs` : hình trước / sau.

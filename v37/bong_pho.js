@@ -1,6 +1,8 @@
 // Bóng nắng thật trên phố : mặt trời đứng yên nên bản đồ bóng không phải vẽ lại mỗi khung. Nhà, mái bạt, lan can, cây, cột điện, dây điện đều đổ bóng.
 import * as THREE from 'three';
 import { DEN_PHO } from './den_pho.js';
+import { MEM, UM, MEM_DAU, memGlsl, taiMem } from './bong_mem.js';   // bóng mềm nướng sẵn, chỉ khi có ?bongmem=1
+if (MEM) taiMem().catch(e => console.warn('bóng mềm', e));
 const BAN = 5400;   // nửa cạnh tấm bóng (137 m), đơn vị map
 // Tấm rỗng 1 điểm : khi tắt « bóng » vẫn phải có một ảnh độ sâu thật ở đây, nếu không card đồ họa bỏ không vẽ cả thành phố (lỗi 26/12)
 const RONG = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); RONG.compareFunction = THREE.LessEqualCompare; RONG.needsUpdate = true;
@@ -14,7 +16,8 @@ export function ganBong(m) {   // vật liệu của thành phố : chỗ khuấ
       .replace('#include <opaque_fragment>', `if (uBongK > 0.) { vec3 bn = cross(dFdx(vBongW), dFdy(vBongW)); float vao = smoothstep(1., .72, length(vBong.xy * 2. - 1.)) * step(vBong.z, 1.);
         if (vao > 0.) { float k = dot(normalize(bn), uBongS), nghieng = 1. - clamp(k, 0., 1.); if (k > .02) { float z = vBong.z - uBongP.x * (1. + 5. * nghieng * nghieng), s = 0.; vec2 d = uBongP.yy;
           s += texture(uBong, vec3(vBong.xy, z)) * 2.; s += texture(uBong, vec3(vBong.xy + d * vec2(-.9, -.4), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(.9, .4), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(-.4, .9), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(.4, -.9), z)); s /= 6.;
-          vec3 nen = vec3(.5, .53, .58); outgoingLight *= mix(vec3(1.), mix(nen / (nen + vec3(.8, .7, .53) * k), vec3(1.16, 1.13, 1.06), s), vao * uBongK); } } }\n#include <opaque_fragment>`);  };
+          vec3 nen = vec3(.5, .53, .58); outgoingLight *= mix(vec3(1.), mix(nen / (nen + vec3(.8, .7, .53) * k), vec3(1.16, 1.13, 1.06), s), vao * uBongK); } } }\n#include <opaque_fragment>`);
+    if (MEM) { Object.assign(sh.uniforms, UM); sh.fragmentShader = sh.fragmentShader.replace('uniform highp sampler2DShadow uBong;', MEM_DAU + ' uniform highp sampler2DShadow uBong;').replace('if (uBongK > 0.) {', 'vec3 og = outgoingLight; float mNang = 0.;\nif (uBongK > 0.) {').replace('s /= 6.;', 's /= 6.; mNang = s * vao * uBongK;').replace('#include <opaque_fragment>', memGlsl(m.alphaTest > .29 && m.alphaTest < .36) + '\n#include <opaque_fragment>'); } };
   m.customProgramCacheKey = () => k.call(m) + '_bong'; return m;
 }
 // Tấm bóng đi theo người chơi : chỉ vẽ lại khi đã đi khỏi tâm 25 m hoặc khi ảnh vừa tải xong. Tâm luôn nhảy theo đúng một điểm của tấm bóng nên mép bóng không rung.
