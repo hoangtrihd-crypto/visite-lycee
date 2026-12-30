@@ -553,7 +553,7 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 
 **Đặt theo ảnh tự động (30/12/2026).** Ảnh phố đã chụp → YOLOX nhận ra xe máy, xe đạp, ô tô, ghế, ô che → chiếu xuống mặt đất (máy ảnh cao 2,5 m) → `tp/he_that.json`, thêm ghi chú bằng mắt cho hàng quán, bàn ghế, lá, rác, vết bẩn. Công cụ và ghi chú nằm trong tệp dự án `releve/via_he/`, không đưa ảnh Google vào kho công khai.
 - `tu: 1` : vị trí đo máy, vướng thì dịch tối đa 1,2 m (xe) hoặc 2,2 m (hàng), không được thì bỏ. `da` = vòng đã soi, kiểu 0 mọi thứ theo ảnh, 1 xe và hàng theo ảnh, 2 chỉ xe theo ảnh.
-- Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut.
+- Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut, ghedoi, bango ; ô che `du` có bốn màu (`LOAI_XE.du`, ảnh đổi màu từ một mẫu).
 - Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
 
 ## Giờ buổi tối và đèn cửa hàng (30/12/2026) : `v37/gio_toi.js`, `v37/den_nha.js`, `v37/tp/den_nha.json`
@@ -561,6 +561,12 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Cửa nào sáng : `nha.js` ghi khung tầng trệt vào `b.cuaTret` ; nhà có ảnh GPT chỉ sáng khi tên ảnh có trong `tp/den_nha.json` (khung cửa kính hoặc cửa mở) ; nhà không ảnh thì theo loại cửa (`mo`, `kinh`, `go_kinh`). Mỗi nhà có giờ đóng cửa riêng (`dong`), hàng ăn, cà phê, nhà thuốc muộn hơn. Giờ này là đoán.
 - Ảnh hắt ra hè : kênh thứ hai của ảnh đèn trong `den_pho.js`, tính lại khi đổi giờ. Cửa sáng : một lưới, một lần vẽ.
 - **Thêm ảnh mặt tiền mới** : chạy `soi/tret.py` (ra tờ ảnh có số, theo tờ và tên), xem tờ mới, thêm số cửa mở vào `soi/mo.txt`, chạy `soi/khung.py`. Chú ý số thứ tự đổi khi thêm ảnh ở giữa : khi đó nên giữ các tên cũ trong `den_nha.json` và chỉ thêm tên mới.
+
+**Cửa sổ tầng trên, đèn biển, đèn xe** (anh LE, 2026-12-30)
+- Cửa sổ : khoảng một nửa số ô sáng lúc 20 giờ (`TY_LE` trong `v37/den_nha.js`), tắt dần, sau 23 giờ còn rất ít. Khung ô cửa đọc từ `tp/den_tang.json` (`outils/thanh_pho/soi/tang.py`, chạy lại khi có mặt tiền mới). Mỗi ô sáng là một mảnh của chính tờ ảnh mặt tiền, gộp trong lưới `anh_cua` : không thêm lần vẽ, ban ngày không vẽ.
+- Đèn biển : `denBien` (nha.js) dựng cần, chao đèn trên nóc biển và ghi `den` lên tấm chữ / tấm ảnh ; `ganDen` (den_pho.js) đọc thuộc tính `aB` và soi sáng tấm biển. Tắt sau giờ đóng cửa của nhà.
+- Đèn xe : `v37/xe_den.js` (xe đang chạy), một lưới điểm + một lưới vệt sáng trên đường, chỉ khi `DEN_PHO.dem` > 0.
+- Vật liệu muốn dùng `aB` thì đặt `userData.bien = 1` trước khi gọi `ganDen`.
 
 ## Hồ Bạch Đằng, bán đảo (30/12/2026) : `v37/cong_trinh/ho_bach_dang.js`, `v37/cay_lieu_ho.js`, `v37/tp/ho_bach_dang.json`
 - Làm lại dữ liệu : `python3 cay_ve_tinh.py <ảnh vệ tinh> /tmp/bd/kq.pkl cay.json` (tán cây đọc trên ảnh) rồi `python3 so_do.py <repo>` (đường bờ, bó vỉa, cây, đèn, ghế, bụi → json), trong `outils/thanh_pho/ho_bach_dang/`. Ảnh vệ tinh, ảnh mạng và khung hình video flycam ở hồ sơ dự án (riêng tư), không đưa vào repo.
