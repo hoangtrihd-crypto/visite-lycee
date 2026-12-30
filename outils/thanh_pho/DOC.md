@@ -550,3 +550,8 @@ Nhà riêng 3D, đo bằng giao tia nhiều ảnh Street View : góc A(-39012, -
 - Vết mặt đất : một mesh, một lần vẽ, dựng lại quanh người chơi mỗi 9 m (bán kính 70 m). Tờ hình : `outils/thanh_pho/ve_dat.py`.
 - `xe.js` `lechPhai` : đường có ô tô đỗ thì xe chạy dạt vào giữa.
 - Soi phố mới : kho `Map-ecole/releve/via_he/` (dat.py đổi điểm ảnh Street View ra toạ độ map, qt.txt là bảng đọc ảnh Quang Trung). Phố nào xong : `Map-ecole/THEO_DOI_VIA_HE.md`. Không đưa ảnh Google lên repo.
+
+**Đặt theo ảnh tự động (30/12/2026).** Ảnh phố đã chụp → YOLOX nhận ra xe máy, xe đạp, ô tô, ghế, ô che → chiếu xuống mặt đất (máy ảnh cao 2,5 m) → `tp/he_that.json`, thêm ghi chú bằng mắt cho hàng quán, bàn ghế, lá, rác, vết bẩn. Công cụ và ghi chú nằm trong tệp dự án `releve/via_he/`, không đưa ảnh Google vào kho công khai.
+- `tu: 1` : vị trí đo máy, vướng thì dịch tối đa 1,2 m (xe) hoặc 2,2 m (hàng), không được thì bỏ. `da` = vòng đã soi, kiểu 0 mọi thứ theo ảnh, 1 xe và hàng theo ảnh, 2 chỉ xe theo ảnh.
+- Mẫu thêm : innova, i10, ranger, vf5, santafe, taxi ; mini, thongnhat, mtb, treem, banrau ; du, oxanhvang, ovuong, banxanh, ghetre, ghexep, tukinh, hangiay, bangda, xop, kethoa, ketsat, xemia, tudien, batxanh, chausu, dambut.
+- Buổi tối (`gio_toi.js`) : xe máy, xe đạp cất dần từ 19 giờ, hết từ 21 giờ ; hàng quán dọn từ 22 tới 23 giờ ; ô tô, chậu cây, tủ điện để nguyên (`O_LAI` trong `nha/xe_dung.js`).
