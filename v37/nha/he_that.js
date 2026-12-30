@@ -1,6 +1,7 @@
 // Vỉa hè như phố thật : xe đỗ, hàng quán, rác, nắp cống, vết bẩn. Xem outils/thanh_pho/DOC.md « Vỉa hè như thật ».
 // xepHe()  : chọn chỗ đặt mọi thứ (chỉ tính, không vẽ) : chỗ đã soi ảnh lấy ở tp/he_that.json, chỗ khác theo cách bày thấy trên phố thật.
 // dungVet(): vết trên mặt đất (tp/ve_dat.webp), chỉ dựng quanh người chơi, một lưới một lần vẽ.
+import { thaySap } from './sap_qua.js';
 import * as THREE from 'three';
 import { HE, PHO } from '../via_he.js';
 const T = 39.37;
@@ -76,7 +77,7 @@ export function xepHe({ V, COT, nha, khoi = [], TH }) {
   }
   // ---- rác ở gốc cây, chân cột gần phố có nhà
   for (const [x, y] of [...(V.that || []), ...V.cay]) { const R = gieo(x, y); if (R() > .06) continue; let co = false; for (const e of NG.gan(x, y, 14 * T)) { co = true; break; } if (!co || daSoi(x, y) === 1) continue; let g = null; for (const q of L.gan(x, y, 3 * T)) { const d = Math.hypot((q[0] + q[2]) / 2 - x, (q[1] + q[3]) / 2 - y); if (!g || d < g[1]) g = [q, d]; } if (!g) continue; const [q] = g, l = Math.hypot(q[2] - q[0], q[3] - q[1]), dx = (q[2] - q[0]) / l, dy = (q[3] - q[1]) / l; dat(R() < .1 ? 'xerac' : 'rac', x + dx * 1.15 * T, y + dy * 1.15 * T, -q[4], -q[5], { r: R() }); }
-  return { mon, oto, vet, L, rot };
+  return { mon: thaySap(mon, T), oto, vet, L, rot };
 }
 
 // ---- vết trên mặt đất. Ô trong tờ hình : 0 nắp thu nước, 1 nắp vuông, 2 nắp gang tròn, 3 lá rải, 4 lá thưa, 5 lá dồn dải, 6 hoa phượng, 7 8 dầu, 9 nước, 10 đen, 11 vá, 12 13 rác vụn, 14 cỏ, 15 đất cát sát gờ
