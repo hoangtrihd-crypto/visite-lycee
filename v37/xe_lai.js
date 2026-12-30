@@ -22,7 +22,7 @@ export function viTriMuot(Q, s, i = 0) {
 const W_NGA = 6.5;
 export function nghiengXe(x, dt) {
   if (dt <= 0 || x.nghieng === undefined || x.vNga === undefined) { x.nghieng = x.vNga = x.kLach = 0; if (dt <= 0) return 0; }
-  const v = Math.max(0, x.v), D = Math.max(1.5 * M, v * .4), s = x.s + v * 2 / W_NGA, a = viTriMuot(x.Q, Math.max(x.Q[0].s, s - D), x.i), b = viTriMuot(x.Q, Math.min(x.Q.at(-1).s, s + D), x.i), kd = v > .3 * M ? kep((Math.atan(x.doc) - (x.docCu ?? Math.atan(x.doc))) / (v * dt), -.4 / M, .4 / M) : 0; x.docCu = Math.atan(x.doc);
+  const v = Math.max(0, x.v), D = Math.max(1.5 * M, v * .4), s = x.s + v * 2 / W_NGA - .9 * M, a = viTriMuot(x.Q, Math.max(x.Q[0].s, s - D), x.i), b = viTriMuot(x.Q, Math.min(x.Q.at(-1).s, s + D), x.i), kd = v > .3 * M ? kep((Math.atan(x.doc) - (x.docCu ?? Math.atan(x.doc))) / (v * dt), -.4 / M, .4 / M) : 0; x.docCu = Math.atan(x.doc);
   x.kLach += (kd - x.kLach) * (1 - Math.exp(-6 * dt)); const k = kep(gocGan(b.h - a.h) / (2 * D) + x.kLach, -1 / R_CUA, 1 / R_CUA), muc = x.oto ? 0 : kep(-Math.atan(v * v * k / M / 9.8), -.6, .6);
   for (let n = Math.max(1, Math.ceil(dt / .02)), h = dt / n; n > 0; n--) { x.vNga += (W_NGA * W_NGA * (muc - x.nghieng) - 2 * W_NGA * x.vNga) * h; x.nghieng += x.vNga * h; } return x.nghieng;
 }

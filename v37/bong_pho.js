@@ -43,5 +43,5 @@ export function taoBong({ renderer, nhom, sunDir, bo, camPos, MOBILE }) {   // b
     [rtDung, rtVe] = [rtVe, rtDung]; U.uBong.value = rtDung.depthTexture; U.uBongM.value.makeScale(.5, .5, .5).setPosition(.5, .5, .5).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); U.uBongS.value.copy(L);
   }
   let can = true; document.addEventListener('nha_hinh', () => { can = true; });
-  return { get rt() { return rtDung; }, moi() { ds = null; can = true; }, khung(bat, nhin) { if (bat && nhin) { dat.set(camPos.x, 0, camPos.z); if (ve2 >= 0) veTiep(); else if (can || dat.distanceTo(tam) > 1000) { can = false; batDau(); veTiep(); } } U.uBongK.value = bat && U.uBong.value !== RONG ? 1 - DEN_PHO.dem : 0; } };
+  return { get rt() { return rtDung; }, moi() { ds = null; can = true; ve2 = -1; }, khung(bat, nhin) { if (bat && nhin) { dat.set(camPos.x, 0, camPos.z); if (ve2 >= 0) veTiep(); else if (can || dat.distanceTo(tam) > 1000) { can = false; batDau(); veTiep(); } } U.uBongK.value = bat && U.uBong.value !== RONG ? 1 - DEN_PHO.dem : 0; } };
 }
