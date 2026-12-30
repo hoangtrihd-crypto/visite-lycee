@@ -60,6 +60,7 @@ import * as GA from './cong_trinh/ga.js';   // ga Hải Dương, đường sắt
 import * as HQ2 from './cong_trinh/hong_quang_2.js';   // Hồng Quang : Thành ủy, tòa kem, Vietinbank, bến xe, THCS Trần Phú, KSFinance
 import * as HQ from './cong_trinh/hong_quang.js';   // Hồng Quang : khách sạn Hoa Hồng, hội trường, bảo tàng, số 12
 import * as TNH from './cong_trinh/thong_nhat.js';
+import * as TC from './truoc_cong.js';   // đường đôi trước cổng trường : đèn của dải phân cách
 import * as HBD from './cong_trinh/ho_bach_dang.js';   // hồ Bạch Đằng : bờ kè, lối dạo, bán đảo, công viên, liễu
 import * as QY7 from './cong_trinh/quan_y_7.js';   // bệnh viện Quân y 7, phố Tuệ Tĩnh
 import * as NKH from './cong_trinh/nha_khoa.js';   // phòng khám răng góc Thanh Niên × Đoàn Thượng
@@ -180,7 +181,7 @@ export async function taiThanhPho(tien = () => {}) {
   let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
   const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({})), pDN = Promise.all(['den_nha', 'den_tang'].map(t => fetch(`tp/${t}.json`).then(r => r.json()).catch(() => ({}))));   // pDN : khung cửa sáng buổi tối
   const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
-  await HBD.tai();
+  await HBD.tai(); await TC.tai();
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   CP.boNha(DO); V.that?.push(...CP.CAY, ...VK.CAY, ...CDG.CAY, ...TNT.CAY, ...KTP.CAY, ...KTM.CAY, ...LTG.CAY, ...NLG.CAY, ...HQ3.CAY, ...HQ4.CAY, ...QDL.CAY, ...SVD.CAY, ...KSH.CAY, ...UBQ.CAY, ...CPH.CAY, ...HQC.CAY, ...QHT.CAY, ...CPL.CAY, ...XDO.CAY, ...CTN.CAY, ...TGI.CAY, ...THD.CAY, ...NKH.CAY, ...QY7.CAY, ...DSA.CAY, ...HBD.CAY);
   Q10.boNha(DO); NKH.boNha(DO); QY7.boNha(DO); H83.boNha(DO, V); H8.boNha(DO, V); HS.boNha(DO);   // số 19 : dựng riêng
@@ -258,7 +259,7 @@ export function dungThanhPho({ J, V, COT, DO, HT_ }, { TPh, DOI, world, texSeule
   phang(V.dat, DAT, mDat, 128); phang(V.duong, PHO, mDuong, 12 * MET); dungDoc(V, luoi, mDuong, 12 * MET);   // lấp dải hở ở đầu phố Chu Văn An
   dungVia(V, { vl, phang, luoi, maxAniso, O: J.o, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });
   if (COT) { const them = (m, xa, q, lod) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, lod, c: q.center, r: q.radius }); };   // cột, biển báo, dây điện
-    nhom.add(dungDen([...dungCot(COT, { vl, sang, maxAniso, HE, them }), ...HBD.DEN])); if (COT.S?.co) dungCo(COT.S.co, { vl, sang, HE, them }); }
+    nhom.add(dungDen([...dungCot(COT, { vl, sang, maxAniso, HE, them }), ...HBD.DEN, ...TC.den()])); if (COT.S?.co) dungCo(COT.S.co, { vl, sang, HE, them }); }
   dungUyBan({ V }, { vl, sang, maxAniso, MOBILE, them: (m, xa, q) => { m.matrixAutoUpdate = false; nhom.add(m); o.push({ m, xa, c: q.center, r: q.radius }); } });   // [UY_BAN]
   // hình khối : nhà, kè bờ nước, tường rào, lưng nhà của map ; gộp theo ô, màu tính sẵn theo hướng nắng
   function gom() {

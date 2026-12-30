@@ -13,9 +13,20 @@ def k_(y):      # 0 : theo mép map trường (hay hình OSM ở đầu bắc) ;
   y=np.asarray(y,float); return np.where(y<1000,mem((NAM-y)/1600),np.minimum(mem((y-BAC)/1500),mem((BAC2-y)/1300)))
 _t=np.array(TN['truc'])[::-1]; _L=LineString(TN['truc'])      # tim dải phân cách
 _s=np.array([[ _L.interpolate(m[0]*M).y,m[1]*M,m[2]*M] for m in TN['mat_cat']])[::-1]
-tim=lambda y:np.interp(y,_t[:,1],_t[:,0]); W0,E0=1192.,1536.      # bó vỉa tây, đông của map trường
+tim=tim0=lambda y:np.interp(y,_t[:,1],_t[:,0]); W0,E0,T0=1192.,1885.,1546.      # trước trường : bó vỉa tây giữ của map trường ; đường đôi liên tục (LE 30/12/2026), bó vỉa đông và tim dải phân cách mới (truoc_cong.py)
 def mep(y):      # bó vỉa tây, đông của Thanh Niên theo y
-  y=np.asarray(y,float); k=k_(y); n=y>13000; return (np.where(n,1185,W0)*(1-k)+(tim(y)-np.interp(y,_s[:,0],_s[:,2]))*k, np.where(n,1957,E0)*(1-k)+(tim(y)+np.interp(y,_s[:,0],_s[:,1]))*k)
+  y=np.asarray(y,float); k=k_(y); n=y>13000; return (np.where(n,1185,W0)*(1-k)+(tim0(y)-np.interp(y,_s[:,0],_s[:,2]))*k, np.where(n,1957,E0)*(1-k)+(tim0(y)+np.interp(y,_s[:,0],_s[:,1]))*k)
+def nan_tn(x,y):      # số đo → chỗ vẽ : mặt đường nắn cho khớp bó vỉa mới, ngoài bó vỉa thì đi theo bó vỉa
+  x,y=np.asarray(x,float),np.asarray(y,float); k=np.where(y>13000,1,k_(y)); t=tim0(y); w=t-np.interp(y,_s[:,0],_s[:,2]); e=t+np.interp(y,_s[:,0],_s[:,1]); W,E=mep(y); T=(1-k)*T0+k*t
+  o=np.where(x<w,x+W-w,np.where(x<t,W+(x-w)*(T-W)/(t-w),np.where(x<e,T+(x-t)*(E-T)/(e-t),x+E-e))); return np.where(y>13000,x,o)
+def _nan(L): return [[round(float(nan_tn(p[0],p[1])),1),*p[1:]] for p in L]
+def _day(L): return shapely.get_coordinates(shapely.segmentize(LineString(L),300)).tolist() if len(L)>1 else L      # chia nhỏ để nắn theo đường cong
+TN['truc']=[[round(float(nan_tn(x,y)),1),y] for x,y in _day(TN['truc'])]
+for z in TN['dai_phan_cach']: z['poly']=_nan(_day([*z['poly'],z['poly'][0]]))[:-1]
+for z in TN['vach']: z['pts']=_nan(_day(z['pts']) if z['loai'] in('mep','tim_dut') else z['pts'])
+for z in TN['goc']: z['bo_via']=_nan(z['bo_via']); z['mat_nha']=_nan(z['mat_nha'] or [])
+for z in (*TN['do_vat'],*TN['cay']): z['x']=float(nan_tn(z['x'],z['y']))
+_t2=np.array(TN['truc'])[::-1]; tim=lambda y:np.interp(y,_t2[:,1],_t2[:,0])
 def doc(d):      # mặt cắt của một phố → hai bó vỉa, hai mặt nhà (None : bó vỉa + 2 m)
   L=LineString(d['truc']); m=np.array([[*r[:3],*(r[i] if r[i] is not None else r[i-2]+2 for i in(3,4))] for r in d['mat_cat']],float); o=[[],[],[],[]]
   for s in np.unique(np.r_[np.arange(0,L.length,60),[L.project(Point(p)) for p in d['truc']],L.length]):
@@ -44,9 +55,9 @@ VONG=d_(TNH['dai_phan_cach'][0]); TAM=[d_(z) for z in TNH['dai_phan_cach'][1:3]]
 R_=Polygon([(1473,-17950),(1714,-17950),(1650,-17900),(1560,-17890)])      # mũi đảo giữa Bạch Đằng và Thanh Niên
 P=[d_(z) for z in TN['dai_phan_cach']]
 mui=lambda p,y,len_=90:p.intersection(box(0,-20000,4000,y)).buffer(-20).buffer(20,quad_segs=6)      # mũi tròn mới
-GIAI_N=mui(P[5],-7000); GIAI_B=P[1]
+GIAI_N=P[5]; GIAI_B=P[1]; GIAI_N4=P[4].intersection(box(0,-9000,4000,NAM)); GIAI_B3=P[2].intersection(box(0,BAC,4000,9000))      # hai mảnh sau nối tiếp dải phân cách trước trường
 _y=np.arange(13600,BAC2+91,50.); _k=np.where(_y>BAC2,0,k_(_y)); GIAI_B2=shapely.union_all([P[0].intersection(box(0,13000,4000,13605)),dai(np.c_[1539*(1-_k)+1493*_k,_y],np.c_[1663*(1-_k)+1580*_k,_y])]).buffer(1).buffer(-1)      # phía bắc y = 14050 : đoán, nối về hình OSM
-GIAI=[GIAI_N,GIAI_B,GIAI_B2]; DAO=[VONG,*TAM]
+GIAI=[GIAI_N,GIAI_B,GIAI_B2,GIAI_N4,GIAI_B3]; DAO=[VONG,*TAM]
 DUONG=shapely.union_all([D_CC,D_PSM,D_CVA,D_BAC,D_NAM]).difference(shapely.union_all([*GIAI,*DAO,R_])).difference(TRUONG)
 # ---- vùng vẽ lại (bỏ đường, vỉa hè cũ) : lòng đường và vỉa hè tới mặt nhà ; ở các miệng phố cắt ngang không lấn ra ngoài
 def mieng(a,b,h=500):      # hình chữ nhật phía ngoài miệng phố, đi từ a sang b thì phía ngoài ở bên phải
@@ -75,7 +86,7 @@ CTAM=np.array([2352.,-14837.]); C_OSM=np.array([2375.,-14930.])
 def lan(p,nguoc):      # điểm OSM trên Thanh Niên → giữa làn đo được
   x,y=p
   if not(NAM>y>-13450 or BAC<y<BAC2): return p
-  k=float(k_(y)); w,e=mep(y); t=float(tim(y)); return ((1-k)*x+k*((e+t+M*1.1)/2 if nguoc else (w+t-M*1.1)/2),y)
+  k=float(k_(y)); w,e=mep(y); t=float(tim(y)); return ((e+t+M*1.1)/2 if nguoc else (w+t-M*1.1)/2,y)      # đường đôi liền trước trường
 vong=lambda p:tuple(CTAM+(np.array(p)-C_OSM)/np.hypot(*(np.array(p)-C_OSM))*1090)
 def doan(d,a,b,them=()):      # phần tim đo được giữa hai điểm
   L=LineString(d['truc']); s,t=L.project(Point(a)),L.project(Point(b)); c=[L.interpolate(s).coords[0],*[tuple(p) for p in d['truc'] if min(s,t)+5<L.project(Point(p))<max(s,t)-5][::1 if t>s else -1],L.interpolate(t).coords[0]]; return c
@@ -157,7 +168,7 @@ def rao_cay():      # hàng rào cây thấp hai mép dải phân cách
   return o
 def bui():      # cây bụi cắt tròn [x, y, bán kính m] : cứ 9 m một cụm hai, ba cây
   o=[]
-  for i,(a,b,t) in enumerate(((-13000,-7150,TNS),(9400,12000,TNB),(13500,14700,TNB))):
+  for i,(a,b,t) in enumerate(((-13000,-6500,TNS),(9400,12000,TNB),(13500,14700,TNB))):
     y=a; n=0
     while y<b:
       g=GIAI[i]; x=g.intersection(LineString([(0,y),(4000,y)])).centroid
@@ -187,7 +198,7 @@ def soc(g,huong,buoc,rong):
   return o
 def son(mat,S=S):
   """mat : lòng đường thật sau khi dựng (via.py). Trả về t (trắng), v (vàng)"""
-  T_,Vg=[],[]; m0=mat.difference(TRUONG); trong=m0.buffer(-7); shapely.prepare(trong); SD=[]; chuyen=shapely.union_all([box(0,-6700,3000,NAM),box(0,BAC,3000,9050)]); d_all=[]
+  T_,Vg=[],[]; m0=mat.difference(TRUONG); trong=m0.buffer(-7); shapely.prepare(trong); SD=[]; chuyen=Polygon(); d_all=[]
   for d in S.values():
     for v in d['vach']:
       if v['loai']=='sang_duong': a,b=v['pts'][0],v['pts'][-1]; d_all.append(LineString([a,b]).buffer(v['rong_m']*M/2+50,cap_style='flat'))
