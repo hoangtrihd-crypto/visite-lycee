@@ -195,7 +195,56 @@ def vo(nen,nut,n,cao,kieu):
     for i in range(300): x,y=R.random()*W,R.random()*W; d.line([(x,y),(x+R.normal(0,4),y+R.uniform(8,50))],fill=tuple(int(v*R.uniform(.72,.95)) for v in nen),width=2)
   return im.filter(ImageFilter.GaussianBlur(1.1)).convert('RGBA')
 them('vo',[vo((112,98,84),(48,40,34),2400,46,'nut'),vo((146,136,120),(96,88,76),900,30,'loang'),vo((92,80,68),(38,32,28),2600,70,'nut'),vo((158,140,112),(118,102,80),900,24,'loang'),vo((206,203,192),(150,146,136),500,40,'voi'),vo((138,130,118),(94,86,76),800,16,'vong')],1)
+# ---- TÁN (30/12/2026) : một chùm tán nhìn từ ngoài vào, nhiều cành nhỏ xoè quạt, lá đúng cỡ thật khi tấm rộng 1,3 - 1,6 m ; dùng cho dungTan trong cay_ve.js
+def chumTan(ve,n,ru=0,dep=.62,rong=.47):   # ve(c,x,y,a,f) vẽ một lá hay một lá kép ; vẽ từ sau ra trước, sau tối trước sáng
+  c=Canh(); L=[]; n=int(n*1.2)
+  for i in range(n):
+    t=R.uniform(0,2*math.pi); r=math.sqrt(R.random()); mep=1+.16*math.sin(t*3+1)+.12*math.sin(t*5+n)+.08*math.sin(t*9)
+    x=S*(.5+rong*r*mep*math.cos(t)*.86); y=S*(.5-dep*.72*r*mep*math.sin(t)); L.append((x,y,r))
+  g=(S/2,S-6)
+  for x,y,r in L[::max(1,n//8)]: P=[g,((g[0]+x)/2+R.normal(0,12),(g[1]+y)/2+20),(x,y)]; c.que(P,5,2)
+  for k,(x,y,r) in enumerate(L):
+    u=k/len(L); a=math.degrees(math.atan2(S*.62-y,x-S/2))+R.normal(0,28)
+    if ru: a+=((-90-a+180)%360-180)*R.uniform(ru*.5,ru)
+    f=(.56+.52*u)*(1.08-.22*y/S); ve(c,min(S-30,max(30,x)),min(S-30,max(30,y)),a,f)
+  return c.im
+sg=lambda h,f:tuple(int(min(255,max(0,v*f))) for v in h)
+def veKep(ln,w,doi,rn,m,non,ti=.18,ru=24):
+  def ve(c,x,y,a,f):
+    q=non if R.random()<ti else m; P,_=nhanh(c,x,y,a,S*rn*R.uniform(.8,1.15),5,R.choice([-1,1])*ru,4); c.que(P,2,1,sg(hsv(q[0],q[1]*.8,q[2]),f*.9))
+    for i in range(doi):
+      x1,y1,b=doc(P,min(.99,(i+1)/(doi+.4)))
+      for k in(-1,1): c.la(x1,y1,b+k*R.uniform(45,66),S*ln*R.uniform(.8,1.1),w,sg(mau(*q),f*R.uniform(.86,1.12)),.42,1.4,gan=0)
+    x1,y1,b=doc(P,.99); c.la(x1,y1,b,S*ln,w,sg(mau(*q),f),.42,1.4,gan=0)
+  return ve
+def veLa(ln,w,m,non,ti=.12,bung=.45,nhon=1.3,so=3,gia=0,xoe=38):
+  def ve(c,x,y,a,f):
+    for i in range(so): q=(.03,.72,.6) if gia and R.random()<gia else non if R.random()<ti else m; c.la(x,y,a+(i-(so-1)/2)*xoe+R.normal(0,9),S*ln*R.uniform(.78,1.12),w*R.uniform(.88,1.1),sg(mau(*q),f*R.uniform(.88,1.12)),bung,nhon,R.uniform(-18,18),gan=1)
+  return ve
+def veRang(m,non,ln=.16):
+  def ve(c,x,y,a,f):
+    q=non if R.random()<.25 else m; P,_=nhanh(c,x,y,a,S*ln*R.uniform(.9,1.4),5,R.choice([-1,1])*20,3)
+    for i in range(9):
+      x1,y1,b=doc(P,(i+.6)/9.6); l=S*.045*math.sin(math.pi*(i+1.4)/11)
+      for k in(-1,1): b1=math.radians(b+k*58); c.d.line([(x1,y1),(x1+math.cos(b1)*l,y1-math.sin(b1)*l)],fill=(*sg(mau(*q),f*R.uniform(.85,1.12)),255),width=5)
+  return ve
+def xoay(n,ln,w,m,non,ti,gia=0,bung=.68,nhon=.8):   # hoa thị lá : bàng, hoa sữa
+  def ve(c,x,y,a,f):
+    a0=R.uniform(0,360)
+    for i in range(n): b=a0+i*360/n+R.normal(0,8); e=.6+.4*abs(math.cos(math.radians(b))); q=(.03,.75,.62) if gia and R.random()<gia else non if R.random()<ti else m; c.la(x,y,b,S*ln*e*R.uniform(.85,1.1),w*(1.2-.2*e),sg(mau(*q),f*R.uniform(.85,1.13)),bung,nhon,R.uniform(-12,12))
+  return ve
+them('t_sau',[chumTan(veKep(.05,.4,5,.165,(.30,.68,.42),(.262,.68,.53)),100),chumTan(veKep(.047,.4,5,.165,(.29,.68,.47),(.25,.7,.57),.22),100)])
+them('t_bang',[chumTan(xoay(8,.112,.46,(.285,.68,.46),(.255,.7,.56),.16,.008),46),chumTan(xoay(8,.108,.46,(.275,.7,.5),(.24,.7,.6),.22,.018),48)])
+them('t_xa_cu',[chumTan(veKep(.056,.36,4,.17,(.31,.64,.39),(.28,.66,.48),.12),104),chumTan(veKep(.053,.36,4,.17,(.30,.66,.43),(.265,.68,.53),.2),104)])
+them('t_phuong',[chumTan(veRang((.285,.64,.52),(.255,.66,.62)),125,dep=.5),chumTan(veRang((.27,.66,.56),(.24,.66,.66)),115,dep=.46)])
+them('t_xoai',[chumTan(veLa(.125,.21,(.30,.66,.39),(.265,.66,.5),.14,.42,1.6,4,xoe=32),92,.6)])
+them('t_nhan',[chumTan(veKep(.066,.33,4,.16,(.285,.64,.44),(.245,.66,.57),.18),88)])
+them('t_bang_lang',[chumTan(veLa(.08,.48,(.285,.62,.44),(.25,.64,.55),.15,.45,1.1,3,gia=.008),135)])
+them('t_hoa_sua',[chumTan(xoay(7,.09,.3,(.31,.64,.4),(.285,.64,.5),.2,0,.6,1.1),62)])
+them('t_sao_den',[chumTan(veLa(.06,.44,(.295,.6,.4),(.26,.62,.5),.15,.38,1.6,3),170,.3)])
+them('t_long_nao',[chumTan(veLa(.055,.5,(.272,.64,.49),(.235,.68,.6),.22,.45,1.3,3),180)])
+them('t_da_si',[chumTan(veLa(.07,.5,(.305,.62,.4),(.28,.62,.48),.15,.45,1.2,3),145)])
 print(dem,O_)
 A=np.asarray(TO).copy(); a=A[...,3]>30; ds=cKDTree(np.argwhere(a)); q=np.argwhere(~a); _,j=ds.query(q,workers=-1); p=np.argwhere(a)[j]; A[q[:,0],q[:,1],:3]=A[p[:,0],p[:,1],:3]
 Image.fromarray(A).save(O+'/cay_la2.webp',quality=80,exact=True); json.dump(O_,open(O+'/cay_la2.json','w'),separators=(',',':'))
-b=Image.new('RGBA',TO.size,(205,205,215,255)); b.alpha_composite(TO); b.convert('RGB').save('/tmp/cay_agent/atlas2.jpg',quality=88)
+b=Image.new('RGBA',TO.size,(205,205,215,255)); b.alpha_composite(TO); b.convert('RGB').save('/tmp/atlas2.jpg',quality=88)
