@@ -1,6 +1,6 @@
 // Mã nhà (PN_W70, BD_E016…) cạnh cửa mỗi nhà : cả thành phố một lưới, một tấm ảnh chữ. Bật tắt trong Cài đặt đồ họa (« Hiện mã nhà »), nhớ lựa chọn.
 import * as THREE from 'three';
-const KHOA = 'v37_ma_nha', O = 128, C = 40, COT = 16, MET = 39.37;
+const KHOA = 'v37_ma_nha', O = 128, C = 40, COT = 32, MET = 39.37;
 export function dungMaNha({ nha, nhom, vl, HE, maxAniso }) {
   const o = document.getElementById('hn-ma'); let m = null, bat = true;
   try { bat = localStorage.getItem(KHOA) !== '0'; } catch { }
