@@ -156,7 +156,7 @@ function taoXe(L) {
   g.add(b); g.visible = false; groupe.add(g);
   const bn = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bn.renderOrder = 1; bn.visible = false; groupe.add(bn);
   const bh = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bh.renderOrder = 1; bn.add(bh);
-  const x = { id: idSeq++, L, g, o, banh, zSau, chieuDaiCs: (zTruoc - zSau) * M, lai: 0, kieu: L.kieu, oto: L.kieu === 'oto', rong: w, dai: l, ke: Math.random(),
+  const x = { id: idSeq++, L, g, o, banh, zSau, zS: zSau, zT: zTruoc, lai: 0, than: 0, kThan: 0, tru: null, kieu: L.kieu, oto: L.kieu === 'oto', rong: w, dai: l, ke: Math.random(),
     vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M, v: 0, a: 0, w: 0, tCoi: 0, tChu: 0, pos: v2(0, 0), yaw: 0, nghieng: 0, cho: 0, song: false, bongNang: bn, nang: 0 };
   if (L.dap) { x.mix = new THREE.AnimationMixer(o); x.dap = x.mix.clipAction(L.dap); x.dap.play(); }
   XE.push(x); return x;
@@ -175,7 +175,7 @@ function raiGan(x, xaToiThieu) {   // đặt xe lên một đường gần ngư�
     const [h, s, X, Y] = cho[Math.floor(Math.random() * cho.length)], d = Math.hypot(X - cx, Y - cy), p = v2(X, -Y);
     if (s > h.len - (h.ve || h.tat ? 34 : 6) * M || h.veRa && s < 34 * M || h.camVong && s < 25 * M || h.hep && x.oto || d < xaToiThieu || d > GAN_MAX || !trong(p, 10 * M)) continue;
     moDuong(MG, x, h, Math.max(0, s - 3 * M)); if (!x.Q.length || x.Q.at(-1).s < 6 * M) continue;
-    khoiHanh(x, 3 * M); x.vao = null; x.w = x.lai = 0; for (const b of x.banh) b.px = null;
+    khoiHanh(x, 3 * M); x.vao = null; x.w = x.goc = 0; for (const b of x.banh) b.px = null;
     x.v = x.vmax * .5; x.song = true; x.g.visible = true; dat(x, 0); return true;
   }
   return false;
@@ -185,27 +185,21 @@ function raiNgauNhien(x) { if (!raiGan(x, 0)) x.cho = 1; }
 const _cd = new THREE.Vector3();
 function xaNguoiXem(x) { G.camera.getWorldPosition(_cd); return Math.hypot(x.pos.x - _cd.x, x.pos.y - _cd.z); }
 function dat(x, dt) {
-  // như xe thật : bánh sau đi đúng theo đường, thân xe hướng theo bánh sau, bánh trước lái (ô tô)
-  const p = viTri(x.Q, Math.max(x.Q[0].s, x.s + x.zSau * M), x.i), ne = x.ne + x.doc * x.zSau * M, ox = p.x - Math.sin(p.h) * ne, oz = -(p.y + Math.cos(p.h) * ne);
-  const yaw = p.h + Math.atan(x.doc) + Math.PI / 2; x.pos.set(x.x, -x.y);
-  let dy = yaw - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  x.yaw += dy;
-  // xe hai bánh nghiêng vào khúc cua (anh LE) : a = v² / R = v · ω (ω = tốc độ quay hướng, R = v / ω), tan(góc) = a / g
-  const w = dt > 0 ? dy / dt : 0;
-  x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 8, dt) : 0;
+  // như xe thật : bánh sau lăn đúng theo hướng thân, bánh trước xoay theo tay lái (tính trong datViTri của xe_lai.js), nên không bánh nào trượt ngang
+  const c = Math.cos(x.than), n = Math.sin(x.than), ox = x.tru[0] - c * x.zS * M, oz = -(x.tru[1] - n * x.zS * M);
+  x.pos.set(x.x, -x.y); x.yaw = x.than + Math.PI / 2;
+  // xe hai bánh nghiêng vào khúc cua (công thức anh LE) : a = v² / R, tan(góc) = a / g ; 1 / R = độ cong thật của đường bánh sau
+  const w = x.v * x.kThan; x.w = dt > 0 ? THREE.MathUtils.damp(x.w, w, 22, dt) : 0;
   const muc = x.L.kieu === 'oto' ? 0 : THREE.MathUtils.clamp(Math.atan(-(x.v / M) * x.w / 9.8), -0.6, 0.6);
-  x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 4, dt) : muc;
+  x.nghieng = dt > 0 ? THREE.MathUtils.damp(x.nghieng, muc, 13, dt) : muc;
   const sy = Math.sin(x.yaw), cy = Math.cos(x.yaw);
   x.g.position.set(ox, Y_DUONG, oz);
   x.g.rotation.y = x.yaw;
-  if (x.L.kieu === 'oto') {
-    const laiMuon = Math.abs(x.v) < .3 * M ? x.lai : Math.atan(x.chieuDaiCs * x.w / x.v);
-    x.lai = dt > 0 ? THREE.MathUtils.damp(x.lai, THREE.MathUtils.clamp(laiMuon, -0.6, 0.6), 10, dt) : 0;
-  }
+  x.goc = dt > 0 ? THREE.MathUtils.damp(x.goc || 0, x.lai, 22, dt) : 0;
   // mỗi bánh quay đúng bằng quãng đường nó lăn trên mặt đất (theo hướng của chính bánh đó) ÷ bán kính
   for (const b of x.banh) {
     const bx = ox + (cy * b.lx + sy * b.lz) * M, bz = oz + (-sy * b.lx + cy * b.lz) * M;
-    const lai = b.truoc ? x.lai : 0;
+    const lai = b.truoc ? x.goc : 0;
     if (b.px !== null && dt > 0) {
       const dx = bx - b.px, dz = bz - b.pz;
       if (dx * dx + dz * dz < (3 * M) ** 2) b.ang += (dx * Math.sin(x.yaw + lai) + dz * Math.cos(x.yaw + lai)) / (b.r * M);
