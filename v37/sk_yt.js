@@ -19,7 +19,7 @@ const napApi = () => api ||= (async () => {
 // Trình phát nhúng chính thức suno.com/embed/{mã}?autoplay=1 nằm đúng chỗ của trình phát YouTube. Suno không cho trang ngoài điều khiển, không báo giờ, không báo hết bài :
 // dừng = mở lại không tự phát, phát lại = từ đầu ; bài nào ghi sẵn « dai » (giây) thì biết lúc hết để lặp lại / sang bài sau.
 // Link rút gọn suno.com/s/… trình duyệt không đọc ra được mã bài (Suno không cho), trừ những link ghi sẵn ở NGAN.
-const SUNO = { 'd129df95-bc5b-4588-afb8-c39f0223f367': { ten: 'NTHS6', dai: 273.4 } }, NGAN = { wjwcVBDcZbWzgRoT: 'd129df95-bc5b-4588-afb8-c39f0223f367' };
+const SUNO = { 'd129df95-bc5b-4588-afb8-c39f0223f367': { ten: 'NTHS6', dai: 273.4 }, 'b2cc0bf7-c7fc-4feb-b71e-05e03ffe6001': { ten: 'A toi mo - thay to', dai: 245.5 } }, NGAN = { wjwcVBDcZbWzgRoT: 'd129df95-bc5b-4588-afb8-c39f0223f367' };
 export const tenSuno = l => { const s = docSuno(l); return s ? SUNO[s.id]?.ten || 'Bài hát Suno' : null; };
 export function docSuno(u) {   // { id, l } : l = link gọn ; { ngan: true } : link rút gọn lạ
   let L; try { L = new URL(String(u).trim()); } catch { return null; } if (!/^(www\.)?suno\.(com|ai)$/.test(L.hostname)) return null;
