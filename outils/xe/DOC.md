@@ -30,3 +30,9 @@ Chỗ dữ liệu còn chật (Hammer) : gờ vẽ ngang miệng Nguyễn Thiệ
 - Kiểm tra độ mượt : `node outils/xe/thu_nghieng.mjs 60 8` (« lắc » = nghiêng, thẳng, lại nghiêng cùng phía ; « rung » bản mượt khoảng 25).
 - Kiểm tra : `node outils/xe/thu_cua.mjs 40 10` (bán kính nhỏ nhất, độ trượt ngang từng bánh).
 - Hai ngã rẽ sát nhau (Cựu Khê – Thanh Niên – Đoàn Kết) : `noiDai` nối thẳng một đường cong ; khúc thừa vài mét nối vào chính nó trong dữ liệu đường thì bỏ (`keTiep`) ; `chonRe` không cho quay đầu qua các khúc nối ngắn, xét mọi đoạn vừa đi trong 45 m. Kiểm tra : `node outils/xe/thu_vong.mjs [x y mét]` (phải ra 0 vòng tự cắt ; « quay đầu » còn lại là phố cong thành vòng trong dữ liệu).
+
+## Quỹ đạo trơn, nút giao không lách (anh LE, 31/12/2026)
+- Ở nút giao và trong bùng binh (`oNut`, từ 12 m trước chỗ rẽ) : xe không lách, chỉ giảm tốc đi theo quỹ đạo đã định, xe sau nhường xe trước. Đang đi trên phố gặp chướng ngại vật thì vẫn tránh như cũ. Có người đứng chắn ngay nút giao quá 3 giây thì xe mới vòng qua.
+- Quỹ đạo có đạo hàm bậc hai liên tục : đường xe là B-spline bậc ba qua các điểm cách đều (`chiaDeu`, `viTriMuot`) ; độ lệch khi lách là đa thức bậc năm (`datLach`, `theoLach`) nối đúng độ lệch, độ dốc, độ cong đang có.
+- Đẩy đường khỏi mép hè xong phải làm trơn lại (`em`), lượt nào làm đường gấp khúc thì bỏ.
+- Kiểm tra : `node outils/xe/thu_muot.mjs 40` : chia đôi bước lấy mẫu thì độ nhảy của độ cong phải giảm một nửa.
