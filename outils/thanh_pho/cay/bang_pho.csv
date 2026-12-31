@@ -37,7 +37,7 @@ nguyen_du,Phố Nguyễn Du,201,43,19,0,17,2,0,8.5,6.9,nhan:4 bang:3 da_si:3 sau
 nguyen_luong_bang_bac_nha,Đại lộ Nguyễn Lương Bằng (bắc),650,62,90,0,34,0,56,4.5,3.0,cay_non:56 phuong:9 xa_cu:8 sau:4 xoai:3 long_nao:3
 nguyen_luong_bang_nam_nha,Đại lộ Nguyễn Lương Bằng (nam),669,24,77,0,19,0,58,4.5,2.7,cay_non:58 xa_cu:7 sau:4 bang_lang:2 phuong:2 xoai:1
 nguyen_thien_thuat_nha,Phố Nguyễn Thiện Thuật,348,44,50,2,47,0,1,10.1,8.1,sau:16 xoai:9 phuong:9 nhan:7 bang:3 long_nao:2
-nguyen_trai_nha,Phố Nguyễn Trãi,572,138,73,3,69,0,1,9.8,7.9,sau:29 bang:21 bang_lang:5 phuong:4 xoai:3 nhan:3
+nguyen_trai_nha,Phố Nguyễn Trãi,572,140,73,3,69,0,1,9.8,7.9,sau:29 bang:21 bang_lang:5 phuong:4 xoai:3 nhan:3
 nguyen_van_to,Nguyễn Văn Tố,377,50,45,0,42,1,2,9.0,6.9,sau:34 bang:4 bang_lang:3 cay_non:2 phuong:1 loc_vung:1
 pham_hong_thai,Phạm Hồng Thái,484,146,71,1,34,32,4,9.1,8.0,sau:43 bang:20 cay_non:4 da_si:1 nhan:1 xoai:1
 pham_ngu_lao,Phố Phạm Ngũ Lão,642,222,96,27,67,0,2,7.7,6.3,sau:50 muong:9 bang:7 bang_lang:6 long_nao:5 sao_den:4
@@ -48,7 +48,7 @@ quang_trung_bac_nha,Phố Quang Trung,707,197,111,55,39,0,17,10.0,7.7,sau:41 ban
 quang_truong,Quảng trường Độc Lập,45,8,4,0,0,4,0,9.4,7.6,sau:4
 tam_giang_nha,"Phố Tam Giang, Nguyễn Hữu Cầu",884,264,147,0,136,6,5,10.3,8.3,sau:56 bang:29 phuong:12 xa_cu:9 nhan:7 long_nao:7
 thanh_nien,Đường Thanh Niên,597,5,63,52,3,0,8,7.3,6.5,long_nao:9 bang_lang_hoa:9 sau:9 bang:9 cay_non:7 nhan:4
-thanh_nien_bac,Đường Thanh Niên,704,35,155,102,40,3,10,6.9,6.4,long_nao:34 sau:24 bang_lang_hoa:16 bang:15 xoai:12 nhan:11
+thanh_nien_bac,Đường Thanh Niên,704,34,155,102,40,3,10,6.9,6.4,long_nao:34 sau:24 bang_lang_hoa:16 bang:15 xoai:12 nhan:11
 thong_nhat_nha,Đường Thống Nhất,670,118,80,36,12,29,3,9.0,7.1,sau:17 da_si:13 bang:12 xa_cu:11 bang_lang:8 nhan:6
 tran_binh_trong_nha,Phố Trần Bình Trọng,132,23,10,0,10,0,0,9.6,8.2,sau:6 bang:2 long_nao:1 hoa_sua:1
 tran_hung_dao,Trần Hưng Đạo,564,141,125,70,26,3,26,10.0,8.0,sau:65 hoang_nam:15 bang:11 phuong:7 cay_non:6 xa_cu:5
@@ -56,6 +56,6 @@ tran_hung_dao_dong,Đại lộ Trần Hưng Đạo,367,6,95,90,3,0,2,8.5,7.6,muo
 tran_hung_dao_dong_xa,Đại lộ Trần Hưng Đạo (đông),1354,265,249,88,148,1,12,9.3,7.6,muong:77 sau:69 bang_lang:20 xa_cu:17 bang:15 phuong:12
 tran_phu_nha,Phố Trần Phú (Lý Thường Kiệt),511,174,47,0,45,0,2,9.6,7.7,sau:25 bang:8 phuong:4 xa_cu:3 xoai:2 cay_non:2
 truong_my_nha,Phố Trương Mỹ,639,220,89,0,86,0,3,10.3,7.9,sau:36 bang:24 bang_lang:12 xa_cu:6 xoai:3 cay_non:3
-tue_tinh_nha,Phố Tuệ Tĩnh,1401,353,196,115,56,16,9,10.3,8.6,sau:75 bang_lang:18 bang:16 xa_cu:15 bang_lang_hoa:14 phuong:12
+tue_tinh_nha,Phố Tuệ Tĩnh,1401,354,196,115,56,16,9,10.3,8.6,sau:75 bang_lang:18 bang:16 xa_cu:15 bang_lang_hoa:14 phuong:12
 tuy_hoa_nha,Phố Tuy Hòa,345,90,24,0,24,0,0,9.7,8.8,bang:11 sau:3 nhan:2 muong:2 bang_lang:2 xa_cu:2
 xuan_dai,Phố Xuân Đài,209,43,4,0,3,1,0,8.9,7.5,bang:2 sao_den:1 da_si:1
