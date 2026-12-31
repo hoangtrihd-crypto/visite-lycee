@@ -30,7 +30,7 @@ export function taoKhoi({ scene, H2T, nhe = false }) {
   return {
     m,
     // một quả pháo vừa nổ : để lại mấy cụm khói
-    no(q) { if (!m.visible && !this.phao) return; if (!this.phao || q.ten === 'phun') return; const n = q.R > 1500 && !nhe ? 3 : 2; for (let j = 0; j < n; j++) { const h = hat(oX * 3.7 + tg), e = hat(oX * 9.1 + tg + 2); xa[oX] = { x: q.x + (h - .5) * q.R * .5, y: q.y + (j - (n - 1) / 2) * q.R * .55, z: q.z + (e - .5) * q.R * .5, R: q.R * (.95 + .5 * h), t: 0, song: 11 + 6 * e, c: new THREE.Color().setHSL(...q.a), h }; oX = (oX + 1) % nX; } },
+    no(q) { if (!m.visible && !this.phao) return; if (!this.phao || /^(phun|nam|hoaSen|buom|matCuoi)$/.test(q.ten)) return; const n = q.R > 1500 && !nhe ? 3 : 2; for (let j = 0; j < n; j++) { const h = hat(oX * 3.7 + tg), e = hat(oX * 9.1 + tg + 2); xa[oX] = { x: q.x + (h - .5) * q.R * .5, y: q.y + (j - (n - 1) / 2) * q.R * .55, z: q.z + (e - .5) * q.R * .5, R: q.R * (.95 + .5 * h), t: 0, song: 11 + 6 * e, c: new THREE.Color().setHSL(...q.a), h }; oX = (oX + 1) % nX; } },
     phao: false,
     mong: 1,   // độ đậm của khói pháo hoa : mỏng hẳn khi màn hình ở xa trên trời, để nhìn rõ video (anh LE)
     // muc : 'tat' | 'san' | 'cot' | 'ca' ; loe : ánh pháo đang nổ ; k : độ tối của trời

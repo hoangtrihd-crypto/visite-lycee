@@ -8,7 +8,7 @@
 <meta property="og:description" content="Mở là vào thẳng đêm ca nhạc 3D ở sân trường, nghe Happy New Year của ABBA. Dán link bài khác để nghe cũng được.">
 <!-- Trang riêng (anh LE) : mô hình con, chỉ có sân trường đêm ca nhạc. TỆP NÀY DO outils/ca_nhac_rieng/xay.mjs VIẾT, đừng sửa tay. -->
 <base href="../v37/">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/truong.gz"><link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/sang.jpg"><link rel="modulepreload" href="../happy-new-year/trang.js?1545256-5phtb2">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/truong.gz"><link rel="preload" as="fetch" crossorigin="anonymous" href="../happy-new-year/du_lieu/sang.jpg"><link rel="modulepreload" href="../happy-new-year/trang.js?1800640-s4t03m">
 <link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
 <script>
 { // không ghi bài nào trong link thì mở ABBA « Happy New Year » (kênh AbbaVEVO), tự lặp lại
@@ -124,7 +124,7 @@ textarea{min-height:90px;resize:vertical}
 .lien{color:var(--yel)}
 small.note{opacity:.7;font-weight:400}
 #touch{display:flex}}
-#fxp{position:fixed;right:16px;bottom:84px;z-index:7;width:min(360px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid var(--yel);border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
+#fxp{position:fixed;left:16px;bottom:84px;z-index:7;width:min(360px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid var(--yel);border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
 #fxp h3{margin:0 0 8px;font-size:18px}
 #dcp{position:fixed;right:16px;bottom:84px;z-index:7;width:min(360px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid var(--yel);border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
 #dcp h3{margin:0 0 8px;font-size:18px}#dcp h4{margin:12px 0 6px;font-size:15px;color:var(--yel)}
@@ -136,6 +136,7 @@ small.note{opacity:.7;font-weight:400}
 #dcp .ng-etat{margin:4px 0 10px;font-size:13px;color:#cde;min-height:1.3em}#dcp .ng-note{font-size:12px;opacity:.8;margin:4px 0 8px}
 #speed{width:100%}
 
+#cd-gioL[hidden]{display:none!important}
 #fxp label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:8px;font-size:14px;font-weight:600}
 #fxp input{grid-column:1/3;width:100%;accent-color:var(--yel);height:28px}
 #fxp output{color:var(--yel);grid-row:1;grid-column:2}
@@ -291,7 +292,8 @@ body.cb #muBansBtn{display:none!important}body.ct #muBansBtn{top:auto;bottom:44p
 #muAvert.on{display:block}
 #muAvert button{margin:10px 6px 0;border:0;border-radius:10px;padding:8px 18px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:0}
 #muAvertOui{background:#2f9d62;color:#fff}#muAvertNon{background:#4a5568;color:#fff}
-#ctBans,#ctDung{display:none}body.ctLigne #ctBans,body.ctLigne #ctDung{display:inline-block}
+#ctBans{display:none}body.ctLigne #ctBans{display:inline-block}
+#ctProche button{pointer-events:auto;margin-left:10px;border:0;border-radius:10px;padding:4px 10px;font:600 13px system-ui,sans-serif;background:#7a2a1e;color:#fff;cursor:pointer;min-height:0}
 
 /* v23 : 🎤 giọng nói */
 #gnp{position:fixed;right:16px;bottom:84px;z-index:7;width:min(400px,calc(100% - 32px));background:rgba(20,16,14,.94);border-top:4px solid #7fd6a0;border-radius:10px;padding:14px 16px;display:none;max-height:calc(100vh - 100px);overflow:auto}
@@ -658,7 +660,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
 <div id="muAvert"><div id="muAvertTxt"></div><button id="muAvertOui" type="button">Quay lại bàn</button><button id="muAvertNon" type="button">Để bàn bị dọn</button></div>
 <button id="muXin" type="button">⚽ Xin vào đá cầu cùng <b>(J)</b></button>
 <div id="muInv"><div id="muInvTxt"></div><button id="muOui" type="button">Nhận lời (Y)</button><button id="muNon" type="button">Để sau (N)</button><small>Nhận lời: bàn cờ hiện ra giữa hai người</small></div>
-<div id="ctProche">♟ Bấm <b>C</b> (hoặc nút ♟ Đánh cờ ở đây) để ngồi vào bàn cờ</div>
+<div id="ctProche">♟ Bấm <b>C</b> (hoặc nút ♟ Đánh cờ ở đây) để ngồi vào bàn cờ <button id="ctDonPres" type="button" title="Dọn bàn cờ này đi (bấm hai lần)">🗑 Dọn bàn</button></div>
 <div id="ct">
   <div id="ctHud"><div class="pill do" id="ctTour"><i></i><span>Đỏ đi</span></div><div class="pill" id="ctPense">Máy đang nghĩ…</div></div>
   <div id="ctBtns">
@@ -693,6 +695,7 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
     <button class="go" id="ctGo">Chơi</button>
     <button class="go" id="ctNouveau" style="background:#3a5f9a">Ván mới</button>
     <button class="go" id="ctLever2" style="background:#3a475c">Đứng dậy, đi dạo</button>
+    <button class="go" id="ctDon" style="background:#7a2a1e">🗑 Dọn bàn này</button>
   </div></div>
 </div>
 <!-- v24 : menu tối giản -->
@@ -738,21 +741,32 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <label for="fx-contrast"><span>Độ tương phản</span><input id="fx-contrast" type="range" min="0.5" max="1.6" step="0.05" value="1"><output id="fxv-contrast">100 %</output></label>
   <label for="fx-fov"><span>Góc nhìn (dùng chung cho tham quan và đá cầu; kính có góc nhìn riêng)</span><input id="fx-fov" type="range" min="40" max="100" step="1" value="75"><output id="fxv-fov">75°</output></label>
   <label for="fx-sat"><span>Độ bão hòa màu</span><input id="fx-sat" type="range" min="0" max="2" step="0.05" value="1"><output id="fxv-sat">100 %</output></label>
+  <label for="cd-buoi" class="hn-l"><span>Buổi</span><select id="cd-buoi"><option value="ngay">Ban ngày</option><option value="toi">Buổi tối, đèn đường sáng</option></select></label>
+  <label for="cd-gio" id="cd-gioL" hidden><span>Giờ buổi tối (càng khuya, cửa hàng và xe máy ngoài hè càng ít)</span><input id="cd-gio" type="range" min="18" max="23.5" step="0.25" value="19.5"><output id="cd-giov">19:30</output></label>
   <label for="cd-troi" class="hn-l"><span>Bầu trời</span><select id="cd-troi"><option value="trang">Trời xanh, mây trắng</option><option value="nhieu">Nhiều mây, nắng dịu</option><option value="goc">Ảnh gốc ở hồ Bạch Đằng</option></select></label>
   <h3 style="margin-top:14px">Hiệu năng (cho máy yếu)</h3>
   <label for="hn-res"><span>Độ phân giải (thấp hơn = nhanh hơn, hơi mờ)</span><input id="hn-res" type="range" min="0.4" max="1" step="0.05" value="1"><output id="hn-resv">100 %</output></label>
   <label for="hn-xa"><span>Tầm nhìn xa</span><input id="hn-xa" type="range" min="3000" max="12000" step="250" value="12000"><output id="hn-xav">305 m</output></label>
-  <label for="hn-lod"><span>Vẽ mô hình đầy đủ (cây, đồ vật) trong vòng</span><input id="hn-lod" type="range" min="10" max="150" step="5" value="50"><output id="hn-lodv">50 m</output></label>
+  <label for="hn-lod"><span>Vẽ mô hình đầy đủ (cây, cả cây thành phố, cột điện, đồ vật) trong vòng</span><input id="hn-lod" type="range" min="10" max="150" step="5" value="50"><output id="hn-lodv">50 m</output></label>
   <label for="hn-refl" class="hn-l"><span>Phản chiếu mặt hồ</span><select id="hn-refl"><option value="dep">Đẹp</option><option value="nhe">Nhẹ</option><option value="tat">Tắt</option></select></label>
   <label class="hn-c"><input id="hn-herbe" type="checkbox"> Cỏ, hoa, bụi nhỏ</label>
-  <label class="hn-c"><input id="hn-cay" type="checkbox"> Cây cối (bỏ dấu = không vẽ cây nào, để đo)</label>
+  <label class="hn-c"><input id="hn-cay" type="checkbox"> Cây cối, cả cây thành phố (bỏ dấu = không vẽ cây nào, để đo)</label>
   <label class="hn-c"><input id="hn-bong" type="checkbox"> Bóng nhân vật (đi dạo, đá cầu, đánh cờ, đánh bài)</label>
   <label class="hn-c"><input id="hn-nan" type="checkbox"> Nan hoa cửa bằng sắt 3D khi đứng gần (bỏ dấu = vẽ nhẹ, nan hoa là ảnh trong suốt)</label>
   <label class="hn-c"><input id="hn-anh" type="checkbox"> Cửa ở xa là ảnh phẳng (đỡ phải vẽ)</label>
   <label for="hn-xacua"><span>Cửa thành ảnh từ khoảng cách</span><input id="hn-xacua" type="range" min="20" max="150" step="5" value="50"><output id="hn-xacuav">50 m</output></label>
   <label class="hn-c"><input id="hn-kinh" type="checkbox"> Kính cửa phản chiếu sân trường</label>
+  <label for="hn-nhaXa"><span>Thành phố : nhà vẽ đầy đủ trong vòng (xa hơn là khối đơn giản)</span><input id="hn-nhaXa" type="range" min="30" max="400" step="10" value="120"><output id="hn-nhaXav">120 m</output></label>
+  <label class="hn-c"><input id="hn-che" type="checkbox"> Thành phố : bỏ vẽ khối bị nhà che khuất (card đồ họa tự đo)</label>
+  <label class="hn-c"><input id="hn-matNet" type="checkbox"> Thành phố : tải ảnh mặt tiền nét (4096) khi lại gần ; bỏ dấu = chỉ dùng bản nhỏ 512</label>
+  <label class="hn-c"><input id="hn-mat2k" type="checkbox"> Thành phố : ảnh mặt tiền nét chỉ dùng 2048 (nhẹ gấp 4 lần 4096, nạp nhanh hơn)</label>
+  <label class="hn-c"><input id="hn-lc1" type="checkbox"> Thành phố : lan can ảnh chỉ vẽ một tấm (đổi xong tải lại trang)</label>
+  <label class="hn-c"><input id="hn-dayAnh" type="checkbox"> Thành phố : dây rối quấn cột điện vẽ bằng hai ảnh vuông góc (đổi xong tải lại trang)</label>
+  <label class="hn-c"><input id="hn-cotXa" type="checkbox"> Thành phố : cột điện ở xa vẽ giản lược (bỏ dấu = vẽ đầy đủ mọi nơi, để so sánh)</label>
+  <label class="hn-c"><input id="hn-nha1" type="checkbox"> Thành phố : khối nhà kín chỉ vẽ mặt ngoài (thử ; trên máy thử không nhanh hơn vì phải vẽ thêm lần)</label>
   <label class="hn-c"><input id="hn-vis" type="checkbox"> Bỏ vẽ vật bị tường che (tính trước)</label>
   <label class="hn-c"><input id="hn-ma" type="checkbox"> Hiện mã nhà (nhãn vàng cạnh cửa, khu thành phố)</label>
+  <label class="hn-c"><input id="hn-so" type="checkbox"> Hiện số nhà (biển xanh trước cửa, khu thành phố)</label>
   <label class="hn-c"><input id="xe-on" type="checkbox" checked> Xe cộ chạy trên đường</label>
   <label for="xe-so"><span>Số xe trên các đường</span><input id="xe-so" type="range" min="0" max="60" step="1" value="20"><output id="xe-sov">20</output></label>
   <p style="margin:4px 0 8px;font-size:12px;opacity:.8">Phím I hoặc F3 : hiện / ẩn bảng thông số FPS.</p>
@@ -1098,6 +1112,6 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
   <button class="go" id="dcQuitter" style="background:#3a475c">Quay lại tham quan</button>
 </div></div>
 </div>
-<script type="module" src="../happy-new-year/trang.js?1545256-5phtb2"></script>
+<script type="module" src="../happy-new-year/trang.js?1800640-s4t03m"></script>
 </body>
 </html>

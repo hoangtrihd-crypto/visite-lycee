@@ -24,9 +24,19 @@ export const MAU = {
   phun: { id: 9, R: 3300, song: 2.7, roi: 1760, can: .9, duoi: .28, sang: .85 },           // phun từ mặt nước lên, hình quạt
   sao: { id: 10, R: 1800, song: 2.6, roi: 272, can: 2.6, duoi: 0.16, sang: 1.25 },          // ngôi sao năm cánh
   nhapNhay: { id: 11, R: 2050, song: 4.2, roi: 368, can: 1.8, duoi: 0.12, sang: 1.3, nhay: 1 },   // đốm trắng chớp tắt
-  xoan: { id: 12, R: 2100, song: 2.9, roi: 304, can: 2.0, duoi: 0.3, sang: 1 },             // xoắn ốc
+  xoan: { id: 12, R: 2100, song: 2.9, roi: 304, can: 2.0, duoi: 0.3, sang: 1 },                      // xoắn ốc
+  // dàn thứ hai, góc trời bên phải tháp gạch (anh LE)
+  vuongMien: { R: 2500, song: 5.6, roi: 520, can: 1.35, duoi: 1.1, sang: .6, nhay: .85 },   // vương miện : quả cầu vàng thật to, rủ xuống, đuôi lấp lánh
+  noTang: { R: 2000, song: 3.4, roi: 300, can: 2.2, duoi: .22, sang: 1.05 },                 // nổ hai tầng : mỗi chùm nổ thêm lần nữa
+  nhen: { R: 2500, song: 2.4, roi: 190, can: 2.4, duoi: .3, sang: 1.15 },                    // mạng nhện : tia dài thẳng tắp
+  haiNua: { R: 1900, song: 2.7, roi: 300, can: 2.5, duoi: .24, sang: 1.05 },                 // nửa màu này nửa màu kia
+  thac: { R: 2000, song: 5, roi: 620, can: 1.5, duoi: .7, sang: .95, nhay: .5 },          // thác lửa
+  hoaSen: { R: 1800, song: 3.2, roi: 170, can: 2.7, duoi: .14, sang: 1.2 },                  // hình : hoa sen, con bướm, mặt cười, năm mới
+  buom: { R: 1800, song: 3.1, roi: 170, can: 2.7, duoi: .13, sang: 1.2 },
+  matCuoi: { R: 1500, song: 3.2, roi: 160, can: 2.8, duoi: .12, sang: 1.25 },
+  nam: { R: 2300, song: 5, roi: 90, can: 3, duoi: .07, sang: 1.35 },
 };
-const TEN = Object.keys(MAU), QUA = TEN.filter(t => t !== 'phun');
+const TEN = Object.keys(MAU), QUA = TEN.slice(0, 13).filter(t => t !== 'phun'), HINH = /^(hoaSen|buom|matCuoi|nam)$/, SOI = { dua: 9, nhen: 34 };   // HINH : hình phẳng, quay mặt về sân ; SOI : số tia, mỗi tia nhiều đoạn nối nhau
 const SAC = [[.0, .9, .55], [.04, 1, .55], [.09, 1, .55], [.13, 1, .6], [.33, .95, .5], [.45, 1, .55], [.53, 1, .6], [.6, 1, .62], [.75, 1, .65], [.83, 1, .62], [.92, 1, .62]], VANG = [.105, 1, .6], TRANG = [.6, .25, .92];
 const HO = { x: [5600, 7400], y: [-2600, 4000], z: -23 };
 
@@ -50,12 +60,47 @@ export function manPhao(i) {
   else if (kieu === 7) { for (let k = 0; k < 3; k++) them(k * 1.6, 'vong', ym + (k - 1) * 2000, 5700 + (k % 2) * 1000, { R: 1.25 }); them(5, 'haiLop', ym, 7100, { R: 1.4 }); }
   else if (kieu === 8) { them(.3, 'sao', ym - 1500, 6000, { x: 5200, m: [VANG, SAC[0]] }); them(.9, 'sao', ym + 1500, 6000, { x: 5200, m: [VANG, SAC[0]] }); them(2.4, 'sao', ym, 7200, { x: 5200, R: 1.3, m: [SAC[0], VANG] }); for (let k = 0; k < 3; k++) them(4.2 + k * .25, 'chuThap', ym + (k - 1) * 1700, 5200); }
   else if (kieu === 9) { for (let k = 0; k < 5; k++) them(k * .9, 'xoan', ym + (k - 2) * 1100, 4800 + 600 * k, { R: giua(.75, 1.05) }); them(5.2, 'cuc', ym, 7200, { R: 1.4, m: [VANG, SAC[0]] }); }
-  else if (kieu === 10) { them(1.2, chon(QUA), ym, 6900, { R: 1.6 }); them(5, chon(QUA), Y(), Z(), { R: 1.3 }); }                               // lắng lại : hai quả thật to
+  else if (kieu === 10) { const nam = NAM_MOI(i); if (nam) ds.push({ t: 2.3, ten: 'nam', ...choNo(-4, 30, 7000), R: 2300, a: VANG, b: SAC[0], hat: r(), nam }); else them(1.2, chon(QUA), ym, 6900, { R: 1.6 }); them(5, chon(QUA), Y(), Z(), { R: 1.3 }); }                               // lắng lại : hai quả thật to
   else { for (let k = 0; k < 14; k++) them(k * .38 + r() * .2, chon(QUA), Y(), Z(), { R: giua(.75, 1.25) }); for (let k = 0; k < 3; k++) them(5.6 + k * .1, 'lieu', ym + (k - 1) * 2000, 7200, { R: 1.35 }); }   // cao trào
   // lót thêm cho đầy trời : hai ba quả nhỏ ở xa, và cứ ba màn lại có một hàng đài phun trên mặt nước
-  if (kieu !== 11) for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) them(.6 + k * 2.4 + r() * 1.2, chon(['mauDon', 'cuc', 'haiLop', 'lachTach', 'nhapNhay']), Y(), giua(3000, 4600), { x: giua(6000, 7000), R: giua(.5, .75) });
+  if (kieu !== 11 && !(kieu === 10 && NAM_MOI(i))) for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) them(.6 + k * 2.4 + r() * 1.2, chon(['mauDon', 'cuc', 'haiLop', 'lachTach', 'nhapNhay']), Y(), giua(3000, 4600), { x: giua(6000, 7000), R: giua(.5, .75) });
   if (kieu !== 4 && r() < .35) { const m = hai(), t = giua(0, 4); for (let k = 0; k < 5; k++) them(t + Math.abs(k - 2) * .18, 'phun', ym + (k - 2) * 1000, HO.z, { x: 5000, m, R: .8 }); }
-  return ds.sort((a, b) => a.t - b.t);
+  return [...ds, ...manGoc(i)].sort((a, b) => a.t - b.t);
+}
+
+// ---------- dàn thứ hai : góc trời bên phải tháp gạch (anh LE khoanh trên ảnh, 31/12/2026) ----------
+// Chỗ nổ tính theo hướng nhìn từ giữa sân : ph = độ lệch sang phải, cao = góc ngước, xa = khoảng cách
+const SAN = [-1330, 640, 80], VONG = [[34.9, 43], [51.2, 38.9], [43.6, 29], [57.1, 26.8], [27, 24], [48.4, 19]];   // sáu vòng anh LE vẽ
+const NAM_MOI = i => { const d = new Date((i * DAI_MAN + 7 * 3600) * 1000), m = d.getUTCMonth(); return m === 11 ? d.getUTCFullYear() + 1 : m < 2 ? d.getUTCFullYear() : 0; };   // tháng 12 → tháng 2 : bắn số của năm mới (giờ Việt Nam)
+const choNo = (ph, cao, xa) => { const th = -ph * Math.PI / 180, c = cao * Math.PI / 180; return { x: SAN[0] + xa * Math.cos(c) * Math.cos(th), y: SAN[1] + xa * Math.cos(c) * Math.sin(th), z: SAN[2] + xa * Math.sin(c), th }; };
+const KIEU_GOC = 8;
+export function manGoc(i) {
+  const v = Math.floor(i / KIEU_GOC), rv = xucXac(v * 6151 + 71), tt = Array.from({ length: KIEU_GOC }, (_, k) => k); for (let k = KIEU_GOC - 1; k > 0; k--) { const j = Math.floor(rv() * (k + 1)); [tt[k], tt[j]] = [tt[j], tt[k]]; }
+  const kieu = tt[((i % KIEU_GOC) + KIEU_GOC) % KIEU_GOC], r = xucXac(i * 7717 + 5), ds = [], giua = (a, b) => a + (b - a) * r(), chon = a => a[Math.floor(r() * a.length)], mau = () => chon(SAC), hai = () => { const a = mau(); let b; do b = r() < .25 ? VANG : mau(); while (b === a); return [a, b]; };
+  const them = (t, ten, ph, cao, o = {}) => { const [a, b] = o.m || hai(), xa = o.xa || giua(6600, 7900); ds.push({ t: 1.7 + t, ten, ...choNo(ph, cao, xa), R: MAU[ten].R * (o.R || giua(.75, 1.05)), a, b, hat: r(), nam: o.nam }); };
+  const HONG = SAC[9], NGOC = SAC[5], DO = SAC[0], nam = NAM_MOI(i), rac = (t, n = 2) => { for (let k = 0; k < n; k++) { const [p, c] = chon(VONG); them(t + k * .7 + r() * .4, chon(['haiNua', 'mauDon', 'cuc', 'noTang', 'nhen']), p + giua(-3, 3), c + giua(-2, 2), { R: giua(.45, .7) }); } };
+  if (kieu === 0) { if (nam) them(.5, 'nam', 46, 27, { R: 1, xa: 6800, nam, m: [VANG, DO] }); else them(.5, 'sao', 43, 30, { R: 1.2 }); for (const [k, p] of [[0, 27], [1, 58], [2, 34], [3, 51]]) them(4.3 + k * .3, 'nhen', p, k < 2 ? 22 : 41, { R: .6, m: [k % 2 ? DO : VANG, VANG] }); }   // số của năm mới
+  else if (kieu === 1) { them(.3, 'hoaSen', 34, 33, { m: [HONG, VANG], R: 1 }); them(1.5, 'hoaSen', 52, 28, { m: [HONG, VANG], R: 1 }); them(3.6, 'vuongMien', 43, 36, { m: [VANG, TRANG], R: .9 }); rac(5); }          // hoa sen
+  else if (kieu === 2) { for (let k = 0; k < 3; k++) them(k * 1.5, 'vuongMien', [30, 55, 42][k], [30, 33, 41][k], { m: [VANG, k === 2 ? TRANG : VANG], R: [.85, .85, 1.1][k] }); rac(5.2, 3); }                      // rừng vương miện
+  else if (kieu === 3) { for (let k = 0; k < 5; k++) { const [p, c] = VONG[[4, 0, 2, 1, 3][k]]; them(k * .95, 'noTang', p, c, { R: giua(.75, 1) }); } them(5.6, 'nhen', 43, 33, { R: 1.15 }); }                                // nổ hai tầng
+  else if (kieu === 4) { them(.3, 'buom', 33, 30, { R: .9, m: [NGOC, HONG] }); them(1.3, 'buom', 53, 34, { R: .9, m: [HONG, VANG] }); them(2.5, 'buom', 43, 22, { R: .75, m: [VANG, DO] }); rac(4.6, 3); }           // đàn bướm
+  else if (kieu === 5) { const m = r() < .5 ? [VANG, TRANG] : [TRANG, NGOC]; them(.2, 'thac', 33, 30, { m, R: 1, xa: 7300 }); them(.7, 'thac', 53, 30, { m, R: 1, xa: 7300 }); for (let k = 0; k < 4; k++) them(2.4 + k * .8, 'haiNua', 30 + k * 9, 41 - (k % 2) * 4, { R: .6 }); }   // thác lửa
+  else if (kieu === 6) { for (let k = 0; k < 9; k++) { const [p, c] = VONG[k % 6]; them(k * .5 + r() * .15, chon(['haiNua', 'noTang', 'nhen', 'haiLop', 'vong', 'xoan', 'chuThap']), p + giua(-3, 3), c + giua(-2, 2), { R: giua(.6, .85) }); } them(5.7, 'vuongMien', 43, 36, { m: [VANG, TRANG], R: 1.1 }); }   // dồn dập đủ sáu vòng
+  else { them(.4, 'matCuoi', 36, 33, { R: 1, m: [VANG, DO] }); them(1.7, 'tim', 53, 32, { R: .9, m: [DO, HONG] }); them(4, 'nhapNhay', 43, 35, { R: 1.1, m: [TRANG, VANG] }); rac(5); }                                 // mặt cười, trái tim
+  return ds;
+}
+// điểm của các hình phẳng : [ngang, cao, màu 2 (0…1)]
+// nét của chữ số, ô rộng 1 cao 2 ; chữ số tròn thì dùng cung elip : [tâm x, tâm y, rx, ry, góc đầu, góc cuối]
+const NET = { 0: [[.5, 1, .5, 1, 0, 360]], 1: [[.1, 1.6, .55, 2], [.55, 2, .55, 0]], 2: [[.5, 1.5, .5, .5, 170, -35], [.91, 1.21, 0, 0], [0, 0, 1, 0]], 3: [[.45, 1.52, .5, .48, 150, -90], [.45, .52, .55, .52, 90, -150]], 4: [[.75, 0, .75, 2], [.75, 2, 0, .6], [0, .6, 1, .6]], 5: [[.95, 2, .15, 2], [.15, 2, .1, 1.1], [.45, .62, .55, .62, 125, -150]], 6: [[.5, .6, .5, .6, 0, 360], [.75, 2, .03, .8]], 7: [[0, 2, 1, 2], [1, 2, .35, 0]], 8: [[.5, 1.5, .42, .5, 0, 360], [.5, .5, .5, .5, 0, 360]], 9: [[.5, 1.4, .5, .6, 0, 360], [.97, 1.2, .25, 0]] };
+const netDiem = (n, u) => { if (n.length === 4) return [n[0] + (n[2] - n[0]) * u, n[1] + (n[3] - n[1]) * u]; const a = (n[4] + (n[5] - n[4]) * u) * Math.PI / 180; return [n[0] + n[2] * Math.cos(a), n[1] + n[3] * Math.sin(a)]; };
+const dai = n => { let s = 0, a = netDiem(n, 0); for (let k = 1; k <= 24; k++) { const b = netDiem(n, k / 24); s += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } return s; };
+function chuSo(c, u) { const N = NET[c], D = N.map(dai); let s = u * D.reduce((a, b) => a + b); for (let k = 0; k < N.length; k++) { if (s <= D[k] || k === N.length - 1) return netDiem(N[k], Math.min(1, s / D[k])); s -= D[k]; } }
+function hinhPhang(ten, tia, t, nam) {
+  const g = tia * Math.PI * 2;
+  if (ten === 'hoaSen') { const canh = (u, R, lech) => { const a = u * Math.PI * 2, q = R * (.42 + .58 * Math.abs(Math.cos(a * 4)) ** .7); return [Math.sin(a + lech) * q, Math.cos(a + lech) * q]; }; return tia < .56 ? [...canh(tia / .56, 1, 0), 0] : tia < .88 ? [...canh((tia - .56) / .32, .62, Math.PI / 8), .4] : [Math.cos(g * 8.4) * .16, Math.sin(g * 8.4) * .16, 1]; }   // hai lớp cánh và nhụy vàng
+  if (ten === 'buom') { const u = g, q = (Math.exp(Math.sin(u)) - 2 * Math.cos(4 * u) + Math.sin((2 * u - Math.PI) / 24) ** 5) / 3.6; return [Math.cos(u) * q, Math.sin(u) * q - .1, Math.min(1, Math.abs(q))]; }
+  if (ten === 'matCuoi') { if (tia < .58) { const a = tia / .58 * Math.PI * 2; return [Math.sin(a), Math.cos(a), 0]; } if (tia < .78) { const u = (tia - .58) / .1, a = u * Math.PI * 2; return [(u < 1 ? -.36 : .36) + Math.cos(a) * .09, .3 + Math.sin(a) * .16, 1]; } const a = ((tia - .78) / .22 - .5) * 2.1; return [Math.sin(a) * .6, -Math.cos(a) * .6 + .06, 1]; }
+  const S = String(nam), u = tia * S.length, n = Math.min(S.length - 1, Math.floor(u)), [x, y] = chuSo(S[n], u - n), W = S.length * 1.45 - .45; return [(n * 1.45 + x - W / 2) / W * 2, (y - 1) / W * 2, n % 2 * .9];
 }
 
 export function taoDem({ scene, H2T, nhe = false }) {
@@ -90,7 +135,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
   }
 
   // ---------- pháo hoa ----------
-  const O = nhe ? 13 : 26, L = nhe ? 7 : 14, TIA = nhe ? 90 : 170, N = TIA * L, LEN = 14;   // O quả cùng lúc, mỗi quả TIA tia, mỗi tia L đốm nối đuôi ; LEN đốm cho vệt bay lên
+  const O = nhe ? 20 : 26, L = nhe ? 7 : 14, TIA = nhe ? 90 : 170, N = TIA * L, LEN = 14;   // O quả cùng lúc, mỗi quả TIA tia, mỗi tia L đốm nối đuôi ; LEN đốm cho vệt bay lên
   // Mọi tính toán theo mẫu (hướng từng tia, màu, tách tia…) làm ở đây, một lần lúc phóng, rồi cất vào ảnh số. Shader chỉ còn một công thức chung, không rẽ nhánh :
   // bản đầu để hết mười ba mẫu trong shader, máy anh LE (Intel Iris Xe, D3D11) mất WebGL ngay khi bật ; bản này chạy ổn trên cùng máy đó.
   const n = O * N, aS = new Float32Array(n * 4), rr = xucXac(5), CAU = [];
@@ -127,16 +172,21 @@ export function taoDem({ scene, H2T, nhe = false }) {
   const bamS = v => { v = Math.sin(v * 91.345) * 47453.5453; return v - Math.floor(v); }, pi2 = Math.PI * 2;
   const xoay = ([x, y, z], a, b) => { let c = Math.cos(a), s = Math.sin(a); [x, z] = [c * x + s * z, c * z - s * x]; c = Math.cos(b); s = Math.sin(b); return [c * x + s * y, c * y - s * x, z]; };
   const chuan = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, tich = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  function huong(i, ten, hs) {
+  function huong(i, ten, hs, th = 0, nam = 0) {
     for (let t = 0; t < TIA; t++) {
       const tia = t / TIA, h = CAU[t][3], c0 = CAU[t]; let d = [c0[0], c0[1], c0[2]], cho = 0, m = 0, d2 = [0, 0, 0], sau = 0;
-      if (ten === 'cuc') sau = 1; else if (ten === 'mauDon') sau = hs > .5 ? 1 : 0;
+      if (HINH.test(ten)) { const [a, b, c] = hinhPhang(ten, tia, t, nam); d = [a * Math.sin(th), b, a * Math.cos(th)]; m = c; }
+      else if (ten === 'vuongMien') sau = 1; else if (ten === 'haiNua') m = d[0] * Math.cos(hs * 6.28) + d[1] * .8 + d[2] * Math.sin(hs * 6.28) > 0 ? 1 : 0;
+      else if (ten === 'noTang') { const n = 15, c = CAU[Math.floor((t % n + .5) * TIA / n)]; d2 = CAU[Math.floor(Math.floor(t / n) * TIA / Math.ceil(TIA / n)) % TIA].slice(0, 3).map((x, j) => x * .42 + c0[j] * .06); d = [c[0] * .8, c[1] * .8, c[2] * .8]; sau = 1; }
+      else if (ten === 'nhen') { const n = SOI.nhen, c = CAU[Math.floor((t % n + .5) * TIA / n)]; d = [c[0], c[1], c[2]]; cho = Math.floor(t / n) / Math.ceil(TIA / n); m = cho; }
+      else if (ten === 'thac') { const a = (tia - .5) * 2; d = [a * Math.sin(th) + c0[0] * .06, .22 * h + .08, a * Math.cos(th) + c0[2] * .06]; m = h; cho = bamS(t + 3) * .45; }
+      else if (ten === 'cuc') sau = 1; else if (ten === 'mauDon') sau = hs > .5 ? 1 : 0;
       else if (ten === 'dua') { const n = t % 9, g = n * .698 + hs * 6.28; d = chuan([Math.cos(g), .28 + .5 * bamS(n + hs * 9), Math.sin(g)]).map((x, j) => x * (1 - .1 * h) + c0[j] * .035); cho = Math.floor(t / 9) / Math.ceil(TIA / 9); }
       else if (ten === 'vong') { if (tia < .5) { const g = tia * 2 * pi2; d = xoay([Math.cos(g) * 1.08, 0, Math.sin(g) * 1.08], hs * 6.28, .5 + hs * .5); m = 1; } else d = CAU[Math.floor((tia - .5) * 2 * TIA)].slice(0, 3).map(x => x * .55); }
       else if (ten === 'haiLop') { if (t % 2 === 0) { d = d.map(x => x * .52); m = 1; } }
-      else if (ten === 'tim') { const g = tia * pi2, y = (hs - .5) * .6; let a = Math.sin(g) ** 3, b = (13 * Math.cos(g) - 5 * Math.cos(2 * g) - 2 * Math.cos(3 * g) - Math.cos(4 * g)) / 16; if (t % 4 === 0) { a *= .6; b *= .6; m = 1; } d = [a * Math.sin(y), b, a * Math.cos(y)]; }
+      else if (ten === 'tim') { const g = tia * pi2, y = th + (hs - .5) * .6; let a = Math.sin(g) ** 3, b = (13 * Math.cos(g) - 5 * Math.cos(2 * g) - 2 * Math.cos(3 * g) - Math.cos(4 * g)) / 16; if (t % 4 === 0) { a *= .6; b *= .6; m = 1; } d = [a * Math.sin(y), b, a * Math.cos(y)]; }
       else if (ten === 'phun') { const q = .72 + .3 * bamS(t); d = chuan([(h - .5) * .16, 1, (tia - .5) * 1.5]).map(x => x * q); }
-      else if (ten === 'sao') { const g = tia * 5, k = Math.floor(g), f = g - k, a0 = k * 1.25664, p = (a, r) => [Math.sin(a) * r, Math.cos(a) * r], A = f < .5 ? p(a0, 1) : p(a0 + .62832, .4), B = f < .5 ? p(a0 + .62832, .4) : p(a0 + 1.25664, 1), v = f * 2 % 1; let a = A[0] + (B[0] - A[0]) * v, b = A[1] + (B[1] - A[1]) * v; if (t % 5 === 0) { a *= .45; b *= .45; m = 1; } d = [0, b, a]; }
+      else if (ten === 'sao') { const g = tia * 5, k = Math.floor(g), f = g - k, a0 = k * 1.25664, p = (a, r) => [Math.sin(a) * r, Math.cos(a) * r], A = f < .5 ? p(a0, 1) : p(a0 + .62832, .4), B = f < .5 ? p(a0 + .62832, .4) : p(a0 + 1.25664, 1), v = f * 2 % 1; let a = A[0] + (B[0] - A[0]) * v, b = A[1] + (B[1] - A[1]) * v; if (t % 5 === 0) { a *= .45; b *= .45; m = 1; } d = [a * Math.sin(th), b, a * Math.cos(th)]; }
       else if (ten === 'xoan') { const g = tia * pi2 * 3 + hs * 6.28, q = .25 + .75 * tia; d = xoay([Math.cos(g) * q, (tia - .5) * .5, Math.sin(g) * q], hs * 9, .4); m = tia; }
       else if (ten === 'chuThap') { const x = chuan(tich(chuan(d), [.31, .9, .2])), y = tich(chuan(d), x), g = t % 4 * Math.PI / 2; d2 = x.map((v, j) => (v * Math.cos(g) + y[j] * Math.sin(g)) * .32); sau = 1; }
       D.set([...d, Math.round(cho * 100) + m * .98], (i * 2 * TIA + t) * 4); D.set([...d2, sau], ((i * 2 + 1) * TIA + t) * 4);
@@ -147,9 +197,9 @@ export function taoDem({ scene, H2T, nhe = false }) {
   let manNay = null, hang = [], o = 0; const dang = Array(O).fill(null), loe = new THREE.Color(0, 0, 0); let khiNo = null, batPhao = true;
   const cong = h => _c.setHSL(...h);
   function phong(q, T) {
-    const M = MAU[q.ten], i = o, dua = q.ten === 'dua', phun = q.ten === 'phun'; o = (o + 1) % O; dang[i] = { ...q, song: M.song, no: false }; const p = H2T(q.x, q.y, q.z); huong(i, q.ten, q.hat);
+    const M = MAU[q.ten], i = o, soi = SOI[q.ten], phun = q.ten === 'phun'; o = (o + 1) % O; dang[i] = { ...q, song: M.song, no: false }; const p = H2T(q.x, q.y, q.z); huong(i, q.ten, q.hat, q.th, q.nam);
     cong(q.a); const a = [_c.r, _c.g, _c.b]; cong(q.b); const b = [_c.r, _c.g, _c.b];
-    S.set([p.x, p.y, p.z, T - q.T, dua ? 1 / Math.ceil(TIA / 9) : 1, phun ? q.R * 1.35 / M.can : q.R, M.song, q.hat, M.roi, M.can, dua ? M.duoi * 1.4 : M.duoi, M.nhay || 0, ...a, M.sang, ...b, q.ten === 'lachTach' ? 1 : 0], i * 20);
+    S.set([p.x, p.y, p.z, T - q.T, soi ? 1 / Math.ceil(TIA / soi) : q.ten === 'thac' ? .55 : 1, phun ? q.R * 1.35 / M.can : q.R, M.song, q.hat, M.roi, M.can, soi ? M.duoi * 1.4 : M.duoi, M.nhay || 0, ...a, M.sang, ...b, q.ten === 'lachTach' ? 1 : 0], i * 20);
   }
   return {
     datCum(c) { chan[2] = H2T(...(c || COT[2])); datG(); datQ(); gT.attributes.iG.needsUpdate = gQ.attributes.position.needsUpdate = true; },   // chuyển cụm đèn thứ ba (bỏ mái che : lên nóc màn hình) ; null = chỗ cũ
