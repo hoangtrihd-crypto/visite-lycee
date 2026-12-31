@@ -1,0 +1,11 @@
+# DANH SÁCH NHẠC CÓ SẴN
+# Mỗi dòng một bài :  link   tempo   tên bài
+# Tempo (60 đến 170) và tên bài không bắt buộc. Bài YouTube không ghi tên thì trang tự lấy tên.
+# Dòng bắt đầu bằng dấu # là ghi chú. Muốn bỏ một bài thì xóa cả dòng.
+# Bài Suno : dùng link dài suno.com/song/... ; ghi thêm độ dài (ví dụ 4:05) thì trang biết lúc hết bài để lặp lại hoặc sang bài sau.
+
+https://youtu.be/3Uo0JAUWijM   66   ABBA - Happy New Year
+https://suno.com/song/d129df95-bc5b-4588-afb8-c39f0223f367   4:33   NTHS6 (Suno)
+https://suno.com/song/b2cc0bf7-c7fc-4feb-b71e-05e03ffe6001   4:05   A toi mo - thay to (Suno)
+https://youtu.be/DqARK1eewaM   Tuxedo Mirage - Sailor Moon
+https://youtu.be/DDS4WK5UuC0   60   Westlife - I Cry

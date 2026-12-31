@@ -1,5 +1,4 @@
 happy-new-year/
-happy-new-year/ds_nhac.json
 happy-new-year/du_lieu/a1024x64.webp
 happy-new-year/du_lieu/a128x128.webp
 happy-new-year/du_lieu/a128x128t.webp
