@@ -673,3 +673,11 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 Mỗi phố một tệp chữ (`tran_phu.txt`, `thanh_nien_bac.txt`, `tue_tinh.txt`) : mái che, ban công, mảng thụt vào hoặc nhô ra, cục nóng, ghi theo phần trăm bề ngang và chiều cao ảnh mặt tiền ; cú pháp ở đầu `phan_tram.py`. `chatgpt.py` tự đọc.
 Cửa tầng trệt : cao 2,2 đến 3 m tính từ chân cửa tới đỉnh (anh LE, 30/12/2026) ; ảnh có cửa cao hơn thì tầng trệt được kéo lại từng đoạn. Xem trước và sau : `python3 khoi_noi/phan_tram.py`.
 Thêm một phố : thêm tệp chữ và một dòng trong `PHO`. Chỉ đổi khối nổi : `python3 chatgpt.py noi ../../v37/nha` ; đổi mái che, ban công, cửa : chạy cả `chatgpt.py`.
+
+Dòng `R` (31/12/2026) xoá lan can vẽ phẳng bằng cách chép lật phần tường ngay phía trên, rồi dựng lan can thật bằng `L`.
+
+## Nhà GPT vẽ sai : ghép lại từ mảnh ảnh (31/12/2026) : `ghep_nha.py`
+GPT hay vẽ nhầm sang nhà bên trái. 23 nhà được ghép lại : mỗi tầng lấy một mảnh trong `tu_lieu_cg/` đúng kiểu cửa, màu tường nhìn trên ảnh thật, biển viết lại. Kích thước ghi bằng mét trong bảng N, khối nổi trong bảng NOI ; `phan()` đổi ra phần trăm, `bang()` ra dòng của cg_nha.py. Nguồn « = » là ảnh gốc GPT, nằm ngoài kho.
+
+## Ngã tư Trần Phú × Bùi Thị Cúc (31/12/2026) : `v37/cong_trinh/nga_tu_tran_phu.js`
+Hệ trục (d, o, z) của mô-đun này là hệ THUẬN : mặt nhìn từ ngoài phải đi ngược chiều kim đồng hồ, pháp tuyến = +cross. Sai chiều thì cuộn bạt, thùng hàng trong suốt ở mặt trước.
