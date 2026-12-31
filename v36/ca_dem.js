@@ -35,7 +35,7 @@ export const MAU = {
   buom: { R: 1800, song: 3.1, roi: 170, can: 2.7, duoi: .13, sang: 1.2 },
   matCuoi: { R: 1500, song: 3.2, roi: 160, can: 2.8, duoi: .12, sang: 1.25 },
   nam: { R: 2300, song: 5, roi: 90, can: 3, duoi: .07, sang: 1.35 },
-  logo: { R: 1680, song: 7.5, roi: 70, can: 2.6, duoi: .06, sang: .5 },                      // huy hiệu trường (anh LE), bảy quả nổ chồng lên nhau
+  logo: { R: 1680, song: 11, roi: 45, can: 2.6, duoi: .07, sang: .62, nhay: .72 },                      // huy hiệu trường (anh LE), bảy quả nổ chồng lên nhau ; hiện xong thì lấp lánh rồi rơi chậm
 };
 const TEN = Object.keys(MAU), QUA = TEN.slice(0, 13).filter(t => t !== 'phun'), HINH = /^(hoaSen|buom|matCuoi|nam|logo)$/, SOI = { dua: 9, nhen: 34 };   // HINH : hình phẳng, quay mặt về sân ; SOI : số tia, mỗi tia nhiều đoạn nối nhau
 const SAC = [[.0, .9, .55], [.04, 1, .55], [.09, 1, .55], [.13, 1, .6], [.33, .95, .5], [.45, 1, .55], [.53, 1, .6], [.6, 1, .62], [.75, 1, .65], [.83, 1, .62], [.92, 1, .62]], VANG = [.105, 1, .6], TRANG = [.6, .25, .92];
@@ -68,7 +68,7 @@ export function manPhao(i) {
   if (kieu !== 4 && r() < .35) { const m = hai(), t = giua(0, 4); for (let k = 0; k < 5; k++) them(t + Math.abs(k - 2) * .18, 'phun', ym + (k - 2) * 1000, HO.z, { x: 5000, m, R: .8 }); }
   // logo trường, đúng đầu mỗi phút (anh LE) : trong lúc đó trời phía sân khấu để trống cho dễ nhìn
   const LG = []; for (let p = Math.floor((i - 1) * DAI_MAN / 60); p * 60 < (i + 2) * DAI_MAN; p++) LG.push(p * 60 - i * DAI_MAN + 1.7);
-  const vuong = (q, xa) => LG.some(t => q.t > t - (MAU[q.ten].song > 4 ? 3.5 : 2) && q.t < t + 5.5) && !xa;
+  const vuong = (q, xa) => LG.some(t => q.t > t - (MAU[q.ten].song > 4 ? 3.5 : 2) && q.t < t + 8.5) && !xa;
   const logo = LG.filter(t => t - 1.7 >= 0 && t - 1.7 < DAI_MAN).flatMap(t => MAU_LOGO.map(([a, b], k) => ({ t, ten: 'logo', ...choNo(-3, 31, 7000), R: MAU.logo.R, a, b, hat: (k * .37 + .1) % 1, nam: k + 1, phu: k > 0 })));
   return [...ds.filter(q => !vuong(q)), ...manGoc(i).filter(q => !vuong(q, q.th < -.68)), ...logo].sort((a, b) => a.t - b.t);
 }
@@ -166,7 +166,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
   const anh = (w, h) => { const t = new THREE.DataTexture(new Float32Array(w * h * 4), w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
   const tS = anh(5, O), tD = anh(TIA, O * 2), S = tS.image.data, D = tD.image.data; for (let o = 0; o < O; o++) S[o * 20 + 3] = -99;
   // tS, mỗi quả 5 ô : [chỗ nổ, tuổi (< 0 : đang bay lên)] [phần đuôi mỗi tia, bán kính, giây sáng, hạt] [rơi, cản, đuôi, nhấp nháy] [màu 1, độ sáng] [màu 2, lách tách]
-  // tD, mỗi tia 2 ô : [hướng, phần nguyên = chỗ trên tia x 100, phần lẻ = pha màu 2] [hướng tách lúc sau, đổi sang màu 2 lúc sau]
+  // tD, mỗi tia 2 ô : [hướng, phần nguyên = chỗ trên tia x 100, phần lẻ = pha màu 2] [hướng tách lúc sau, đổi sang màu 2 lúc sau ; số âm = tốc độ rơi lúc sau]
   const DOC = 'uniform highp sampler2D tS, tD; uniform float uH, uC, uT; vec4 o4(int o, int k) { return texelFetch(tS, ivec2(k, o), 0); }\n', UP = { ...U, tS: { value: tS }, tD: { value: tD }, uNhe: { value: nhe ? 1.25 : 1 } };
   const diem = (ten, kich, data, vs, fs, thuTu) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(data.length / kich * 3), 3)); g.setAttribute('aS', new THREE.BufferAttribute(data, kich)); const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: UP, vertexShader: DOC + vs, fragmentShader: fs })); m.name = ten; m.frustumCulled = false; m.renderOrder = thuTu; nhom.add(m); return m; };
   const DOM = 'varying vec3 vC; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p, p); gl_FragColor = vec4(vC * max(0.0, exp(-d * 3.2) - .04) * 1.25 + dot(vC, vec3(.4)) * exp(-d * 16.0) * step(d, 1.0), 1.0); }';
@@ -176,6 +176,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
         int o = int(aS.x + .5), t = int(aS.y + .5); vec4 P = o4(o, 0), K = o4(o, 1), Q = o4(o, 2), A = o4(o, 3), B = o4(o, 4), d = texelFetch(tD, ivec2(t, o * 2), 0), d2 = texelFetch(tD, ivec2(t, o * 2 + 1), 0);
         float a = P.w, h = aS.w, dai = floor(d.w) * .01 + aS.z * K.x, b0 = a - dai * Q.z * (1.0 + a * 1.3), b = max(0.0, b0), u = clamp(a / K.z, 0.0, 1.0), k = Q.y, e = 1.0 - exp(-k * b);
         vec3 w = P.xyz + (d.xyz * e + d2.xyz * (1.0 - exp(-3.0 * max(0.0, b - .75)))) * K.y; w.y -= Q.x * (b / k - e / (k * k));
+        float F = max(0.0, -d2.w), tb = max(0.0, b - 2.8); w.y -= F * 215.0 * tb * tb / (tb + 2.2); w.xz += (vec2(h, fract(h * 7.3)) - .5) * F * 36.0 * tb;   // logo : đứng yên một lúc rồi rơi chậm, mỗi đốm một tốc độ
         float s = step(0.0, a) * step(a, K.z) * step(0.0, b0) * step(-24.0, w.y) * pow(1.0 - u, .85) * 1.25 * mix(1.35, .22, dai) * (1.0 + 2.2 * exp(-max(0.0, a) * 7.0));
         vec3 c = mix(mix(A.rgb, B.rgb, clamp(fract(d.w) * 1.02 + d2.w * smoothstep(.3, .55, u + dai * .05), 0.0, 1.0)), vec3(1.0), .75 * exp(-max(0.0, a) * 6.0));
         s *= mix(1.0, step(.55, hat(h * 13.0 + aS.y + floor(uT * 15.0 + h * 7.0))) * 2.0, Q.w * smoothstep(.12, .35, u));
@@ -197,7 +198,7 @@ export function taoDem({ scene, H2T, nhe = false }) {
   function huong(i, ten, hs, th = 0, nam = 0, ng = 0) {
     for (let t = 0; t < TIA; t++) {
       const tia = t / TIA, h = CAU[t][3], c0 = CAU[t]; let d = [c0[0], c0[1], c0[2]], cho = 0, m = 0, d2 = [0, 0, 0], sau = 0;
-      if (HINH.test(ten)) { const [a, b, c] = hinhPhang(ten, tia, t, nam); const e = -Math.sin(ng) * b; d = [a * Math.sin(th) + e * Math.cos(th), b * Math.cos(ng), a * Math.cos(th) - e * Math.sin(th)]; m = c; }   // ngả mặt về phía người xem
+      if (HINH.test(ten)) { const [a, b, c] = hinhPhang(ten, tia, t, nam); const e = -Math.sin(ng) * b; d = [a * Math.sin(th) + e * Math.cos(th), b * Math.cos(ng), a * Math.cos(th) - e * Math.sin(th)]; m = c; if (ten === 'logo') sau = -(.84 + .32 * h); }   // ngả mặt về phía người xem
       else if (ten === 'vuongMien') sau = 1; else if (ten === 'haiNua') m = d[0] * Math.cos(hs * 6.28) + d[1] * .8 + d[2] * Math.sin(hs * 6.28) > 0 ? 1 : 0;
       else if (ten === 'noTang') { const n = 15, c = CAU[Math.floor((t % n + .5) * TIA / n)]; d2 = CAU[Math.floor(Math.floor(t / n) * TIA / Math.ceil(TIA / n)) % TIA].slice(0, 3).map((x, j) => x * .42 + c0[j] * .06); d = [c[0] * .8, c[1] * .8, c[2] * .8]; sau = 1; }
       else if (ten === 'nhen') { const n = SOI.nhen, c = CAU[Math.floor((t % n + .5) * TIA / n)]; d = [c[0], c[1], c[2]]; cho = Math.floor(t / n) / Math.ceil(TIA / n); m = cho; }
@@ -219,7 +220,8 @@ export function taoDem({ scene, H2T, nhe = false }) {
   let manNay = null, hang = [], o = 0; const dang = Array(O).fill(null), loe = new THREE.Color(0, 0, 0); let khiNo = null, batPhao = true;
   const cong = h => _c.setHSL(...h);
   function phong(q, T) {
-    const M = MAU[q.ten], i = o, soi = SOI[q.ten], phun = q.ten === 'phun'; o = (o + 1) % O; dang[i] = { ...q, song: M.song, no: false }; const p = H2T(q.x, q.y, q.z); huong(i, q.ten, q.hat, q.th, q.nam, q.ng);
+    let i = o; for (let j = 0; j < O; j++) if (!dang[(o + j) % O]) { i = (o + j) % O; break; }   // tìm ô trống trước, khỏi cắt ngang quả đang sáng lâu (logo)
+    const M = MAU[q.ten], soi = SOI[q.ten], phun = q.ten === 'phun'; o = (i + 1) % O; dang[i] = { ...q, song: M.song, no: false }; const p = H2T(q.x, q.y, q.z); huong(i, q.ten, q.hat, q.th, q.nam, q.ng);
     cong(q.a); const a = [_c.r, _c.g, _c.b]; cong(q.b); const b = [_c.r, _c.g, _c.b];
     S.set([p.x, p.y, p.z, T - q.T, soi ? 1 / Math.ceil(TIA / soi) : q.ten === 'thac' ? .55 : 1, phun ? q.R * 1.35 / M.can : q.R, M.song, q.hat, M.roi, M.can, soi ? M.duoi * 1.4 : M.duoi, M.nhay || 0, ...a, M.sang, ...b, q.ten === 'lachTach' ? 1 : q.phu ? -1 : 0], i * 20);
   }
