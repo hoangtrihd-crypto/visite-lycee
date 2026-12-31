@@ -229,7 +229,7 @@ export function initSanKhau(ctx) {
   function demCa(dt) {
     const co = ct === 'canhac', HT = window.__game?.HT;
     if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? (MOBILE ? 'vua' : 'dong') : false, xGhe); }
-    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
+    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
   }

@@ -261,7 +261,7 @@ export function initSanKhau(ctx) {
   function demCa(dt) {
     const co = ct === 'canhac', HT = window.__game?.HT;
     if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? 'dong' : false, xGhe);   /* điện thoại cũng đông như máy tính (anh LE) */ }
-    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { KH?.no(q); if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
+    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { KH?.no(q); }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (co && !TOA) { TOA = taoDenToa({ scene, H2T }); KH = taoKhoi({ scene, H2T, nhe: MOBILE }); theoMai(); }
     if (TOA) { TOA.kieu = (khach && REG.toa !== 'tat' && CH.trangThai()?.toa) || REG.toa; TOA.image(dt, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); }
