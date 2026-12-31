@@ -46,7 +46,8 @@ export function suaKhoi(b, bI, bStart, planes, boKhoi) {
 }
 export const khoi = () => MOI ? [...D.khoi, ...CAY.map(([x, y]) => [[x - 7, y - 7, 0], [x + 7, y + 7, 130], [[1, 0, 0, x + 7], [-1, 0, 0, 7 - x], [0, 1, 0, y + 7], [0, -1, 0, 7 - y], [0, 0, 1, 130], [0, 0, -1, 0]]])] : [];
 // « lưng » nhà của thành phố : đi theo nhà
-export const lung = L => MOI ? L.map(t => { const x = [t[0], t[3], t[6]], y = [t[1], t[4], t[7]]; if (Math.min(...x) < -2624 || Math.max(...x) > -2300 || Math.min(...y) < -170 || Math.max(...y) > 1602) return t;
+const KHOI_BO = [[-2064, -768, -512, -640], [-3072, -768, -2400, -256]], trongBo = t => { const x = (t[0] + t[3] + t[6]) / 3, y = (t[1] + t[4] + t[7]) / 3; return KHOI_BO.some(([a, b, c, d]) => x > a - 3 && x < c + 3 && y > b - 3 && y < d + 3); };   // hai khối phía nam trường, đã bỏ
+export const lung = L => MOI ? L.filter(t => !trongBo(t)).map(t => { const x = [t[0], t[3], t[6]], y = [t[1], t[4], t[7]]; if (Math.min(...x) < -2624 || Math.max(...x) > -2300 || Math.min(...y) < -170 || Math.max(...y) > 1602) return t;
   const q = [...t]; for (const k of [2, 5, 8]) q[k] += NANG; if (Math.max(...y) < -8) for (const k of [0, 3, 6]) if (q[k] > -2600) q[k] -= 66; return q; }) : L;
 
 // hai cây bằng lăng tím hai bên cổng sau (anh LE 31/12/2026) : bên nam đúng chỗ cây cũ trong map, bên bắc đối xứng ; bồn tròn ở dung.py (CAY_CONG)
@@ -60,22 +61,26 @@ export function doHe(D) {
   D.cay = D.cay.filter(c => !tay(c[0], c[1]) && !(c[0] < 1100 && c[1] > 1600 && c[1] < 2000)); D.cay.push(...CAY, ...CAY_CN);
   // cột : Chu Văn An hai cột (đầu đường, cạnh cổng) ; Canh Nông bốn cột điện, ba cột đèn
   const giu = new Map(), cot = []; D.cot.forEach((c, i) => { const q = COT_CN[i]; if (q === 0) return; if (q) { c[1] = q[0]; c[2] = q[1]; if (q[2] !== undefined) c[5].z = q[2]; } giu.set(i, cot.length); cot.push(c); });
-  const gocDN = cot.push(['cot_tron', -1890, 1650, 0, 1, { hop: 2, z: 4 }]) - 1; D.cot = cot;
+  D.cot = cot; const bp = cot.find(c => c[0] === 'bien_pho' && c[1] === -2062); if (bp) { bp[1] = -2040; bp[2] = 1652; }   // góc hè bó cong
   const i = k => k === 't' ? k : giu.get(k); D.day = D.day.filter(([a, b]) => a > 14 || (a === 't')).map(([a, b, k]) => [i(a), i(b), k]);
-  D.day.push([i(0), gocDN, 'ha'], [gocDN, i(2), 'ha'], [i(2), i(5), 'ha'], [i(5), i(15), 'ha'], [gocDN, i(11), 'ha'], [i(11), i(13), 'ha']);
+  D.day.push([i(0), i(11), 'ha'], [i(11), i(5), 'ha'], [i(5), i(15), 'ha'], [i(11), i(13), 'ha']);   // anh LE 31/12/2026 : bỏ ba cột ở ngã ba
   D.mon = D.mon.filter(m => !(/^(ranger|mazda3)$/.test(m[0]) && m[1] < 0));
+  const trong = (x, y) => x > -2877 && x < -1760 && y > 1905 && y < 2240; D.mon = D.mon.filter(m => !trong(m[1], m[2]) || m[0] === 'ma_no');      // trước tòa nhà xanh không còn hè
+  for (const m of D.mon) if (m[1] < -3060 && m[1] > -3142 && m[2] < 1523 && m[2] > -128) { m[1] = -3114; m[5] = .229; }      // ngõ sau : sân bê tông cao 37
+  D.vet = D.vet.filter(v => !(v[2] < 1600 && v[2] > -128 && (v[1] > -3142 && v[1] < -3045 || v[1] > -2885 && v[1] < -2780)));
+  for (const m of D.mon) if (m[0] === 'vision' && m[1] === -2416) { m[1] = -2450; m[2] = 1664; }
   for (const m of D.mon) if (tay(m[1], m[2])) { m[1] = /^(vision|lead|wave|dream)$/.test(m[0]) ? -2349 : -2340; m[5] = .229; }
     else if (m[2] > 1905 && m[2] < 2240 && m[1] < -2820) { m[1] = m[0] === 'ma_no' ? m[1] - 300 : m[1] - 105; if (m[0] === 'ma_no') m[2] = 2064; m[5] = 0; }      // chỗ đầu ngõ nhỏ phải trống
     else if (bac(m[1], m[2]) && m[5] < .05) m[5] = 0;      // hè bắc Canh Nông nay một mặt cao 28
   for (const v of D.vet) if (tay(v[1], v[2])) { if (v[6] < 26) v[1] -= 31; else { v[1] = v[0] === 10 && v[2] % 10 === 0 ? v[1] - 30 : Math.min(v[1] - 33, -2338); v[6] = 37.8; } } else if (v[1] > -2130 && v[1] < -2095 && v[2] < 1620 && v[2] > -170) v[1] -= v[6] < 26 ? 16 : 0;
     else if (bac(v[1], v[2])) v[6] = 28.8; else if (v[1] > -3072 && v[1] < 1190 && v[2] > 1690 && v[2] < 1905 && v[6] < 27) v[6] = 24.9;
-  D.vet = D.vet.filter(v => !(v[0] === 10 && v[1] > -2900 && v[1] < 1100 && v[2] > 1600 && v[2] < 2000));      // gốc cây cũ : cây mới tự có gốc (goc_cay.js)
+  D.vet = D.vet.filter(v => !trong(v[1], v[2]) && !(v[6] > 30 && v[1] > -2400 && v[1] < -2030 && v[2] > 1625 && v[2] < 1735) && !(v[0] === 10 && v[1] > -2900 && v[1] < 1100 && v[2] > 1600 && v[2] < 2000));      // gốc cây cũ : cây mới tự có gốc (goc_cay.js)
 }
 // Canh Nông theo ảnh 7/2017 : bên trường 11 cây, bên nhà dân 4 cây, một cây phía tây Chu Văn An
 const CAY_CN = [[-2560, 'sau', 7.2, 6.2, 2], [-1290, 'hoa_sua', 8.4, 6, 2], [-1150, 'sau', 8.6, 7, 2], [-960, 'sau', 9.2, 7.4, 2], [-800, 'hoa_sua', 9.6, 6.2, 1], [-690, 'sau', 8.4, 6.2, 2], [-570, 'sau', 9.4, 7.6, 2], [-430, 'hoa_sua', 9.8, 6.6, 2], [140, 'hoa_sua', 10.6, 6.8, 2], [265, 'hoa_sua', 10.2, 6.2, 1], [520, 'sau', 9.4, 7.6, 2], [852, 'bang', 9.2, 8.2, 2]].map(([x, k, h, t, m], i) => [x, 1662, k, h, t, m, 0, { h: 90, d: i % 4 }])
   .concat([[-816, 'bang', 9.4, 8, 2], [-70, 'bang', 9, 7.6, 2], [146, 'bang', 9.6, 8.4, 2], [1046, 'sau', 9, 7.6, 2]].map(([x, k, h, t, m], i) => [x, 1928, k, h, t, m, 0, { h: 270, d: (i + 1) % 4 }]));
 // chỉ số cột trong quanh_truong_dl.js → 0 : bỏ ; [x, y, z] : dời
-const COT_CN = { 1: 0, 2: [-1725, 1932, 0], 3: 0, 4: 0, 5: [-140, 1932, 0], 6: 0, 7: 0, 8: 0, 9: [-311, 1668], 10: [945, 1668], 12: 0, 13: [-2082, 850], 14: 0 };
+const COT_CN = { 1: 0, 2: 0, 3: 0, 4: 0, 5: [-140, 1932, 0], 6: 0, 7: 0, 8: 0, 9: [-311, 1668], 10: [945, 1668], 12: 0, 13: [-2082, 850], 14: 0 };
 // ngõ nhỏ 2,2 m cạnh tòa nhà xanh (đo trên ảnh 5 Canh Nông, 7/2017) : 11 nhà từ CN45 tới CN67 chia lại bề rộng (m) cho cân nhau, đầu tây (bó vỉa phố ngang) giữ nguyên, nhà cuối dừng ở x = -2964 (dung.py : NG0)
 const NGO = { x0: -4162.9, toi: -2964, rong: { 45: 3.5, 49: 2.6, 51: 3.5, 53: 2.6, 55: 2.7, 57: 2.7, 59: 2.4, 61: 2.5, 63: 2.65, 65: 2.75, 67: 2.65 } };
 export function doNha(DO, TH) {
@@ -87,6 +92,15 @@ export function doNha(DO, TH) {
     for (const t of ['p', 'f', 's']) if (e[t]) e[t] = e[t].map(F);
   });
   const x1 = cx[cx.length - 1]; for (const m of TH?.pho?.nguyen_van_to_canh_nong?.mon || []) if (m[1] > NGO.x0 && m[1] < x1 + 40 && m[2] > Y(m[1]) - 60 && m[2] < Y(m[1]) + 260) { const u = X(Math.min(m[1], x1)); m[2] += Y(u) - Y(m[1]); m[1] = u; }
+}
+// khối số 2 phía nam (anh LE 31/12/2026) : ba nhà ống nhìn ra Chu Văn An, hai nhà nhìn vào ngõ sau ; mượn mặt tiền của các nhà đã vẽ
+const NHA_ONG = [['BS_29', [-2400, -256, -2400, -427], -2736], ['CC_23', [-2400, -427, -2400, -598], -2736], ['PSM_5', [-2400, -598, -2400, -768], -2736], ['XD_23', [-3072, -256, -2904, -256], -768], ['DK_E50', [-2904, -256, -2736, -256], -768]];
+export function themNha(DO, PN) {
+  if (!MOI) return; NHA_ONG.forEach(([ma, mt, s], i) => {
+    const q = PN.find(q => q.nha.some(n => n.ma === ma)), g = DO.da.find(e => e.ma === ma); if (!q || !g) { console.warn('nhà ống', ma); return; }
+    const [a, b, c, d] = mt, m = 'CVA_S' + (i + 1); q.nha.push({ ...structuredClone(q.nha.find(n => n.ma === ma)), ma: m });
+    DO.da.push({ p: a === c ? [[a, b], [c, d], [s, d], [s, b]] : [[a, b], [c, d], [c, s], [a, s]], mt, h: g.h, g: 0, m: g.m, w: g.w, ma: m, ph: g.ph });
+  });
 }
 export const rao = R => MOI ? R.map(e => e[0] === -2880 && e[1] === 2130 ? [-2880, 3060, ...e.slice(2)] : e) : R;   // tường chắn cũ đứng dọc ngõ nhỏ : chỉ giữ đoạn sau tòa nhà xanh
 export const boCay = c => MOI && Math.abs(c[0] + 2034) < 2 && Math.abs(c[2] + 54) < 2;   // cây cũ của map ở góc nam, thay bằng bằng lăng

@@ -664,4 +664,7 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Đếm trên Street View 7/2017 (tiêu cự 384 điểm ảnh cho khung 1024 × 768, fov 90 là góc DỌC) : bên trường 11 cây, bên nhà dân 4 cây, một cây phía tây Chu Văn An (`CAY_CN`) ; cột bắc x = -1725 và -140, cột nam -2700 và -1890, đèn -311 và 945 (`COT_CN`, dây nối lại trong `doHe`). Chu Văn An chỉ hai cột (y 1600, 850).
 - Ngõ nhỏ 2,2 m (x -2964 → -2877, đo trên ảnh 5 Canh Nông 7/2017) giữa tòa nhà xanh và CNG_CN67 : `doNha` chia lại bề rộng 11 nhà CN45 → CN67 lúc tải (bảng `NGO.rong`, mét, tự co cho vừa) ; đầu tây dừng ở bó vỉa phố ngang x -4163 nên không dời được. `rao` cắt tường chắn cũ. Số đo gốc ở khoi_do.json không đổi (v37 vẫn như cũ).
 - Mặt ngõ của tòa nhà xanh : bảy cửa sổ, ô văng, gờ sàn, chuồng sắt (dung.py mục 9, `cua_so`), vị trí tính theo phối cảnh cùng ảnh đó.
+- Ngã ba Canh Nông × Chu Văn An (anh LE 31/12/2026, dung.py mục 8) : trước tòa nhà xanh không có hè, nhựa sát chân tường ; hè bắc bắt đầu sau cổng (đường cong `CONG`) ; hai góc hè nam bó cong (`VT_T`, `VT_D`) ; tim đường cong `TIM`, đổi thì sửa cả `xe_truong.js`. Bỏ ba cột điện.
+- Ngõ sau dãy Chu Văn An (mục 10) : nhà hai bên cao thêm 13 u, sân bê tông cao 37, bậc 30,5 ; xe chạy tim x = -2963, nửa bề rộng 105.
+- Phía nam trường (mục 11) : bỏ hai khối thô ; khối tây thay bằng năm nhà ống CVA_S1-5 (`themNha`, mượn mặt tiền nhà đã vẽ).
 - Tường hai bên cổng nhà xanh cao thêm 14 u ; tường trước dãy nhà vàng lùi 34 u, đầu tây nối vào góc nhà.
