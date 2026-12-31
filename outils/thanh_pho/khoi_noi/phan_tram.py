@@ -5,10 +5,10 @@
   B x0:x1 y0:y1 yv ra         mái bạt đã vẽ trên ảnh : cắt ra, dựng 3D (yv = hàng gãy giữa mặt mái và diềm)
   M kiểu màu[,màu2] ra y [r]  mái che dựng thêm, mép trên ở hàng y, r = phần bề ngang
   X x0:x1 y0:y1               xoá, tô màu tường (số điện thoại…)
-  L tầng x0:x1 ra khoá        ban công 3D trên các tầng ghi (tầng 2 = lầu một), khoá trong LC"""
+  L tầng x0:x1 ra khoá        ban công 3D trên các tầng ghi (tầng 2 = lầu một), khoá trong LC, hoặc @mã = lan can riêng của nhà đó"""
 import os,re
 from PIL import Image
-PHO={'TP':'tran_phu.txt','TB':'thanh_nien_bac.txt','TU':'tue_tinh.txt','NY':'nguyen_trai.txt','NB':'ngan_son_nam.txt','MB':'mac_thi_buoi_nam.txt','BC':'bui_thi_cuc.txt','KV':'bo_ho.txt'}
+PHO={'TP':'tran_phu.txt','TB':'thanh_nien_bac.txt','TU':'tue_tinh.txt','NY':'nguyen_trai.txt','NB':'ngan_son_nam.txt','MB':'mac_thi_buoi_nam.txt','BC':'bui_thi_cuc.txt','KV':'bo_ho.txt','TO':'tuy_hoa.txt'}
 LC={'ngang':('LW91',39,.95,'#c0c4c4'),'tien':('DE001',124,.9,'#e0e0dc'),'toi':('AE04',67,.9,'#303236'),'kinh':('HE50',119,.95,'#9aa4a6'),'kem':('DK14',81,.9,'#e0d0a8'),'cam':('DK14',81,.95,'#d8c890'),'inox':('DE088',109,.9,'#c0c4c4'),'den':('LW22',98,.9,'#2c2c30'),'dung':('LW46',104,.9,'#b8bcbe'),'vang':('HE16',90,.85,'#d8c070')}
 def nhat(m,k): return '#%02x%02x%02x'%tuple(min(255,round(int(m[i:i+2],16)*k)) for i in(1,3,5))
 def ap(NHA,NOI,KHO):
@@ -29,7 +29,8 @@ def ap(NHA,NOI,KHO):
                 elif p[0]=='M':
                     m,m2=(p[2].split(',')+[None])[:2]; H['mai_y']=float(p[4])*h/100; H.setdefault('t1',{})['mai']={'k':p[1],'m':m,**({'m2':m2,'soc':1} if m2 else {}),'ra':float(p[3]),**({'r':float(p[5])} if len(p)>5 else {})}
                 elif p[0]=='L':
-                    k,v,cao,song=LC[p[4]]; x0,x1=(float(q)/100 for q in p[2].split(':'))
+                    k,v,cao,song=LC[p[4]] if p[4][0]!='@' else (p[4][1:],Image.open(f'{KHO}/{p[4][1:]}_vien.webp').height,.92,'#a8a8a4');   # « @TPW72 » : lan can GPT vẽ riêng cho nhà đó
+                    x0,x1=(float(q)/100 for q in p[2].split(':'))
                     for t in map(int,p[1].split(',')): H['l'][t-2]=dict(lc=(k+'_lc',1,cao),dac=(k+'_vien',0,v,.2),gam=k+'_gam',ra=float(p[3]),vien=nhat(H['mau'],1.06),song=song,**({} if (x0,x1)==(0,1) else {'s':[x0,x1]}))
                 else:
                     d,ki,v=re.match(r'(-?[\d.]+)([vtgd]?)(\d*)$',p[0]).groups(); O+=[(float(d),ki,round(float(v or 0)*h/100),x0,x1,y0,y1,0) for x0,x1 in X(p[1]) for y0,y1 in Y(p[2])]
