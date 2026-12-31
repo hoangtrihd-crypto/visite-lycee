@@ -42,7 +42,10 @@ if sys.argv[1]=='nhap':
     A=Image.open(f'{sys.argv[2]}/{f}.png').convert('RGBA'); J=Image.new('RGBA',A.size,'white'); J.alpha_composite(A); tach(J,('lan_can' in f and 'dac' not in f) or t=='chua',238 if t=='chua' else 0).save(f'{KHO}/{t}.webp',quality=92,method=6,exact=True); print(t,Image.open(f'{KHO}/{t}.webp').size)
   sys.exit()
 def mo(t):   # « tên@x0,y0,x1,y1 » : chỉ lấy một mảnh của tấm ảnh có nhiều mảnh
-  t,_,o=t.partition('@'); I=Image.open(f'{KHO}/{t}.webp').convert('RGBA'); return I.crop(tuple(map(int,o.split(',')))) if o else I
+  t,_,o=t.partition('@'); I=Image.open(f'{KHO}/{t}.webp').convert('RGBA')
+  if t.endswith('_tuong'):
+    for x0,x1,y0,y1 in globals().get('NHA',{}).get(t[:-6],{}).get('keo',()): h=min(y1-y0,y0); I.paste(I.crop((x0,y0-h,x1,y0)).transpose(Image.FLIP_TOP_BOTTOM).resize((x1-x0,y1-y0),Image.LANCZOS),(x0,y0))   # dòng R của khoi_noi : xoá lan can vẽ phẳng
+  return I.crop(tuple(map(int,o.split(',')))) if o else I
 # đèn vẽ trong ảnh gầm : xoá khỏi ảnh (doi_den), nha.js dựng khối. Mã gầm : [kiểu o tròn / v hộp, x, y (phần bề rộng, bề sâu), cạnh m, màu vành, màu kính]
 DEN={'LE11':[('v',.5,.5,.3)],'LE16':[('o',.49,.53,.36)],'LE17':[('v',.29,.56,.2),('v',.708,.56,.2)],'LE18':[('o',.503,.61,.32)],'LE19':[('o',.503,.61,.32)],'LE20':[('o',.5,.57,.52)],'LE27':[('o',x,.53,.2) for x in (.18,.5,.82)],
  'LW03':[('v',.5,.4,.2)],'LW04':[('o',x,.53,.2) for x in (.17,.5,.83)],'LW12':[('v',.285,.68,.24),('v',.708,.68,.24),('o',.496,.47,.3)],'LW13':[('o',.5,.48,.3)],'LW15':[('o',.5,.53,.34)],'LW19':[('o',.5,.5,.28)],'LW20':[('o',.5,.5,.34)],'LW21':[('o',.5,.56,.18)],'LW22':[('o',.5,.5,.18)],

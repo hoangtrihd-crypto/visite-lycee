@@ -5,17 +5,18 @@
   B x0:x1 y0:y1 yv ra         mái bạt đã vẽ trên ảnh : cắt ra, dựng 3D (yv = hàng gãy giữa mặt mái và diềm)
   M kiểu màu[,màu2] ra y [r]  mái che dựng thêm, mép trên ở hàng y, r = phần bề ngang
   X x0:x1 y0:y1               xoá, tô màu tường (số điện thoại…)
+  R x0:x1 y0:y1               lan can vẽ phẳng trên ảnh tường : xoá, chép lật phần ngay phía trên xuống (rồi dựng lan can thật bằng L)
   L tầng x0:x1 ra khoá        ban công 3D trên các tầng ghi (tầng 2 = lầu một), khoá trong LC, hoặc @mã = lan can riêng của nhà đó"""
 import os,re
 from PIL import Image
-PHO={'TP':'tran_phu.txt','TB':'thanh_nien_bac.txt','TU':'tue_tinh.txt','NY':'nguyen_trai.txt','NB':'ngan_son_nam.txt','MB':'mac_thi_buoi_nam.txt','BC':'bui_thi_cuc.txt','KV':'bo_ho.txt','TO':'tuy_hoa.txt'}
+PHO={'TP':'tran_phu.txt','TB':'thanh_nien_bac.txt','TU':'tue_tinh.txt','NY':'nguyen_trai.txt','NB':'ngan_son_nam.txt','MB':'mac_thi_buoi_nam.txt','BC':'bui_thi_cuc.txt','KV':'bo_ho.txt','TO':'tuy_hoa.txt','HT':'hoang_hoa_tham.txt','A':'an_ninh.txt','H':'hong_quang.txt','YD':'chuong_duong.txt','YT':'thong_nhat.txt','QB':'quang_trung_bac.txt'}
 LC={'ngang':('LW91',39,.95,'#c0c4c4'),'tien':('DE001',124,.9,'#e0e0dc'),'toi':('AE04',67,.9,'#303236'),'kinh':('HE50',119,.95,'#9aa4a6'),'kem':('DK14',81,.9,'#e0d0a8'),'cam':('DK14',81,.95,'#d8c890'),'inox':('DE088',109,.9,'#c0c4c4'),'den':('LW22',98,.9,'#2c2c30'),'dung':('LW46',104,.9,'#b8bcbe'),'vang':('HE16',90,.85,'#d8c070')}
 def nhat(m,k): return '#%02x%02x%02x'%tuple(min(255,round(int(m[i:i+2],16)*k)) for i in(1,3,5))
 def ap(NHA,NOI,KHO):
     here=os.path.dirname(os.path.abspath(__file__))
     for dau,f in PHO.items():
         if not os.path.exists(f'{here}/{f}'): continue
-        for khoi in re.split(r'\n(?=[A-Z]\w*\d* -?[\d.]+\s*\n)',open(f'{here}/{f}').read()):
+        for khoi in re.split(r'\n(?=\w+ -?[\d.]+\s*\n)',open(f'{here}/{f}').read()):
             L=[l.split() for l in khoi.strip().splitlines() if l.strip() and l[0]!='#']
             if not L: continue
             ma=dau+L[0][0]; H=NHA[ma]; w,h=Image.open(f'{KHO}/{ma}_tuong.webp').size; c=H['cat']; O=[]; cua=[]; bat=[]
@@ -26,6 +27,7 @@ def ap(NHA,NOI,KHO):
                     for x0,x1 in X(p[1]): O.append((float(p[3]) if len(p)>3 and float(p[3])<0 else -.45,'',0,x0,x1,y,h,0))
                 elif p[0]=='B': (x0,x1),(y0,y1)=X(p[1])[0],Y(p[2])[0]; bat.append((x0,y0,x1,y1,round(float(p[3])*h/100),float(p[4])))
                 elif p[0]=='X': H.setdefault('xoa',[]).append((*X(p[1])[0][:1],Y(p[2])[0][0],X(p[1])[0][1],Y(p[2])[0][1]))
+                elif p[0]=='R': H.setdefault('keo',[]).extend((a,b,u-round(.013*h),v) for a,b in X(p[1]) for u,v in Y(p[2]))
                 elif p[0]=='M':
                     m,m2=(p[2].split(',')+[None])[:2]; H['mai_y']=float(p[4])*h/100; H.setdefault('t1',{})['mai']={'k':p[1],'m':m,**({'m2':m2,'soc':1} if m2 else {}),'ra':float(p[3]),**({'r':float(p[5])} if len(p)>5 else {})}
                 elif p[0]=='L':
