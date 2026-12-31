@@ -16,3 +16,5 @@ Làm lại khi v37 đổi (cần máy chủ thử ở 127.0.0.1:8123, playwright
 
 Kho đứng riêng : `node outils/ca_nhac_rieng/tach.mjs <thư mục ra>` chép trang và đúng các tệp cần (`tep.txt`) sang kho `happy-new-year`, để địa chỉ không nhắc tới kho này. Chạy lại sau mỗi lần `xay.mjs`.
 Trang trong kho này là `happy-new-year/trang.html` (để thử); `happy-new-year/index.html` chỉ chuyển người xem sang https://hoangtrihd-crypto.github.io/happy-new-year/ .
+
+Pháo hoa (`v37/ca_dem.js`, giống hệt `v36/ca_dem.js`) : `manPhao` = dàn trên hồ, `manGoc` = dàn thứ hai bên phải tháp gạch (anh LE, 31/12/2026), đặt chỗ theo hướng nhìn từ sân (`choNo`). Số của năm mới chỉ bắn từ tháng 12 đến tháng 2.
