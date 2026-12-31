@@ -99,6 +99,11 @@ z=con.intersection(DLP.VUNG); con=con.difference(z.buffer(.01)); x0,y0,x1,y1=z.b
 for i in range(int(x0//NHO),int(x1//NHO)+1):
   for j in range(int(y0//NHO),int(y1//NHO)+1):
     if v:=tri(z.intersection(box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO))): LAT.append(['dlq',.3,v])      # viên đá xám 30 x 60 cm xếp so le
+# ngã tư Trần Phú × Bùi Thị Cúc (ảnh 6/2025) : vỉa hè lát đá xám quanh 60 m
+z=con.intersection(Point(-33642,-26438).buffer(60*39.37)); con=con.difference(z.buffer(.01)); x0,y0,x1,y1=z.bounds
+for i in range(int(x0//NHO),int(x1//NHO)+1):
+  for j in range(int(y0//NHO),int(y1//NHO)+1):
+    if v:=tri(z.intersection(box(i*NHO,j*NHO,(i+1)*NHO,(j+1)*NHO))): LAT.append(['dlq',-2.25,v])
 def chia(g,L_,*dau):      # cắt theo ô nhỏ, thêm vào danh sách
   if g.is_empty: return
   x0,y0,x1,y1=g.bounds
