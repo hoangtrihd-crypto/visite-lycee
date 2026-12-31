@@ -76,15 +76,17 @@ const CAY_CN = [[-2560, 'sau', 7.2, 6.2, 2], [-1290, 'hoa_sua', 8.4, 6, 2], [-11
   .concat([[-816, 'bang', 9.4, 8, 2], [-70, 'bang', 9, 7.6, 2], [146, 'bang', 9.6, 8.4, 2], [1046, 'sau', 9, 7.6, 2]].map(([x, k, h, t, m], i) => [x, 1928, k, h, t, m, 0, { h: 270, d: (i + 1) % 4 }]));
 // chỉ số cột trong quanh_truong_dl.js → 0 : bỏ ; [x, y, z] : dời
 const COT_CN = { 1: 0, 2: [-1725, 1932, 0], 3: 0, 4: 0, 5: [-140, 1932, 0], 6: 0, 7: 0, 8: 0, 9: [-311, 1668], 10: [945, 1668], 12: 0, 13: [-2082, 850], 14: 0 };
-// ngõ nhỏ 3 m cạnh tòa nhà xanh (ảnh 5 Canh Nông) : 14 nhà từ CN45 tới CN67 thu lại theo chiều ngang, nhà cuối dừng ở x = -2995
-const NGO = { x0: -4162.9, x1: -2796, toi: -2995 };
+// ngõ nhỏ 2,2 m cạnh tòa nhà xanh (đo trên ảnh 5 Canh Nông, 7/2017) : 11 nhà từ CN45 tới CN67 chia lại bề rộng (m) cho cân nhau, đầu tây (bó vỉa phố ngang) giữ nguyên, nhà cuối dừng ở x = -2964 (dung.py : NG0)
+const NGO = { x0: -4162.9, toi: -2964, rong: { 45: 3.5, 49: 2.6, 51: 3.5, 53: 2.6, 55: 2.7, 57: 2.7, 59: 2.4, 61: 2.5, 63: 2.65, 65: 2.75, 67: 2.65 } };
 export function doNha(DO, TH) {
-  if (!MOI) return; const ds = DO.da.filter(e => /^CNG_CN(4[59]|5\d|6\d)$/.test(e.ma || '')); if (!ds.length) return;
-  const mt = []; for (const e of ds) mt.push(e.p[0], e.p[1]); mt.sort((a, b) => a[0] - b[0]); const k = (NGO.toi - NGO.x0) / (NGO.x1 - NGO.x0), X = x => NGO.x0 + (x - NGO.x0) * k;
-  const Y = x => { if (x <= mt[0][0]) return mt[0][1]; for (let i = 1; i < mt.length; i++) if (x <= mt[i][0]) { const [a, b] = mt[i - 1], [c, d] = mt[i]; return c === a ? d : b + (d - b) * (x - a) / (c - a); } return mt[mt.length - 1][1]; };
-  const F = ([x, y]) => { const u = X(x); return [u, y + Y(u) - Y(x)]; };
-  for (const e of ds) for (const t of ['p', 'f', 's']) if (e[t]) e[t] = e[t].map(F);
-  for (const m of TH?.pho?.nguyen_van_to_canh_nong?.mon || []) if (m[1] > NGO.x0 && m[1] < NGO.x1 + 40 && m[2] > Y(m[1]) - 60 && m[2] < Y(m[1]) + 260) [m[1], m[2]] = F([m[1], m[2]]);
+  if (!MOI) return; const so = e => +(/^CNG_CN(\d+)$/.exec(e.ma || '') || [])[1], ds = DO.da.filter(e => NGO.rong[so(e)] && e.p.length === 4).sort((a, b) => a.p[0][0] - b.p[0][0]); if (ds.length !== 11) return;
+  const cu = [ds[0].p[0], ...ds.map(e => e.p[1])].map(q => [...q]), k = (NGO.toi - NGO.x0) / ds.reduce((t, e) => t + NGO.rong[so(e)], 0), moi = [cu[0][0]]; for (const e of ds) moi.push(moi[moi.length - 1] + NGO.rong[so(e)] * k);
+  const noi = (x, A, B) => { let i = 1; while (i < A.length - 1 && x > A[i]) i++; return B[i - 1] + (B[i] - B[i - 1]) * (x - A[i - 1]) / (A[i] - A[i - 1]); }, cx = cu.map(q => q[0]), cy = cu.map(q => q[1]), Y = x => noi(x, cx, cy), X = x => noi(x, cx, moi);
+  ds.forEach((e, i) => {      // mặt trước theo mốc mới, góc sau giữ nguyên độ lệch so với góc trước
+    const p = e.p.map(q => [...q]), d = j => [moi[j] - cu[j][0], Y(moi[j]) - cu[j][1]], T = [d(i), d(i + 1), d(i + 1), d(i)], F = q => { let g = 0, m = 1e9; p.forEach((r, j) => { const h = Math.hypot(r[0] - q[0], r[1] - q[1]); if (h < m) { m = h; g = j; } }); return [q[0] + T[g][0], q[1] + T[g][1]]; };
+    for (const t of ['p', 'f', 's']) if (e[t]) e[t] = e[t].map(F);
+  });
+  const x1 = cx[cx.length - 1]; for (const m of TH?.pho?.nguyen_van_to_canh_nong?.mon || []) if (m[1] > NGO.x0 && m[1] < x1 + 40 && m[2] > Y(m[1]) - 60 && m[2] < Y(m[1]) + 260) { const u = X(Math.min(m[1], x1)); m[2] += Y(u) - Y(m[1]); m[1] = u; }
 }
 export const rao = R => MOI ? R.map(e => e[0] === -2880 && e[1] === 2130 ? [-2880, 3060, ...e.slice(2)] : e) : R;   // tường chắn cũ đứng dọc ngõ nhỏ : chỉ giữ đoạn sau tòa nhà xanh
 export const boCay = c => MOI && Math.abs(c[0] + 2034) < 2 && Math.abs(c[2] + 54) < 2;   // cây cũ của map ở góc nam, thay bằng bằng lăng
