@@ -19,3 +19,5 @@ Trang trong kho này là `happy-new-year/trang.html` (để thử); `happy-new-y
 
 Pháo hoa (`v37/ca_dem.js`, giống hệt `v36/ca_dem.js`) : `manPhao` = dàn trên hồ, `manGoc` = dàn thứ hai bên phải tháp gạch (anh LE, 31/12/2026), đặt chỗ theo hướng nhìn từ sân (`choNo`). Số của năm mới chỉ bắn từ tháng 12 đến tháng 2.
 Logo trường (`LOGO`, `diemLogo`) : bảy quả nổ cùng chỗ, đúng đầu mỗi phút của đồng hồ chung ; `manPhao` bỏ các quả khác phía sân khấu trong lúc đó.
+
+Chỗ đứng xem (`CHO_XEM` trong `v37/san_khau.js`, giống `v36`) : dưới sân, mái hiên tầng 2, nóc nhà đối diện (anh LE, 31/12/2026, đo từ ảnh chụp màn hình). Ở link chỉ xem, người đứng trên cao không bước ra khỏi mép. Thêm chỗ mới : thêm điểm mắt vào `nuong.js` rồi làm lại bước 1 đến 3, nếu không hình trường sẽ thủng.
