@@ -831,7 +831,7 @@ function majVisibles() {
 }
 // vỏ rỗng, dungThanhPho đổ đầy khi thành phố đã tải
 const TPh = { k: 0, nhom: { visible: false }, J: { duong: [], ten: [] }, o: [], SO: [], NHA: [], tenPho: () => '', khung() {} };
-const NANG_PHO = sunAt(+new URLSearchParams(location.search).get('nang') || (new URLSearchParams(location.search).has('nuong') ? 9 : 9.5));
+const NANG_PHO = sunAt(+new URLSearchParams(location.search).get('nang') || (new URLSearchParams(location.search).has('nuong') || new URLSearchParams(location.search).has('kethop') ? 9 : 9.5));
 const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: NANG_PHO, camPos, PERF, scene, maxAniso, renderer, MOBILE });   // nắng ngoài phố lúc 9 giờ 30 (trong trường vẫn 7 giờ), thử giờ khác : ?nang=7
 addEventListener('frame', majVisibles);
 addEventListener('frame', () => { denTheoGio(TOI.k > 0 ? TOI.k : 1 - smooth(-2, 3, Math.asin(sunDir[2]) * 180 / Math.PI), mauBo, (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });

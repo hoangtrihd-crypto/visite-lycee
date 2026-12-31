@@ -2,7 +2,7 @@
 // Không gắn với hình của từng nhà : sửa nhà thì bóng mềm chỉ cũ đi một chút, nướng lại ô đó là xong. Không có mặt trời trong đó : một bộ dùng cho mọi giờ.
 // Ảnh do outils/thanh_pho/bong_mem/ làm ra. Bốn ảnh xám, mỗi ảnh xếp 24 lớp cao độ thành 5 cột.
 import * as THREE from 'three';
-export const MEM = new URLSearchParams(location.search).has('bongmem');
+export const MEM = new URLSearchParams(location.search).has('bongmem') || new URLSearchParams(location.search).has('kethop');
 const RONG = new THREE.Data3DTexture(new Uint8Array([255, 128, 128, 128]), 1, 1, 1); RONG.needsUpdate = true;
 const O = 39.37, N = [127, 24, 107], GOC = [-12900, 24, 9400];
 export const UM = { uMem: { value: RONG }, uMemK: { value: 0 }, uMemO: { value: new THREE.Vector3(...GOC) }, uMemS: { value: new THREE.Vector3(1 / (N[0] * O), 1 / (N[1] * O), 1 / (N[2] * O)) } };

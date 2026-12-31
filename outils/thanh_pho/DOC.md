@@ -662,3 +662,6 @@ Làm lại (đường dẫn trong máy là /tmp/n) : `srv.cjs` → `dump.cjs` (t
 Cùng đoạn phố, nắng 9 giờ (15/9). Tường, mái, biển : ảnh ánh sáng 10 cm một điểm, mỗi mặt bốn góc một ô, `xep()` dùng chung cho game và máy nướng ; mặt đường : ảnh nhìn từ trên xuống ; cây, xe, cột : lưới 1 m + bóng trực tiếp. Nhà sửa rồi thì khoá không khớp, mặt của nó lấy sáng từ lưới 1 m tới khi nướng lại.
 Làm lại : `srv.cjs` → `dump2.cjs 8` → `nuong2.py 9` (Embree, 2 lần dội, khoảng 50 giây trên 4 nhân) ; `chup2.cjs` : hình.
 Đo : 1,2 MB cho đoạn 127 × 107 m ; ảnh 4096 × 6020 = khoảng 98 MB trên card nếu không nén.
+
+### Bản kết hợp (thử, 31/12/2026) : `?khu=pho&kethop=1`
+Bóng mềm (`bong_mem.js`) + lưới ánh sáng dội 1 m của 9 giờ (`thd_9_luoi.webp`) + nắng và bóng trực tiếp ; không dùng ảnh 10 cm. Lưới dội cho màu, bóng mềm cho hướng (`khGlsl` trong nuong_du.js). Bóng của lá cắt ở alphaTest .7 để nắng lọt thành đốm (bong_pho.js). 131 KB cho đoạn thử.
