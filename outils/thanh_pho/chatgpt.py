@@ -138,6 +138,7 @@ def tach_bien(ma,H,I,GOC,BD):   # biển, bạt vẽ trên ảnh : cắt ra thà
   if BB: BB['bw']=H['rong']
   return I,BB
 from khoi_noi.noi_pnl import NOI
+from khoi_noi import phan_tram as PT; PT.ap(NHA,NOI,KHO)   # Trần Phú, Thanh Niên bắc, Tuệ Tĩnh : lồi lõm, mái che, ban công, cửa 2,2 đến 3 m
 def noi(ma,H,I,GOC,BD):   # độ nổi của mặt tiền (khoi_noi/noi_pnl.py) : ô điểm ảnh -> [s0, s1 (phần bề ngang), z0, z1 (m), sâu, màu thành, màu tường quanh, kiểu, chỗ gắn] cho noiTang trong nha.js
   xe,ds=NOI[ma]; c=H['cat']; cao=H['cao']; n=len(cao); W=I.width; ox=H.get('cat_x',(0,))[0]; Z=sum(cao); a=np.asarray(GOC.convert('RGB')).astype(float); h,w=a.shape[:2]; dinh=hang(H,n-1)[0]; R=[]
   gx=np.abs(np.diff(a,axis=1,prepend=a[:,:1])).sum(-1); gy=np.abs(np.diff(a,axis=0,prepend=a[:1])).sum(-1)
@@ -174,7 +175,7 @@ CHU_TUONG={'TQT','TBNB','TNDU','TRG','TKG','TDD','TKXL','TQU','TSP','P14','P6','
 if sys.argv[1]=='noi':   # python3 chatgpt.py noi <v37/nha/> : chỉ tính lại độ nổi (noi_pnl.py), ghi thẳng vào mau_cg.js, không dựng lại các tờ ảnh (rồi chạy quy_hoach.mjs)
   def lam(ma):
     H=NHA[ma]; GOC=mo(ma+'_tuong'); I=GOC.crop((H['cat_x'][0],0,H['cat_x'][1],GOC.height)) if 'cat_x' in H else GOC; g=Image.new('RGBA',I.size,H['mau']); g.alpha_composite(I); W=round(H['rong']*H.get('dpm',DPM))
-    return ma,noi(ma,H,I,GOC,[ban_do(cat(g,*hang(H,i)),W,H['cao'][i],H.get('dpm',DPM)) for i in range(len(H['cao']))])
+    return ma,noi(ma,H,I,GOC,PT.cua(H,[ban_do(cat(g,*hang(H,i)),W,H['cao'][i],H.get('dpm',DPM)) for i in range(len(H['cao']))]))
   with multiprocessing.get_context('fork').Pool() as p: Q=dict(p.map(lam,NOI))
   f=sys.argv[2]+'/mau_cg.js'; L=open(f).read().split('\n')
   for i,l in enumerate(L):
@@ -184,9 +185,10 @@ if sys.argv[1]=='noi':   # python3 chatgpt.py noi <v37/nha/> : chỉ tính lại
 for ma,H in NHA.items():
   I=mo(ma+'_tuong'); I=sua_chu(ma,I) if ma in CHU_TUONG else I
   if 'cat_x' in H: I=I.crop((H['cat_x'][0],0,H['cat_x'][1],I.height))
-  GOC=sua_chu(ma,mo(ma+'_tuong')); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); g=Image.new('RGBA',I.size,H['mau']); g.alpha_composite(GOC.crop((H.get('cat_x',(0,))[0],0,H.get('cat_x',(0,0))[0]+I.width,I.height))); BD=[ban_do(cat(g,*hang(H,i)),W,H['cao'][i],P) for i in range(n)]; I,BB=tach_bien(ma,H,I,GOC,BD); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
+  GOC=sua_chu(ma,mo(ma+'_tuong')); P=H.get('dpm',DPM); W=round(H['rong']*P); c=H['cat']; n=len(H['cao']); g=Image.new('RGBA',I.size,H['mau']); g.alpha_composite(GOC.crop((H.get('cat_x',(0,))[0],0,H.get('cat_x',(0,0))[0]+I.width,I.height))); BD=PT.cua(H,[ban_do(cat(g,*hang(H,i)),W,H['cao'][i],P) for i in range(n)]); I,BB=tach_bien(ma,H,I,GOC,BD); k='cg_'+ma; tam=lambda y0,y1,m,J=I:cat(J,y0,y1).resize((W,round(m*P)),Image.LANCZOS)
   if 'lcm' in H: f,hl,g,hd=H['lcm']; E[k+'_dinh']=ghep(W,round((hl+hd)*DPM),(mo(f),0,0,W,round(hl*DPM)),(mo(g),0,round(hl*DPM)-2,W,round(hd*DPM)))   # lan can trên sân thượng
   elif H['dinh']: E[k+'_dinh']=tam(c[0],c[1],H['dinh'])
+  if 'mai_y' in H: H['t1']['mai']['z']=round(PT.cao_do(H,BD,H['mai_y']),2)
   l=[]; nen=Image.new('RGBA',I.size,H['mau']); nen.alpha_composite(I)   # thân nhà : chỗ trong suốt lấy màu tường
   for i in range(n):
     ten=k+('_%d'%(i+1) if i else '_tret'); E[ten]=keo(cat(nen,*hang(H,i)),W,BD[i],round(H['cao'][i]*P))

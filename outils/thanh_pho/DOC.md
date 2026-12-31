@@ -668,3 +668,8 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - Ngõ sau dãy Chu Văn An (mục 10) : nhà hai bên cao thêm 13 u, sân bê tông cao 37, bậc 30,5 ; xe chạy tim x = -2963, nửa bề rộng 105.
 - Phía nam trường (mục 11) : bỏ hai khối thô ; khối tây thay bằng năm nhà ống CVA_S1-5 (`themNha`, mượn mặt tiền nhà đã vẽ).
 - Tường hai bên cổng nhà xanh cao thêm 14 u ; tường trước dãy nhà vàng lùi 34 u, đầu tây nối vào góc nhà.
+
+## Khối nổi ghi theo phần trăm (khoi_noi/phan_tram.py)
+Mỗi phố một tệp chữ (`tran_phu.txt`, `thanh_nien_bac.txt`, `tue_tinh.txt`) : mái che, ban công, mảng thụt vào hoặc nhô ra, cục nóng, ghi theo phần trăm bề ngang và chiều cao ảnh mặt tiền ; cú pháp ở đầu `phan_tram.py`. `chatgpt.py` tự đọc.
+Cửa tầng trệt : cao 2,2 đến 3 m tính từ chân cửa tới đỉnh (anh LE, 30/12/2026) ; ảnh có cửa cao hơn thì tầng trệt được kéo lại từng đoạn. Xem trước và sau : `python3 khoi_noi/phan_tram.py`.
+Thêm một phố : thêm tệp chữ và một dòng trong `PHO`. Chỉ đổi khối nổi : `python3 chatgpt.py noi ../../v37/nha` ; đổi mái che, ban công, cửa : chạy cả `chatgpt.py`.
