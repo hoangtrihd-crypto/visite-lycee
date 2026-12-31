@@ -360,7 +360,7 @@ g=[[*map(float,E1),0,float(O_@E1+t1)],[*map(float,-E1),0,float(-(O_@E1+t0))],[*m
 v=np.array([W(a,b,0) for a in(s0,88) for b in(t0,t1)]); KMOI.append([[float(v[:,0].min()),float(v[:,1].min()),0],[float(v[:,0].max()),float(v[:,1].max()),65.],g])
 # ==== 8. Canh Nông : bỏ dải bê tông cũ giữa đường, nhựa và gạch như các phố khác, hè liền hai bên, đầu ngõ ; tường hai bên cổng nhà xanh, tường nhà vàng (anh LE 31/12/2026)
 tx=lambda T:next(i for i,g in enumerate(Gs) if g['tex']==T)
-CNY=1908.; NG0,NG1=-2995.,-2877.      # bó vỉa bắc ; ngõ nhỏ 3 m giữa nhà dân và tòa nhà xanh
+CNY=1908.; NG0,NG1=-2964.,-2877.      # bó vỉa bắc ; ngõ nhỏ 2,2 m giữa nhà dân và tòa nhà xanh
 BO_CN={'RUE_BORDURE','RUE_TROTTOIR','SOL_BETON','SOL_CARBRUN','SOL_CARROUGE','SOL_HEXGRIS','SOL_HEXROUGE','B912_PAVING'}
 for gi,g in enumerate(Gs):
     if g['tex'] not in BO_CN: continue
@@ -475,6 +475,30 @@ for i in range(C['count']):
     elif (round(float(lo[0])),round(float(lo[1]))) in CB: kbo.append(i)
     elif lo[1]>1977 and hi[1]<2098 and hi[2]<99 and hi[2]>77 and lo[0]>-2880 and hi[0]<-906 and hi[0]-lo[0]>400: kbo.append(i)
 print('khối bỏ',len(set(kbo)))
+# ==== 9. tòa nhà xanh, mặt nhìn ra ngõ nhỏ : cửa sổ, ô văng, gờ sàn theo ảnh 5 Canh Nông 7/2017 (vị trí tính theo phối cảnh, m từ góc trước)
+XB=-2868.; GO=mat('go_cs',mau='#5a3423'); GOS=mat('go_nan',mau='#6d4330'); TOI=mat('toi'); SAT=mat('sat')
+def cua_so(d0,d1,z0,z1,song=0,mui=16,mo=0):
+    a,b=2192+d0*M,2192+d1*M; L_=.44
+    for lo,hi in (((XB-3,a-3,z0-3),(XB+1,a,z1+3)),((XB-3,b,z0-3),(XB+1,b+3,z1+3)),((XB-3,a,z1),(XB+1,b,z1+3)),((XB-3,a,z0-3),(XB+1,b,z0))): hop(GO,lo,hi,64,.5,'x+')
+    tu(TOI,[(XB-.5,b,z0),(XB-.5,a,z0),(XB-.5,a,z1),(XB-.5,b,z1)],[(0,0)]*4,[ld(0,L_)]*4)
+    n=2; w=(b-a)/n
+    for i in range(n):
+        if mo and i==0: continue      # một cánh mở, thấy tối bên trong
+        y0,y1=a+i*w+.6,a+(i+1)*w-.6
+        for lo,hi in (((XB-2,y0,z0),(XB-.6,y0+3,z1)),((XB-2,y1-3,z0),(XB-.6,y1,z1)),((XB-2,y0+3,z1-4),(XB-.6,y1-3,z1)),((XB-2,y0+3,z0),(XB-.6,y1-3,z0+4)),((XB-2,y0+3,(z0+z1)/2-2),(XB-.6,y1-3,(z0+z1)/2+2))): hop(GO,lo,hi,64,.5,'x+')
+        for z in np.arange(z0+5,z1-6,4.4):      # nan chớp nghiêng
+            if abs(z+2-(z0+z1)/2)<3.4: continue
+            tu(GOS,[(XB-1.9,y1-3,z),(XB-1.9,y0+3,z),(XB-.7,y0+3,z+3.6),(XB-.7,y1-3,z+3.6)],[(0,0)]*4,[ld(.12,.5)]*4)
+    hop(XM,(XB-5,a-5,z0-7),(XB+1,b+5,z0-3),72,.6,'x+')      # bậu
+    if mui: hop(XM,(XB-mui,a-9,z1+6),(XB+1,b+9,z1+10),72,.6,'x+')      # ô văng bê tông
+    if song:      # chuồng sắt nhô ra
+        for y in np.linspace(a-2,b+2,9): thanh(SAT,(XB-11,y,z0-4),(XB-11,y,z1+4),.55,ld(.1,.42))
+        for z in (z0-4,(z0+z1)/2,z1+4):
+            thanh(SAT,(XB-11,a-2,z),(XB-11,b+2,z),.6,ld(.1,.42))
+            for y in (a-2,b+2): thanh(SAT,(XB-11,y,z),(XB,y,z),.6,ld(.1,.42))
+cua_so(1.3,2.7,212,280,mui=0); cua_so(6.3,8.1,206,282,song=1); cua_so(12.2,13.7,210,282,mo=1); cua_so(15.6,17.1,210,282); cua_so(18.9,20.4,210,282)
+cua_so(14.4,15.8,82,146,mui=0); cua_so(17.,18.4,82,146,mui=0,song=1)
+hop(XM,(XB-13,2192+1.1*M,167),(XB+1,3056,172),72,.6,'x+')      # gờ bê tông chạy suốt ngang sàn tầng hai
 # ==== ghi
 ra=b''; ds=[]
 for k,v in MAT.items():
