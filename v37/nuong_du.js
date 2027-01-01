@@ -14,8 +14,8 @@ let DB = {}; try { DB = JSON.parse(localStorage.getItem('nuong-db') || '{}'); } 
   if ([7, 8, 9, 10].includes(g) && m >= 0 && m <= 3 && !(g === 7 && m === 0)) { DB.t = `g${g}m${m}/`; DB.h = g; } }
 export const GIO_NUONG = +(DB.h || 7);   // giờ đã nướng (thử : DB.h = 9 cùng DB.t = 'thu9/')
 const so = (k, v) => (+(DB[k] ?? v)).toFixed(3);
-const G9 = GIO_NUONG >= 9, NANG_MANH = so('d', G9 ? 1.2 : 2.2), GIAN = so('i', .75), RAM = so('r', G9 ? .2 : .3), PHOI = so('e', G9 ? 1.4 : 2.1),   // 9 giờ nắng đã mạnh : bớt đi
-    ACES = DB.a ?? 1;   // nắng mạnh thêm (anh LE 1/1/2027), phần dội, nâng chỗ râm, độ phơi, đường cong ACES như trường
+const NANG_MANH = so('d', 1), GIAN = so('i', 1), RAM = so('r', 0), PHOI = so('e', 1),   // cùng công thức với trường (anh LE 1/1/2027 17:04 : bản trước cháy sáng) : màu × ánh sáng, không nâng, không phơi thêm
+    ACES = +(DB.a ?? 0);   // 0 : chỉ đường cong ACES chung của máy vẽ, như trường ; 1 : thêm một lần ACES riêng (cũ) ; 2 : gập chỗ sáng (cũ)
 const ACES_GLSL = `vec3 acesN(vec3 c) { c = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * (c / .6); c = (c * (c + .0245786) - .000090537) / (c * (.983729 * c + .432951) + .238081); return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * c, 0., 1.); }`;
 export const CE = 4031.488, TR = 1024, DIEM = 3.937, VO = 8, VN = 32, VT = 10;   // cạnh ô, cạnh trang, cạnh một điểm ; nhóm 8 ô, mỗi ô 32 điểm lưới, 10 tầng 3,2 m
 const BO = /^(xe_|bong_xe|den_|vet_|goc_cay|cot_|day_|co_nha|ma_nha|nha_xa|cay|rao_cay|thien_tue|uy_ban_la|uy_ban_than|loi_pho_tho)/;
@@ -55,7 +55,7 @@ export const duGlsl = la => `if (uDu > 0.) { vec2 lb = min(vBongW.xz - uLmW.xy, 
     vec3 Kd = min(Lk, uLmN * max(0., dot(lf, uBongS)) * ns); Li = Lk - Kd; Ld = Kd;   /* ảnh nướng gộp nắng với ánh sáng dội : tách phần nắng theo bóng trực tiếp, để hai thanh Cài đặt chỉnh riêng */
     if (lk < 1.) { vec3 lp = vBongW + ln * ${la ? '0.' : B1 + ' * .6'}; lp = vec3(lp.x / ${NL}, (lp.y - 24.) / ${HL}, lp.z / ${NL}); lp.y = clamp(lp.y, .05, .95); vec4 v = texture(uLmV, lp); Li = mix(v.rgb * v.rgb * ${la ? '4.' : '2.6'} * (1. + .25 * ln.y), Li, lk); Ld = mix(uLmN * mix(smoothstep(.25, .75, v.a), mNang, mVao) * lc, Ld, lk); }
     Li *= 1. + uTone.z * exp(-3. * dot(Li + Ld, vec3(.3, .5, .2)));   /* chỗ râm sáng thêm : 7 giờ phần lớn lòng phố chưa có nắng */
-    L = Li * uFx.y * uTone.y + Ld * uFx.x * uTone.x; vec3 lx = og / lr * L * uTone.w * uFx.z;${ACES ? ' lx = acesN(lx);' : ' vec3 ly = max(lx - .6, 0.); lx = min(lx, .6) + .4 * (1. - exp(-ly / .4));'} outgoingLight = mix(outgoingLight, lx, le);   /* chỗ sáng quá cong dần về trắng, không cháy */ } }`;
+    L = Li * uFx.y * uTone.y + Ld * uFx.x * uTone.x; vec3 lx = og / lr * L * uTone.w * uFx.z;${ACES == 1 ? ' lx = acesN(lx);' : ACES == 2 ? ' vec3 ly = max(lx - .6, 0.); lx = min(lx, .6) + .4 * (1. - exp(-ly / .4));' : ''} outgoingLight = mix(outgoingLight, lx, le);   /* chỗ sáng quá cong dần về trắng, không cháy */ } }`;
 
 // Thợ riêng : tải ảnh, nén BC1 (nhẹ gấp 8 trên card đồ họa) ; máy không có BC1 thì để nguyên RGBA
 const THO = `const nen = (d, W, H) => { const R = new Uint8Array(W * H / 2), K = new DataView(R.buffer); let o = 0; for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4, o += 8) {
