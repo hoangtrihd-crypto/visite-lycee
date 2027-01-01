@@ -1,5 +1,5 @@
 // Bảng thử ánh sáng ở Ngã Sáu (?khu=pho&vung=ngasau) : chọn bản nướng, hoặc nắng tính trực tiếp theo giờ, bật tắt sương, tia nắng, lóa (anh LE 1/1/2027)
-const NUONG = [[7, 0, '7 giờ, bây giờ', 'tường 40 cm 20 tia, đất 80 cm 24 tia'], [7, 1, '7 giờ, mức 1', '10 cm, 24 tia'], [7, 2, '7 giờ, mức 2', '40 cm, 64 tia'], [7, 3, '7 giờ, mức 3', '10 cm, 64 tia'], [9, 3, '9 giờ, mức 3', '10 cm, 64 tia']];
+const NUONG = [[7, 0, '7 giờ, bây giờ', 'tường 40 cm 20 tia, đất 80 cm 24 tia'], [7, 1, '7 giờ, mức 1', '10 cm, 24 tia'], [7, 2, '7 giờ, mức 2', '40 cm, 64 tia'], [7, 3, '7 giờ, mức 3', '10 cm, 64 tia'], [7, 4, '7 giờ, Blender', '10 cm, 64 tia, nướng bằng Blender'], [9, 3, '9 giờ, mức 3', '10 cm, 64 tia']];
 export function bangThu() {
   if (document.getElementById('bang-thu')) return;
   const q = new URLSearchParams(location.search), th = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], nang = q.get('nang'), g = th ? th[0] : +q.get('g') || 7, m = th ? th[1] : +q.get('m') || 0;
@@ -15,7 +15,7 @@ export function bangThu() {
       if (nang || h !== gg || !globalThis.__du?.doiBan) return di({ g: h, m: k });   // khác giờ : mặt trời khác, phải tải lại
       globalThis.__du.doiBan(h === 7 && k === 0 ? '' : `g${h}m${k}/`); mm = k; NB.forEach(([x, k2]) => mau(x, k2 === k && h === gg)); const u = new URL(location.href); u.searchParams.set('g', h); u.searchParams.set('m', k); history.replaceState(null, '', u); });
     b.title = s; a.append(b); NB.push([b, k]); }
-  if (!nang) for (const sub of g === 7 ? ['g7m1/', 'g7m2/', 'g7m3/'] : []) fetch('../v37/tp/nuong/' + sub + 'muc.json').then(r => r.json()).then(j => { for (const k in j.o) { fetch(`../v37/tp/nuong/${sub}o_${k}.json`); fetch(`../v37/tp/nuong/${sub}d_${k}.webp`); for (let n = 0; n < j.o[k][0]; n++) fetch(`../v37/tp/nuong/${sub}t_${k}_${n}.webp`); } }).catch(() => {});   // tải sẵn các mức để đổi cho nhanh
+  if (!nang) for (const sub of g === 7 ? ['g7m1/', 'g7m2/', 'g7m3/', 'g7m4/'] : []) fetch('../v37/tp/nuong/' + sub + 'muc.json').then(r => r.json()).then(j => { for (const k in j.o) { fetch(`../v37/tp/nuong/${sub}o_${k}.json`); fetch(`../v37/tp/nuong/${sub}d_${k}.webp`); for (let n = 0; n < j.o[k][0]; n++) fetch(`../v37/tp/nuong/${sub}t_${k}_${n}.webp`); } }).catch(() => {});   // tải sẵn các mức để đổi cho nhanh
   const U = globalThis.__du?.UN?.uTone?.value;
   if (U && !nang) { const M0 = U.toArray(), tk = dong('Chỉnh màu (kéo là thấy ngay)');
     const TK = [['Nắng', 0, 0.3, 4], ['Ánh sáng dội', 1, 0.2, 2], ['Nâng chỗ râm', 2, 0, 2], ['Độ phơi', 3, 0.5, 4]], IN = [];

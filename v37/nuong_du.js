@@ -10,8 +10,8 @@ const Q = new URLSearchParams(location.search), DD = /Android|iPhone|iPad/.test(
 let bat = !DD; try { bat = JSON.parse(localStorage.getItem('lycee-hieunang') || '{}').nuong ?? bat; } catch {}
 export const DU = Q.has('nuong') ? Q.get('nuong') !== '0' : (bat || Q.get('vung') === 'ngasau') && !Q.has('nang');   // trang thử Ngã Sáu : bật cả trên điện thoại
 let DB = {}; try { DB = JSON.parse(localStorage.getItem('nuong-db') || '{}'); } catch {}   // chỉ để thử số
-{ const q = new URLSearchParams(location.search), c = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], g = c ? c[0] : +q.get('g'), m = c ? c[1] : +q.get('m');   // bản thử Ngã Sáu (1/1/2027) : ?g=giờ&m=mức
-  if ([7, 8, 9, 10].includes(g) && m >= 0 && m <= 3 && !(g === 7 && m === 0)) { DB.t = `g${g}m${m}/`; DB.h = g; } }
+{ const q = new URLSearchParams(location.search), c = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], g = c ? c[0] : +q.get('g'), m = c ? c[1] : +q.get('m');   // bản thử Ngã Sáu (1/1/2027) : ?g=giờ&m=mức ; m=4 : nướng bằng Blender Cycles (outils/thanh_pho/nuong/blender/nuong_bl.py)
+  if ([7, 8, 9, 10].includes(g) && m >= 0 && m <= 4 && !(g === 7 && m === 0)) { DB.t = `g${g}m${m}/`; DB.h = g; } }
 export const GIO_NUONG = +(DB.h || 7);   // giờ đã nướng (thử : DB.h = 9 cùng DB.t = 'thu9/')
 const so = (k, v) => (+(DB[k] ?? v)).toFixed(3);
 const G9 = GIO_NUONG >= 9, NANG_MANH = so('d', G9 ? 3.3 : 1), GIAN = so('i', 1), RAM = so('r', G9 ? 1.1 : 0), PHOI = so('e', 1),   // 9 giờ : số anh LE chọn trên bảng thử (1/1/2027 21:25)   // cùng công thức với trường (anh LE 1/1/2027 17:04 : bản trước cháy sáng) : màu × ánh sáng, không nâng, không phơi thêm
