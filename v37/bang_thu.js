@@ -10,10 +10,21 @@ export function bangThu() {
   const di = o => { for (const k of ['g', 'm', 'thu', 'nang', 'nuong']) q.delete(k); for (const [k, v] of Object.entries(o)) q.set(k, v); location.search = q.toString(); };
   const dong = t => { const p = document.createElement('div'); p.innerHTML = `<b>${t}</b><br>`; d.append(p); return p; };
   d.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Thử ánh sáng Ngã Sáu</div>';
-  const a = dong('Ánh sáng nướng sẵn'); for (const [h, k, t, s] of NUONG) { const b = nut(t, !nang && h === g && k === m, () => di({ g: h, m: k })); b.title = s; a.append(b); }
+  let gg = g, mm = m; const NB = [];
+  const a = dong('Ánh sáng nướng sẵn (cùng giờ thì đổi ngay)'); for (const [h, k, t, s] of NUONG) { const b = nut(t, !nang && h === g && k === m, () => {
+      if (nang || h !== gg || !globalThis.__du?.doiBan) return di({ g: h, m: k });   // khác giờ : mặt trời khác, phải tải lại
+      globalThis.__du.doiBan(h === 7 && k === 0 ? '' : `g${h}m${k}/`); mm = k; NB.forEach(([x, k2]) => mau(x, k2 === k && h === gg)); const u = new URL(location.href); u.searchParams.set('g', h); u.searchParams.set('m', k); history.replaceState(null, '', u); });
+    b.title = s; a.append(b); NB.push([b, k]); }
+  if (!nang) for (const sub of g === 7 ? ['g7m1/', 'g7m2/', 'g7m3/'] : []) fetch('../v37/tp/nuong/' + sub + 'muc.json').then(r => r.json()).then(j => { for (const k in j.o) { fetch(`../v37/tp/nuong/${sub}o_${k}.json`); fetch(`../v37/tp/nuong/${sub}d_${k}.webp`); for (let n = 0; n < j.o[k][0]; n++) fetch(`../v37/tp/nuong/${sub}t_${k}_${n}.webp`); } }).catch(() => {});   // tải sẵn các mức để đổi cho nhanh
+  const U = globalThis.__du?.UN?.uTone?.value;
+  if (U && !nang) { const M0 = U.toArray(), tk = dong('Chỉnh màu (kéo là thấy ngay)');
+    const TK = [['Nắng', 0, 0.3, 4], ['Ánh sáng dội', 1, 0.2, 2], ['Nâng chỗ râm', 2, 0, 2], ['Độ phơi', 3, 0.5, 4]], IN = [];
+    for (const [t, i, lo, hi] of TK) { const w = document.createElement('label'); w.style.cssText = 'display:flex;align-items:center;gap:6px'; const sp = document.createElement('span'); sp.style.cssText = 'width:92px'; const v = document.createElement('span'); v.style.cssText = 'width:34px;text-align:right'; const x = document.createElement('input'); x.type = 'range'; x.min = lo; x.max = hi; x.step = .05; x.value = U.getComponent(i); x.style.flex = '1';
+      const cap = () => { v.textContent = (+x.value).toFixed(2); }; x.oninput = () => { U.setComponent(i, +x.value); cap(); }; cap(); sp.textContent = t; w.append(sp, x, v); tk.append(w); IN.push([x, i, cap]); }
+    tk.append(nut('Về mặc định', false, () => { IN.forEach(([x, i, cap]) => { x.value = M0[i]; U.setComponent(i, M0[i]); cap(); }); })); }
   const b = dong('Nắng tính trực tiếp, không nướng'); for (const h of [6, 7, 8, 9, 10, 12, 15, 17]) b.append(nut(h + 'h', +nang === h, () => di({ nang: h })));
   const c = dong('Hiệu ứng (bật tắt ngay)'); for (const [k, t] of [['suong', 'Sương sớm'], ['tia', 'Tia nắng'], ['loa', 'Lóa']]) { const o = document.getElementById('hn-' + k); if (!o) continue; const x = nut(t, o.checked, () => { o.checked = !o.checked; o.dispatchEvent(new Event('change')); mau(x, o.checked); }); c.append(x); }
-  const e = document.createElement('div'); e.style.cssText = 'font-size:12px;opacity:.8;margin-top:4px'; e.textContent = 'Mức 1 : 10 cm, 24 tia. Mức 2 : 40 cm, 64 tia. Mức 3 : 10 cm, 64 tia. Đổi ánh sáng thì trang tải lại. Tia nắng, lóa chỉ hiện khi nhìn về phía mặt trời.'; d.append(e);
+  const e = document.createElement('div'); e.style.cssText = 'font-size:12px;opacity:.8;margin-top:4px'; e.textContent = 'Mức 1 : 10 cm, 24 tia. Mức 2 : 40 cm, 64 tia. Mức 3 : 10 cm, 64 tia. Đổi giờ thì trang tải lại (mặt trời khác). Tia nắng, lóa chỉ hiện khi nhìn về phía mặt trời.'; d.append(e);
   const mo = document.createElement('button'); mo.textContent = '☀ Bảng thử'; mo.style.cssText = `position:fixed;top:${nho ? 56 : 8}px;right:8px;z-index:50;padding:6px 10px;border-radius:8px;border:0;background:#f0b429;color:#000;font:600 13px system-ui,sans-serif;display:none;cursor:pointer`;
   mo.onclick = () => { d.style.display = ''; mo.style.display = 'none'; };
   d.append(nut('Ẩn bảng', false, () => { d.style.display = 'none'; mo.style.display = ''; }));

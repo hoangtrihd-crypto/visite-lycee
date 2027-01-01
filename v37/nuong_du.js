@@ -8,13 +8,14 @@
 import * as THREE from 'three';
 const Q = new URLSearchParams(location.search), DD = /Android|iPhone|iPad/.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches;
 let bat = !DD; try { bat = JSON.parse(localStorage.getItem('lycee-hieunang') || '{}').nuong ?? bat; } catch {}
-export const DU = Q.has('nuong') ? Q.get('nuong') !== '0' : bat && !Q.has('nang');
+export const DU = Q.has('nuong') ? Q.get('nuong') !== '0' : (bat || Q.get('vung') === 'ngasau') && !Q.has('nang');   // trang thử Ngã Sáu : bật cả trên điện thoại
 let DB = {}; try { DB = JSON.parse(localStorage.getItem('nuong-db') || '{}'); } catch {}   // chỉ để thử số
 { const q = new URLSearchParams(location.search), c = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], g = c ? c[0] : +q.get('g'), m = c ? c[1] : +q.get('m');   // bản thử Ngã Sáu (1/1/2027) : ?g=giờ&m=mức
   if ([7, 8, 9, 10].includes(g) && m >= 0 && m <= 3 && !(g === 7 && m === 0)) { DB.t = `g${g}m${m}/`; DB.h = g; } }
 export const GIO_NUONG = +(DB.h || 7);   // giờ đã nướng (thử : DB.h = 9 cùng DB.t = 'thu9/')
 const so = (k, v) => (+(DB[k] ?? v)).toFixed(3);
-const NANG_MANH = so('d', 2.2), GIAN = so('i', .75), RAM = so('r', .3), PHOI = so('e', 2.1), ACES = DB.a ?? 1;   // nắng mạnh thêm (anh LE 1/1/2027), phần dội, nâng chỗ râm, độ phơi, đường cong ACES như trường
+const G9 = GIO_NUONG >= 9, NANG_MANH = so('d', G9 ? 1.2 : 2.2), GIAN = so('i', .75), RAM = so('r', G9 ? .2 : .3), PHOI = so('e', G9 ? 1.4 : 2.1),   // 9 giờ nắng đã mạnh : bớt đi
+    ACES = DB.a ?? 1;   // nắng mạnh thêm (anh LE 1/1/2027), phần dội, nâng chỗ râm, độ phơi, đường cong ACES như trường
 const ACES_GLSL = `vec3 acesN(vec3 c) { c = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * (c / .6); c = (c * (c + .0245786) - .000090537) / (c * (.983729 * c + .432951) + .238081); return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * c, 0., 1.); }`;
 export const CE = 4031.488, TR = 1024, DIEM = 3.937, VO = 8, VN = 32, VT = 10;   // cạnh ô, cạnh trang, cạnh một điểm ; nhóm 8 ô, mỗi ô 32 điểm lưới, 10 tầng 3,2 m
 const BO = /^(xe_|bong_xe|den_|vet_|goc_cay|cot_|day_|co_nha|ma_nha|nha_xa|cay|rao_cay|thien_tue|uy_ban_la|uy_ban_than|loi_pho_tho)/;
@@ -41,9 +42,9 @@ export const dat = (H, p, y, moi) => { for (const h of H) { if (y + h.h > TR) { 
 const R2A = (() => { const t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, 1); t.needsUpdate = true; return t; })(), NV = VO * VN * 3;
 const BW = 256, BH = 256, bang = new Uint8Array(BW * BH * 4), BANG = new THREE.DataTexture(bang, BW, BH); BANG.needsUpdate = true;   // hàng 0…127 : trang nào ở lớp nào [lớp, độ hiện] ; hàng 128… : ô đất nào ở lớp nào
 const LUOI = new THREE.Data3DTexture(DU ? new Uint8Array(NV * NV * VT * 4) : new Uint8Array(4), DU ? NV : 1, DU ? VT : 1, DU ? NV : 1); LUOI.minFilter = LUOI.magFilter = THREE.LinearFilter; LUOI.wrapS = LUOI.wrapR = THREE.RepeatWrapping; LUOI.needsUpdate = true;
-export const UN = { uDu: { value: 0 }, uLm: { value: R2A }, uLmD: { value: R2A }, uLmV: { value: LUOI }, uLmT: { value: BANG }, uLmN: { value: new THREE.Vector3(1.5, 1.28, .96) }, uLmO: { value: new THREE.Vector2() }, uLmW: { value: new THREE.Vector4(0, 0, 0, 0) } };
+export const UN = { uDu: { value: 0 }, uLm: { value: R2A }, uLmD: { value: R2A }, uLmV: { value: LUOI }, uLmT: { value: BANG }, uLmN: { value: new THREE.Vector3(1.5, 1.28, .96) }, uLmO: { value: new THREE.Vector2() }, uLmW: { value: new THREE.Vector4(0, 0, 0, 0) }, uTone: { value: new THREE.Vector4(+NANG_MANH, +GIAN, +RAM, +PHOI) } };   // uTone : nắng, dội, nâng chỗ râm, độ phơi (kéo được trong bảng thử)
 export const DU_DINH = m => m.replace('#include <common>', '#include <common>\nattribute vec4 aLm; varying vec3 vLm3; flat varying float vLmT;').replace('#include <project_vertex>', '#include <project_vertex>\nvLm3 = aLm.xyz; vLmT = aLm.w * 65535.;');
-export const DU_DAU = ACES_GLSL + 'uniform highp sampler3D uLmV; uniform highp sampler2DArray uLm, uLmD; uniform highp sampler2D uLmT; uniform float uDu; uniform vec2 uLmO; uniform vec3 uLmN; uniform vec4 uLmW; varying vec3 vLm3; flat varying float vLmT;';
+export const DU_DAU = ACES_GLSL + 'uniform highp sampler3D uLmV; uniform highp sampler2DArray uLm, uLmD; uniform highp sampler2D uLmT; uniform float uDu; uniform vec2 uLmO; uniform vec3 uLmN; uniform vec4 uLmW, uTone; varying vec3 vLm3; flat varying float vLmT;';
 // ảnh ghi căn bậc hai của ánh sáng / 2,5. lr : phần sáng tối cũ đã nằm sẵn trong màu (sang() của thanh_pho.js), chia ra rồi nhân ánh sáng nướng. mNang, mVao : nắng theo bóng trực tiếp (bong_pho.js)
 const CE1 = CE.toFixed(3), NL = (CE * VO * 3).toFixed(2), HL = (CE / VN * VT).toFixed(2), B1 = (CE / VN).toFixed(2);
 export const duGlsl = la => `if (uDu > 0.) { vec2 lb = min(vBongW.xz - uLmW.xy, uLmW.zw - vBongW.xz); float le = smoothstep(0., 2000., min(lb.x, lb.y)) * uDu;
@@ -53,8 +54,8 @@ export const duGlsl = la => `if (uDu > 0.) { vec2 lb = min(vBongW.xz - uLmW.xy, 
     Lk *= Lk * 2.5;`}
     vec3 Kd = min(Lk, uLmN * max(0., dot(lf, uBongS)) * ns); Li = Lk - Kd; Ld = Kd;   /* ảnh nướng gộp nắng với ánh sáng dội : tách phần nắng theo bóng trực tiếp, để hai thanh Cài đặt chỉnh riêng */
     if (lk < 1.) { vec3 lp = vBongW + ln * ${la ? '0.' : B1 + ' * .6'}; lp = vec3(lp.x / ${NL}, (lp.y - 24.) / ${HL}, lp.z / ${NL}); lp.y = clamp(lp.y, .05, .95); vec4 v = texture(uLmV, lp); Li = mix(v.rgb * v.rgb * ${la ? '4.' : '2.6'} * (1. + .25 * ln.y), Li, lk); Ld = mix(uLmN * mix(smoothstep(.25, .75, v.a), mNang, mVao) * lc, Ld, lk); }
-    Li *= 1. + ${RAM} * exp(-3. * dot(Li + Ld, vec3(.3, .5, .2)));   /* chỗ râm sáng thêm : 7 giờ phần lớn lòng phố chưa có nắng */
-    L = Li * uFx.y * ${GIAN} + Ld * uFx.x * ${NANG_MANH}; vec3 lx = og / lr * L * ${PHOI} * uFx.z;${ACES ? ' lx = acesN(lx);' : ' vec3 ly = max(lx - .6, 0.); lx = min(lx, .6) + .4 * (1. - exp(-ly / .4));'} outgoingLight = mix(outgoingLight, lx, le);   /* chỗ sáng quá cong dần về trắng, không cháy */ } }`;
+    Li *= 1. + uTone.z * exp(-3. * dot(Li + Ld, vec3(.3, .5, .2)));   /* chỗ râm sáng thêm : 7 giờ phần lớn lòng phố chưa có nắng */
+    L = Li * uFx.y * uTone.y + Ld * uFx.x * uTone.x; vec3 lx = og / lr * L * uTone.w * uFx.z;${ACES ? ' lx = acesN(lx);' : ' vec3 ly = max(lx - .6, 0.); lx = min(lx, .6) + .4 * (1. - exp(-ly / .4));'} outgoingLight = mix(outgoingLight, lx, le);   /* chỗ sáng quá cong dần về trắng, không cháy */ } }`;
 
 // Thợ riêng : tải ảnh, nén BC1 (nhẹ gấp 8 trên card đồ họa) ; máy không có BC1 thì để nguyên RGBA
 const THO = `const nen = (d, W, H) => { const R = new Uint8Array(W * H / 2), K = new DataView(R.buffer); let o = 0; for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4, o += 8) {
@@ -65,8 +66,8 @@ const THO = `const nen = (d, W, H) => { const R = new Uint8Array(W * H / 2), K =
 onmessage = async e => { const { id, u, bc, co } = e.data; try { const r = await fetch(u); if (!r.ok) throw 0; const I = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), W = co || I.width, H = co || I.height, c = new OffscreenCanvas(W, H), k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(I, 0, 0, W, H); I.close(); let d = k.getImageData(0, 0, W, H).data; if (bc) d = nen(d, W, H); postMessage({ id, d, W, H }, [d.buffer]); } catch { postMessage({ id }); } };`;
 export function taoDu(renderer, nhom) {
   const GOC = new URL('../v37/tp/nuong/', location.href).href, gl = renderer.getContext(), ext = renderer.extensions.get('WEBGL_compressed_texture_s3tc'), LT = ext ? 160 : 24, LD = ext ? 14 : 6, XA = ext ? 130 * 39.37 : 60 * 39.37;
-  const w = new Worker(URL.createObjectURL(new Blob([THO], { type: 'text/javascript' }))), cho = new Map(); let so = 0; w.onmessage = e => { cho.get(e.data.id)(e.data); cho.delete(e.data.id); }; const SUB = DB.t || (globalThis.__ban === 38 ? 'b38/' : ''), B38 = SUB ? { o: {}, v: [] } : null, G38 = GOC + SUB,   // DB.t = 'thu1/' … : thử mức nướng (chỉ để thử)
-    goc = (t, k) => B38 && (t === 'v' ? B38.v.includes(k) : k in B38.o) ? G38 : GOC;
+  const w = new Worker(URL.createObjectURL(new Blob([THO], { type: 'text/javascript' }))), cho = new Map(); let so = 0; w.onmessage = e => { cho.get(e.data.id)(e.data); cho.delete(e.data.id); }; let SUB = DB.t || (globalThis.__ban === 38 ? 'b38/' : ''), B38 = SUB ? { o: {}, v: [] } : null, G38 = GOC + SUB;   // DB.t = 'thu1/' … : thử mức nướng (chỉ để thử)
+  const goc = (t, k) => B38 && (t === 'v' ? B38.v.includes(k) : k in B38.o) ? G38 : GOC;
   const anh = (t, bc, co) => new Promise(k => { const [a, i, j] = t.split('_'); cho.set(++so, k); w.postMessage({ id: so, u: goc(a, i + '_' + j) + t + '.webp', bc, co }); });
   const lop = (n, S, bc) => { const t = new THREE.DataArrayTexture(null, S, S, n), g = gl.createTexture(); t.minFilter = t.magFilter = THREE.LinearFilter; renderer.state.bindTexture(gl.TEXTURE_2D_ARRAY, g); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, bc ? ext.COMPRESSED_RGB_S3TC_DXT1_EXT : gl.RGBA8, S, S, n); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, a, b);
     const p = renderer.properties.get(t); p.__webglTexture = g; p.__webglInit = true; p.__version = t.version; return { t, g, S, bc, tu: Array.from({ length: n }, (_, i) => n - 1 - i) }; };
@@ -88,9 +89,12 @@ export function taoDu(renderer, nhom) {
   // lưới điểm : 3 × 3 nhóm quanh người chơi, mỗi nhóm có chỗ cố định (chia dư 3) nên khi đi chỉ thay nhóm mới
   const d3 = n => (n % 3 + 3) % 3, S = VO * VN, chepNhom = (I, J, a) => { const B = LUOI.image.data, x0 = d3(I) * S, z0 = d3(J) * S; for (let y = 0; y < VT; y++) for (let z = 0; z < S; z++) { let o = ((z0 + z) * VT + y) * NV * 4 + x0 * 4, p = (y * S + z) * S * 2 * 4; for (let x = 0; x < S; x++, o += 4, p += 4) if (a) { B[o] = a[p]; B[o + 1] = a[p + 1]; B[o + 2] = a[p + 2]; B[o + 3] = a[p + S * 4 + 1]; } else { B[o] = 118; B[o + 1] = 126; B[o + 2] = 140; B[o + 3] = 255; } } };
   const doiNhom = (X, Z) => { const I = Math.floor(X / CE / VO), J = Math.floor(Z / CE / VO), W = [I - 1, J - 1, I + 2, J + 2]; if (nhomDang.tam === I + '_' + J) return; nhomDang.tam = I + '_' + J; const lan1 = ++lan, P = []; for (let i = I - 1; i <= I + 1; i++) for (let j = J - 1; j <= J + 1; j++) { const c = d3(i) + '_' + d3(j), t = i + '_' + j; if (nhomDang.get(c) === t) continue; nhomDang.set(c, t); P.push((MUC.v.includes(t) ? anh('v_' + t, false) : Promise.resolve({})).then(a => () => { if (nhomDang.get(c) === t) chepNhom(i, j, a.d); })); }
-    const cu = UN.uLmW.value, g = VO * CE; if (cu.z) cu.set(Math.max(cu.x, W[0] * g), Math.max(cu.y, W[1] * g), Math.min(cu.z, W[2] * g), Math.min(cu.w, W[3] * g)); Promise.all(P).then(F => { for (const f of F) f(); LUOI.needsUpdate = true; if (lan1 === lan) cu.set(...W.map(v => v * g)); }); };
-  let dem = 0, hienDu = 0; globalThis.__du = { UN, O, T, D, get viec() { return viec.length; }, get xong() { return xong; }, get bang() { return bang; } };
-  return { khung(p, toi) { if (!MUC) return; doiNhom(p.x, p.z); const W = UN.uLmW.value; hienDu = Math.min(1, hienDu + (W.z ? .04 : 0)); UN.uDu.value = hienDu * (1 - toi);
+    const cu = UN.uLmW.value, g = VO * CE; if (coW) cu.set(Math.max(cu.x, W[0] * g), Math.max(cu.y, W[1] * g), Math.min(cu.z, W[2] * g), Math.min(cu.w, W[3] * g)); Promise.all(P).then(F => { for (const f of F) f(); LUOI.needsUpdate = true; if (lan1 === lan) { cu.set(...W.map(v => v * g)); coW = true; } }); };   // coW : cửa sổ lưới đã có (W.z có thể đúng bằng 0 ở nhóm -2, như Ngã Sáu)
+  const doiBan = async sub => {   // đổi bản nướng (cùng giờ) ngay, không tải lại trang : bỏ hết ô đang có rồi tải lại từ thư mục mới
+    const b = sub ? await fetch(GOC + sub + 'muc.json').then(r => r.json()).catch(() => null) : null; SUB = sub; G38 = GOC + sub; B38 = b ? { o: b.o, v: b.v } : null;
+    for (const e of ds) if (e.tt) boO(e); for (const m of LK?.values() || []) m.userData.lmO?.clear(); nhomDang.clear(); };
+  let dem = 0, hienDu = 0, coW = false; globalThis.__du = { doiBan, UN, O, T, D, get viec() { return viec.length; }, get xong() { return xong; }, get bang() { return bang; } };
+  return { khung(p, toi) { if (!MUC) return; doiNhom(p.x, p.z); const W = UN.uLmW.value; hienDu = Math.min(1, hienDu + (coW ? .04 : 0)); UN.uDu.value = hienDu * (1 - toi);
     for (const i of hien) { const a = bang[i * 4 + 1] = Math.min(255, bang[i * 4 + 1] + 16); BANG.needsUpdate = true; if (a === 255) hien.delete(i); }   // hiện dần, không nháy
     const t0 = performance.now(); while (viec.length && performance.now() - t0 < 3) viec.shift()[1]();
     if (dem++ % 6) return; for (const e of ds) { const x = Math.max(e.i * CE - p.x, 0, p.x - (e.i + 1) * CE), z = Math.max(e.j * CE - p.z, 0, p.z - (e.j + 1) * CE); e.d = Math.hypot(x, z); if (e.tt && e.d > XA * 1.25) boO(e); }
