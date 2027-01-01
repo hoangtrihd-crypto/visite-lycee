@@ -6,17 +6,21 @@ import { DU, UN, DU_DINH, DU_DAU, duGlsl, taoDu } from './nuong_du.js';   // án
 const BAN = 5400;   // nửa cạnh tấm bóng (137 m), đơn vị map
 // Tấm rỗng 1 điểm : khi tắt « bóng » vẫn phải có một ảnh độ sâu thật ở đây, nếu không card đồ họa bỏ không vẽ cả thành phố (lỗi 26/12)
 const RONG = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); RONG.compareFunction = THREE.LessEqualCompare; RONG.needsUpdate = true;
-const U = { uBong: { value: RONG }, uBongM: { value: new THREE.Matrix4() }, uBongS: { value: new THREE.Vector3(0, 1, 0) }, uBongK: { value: 0 }, uBongP: { value: new THREE.Vector2(1e-4, 1e-3) } };
+// Cài đặt → ánh sáng : trực tiếp, gián tiếp, độ sáng (cùng ba thanh với trường ; game.js applyFX đổi uFx)
+let fx0 = {}; try { fx0 = JSON.parse(localStorage.getItem('lycee-fx') || '{}'); } catch {}
+export const FX_PHO = new THREE.Vector3(fx0.direct ?? 1, fx0.indirect ?? 1, fx0.bright ?? 1); globalThis.__fxPho = FX_PHO;
+const U = { uFx: { value: FX_PHO }, uBong: { value: RONG }, uBongM: { value: new THREE.Matrix4() }, uBongS: { value: new THREE.Vector3(0, 1, 0) }, uBongK: { value: 0 }, uBongP: { value: new THREE.Vector2(1e-4, 1e-3) } };
 export function ganBong(m) {   // vật liệu của thành phố : chỗ khuất nắng mất phần nắng trực tiếp, phần còn lại ngả xanh trời (cùng hai số nen, nang của thanh_pho.js)
   const cu = m.onBeforeCompile, k = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => { cu?.call(m, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uBongM; varying vec3 vBong; varying vec3 vBongW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nw = batchingMatrix * w;\n#endif\n#ifdef USE_INSTANCING\nw = instanceMatrix * w;\n#endif\nw = modelMatrix * w; vBongW = w.xyz; vBong = (uBongM * w).xyz; }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DShadow uBong; uniform vec3 uBongS; uniform float uBongK; uniform vec2 uBongP; varying vec3 vBong; varying vec3 vBongW;')
-      .replace('#include <opaque_fragment>', `if (uBongK > 0.) { vec3 bn = cross(dFdx(vBongW), dFdy(vBongW)); float vao = smoothstep(1., .72, length(vBong.xy * 2. - 1.)) * step(vBong.z, 1.);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DShadow uBong; uniform vec3 uBongS; uniform float uBongK; uniform vec2 uBongP; uniform vec3 uFx; varying vec3 vBong; varying vec3 vBongW;')
+      .replace('#include <opaque_fragment>', `float fxS = 1.; if (uBongK > 0.) { vec3 bn = cross(dFdx(vBongW), dFdy(vBongW)); float vao = smoothstep(1., .72, length(vBong.xy * 2. - 1.)) * step(vBong.z, 1.);
         if (vao > 0.) { float k = dot(normalize(bn), uBongS), nghieng = 1. - clamp(k, 0., 1.); if (k > .02) { float z = vBong.z - uBongP.x * (1. + 5. * nghieng * nghieng), s = 0.; vec2 d = uBongP.yy;
-          s += texture(uBong, vec3(vBong.xy, z)) * 2.; s += texture(uBong, vec3(vBong.xy + d * vec2(-.9, -.4), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(.9, .4), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(-.4, .9), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(.4, -.9), z)); s /= 6.;
-          vec3 nen = vec3(.5, .53, .58); outgoingLight *= mix(vec3(1.), mix(nen / (nen + vec3(.8, .7, .53) * k), vec3(1.16, 1.13, 1.06), s), vao * uBongK); } } }\n#include <opaque_fragment>`);
+          s += texture(uBong, vec3(vBong.xy, z)) * 2.; s += texture(uBong, vec3(vBong.xy + d * vec2(-.9, -.4), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(.9, .4), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(-.4, .9), z)); s += texture(uBong, vec3(vBong.xy + d * vec2(.4, -.9), z)); s /= 6.; fxS = mix(1., s, vao);
+          vec3 nen = vec3(.5, .53, .58); outgoingLight *= mix(vec3(1.), mix(nen / (nen + vec3(.8, .7, .53) * k), vec3(1.16, 1.13, 1.06), s), vao * uBongK); } } }
+      { vec3 fxn = normalize(cross(dFdx(vBongW), dFdy(vBongW))), fxN = vec3(.5, .53, .58), fxG = vec3(.8, .7, .53) * max(0., dot(fxn, uBongS)) * uBongK * fxS; outgoingLight *= (fxN * uFx.y + fxG * uFx.x) / (fxN + fxG) * uFx.z; }   /* ba thanh Cài đặt */\n#include <opaque_fragment>`);
     if (DU) { Object.assign(sh.uniforms, UN); sh.vertexShader = DU_DINH(sh.vertexShader); sh.fragmentShader = sh.fragmentShader.replace('uniform highp sampler2DShadow uBong;', DU_DAU + ' uniform highp sampler2DShadow uBong;').replace('if (uBongK > 0.) {', 'vec3 og = outgoingLight; float mNang = 0., mVao = 0.;\nif (uBongK > 0.) {').replace('s /= 6.;', 's /= 6.; mNang = s;').replace('if (vao > 0.) {', 'mVao = vao * uBongK; if (vao > 0.) {').replace('#include <opaque_fragment>', duGlsl(m.alphaTest > .29 && m.alphaTest < .36) + '\n#include <opaque_fragment>'); } };
   m.customProgramCacheKey = () => k.call(m) + '_bong'; return m;
 }

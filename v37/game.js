@@ -1668,6 +1668,7 @@ function applyFX() {
   POST.uCon.value = FX.contrast; POST.uSat.value = FX.sat;
   if (!vr.on) { camera.fov = FX.fov; camera.updateProjectionMatrix(); }
   if (typeof LM !== 'undefined') { LM.kD.value = FX.direct; LM.kI.value = FX.indirect; }
+  globalThis.__fxPho?.set(FX.direct, FX.indirect, FX.bright);   // thành phố : cùng ba thanh (bong_pho.js)
   setHour(hour);
   try { localStorage.setItem('lycee-fx', JSON.stringify(FX)); } catch {}
 }
