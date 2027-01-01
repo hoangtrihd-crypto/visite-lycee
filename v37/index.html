@@ -14,6 +14,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <script>
+// Tải một lần, lần sau chỉ tải tệp đã đổi : xem /sw.js. Trên máy thử (localhost) tắt, thêm ?sw=1 để bật.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) {
+  performance.setResourceTimingBufferSize(4000);
+  if (!navigator.serviceWorker.controller) window.__swSan = new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 2000); });   // lần đầu : đợi bộ nhớ đệm chạy (tối đa 2 giây) rồi mới tải trò chơi, khỏi tải hai lần
+  navigator.serviceWorker.register('../sw.js', { scope: '../', updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => {
+    if (window.chrome) navigator.storage?.persist?.().catch(() => {});   // xin trình duyệt đừng tự xóa (Chrome, Edge không hỏi người chơi)
+    setTimeout(() => r.active?.postMessage({ don: performance.getEntriesByType('resource').map(e => e.name) }), 45000);
+  }).catch(e => console.warn('sw', e));
+}
+</script>
+<script>
 // link chỉ xem ca nhạc (anh LE) : ?ca=…&chi=1. Không menu, tin nhắn, game ; không nối máy chủ, mỗi người xem trên máy mình.
 { const q = new URLSearchParams(location.search); if (q.get('ca') && q.get('chi') === '1') { window.__chi = true; document.documentElement.classList.add('chi');
   const DUOC = /^(Key[WASDP]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Tab|Enter|Space|F5|F11|F12)$/;   // đi lại, phát / dừng ; các phím tắt khác của trò chơi thì chặn
@@ -1069,10 +1080,11 @@ body.menuJeu.dc #cot,body.menuJeu.ct #cot,body.menuJeu.baiOn #cot{display:flex!i
 <script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script>
 <script>
 // v37 : chọn khu rồi mới tải trò chơi (game.js tải khu đã chọn, khu kia tải khi chạy tới). Những phần chỉ có trong trường đợi trường tải xong.
-window.moKhu = khu => {
+window.moKhu = async khu => {
   if (window.__khu) return; window.__khu = khu; document.getElementById('vaoCard').classList.add('dangTai');
   const nap = ds => ds.reduce((p, f) => p.then(() => import('./' + f + '.js')).catch(e => console.warn(f, e)), Promise.resolve());
   addEventListener('khu-truong', () => nap(['lieu', 'ghe_da', 'tru_cong', 'cua_lop', ...(window.__chi ? [] : ['ban_hoc'])]), { once: true });
+  await window.__swSan;
   import('./game.js').catch(e => { console.error(e); const p = document.getElementById('prog'); if (!/WebGL/.test(p.textContent)) p.textContent = 'Chưa tải được: kiểm tra mạng rồi mở lại trang.'; });
   for (const f of window.__chi ? ['nhac'] : ['dong_tac', 'giong', 'xe', 'nhac', 'di_toi']) import('./' + f + '.js').catch(e => console.warn(f, e));
 };

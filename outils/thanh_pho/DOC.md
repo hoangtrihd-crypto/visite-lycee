@@ -88,6 +88,11 @@ Bản sửa trên trang chọn thông số nằm trong localStorage `lycee-nha`,
 - Thêm một dòng trong `cg_nha.py` (bề rộng, các hàng cắt, cao từng tầng, ban công), rồi `python3 chatgpt.py <v37/nha> xem.jpg` : ghi anh2.webp, anh3.webp…, anh2.js (`TO_ANH2` : danh sách tờ ảnh) và mau_cg.js (mẫu nhà `cg_<mã>`, có ngay trong trang sửa nhà).
 - Trong bảng phố (quang_trung.mjs) đổi thông số nhà thành `mau('cg_<mã>', 1)`, chạy lại `node quang_trung.mjs <v37>`.
 
+## Tải một lần, lần sau chỉ tải tệp đã đổi (sw.js, 1/1/2027)
+- `/sw.js` giữ từng tệp trong máy người chơi theo mã nội dung (mã blob của git). Danh sách mã : trên Cloudflare là `ds-tep.json` (xay.mjs tự làm), trên GitHub Pages hỏi API GitHub. Không phải cập nhật gì bằng tay. Trang .html luôn lấy từ mạng. Trên localhost tắt ; bật bằng `?sw=1`.
+- Muốn lần cập nhật nhẹ thì tệp không liên quan phải giữ nguyên từng byte : tên tệp theo vị trí hoặc theo phố, không theo số thứ tự ; không ghi ngày giờ vào tệp.
+- `chatgpt.py` vì vậy xếp giữ chỗ : ảnh không đổi nằm yên trong tờ cũ, chỉ nén lại tờ có ảnh đổi, ảnh mới vào tờ cuối. `to_anh.json` (mã điểm ảnh lần trước) phải commit cùng các tờ ảnh. Hai nhánh cùng chạy chatgpt.py : ghép nhánh xong, lấy bản `anh*.webp`, `anh2.js`, `mau_cg.js`, `to_anh.json` của main rồi chạy lại. `GON=1` : xếp lại gọn từ đầu, người chơi phải tải lại hết các tờ (khoảng 220 MB nếu đi khắp thành phố).
+
 ## Góc phố cong và chiều cao tầng (26/12/2026)
 - `goc_do.json` : bó vỉa từng góc phố (đo trên ảnh nắn xuống mặt đất hoặc ĐOÁN, xem `nguon`, `sai_so_m`) ; `via.py` bo góc theo đó và báo « nhà lấn đường ». Các ngã của Nguyễn Văn Tố, Canh Nông, Đoàn Thị Điểm, Thi Sách : góc bo tính từ tim đường mới, `GOC` trong `nan_pho.py`.
 - Nhà uốn cong : tham số `cong: { f, s }` trong bảng nhà (f = mặt tiền trái → phải nhìn từ phố, s = hai góc sau) ; `goc_nha.py` tính sẵn cho nhà góc thẳng cạnh (`goc_nha.json`) ; `uonCong` trong `nha.js` uốn cả tường, ảnh, chữ, lan can.

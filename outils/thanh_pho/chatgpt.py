@@ -1,7 +1,7 @@
 """Mặt tiền do ChatGPT (ImageGen) vẽ lại theo ảnh đường phố, anh LE để trong Dropbox Jeu_web/anh_chatgpt → v37/nha/anh2.webp, anh2.js (tờ ảnh thứ hai, có chỗ trong suốt).
 python3 chatgpt.py <v37/nha/> [xem.png]      ảnh nguồn đã cắt lề nằm sẵn trong tu_lieu_cg/ ; thêm ảnh mới : python3 chatgpt.py nhap <thư mục anh_chatgpt> tên_file=mã …
 Mỗi mặt tiền cắt theo tầng ; ghép sẵn mép sàn + lan can thành một tấm cho mặt trước ban công."""
-import time,multiprocessing,hashlib,sys,os,json,math,numpy as np
+import re,time,multiprocessing,hashlib,sys,os,json,math,numpy as np
 from PIL import Image,ImageFilter
 from scipy import ndimage as N
 KHO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tu_lieu_cg')
@@ -234,10 +234,42 @@ def xep(D,cao_max,nhom=lambda t:0):   # xếp các ảnh vào tờ, theo phố (
     if y+h+8>cao_max: ghi(); T=Image.new('RGBA',(S,cao_max)); x=y=hang=0
     T.paste(J.resize((w+8,h+8)),(x,y)); T.paste(J,(x+4,y+4)); hang=max(hang,h); a=np.asarray(J).reshape(-1,4); c=a[a[:,3]>128][:,:3].mean(0).astype(int); O[t]=[x+4,y+4,w,h,round(w/h,3),'#%02x%02x%02x'%tuple(c),'',len(TO)+1]; x+=w+8
   ghi()
-xep(D,8192); xep(E,4096,lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL','D':'ZZM','E':'ZZN','U':'ZZP','X':'ZZQ'}.get(t[3],t[3]))   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
+# Xếp giữ chỗ (1/1/2027) : người chơi chỉ tải lại tệp đã đổi (sw.js), nên ảnh cũ nằm yên trong tờ cũ, chỉ nén lại tờ có ảnh đổi ; ảnh mới hoặc đổi cỡ vào
+# chỗ trống của các tờ đó, tờ cuối, rồi tờ mới. to_anh.json giữ mã điểm ảnh của từng ảnh lần trước. GON=1 python3 chatgpt.py … : xếp lại gọn từ đầu (người chơi phải tải lại hết).
+SO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'to_anh.json'); mau_tb=lambda J:(lambda a:'#%02x%02x%02x'%tuple(a[a[:,3]>128][:,:3].mean(0).astype(int)))(np.asarray(J).reshape(-1,4))
+ma_anh=lambda J:hashlib.md5(repr(J.size).encode()+J.convert('RGBA').tobytes()).hexdigest()[:12]; MA={t:ma_anh(J) for t,J in {**D,**E}.items()}
+def xep_giu(A,nhom):
+  js=open(RA+'/anh2.js').read(); cu={m[1]:json.loads(m[2]) for m in re.finditer(r'^  (\w+): (\[.*\]),$',js,re.M)}; to=json.loads(re.search(r'TO_ANH2 = (.*);',js)[1]); truoc=json.load(open(SO))
+  for f,w,h in to: TO.append([f.split('?')[0],w,h])
+  trong={i:[(0,h,S,S-h)] if h<S else [] for i,(_,_,h) in enumerate(TO,1)}; ban=set(); them=[]   # trong : ô trống (x, y, rộng, cao) của từng tờ
+  for t,q in cu.items():
+    J=A.get(t)
+    if J and J.size==(q[2],q[3]): O[t]=q if truoc.get(t)==MA[t] else q[:5]+[mau_tb(J)]+q[6:]; ban|=set() if truoc.get(t)==MA[t] else {q[7]}
+    else: trong[q[7]].append((q[0]-4,q[1]-4,q[2]+8,q[3]+8))
+  for t,J in sorted(((t,J) for t,J in A.items() if t not in O),key=lambda e:(nhom(e[0]),-e[1].height)):
+    w,h=J.size; W,H=w+8,h+8; chon=None
+    for i in sorted(ban|{len(TO)}):   # chỉ tờ đằng nào cũng phải tải lại, và tờ cuối
+      v=[r for r in trong[i] if r[2]>=W and r[3]>=H]
+      if v: chon=i,min(v,key=lambda r:(r[3]-H,r[2]-W)); break
+    if not chon:
+      if W>S or H>S: sys.exit(f'ảnh quá to cho một tờ : {t} {J.size}')
+      TO.append([f'anh{len(TO)+2}.webp',S,0]); chon=len(TO),(0,0,S,S); trong[len(TO)]=[chon[1]]
+    i,r=chon; x,y,a,b=r; trong[i].remove(r); trong[i]+=[q for q in ((x+W,y,a-W,H),(x,y+H,a,b-H)) if q[2]>8 and q[3]>8]; ban.add(i); them.append(t)
+    TO[i-1][2]=max(TO[i-1][2],min(S,(y+H+3)//4*4)); O[t]=[x+4,y+4,w,h,round(w/h,3),mau_tb(J),'',i]
+  for i in sorted(ban):
+    T=Image.new('RGBA',(S,TO[i-1][2]))
+    for t,q in O.items():
+      if q[7]==i: J=A[t]; T.paste(J.resize((q[2]+8,q[3]+8)),(q[0]-4,q[1]-4)); T.paste(J,(q[0],q[1]))
+    while sum(p.is_alive() for p in VIEC)>=os.cpu_count(): time.sleep(.1)
+    VIEC.append(multiprocessing.get_context('fork').Process(target=nen,args=(T,TO[i-1][0],i-1))); VIEC[-1].start()
+  phi=1-sum((q[2]+8)*(q[3]+8) for q in O.values())/sum(w*h for _,w,h in TO); print(f'giữ chỗ : {len(ban)} / {len(TO)} tờ phải nén lại, {len(them)} ảnh mới hoặc đổi cỡ, bỏ trống {phi:.0%}'+(' — nên xếp lại gọn (GON=1) vào một lần cập nhật lớn' if phi>.3 else ''))
+NHOM=lambda t:{'N':'ZN','K':'ZK','A':'ZZ','L':'ZZL','D':'ZZM','E':'ZZN','U':'ZZP','X':'ZZQ'}.get(t[3],t[3])
+if os.path.exists(SO) and os.path.exists(RA+'/anh2.js') and not os.environ.get('GON'): xep_giu({**D,**E},NHOM)
+else: xep(D,8192); xep(E,4096,NHOM)   # phố thêm sau xếp vào tờ cuối, các tờ cũ giữ nguyên
 for p in VIEC:
   p.join()
   if p.exitcode: sys.exit('nén ảnh hỏng')
 js=lambda o:json.dumps(o,ensure_ascii=False)
 open(RA+'/anh2.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py : như anh.js, thêm số tờ ảnh ở cuối (1 = TO_ANH2[0]) ; TO_ANH2 : [file?v=mã nội dung (trình duyệt không lấy nhầm tờ cũ), rộng, cao]\nexport const TO_ANH2 = %s;\nexport const ANH2 = {\n%s\n};\n'%(js([[f"{f}?v={hashlib.md5(open(RA+'/'+f,'rb').read()).hexdigest()[:8]}",w,h] for f,w,h in TO]),'\n'.join(f'  {k}: {js(v)},' for k,v in O.items())))
 open(RA+'/mau_cg.js','w').write('// làm bằng outils/thanh_pho/chatgpt.py từ cg_nha.py : mẫu nhà theo ảnh ChatGPT\nexport const MAU_CG = {\n%s\n};\n'%'\n'.join(f'  {k}: {js(v)},' for k,v in MAU.items() if isinstance(v,list)))
+json.dump(MA,open(SO,'w'),indent=0,sort_keys=True)

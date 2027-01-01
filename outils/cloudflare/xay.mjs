@@ -3,6 +3,7 @@
 // nhiều phần (.p0, .p1…), và mỗi trang có thêm một đoạn nhỏ ghép các phần lại khi game tải file đó.
 import fs from 'fs';
 import path from 'path';
+import { createHash } from 'crypto';
 const GOC = path.resolve(import.meta.dirname, '../..'), RA = path.join(GOC, 'dist');
 const BO = new Set(['.git', '.gitignore', '.nojekyll', 'README.md', 'outils', 'dist', 'node_modules']);
 const PHAN = 20 * 1024 * 1024, GIOI_HAN = 25 * 1024 * 1024;
@@ -27,6 +28,13 @@ for (const f of tep) if (f.endsWith('.html')) {
   if (Object.keys(cat).length && /<script/i.test(t)) t = t.replace(/<script/i, () => ghep + '\n<script');
   fs.writeFileSync(f, t); html++;
 }
+// danh sách tệp → mã nội dung (mã blob của git, 16 chữ đầu) cho sw.js : người chơi chỉ tải lại tệp đã đổi
+const ma = {};
+for (const d of fs.readdirSync(RA, { recursive: true, withFileTypes: true })) if (d.isFile() && !d.name.endsWith('.html')) {
+  const f = path.join(d.parentPath, d.name), b = fs.readFileSync(f);
+  ma[path.relative(RA, f).split(path.sep).join('/')] = createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex').slice(0, 16);
+}
+fs.writeFileSync(path.join(RA, 'ds-tep.json'), JSON.stringify(ma));
 const cuoi = fs.readdirSync(RA, { recursive: true, withFileTypes: true }).filter(d => d.isFile());
 const to = cuoi.filter(d => fs.statSync(path.join(d.parentPath, d.name)).size >= GIOI_HAN);
 console.log(`${cuoi.length} file, ${html} trang html, cắt :`, cat);
