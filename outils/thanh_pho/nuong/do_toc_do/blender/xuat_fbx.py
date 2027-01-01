@@ -9,8 +9,12 @@ for k in ('NUONG','CHE'):
     if o: bpy.data.objects.remove(o)
 for o in S.objects: o.hide_render=False
 # vật liệu có cắt trong suốt -> tên bắt đầu MASK_ để script UE đặt Masked
-for m in bpy.data.materials:
-    if m.node_tree and any(n.type=='MATH' for n in m.node_tree.nodes) and not m.name.startswith('MASK_'): m.name='MASK_'+m.name
+for m in bpy.data.materials:   # tiền tố cho script UE : MASK_ cắt trong suốt, TVC_ ảnh × màu đỉnh, VC_ chỉ màu đỉnh
+    if not m.node_tree: continue
+    ty={n.type for n in m.node_tree.nodes}
+    if 'MATH' in ty: m.name='MASK_'+m.name
+    elif 'VERTEX_COLOR' in ty and 'TEX_IMAGE' in ty: m.name='TVC_'+m.name
+    elif 'VERTEX_COLOR' in ty: m.name='VC_'+m.name
 ms=[o for o in S.objects if o.type=='MESH']
 bpy.ops.object.select_all(action='DESELECT')
 for o in ms: o.select_set(True)

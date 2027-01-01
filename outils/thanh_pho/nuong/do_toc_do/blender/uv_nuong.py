@@ -5,7 +5,12 @@ ds=[o for o in S.objects if o.type=='MESH' and not o.name.startswith(BO)]
 bpy.ops.object.select_all(action='DESELECT')
 for o in ds: o.select_set(True)
 bpy.context.view_layer.objects.active=ds[0];bpy.ops.object.duplicate();dup=list(bpy.context.selected_objects)
-bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM');bpy.ops.object.make_single_user(object=True,obdata=True);bpy.ops.object.transform_apply(location=True,rotation=True,scale=True);bpy.ops.object.join()
+bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM');bpy.ops.object.make_single_user(object=True,obdata=True);bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+for o in bpy.context.selected_objects:
+    if o.type=='MESH' and not o.data.color_attributes:
+        ca=o.data.color_attributes.new('Color','FLOAT_COLOR','POINT')
+        for v in ca.data: v.color=(1,1,1,1)
+bpy.ops.object.join()
 N=bpy.context.active_object;N.name='NUONG'
 bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='DESELECT');bpy.ops.object.mode_set(mode='OBJECT')
 for f in N.data.polygons: f.select=math.hypot(f.center.x,f.center.y)>70   # chỉ nướng trong vòng 70 m, ngoài đó chỉ để che nắng

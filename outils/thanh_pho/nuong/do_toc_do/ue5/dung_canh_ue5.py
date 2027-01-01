@@ -55,8 +55,27 @@ mel.connect_material_property(tp, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
 rg = mel.create_material_expression(mm, unreal.MaterialExpressionConstant, -400, 200); rg.set_editor_property('r', .85)
 mel.connect_material_property(rg, '', unreal.MaterialProperty.MP_ROUGHNESS)
 mel.recompile_material(mm)
+def vat_lieu_goc(ten, anh):   # VC : màu đỉnh ; TVC : ảnh × màu đỉnh
+    g = at.create_asset(ten, DICH, unreal.Material, unreal.MaterialFactoryNew())
+    vc = mel.create_material_expression(g, unreal.MaterialExpressionVertexColor, -600, 0)
+    if anh:
+        t = mel.create_material_expression(g, unreal.MaterialExpressionTextureSampleParameter2D, -600, 250); t.set_editor_property('parameter_name', 'Anh')
+        mu = mel.create_material_expression(g, unreal.MaterialExpressionMultiply, -300, 100)
+        mel.connect_material_expressions(t, 'RGB', mu, 'A'); mel.connect_material_expressions(vc, '', mu, 'B')
+        mel.connect_material_property(mu, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    else: mel.connect_material_property(vc, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    r = mel.create_material_expression(g, unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', .85)
+    mel.connect_material_property(r, '', unreal.MaterialProperty.MP_ROUGHNESS); mel.recompile_material(g); return g
+M_VC = vat_lieu_goc('M_VC', False); M_TVC = vat_lieu_goc('M_TVC', True)
 thay = {}
 for m in mats:
+    n = m.get_name()
+    if n.startswith('VC_') or n.startswith('TVC_'):
+        mi = at.create_asset('MI_' + n, DICH + '/Mau', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        tx = mel.get_used_textures(m)
+        mel.set_material_instance_parent(mi, M_TVC if (n.startswith('TVC_') and tx) else M_VC)
+        if n.startswith('TVC_') and tx: mel.set_material_instance_texture_parameter_value(mi, 'Anh', tx[0])
+        thay[n] = mi; continue
     if not m.get_name().startswith('MASK_'): 
         try: m.set_editor_property('two_sided', False)
         except Exception: pass
@@ -65,7 +84,7 @@ for m in mats:
     if not tx: continue
     mi = at.create_asset('MI_' + m.get_name(), DICH + '/Mask', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     mel.set_material_instance_parent(mi, mm); mel.set_material_instance_texture_parameter_value(mi, 'Anh', tx[0]); thay[m.get_name()] = mi
-ghi('vật liệu Masked', len(thay))
+ghi('vật liệu thay (Masked, màu đỉnh)', len(thay))
 
 # 4. độ phân giải ánh sáng nướng theo cỡ điểm, đặt lưới vào màn
 S_TONG = 0

@@ -3,7 +3,10 @@ import bpy,sys,os,time,math,mathutils
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from chung import canh,mattroi
 A=sys.argv[sys.argv.index('--')+1:];gio=float(A[0]);mau=int(A[1]);W=int(A[2]);RA=A[3];os.makedirs(RA,exist_ok=True)
-S=bpy.context.scene;dev=canh(gio,mau);S.cycles.use_denoising=True
+S=bpy.context.scene
+for o in S.objects:
+    if o.type=='MESH': o.hide_render=o.name in('NUONG','CHE')   # chụp bằng vật gốc
+dev=canh(gio,mau);S.cycles.use_denoising=True
 try: S.cycles.denoiser='OPENIMAGEDENOISE'
 except Exception: pass
 S.render.resolution_x=W;S.render.resolution_y=int(W/1.6);S.render.resolution_percentage=100;S.render.image_settings.file_format='JPEG';S.render.image_settings.quality=90
