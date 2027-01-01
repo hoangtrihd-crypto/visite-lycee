@@ -142,6 +142,7 @@ def tach_bien(ma,H,I,GOC,BD):   # biển, bạt vẽ trên ảnh : cắt ra thà
   return I,BB
 from khoi_noi.noi_pnl import NOI
 from khoi_noi import phan_tram as PT; PT.ap(NHA,NOI,KHO)   # Trần Phú, Thanh Niên bắc, Tuệ Tĩnh : lồi lõm, mái che, ban công, cửa 2,2 đến 3 m
+from khoi_noi import dinh_that; dinh_that.ap(NHA,mo)   # bỏ tường thừa trên đỉnh, dựng đỉnh theo đúng hình
 def noi(ma,H,I,GOC,BD):   # độ nổi của mặt tiền (khoi_noi/noi_pnl.py) : ô điểm ảnh -> [s0, s1 (phần bề ngang), z0, z1 (m), sâu, màu thành, màu tường quanh, kiểu, chỗ gắn] cho noiTang trong nha.js
   xe,ds=NOI[ma]; c=H['cat']; cao=H['cao']; n=len(cao); W=I.width; ox=H.get('cat_x',(0,))[0]; Z=sum(cao); a=np.asarray(GOC.convert('RGB')).astype(float); h,w=a.shape[:2]; dinh=hang(H,n-1)[0]; R=[]
   gx=np.abs(np.diff(a,axis=1,prepend=a[:,:1])).sum(-1); gy=np.abs(np.diff(a,axis=0,prepend=a[:1])).sum(-1)
@@ -215,7 +216,7 @@ for ma,H in NHA.items():
   HA={}
   for ben,(f,rm,cm,lat) in H.get('hong',{}).items():   # mặt hông : (ảnh, bề ngang m, cao m, lật)
     E.setdefault('cg_'+f,mo(f+'_tuong').resize((round(rm*P),round(cm*P)),Image.LANCZOS)); HA[ben]={'a':'cg_'+f,'z':H['hong_z'],'lat':lat}
-  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng','S':', Ngã Sáu','U':', Nguyễn Du','X':', Xuân Đài','Y':', Thống Nhất','E':', Hồ Chí Minh phía tây'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**(noi(ma,H,I,GOC,BD) if ma in NOI else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':0,'chan':H['chan']}} if H['dinh'] else {})}}]
+  MAU[k]=[H['ten']+{'T':', Trần Hưng Đạo','P':', Phạm Sư Mệnh','C':', Chợ Con','B':', Bắc Sơn','H':', Phạm Hồng Thái','M':', Hồ Chí Minh','N':', Nguyễn Văn Tố','K':', Canh Nông','A':', Hai Bà Trưng','L':', Phạm Ngũ Lão','D':', Bạch Đằng','S':', Ngã Sáu','U':', Nguyễn Du','X':', Xuân Đài','Y':', Thống Nhất','E':', Hồ Chí Minh phía tây'}.get(ma[0],', Quang Trung')+' (ảnh ChatGPT)',{'t':n,'w':H['rong'],'cao':H['cao'],'mau':H['mau'],'cu':H['cu'],**({'lieu':H['lieu']} if 'lieu' in H else {}),**({'hong':H['mau_hong']} if 'mau_hong' in H else {}),**({'hongAnh':HA} if HA else {}),**(noi(ma,H,I,GOC,BD) if ma in NOI else {}),**({'them':H['them']} if 'them' in H else {}),'t1':{'anh':k+'_tret',**H.get('t1',{})},**BB,'l':l,'mai':{'k':'bang','vien':H['mau'],**({'cao':H['gm']} if 'gm' in H else {}),**({'anh':{'a':k+'_dinh','ra':H.get('tho',[0])[0],'chan':H['chan'],**({'bo':H['bo']} if 'bo' in H else {}),**({'sau':H['sau']} if 'sau' in H else {}),**({'xuong':H['tho'][1]} if 'tho' in H else {})}} if H['dinh'] else {})}}]
 for t in TOA: E['cg_'+t]=mo(t)   # tấm bề mặt của công trình lớn (v37/cong_trinh/*.js), giữ nguyên cỡ
 S=4096; RA=sys.argv[1]; O={}; TO=[]
 VIEC=[]
