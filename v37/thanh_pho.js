@@ -187,14 +187,18 @@ function datCong(e, N, bo) {
 }
 
 // tien(đã tải, tổng) : số tệp dữ liệu
-// ?vung=ngasau : chỉ dựng khu quanh Ngã Sáu (bán kính ~250 m), để thử ánh sáng cho nhanh (anh LE 1/1/2027)
-export const VUNG = new URLSearchParams(location.search).get('vung') === 'ngasau' ? [-39250 - 4800, -39250 + 4800, -17850 - 4800, -17850 + 4800] : null;   // tâm bùng binh, bán kính ~110 m (anh LE : 100 m)
-const trongV = (x, y) => !VUNG || Math.hypot(x + 39250, y + 17850) < 4330;
+// ?vung=ngasau : chỉ dựng khu quanh Ngã Sáu (bán kính ~50 m), để thử ánh sáng cho nhanh (anh LE 1/1/2027)
+export const VUNG = new URLSearchParams(location.search).get('vung') === 'ngasau' ? [-39250 - 2000, -39250 + 2000, -17850 - 2000, -17850 + 2000] : null;   // tâm bùng binh, bán kính ~50 m (anh LE) : dữ liệu ngoài vòng bỏ trước khi dựng
+export const trongV = (x, y) => !VUNG || Math.hypot(x + 39250, y + 17850) < 2000;
 export async function taiThanhPho(tien = () => {}) {
   let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
   const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({})), pDN = Promise.all(['den_nha', 'den_tang'].map(t => fetch(`tp/${t}.json`).then(r => r.json()).catch(() => ({}))));   // pDN : khung cửa sáng buổi tối
   const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
-  if (VUNG) { DO.da = DO.da.filter(e => trongV(e.p.reduce((s, q) => s + q[0], 0) / e.p.length, e.p.reduce((s, q) => s + q[1], 0) / e.p.length)); for (const k of ['cay', 'that']) if (V[k]) V[k] = V[k].filter(e => trongV(e[0], e[1])); }
+  if (VUNG) { DO.da = DO.da.filter(e => trongV(e.p.reduce((s, q) => s + q[0], 0) / e.p.length, e.p.reduce((s, q) => s + q[1], 0) / e.p.length)); for (const k of ['cay', 'that']) if (V[k]) V[k] = V[k].filter(e => trongV(e[0], e[1]));
+    const oK = k => { const [i, j] = k.split(',').map(Number); return i * 12288 < VUNG[1] && (i + 1) * 12288 > VUNG[0] && j * 12288 < VUNG[3] && (j + 1) * 12288 > VUNG[2]; };
+    if (V.he) for (const k of Object.keys(V.he)) if (!oK(k)) delete V.he[k];
+    if (COT) { const moi = new Map(); COT.cot = COT.cot.filter((c, i) => { const ok = trongV(c[1], c[2]); if (ok) moi.set(i, moi.size); return ok; });   // cột ngoài vòng : bỏ, đánh số lại dây và dây vào nhà
+      COT.day = COT.day.filter(d => moi.has(d[0]) && moi.has(d[1])).map(d => [moi.get(d[0]), moi.get(d[1]), ...d.slice(2)]); COT.nha = COT.nha.filter(n => moi.has(n[0])).map(n => [moi.get(n[0]), ...n.slice(1)]); } }
   await HBD.tai(); await TC.tai(); await BAN.tai(); BAN.tra('via', V); BAN.tra('cot', COT);
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   CP.boNha(DO); NTP.boNha(DO); NTP.donCay(V); V.that?.push(...CP.CAY, ...VK.CAY, ...CDG.CAY, ...TNT.CAY, ...KTP.CAY, ...KTM.CAY, ...LTG.CAY, ...NLG.CAY, ...HQ3.CAY, ...HQ4.CAY, ...QDL.CAY, ...SVD.CAY, ...KSH.CAY, ...UBQ.CAY, ...CPH.CAY, ...HQC.CAY, ...QHT.CAY, ...CPL.CAY, ...XDO.CAY, ...CTN.CAY, ...TGI.CAY, ...THD.CAY, ...NKH.CAY, ...QY7.CAY, ...DSA.CAY, ...HBD.CAY);

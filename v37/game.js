@@ -1108,11 +1108,11 @@ function tachNguoi(dt) {
     const b = Math.min(3, 45 * dt), q = [P.pos[0] + x / l * b, P.pos[1] + y / l * b, P.pos[2] + 1]; if (trace([P.pos[0], P.pos[1], P.pos[2] + 1], q).frac === 1) { P.pos[0] = q[0]; P.pos[1] = q[1]; }
   }
 }
-// ?vung=ngasau : bỏ mọi khối nằm hẳn ngoài vòng ~110 m quanh Ngã Sáu (dựng xong mới bỏ) ; xe, cây, đồ vỉa hè dùng chung một lưới cả phố thì giữ
+// ?vung=ngasau : bỏ mọi khối nằm hẳn ngoài vòng ~50 m quanh Ngã Sáu (dựng xong mới bỏ) ; xe, cây, đồ vỉa hè dùng chung một lưới cả phố thì giữ
 function catVung() {
   const c = H2T(-39250, -17850, 0), B = new THREE.Box3(), bo = [], g0 = scene.getObjectByName('thanh_pho'); if (!g0) return; scene.updateMatrixWorld(true);
   g0.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.isBatchedMesh || o.isInstancedMesh || !o.geometry) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingBox || g.boundingBox.isEmpty()) return;
-    B.copy(g.boundingBox).applyMatrix4(o.matrixWorld); const dx = Math.max(B.min.x - c.x, 0, c.x - B.max.x), dz = Math.max(B.min.z - c.z, 0, c.z - B.max.z); if (Math.hypot(dx, dz) > 4330 && B.max.x - B.min.x < 60000) bo.push(o); });
+    B.copy(g.boundingBox).applyMatrix4(o.matrixWorld); const dx = Math.max(B.min.x - c.x, 0, c.x - B.max.x), dz = Math.max(B.min.z - c.z, 0, c.z - B.max.z); if (Math.hypot(dx, dz) > 2000 && B.max.x - B.min.x < 60000) bo.push(o); });
   for (const o of bo) { o.parent.remove(o); o.geometry.dispose(); }
 }
 const CHO_PHO = /vung=ngasau/.test(location.search) ? [-39500, -17700, 68, 0] : [-22165, -3530, 68, -75];   // ?vung=ngasau : vào thẳng Ngã Sáu   // vào thẳng thành phố : quảng trường Độc Lập
