@@ -40,7 +40,8 @@ import { suaTang2, baoXiMang, boKhoiT2, KHOI_T2 } from './tang2.js';   // tầng
 import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các phòng học tòa 3 tầng
 import { initTrenCao } from './tren_cao.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
-import { DU } from './nuong_du.js';   // ánh sáng thành phố nướng sẵn
+import { DU, GIO_NUONG } from './nuong_du.js';
+import { taoHieuUng } from './hieu_ung.js';   // sương sớm, tia nắng, lóa (Cài đặt → Hiệu năng)   // ánh sáng thành phố nướng sẵn
 import { initDuaXe } from './dua_xe.js';   // đua xe đạp trên phố
 import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
 
@@ -766,8 +767,9 @@ const NAP = { ds: [], luc: 0 }; function napTruoc() {
       const d = o.getWorldPosition(v).distanceToSquared(c); if (!M.has(x) || M.get(x) > d) M.set(x, d); } });
     NAP.ds = [...M].sort((a, b) => b[1] - a[1]).map(e => e[0]); }
   let b = 0; while (NAP.ds.length && b < 4e6) { const x = NAP.ds.pop(); if (renderer.properties.get(x).__version === x.version) continue; const im = x.image, n = im.width * im.height * 4 * (x.isDataArrayTexture ? im.depth || 1 : 1); if (b && b + n > 4e6) { NAP.ds.push(x); break; } renderer.initTexture(x); b += n; } }
-const PERF_DEF = { nuong: !MOBILE, res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: true, dayAnh: true, matNet: true, mat2k: false };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
+const PERF_DEF = { suong: false, tia: false, loa: false, nuong: !MOBILE, res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: true, dayAnh: true, matNet: true, mat2k: false };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
 const PERF = { ...PERF_DEF };
+const HU = taoHieuUng(renderer, () => { const n = sunDisc.visible && sunDisc.position.y > camPos.y; return { suong: PERF.suong && n, tia: PERF.tia && n, loa: PERF.loa && n, sun: sunDisc.position }; });   // hiệu ứng màn hình ; tắt khi trời tối
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 globalThis.__lc1 = PERF.lc1 !== false; globalThis.__matNet = PERF.matNet !== false; globalThis.__mat2k = !!PERF.mat2k;   // nha.js theoGan : tải tờ mặt tiền nét khi lại gần (tắt : chỉ dùng bản 512)
  globalThis.__dayAnh = PERF.dayAnh !== false;   // nha.js đọc lúc dựng nhà (đổi xong phải tải lại trang)
@@ -833,7 +835,7 @@ function majVisibles() {
 }
 // vỏ rỗng, dungThanhPho đổ đầy khi thành phố đã tải
 const TPh = { k: 0, nhom: { visible: false }, J: { duong: [], ten: [] }, o: [], SO: [], NHA: [], tenPho: () => '', khung() {} };
-const NANG_PHO = sunAt(+new URLSearchParams(location.search).get('nang') || (DU ? 7 : 9.5));
+const NANG_PHO = sunAt(+new URLSearchParams(location.search).get('nang') || (DU ? GIO_NUONG : 9.5));
 const dungPho = TP => dungThanhPho(TP, { TPh, DOI, world, texSeule, patchPost, HO_BO, sunDir: NANG_PHO, camPos, PERF, scene, maxAniso, renderer, MOBILE });   // có ánh sáng nướng sẵn thì nắng ngoài phố lúc 7 giờ như trong trường, không thì 9 giờ 30, thử giờ khác : ?nang=7
 addEventListener('frame', majVisibles);
 addEventListener('frame', () => { denTheoGio(TOI.k > 0 ? TOI.k : 1 - smooth(-2, 3, Math.asin(sunDir[2]) * 180 / Math.PI), mauBo, (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); for (const m of HO_BO) { m.color.copy(mauBo).multiplyScalar((m.userData.k ?? 1) * (1 - 0.45 * TOI.k) * (TOI.dem ? DEM_PHO : 1)); if (m.userData.mau) m.color.multiply(m.userData.mau); } });
@@ -1714,9 +1716,9 @@ function applyPerf() {
   try { gt.value = new URLSearchParams(location.search).get('gio') || localStorage.getItem('lycee-gio-toi') || 19.5; } catch {} gt.addEventListener('input', () => { doiBuoi(); try { localStorage.setItem('lycee-gio-toi', gt.value); } catch {} }); try { bu.value = new URLSearchParams(location.search).get('buoi') || localStorage.getItem('lycee-buoi') || 'ngay'; } catch {} if (!bu.value) bu.value = 'ngay'; if (bu.value === 'toi') doiBuoi();
   bu.addEventListener('change', () => { doiBuoi(); try { localStorage.setItem('lycee-buoi', bu.value); } catch {} bu.blur(); });
   const sel = $('hn-refl'); sel.value = PERF.refl; sel.addEventListener('change', () => { PERF.refl = sel.value; applyPerf(); sel.blur(); });
-  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh', 'matNet', 'mat2k', 'nuong']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
+  for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh', 'matNet', 'mat2k', 'nuong', 'suong', 'tia', 'loa']) { const c = $('hn-' + k); c.checked = PERF[k]; c.addEventListener('change', () => { PERF[k] = c.checked; applyPerf(); c.blur(); }); }
   $('hn-reset').addEventListener('click', () => { Object.assign(PERF, PERF_DEF); for (const k of ['res', 'xa', 'lod', 'xacua', 'nhaXa']) { $('hn-' + k).value = PERF[k]; $('hn-' + k).dispatchEvent(new Event('input')); }
-    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh', 'matNet', 'mat2k', 'nuong']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
+    $('hn-refl').value = PERF.refl; for (const k of ['herbe', 'cay', 'bong', 'vis', 'nan', 'kinh', 'anh', 'cotXa', 'nha1', 'lc1', 'che', 'dayAnh', 'matNet', 'mat2k', 'nuong', 'suong', 'tia', 'loa']) $('hn-' + k).checked = PERF[k]; applyPerf(); });
 }
 applyPerf();
 // v24 (anh LE) : menu tối giản. ☰ (hoặc phím M) mở menu ; ⚙️ Cài đặt gom nhân vật, di chuyển, giọng nói, đồ họa, chia sẻ màn hình
@@ -2111,7 +2113,7 @@ function frame(now) {
         cams[i].projectionMatrixInverse.copy(cams[i].projectionMatrix).invert();
       }
     } else renderer.xr.cameraAutoUpdate = true;
-    renderer.render(scene, camera);
+    HU.render(scene, camera);
   }
   XM?.apresRendu();   // v22 : ảnh mắt trái cho người xem khi đeo kính WebXR
   CS?.apresRendu();   // v19 : chụp ảnh / chép khung cho video ngay sau khi vẽ
@@ -2121,7 +2123,7 @@ const frameDo = now => { const t = performance.now(); try { frame(now); } finall
 renderer.setAnimationLoop(frameDo);
 
 // accès pour les tests automatiques
-window.__game = { DX, TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, TOI, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); renderer.render(scene, camera); }, setPlaying: v => { playing = v; },
+window.__game = { HU, DX, TC, TPh, EXT, trace, choTrong, SK, HT, TT, troiToi, TOI, scene, sun, hemi, sunDisc, frame, DC, CT, MU, TB, TR, CS, BAI, XM, XS, batDauBai, batDauCoTuong, setPlayingRaw: v => { playing = v; }, batDauDaCau, AV, setVue3, refaireAvatar, CBS, THREE, world, camera, renderer, LM, lmKeys, vr, cb, vrShowPoi, vrShowSouv, P, trace, checkPoi, setHour, checkSouv, showSouvenir, store, addSouvMarker, update, syncCamera, render: () => { syncCamera(); dispatchEvent(frameEv); HU.render(scene, camera); }, setPlaying: v => { playing = v; },
   keys, touch, setSpeed, vrPanel, VR_MENU, showVrMenu, respawn, veTruong, khu, canKhu, canCho, startCardboard, stopCardboard, startVR, get vrMenuSel() { return vrMenuSel; }, set vrMenuSel(v) { vrMenuSel = v; }, vrMenuItems,   // v23 : giong.js (lệnh giọng nói)
   lmMaterial, H2T, TRU_CU,   // tru_cong.js (v28)
   scene, sunDir, POST, patchPost, PERF, CHUNKS, EAUX, DO_HO, U_LOD, CUA, chanCua, libererSouris, reprendreSouris,   // cua_lop.js (v29)

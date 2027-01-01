@@ -10,7 +10,7 @@ Image.MAX_IMAGE_PIXELS=None
 VIEC=sys.argv[1];KH=[int(v) for v in sys.argv[2:6]] or None
 GOC='/home/user/visite-lycee/v37/';SUB=os.environ.get('SUB','');RA=GOC+'tp/nuong/'+SUB;os.makedirs(RA,exist_ok=True)   # SUB=b38/ : các ô quanh trường của v38 (dump38/, xem DOC)
 DU=os.environ.get('DUMP','dump')+'/';CELLS=set(os.environ['CELLS'].split(',')) if os.environ.get('CELLS') else None
-GIO=7;DOY=258;IND=2.4;CE=4031.488;VN=32;VT=10;B3=CE/VN;VO=8;TR=1024;Y0=24.
+GIO=float(os.environ.get('GIO',7));DOY=258;IND=2.4;CE=4031.488;VN=32;VT=10;B3=CE/VN;VO=8;TR=1024;Y0=24.
 def mattroi(h):
     la=math.radians(20.941625);dec=math.radians(23.44)*math.sin(2*math.pi*(284+DOY)/365);B=2*math.pi*(DOY-81)/364
     eot=9.87*math.sin(2*B)-7.53*math.cos(B)-1.5*math.sin(B);H=math.radians((h+(4*(106.336191-105)+eot)/60-12)*15)
@@ -119,14 +119,15 @@ def viecCo(k):   # bắn tia ra từ vài điểm của mỗi mặt : có tia th
         F[thay]|=2 if mat else 1
     return k,F
 def rai(w,h): m=w*h;i=np.repeat(np.arange(len(w)),m);k=np.arange(m.sum())-np.repeat(np.cumsum(m)-m,m);return i,k%w[i],k//w[i]
-GI=4
-def phan(AT,q0,qi,mat):
+ev=lambda k,v:int(os.environ.get(k,v))
+GI=ev('GT',4);KT=ev('KT',20);GR=ev('GR',4);KR=ev('KR',20);DN=ev('DN',128);KD=ev('KD',24);TK={}   # thử mức : bước tường, tia tường, bước mái, tia mái, số điểm đất mỗi cạnh ô, tia đất
+def phan(AT,q0,qi,mat,GI=GI,KT=KT):
     B=q0;n=np.cross(B[:,2]-B[:,0],B[:,3]-B[:,1]);l=np.linalg.norm(n,axis=1);n/=np.maximum(l,1e-9)[:,None];n=n*(-1 if mat else 1)
     a=np.linalg.norm(B[:,1]-B[:,0],axis=1);c=np.maximum(np.linalg.norm(B[:,3]-B[:,0],axis=1),np.linalg.norm(B[:,2]-B[:,1],axis=1));du=np.minimum(.4,1.2/np.maximum(a,.1));dv=np.minimum(.4,1.2/np.maximum(c,.1))
     def diem(i,x,y,w,h):
         u=np.where(w[i]>1,x/np.maximum(w[i]-1,1),.5);v=np.where(h[i]>1,y/np.maximum(h[i]-1,1),.5);u=np.clip(u,du[i],1-du[i])[:,None];v=np.clip(v,dv[i],1-dv[i])[:,None]
         return ((1-u)*(1-v)*B[i,0]+u*(1-v)*B[i,1]+u*v*B[i,2]+(1-u)*v*B[i,3]+n[i]).astype(np.float32)
-    w,h=qi[:,3],qi[:,4];cw,ch=np.where(w>1,np.maximum(w//GI,1)+1,1),np.where(h>1,np.maximum(h//GI,1)+1,1);ci,cx,cy=rai(cw,ch);o=diem(ci,cx,cy,cw,ch);G=gom(o,n[ci].astype(np.float32),20);goc=np.cumsum(cw*ch)-cw*ch
+    w,h=qi[:,3],qi[:,4];cw,ch=np.where(w>1,np.maximum(w//GI,1)+1,1),np.where(h>1,np.maximum(h//GI,1)+1,1);ci,cx,cy=rai(cw,ch);o=diem(ci,cx,cy,cw,ch);G=gom(o,n[ci].astype(np.float32),KT);goc=np.cumsum(cw*ch)-cw*ch
     cs=n@SUN;s1=np.zeros(len(ci),np.float32);j=np.flatnonzero(cs[ci]>.01)
     if len(j): s1[j]=khuat(o[j],2)
     def ke(F,b,tr): return F[goc[ci]+(np.clip(cy+(0 if tr else b),0,ch[ci]-1)*cw[ci]+np.clip(cx+(b if tr else 0),0,cw[ci]-1))]
@@ -142,19 +143,22 @@ def phan(AT,q0,qi,mat):
 def dat(k):
     i,j=IJ[k];gx=lambda s:np.stack(np.meshgrid((np.arange(s)+.5)/s*CE+i*CE,(np.arange(s)+.5)/s*CE+j*CE),-1).reshape(-1,2)
     def cao(q): o=np.stack([q[:,0],np.full(len(q),66.),q[:,1]],1).astype(np.float32);h=SD.run(o,np.broadcast_to(np.array([0,-1,0],np.float32),o.shape).copy(),output=1);o[:,1]=np.where(h['primID']>=0,66-h['tfar'],24)+1.;return o
-    q=cao(gx(128));G=gom(q,np.broadcast_to(np.array([0,1,0],np.float32),q.shape),24).reshape(128,128,3);G=cv2.resize(cv2.GaussianBlur(G,(0,0),.7),(1024,1024),interpolation=cv2.INTER_LINEAR)
+    q=cao(gx(DN));G=gom(q,np.broadcast_to(np.array([0,1,0],np.float32),q.shape),KD).reshape(DN,DN,3);G=cv2.resize(cv2.GaussianBlur(G,(0,0),.7),(1024,1024),interpolation=cv2.INTER_LINEAR)
     s=khuat(cao(gx(256)),1).reshape(256,256);k3=np.ones((3,3),np.uint8);mep=cv2.dilate(s,k3)!=cv2.erode(s,k3);s=np.repeat(np.repeat(s,4,0),4,1);mep=np.repeat(np.repeat(mep,4,0),4,1).ravel();s=s.ravel();z=np.flatnonzero(mep)
     if len(z): s[z]=khuat(cao(gx(1024)[z]),3)
     return ma(IND*G+(s.reshape(1024,1024)*SUN[1])[...,None]*ES)
 def viecO(k):
-    t=OI[k];gieo('o'+t);e=J[t];qi=np.array(QI[e['q0']:e['q1']]);qp=np.array(QP[e['q0']:e['q1']]);AT=np.zeros((e['n'],TR,TR,3),np.uint8);c=np.cumsum(qi[:,3]*qi[:,4]);so=int(c[-1]//150000)+1 if len(c) else 0;t0=time.time()
+    TK.clear();t=OI[k];gieo('o'+t);e=J[t];qi=np.array(QI[e['q0']:e['q1']]);qp=np.array(QP[e['q0']:e['q1']]);AT=np.zeros((e['n'],TR,TR,3),np.uint8);c=np.cumsum(qi[:,3]*qi[:,4]);so=int(c[-1]//150000)+1 if len(c) else 0;t0=time.time()
     for z in np.split(np.arange(len(qi)),np.searchsorted(c,np.arange(1,so)*150000)):
-        a=z[qi[z,5]!=2]
-        if len(a): phan(AT,qp[a],qi[a],0)
-        z=z[qi[z,5]>1]
-        if len(z): phan(AT,qp[z],qi[z],1)
+        for mat in (0,1):
+            a=z[qi[z,5]!=2] if mat==0 else z[qi[z,5]>1]
+            if not len(a): continue
+            B=qp[a];n=np.cross(B[:,2]-B[:,0],B[:,3]-B[:,1]);ar=np.linalg.norm(n,axis=1)/2/39.37**2;ny=n[:,1]/np.maximum(ar*2*39.37**2,1e-9)*(-1 if mat else 1);m=ny>.7
+            for sel,g,kk,ten in ((a[m],GR,KR,'mai'),(a[~m],GI,KT,'tuong')):
+                if not len(sel): continue
+                t2=time.time();phan(AT,qp[sel],qi[sel],mat,g,kk);TK[ten]=TK.get(ten,0)+time.time()-t2;TK['m2_'+ten]=TK.get('m2_'+ten,0)+float(ar[m if ten=='mai' else ~m].sum())
     for n in range(e['n']): ghi(f't_{t}_{n}.webp',AT[n],78)
-    t1=time.time();ghi(f'd_{t}.webp',dat(k),80);json.dump(e['muc'],open(RA+f'o_{t}.json','w'),separators=(',',':'));return k,c[-1] if len(c) else 0,t1-t0,time.time()-t1
+    t1=time.time();ghi(f'd_{t}.webp',dat(k),80);TK['dat']=time.time()-t1;TK['m2_dat']=(CE/39.37)**2;print('THONGKE',t,json.dumps({a:round(b,1) for a,b in TK.items()}),flush=True);json.dump(e['muc'],open(RA+f'o_{t}.json','w'),separators=(',',':'));return k,c[-1] if len(c) else 0,t1-t0,time.time()-t1
 if __name__=='__main__':
     t=time.time();dung();print('mặt trời',SUN,'tam giác',len(P)/1e6,'dựng',round(time.time()-t),'s',flush=True);C=get_context('fork');DS=[k for k in range(len(OI)) if trong(k)]
     if VIEC=='co':
@@ -167,14 +171,14 @@ if __name__=='__main__':
                     if f.any(): f=np.pad(f,(0,-c%3)).reshape(-1,3);r[m]=''.join(map(chr,48+f[:,0]+4*f[:,1]+16*f[:,2]))
         json.dump(R,open(DU+'co.json','w'));print('khuất, trước, sau, cả hai :',dem,round(time.time()-t),flush=True);sys.exit()
     if VIEC=='luoi':
-        for K in (12,24):
+        for K in [int(v) for v in os.environ.get('KL','12,24').split(',')]:
             X=(LU0() if os.environ.get('LU0') else np.full((len(OI),VN,VT,VN,4),.3,np.float32)) if LU is None else LU.copy()
             with C.Pool(4) as p:
                 for s,(k,T) in enumerate(p.imap_unordered(viecLuoi,[(k,K) for k in DS])):
                     X[k]=T
                     if s%50==0: print(K,s,len(DS),round(time.time()-t),flush=True)
             X[...,:3]*=1.15;LU=X;print('lưới',K,round(time.time()-t),LU[DS].mean((0,1,2,3)),flush=True)
-        np.save(DU+'luoi.npy',LU);NH={}
+        np.save(os.environ.get('LUOI',DU+'luoi.npy'),LU);NH={}
         for k in DS: NH.setdefault((IJ[k][0]//VO,IJ[k][1]//VO),[]).append(k)
         S3=VO*VN
         for (a,b),l in NH.items():
@@ -184,7 +188,7 @@ if __name__=='__main__':
                 for y in range(VT): Mo[y*S3+z:y*S3+z+VN,x:x+VN]=ma(LU[k][:,y,:,:3]*IND).transpose(1,0,2);Mo[y*S3+z:y*S3+z+VN,S3+x:S3+x+VN]=np.clip(LU[k][:,y,:,3:]*255,0,255).astype(np.uint8).transpose(1,0,2)
             if not CELLS or any(f'{IJ[k][0]}_{IJ[k][1]}' in CELLS for k in l): ghi(f'v_{a}_{b}.webp',Mo,82)
     else:
-        LU=np.load(DU+'luoi.npy');DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
+        LU=np.load(os.environ.get('LUOI',DU+'luoi.npy'));DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
         if '--tiep' in sys.argv: DS=[k for k in DS if not os.path.exists(RA+f'o_{OI[k]}.json')]
         with C.Pool(4) as p:
             for s,(k,c,a,b) in enumerate(p.imap_unordered(viecO,DS)):
