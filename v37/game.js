@@ -41,7 +41,9 @@ import { KHOI_LOP } from './xep_lop.js';   // bàn ghế, bục giảng các ph�
 import { initTrenCao } from './tren_cao.js';   // v37
 import { initTheThao } from './the_thao.js';   // v35
 import { DU, GIO_NUONG } from './nuong_du.js';
-import { taoHieuUng } from './hieu_ung.js';   // sương sớm, tia nắng, lóa (Cài đặt → Hiệu năng)   // ánh sáng thành phố nướng sẵn
+import { taoHieuUng } from './hieu_ung.js';
+import { bangThu } from './bang_thu.js';
+import { VUNG } from './thanh_pho.js';   // ?vung=ngasau : bảng thử ánh sáng   // sương sớm, tia nắng, lóa (Cài đặt → Hiệu năng)   // ánh sáng thành phố nướng sẵn
 import { initDuaXe } from './dua_xe.js';   // đua xe đạp trên phố
 import { initXem, initSpectateur } from './xem.js';   // v22 : 📺 phát màn hình cho khán giả
 
@@ -770,6 +772,7 @@ const NAP = { ds: [], luc: 0 }; function napTruoc() {
 const PERF_DEF = { suong: false, tia: false, loa: false, nuong: !MOBILE, res: 1, xa: 12000, lod: 50, refl: 'dep', herbe: true, cay: true, bong: true, vis: true, nan: !MOBILE, kinh: true, anh: true, xacua: 50, cotXa: true, nha1: false, nhaXa: 120, lc1: true, che: true, dayAnh: true, matNet: true, mat2k: false };   // nan, kinh, anh, xacua : cua_lop.js (điện thoại : nan hoa nhẹ sẵn)
 const PERF = { ...PERF_DEF };
 const HU = taoHieuUng(renderer, () => { const n = sunDisc.visible && sunDisc.position.y > camPos.y; return { suong: PERF.suong && n, tia: PERF.tia && n, loa: PERF.loa && n, sun: sunDisc.position }; });   // hiệu ứng màn hình ; tắt khi trời tối
+if (/vung=ngasau/.test(location.search)) { const f = () => setTimeout(bangThu, 500); document.readyState === 'complete' ? f() : addEventListener('load', f); }
 try { Object.assign(PERF, JSON.parse(localStorage.getItem('lycee-hieunang') || '{}')); } catch {}
 globalThis.__lc1 = PERF.lc1 !== false; globalThis.__matNet = PERF.matNet !== false; globalThis.__mat2k = !!PERF.mat2k;   // nha.js theoGan : tải tờ mặt tiền nét khi lại gần (tắt : chỉ dùng bản 512)
  globalThis.__dayAnh = PERF.dayAnh !== false;   // nha.js đọc lúc dựng nhà (đổi xong phải tải lại trang)
@@ -922,7 +925,7 @@ let nhomTC = null; const ganTC = () => { if (!nhomTC) return; TPh.nhom.add(nhomT
 let raoTam = [];   // tường vô hình ở ranh giới khi khu bên kia chưa có
 async function moPho() {
   const TP = await taiPho(); if (vaoRoi) { baoTai('Đang dựng thành phố…'); await new Promise(r => setTimeout(r, 60)); }
-  dungPho(TP); khu.pho = true; ganTC(); themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPhoSau();
+  dungPho(TP); if (VUNG) { catVung(); for (const t of [3000, 10000, 25000, 60000]) setTimeout(catVung, t); } khu.pho = true; ganTC(); themKhoi(TP.khoi, TP.luon); if (khu.truong) khoiDauPhoSau();
   for (let i = CHUNKS.length - 1; i >= 0; i--) if (CHUNKS[i].loai === '|cu') { const { mesh } = CHUNKS.splice(i, 1)[0]; world.remove(mesh); mesh.geometry.dispose(); }
   CULL.total = CHUNKS.length; xongKhu('pho');
 }
@@ -1105,7 +1108,14 @@ function tachNguoi(dt) {
     const b = Math.min(3, 45 * dt), q = [P.pos[0] + x / l * b, P.pos[1] + y / l * b, P.pos[2] + 1]; if (trace([P.pos[0], P.pos[1], P.pos[2] + 1], q).frac === 1) { P.pos[0] = q[0]; P.pos[1] = q[1]; }
   }
 }
-const CHO_PHO = [-22165, -3530, 68, -75];   // vào thẳng thành phố : quảng trường Độc Lập
+// ?vung=ngasau : bỏ mọi khối nằm hẳn ngoài vòng ~110 m quanh Ngã Sáu (dựng xong mới bỏ) ; xe, cây, đồ vỉa hè dùng chung một lưới cả phố thì giữ
+function catVung() {
+  const c = H2T(-39250, -17850, 0), B = new THREE.Box3(), bo = [], g0 = scene.getObjectByName('thanh_pho'); if (!g0) return; scene.updateMatrixWorld(true);
+  g0.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.isBatchedMesh || o.isInstancedMesh || !o.geometry) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingBox || g.boundingBox.isEmpty()) return;
+    B.copy(g.boundingBox).applyMatrix4(o.matrixWorld); const dx = Math.max(B.min.x - c.x, 0, c.x - B.max.x), dz = Math.max(B.min.z - c.z, 0, c.z - B.max.z); if (Math.hypot(dx, dz) > 4330 && B.max.x - B.min.x < 60000) bo.push(o); });
+  for (const o of bo) { o.parent.remove(o); o.geometry.dispose(); }
+}
+const CHO_PHO = /vung=ngasau/.test(location.search) ? [-39500, -17700, 68, 0] : [-22165, -3530, 68, -75];   // ?vung=ngasau : vào thẳng Ngã Sáu   // vào thẳng thành phố : quảng trường Độc Lập
 const choVao = () => { if (!khu.truong) return CHO_PHO.slice(0, 3); const o = [startEnt.origin[0], startEnt.origin[1], startEnt.origin[2] + 4]; return choTrong(o, 170) || o; };   // mỗi người vào trường ở một chỗ
 let daVaoTruong = false;
 const veTruong = () => canKhu('truong').then(respawn, () => {});

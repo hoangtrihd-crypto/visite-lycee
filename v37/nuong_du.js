@@ -10,7 +10,8 @@ const Q = new URLSearchParams(location.search), DD = /Android|iPhone|iPad/.test(
 let bat = !DD; try { bat = JSON.parse(localStorage.getItem('lycee-hieunang') || '{}').nuong ?? bat; } catch {}
 export const DU = Q.has('nuong') ? Q.get('nuong') !== '0' : bat && !Q.has('nang');
 let DB = {}; try { DB = JSON.parse(localStorage.getItem('nuong-db') || '{}'); } catch {}   // chỉ để thử số
-{ const t = new URLSearchParams(location.search).get('thu'); if (t && /^thu\d$/.test(t)) { DB.t = t + '/'; if (t === 'thu9') DB.h = 9; } }   // ?thu=thu1 … thu3, thu9 : bản thử Ngã Sáu (1/1/2027)
+{ const q = new URLSearchParams(location.search), c = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], g = c ? c[0] : +q.get('g'), m = c ? c[1] : +q.get('m');   // bản thử Ngã Sáu (1/1/2027) : ?g=giờ&m=mức
+  if ([7, 8, 9, 10].includes(g) && m >= 0 && m <= 3 && !(g === 7 && m === 0)) { DB.t = `g${g}m${m}/`; DB.h = g; } }
 export const GIO_NUONG = +(DB.h || 7);   // giờ đã nướng (thử : DB.h = 9 cùng DB.t = 'thu9/')
 const so = (k, v) => (+(DB[k] ?? v)).toFixed(3);
 const NANG_MANH = so('d', 2.2), GIAN = so('i', .75), RAM = so('r', .3), PHOI = so('e', 2.1), ACES = DB.a ?? 1;   // nắng mạnh thêm (anh LE 1/1/2027), phần dội, nâng chỗ râm, độ phơi, đường cong ACES như trường

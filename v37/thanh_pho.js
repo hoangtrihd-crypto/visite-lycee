@@ -187,10 +187,14 @@ function datCong(e, N, bo) {
 }
 
 // tien(đã tải, tổng) : số tệp dữ liệu
+// ?vung=ngasau : chỉ dựng khu quanh Ngã Sáu (bán kính ~250 m), để thử ánh sáng cho nhanh (anh LE 1/1/2027)
+export const VUNG = new URLSearchParams(location.search).get('vung') === 'ngasau' ? [-39250 - 4800, -39250 + 4800, -17850 - 4800, -17850 + 4800] : null;   // tâm bùng binh, bán kính ~110 m (anh LE : 100 m)
+const trongV = (x, y) => !VUNG || Math.hypot(x + 39250, y + 17850) < 4330;
 export async function taiThanhPho(tien = () => {}) {
   let xong = 0; const TEP = PHO_NHA.length + 4, dem = p => p.then(v => { tien(++xong, TEP); return v; });
   const pTH = fetch('tp/he_that.json').then(r => r.json()).catch(() => ({})), pDN = Promise.all(['den_nha', 'den_tang'].map(t => fetch(`tp/${t}.json`).then(r => r.json()).catch(() => ({}))));   // pDN : khung cửa sáng buổi tối
   const [r, V, COT, DO, ...PN] = await Promise.all([dem(fetch('tp/thanh_pho.json')), dem(taiVia()), dem(taiCot().catch(e => { console.warn('cột', e); return null; })), dem(fetch('tp/khoi_do.json').then(r => r.json())), ...PHO_NHA.map(t => dem(fetch(`nha/${t}.json`).then(r => r.json())))]); if (!r.ok) throw new Error('thanh_pho.json : ' + r.status);
+  if (VUNG) { DO.da = DO.da.filter(e => trongV(e.p.reduce((s, q) => s + q[0], 0) / e.p.length, e.p.reduce((s, q) => s + q[1], 0) / e.p.length)); for (const k of ['cay', 'that']) if (V[k]) V[k] = V[k].filter(e => trongV(e[0], e[1])); }
   await HBD.tai(); await TC.tai(); await BAN.tai(); BAN.tra('via', V); BAN.tra('cot', COT);
   await TN.tai(DO, V);   // nhà Thanh Niên : bỏ khối thô ở chỗ đó
   CP.boNha(DO); NTP.boNha(DO); NTP.donCay(V); V.that?.push(...CP.CAY, ...VK.CAY, ...CDG.CAY, ...TNT.CAY, ...KTP.CAY, ...KTM.CAY, ...LTG.CAY, ...NLG.CAY, ...HQ3.CAY, ...HQ4.CAY, ...QDL.CAY, ...SVD.CAY, ...KSH.CAY, ...UBQ.CAY, ...CPH.CAY, ...HQC.CAY, ...QHT.CAY, ...CPL.CAY, ...XDO.CAY, ...CTN.CAY, ...TGI.CAY, ...THD.CAY, ...NKH.CAY, ...QY7.CAY, ...DSA.CAY, ...HBD.CAY);
@@ -214,9 +218,10 @@ export async function taiThanhPho(tien = () => {}) {
   khoi.push(...TN.khoi()); J.lung = J.lung.filter(t => !TN.trong((t[0] + t[3] + t[6]) / 3, (t[1] + t[4] + t[7]) / 3));
   J.lung = CVA.lung(J.lung); J.rao = CVA.rao(J.rao);
   if (BAN.MOI) J.lung = J.lung.map(t => { const q = [...t]; for (const i of [0, 3, 6]) q[i] = TC.nx(t[i], t[i + 1]); return q; });   // lưng nhà của map trường dịch theo nhà
+  if (VUNG) for (const k of Object.keys(J.cells)) { const [i, j] = k.split(',').map(Number); if (!(i * 12288 < VUNG[1] && (i + 1) * 12288 > VUNG[0] && j * 12288 < VUNG[3] && (j + 1) * 12288 > VUNG[2])) delete J.cells[k]; }
   const boTho = new Set(DO.bo);
   for (const o of Object.values(J.cells)) o.k = o.k.filter(k => !boTho.has(k[7]));   // khối thô đã có nhà vẽ kỹ thay vào
-  const LOI = await taiLoi().then(chiaO).catch(e => { console.warn('lõi phố', e); return { cells: {} }; }); J.loi = LOI;
+  const LOI = await taiLoi().then(chiaO).catch(e => { console.warn('lõi phố', e); return { cells: {} }; }); J.loi = LOI; if (VUNG) for (const o of Object.values(LOI.cells)) o.k = o.k.filter(k => trongV(k[0], k[1]));
   for (const Q of [J, LOI]) for (const T of [HT, QT, NVT, BS, QH, HQ, HQ2, GA, DLP, TNH, CDG, TNT, KTP, KTM, LTG, NLG, HQ3, HQ4, QDL, SVD, KSH, UBQ, CPH, QHT, CPL, XDO, CTN, TGI, THD, NKH, NTP, QY7, DSA, HBD]) T.boThua(Q);
   locLoi(LOI, khoi, PHO + 70);
   for (const o of Object.values(LOI.cells)) for (const k of o.k) khoi.push(hop(k[0], k[1], k[2], k[3], k[4], -50, PHO + k[5]));
