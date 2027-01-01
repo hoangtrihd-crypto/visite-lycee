@@ -660,7 +660,7 @@ Anh LE chọn cách 2 (nướng đầy đủ), giờ của trường : 7 giờ n
 - Game tải ô trong vòng 130 m, nén BC1 trong một Worker (0,5 MB một trang trên card), 160 lớp ; mỗi khung làm tối đa 3 ms.
 - **Sửa hoặc thêm nhà** : khoá của lưới (tên, số đỉnh, hai đỉnh đầu cuối) không khớp nữa, nhà đó (và cả lô `nha` 18 căn chứa nó) tự dùng lưới điểm : không hỏng gì, chỉ kém nét, cho tới khi nướng lại.
 - **Nướng lại** (máy 4 nhân, khoảng 1 giờ, trong `/tmp/n`, chép thư mục này vào đó) : `node srv.cjs &` ; `node xuat.cjs` (8 phút) ; `python3 nuong.py co` ; `node xuat.cjs mat` ; `python3 nuong.py luoi` ; `python3 nuong.py o`. Một khu : thêm `i0 i1 j0 j1` vào hai lệnh cuối (ô i = ⌊x / 4031,488⌋, j = ⌊z / 4031,488⌋). Cần `pip install embreex opencv-python-headless numpy pillow`. Tệp không đổi thì không ghi lại.
-- Xe, người không nằm trong bản nướng (vẫn có bóng trực tiếp và vệt tối dưới gầm). Độ sáng chỗ râm chỉnh trong `duGlsl` (`.6 * exp(-2.5 …)`), không cần nướng lại.
+- Xe, người không nằm trong bản nướng (vẫn có bóng trực tiếp và vệt tối dưới gầm). Độ sáng chỗ râm chỉnh trong `duGlsl` (`1.4 * exp(-3. …)`), không cần nướng lại.
 - Ba bản thử 30–31/12 (bóng mềm, nướng một đoạn, kết hợp) đã gỡ ; còn trong lịch sử git của nhánh `claude/project-thread-na7mgu`.
 ## Sửa trường và Chu Văn An theo ảnh của anh LE (31/12/2026, chỉ ở /v38/)
 - `v37/chu_van_an.js` (mọi thứ sau `MOI`) đọc `v37/truong_tex/sua.json` + `sua.bin`. Làm lại dữ liệu : `outils/truong/tuong_anh.py` (cắt ảnh thật thành vân, 7 tham số ảnh) rồi `outils/truong/dung.py <repo> <rmf>`. Map v14 không bị sửa : tam giác bỏ, nâng, lùi được áp lúc tải (`suaHinh`, `suaKhoi`).

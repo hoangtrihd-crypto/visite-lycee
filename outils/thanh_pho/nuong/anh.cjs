@@ -1,0 +1,9 @@
+// node anh.cjs <tiền tố> <tham số trang> 
+const L=require('./lib.cjs');const V=require('./goc.json');(async()=>{const{b,p}=await L.mo(process.argv[3]||'',[960,600]);const ten=(process.argv[4]||'').split(',').filter(Boolean);await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'}).catch(()=>{});
+const DU=await p.evaluate(()=>{const J=__game.TPh?.J||globalThis.__TPh?.J;return J?.ten?J.duong.map(([t,r,q])=>[J.ten[t],r,q]):null});if(!DU)console.log('không có J');
+const OO=JSON.parse(require('fs').readFileSync('/home/user/visite-lycee/v37/tp/nuong/muc.json')).o;
+const phố=t=>{let c=null;for(const[n,r,q]of DU||[])if(n&&n.includes(t))for(let i=0;i+3<q.length;i+=2){const d=Math.hypot(q[i+2]-q[i],q[i+3]-q[i+1]);const o=globalThis.__x?0:(OO[Math.floor((q[i]*.6+q[i+2]*.4)/4031.488)+'_'+Math.floor(-(q[i+1]*.6+q[i+3]*.4)/4031.488)]||[0])[0]*1000+Math.min(d,900);if(!c||o>c[0])c=[o,q[i],q[i+1],q[i+2],q[i+3]]}return c&&[[c[1]*.6+c[3]*.4,c[2]*.6+c[4]*.4,85],Math.atan2(c[4]-c[2],c[3]-c[1])*180/Math.PI+18,3]};
+for(const t of (process.argv[5]||'').split(',').filter(Boolean)){const v=phố(t);if(v)V[t.replace(/ /g,'_')]=v;else console.log('không thấy',t)}
+for(const k in V){if(ten.length&&!ten.includes(k)&&!k.includes('_'))continue;const[o,y,pi]=V[k];await L.den(p,o,y,pi||0);for(let i=0;i<90;i++){await p.evaluate(()=>{__game.render()});await p.waitForTimeout(80);if(i>20&&await p.evaluate(()=>{const d=globalThis.__du;return !d||!d.viec&&[...d.O.values()].every(e=>e.d>4500||e.tt)&&[...d.O.values()].every(e=>!(e.tt===1&&e.lop.some(q=>!d.bang[q[2]*4+1])))}))break}
+const s=await p.evaluate(()=>{const d=globalThis.__du;return d?[d.xong,d.viec,[...d.O.values()].filter(e=>e.tt===1).length,d.UN.uDu.value,d.T.tu.length,__game.renderer?.getContext?.().getError()]:0});console.log(k,JSON.stringify(s));await p.screenshot({path:`out/${process.argv[2]}_${k}.png`})}
+await b.close()})()

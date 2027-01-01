@@ -44,7 +44,7 @@ export const duGlsl = la => `if (uDu > 0.) { vec2 lb = min(vBongW.xz - uLmW.xy, 
     else if (ln.y > .75 && vBongW.y < 42.) { lr = vec3(.92); vec2 lg = vBongW.xz / ${CE1}; ivec2 lo = ivec2(floor(lg - uLmO)); if (lo.x >= 0 && lo.y >= 0 && lo.x < 128 && lo.y < 128) { vec4 b = texelFetch(uLmT, lo + ivec2(0, 128), 0); lk = b.y; if (lk > 0.) Lk = texture(uLmD, vec3(fract(lg), floor(b.x * 255. + .5))).rgb; } }
     Lk *= Lk * 2.5;`}
     if (lk < 1.) { vec3 lp = vBongW + ln * ${la ? '0.' : B1 + ' * .6'}; lp = vec3(lp.x / ${NL}, (lp.y - 24.) / ${HL}, lp.z / ${NL}); lp.y = clamp(lp.y, .05, .95); vec4 v = texture(uLmV, lp); L = v.rgb * v.rgb * ${la ? '4.' : '2.6'} * (1. + .25 * ln.y) + uLmN * mix(smoothstep(.25, .75, v.a), mNang, mVao) * lc; } else L = Lk;
-    L = mix(L, Lk, lk); L *= 1. + .6 * exp(-2.5 * dot(L, vec3(.3, .5, .2)));   /* chỗ râm sáng thêm : 7 giờ phần lớn lòng phố chưa có nắng */ vec3 lx = og / lr * L * 1.5, ly = max(lx - .6, 0.); lx = min(lx, .6) + .4 * (1. - exp(-ly / .4)); outgoingLight = mix(outgoingLight, lx, le);   /* chỗ sáng quá cong dần về trắng, không cháy */ } }`;
+    L = mix(L, Lk, lk); L *= 1. + 1.4 * exp(-3. * dot(L, vec3(.3, .5, .2)));   /* chỗ râm sáng thêm : 7 giờ phần lớn lòng phố chưa có nắng */ vec3 lx = og / lr * L * 1.5, ly = max(lx - .6, 0.); lx = min(lx, .6) + .4 * (1. - exp(-ly / .4)); outgoingLight = mix(outgoingLight, lx, le);   /* chỗ sáng quá cong dần về trắng, không cháy */ } }`;
 
 // Thợ riêng : tải ảnh, nén BC1 (nhẹ gấp 8 trên card đồ họa) ; máy không có BC1 thì để nguyên RGBA
 const THO = `const nen = (d, W, H) => { const R = new Uint8Array(W * H / 2), K = new DataView(R.buffer); let o = 0; for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4, o += 8) {
@@ -81,6 +81,6 @@ export function taoDu(renderer, nhom) {
   return { khung(p, toi) { if (!MUC) return; doiNhom(p.x, p.z); const W = UN.uLmW.value; hienDu = Math.min(1, hienDu + (W.z ? .04 : 0)); UN.uDu.value = hienDu * (1 - toi);
     for (const i of hien) { const a = bang[i * 4 + 1] = Math.min(255, bang[i * 4 + 1] + 16); BANG.needsUpdate = true; if (a === 255) hien.delete(i); }   // hiện dần, không nháy
     const t0 = performance.now(); while (viec.length && performance.now() - t0 < 3) viec.shift()[1]();
-    if (dem++ % 20) return; for (const e of ds) { const x = Math.max(e.i * CE - p.x, 0, p.x - (e.i + 1) * CE), z = Math.max(e.j * CE - p.z, 0, p.z - (e.j + 1) * CE); e.d = Math.hypot(x, z); if (e.tt && e.d > XA * 1.25) boO(e); }
+    if (dem++ % 6) return; for (const e of ds) { const x = Math.max(e.i * CE - p.x, 0, p.x - (e.i + 1) * CE), z = Math.max(e.j * CE - p.z, 0, p.z - (e.j + 1) * CE); e.d = Math.hypot(x, z); if (e.tt && e.d > XA * 1.25) boO(e); }
     let dangTai = 0; for (const e of ds) if (e.tt === 1 && !e.lop.length) dangTai++; if (dangTai > 2) return; let c = null; for (const e of ds) if (!e.tt && e.d < XA && (!c || e.d < c.d)) c = e; if (c && T.tu.length >= c.n && D.tu.length) taiO(c); } };
 }
