@@ -1,0 +1,19 @@
+SO CHẤT LƯỢNG VỚI UNREAL ENGINE 5
+=================================
+UE5 KHÁC Blender : phải cài (Epic Games Launcher, khoảng 50 GB ; trình cài Epic thường hỏi quyền admin một lần).
+Em CHƯA chạy thử được script này (máy cloud không có UE5). Lỗi ở bước nào anh chụp cửa sổ Output Log gửi em.
+
+Các bước :
+1. Epic Games Launcher > Unreal Engine > cài bản 5.x mới nhất.
+2. Tạo dự án mới : Games > Blank, Blueprint, không Starter Content, đặt tên NgaSau.
+3. Trong dự án : Edit > Plugins, bật "Python Editor Script Plugin" (và "GPU Lightmass" nếu muốn thử nướng bằng card), khởi động lại.
+4. Edit > Project Settings > Rendering : bật "Allow Static Lighting" (cần cho nướng), khởi động lại nếu được hỏi.
+5. Chép cả thư mục ue5 (nga_sau.fbx, canh.json, dung_canh_ue5.py) ra một chỗ, ví dụ C:\do_toc_do\ue5.
+6. Mở dung_canh_ue5.py bằng Notepad, sửa 4 dòng đầu nếu cần : GIO (7 hoặc 9), TIA (24 hoặc 64), CACH ('nuong' hoặc 'lumen').
+7. UE5 : Tools > Execute Python Script... > chọn dung_canh_ue5.py. Script tự :
+   nhập khu Ngã Sáu, đặt vật liệu lá cây, đặt nắng 15/9 đúng giờ, trời, sương, độ phân giải ánh sáng theo 10 cm,
+   nướng bằng Lightmass (chất lượng Production) và đo thời gian, đặt 3 máy ảnh như ảnh game/Blender, chụp 1280x800.
+   Ảnh nằm trong <thư mục dự án>\Saved\Screenshots\ ; thời gian ghi vào ket_qua.txt cạnh thư mục ue5.
+
+Ghi chú : UE không có núm "số tia" như máy của mình. Em đổi 24 tia -> Indirect Lighting Quality 1, 64 tia -> 2,7 (gần tương đương).
+'lumen' là cách UE5 hay dùng : không nướng, ánh sáng dội tính liền mỗi khung hình (đẹp, nặng máy), để anh so thêm.

@@ -1,0 +1,23 @@
+ĐO TỐC ĐỘ NƯỚNG ÁNH SÁNG KHU NGÃ SÁU TRÊN MÁY ANH
+=================================================
+Không cần cài gì, không cần quyền admin, không cần Claude, không cần mạng
+(trừ lần đầu dùng Blender : chương trình tự tải Blender bản portable, khoảng 400 MB).
+
+1. Giải nén cả thư mục do_toc_do vào ổ có chỗ trống (ví dụ C:\do_toc_do). Đừng để trong đường dẫn quá dài.
+2. Bấm đúp CHAY_DO_TOC_DO.bat, chọn số :
+   1, 2 : máy nướng Embree của game (chỉ CPU), mức 1 = 10 cm 24 tia, mức 3 = 10 cm 64 tia.
+          Cùng dữ liệu, cùng cách tính với máy cloud, nên so thẳng được :
+          cloud (4 nhân) mức 1 = 277 giây, mức 3 = 726 giây.
+          Lưu ý : bài thử có 2 ô nên chạy tối đa 2 tiến trình cùng lúc ; nướng cả thành phố thì dùng hết các nhân.
+   3, 4 : Blender Cycles nướng cùng khu (52.000 m² nhà, đường, vỉa hè trong vòng 70 m), điểm 10 cm, 24 hoặc 64 tia.
+          Tự dùng card đồ họa (NVIDIA, AMD, Intel Arc) nếu có ; dòng kết quả ghi rõ CPU hay card.
+   5    : Blender chỉ dùng CPU, để so với card đồ họa.
+   6    : Blender chụp ảnh 7 giờ và 9 giờ, 3 góc, vào thư mục anh\
+   7    : xem các kết quả đã đo.
+3. Mỗi lần đo ghi một dòng vào ket_qua.txt. Anh gửi tệp đó (hoặc chụp màn hình) cho Claude.
+
+So sánh hai cách : diện tích hai bài không bằng nhau (Embree 84.000 m², mái 40 cm ; Blender 52.000 m², tất cả 10 cm),
+nên nhìn cột "giay_10000m2" (số giây cho 10.000 m²).
+Trên máy cloud (4 nhân CPU, không card đồ họa) : Embree mức 1 = 33 giây / 10.000 m² ; Blender 24 tia chỉ CPU = 113 giây / 10.000 m².
+
+UE5 : xem thư mục ue5\ và HUONG_DAN_UE5.txt (UE5 thì phải cài).
