@@ -55,16 +55,32 @@ export function dungDuong(D, J, L) {
   const tia = (x, y, dx, dy) => { let hay = 11 * U; x *= U; y *= U; for (const g of L.gan(x + dx * hay / 2, y + dy * hay / 2, hay / 2 + 160)) { const ex = g[2] - g[0], ey = g[3] - g[1], d = dx * ey - dy * ex; if (Math.abs(d) < 1e-6 || g[4] * dx + g[5] * dy < .3) continue; const t = ((g[0] - x) * ey - (g[1] - y) * ex) / d, s = ((g[0] - x) * dy - (g[1] - y) * dx) / d; if (t > 1 && t < hay && s > -.02 && s < 1.02) hay = t; } return hay < 11 * U ? hay / U : null; };
   for (let i = 0; i < n; i++) { const c = Math.cos(H[i]), s = Math.sin(H[i]), w = P[i][2]; const t = tia(X[i], Y[i], -s, c), p = tia(X[i], Y[i], s, -c); moT[i] = t === null || t > w + 2.2; moP[i] = p === null || p > w + 2.2; RT[i] = kep(t === null || t > w + 2.2 ? w : t, 1.7, 7); RP[i] = kep(p === null || p > w + 2.2 ? w : p, 1.7, 7); }
   const hep = A => { const o = A.slice(); for (let i = 0; i < n; i++) { let m = 1e9; for (let j = -3; j <= 3; j++) m = Math.min(m, at(A, i + j)); o[i] = m; } for (let i = 0; i < n; i++) { let t = 0; for (let j = -3; j <= 3; j++) t += at(o, i + j); A[i] = t / 7; } }; for (let i = 0; i < cuoi; i++) if (X[i] < 30 && X[i] > 26 && i > iCong - 12) RT[i] = RP[i] = .75; hep(RT); hep(RP);
-  // rào kín mọi lối không được đi : chạy dọc mép đường ở chỗ nào không có gờ vỉa hè, [x, y, hướng]
-  const rao = [], cach = (x, y) => { let d = 1e9; for (let i = 0; i < n; i++) d = Math.min(d, (X[i] - x) ** 2 + (Y[i] - y) ** 2); return Math.sqrt(d); };
-  for (const [R, mo, b] of [[RT, moT, 1], [RP, moP, -1]]) { let cu = null; for (let k = -nDau; k < iCong - 8; k++) { const i = (k + n) % n; if (!mo[i] && !mo[(i + 2) % n] && !mo[(i + n - 2) % n]) continue; const l = b * (R[i] + .45), x = X[i] - Math.sin(H[i]) * l, y = Y[i] + Math.cos(H[i]) * l; if (cu && Math.hypot(x - cu[0], y - cu[1]) < 1.52 || cach(x, y) < (R[i] + .45) * .93) continue; const h = cu && Math.hypot(x - cu[0], y - cu[1]) < 1.9 ? Math.atan2(y - cu[1], x - cu[0]) : H[i]; rao.push([x, y, h]); cu = [x, y]; } }
+  // chỗ hở ở mép đường (không có gờ vỉa hè) : [x, y, hướng, bên], bên 1 = trái ; ô tô đứng chặn dọc theo đó (xem chanLoi)
+  const lapRao = () => { const rao = [], cach = (x, y) => { let d = 1e9; for (let i = 0; i < n; i++) d = Math.min(d, (X[i] - x) ** 2 + (Y[i] - y) ** 2); return Math.sqrt(d); };
+    for (const [R, mo, b] of [[RT, moT, 1], [RP, moP, -1]]) { let cu = null; for (let k = -nDau; k < iCong - 8; k++) { const i = (k + n) % n; if (!mo[i]) continue; const l = b * (R[i] + .45), x = X[i] - Math.sin(H[i]) * l, y = Y[i] + Math.cos(H[i]) * l; if (cu && Math.hypot(x - cu[0], y - cu[1]) < .7 || cach(x, y) < (R[i] + .45) * .93) continue; const h = cu && Math.hypot(x - cu[0], y - cu[1]) < 1.9 ? Math.atan2(y - cu[1], x - cu[0]) : H[i]; rao.push([x, y, h, b]); cu = [x, y]; } } return rao; };
   // khúc rẽ : [chỉ số bắt đầu, đỉnh, góc rẽ (dương = trái)]
   const re = []; for (let i = 6; i < iCong + 8; i++) { if (Math.abs(K[i]) < .05) continue; let g = 0, j = i, d = i, tat = 0; for (; j < iCong + 8 && tat < 6; j++) { if (Math.sign(K[j]) !== Math.sign(K[i]) && Math.abs(K[j]) > .03) break; g += K[j] * BUOC; tat = Math.abs(K[j]) < .03 ? tat + 1 : 0; if (Math.abs(K[j]) > Math.abs(K[d])) d = j; } if (Math.abs(g) > .55) re.push([i, d, g]); i = j; }
-  const DG = { ma: D.ma, ten: D.ten, n, cuoi, dai: iCong * BUOC, iC: iCong, X, Y, H, K, RT, RP, moT, moP, re, rao,
+  const DG = { ma: D.ma, ten: D.ten, n, cuoi, dai: iCong * BUOC, iC: iCong, X, Y, H, K, RT, RP, moT, moP, re, chan: [], lapRao, hep,
     diem(s, l, o = {}) { const f = s / BUOC, i = Math.floor(f), t = f - i, h0 = at(H, i), h = h0 + gocGan(at(H, i + 1) - h0) * t; o.x = at(X, i) + (at(X, i + 1) - at(X, i)) * t - Math.sin(h) * l; o.y = at(Y, i) + (at(Y, i + 1) - at(Y, i)) * t + Math.cos(h) * l; o.h = h; o.i = ((i % n) + n) % n; return o; },
     // chỗ gần nhất trên đường, tìm quanh chỉ số cũ i0 (hoặc cả đường nếu i0 < 0)
     chieu(x, y, i0 = -1, r = 60) { let hay = 0, d = 1e18; const a = i0 < 0 ? 0 : i0 - r, b = i0 < 0 ? n - 1 : i0 + r; for (let j = a; j <= b; j++) { const e = (at(X, j) - x) ** 2 + (at(Y, j) - y) ** 2; if (e < d) { d = e; hay = j; } } const i = ((hay % n) + n) % n, dx = x - X[i], dy = y - Y[i], c = Math.cos(H[i]), s = Math.sin(H[i]); return { i, s: (i >= cuoi ? i - n : i) * BUOC + kep(dx * c + dy * s, -BUOC, BUOC), l: -dx * s + dy * c, d: Math.sqrt(d) }; } };
   DG.san = [];   // vật có sẵn giữa lòng đường (ô tô đỗ, cột) : [{ s, l, r }], xem doSan
+  return DG;
+}
+// Chặn mọi lối không được đi bằng ô tô đứng ngang đầu lối (anh LE 30/12/2026 : không dùng rào).
+// cao(x, y) : độ cao mặt đất (đơn vị map) ; vuong(x, y) : chỗ ấy có vật chắn. Mép nào thật ra đã có gờ, xe đỗ hay tường ngay ngoài thì nới lòng đường ra tới đó, khỏi chặn.
+export function chanLoi(DG, cao, vuong, hat = 5) {
+  const { n, X, Y, H, RT, RP, moT, moP, iC } = DG, R = tron(hat), TB = [[RT, moT, 1], [RP, moP, -1]];
+  for (const [A, mo, b] of TB) { const o = A.slice(), kin = new Uint8Array(n);
+    for (let k = -DAU / BUOC; k < iC - 24; k++) { const i = (k + n) % n; if (!mo[i]) continue; const nx = -Math.sin(H[i]) * b, ny = Math.cos(H[i]) * b; for (let d = 0; d < 2.8; d += .2) if (cao(X[i] + nx * (A[i] + d), Y[i] + ny * (A[i] + d)) > 27.5) { kin[i] = 1; o[i] = Math.min(7, Math.max(1.5, A[i] + d - .3)); break; } }
+    for (let i = 0; i < n; i++) if (kin[i]) { let m = 1e9; for (let j = -3; j <= 3; j++) m = Math.min(m, o[(i + j + n) % n]); A[i] = Math.max(Math.min(A[i], o[i]), m); mo[i] = 0; } }
+  const rao = DG.lapRao(), doan = []; let cu = null; for (const q of rao) { if (cu && cu[3] === q[3] && Math.hypot(q[0] - cu[0], q[1] - cu[1]) < 2.2) doan[doan.length - 1].push(q); else doan.push([q]); cu = q; }
+  const OTO = ['altis', 'rio', 'innova', 'taxi', 'xetai'], C = DG.chan = [];
+  for (const D of doan) { const L = [0]; for (let i = 1; i < D.length; i++) L.push(L[i - 1] + Math.hypot(D[i][0] - D[i - 1][0], D[i][1] - D[i - 1][1])); const dai = L.at(-1), nho = dai < 1.6, so = nho ? 1 : Math.max(1, Math.ceil((dai - .6) / 5.4));
+    for (let k = 0; k < so; k++) { const u = dai * (k + .5) / so, thu = (du, ra, nh) => { const v = Math.min(dai, Math.max(0, u + du)); let j = 0; while (j < L.length - 1 && L[j + 1] < v) j++; const q = D[Math.min(D.length - 1, j)], q2 = D[Math.min(D.length - 1, j + 1)], t = L[j + 1] > L[j] ? (v - L[j]) / (L[j + 1] - L[j]) : 0, a = D[Math.max(0, j - 3)], e = D[Math.min(D.length - 1, j + 4)], h = a === e ? q[2] : Math.atan2(e[1] - a[1], e[0] - a[0]), c = Math.cos(h), s = Math.sin(h), x = q[0] + (q2[0] - q[0]) * t - s * q[3] * ra, y = q[1] + (q2[1] - q[1]) * t + c * q[3] * ra;
+          const nua = nh ? .85 : 2.1, rong = nh ? .3 : .9; for (const f of [-1, -.5, 0, .5, 1]) { for (const g of [-1, 1]) { const px = x + c * nua * f - s * rong * g, py = y + s * nua * f + c * rong * g, p = DG.chieu(px, py); if (p.d < 12 && p.s > -DAU + 1 && p.l < RT[p.i] + .2 && p.l > -RP[p.i] - .2) return null; if (vuong(px, py)) return null; } }
+          for (const o of C) if (Math.hypot(o.x - x, o.y - y) < (nh || o.nho ? 2.6 : Math.abs(Math.sin(o.h - h)) > .5 ? 3.6 : 4.7)) return null; return { x, y, h: h + (R() < .5 ? Math.PI : 0) + (R() - .5) * .08, nho: nh, k: nh ? 'xe_may' : OTO[Math.floor(R() * (dai > 12 ? 5 : 4))], r: R() }; };
+      let xe = null; for (const nh of nho ? [true] : [false, true]) { for (const ra of [.75, 1.1, 1.6, 2.2, 3]) { for (const du of [0, .8, -.8, 1.6, -1.6]) if (xe = thu(du, nh ? ra - .4 : ra, nh)) break; if (xe) break; } if (xe) break; } if (xe) C.push(xe); } }
   return DG;
 }
 // dò vật có sẵn trên lòng đường bằng phép va chạm của map : vuong(x, y) đúng nếu chỗ ấy bị chắn
@@ -79,26 +95,32 @@ export function doSan(DG, vuong) {
 const MD = { de: { cach: 36, ho: 2.5, hang: 11, lech: .9, may: .84, xm: 2, nguoi: .7 }, vua: { cach: 25, ho: 2.2, hang: 10, lech: 1.15, may: .95, xm: 3, nguoi: 1 }, kho: { cach: 18, ho: 2, hang: 9, lech: 1.35, may: 1.06, xm: 5, nguoi: 1.3 } };
 export const muc = md => MD[md] || MD.vua;
 
+// đồ bày lấn ra lòng đường : [bề ngang, bề dọc, nhẹ (đụng vào thì đổ, còn đồ nặng thì mình ngã)]
+export const MON = { trada: [1.35, 1.2, 1], banxanh: [1.35, 1.35, 1], ghedoi: [1.2, 1, 1], quanan: [1.9, 1.45, 0], ma_no: [.6, .5, 1], aoquan: [1.5, .66, 0], xe_may: [.8, 1.9, 0], xe_dap: [.65, 1.75, 0], q_cam: [.55, .6, 1], q_xoai: [.55, .6, 1], q_tao: [.55, .6, 1], dua: [1.6, 1.2, 0], xeday: [1.7, 1, 0], xemia: [1.4, .7, 0], taphoa: [1.9, .9, 0], bia: [1.25, 1.02, 0], giadung: [1.7, 1.1, 0], xop: [1.2, 1.2, 1] };
+const QUAY = [['trada', 'banxanh', 'ghedoi', 'quanan', 'banxanh', 'xe_may'], ['ma_no', 'ma_no', 'aoquan', 'ma_no', 'xe_may'], ['dua', 'q_cam', 'q_xoai', 'q_tao', 'xeday', 'xe_dap'], ['xe_may', 'xe_may', 'xe_may', 'xe_dap'], ['taphoa', 'bia', 'giadung', 'xop', 'xe_may', 'ma_no']];
+const SAP = ['xeday', 'xemia', 'taphoa', 'quanan', 'giadung', 'aoquan'];
+
 // chướng ngại vật : máy nào cũng dựng ra giống nhau từ cùng một số gieo
 export function datVatCan(DG, md, hat) {
   const M = muc(md), R = tron(hat ^ 0x5bd1e995), V = [], n = DG.n, at = (A, s) => A[((Math.round(s / BUOC) % n) + n) % n], cong = (a, b) => { let m = 0; for (let s = a; s <= b; s += 1) m = Math.max(m, Math.abs(at(DG.K, s))); return m; };
-  const coSan = (a, b) => DG.san.some(v => v.r > .25 && v.s + v.d > a && v.s - v.d < b); let s = 26, truoc = '', zic = 0;
+  const coSan = (a, b) => DG.san.some(v => v.r > .25 && v.s + v.d > a && v.s - v.d < b); let s = 26, truoc = '', zic = 0, qc = -1;
   while (s < DG.dai - 24) {
     const h = Math.min(at(DG.RT, s), at(DG.RP, s)), r = R();
     if (cong(s - 7, s + 5) > .055 || coSan(s - 6, s + 7)) { s += 4; continue; }
     if (truoc !== 'zic' && (r < .3 || !zic && r < .5) && h > 1.9 && s + 4 * M.hang < DG.dai - 20 && cong(s - 5, s + 4 * M.hang + 4) < .045 && !coSan(s - 6, s + 4 * M.hang + 6)) {   // hàng nón : khe hở lúc trái lúc phải
-      let ben = R() < .5 ? 1 : -1; for (let k = 0; k < 5; k++) { const q = s + k * M.hang, rt = at(DG.RT, q), rp = at(DG.RP, q), c = ben * Math.min(M.lech, Math.min(rt, rp) - M.ho / 2 - .15); V.push({ k: 'non', s: q, c, ho: M.ho, rt, rp }); ben = -ben; } s += 4 * M.hang + M.cach * .9; truoc = 'zic'; zic++; continue; }
-    const ds = [['xe', 3], ['oga', 2.2], ['hoaqua', 1.4], ['nguoi', 2.6 * M.nguoi], ['rao', h > 2.6 ? 1.6 : .7]].filter(d => d[0] !== truoc); let t = R() * ds.reduce((a, d) => a + d[1], 0), k = ds[0][0]; for (const d of ds) if ((t -= d[1]) < 0) { k = d[0]; break; }
+      let ben = R() < .5 ? 1 : -1; for (let k = 0; k < 5; k++) { const q = s + k * M.hang, rt = at(DG.RT, q), rp = at(DG.RP, q), c = ben * Math.min(M.lech, Math.min(rt, rp) - M.ho / 2 - .15); qc = (qc + 1 + Math.floor(R() * (QUAY.length - 1))) % QUAY.length; V.push({ k: 'non', s: q, c, ho: M.ho, rt, rp, q: qc }); ben = -ben; } s += 4 * M.hang + M.cach * .9; truoc = 'zic'; zic++; continue; }
+    const ds = [['xe', 3], ['oga', 2.2], ['hoaqua', 1.4], ['nguoi', 2.6 * M.nguoi], ['sap', h > 2.6 ? 1.6 : .7]].filter(d => d[0] !== truoc); let t = R() * ds.reduce((a, d) => a + d[1], 0), k = ds[0][0]; for (const d of ds) if ((t -= d[1]) < 0) { k = d[0]; break; }
     const ben = R() < .5 ? 1 : -1, hb = ben > 0 ? at(DG.RT, s) : at(DG.RP, s), rong = at(DG.RT, s) + at(DG.RP, s);
     if (k === 'xe') { V.push({ k, s, l: ben * (hb - .75), r: .5, g: (R() - .5) * .9 + (R() < .5 ? 0 : Math.PI), m: Math.floor(R() * 5) }); }
     else if (k === 'oga') { const m = 1 + Math.floor(R() * 3); for (let i = 0; i < m; i++) V.push({ k, s: s + i * 2.6, l: (R() - .5) * 2 * (h - .7), r: .42 + R() * .2, g: R() * 6 }); }
     else if (k === 'hoaqua' && rong > 4.3) V.push({ k, s, l: ben * (hb - .8), r: .85, g: ben > 0 ? 0 : Math.PI });
-    else if (k === 'rao' && rong > 4.4) V.push({ k, s, l: ben * Math.max(0, hb - 1.05), r: .95 });
+    else if (k === 'sap' && rong > 4.4) V.push({ k: 'sap', s, l: ben * Math.max(0, hb - 1.05), r: .95, t: SAP[Math.floor(R() * SAP.length)] });
     else V.push({ k: 'nguoi', s, l: 0, r: .38, ben, v: .9 + R() * .6, m: Math.floor(R() * 40), cho: R() * 4 });
     truoc = V[V.length - 1].k; s += M.cach * (.65 + R() * .7);
   }
   // các chấm tròn để va chạm
-  for (const v of V) { const p = DG.diem(v.s, v.l || 0); v.x = p.x; v.y = p.y; v.h = p.h; if (v.k === 'non') { v.non = []; for (let l = v.rt - .25; l > -v.rp + .1; l -= .72) if (Math.abs(l - v.c) > v.ho / 2 + .1) { const q = DG.diem(v.s, l); v.non.push({ x: q.x, y: q.y, l, do: 0 }); } } }
+  for (const v of V) { const p = DG.diem(v.s, v.l || 0); v.x = p.x; v.y = p.y; v.h = p.h; if (v.k === 'non') { v.non = [];   // hai bên khe hở bày kín đồ, từ mép khe ra tới lề
+      for (const b of [1, -1]) { let a = b * v.c + v.ho / 2 + .1; const het = (b > 0 ? v.rt : v.rp) - .05, Q = QUAY[v.q]; for (let t = 0; t < 9 && het - a > .55; t++) { let L = Q.filter(k => MON[k][0] <= het - a + .1); if (!L.length) L = ['ma_no']; const k = L[Math.floor(R() * L.length)], [w, d, nhe] = MON[k], l = b * (a + w / 2), q = DG.diem(v.s + (R() - .5) * .3, l); v.non.push({ x: q.x, y: q.y, l, k, w, d, nhe, h: q.h + (k === 'xe_may' || k === 'xe_dap' ? (R() < .5 ? Math.PI : 0) : Math.PI) + (R() - .5) * .3, r: R(), o: w > 1.3 ? [-w / 4, w / 4] : [0], rr: w > 1.3 ? w / 4 : w / 2 - .06, do: 0 }); a += w + .1; } } } }
   return V;
 }
 

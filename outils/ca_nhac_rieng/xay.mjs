@@ -10,7 +10,7 @@ const NGUOI = ['fille', 'fille3', 'fille4', 'garcon2', 'ban2', 'ban3', 'ban5']; 
 const SUA = {
   'game.js': t => {
     t = thay('game.js', t, [
-      ["import { initXem, initSpectateur }", "import { napNho, dungBang, dungKhoi } from '../outils/ca_nhac_rieng/nap_nho.js';\nimport { ganChuot } from '../outils/ca_nhac_rieng/chuot.js';\nimport { initXem, initSpectateur }"],
+      ["import { initXem, initSpectateur }", "import { napNho, dungBang, dungKhoi } from '../outils/ca_nhac_rieng/nap_nho.js';\nimport { ganChuot } from '../outils/ca_nhac_rieng/chuot.js';\nimport '../outils/ca_nhac_rieng/danh_sach.js';\nimport { initXem, initSpectateur }"],
       ['const NANG_TRUONG = 30e6;', `const NANG_TRUONG = ${nang};`],
       ["$('prog').textContent = `Đang tải ${KHU === 'pho' ? 'thành phố' : 'trường'}… ${pc}%`;", 'window.__moTien?.(f);'],
       ["const [meta, points] = await Promise.all([fetch(D + 'map.json').then(r => r.json()), fetch('points.json').then(r => r.json())]);", "const NHO = await napNho(fetchBin, (k, g) => { prog[k] = g; showProg(NANG_TRUONG); }), meta = NHO.meta, points = [];"],
@@ -41,9 +41,9 @@ const SUA = {
       `if (CHI) { nutVideo(N); $('skUrl').placeholder = 'Dán link YouTube, playlist, SoundCloud, Suno, mp3, Dropbox'; $('skNoi').textContent = '🎵 ' + (mayVideo()?.ten || 'Dán link bài khác, hoặc chọn trong 📜 Danh sách.'); N.append(...moCon({ ${menuTempo}, m: ['📺 Màn hình', d => d.append(chonMan(), nutTruoc())] })); ${viecTempo} return; }`],
     // link nhạc mp3 : trang nào cũng nghe được (không cần quyền lấy hình), màn sân khấu hiện tên bài
     ["if (nguon) return linkChung(nguon) ? nguon : null; const b = loaDang();", "if (nguon) return nguon; const b = loaDang();"],
-    // tempo ghi sẵn trong ds_nhac.json (« nhip ») ; người xem chỉnh thì nhớ riêng cho trang này, không đụng tới phần ca nhạc
+    // tempo ghi sẵn trong danh_sach.txt ; người xem chỉnh thì nhớ riêng cho trang này, không đụng tới phần ca nhạc
     ["localStorage.getItem('lycee-nhip')", "localStorage.getItem('lycee-nhip-rieng')"], ["localStorage.setItem('lycee-nhip',", "localStorage.setItem('lycee-nhip-rieng',"],
-    ['let NHO = {}, baiNhip = null;', "let NHO = {}, baiNhip = null, NHIP_SAN = {}; fetch('../happy-new-year/ds_nhac.json').then(r => r.json()).then(a => { for (const x of a) if (x.nhip >= 60 && x.nhip <= 170) NHIP_SAN[x.l] = x.nhip; baiNhip = null; }).catch(() => {});"],
+    ['let NHO = {}, baiNhip = null;', "let NHO = {}, baiNhip = null, NHIP_SAN = {}; window.__dsNhac().then(a => { for (const x of a) if (x.nhip >= 60 && x.nhip <= 170) NHIP_SAN[x.l] = x.nhip; baiNhip = null; }).catch(() => {});"],
     ['if (NHO[m]) { baiNhip = m; return datNhip(NHO[m]); }', 'if (NHO[m] || NHIP_SAN[m]) { baiNhip = m; return datNhip(NHO[m] || NHIP_SAN[m]); }'],
     ["'▴ Đến lượt bạn' : '▴ Hiện bảng'", "'▴ Đến lượt bạn' : '🎵 Đổi bài, chỉnh tempo'"],
     // giữ chuột trái mà kéo : cùng chiều với bản đồ
@@ -59,6 +59,7 @@ const SUA = {
   ]); },
   // trình phát đã mở sẵn trong lúc tải (window.__som, happy-new-year/index.html) : sân khấu nhận luôn, nhạc không ngắt
   'sk_yt.js': t => thay('sk_yt.js', t, [
+    ['const SUNO = {', 'const SUNO = window.__suno = {'],
     ["if (!window.YT?.Player) await new Promise", 'if (!window.YT?.Player && !window.__som?.tai) await new Promise'],
     ['const M = [taoMat(), taoMat()];', `const som = window.__som, KHUNG = 'display:none;position:fixed;overflow:hidden;z-index:3;pointer-events:none', HOP = \`position:absolute;left:0;top:0;width:\${W}px;height:\${H}px;transform-origin:0 0;background:#000;pointer-events:auto\`;
   const nhanSom = () => { const { khung, hop } = som; som.nhan = true; hop.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); } }); return { khung, hop, y: null }; };
@@ -74,7 +75,7 @@ const SUA = {
     tat(); const l = luot; M[0].khung.style.display = 'block'; await napApi(); if (l !== luot) return; phim = id;`],
     ["tat(); const l = luot; M[0].khung.style.display = 'block'; const ds", "if (som && !som.xong) { som.xong = true; som.khung.style.cssText = KHUNG; som.hop.style.cssText = HOP; som.khung.className = som.hop.className = ''; try { som.y?.destroy(); } catch {} som.hop.textContent = ''; window.__moXong?.(); }\n    tat(); const l = luot; M[0].khung.style.display = 'block'; const ds"],
   ]),
-  'sk_phim.js': t => thay('sk_phim.js', t, [["fetch('./phim_truong.json')", "fetch('../happy-new-year/ds_nhac.json')"], ['<h3>🏫 Của cả trường ', '<h3>🎶 Có sẵn '], ['📜 Danh sách video</h2>', '📜 Danh sách nhạc</h2>']]),
+  'sk_phim.js': t => thay('sk_phim.js', t, [["fetch('./phim_truong.json').then(r => (r.ok ? r.json() : []))", "window.__dsNhacTen()"], ['<h3>🏫 Của cả trường ', '<h3>🎶 Có sẵn '], ['📜 Danh sách video</h2>', '📜 Danh sách nhạc</h2>']]),
 };
 const plugin = { name: 'rieng', setup(b) {
   b.onResolve({ filter: /^three$/ }, () => ({ path: path.join(GOC, 'lib/three.module.min.js') }));

@@ -171,7 +171,7 @@ export function initSanKhau(ctx) {
     try { while (!qua && (tg - t0 < giay || (!xongGiong && tg - t0 < giay * 2.2))) { await cho(.05); kiem(l); } } finally { bo = null; $('skTiep').style.display = 'none'; if (qua && REG.giong) window.speechSynthesis?.cancel(); }
     if (mc) mc.noi = 0;
   }
-  const khan = { vo(giay = 3, muc = 1) { if (!kg) return; kg.DICH.vo = muc; if (ct !== 'canhac') AM.voTay(giay, .22 + .3 * muc); cho(giay).then(() => { if (kg) kg.DICH.vo = 0; }, () => {}); }, reo(giay = 2.4, muc = .55) { if (!kg) return; kg.DICH.gio = muc; AM.reo(giay, .1 + .1 * muc); this.vo(giay + 1, 1); cho(giay).then(() => { kg.DICH.gio = 0; }, () => {}); }, tiec() { AM.tiec(); } };
+  const khan = { vo(giay = 3, muc = 1) { if (!kg) return; kg.DICH.vo = muc; if (ct !== 'canhac') AM.voTay(giay, .22 + .3 * muc); cho(giay).then(() => { if (kg) kg.DICH.vo = 0; }, () => {}); }, reo(giay = 2.4, muc = .55) { if (!kg) return; kg.DICH.gio = muc; if (ct !== 'canhac') AM.reo(giay, .1 + .1 * muc); this.vo(giay + 1, 1); cho(giay).then(() => { kg.DICH.gio = 0; }, () => {}); }, tiec() { AM.tiec(); } };
 
   // ================= ánh sáng từng khung hình =================
   const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _z = new THREE.Vector3(0, 0, 1), _d = new THREE.Vector3(), _s = new THREE.Vector3(), mau = new THREE.Color(), mau2 = new THREE.Color(), dich = Array.from({ length: SO_DEN }, () => H2T(-200, 760, 40));
@@ -261,7 +261,7 @@ export function initSanKhau(ctx) {
   function demCa(dt) {
     const co = ct === 'canhac', HT = window.__game?.HT;
     if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? 'dong' : false, xGhe);   /* điện thoại cũng đông như máy tính (anh LE) */ }
-    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { KH?.no(q); if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
+    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { KH?.no(q); }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (co && !TOA) { TOA = taoDenToa({ scene, H2T }); KH = taoKhoi({ scene, H2T, nhe: MOBILE }); theoMai(); }
     if (TOA) { TOA.kieu = (khach && REG.toa !== 'tat' && CH.trangThai()?.toa) || REG.toa; TOA.image(dt, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); }
@@ -330,12 +330,23 @@ export function initSanKhau(ctx) {
       yaw = Math.atan2((CHO.man.y0 + CHO.man.y1) / 2 - p[1], CHO.man.x - p[0]) / RAD;
     } P.pos = [p[0], p[1], p[2] + EXT[2] + 1]; P.vel = [0, 0, 0]; P.eyeZ = P.pos[2]; P.yaw = yaw; P.pitch = pitch; }
   const choChi = () => [[-1318, 456, 53], camera.aspect < 1 ? 14 : 26.9, 10.5];   // chỗ đứng, góc nhìn anh LE chọn cho link chỉ xem (đo từ ảnh chụp màn hình, góc mở 80°) ; điện thoại dựng đứng thì quay về phía sân khấu
+  // chỗ đứng xem ca nhạc (anh LE chọn hai góc sau bằng ảnh chụp màn hình, 2026-12-31) ; vung : chỉ đi lại trong đó, z : mặt sàn
+  const CHO_XEM = [['dưới sân', () => (CHI ? choChi() : [[-690, 755, 22], 0, 3])], ['mái hiên tầng 2', () => [[-1300, 868, 208], -7.5, -8.8], { z: 208, x0: -1480, x1: -1120, y0: 800, y1: 1080 }], ['nóc nhà đối diện', () => [[-1485, -159, 352], 40, 3.8], { z: 352, x0: -1725, x1: -1245, y0: -395, y1: -118 }]];
+  let choXem = 0;
+  function raCho(i) { choXem = i; P.fly = false; dat(...CHO_XEM[i][1](), true); for (const c of document.querySelectorAll('.skCho')) c.value = i; }
+  function chonCho() { const c = document.createElement('select'); c.className = 'skCho'; c.title = c.ariaLabel = 'Chỗ đứng xem'; CHO_XEM.forEach(([t], i) => c.add(new Option('📍 ' + t[0].toUpperCase() + t.slice(1), i))); c.value = choXem; c.addEventListener('change', () => { raCho(+c.value); c.blur(); }); return c; }
   const mcShow = () => themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6, couleurs: { haut: '#d5274a', bas: null, chaussures: null } }, CHO.mc, 180, { coMic: true });
   // ---------- tường vô hình : chỉ có trong thế giới của chương trình, người xem không lên sân khấu. Người ở thế giới chung đi lại tự do ----------
   const trong = (p, v) => p[0] > v.x0 && p[0] < v.x1 && p[1] > v.y0 && p[1] < v.y1 && p[2] < 280, BUC = { x0: -345, x1: -60, y0: 394, y1: 1127 };
   const SAN = { x0: -1700, x1: -340, y0: 200, y1: 1330 };
   function chan(cu) {   // cu : chỗ đứng trước bước đi này
-    if (CHI && ct) for (const [i, a, b] of [[0, SAN.x0, SAN.x1], [1, SAN.y0, SAN.y1]]) if (P.pos[i] < a && P.pos[i] < cu[i] || P.pos[i] > b && P.pos[i] > cu[i]) { P.pos[i] = cu[i]; P.vel[i] = 0; }
+    const vg = CHI && ct && CHO_XEM[choXem][2];
+    if (vg) {   // đứng trên cao : không bước ra khỏi mép
+      const coSan = (x, y) => { const t = ctx.trace([x, y, vg.z + EXT[2] + 4], [x, y, vg.z + EXT[2] - 20]); return t.start || t.frac < 1 && t.n?.[2] > .7; };   // sát tường cũng tính là có sàn
+      const vung = (x, y) => x > vg.x0 && x < vg.x1 && y > vg.y0 && y < vg.y1 && [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].every(([a, b]) => coSan(x + a, y + b));
+      if (P.pos[2] < vg.z + EXT[2] - 30) return raCho(choXem);   // lỡ rơi xuống : đưa về chỗ cũ
+      if (!vung(P.pos[0], P.pos[1])) { if (vung(P.pos[0], cu[1])) { P.pos[1] = cu[1]; P.vel[1] = 0; } else if (vung(cu[0], P.pos[1])) { P.pos[0] = cu[0]; P.vel[0] = 0; } else { P.pos[0] = cu[0]; P.pos[1] = cu[1]; P.vel[0] = P.vel[1] = 0; } }
+    } else if (CHI && ct) for (const [i, a, b] of [[0, SAN.x0, SAN.x1], [1, SAN.y0, SAN.y1]]) if (P.pos[i] < a && P.pos[i] < cu[i] || P.pos[i] > b && P.pos[i] > cu[i]) { P.pos[i] = cu[i]; P.vel[i] = 0; }
     if (!ct || !khach || dangChoi || !trong(P.pos, BUC) || trong(cu, BUC)) return;   // sắp bước lên sân khấu : trượt dọc theo tường
     const a = [P.pos[0], cu[1], P.pos[2]], b = [cu[0], P.pos[1], P.pos[2]]; if (!trong(a, BUC)) { P.pos[1] = cu[1]; P.vel[1] = 0; } else if (!trong(b, BUC)) { P.pos[0] = cu[0]; P.vel[0] = 0; } else { P.pos[0] = cu[0]; P.pos[1] = cu[1]; P.vel[0] = P.vel[1] = 0; }
   }
@@ -394,7 +405,7 @@ export function initSanKhau(ctx) {
     } catch (e) { if (!(e instanceof Dung)) { console.error(e); tat(); } }
   }
   async function caNhac(l, bai) {
-    if (CHI) { dat(...choChi()); anBang(true); } else datXem([-690, 755, 22], 0, 3);
+    if (CHI) { raCho(0); anBang(true); } else { datXem([-690, 755, 22], 0, 3); choXem = 0; for (const c of document.querySelectorAll('.skCho')) c.value = 0; }
     NN ||= taoNhomNhay(AV.lib); NN.nap(); baiNhip = null;
     V.mc = themNguoi({ corps: 'fille', tete: 'fille', haut: 'fille', bas: 'fille', chaussures: 'fille', taille: 1.6 }, [-264, 755, 40], 180, { coMic: true, nhay: 'hat' }); xepNhom();
     den.kieu = 'nhac'; if (bai) chieuLink(bai); khan.reo(3, .7); kg.DICH.lac = .1; kg.DICH.gay = 1; $('skNoi').textContent = khach ? 'Đèn đang chạy theo nhịp. Bạn đi lại thoải mái.' : bai ? 'Bạn đi lại thoải mái. Đổi bài: bấm 🎬 Chọn video.' : 'Chưa có bài hát. Bấm 🎬 Chọn video để mở nhạc.';
@@ -486,7 +497,7 @@ export function initSanKhau(ctx) {
   // ================= giao diện =================
   const css = document.createElement('style'); css.textContent = `
 #skP{display:none;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;width:min(820px,calc(100vw - 148px));box-sizing:border-box;background:rgba(10,14,40,.82);border:1px solid #7f9bff55;border-radius:16px;padding:10px 14px;color:#fff;box-shadow:0 8px 30px #0008}
-body.sk #skP{display:block} #skHien{display:none} #skP.an{width:auto;padding:0;background:none;border:0;box-shadow:none} #skP.an>*{display:none!important} #skP.an>#skHien{display:block!important;background:rgba(10,14,40,.6);border:1px solid #ffffff40;opacity:.75;min-height:38px;padding:4px 16px} #skP.an>#skHien.goi{background:#d99a00;opacity:1;font-weight:700} body.cb #skP,body.sk #hud,body.sk #poi,body.sk #cross,body.sk #muBansBtn,body.sk #muEtat{display:none!important}
+body.sk #skP{display:block} #skHien{display:none} #skP.an{width:auto;padding:0;background:none;border:0;box-shadow:none} #skP.an>*{display:none!important} #skP.an>#skHien{display:block!important;background:rgba(10,14,40,.6);border:1px solid #ffffff40;opacity:.75;min-height:38px;padding:4px 16px} #skP>.skCho{display:none} body.sk #skP.an:has(>.skCho){display:flex;gap:8px;justify-content:center;max-width:calc(100vw - 12px)} #skP.an:has(>.skCho)>#skHien{white-space:nowrap;padding:4px 12px} #skP.an>.skCho{display:block!important;background:rgba(10,14,40,.6);color:#fff;border:1px solid #ffffff40;opacity:.75;min-height:38px;padding:4px 10px;border-radius:10px;font:15px "Be Vietnam Pro",sans-serif;min-width:0} .skCho option{background:#0a0e28;color:#fff} #skP.an>#skHien.goi{background:#d99a00;opacity:1;font-weight:700} body.cb #skP,body.sk #hud,body.sk #poi,body.sk #cross,body.sk #muBansBtn,body.sk #muEtat{display:none!important}
 #skDau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}#skTen{color:#ffd23c;font-weight:700}#skDiem{display:flex;gap:6px;flex-wrap:wrap}#skDiem span{background:#ffffff1c;border-radius:12px;padding:1px 10px}#skDiem .toi{background:#b9791c}#skDiem b{margin-left:4px}
 #skDau .xa{margin-left:auto;display:flex;gap:6px}#skP button{min-height:40px;font-size:15px;padding:6px 14px;border-radius:10px}#skDau button{min-height:34px;padding:3px 11px;font-size:14px;background:#ffffff1f}
 #skGio{height:6px;border-radius:3px;background:#ffffff22;margin:7px 0;overflow:hidden;display:none}#skGio i{display:block;height:100%;width:100%;background:#ffd23c}#skGio.gap i{background:#ff5a4a}
@@ -508,6 +519,7 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   <h3>Khán giả và phông</h3><label>Số người xem <select id="skKhan"><option value="0">không có</option><option value="60">60</option><option value="120">120</option><option value="260">260</option><option value="450">450</option></select></label>
   <label>Phông của <select id="skPc"><option value="gameshow">gameshow</option><option value="canhac">ca nhạc</option><option value="le">buổi lễ</option></select></label><label>Dòng trên <input type="text" id="skP1" maxlength="60"></label><label>Chữ to <input type="text" id="skP2" maxlength="40"></label><label>Dòng dưới <input type="text" id="skP3" maxlength="60"></label>
   <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="skDong">Đóng</button></div></div></div>`);
+  if (CHI) $('skP').append(chonCho());   // link chỉ xem : nút chọn chỗ đứng luôn hiện cạnh nút mở bảng
   new ResizeObserver(() => document.body.style.setProperty('--skh', $('skP').offsetHeight + 'px')).observe($('skP'));
   const napPhong = () => { const c = $('skPc').value, x = { ...PHONG_MAC[c], ...(REG.chu[c] || {}) }; $('skP1').value = x.tren; $('skP2').value = x.to; $('skP3').value = x.duoi; };
   $('skPc').addEventListener('change', napPhong); for (const [id, t] of [['skP1', 'tren'], ['skP2', 'to'], ['skP3', 'duoi']]) $(id).addEventListener('input', e => { const c = $('skPc').value; (REG.chu[c] ||= {})[t] = e.target.value; luu(); if (ct === c && manHinh < .5) phongMac(); });
@@ -526,12 +538,12 @@ body.sk[data-sk=chup] #touch,body.sk[data-sk=gameshow] #touch{display:none!impor
   function phanUI() {   // phần nút riêng của mỗi chương trình
     $('skTen').textContent = TENCT[ct] || ''; $('skDiem').textContent = ''; $('skNoi').textContent = ''; $('skCau').style.display = 'none'; $('skTl').textContent = ''; $('skO').style.display = 'none'; $('skGio').style.display = 'none'; const N = $('skNut'); N.textContent = ''; dongCon();
     if (CHI) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng</button>'; $('skDungV').addEventListener('click', phatDung); return; }
-    if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (coMay()) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); PH.gan(N); if (ct === 'canhac') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🔗 Chia sẻ link'; b.addEventListener('click', chiaSeCa); N.append(...moCon({ e: ['✨ Chỉnh hiệu ứng sân khấu', d => d.append(nutTruoc(), nutNhom(), nutDem())] }), b); veNhip(); veDem(); } } return; }
+    if (khach) { $('skNoi').textContent = `${CH.ten(khach)} mở chương trình này. Bạn đi lại thoải mái.`; if (coMay()) { N.innerHTML = '<button type="button" id="skDungV">⏯ Phát / dừng (máy bạn)</button>'; $('skDungV').addEventListener('click', phatDung); PH.gan(N); if (ct === 'canhac') { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🔗 Chia sẻ link'; b.addEventListener('click', chiaSeCa); N.append(...moCon({ e: ['✨ Chỉnh hiệu ứng sân khấu', d => d.append(chonCho(), nutTruoc(), nutNhom(), nutDem())] }), b); veNhip(); veDem(); } } return; }
     if (ct === 'canhac') {
       const cs = document.createElement('button'); cs.type = 'button'; cs.id = 'skCs'; cs.className = 'skChinh'; cs.title = 'Link mở thẳng đêm ca nhạc với bài đang chọn'; cs.textContent = '🔗 Chia sẻ link'; cs.addEventListener('click', chiaSeCa);
       N.append(...moCon({
         t: ['🥁 Chỉnh tempo', d => { d.innerHTML = '<span id="skTocDo" role="group" aria-label="Bài nhanh hay chậm" style="display:flex;gap:4px"><button type="button" data-l="cham">🐢 Chậm</button><button type="button" data-l="vua">Vừa</button><button type="button" data-l="nhanh">🐇 Nhanh</button></span><label class="skNhipO">Nhịp <input type="range" id="skBpm" min="60" max="170" step="1"><output id="skBpmV" style="white-space:nowrap"></output></label><button type="button" id="skGo">🥁 Gõ nhịp</button><button type="button" id="skNghe" title="Nghe bài hát khoảng 12 giây rồi tự tính nhịp"></button><button type="button" id="skDem" style="display:none" title="Đếm nhịp chậm đi một nửa hoặc nhanh gấp đôi"></button><span id="skNgheCo" style="display:none;gap:6px;flex-wrap:wrap"><button type="button" data-n="tab" style="background:#1d7a55">🖥 Tiếng của tab này</button><button type="button" data-n="mic" style="background:#1d7a55">🎤 Micro</button></span>'; }],
-        e: ['✨ Chỉnh hiệu ứng sân khấu', d => { d.append(chonMan(), nutTruoc(), nutNhom(), nutDem()); const b = document.createElement('button'); b.type = 'button'; b.id = 'skBoV'; b.style.display = 'none'; b.title = 'Cất video, chỉ còn ban nhạc'; b.textContent = '🎤 Cất video'; b.addEventListener('click', boPhim); d.append(b); }],
+        e: ['✨ Chỉnh hiệu ứng sân khấu', d => { d.append(chonCho(), chonMan(), nutTruoc(), nutNhom(), nutDem()); const b = document.createElement('button'); b.type = 'button'; b.id = 'skBoV'; b.style.display = 'none'; b.title = 'Cất video, chỉ còn ban nhạc'; b.textContent = '🎤 Cất video'; b.addEventListener('click', boPhim); d.append(b); }],
         v: ['🎬 Chọn video', nutVideo] }), cs);
       $('skTocDo').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; const d = doDuoc && doDuoc.m === maBai() ? [doDuoc.b, doDuoc.b / 2, doDuoc.b * 2].find(b => b >= 60 && b <= 170 && loaiNhip(b) === l) : 0; datNhip(d || NHIP[l]); nhoNhip(); });
       $('skNghe').addEventListener('click', bamNghe); $('skNgheCo').addEventListener('click', e => { const n = e.target.dataset.n; if (n) doNhip(n); }); $('skDem').addEventListener('click', () => { doDuoc.b = +$('skDem').dataset.b; datNhip(doDuoc.b); nhoNhip(); }); veNhip(); veDem();

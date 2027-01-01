@@ -139,7 +139,7 @@ export function initSanKhau(ctx) {
     try { while (!qua && (tg - t0 < giay || (!xongGiong && tg - t0 < giay * 2.2))) { await cho(.05); kiem(l); } } finally { bo = null; $('skTiep').style.display = 'none'; if (qua && REG.giong) window.speechSynthesis?.cancel(); }
     if (mc) mc.noi = 0;
   }
-  const khan = { vo(giay = 3, muc = 1) { if (!kg) return; kg.DICH.vo = muc; if (ct !== 'canhac') AM.voTay(giay, .22 + .3 * muc); cho(giay).then(() => { if (kg) kg.DICH.vo = 0; }, () => {}); }, reo(giay = 2.4, muc = .55) { if (!kg) return; kg.DICH.gio = muc; AM.reo(giay, .1 + .1 * muc); this.vo(giay + 1, 1); cho(giay).then(() => { kg.DICH.gio = 0; }, () => {}); }, tiec() { AM.tiec(); } };
+  const khan = { vo(giay = 3, muc = 1) { if (!kg) return; kg.DICH.vo = muc; if (ct !== 'canhac') AM.voTay(giay, .22 + .3 * muc); cho(giay).then(() => { if (kg) kg.DICH.vo = 0; }, () => {}); }, reo(giay = 2.4, muc = .55) { if (!kg) return; kg.DICH.gio = muc; if (ct !== 'canhac') AM.reo(giay, .1 + .1 * muc); this.vo(giay + 1, 1); cho(giay).then(() => { kg.DICH.gio = 0; }, () => {}); }, tiec() { AM.tiec(); } };
 
   // ================= ánh sáng từng khung hình =================
   const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _z = new THREE.Vector3(0, 0, 1), _d = new THREE.Vector3(), _s = new THREE.Vector3(), mau = new THREE.Color(), mau2 = new THREE.Color(), dich = Array.from({ length: SO_DEN }, () => H2T(-200, 760, 40));
@@ -229,7 +229,7 @@ export function initSanKhau(ctx) {
   function demCa(dt) {
     const co = ct === 'canhac', HT = window.__game?.HT;
     if (HT && demNay !== (co && xGhe)) { demNay = co && xGhe; HT.demCa(co ? (MOBILE ? 'vua' : 'dong') : false, xGhe); }
-    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { if (!dangNghe) AM.phaoHoa(q.R / 2000, q.ten); }; }
+    if (co && !DM) { DM = taoDem({ scene, H2T, nhe: MOBILE }); DM.bat = REG.phao; DM.khiNo = q => { }; }
     kDem += Math.sign((co ? 1 : 0) - kDem) * Math.min(Math.abs((co ? 1 : 0) - kDem), dt / 1.5);
     if (DM) DM.image(dt, CH.gio() / 1000, den.nhip, Math.min(k, kDem), ctx.renderer.getDrawingBufferSize(_co).y); if (co && HT?.kd) HT.kd.U.uNhip.value = bpmNay() / 120;
   }

@@ -1,0 +1,17 @@
+# DANH SÁCH NHẠC CÓ SẴN
+# Mỗi dòng một bài :  link   tempo   tên bài
+# Tempo (60 đến 170) và tên bài không bắt buộc. Bài YouTube không ghi tên thì trang tự lấy tên.
+# Dòng bắt đầu bằng dấu # là ghi chú. Muốn bỏ một bài thì xóa cả dòng.
+# Bài Suno : dùng link dài suno.com/song/... ; ghi thêm độ dài (ví dụ 4:05) thì trang biết lúc hết bài để lặp lại hoặc sang bài sau.
+
+https://youtu.be/3Uo0JAUWijM   66   ABBA - Happy New Year
+https://suno.com/song/d129df95-bc5b-4588-afb8-c39f0223f367 65  4:33   NTHS6 (Suno)
+https://suno.com/song/b2cc0bf7-c7fc-4feb-b71e-05e03ffe6001  65  4:05   A toi mo - thay to (Suno)
+https://youtu.be/nZXRV4MezEw?si=nerfvlU6ExhUUbdR 130 Cher - Believe
+https://youtu.be/d73tiBBzvFM?si=JLg8Dz77mnJFCbID 93 Ace of Base - All That She Wants
+https://youtu.be/EScLmWJs82I?si=ypFknY3qCAIBgKn1 100 Mr.President - Coco Jamboo
+https://youtu.be/ZyhrYis509A?si=RK-uecs3Pf2gM91l 130 Aqua - Barbie Girl
+https://www.youtube.com/watch?v=ZpAyC89j5lw&list=RDZpAyC89j5lw&start_radio=1 130 Super 90s Mix - Eurodance Pop House
+https://youtu.be/DqARK1eewaM  60 Tuxedo Mirage - Sailor Moon
+https://youtu.be/DDS4WK5UuC0   60   Westlife - I Cry
+https://youtu.be/yHPdeWpavxY?si=gqps5TdpJ-vLKE9S 60 Koji Tamaki - Melody

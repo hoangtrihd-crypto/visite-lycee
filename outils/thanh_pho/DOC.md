@@ -665,3 +665,30 @@ Làm lại : `srv.cjs` → `dump2.cjs 8` → `nuong2.py 9` (Embree, 2 lần dộ
 
 ### Bản kết hợp (thử, 31/12/2026) : `?khu=pho&kethop=1`
 Bóng mềm (`bong_mem.js`) + lưới ánh sáng dội 1 m của 9 giờ (`thd_9_luoi.webp`) + nắng và bóng trực tiếp ; không dùng ảnh 10 cm. Lưới dội cho màu, bóng mềm cho hướng (`khGlsl` trong nuong_du.js). Bóng của lá cắt ở alphaTest .7 để nắng lọt thành đốm (bong_pho.js). 131 KB cho đoạn thử.
+## Sửa trường và Chu Văn An theo ảnh của anh LE (31/12/2026, chỉ ở /v38/)
+- `v37/chu_van_an.js` (mọi thứ sau `MOI`) đọc `v37/truong_tex/sua.json` + `sua.bin`. Làm lại dữ liệu : `outils/truong/tuong_anh.py` (cắt ảnh thật thành vân, 7 tham số ảnh) rồi `outils/truong/dung.py <repo> <rmf>`. Map v14 không bị sửa : tam giác bỏ, nâng, lùi được áp lúc tải (`suaHinh`, `suaKhoi`).
+- Nóc trường gạch đỏ `SANGACHDO2_256`, lan can đặc, cột thu lôi ; thềm Chu Văn An cao thêm 13 u (hai bậc), rộng 1,8 m ; nhà h43 lùi 66 u ; tường cam, trụ cổng, biển trường, dây thép gai ; thanh sắt vàng ba cầu thang ; lan can và dốc dắt xe ở bậc thang đầu hồi.
+- Ánh sáng riêng của phần mới : `noc_d.png`, `noc_i.png` (trên = bóng nắng trên nóc, dưới = bảng màu d × i).
+- Cây : `CAY` trong chu_van_an.js (hai bằng lăng ở cổng sau, sáu cây nhỏ trong bồn đỏ) ; chưa tải thành phố thì `dungCay` tự dựng, thành phố tới thì cây phố thay vào. Đổi chỗ hai cây cổng thì đổi cả `CAY_CONG` trong dung.py (bồn tròn).
+- Đồ vỉa hè hai bên Chu Văn An dời theo thềm mới trong `doHe`.
+- Canh Nông (31/12/2026, dung.py mục 8 ; chỉ ở /v38/) : bỏ `SOL_BETON` và gờ đỏ giữa đường, mọi tấm `PAVEMENT001` của Canh Nông, Chu Văn An, ngõ cạnh trường vẽ lại bằng nhựa `cn` / `cva` của via_he.js (`hinhPho`, vật liệu có khóa `pho` hoặc `gach` trong sua.json), giữ ánh sáng in sẵn (dưới dải cũ thì soi gương qua y = 1800) ; hè bắc một mặt cao 28, bó vỉa lượn ở đầu ngõ ; hè nam cao 32 thay gạch `cn`.
+- Đếm trên Street View 7/2017 (tiêu cự 384 điểm ảnh cho khung 1024 × 768, fov 90 là góc DỌC) : bên trường 11 cây, bên nhà dân 4 cây, một cây phía tây Chu Văn An (`CAY_CN`) ; cột bắc x = -1725 và -140, cột nam -2700 và -1890, đèn -311 và 945 (`COT_CN`, dây nối lại trong `doHe`). Chu Văn An chỉ hai cột (y 1600, 850).
+- Ngõ nhỏ 2,2 m (x -2964 → -2877, đo trên ảnh 5 Canh Nông 7/2017) giữa tòa nhà xanh và CNG_CN67 : `doNha` chia lại bề rộng 11 nhà CN45 → CN67 lúc tải (bảng `NGO.rong`, mét, tự co cho vừa) ; đầu tây dừng ở bó vỉa phố ngang x -4163 nên không dời được. `rao` cắt tường chắn cũ. Số đo gốc ở khoi_do.json không đổi (v37 vẫn như cũ).
+- Mặt ngõ của tòa nhà xanh : bảy cửa sổ, ô văng, gờ sàn, chuồng sắt (dung.py mục 9, `cua_so`), vị trí tính theo phối cảnh cùng ảnh đó.
+- Ngã ba Canh Nông × Chu Văn An (anh LE 31/12/2026, dung.py mục 8) : trước tòa nhà xanh không có hè, nhựa sát chân tường ; hè bắc bắt đầu sau cổng (đường cong `CONG`) ; hai góc hè nam bó cong (`VT_T`, `VT_D`) ; tim đường cong `TIM`, đổi thì sửa cả `xe_truong.js`. Bỏ ba cột điện.
+- Ngõ sau dãy Chu Văn An (mục 10) : nhà hai bên cao thêm 13 u, sân bê tông cao 37, bậc 30,5 ; xe chạy tim x = -2963, nửa bề rộng 105.
+- Phía nam trường (mục 11) : bỏ hai khối thô ; khối tây thay bằng năm nhà ống CVA_S1-5 (`themNha`, mượn mặt tiền nhà đã vẽ).
+- Tường hai bên cổng nhà xanh cao thêm 14 u ; tường trước dãy nhà vàng lùi 34 u, đầu tây nối vào góc nhà.
+
+## Khối nổi ghi theo phần trăm (khoi_noi/phan_tram.py)
+Mỗi phố một tệp chữ (`tran_phu.txt`, `thanh_nien_bac.txt`, `tue_tinh.txt`) : mái che, ban công, mảng thụt vào hoặc nhô ra, cục nóng, ghi theo phần trăm bề ngang và chiều cao ảnh mặt tiền ; cú pháp ở đầu `phan_tram.py`. `chatgpt.py` tự đọc.
+Cửa tầng trệt : cao 2,2 đến 3 m tính từ chân cửa tới đỉnh (anh LE, 30/12/2026) ; ảnh có cửa cao hơn thì tầng trệt được kéo lại từng đoạn. Xem trước và sau : `python3 khoi_noi/phan_tram.py`.
+Thêm một phố : thêm tệp chữ và một dòng trong `PHO`. Chỉ đổi khối nổi : `python3 chatgpt.py noi ../../v37/nha` ; đổi mái che, ban công, cửa : chạy cả `chatgpt.py`.
+
+Dòng `R` (31/12/2026) xoá lan can vẽ phẳng bằng cách chép lật phần tường ngay phía trên, rồi dựng lan can thật bằng `L`.
+
+## Nhà GPT vẽ sai : ghép lại từ mảnh ảnh (31/12/2026) : `ghep_nha.py`
+GPT hay vẽ nhầm sang nhà bên trái. 23 nhà được ghép lại : mỗi tầng lấy một mảnh trong `tu_lieu_cg/` đúng kiểu cửa, màu tường nhìn trên ảnh thật, biển viết lại. Kích thước ghi bằng mét trong bảng N, khối nổi trong bảng NOI ; `phan()` đổi ra phần trăm, `bang()` ra dòng của cg_nha.py. Nguồn « = » là ảnh gốc GPT, nằm ngoài kho.
+
+## Ngã tư Trần Phú × Bùi Thị Cúc (31/12/2026) : `v37/cong_trinh/nga_tu_tran_phu.js`
+Hệ trục (d, o, z) của mô-đun này là hệ THUẬN : mặt nhìn từ ngoài phải đi ngược chiều kim đồng hồ, pháp tuyến = +cross. Sai chiều thì cuộn bạt, thùng hàng trong suốt ở mặt trước.

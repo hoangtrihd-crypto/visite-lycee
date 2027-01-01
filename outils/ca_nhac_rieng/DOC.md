@@ -5,7 +5,7 @@ Trang này là v37 ở chế độ chỉ xem, nhưng :
 - hình : chỉ những tam giác nhìn thấy được từ sân (488 000 → 33 000), ảnh cùng cỡ như trong game, ánh sáng tính sẵn bỏ phần không dùng và bỏ nắng trực tiếp ;
 - không có thành phố ; mã gom thành một tệp `trang.js` ; người, khán giả, cửa nén gzip, tải trước cùng lúc ;
 - video YouTube mở ngay khi vào trang, sân trường tải xong thì chính trình phát đó lên màn sân khấu (`window.__som`) ;
-- người xem dán link khác, chọn trong `happy-new-year/ds_nhac.json` (`[{ "l": "yt:MÃ" hoặc link playlist YouTube, "ten": "…", "nhip": 66 }]`, `nhip` = tempo mặc định của bài, từ 60 đến 170, có thể bỏ).
+- người xem dán link khác, chọn trong danh sách có sẵn. Anh LE tự sửa `danh_sach.txt` ở gốc kho `happy-new-year` (mỗi dòng : link, tempo, tên bài ; đọc bằng `danh_sach.js`). Bản trong kho đó là bản đúng : `git pull` kho đó trước khi chạy `tach.mjs`, tệp này không bị ghi đè.
 - Link bài khác : `/happy-new-year/?ca=yt:MÃ` hoặc `?ca=pl:MÃ_PLAYLIST:MÃ_BÀI_ĐẦU`.
 
 Làm lại khi v37 đổi (cần máy chủ thử ở 127.0.0.1:8123, playwright, esbuild) :
@@ -16,3 +16,8 @@ Làm lại khi v37 đổi (cần máy chủ thử ở 127.0.0.1:8123, playwright
 
 Kho đứng riêng : `node outils/ca_nhac_rieng/tach.mjs <thư mục ra>` chép trang và đúng các tệp cần (`tep.txt`) sang kho `happy-new-year`, để địa chỉ không nhắc tới kho này. Chạy lại sau mỗi lần `xay.mjs`.
 Trang trong kho này là `happy-new-year/trang.html` (để thử); `happy-new-year/index.html` chỉ chuyển người xem sang https://hoangtrihd-crypto.github.io/happy-new-year/ .
+
+Pháo hoa (`v37/ca_dem.js`, giống hệt `v36/ca_dem.js`) : `manPhao` = dàn trên hồ, `manGoc` = dàn thứ hai bên phải tháp gạch (anh LE, 31/12/2026), đặt chỗ theo hướng nhìn từ sân (`choNo`). Số của năm mới chỉ bắn từ tháng 12 đến tháng 2.
+Logo trường (`LOGO`, `diemLogo`) : bảy quả nổ cùng chỗ, đúng đầu mỗi phút của đồng hồ chung ; `manPhao` bỏ các quả khác phía sân khấu trong lúc đó.
+
+Chỗ đứng xem (`CHO_XEM` trong `v37/san_khau.js`, giống `v36`) : dưới sân, mái hiên tầng 2, nóc nhà đối diện (anh LE, 31/12/2026, đo từ ảnh chụp màn hình). Ở link chỉ xem, người đứng trên cao không bước ra khỏi mép. Thêm chỗ mới : thêm điểm mắt vào `nuong.js` rồi làm lại bước 1 đến 3, nếu không hình trường sẽ thủng.

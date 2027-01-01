@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'; import { path
 const GOC_NHA = existsSync(new URL('./goc_nha.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./goc_nha.json', import.meta.url), 'utf8')) : {};   // nhà góc phố đẩy khỏi đường ngang (goc_nha.py)
 const M = 39.37, phia = { W: 1, B: 1, E: -1, N: -1 }, tron = q => q.map(v => +v.toFixed(1));
 const trong = (x, y, p) => { let k = false; p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if ((b > y) !== (d > y) && x < a + (c - a) * (y - b) / (d - b)) k = !k; }); return k; };
+const khung = p => [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))], cham = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];   // khung bao : loại sớm, kết quả không đổi
 // mặt cắt ngang đo trên ảnh (mat_cat.json) → hàm CACH của một phố
 export function matCat(pho) {
   const C = JSON.parse(readFileSync(new URL('./mat_cat.json', import.meta.url), 'utf8'))[pho], noi = (t, d) => { let i = 0; while (i < t.length - 1 && t[i + 1][0] <= d) i++; const [a, b] = [t[i], t[i + 1]]; return !b || d <= a[0] ? a[1] : a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); };
@@ -43,13 +44,14 @@ export async function dayPho(V) {
     for (const k of [1, -1]) { const Q = NHA.map((e, i) => [e, da[i].N]).filter(([e]) => phia[e[0]] === k).sort((x, y) => x[0][2] - y[0][2]).map(q => q[1]), ma = N => dau + N.ma; caoTheoLoai(Q, ma); soLe(Q, ma, !/quy_hoach/.test(process.argv[1])); }   // quy_hoach : đã đo trên ảnh từng nhà
     const he = []; for (const ben of Object.keys(VIA)) for (const [a, b] of VIA[ben]) for (let d = a; d < b; d += 300) { const e = Math.min(b, d + 300), q = [diem(d, 60, ben), diem(e, 60, ben), diem(e, cach(e, ben) + 14, ben), diem(d, cach(d, ben) + 14, ben)]; if (phia[ben] < 0) q.reverse(); he.push(...tron([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]])); }
     H[dau] = [D.he.length, he.length]; D.he.push(...he);
-    for (const e of da) for (const f of D.da) { if (e.f) continue; let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
+    const KD = D.da.map(f => khung(f.p)), KE = da.map(e => khung(e.p));
+    for (const [ie, e] of da.entries()) for (const [jf, f] of D.da.entries()) { if (e.f || !cham(KE[ie], KD[jf])) continue; let n = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const s = (i + .5) / 10, t = (j + .5) / 10, [a, b, c, d] = e.p, q = k => (a[k] * (1 - s) + b[k] * s) * (1 - t) + (d[k] * (1 - s) + c[k] * s) * t; if (trong(q(0), q(1), f.p)) n++; } if (n > 2) console.log('chồng nhau', e.ma, f.ma || f.so, n + ' %'); }
     // khối thô bị thay : nằm trong nhà mới hoặc trên vỉa hè
-    const VH = []; for (let i = 0; i < he.length; i += 12) VH.push([[he[i], he[i + 1]], [he[i + 2], he[i + 3]], [he[i + 4], he[i + 5]], [he[i + 10], he[i + 11]]]); const bo = new Set(D.bo), cu = bo.size;
+    const VH = []; for (let i = 0; i < he.length; i += 12) VH.push([[he[i], he[i + 1]], [he[i + 2], he[i + 3]], [he[i + 4], he[i + 5]], [he[i + 10], he[i + 11]]]); const bo = new Set(D.bo), cu = bo.size, KV = VH.map(khung);
     const hop = k => [Math.min(...TRUC.map(p => p[k] - 1500), ...da.flatMap(e => e.p.map(p => p[k] - 300))), Math.max(...TRUC.map(p => p[k] + 1500), ...da.flatMap(e => e.p.map(p => p[k] + 300)))], [x0, x1] = hop(0), [y0, y1] = hop(1);
     for (const o of Object.values(J.cells)) for (const [x, y, w, s, a, , , ma] of o.k) {
-      if (x < x0 || x > x1 || y < y0 || y > y1) continue; let n = 0, m = 0; const c = Math.cos(a), k = Math.sin(a);
-      for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const p = (i + .5) / 12 - .5, q = (j + .5) / 12 - .5, X = x + p * w * c - q * s * k, Y = y + p * w * k + q * s * c; if (da.some(e => trong(X, Y, e.p))) n++; else if (VH.some(e => trong(X, Y, e))) m++; }
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue; let n = 0, m = 0; const c = Math.cos(a), k = Math.sin(a), R = (Math.abs(w) + Math.abs(s)) / 2, K = [x - R, y - R, x + R, y + R], DA = da.filter((_, i) => cham(KE[i], K)), VA = VH.filter((_, i) => cham(KV[i], K)); if (!DA.length && !VA.length) continue;
+      for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const p = (i + .5) / 12 - .5, q = (j + .5) / 12 - .5, X = x + p * w * c - q * s * k, Y = y + p * w * k + q * s * c; if (DA.some(e => trong(X, Y, e.p))) n++; else if (VA.some(e => trong(X, Y, e))) m++; }
       if (n > 14 || m > 2) bo.add(ma); }
     D.bo = [...bo].sort(); D.da.push(...da.map(({ N, ...e }) => e)); writeFileSync(V + '/tp/khoi_do.json', JSON.stringify(D));
     writeFileSync(V + `/nha/${tep}.json`, `{"ten":"${ten}","truc":` + JSON.stringify(TRUC) + ',"nha":[\n' + da.map(({ N: { ma, ...N }, so }) => JSON.stringify({ ma, ...(so ? { so } : {}), ...N }).replace(/(ĐC ?: ?)[^"]*?( - )/gi, `$1${ten}$2`)).join(',\n') + '\n]}\n');

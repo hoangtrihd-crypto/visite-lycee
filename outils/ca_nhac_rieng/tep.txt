@@ -1,5 +1,4 @@
 happy-new-year/
-happy-new-year/ds_nhac.json
 happy-new-year/du_lieu/a1024x64.webp
 happy-new-year/du_lieu/a128x128.webp
 happy-new-year/du_lieu/a128x128t.webp
@@ -31,6 +30,7 @@ happy-new-year/du_lieu/a32x32t.webp
 happy-new-year/du_lieu/a32x512.webp
 happy-new-year/du_lieu/a32x512t.webp
 happy-new-year/du_lieu/a32x64.webp
+happy-new-year/du_lieu/a32x64t.webp
 happy-new-year/du_lieu/a512x256.webp
 happy-new-year/du_lieu/a512x256t.webp
 happy-new-year/du_lieu/a512x512.webp
