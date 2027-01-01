@@ -8,7 +8,7 @@ from multiprocessing import get_context
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
 VIEC=sys.argv[1];KH=[int(v) for v in sys.argv[2:6]] or None
-GOC='/home/user/visite-lycee/v37/';SUB=os.environ.get('SUB','');RA=GOC+'tp/nuong/'+SUB;os.makedirs(RA,exist_ok=True)   # SUB=b38/ : các ô quanh trường của v38 (dump38/, xem DOC)
+GOC=os.environ.get('GOC','/home/user/visite-lycee/v37/');SUB=os.environ.get('SUB','');RA=GOC+'tp/nuong/'+SUB;os.makedirs(RA,exist_ok=True)   # SUB=b38/ : các ô quanh trường của v38 (dump38/, xem DOC)
 DU=os.environ.get('DUMP','dump')+'/';CELLS=set(os.environ['CELLS'].split(',')) if os.environ.get('CELLS') else None
 GIO=float(os.environ.get('GIO',7));DOY=258;IND=2.4;CE=4031.488;VN=32;VT=10;B3=CE/VN;VO=8;TR=1024;Y0=24.
 def mattroi(h):
@@ -51,6 +51,11 @@ def dung():   # dựng một lần ở tiến trình mẹ, các tiến trình co
     from embreex.mesh_construction import TriangleMesh
     S=r.EmbreeScene();TriangleMesh(S,P);S.run(np.zeros((1,3),np.float32),np.array([[0,1,0]],np.float32))
     SD=r.EmbreeScene();TriangleMesh(SD,P[LOAI==3]);SD.run(np.zeros((1,3),np.float32),np.array([[0,1,0]],np.float32))
+def tai_luoi(f): return np.load(f)['L'] if f.endswith('.npz') else np.load(f)
+def khoi():   # tiến trình con kiểu spawn (Windows) : dựng lại cảnh và lưới ; kiểu fork đã có sẵn
+    global LU
+    if S is None: dung()
+    if VIEC=='o' and LU is None: LU=tai_luoi(os.environ.get('LUOI',DU+'luoi.npy'))
 def gieo(t): global RG;RG=np.random.default_rng(zlib.crc32(t.encode()))
 def ban(o,d):   # -> tam giác trúng, khoảng cách ; đi xuyên điểm trong suốt
     N=len(o);pr=np.full(N,-1,np.int64);tt=np.zeros(N,np.float32);o=o.astype(np.float32).copy();d=np.ascontiguousarray(d,np.float32);todo=np.arange(N);da=np.zeros(N,np.float32)
@@ -160,10 +165,10 @@ def viecO(k):
     for n in range(e['n']): ghi(f't_{t}_{n}.webp',AT[n],78)
     t1=time.time();ghi(f'd_{t}.webp',dat(k),80);TK['dat']=time.time()-t1;TK['m2_dat']=(CE/39.37)**2;print('THONGKE',t,json.dumps({a:round(b,1) for a,b in TK.items()}),flush=True);json.dump(e['muc'],open(RA+f'o_{t}.json','w'),separators=(',',':'));return k,c[-1] if len(c) else 0,t1-t0,time.time()-t1
 if __name__=='__main__':
-    t=time.time();dung();print('mặt trời',SUN,'tam giác',len(P)/1e6,'dựng',round(time.time()-t),'s',flush=True);C=get_context('fork');DS=[k for k in range(len(OI)) if trong(k)]
+    t=time.time();dung();print('mặt trời',SUN,'tam giác',len(P)/1e6,'dựng',round(time.time()-t),'s',flush=True);import multiprocessing as mp_;C=get_context('fork' if 'fork' in mp_.get_all_start_methods() else 'spawn');NP=int(os.environ.get('NP',4));DS=[k for k in range(len(OI)) if trong(k)]
     if VIEC=='co':
         R={};dem=np.zeros(4,int)
-        with C.Pool(4) as p:
+        with C.Pool(NP,initializer=khoi) as p:
             for k,F in p.imap_unordered(viecCo,[k for k in DS if J[OI[k]]['q1']]):
                 dem+=np.bincount(F,minlength=4);e=J[OI[k]];r=R[OI[k]]={}
                 for m,(a,c) in e['muc'].items():
@@ -173,7 +178,7 @@ if __name__=='__main__':
     if VIEC=='luoi':
         for K in [int(v) for v in os.environ.get('KL','12,24').split(',')]:
             X=(LU0() if os.environ.get('LU0') else np.full((len(OI),VN,VT,VN,4),.3,np.float32)) if LU is None else LU.copy()
-            with C.Pool(4) as p:
+            with C.Pool(NP,initializer=khoi) as p:
                 for s,(k,T) in enumerate(p.imap_unordered(viecLuoi,[(k,K) for k in DS])):
                     X[k]=T
                     if s%50==0: print(K,s,len(DS),round(time.time()-t),flush=True)
@@ -188,9 +193,9 @@ if __name__=='__main__':
                 for y in range(VT): Mo[y*S3+z:y*S3+z+VN,x:x+VN]=ma(LU[k][:,y,:,:3]*IND).transpose(1,0,2);Mo[y*S3+z:y*S3+z+VN,S3+x:S3+x+VN]=np.clip(LU[k][:,y,:,3:]*255,0,255).astype(np.uint8).transpose(1,0,2)
             if not CELLS or any(f'{IJ[k][0]}_{IJ[k][1]}' in CELLS for k in l): ghi(f'v_{a}_{b}.webp',Mo,82)
     else:
-        LU=np.load(os.environ.get('LUOI',DU+'luoi.npy'));DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
+        LU=tai_luoi(os.environ.get('LUOI',DU+'luoi.npy'));DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
         if '--tiep' in sys.argv: DS=[k for k in DS if not os.path.exists(RA+f'o_{OI[k]}.json')]
-        with C.Pool(4) as p:
+        with C.Pool(NP,initializer=khoi) as p:
             for s,(k,c,a,b) in enumerate(p.imap_unordered(viecO,DS)):
                 tx+=c
                 if s%25==0 or KH: print(s,len(DS),OI[k],round(c/1e6,2),round(a),round(b),'tổng',round(tx/1e6),round(time.time()-t),flush=True)
