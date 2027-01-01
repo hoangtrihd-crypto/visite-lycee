@@ -10,16 +10,17 @@
 import os,re
 from PIL import Image
 PHO={'DK':'doan_ket.txt','TP':'tran_phu.txt','TB':'thanh_nien_bac.txt','TU':'tue_tinh.txt','NY':'nguyen_trai.txt','NB':'ngan_son_nam.txt','MB':'mac_thi_buoi_nam.txt','BC':'bui_thi_cuc.txt','KV':'bo_ho.txt','TO':'tuy_hoa.txt','HT':'hoang_hoa_tham.txt','A':'an_ninh.txt','H':'hong_quang.txt','YD':'chuong_duong.txt','YT':'thong_nhat.txt','QB':'quang_trung_bac.txt'}
+CU=[('A','hai_ba_trung'),('T','tran_hung_dao'),('Q','quang_trung'),('H','pham_hong_thai'),('B','bac_son'),('K','canh_nong'),('N','nguyen_van_to'),('M','ho_chi_minh'),('E','ho_chi_minh_tay'),('C','cho_con'),('P','pham_su_menh')]   # các phố vẽ trước, ban công đã dựng trong tệp .mjs của phố : chỉ thêm cửa, cửa sổ thụt vào, gờ và biển nổi (thư mục cu/)
 LC={'ngang':('LW91',39,.95,'#c0c4c4'),'tien':('DE001',124,.9,'#e0e0dc'),'toi':('AE04',67,.9,'#303236'),'kinh':('HE50',119,.95,'#9aa4a6'),'kem':('DK14',81,.9,'#e0d0a8'),'cam':('DK14',81,.95,'#d8c890'),'inox':('DE088',109,.9,'#c0c4c4'),'den':('LW22',98,.9,'#2c2c30'),'dung':('LW46',104,.9,'#b8bcbe'),'vang':('HE16',90,.85,'#d8c070')}
 def nhat(m,k): return '#%02x%02x%02x'%tuple(min(255,round(int(m[i:i+2],16)*k)) for i in(1,3,5))
 def ap(NHA,NOI,KHO):
     here=os.path.dirname(os.path.abspath(__file__))
-    for dau,f in PHO.items():
+    for dau,f in [*PHO.items(),*((d,f'cu/{t}.txt') for d,t in CU)]:
         if not os.path.exists(f'{here}/{f}'): continue
-        for khoi in re.split(r'\n(?=\w+ -?[\d.]+\s*\n)',open(f'{here}/{f}').read()):
+        for khoi in re.split(r'\n(?==?\w+ -?[\d.]+\s*\n)',open(f'{here}/{f}').read()):
             L=[l.split() for l in khoi.strip().splitlines() if l.strip() and l[0]!='#']
             if not L: continue
-            ma=dau+L[0][0]; H=NHA[ma]; w,h=Image.open(f'{KHO}/{ma}_tuong.webp').size; c=H['cat']; O=[]; cua=[]; bat=[]
+            ma=L[0][0][1:] if L[0][0][0]=='=' else dau+L[0][0]; H=NHA[ma]; w,h=Image.open(f'{KHO}/{ma}_tuong.webp').size; c=H['cat']; O=[]; cua=[]; bat=[]
             X=lambda s:[tuple(round(float(v)*w/100) for v in q.split(':')) for q in s.split(',') if q]; Y=lambda s:[tuple(round(float(v)*h/100) for v in q.split(':')) for q in s.split(',') if q]
             for p in L[1:]:
                 if p[0]=='C':
@@ -39,12 +40,12 @@ def ap(NHA,NOI,KHO):
             if bat: H['bat']=bat
             NOI[ma]=(float(L[0][1]),O)
             if cua:   # cửa cao quá 3 m thì hạ ; phần biển phía trên không giãn quá 1,3 lần, còn thừa thì hạ cả tầng trệt
-                y=min(cua); b,a=c[-2],c[-1]; H['cua']=y; m=H['cao'][0]; t=(a-y)/(a-b)*m
+                y=min(cua); b,a=H['hang'][0] if 'hang' in H else (c[-2],c[-1]); H['cua']=y; m=H['cao'][0]; t=(a-y)/(a-b)*m
                 if t>3: g=2.75+sum(i*ord(v) for i,v in enumerate(ma))*7%20/100; H['cao']=[round(max(g+.25,min(m,g+1.3*max(.2,m-t))),2)]+H['cao'][1:]; H['cua_m']=g
 def cua(H,BD):   # giữ đỉnh cửa trong khoảng 2,2 đến 3 m : dời hàng « đỉnh cửa » trong bản đồ hàng của tầng trệt
     import numpy as np
     if 'cua' not in H: return BD
-    c,m,Y=H['cat'],H['cao'][0],BD[0]; r=H['cua']-c[-2]
+    c,m,Y=H['cat'],H['cao'][0],BD[0]; r=H['cua']-(H['hang'][0][0] if 'hang' in H else c[-2])
     if r<4: return BD
     t=(1-Y[r])*m; g=H.get('cua_m') or (t if 2.2<=t<=3 else 2.3 if t<2.2 else 2.9)
     if abs(g-t)<.01: return BD
