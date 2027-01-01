@@ -191,7 +191,8 @@ export function dungUyBan({ V }, { vl, sang, maxAniso, them, MOBILE }) {
   // ===== sân : nền, cỏ
   for (const p of SAN) { const X = p.map(q => q[0]), Y = p.map(q => q[1]); const H = new THREE.Shape(p.map(q => new THREE.Vector2(...q))), T = THREE.ShapeUtils.triangulateShape(H.getPoints(), []); for (const t of T) { let [a, b, c] = t.map(i => H.getPoints()[i]); if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) < 0) [b, c] = [c, b]; D.tu([a, b, c, c].map(q => [q.x, q.y, .02]), '#9d9c98', 'trang', { n: [0, 0, 1] }); } }
   const o6 = (s0, s1, o0, o1, t, z, d = 6, m = '#fff') => { const n = Math.ceil((s1 - s0) / d), k = Math.ceil((o1 - o0) / d); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, c = o0 + (o1 - o0) * j / k, e = o0 + (o1 - o0) * (j + 1) / k; D.tu([[a, c, z], [b, c, z], [b, e, z], [a, e, z]], m, t, { n: [0, 0, 1] }); } };
-  o6(-33, 33, -1.8, 26.4, 'lat', .035); o6(34.4, 44, -20, 32, 'lat', .035, 6, '#e8e4da'); o6(44, 78, -13, 13, 'lat', .035, 6, '#f2efe6'); o6(37.5, 56, 13, 18.5, 'lat', .035, 6, '#f2efe6');
+  // gạch cao hơn nền xám 5, 6 cm : cách 1,5 cm thì đứng xa lộ mảng đen ; giữ nguyên số đỉnh để ánh sáng nướng vẫn khớp
+  o6(-33, 33, -1.8, 26.4, 'lat', .08); o6(34.4, 44, -20, 32, 'lat', .07, 6, '#e8e4da'); o6(44, 78, -13, 13, 'lat', .07, 6, '#f2efe6'); o6(37.5, 56, 13, 18.5, 'lat', .07, 6, '#f2efe6');
   // vườn sau nhà mái đỏ : các bồn cỏ hình sao mép lượn, lối đi sáng màu, thông ở đầu cánh (vẽ theo ảnh vệ tinh LE gửi)
   for (const v of VUON) { const P = new THREE.CatmullRomCurve3(v.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, 'catmullrom', .55).getPoints(v.length * 5).slice(0, -1).map(q => [q.x, q.y]); if (dt(P) < 0) P.reverse();
     P.forEach((a, i) => D.doan(a, P[(i + 1) % P.length], .16, 0, .14, '#d8d4c8'));
