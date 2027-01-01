@@ -697,3 +697,6 @@ GPT hay vẽ nhầm sang nhà bên trái. 23 nhà được ghép lại : mỗi t
 Hệ trục (d, o, z) của mô-đun này là hệ THUẬN : mặt nhìn từ ngoài phải đi ngược chiều kim đồng hồ, pháp tuyến = +cross. Sai chiều thì cuộn bạt, thùng hàng trong suốt ở mặt trước.
 
 - **Kiểm tra phủ khắp thành phố** (bắt buộc sau mỗi lần sửa nuong_du.js) : `node phu.cjs` trong /tmp/n (srv.cjs đang chạy) : đứng giữa một ô của mỗi nhóm 8 × 8 ô, đợi ánh sáng nướng hiện (uDu = 1) ; in `LOI []` là đạt. Lỗi 1/1/2027 : nhóm I = -2 (dải phía tây, có Ngã Sáu) không bao giờ hiện vì cạnh cửa sổ lưới đúng bằng 0.
+
+## Đỉnh nhà theo đúng hình (1/1/2027)
+`khoi_noi/dinh_that.py` (gọi trong chatgpt.py) đọc viền trong suốt phía trên của từng ảnh mặt tiền : dời chân đỉnh khi ảnh khuyết vào tầng trên cùng, hạ tường chắn mái xuống dưới mép ảnh, ghi `mai.anh.bo` (đường viền) để `veBo` trong nha.js dựng khối tam giác, vòm, giật cấp thay tấm tường chữ nhật ; tầng trên hẹp hơn tầng dưới thì gộp vào đỉnh, khối sâu `sau` mét. `khoi_noi/tho.txt` : trán mái thò ra (mã, nhô ra m, phần dưới chân đỉnh m), chỉ ghi nhà đã xem ảnh, ưu tiên phố rộng. Cũng ở đó : tường hông không lấy màu biển hiệu nữa.
