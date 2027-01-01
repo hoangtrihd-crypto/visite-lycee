@@ -8,7 +8,8 @@ from multiprocessing import get_context
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
 VIEC=sys.argv[1];KH=[int(v) for v in sys.argv[2:6]] or None
-GOC='/home/user/visite-lycee/v37/';RA=GOC+'tp/nuong/';os.makedirs(RA,exist_ok=True)
+GOC='/home/user/visite-lycee/v37/';SUB=os.environ.get('SUB','');RA=GOC+'tp/nuong/'+SUB;os.makedirs(RA,exist_ok=True)   # SUB=b38/ : các ô quanh trường của v38 (dump38/, xem DOC)
+DU=os.environ.get('DUMP','dump')+'/';CELLS=set(os.environ['CELLS'].split(',')) if os.environ.get('CELLS') else None
 GIO=7;DOY=258;IND=2.4;CE=4031.488;VN=32;VT=10;B3=CE/VN;VO=8;TR=1024;Y0=24.
 def mattroi(h):
     la=math.radians(20.941625);dec=math.radians(23.44)*math.sin(2*math.pi*(284+DOY)/365);B=2*math.pi*(DOY-81)/364
@@ -16,11 +17,11 @@ def mattroi(h):
     el=math.asin(math.sin(la)*math.sin(dec)+math.cos(la)*math.cos(dec)*math.cos(H));az=math.atan2(math.sin(H),math.cos(H)*math.sin(la)-math.tan(dec)*math.cos(la))
     return np.array([-math.sin(az)*math.cos(el),math.sin(el),math.cos(az)*math.cos(el)],np.float32)   # x đông, y lên, z nam
 SUN=mattroi(GIO);ES=np.array([1.5,1.28,.96],np.float32);NEN=np.array([.5,.53,.58],np.float32);NG=np.array([.5,.44,.33],np.float32)
-M=json.load(open('dump/meta.json'));J=json.load(open('dump/o_tran.json' if VIEC=='co' else 'dump/o.json'));PHO=set(J)   # ô có phố đã vẽ
+M=json.load(open(DU+'meta.json'));J=json.load(open(DU+'o_tran.json' if VIEC=='co' else DU+'o.json'));PHO=set(J)   # ô có phố đã vẽ
 def quanh(r): return {f'{int(a)+x}_{int(b)+y}' for a,b in (k.split('_') for k in PHO) for x in range(-r,r+1) for y in range(-r,r+1)}
 CO_DAT=quanh(1)   # mặt đất nướng cả ô sát bên ; lưới điểm rộng hơn hai ô
 for k in quanh(2): J.setdefault(k,{'n':0,'q0':0,'q1':0,'muc':{}})
-g=lambda t,d,s:np.concatenate([np.fromfile(f'dump/{t}{k:03d}.{"i32" if d==np.int32 else "f32"}',d) for k in range(M['phan'])]).reshape(s)
+g=lambda t,d,s:np.concatenate([np.fromfile(DU+f'{t}{k:03d}.{"i32" if d==np.int32 else "f32"}',d) for k in range(M['phan'])]).reshape(s)
 P=g('p',np.float32,(-1,3,3));UV=g('uv',np.float32,(-1,3,2));AL=g('al',np.float32,(-1,3));TX=g('tx',np.int32,(-1,2));LOAI=TX[:,1].astype(np.int8);TX=TX[:,0].copy()
 if KH:   # thử một vùng : chỉ giữ hình trong vòng 200 m
     a=P[:,0];k=(a[:,0]>KH[0]*CE-8000)&(a[:,0]<KH[1]*CE+8000)&(a[:,2]>KH[2]*CE-8000)&(a[:,2]<KH[3]*CE+8000);P=P[k].copy();UV=UV[k];AL=AL[k];TX=TX[k];LOAI=LOAI[k]
@@ -31,7 +32,7 @@ A=[];off=[];wh=[];thr=[];flip=[];mp={};tong=0
 def them(a,th,fl):
     global tong
     off.append(tong);wh.append((a.shape[1],a.shape[0]));flip.append(fl);A.append((a>th).ravel());tong+=a.size;return len(off)-1
-LO=np.fromfile('dump/lop.u8',np.uint8).reshape(M['n'],M['S'],M['S'])
+LO=np.fromfile(DU+'lop.u8',np.uint8).reshape(M['n'],M['S'],M['S'])
 UT=np.unique(TX)
 for t in UT:
     if t<0: continue
@@ -40,7 +41,7 @@ for t in UT:
         x=M['tex'][t]
         if x['tep']:
             I=Image.open(GOC+'nha/'+x['tep'].split('?')[0]); a=np.asarray(I.convert('RGBA').resize((I.width//4,I.height//4),Image.BILINEAR))[...,3] if 'A' in I.getbands() else None
-        else: a=np.fromfile(f'dump/t{t}.u8',np.uint8).reshape(x['h'],x['w'])
+        else: a=np.fromfile(DU+f't{t}.u8',np.uint8).reshape(x['h'],x['w'])
         mp[t]=them(a,int(x['at']*255),int(x['flip'])) if a is not None and (a<=x['at']*255).any() else -1
 TX=np.array([mp.get(t,-1) for t in UT],np.int32)[np.searchsorted(UT,TX)];A=np.concatenate(A);off=np.array(off);wh=np.array(wh);flip=np.array(flip)
 S=SD=None;RG=np.random.default_rng(0)
@@ -65,7 +66,10 @@ def ban(o,d):   # -> tam giác trúng, khoảng cách ; đi xuyên điểm trong
     return pr,tt
 def troi(d): e=np.clip(d[:,1:2],0,1)**.6;return ((1-e)*np.array([.66,.7,.76],np.float32)+e*np.array([.34,.46,.7],np.float32))*np.float32(.95)*(d[:,1:2]>-.02)
 OI=sorted(J);IJ=np.array([[int(v) for v in k.split('_')] for k in OI]);I0,J0=IJ.min(0)-1;BI=np.full(tuple(IJ.max(0)-[I0,J0]+2),-1);BI[IJ[:,0]-I0,IJ[:,1]-J0]=np.arange(len(OI));LU=None
-def trong(k): return not KH or KH[0]<=IJ[k][0]<KH[1] and KH[2]<=IJ[k][1]<KH[3]
+def LU0():   # lưới đã nướng của bản khác (LU0=dump/) làm điểm xuất phát cho các ô không nướng lại
+    d=os.environ['LU0'];J0=json.load(open(d+'/o.json'));O0=sorted({f'{int(a)+x}_{int(b)+y}' for a,b in (k.split('_') for k in J0) for x in range(-2,3) for y in range(-2,3)});L0=np.load(d+'/luoi.npy');m={k:i for i,k in enumerate(O0)}
+    return np.stack([L0[m[k]] if k in m else np.full((VN,VT,VN,4),.3,np.float32) for k in OI])
+def trong(k): return (not CELLS or OI[k] in CELLS or VIEC=='luoi' and any(f'{IJ[k][0]+a}_{IJ[k][1]+b}' in CELLS for a in(-2,-1,0,1,2) for b in(-2,-1,0,1,2))) and (not KH or KH[0]<=IJ[k][0]<KH[1] and KH[2]<=IJ[k][1]<KH[3])
 def doc(p):   # ánh sáng dội lấy từ lưới
     if LU is None: return np.full((len(p),3),.12,np.float32)
     x=p[:,0]/B3;z=p[:,2]/B3;x=np.floor(x).astype(np.int64);z=np.floor(z).astype(np.int64);y=np.clip((p[:,1]-Y0)/B3,0,VT-1).astype(np.int64);i=np.clip(x//VN-I0,0,BI.shape[0]-1);j=np.clip(z//VN-J0,0,BI.shape[1]-1);k=BI[i,j];return np.where((k>=0)[:,None],LU[k,x%VN,y,z%VN,:3],np.float32(.3))
@@ -102,8 +106,8 @@ def viecLuoi(a):
     for _ in range(3):   # ô lưới kín trong nhà : lấy của ô bên cạnh, khỏi kéo tối ra mặt tường
         ok=(T[...,:3].mean(-1,keepdims=True)>.03).astype(np.float32);U=np.pad(T*ok,((1,1),(1,1),(1,1),(0,0)));V=np.pad(ok,((1,1),(1,1),(1,1),(0,0)));s=sum(np.roll(U,d,x)[1:-1,1:-1,1:-1] for x in range(3) for d in(1,-1));c=sum(np.roll(V,d,x)[1:-1,1:-1,1:-1] for x in range(3) for d in(1,-1));T=np.where((ok<.5)&(c>0),s/np.maximum(c,1),T)
     return k,T
-if VIEC!='luoi': QP=np.memmap('dump/qp_tran.f32' if VIEC=='co' else 'dump/qp.f32',np.float32,'r').reshape(-1,4,3)
-if VIEC=='o': QI=np.memmap('dump/qi.i32',np.int32,'r').reshape(-1,6)   # trang, x, y, w, h, cờ (1 trước, 2 sau, 3 cả hai)
+if VIEC!='luoi': QP=np.memmap(DU+'qp_tran.f32' if VIEC=='co' else DU+'qp.f32',np.float32,'r').reshape(-1,4,3)
+if VIEC=='o': QI=np.memmap(DU+'qi.i32',np.int32,'r').reshape(-1,6)   # trang, x, y, w, h, cờ (1 trước, 2 sau, 3 cả hai)
 def viecCo(k):   # bắn tia ra từ vài điểm của mỗi mặt : có tia thoát ra trời thì mặt đó có thể nhìn thấy
     t=OI[k];gieo('c'+t);e=J[t];B=np.array(QP[e['q0']:e['q1']]);N=len(B);n=np.cross(B[:,2]-B[:,0],B[:,3]-B[:,1]);n/=np.maximum(np.linalg.norm(n,axis=1),1e-9)[:,None];F=np.zeros(N,np.uint8)
     for mat in(0,1):
@@ -161,16 +165,16 @@ if __name__=='__main__':
                 for m,(a,c) in e['muc'].items():
                     f=F[a-e['q0']:a-e['q0']+c]
                     if f.any(): f=np.pad(f,(0,-c%3)).reshape(-1,3);r[m]=''.join(map(chr,48+f[:,0]+4*f[:,1]+16*f[:,2]))
-        json.dump(R,open('dump/co.json','w'));print('khuất, trước, sau, cả hai :',dem,round(time.time()-t),flush=True);sys.exit()
+        json.dump(R,open(DU+'co.json','w'));print('khuất, trước, sau, cả hai :',dem,round(time.time()-t),flush=True);sys.exit()
     if VIEC=='luoi':
         for K in (12,24):
-            X=np.full((len(OI),VN,VT,VN,4),.3,np.float32) if LU is None else LU.copy()
+            X=(LU0() if os.environ.get('LU0') else np.full((len(OI),VN,VT,VN,4),.3,np.float32)) if LU is None else LU.copy()
             with C.Pool(4) as p:
                 for s,(k,T) in enumerate(p.imap_unordered(viecLuoi,[(k,K) for k in DS])):
                     X[k]=T
                     if s%50==0: print(K,s,len(DS),round(time.time()-t),flush=True)
             X[...,:3]*=1.15;LU=X;print('lưới',K,round(time.time()-t),LU[DS].mean((0,1,2,3)),flush=True)
-        np.save('luoi.npy',LU);NH={}
+        np.save(DU+'luoi.npy',LU);NH={}
         for k in DS: NH.setdefault((IJ[k][0]//VO,IJ[k][1]//VO),[]).append(k)
         S3=VO*VN
         for (a,b),l in NH.items():
@@ -178,16 +182,17 @@ if __name__=='__main__':
             for k in l:
                 x=(IJ[k][0]-a*VO)*VN;z=(IJ[k][1]-b*VO)*VN
                 for y in range(VT): Mo[y*S3+z:y*S3+z+VN,x:x+VN]=ma(LU[k][:,y,:,:3]*IND).transpose(1,0,2);Mo[y*S3+z:y*S3+z+VN,S3+x:S3+x+VN]=np.clip(LU[k][:,y,:,3:]*255,0,255).astype(np.uint8).transpose(1,0,2)
-            ghi(f'v_{a}_{b}.webp',Mo,82)
+            if not CELLS or any(f'{IJ[k][0]}_{IJ[k][1]}' in CELLS for k in l): ghi(f'v_{a}_{b}.webp',Mo,82)
     else:
-        LU=np.load('luoi.npy');DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
+        LU=np.load(DU+'luoi.npy');DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
         if '--tiep' in sys.argv: DS=[k for k in DS if not os.path.exists(RA+f'o_{OI[k]}.json')]
         with C.Pool(4) as p:
             for s,(k,c,a,b) in enumerate(p.imap_unordered(viecO,DS)):
                 tx+=c
                 if s%25==0 or KH: print(s,len(DS),OI[k],round(c/1e6,2),round(a),round(b),'tổng',round(tx/1e6),round(time.time()-t),flush=True)
-    if VIEC=='o' and not KH:   # bỏ tệp của trang, ô không còn
+    if VIEC=='o' and not KH and not CELLS:   # bỏ tệp của trang, ô không còn
         can={f't_{k}_{n}.webp' for k in J for n in range(J[k]['n'])}|{f'{c}_{k}.{x}' for k in CO_DAT for c,x in(('o','json'),('d','webp'))}
         for f in os.listdir(RA):
             if f[:2] in('t_','o_','d_') and f not in can: os.remove(RA+f)
+    if CELLS: json.dump({'o':{k:[J[k]['n'],1] for k in OI if k in CELLS and os.path.exists(RA+f'o_{k}.json')},'v':sorted({f'{a//VO}_{b//VO}' for a,b in IJ.tolist() if f'{a}_{b}' in CELLS})},open(RA+'muc.json','w'),separators=(',',':'));print('xong',round(time.time()-t));sys.exit()
     json.dump({'i0':int(I0),'j0':int(J0),'o':{k:[J[k]['n'],1] for k in OI if os.path.exists(RA+f'o_{k}.json')},'v':sorted({f'{a//VO}_{b//VO}' for a,b in IJ.tolist()})},open(RA+'muc.json','w'),separators=(',',':'));print('xong',round(time.time()-t),flush=True)
