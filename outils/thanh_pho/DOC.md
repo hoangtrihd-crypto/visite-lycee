@@ -685,6 +685,7 @@ Anh LE chọn cách 2 (nướng đầy đủ), giờ của trường : 7 giờ n
 ## Khối nổi ghi theo phần trăm (khoi_noi/phan_tram.py)
 Mỗi phố một tệp chữ (`tran_phu.txt`, `thanh_nien_bac.txt`, `tue_tinh.txt`) : mái che, ban công, mảng thụt vào hoặc nhô ra, cục nóng, ghi theo phần trăm bề ngang và chiều cao ảnh mặt tiền ; cú pháp ở đầu `phan_tram.py`. `chatgpt.py` tự đọc.
 Cửa tầng trệt : cao 2,2 đến 3 m tính từ chân cửa tới đỉnh (anh LE, 30/12/2026) ; ảnh có cửa cao hơn thì tầng trệt được kéo lại từng đoạn. Xem trước và sau : `python3 khoi_noi/phan_tram.py`.
+Phố cũ ở trung tâm (11 phố, 773 nhà, 1/1/2027) : khoi_noi/cu/<phố>.txt, mã nhà = chữ đầu trong bảng CU + tên khối ; dòng « =MÃ .05 » ghi thẳng mã đầy đủ. Nhà có `hang` : hàng cửa lấy theo hang[0], ô rơi vào tầng bị bỏ thì không dựng. tang.mjs (soLe) kéo cả `noi` khi chỉnh độ cao tầng.
 Thêm một phố : thêm tệp chữ và một dòng trong `PHO`. Chỉ đổi khối nổi : `python3 chatgpt.py noi ../../v37/nha` ; đổi mái che, ban công, cửa : chạy cả `chatgpt.py`.
 
 Dòng `R` (31/12/2026) xoá lan can vẽ phẳng bằng cách chép lật phần tường ngay phía trên, rồi dựng lan can thật bằng `L`.

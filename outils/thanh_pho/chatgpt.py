@@ -168,7 +168,7 @@ def noi(ma,H,I,GOC,BD):   # độ nổi của mặt tiền (khoi_noi/noi_pnl.py)
     if 'lcm' in H and y0<dinh: y0=dinh
     if x1-x0<3 or y1-y0<3: print('  !! ô nổi quá nhỏ',ma,x0,x1,y0,y1); continue
     trong=mau(a[y0:y1,x0:x1] if d>0 else np.concatenate([a[y0:y1,x0:x0+k].reshape(-1,3),a[y0:y1,x1-k:x1].reshape(-1,3)])); ngoai=mau(np.concatenate([a[y0:y1,max(0,x0-9):max(0,x0-2)].reshape(-1,3),a[y0:y1,x1+2:x1+9].reshape(-1,3),a[max(0,y0-9):max(0,y0-2),x0:x1].reshape(-1,3)]))
-    s=[round((x0-ox)/W,4),round((x1-ox)/W,4)]; O=lambda u,v,*q:R.append([*s,round(z(v),3),round(z(u),3),d,trong,ngoai,*q])
+    s=[round((x0-ox)/W,4),round((x1-ox)/W,4)]; O=lambda u,v,*q:R.append([*s,round(z(v),3),round(z(u),3),d,trong,ngoai,*q]) if z(u)-z(v)>.08 else None
     if 'v' in kieu: O(y0+vom,y1); O(y0,y0+vom,'v',dn)
     elif kieu: O(y0,y1,kieu,dn)
     elif y0<dinh<y1: O(dinh,y1); O(y0,dinh)

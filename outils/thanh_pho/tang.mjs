@@ -28,7 +28,7 @@ export function soLe(ds, ma, uoc) {
     }
     const A = cong(c0), B = cong(c), doi = z => { if (z <= 0) return z; for (let i = 1; i < A.length; i++) if (z <= A[i]) return +(B[i - 1] + (z - A[i - 1]) * (B[i] - B[i - 1]) / (A[i] - A[i - 1])).toFixed(3); return +(z + B.at(-1) - A.at(-1)).toFixed(3); };
     if (c.some((v, i) => v !== c0[i])) {
-      sua++; N.cao = c; for (const e of N.bia || []) e.z = e.z.map(doi); for (const e of N.bam || []) e.z = doi(e.z); if (N.t1?.mai?.z) N.t1.mai.z = doi(N.t1.mai.z);
+      sua++; N.cao = c; for (const e of N.bia || []) e.z = e.z.map(doi); for (const e of N.bam || []) e.z = doi(e.z); if (N.t1?.mai?.z) N.t1.mai.z = doi(N.t1.mai.z); if (N.noi) N.noi = N.noi.map(e => [e[0], e[1], doi(e[2]), doi(e[3]), ...e.slice(4)]);   // chỗ lồi lõm đi theo sàn
     }
     F0 = B;
   }
