@@ -234,6 +234,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const O = 3000, o = new Map(); for (const e of ds) { const k = Math.floor(e.x / O) + ',' + Math.floor(e.y / O); (o.get(k) || o.set(k, []).get(k)).push(e); }
   // ô 30 m cho phép bỏ vẽ cây bị nhà che (che_khuat.js đo hộp của từng ô, thanh_pho.js nối vào qua B.userData.oCay / an)
   const OC = new Map(); for (const e of ds) { const k = Math.floor(e.x / 1181) + ',' + Math.floor(e.y / 1181), r = e.h * .45; let c = OC.get(k); if (!c) OC.set(k, c = { m: B, hbL: new THREE.Box3(), xaOk: false, x: e.x, y: e.y }); c.hbL.union(new THREE.Box3(new THREE.Vector3(e.x - r, HE - 2, -e.y - r), new THREE.Vector3(e.x + r, HE - 2 + e.h, -e.y + r))); e.oc = c; }
+  B.userData.ds = ds; B.userData.gid = GID;   // máy nướng ánh sáng đọc (outils/thanh_pho/nuong)
   const OCs = B.userData.oCay = [...OC.values()];
   const NGUONG = MOBILE ? [1100, 2900, 6200] : [1900, 4600, 8600], cu = new THREE.Vector3(1e9, 0, 0); let dung = new Set(); const TRONG = Array.from({ length: MAX }, (_, i) => MAX - 1 - i);   // chỗ trống trong BatchedMesh ; mỗi cây giữ chỗ của nó khi còn hiện (khỏi gửi lại cả bảng ma trận lên card mỗi lần chọn)
   B.chon = p => {   // p : chỗ mắt nhìn ; làm lại khi đã đi quá 4 m

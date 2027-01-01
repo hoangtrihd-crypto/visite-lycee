@@ -659,6 +659,14 @@ Trục NLB (làn bắc, đi về tây, P = bắc), NLN (làn nam, cách khoảng
 - `GAN_CAM` = 4 (10 cm) trong game.js : mặt cắt gần, tăng gấp đôi độ sâu ở xa.
 - Đo : lap_lanh.js (tệp dự án, releve/cong_cu_v37/) đổi mặt cắt gần rồi đếm điểm đổi màu, tô hồng chỗ tranh nhau.
 
+## Ánh sáng nướng sẵn cả thành phố (1/1/2027) : `v37/nuong_du.js`, `v37/tp/nuong/`, `outils/thanh_pho/nuong/`
+Anh LE chọn cách 2 (nướng đầy đủ), giờ của trường : 7 giờ ngày 15/9 (`v14/map.json`). Mặc định bật trên máy tính, tắt trên điện thoại ; Cài đặt → Hiệu năng « ánh sáng nướng sẵn » (`PERF.nuong`, phải tải lại trang), `?nuong=0|1`, `?nang=<giờ>` cũng tắt. Tắt thì như cũ : nắng 9 giờ 30 trực tiếp. Ban đêm ánh sáng nướng tự tắt dần (`DEN_PHO.dem`).
+- Ô 102,4 m cố định, tên tệp theo vị trí : `o_i_j.json` (lưới → [trang, hàng, cờ từng mặt]), `t_i_j_n.webp` trang 1024² (10 cm một điểm ; khối lót không tên 30 cm), `d_i_j.webp` mặt đất, `v_I_J.webp` lưới điểm 3,2 m (8 × 8 ô) cho cây, xe, nhà xa và mọi thứ chưa nướng. `muc.json` : danh sách ô.
+- Game tải ô trong vòng 130 m, nén BC1 trong một Worker (0,5 MB một trang trên card), 160 lớp ; mỗi khung làm tối đa 3 ms.
+- **Sửa hoặc thêm nhà** : khoá của lưới (tên, số đỉnh, hai đỉnh đầu cuối) không khớp nữa, nhà đó (và cả lô `nha` 18 căn chứa nó) tự dùng lưới điểm : không hỏng gì, chỉ kém nét, cho tới khi nướng lại.
+- **Nướng lại** (máy 4 nhân, khoảng 1 giờ, trong `/tmp/n`, chép thư mục này vào đó) : `node srv.cjs &` ; `node xuat.cjs` (8 phút) ; `python3 nuong.py co` ; `node xuat.cjs mat` ; `python3 nuong.py luoi` ; `python3 nuong.py o`. Một khu : thêm `i0 i1 j0 j1` vào hai lệnh cuối (ô i = ⌊x / 4031,488⌋, j = ⌊z / 4031,488⌋). Cần `pip install embreex opencv-python-headless numpy pillow`. Tệp không đổi thì không ghi lại.
+- Xe, người không nằm trong bản nướng (vẫn có bóng trực tiếp và vệt tối dưới gầm). Độ sáng chỗ râm chỉnh trong `duGlsl` (`1.4 * exp(-3. …)`), không cần nướng lại.
+- Ba bản thử 30–31/12 (bóng mềm, nướng một đoạn, kết hợp) đã gỡ ; còn trong lịch sử git của nhánh `claude/project-thread-na7mgu`.
 ## Sửa trường và Chu Văn An theo ảnh của anh LE (31/12/2026, chỉ ở /v38/)
 - `v37/chu_van_an.js` (mọi thứ sau `MOI`) đọc `v37/truong_tex/sua.json` + `sua.bin`. Làm lại dữ liệu : `outils/truong/tuong_anh.py` (cắt ảnh thật thành vân, 7 tham số ảnh) rồi `outils/truong/dung.py <repo> <rmf>`. Map v14 không bị sửa : tam giác bỏ, nâng, lùi được áp lúc tải (`suaHinh`, `suaKhoi`).
 - Nóc trường gạch đỏ `SANGACHDO2_256`, lan can đặc, cột thu lôi ; thềm Chu Văn An cao thêm 13 u (hai bậc), rộng 1,8 m ; nhà h43 lùi 66 u ; tường cam, trụ cổng, biển trường, dây thép gai ; thanh sắt vàng ba cầu thang ; lan can và dốc dắt xe ở bậc thang đầu hồi.

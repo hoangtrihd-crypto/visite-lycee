@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path');const R='/home/user/visite-lycee';const T={js:'text/javascript',html:'text/html',json:'application/json',webp:'image/webp',css:'text/css',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm'};
+http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(q.method==='POST'){const f=fs.createWriteStream('/tmp/n/dump/'+path.basename(u));q.pipe(f);f.on('finish',()=>s.end('ok'));return}
+let p=path.join(R,u);if(p.endsWith('/'))p+='index.html';fs.stat(p,(e,t)=>{if(e||!t.isFile()){s.statusCode=404;return s.end()}s.setHeader('content-type',T[p.split('.').pop()]||'application/octet-stream');s.setHeader('content-length',t.size);fs.createReadStream(p).pipe(s)})}).listen(8123);
