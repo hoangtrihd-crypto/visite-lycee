@@ -694,3 +694,5 @@ GPT hay vẽ nhầm sang nhà bên trái. 23 nhà được ghép lại : mỗi t
 
 ## Ngã tư Trần Phú × Bùi Thị Cúc (31/12/2026) : `v37/cong_trinh/nga_tu_tran_phu.js`
 Hệ trục (d, o, z) của mô-đun này là hệ THUẬN : mặt nhìn từ ngoài phải đi ngược chiều kim đồng hồ, pháp tuyến = +cross. Sai chiều thì cuộn bạt, thùng hàng trong suốt ở mặt trước.
+
+- **Kiểm tra phủ khắp thành phố** (bắt buộc sau mỗi lần sửa nuong_du.js) : `node phu.cjs` trong /tmp/n (srv.cjs đang chạy) : đứng giữa một ô của mỗi nhóm 8 × 8 ô, đợi ánh sáng nướng hiện (uDu = 1) ; in `LOI []` là đạt. Lỗi 1/1/2027 : nhóm I = -2 (dải phía tây, có Ngã Sáu) không bao giờ hiện vì cạnh cửa sổ lưới đúng bằng 0.
