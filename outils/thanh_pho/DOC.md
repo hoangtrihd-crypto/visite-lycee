@@ -719,4 +719,7 @@ Cùng cách với cây bàng. `v37/cay_sau.js` : `SAU` (6 dáng phố, tán 6–
 - Khung : `khungBang()` với `mu` = số khối tròn của tán (thay cho tầng), `ro` = cỡ khối. Cành chẻ chữ V từ đầu thân, gốc cành loe ra cho liền thân. `vuot` : cành đâm ra khỏi khối.
 - Lá : `veSau()`, mỗi đầu cành 6 đến 9 lá kép dài 30–46 cm ; lá gần 4 tam giác (cong rủ), lá khuất và lá xa 2 tam giác.
 - Ảnh lá : `cay/la_sau.py` vẽ ô 0, 1, 2 của `cay_la2.webp`, hai lá mỗi ô ; `la_cay.py` tự gọi ở cuối.
-- `trong()` chọn : cao ≥ 11,5 m và tán ≥ 9 m là `sau_co` ; cao < 5,5 m hoặc một phần mười số cây là `sau_non`.
+- Nét riêng (LE) : lá chét RỦ XUỐNG hai bên sống lá như răng lược. Lá ngoài nhìn gần gập chữ V (9 đỉnh, 8 tam giác), sống sáng, mép tối.
+- Thêm theo ảnh LE : `sau_san` (sân trường, tán tròn thấp), `sau_vom` (cổ thụ thành vòm trên đường), `sau_nga` (trước Ắc quy Hiền Nam), `sau_lech` (trước Xuân Bắc cà phê), `sau_giong` (cây giống). Hai cây sau cùng đặt đúng chỗ trong `CAY_DO`.
+- `trong()` chọn : trên hè `sau`, cao ≥ 11,5 m là `sau_vom` ; sân, công viên `sau_san` hoặc `sau_co` ; cao < 5 m hoặc một phần mười số cây là `sau_non` ; cao < 3 m là `sau_giong`.
+- Nhẹ máy : cây vẽ từng cụm lá đổi sang bản nhẹ sớm hơn 1,7 lần (`lon` trong `B.chon`, vẫn theo thanh kéo), chỉ hai mức cắt sát nhà, điện thoại không dựng bản nặng nhất. Đo ở ba góc phố : 430 đến 750 nghìn tam giác cho toàn bộ cây trong tầm nhìn (trước khi vẽ lại : 130 đến 150 nghìn).

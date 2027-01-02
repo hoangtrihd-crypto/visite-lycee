@@ -4,7 +4,7 @@
 // Trong hình mẫu : trục x dương là phía LÒNG ĐƯỜNG (tán dài hơn), x âm là phía mặt nhà (tán bị ép mỏng). Đơn vị : mét ; cây mẫu cao cỡ 8 m rồi co theo số đo.
 import * as THREE from 'three';
 import { BANG, BANG_DO, BANG_RONG, BANG_DO_RONG, BANG_TO, BANG_GOC, BANG_CO, BANG_TANG, BANG_XOE, khungBang, veCum } from './cay_bang.js';   // cây bàng : từng cụm lá một
-import { SAU, SAU_NON, SAU_CO } from './cay_sau.js';   // cây sấu : từng lá kép
+import { SAU, SAU_NON, SAU_CO, SAU_SAN, SAU_VOM, SAU_GIONG, SAU_NGA, SAU_LECH } from './cay_sau.js';   // cây sấu : từng lá kép
 const M = 39.37, T8 = 8;
 const hatR = h => { h = Math.abs(Math.round(h * 7919)) % 2147483600 + 1; const R = () => (h = h * 16807 % 2147483647) / 2147483647; R(); R(); R(); return R; };
 
@@ -53,12 +53,12 @@ const TAN = {
   sao_den: { t: 't_sao_den', co: .96, n: 360, r: .1, dang: [{ hinh: 'trung', the: .44, nh: 4, rx: 2.1, day: .42, c: 25, rc: .8, cong: .03, lech: .05, meo: .06 }, { hinh: 'trung', the: .5, nh: 4, rx: 1.9, day: .47, c: 21, rc: .78, cong: .04, lech: .05 }, { hinh: 'trung', the: .38, nh: 5, rx: 2.3, day: .38, c: 27, rc: .84, cong: .04, lech: .08 }] },
 };
 for (const k in TAN) LOAI[k] = { ...LOAI[k], ...TAN[k], la: TAN[k].t, moi: 1 }; LOAI.cay_non.la = 't_long_nao';
-LOAI.bang = BANG; LOAI.bang_do = BANG_DO; LOAI.bang_rong = BANG_RONG; LOAI.bang_do_rong = BANG_DO_RONG; LOAI.bang_to = BANG_TO; LOAI.bang_goc = BANG_GOC; LOAI.bang_co = BANG_CO; LOAI.bang_tang = BANG_TANG; LOAI.bang_xoe = BANG_XOE; LOAI.sau_cu = LOAI.sau; LOAI.sau = SAU; LOAI.sau_non = SAU_NON; LOAI.sau_co = SAU_CO;
+LOAI.bang = BANG; LOAI.bang_do = BANG_DO; LOAI.bang_rong = BANG_RONG; LOAI.bang_do_rong = BANG_DO_RONG; LOAI.bang_to = BANG_TO; LOAI.bang_goc = BANG_GOC; LOAI.bang_co = BANG_CO; LOAI.bang_tang = BANG_TANG; LOAI.bang_xoe = BANG_XOE; LOAI.sau_cu = LOAI.sau; LOAI.sau = SAU; LOAI.sau_non = SAU_NON; LOAI.sau_co = SAU_CO; LOAI.sau_san = SAU_SAN; LOAI.sau_vom = SAU_VOM; LOAI.sau_giong = SAU_GIONG; LOAI.sau_nga = SAU_NGA; LOAI.sau_lech = SAU_LECH;
 LOAI.muong_hoa = { ...LOAI.muong, dang: LOAI.muong.dang.map(d => ({ ...d, it: 1.1 })) }; LOAI.phuong_hoa = { ...LOAI.phuong, it: 3.5, dang: LOAI.phuong.dang.map(d => ({ ...d, it: 1 })) };
 LOAI.bang_lang_hoa = { ...LOAI.bang_lang, hoa: 'bang_lang_hoa', cohoa: .8, it: 3 };
 for (const k of ['sau_cu', 'nhan', 'long_nao', 'bang_lang', 'hoa_sua']) LOAI[k].dang.push({ the: .4, nh: 4, nga: 34, dai: .26, tia: 1, cong: .14 });   // cây vừa tỉa : cành cụt, chùm lá ngắn quanh đầu cành
 // độ sáng, sắc lá riêng (nhân vào màu cả cây)
-export const SAC = { cau_vua: [1.25, 1.3, 1.15], sau: [1.12, 1.14, 1], long_nao: [1.12, 1.16, .92], hoa_sua: [1.2, 1.2, .9], sao_den: [1.2, 1.22, 1.05], hoang_nam: [2.1, 2.3, 1.5], loc_vung: [1.35, 1.35, .95], bang_lang: [1.1, 1.12, 1], bang: [1.08, 1.2, .9], bang_do: [1.15, 1.14, 1.05] }; SAC.bang_rong = SAC.bang_to = SAC.bang_goc = SAC.bang_co = SAC.bang_tang = SAC.bang_xoe = SAC.bang; SAC.bang_do_rong = SAC.bang_do; SAC.sau_cu = SAC.sau_non = SAC.sau_co = SAC.sau;
+export const SAC = { cau_vua: [1.25, 1.3, 1.15], sau: [1.12, 1.14, 1], long_nao: [1.12, 1.16, .92], hoa_sua: [1.2, 1.2, .9], sao_den: [1.2, 1.22, 1.05], hoang_nam: [2.1, 2.3, 1.5], loc_vung: [1.35, 1.35, .95], bang_lang: [1.1, 1.12, 1], bang: [1.08, 1.2, .9], bang_do: [1.15, 1.14, 1.05] }; SAC.bang_rong = SAC.bang_to = SAC.bang_goc = SAC.bang_co = SAC.bang_tang = SAC.bang_xoe = SAC.bang; SAC.bang_do_rong = SAC.bang_do; SAC.sau_cu = SAC.sau_san = SAC.sau_vom = SAC.sau_giong = SAC.sau_nga = SAC.sau_lech = SAC.sau_non = SAC.sau_co = SAC.sau;
 export const LOAI_CAY = LOAI;
 
 // ---- khung cành và chùm lá của tán mới : que (ống), chum [tâm, bán kính, hướng ra ngoài]
@@ -204,7 +204,7 @@ LOAI.cay_bui = { ...LOAI.long_nao, co: 1.7, n: 190, r: .05, vo: 0, dang: [{ the:
 const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoai'], ['long_nao', 'sau', 'nhan', 'bang', 'xa_cu', 'bang_lang_hoa'], ['cay_non', 'bang_lang', 'xoai', 'nhan', 'cay_non']];
 // V.that : [x, y, loài, cao m, tán m, độ dày 0-2, _, { h hướng ra đường (độ, map), n [nghiêng đông, bắc] m trên m, d dáng, g hệ số thân, nhe 1 : rừng cây dày (công viên hồ), mọi ngưỡng đổi mức gần lại 2,2 lần }] ; phần cuối có thể thiếu (cây các file cong_trinh thêm vào)
 // cây đo riêng theo ảnh LE gửi : [loài, cao, tán] ; gốc ở chỗ đã khảo sát (via.json)
-const CAY_DO = { '-14899,-8851': ['bang_to', 14.5, 12], '-12397,-11077': ['bang_goc', 10.5, 10], '-56154,-49206': ['bang_xoe', 12, 12] };   // Lê Lợi, cạnh Hiệu sách Nhân dân : đo bằng cửa sổ của hiệu sách ; góc Quang Trung, Nguyễn Du ; góc Lê Thanh Nghị, Trường Chinh
+const CAY_DO = { '-14899,-8851': ['bang_to', 14.5, 12], '-12397,-11077': ['bang_goc', 10.5, 10], '-56154,-49206': ['bang_xoe', 12, 12], '-64560,-21326': ['sau_nga', 7.6, 8], '-63526,-28728': ['sau_lech', 10, 8] };   // Lê Lợi, cạnh Hiệu sách Nhân dân : đo bằng cửa sổ của hiệu sách ; góc Quang Trung, Nguyễn Du ; góc Lê Thanh Nghị, Trường Chinh
 export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const { la2, o2: O_ } = V.mauThat; la2.flipY = false; la2.colorSpace = THREE.SRGBColorSpace; la2.anisotropy = Math.min(4, maxAniso); la2.needsUpdate = true; const cu0 = V.mauThat.la; cu0.flipY = false; cu0.colorSpace = THREE.SRGBColorSpace; cu0.anisotropy = la2.anisotropy; cu0.needsUpdate = true;   // tờ lá cũ : cây già nhà thờ, sân uỷ ban
   const vat = vl(new THREE.MeshBasicMaterial({ map: la2, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide }), 1.12), kho = new Map(), ds = [], luoi = [];
@@ -212,7 +212,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const ON = 800, oNha = new Map(); for (const [lo, hi, mat] of V.khoiNha || []) { if (hi[2] < HE + 80 || lo[2] > HE + 900 || Math.min(hi[0] - lo[0], hi[1] - lo[1]) < 30 || Math.max(hi[0] - lo[0], hi[1] - lo[1]) < 60) continue; const e = [lo, hi, mat.filter(q => !q[2])]; for (let i = Math.floor((lo[0] - 240) / ON); i <= Math.floor((hi[0] + 240) / ON); i++) for (let j = Math.floor((lo[1] - 240) / ON); j <= Math.floor((hi[1] + 240) / ON); j++) { const k = i + ',' + j; (oNha.get(k) || oNha.set(k, []).get(k)).push(e); } }
   const nhaGan = (x, y, cao, R) => { const kq = []; for (const [lo, hi, mat] of oNha.get(Math.floor(x / ON) + ',' + Math.floor(y / ON)) || []) { if (x < lo[0] - R || x > hi[0] + R || y < lo[1] - R || y > hi[1] + R) continue; let d = -1e9, m = null; for (const q of mat) { const v = q[0] * x + q[1] * y - q[3]; if (v > d) { d = v; m = q; } } if (d < 0 ? lo[2] < HE + 60 : d < R && hi[2] > HE + cao * M * .42 + 20 && lo[2] < HE + cao * M) kq.push([d, m[0], m[1]]); } return kq.sort((a, b) => a[0] - b[0]); };
   const MUC_CAT = [.4, 1, 1.7, 2.5], dem = { trongNha: 0, cat: 0, bop: 0 };
-  const lay = (k, d, cat = 0) => { const L = LOAI[k], i = d % L.dang.length, key = k + i, kc = cat ? key + '|' + cat : key; let m = kho.get(kc); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_, cat); m.id = m.muc.map(g => luoi.push(g) - 1); kho.set(kc, m); } return m; };
+  const lay = (k, d, cat = 0) => { const L = LOAI[k], i = d % L.dang.length, key = k + i, kc = cat ? key + '|' + cat : key; let m = kho.get(kc); if (!m) { m = dungMau(L, L.dang[i], key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), O_, cat); const nheHon = MOBILE && L.cum; m.id = m.muc.slice(nheHon ? 1 : 0).map(g => luoi.push(g) - 1); if (nheHon) m.id.unshift(m.id[0]); kho.set(kc, m); } return m; };
   ganGio(vat);
   const m4 = new THREE.Matrix4();
   const trong = (x, y, loai, cao, tan, day, e, r) => {
@@ -222,19 +222,21 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     let gD = e.h; if (loai === 'bang' || loai === 'bang_do') { if (gD === undefined) { const q = nhaGan(x, y, cao, 4 * M)[0]; if (q && q[0] > 0) gD = Math.atan2(q[2], q[1]) * 180 / Math.PI; } if (gD === undefined) loai = loai === 'bang' && cao >= 11 ? 'bang_co' : loai + '_rong';
       else if (loai === 'bang' && cao >= 7.5 && r * 37 % 1 < .5 && !nhaGan(x, y, cao, 4.5 * M).length) { loai = 'bang_tang'; cao = 9.3 + r * 71 % 1; }   // hè rộng, xa nhà : một nửa là cây tán xếp tầng
       else if (cao >= 7.5) cao = Math.max(cao > 12 ? 12 : cao, 10.5 + (r * 71 % 1)); }
-    if (loai === 'sau') loai = cao >= 11.5 && tan >= 9 ? 'sau_co' : cao < 5.5 || r * 29 % 1 < .1 ? 'sau_non' : 'sau';   // sấu : cây già tán rộng, cây non thưa, còn lại dáng phố
+    // sấu : trên hè dáng phố ngả ra đường, cây cao tán rộng thành vòm ; ở sân, công viên tán tròn thấp, cây lớn thành cổ thụ ; nhỏ là cây non, cây giống
+    if (loai === 'sau') { if (gD === undefined) { const q = nhaGan(x, y, cao, 4 * M)[0]; if (q && q[0] > 0) gD = Math.atan2(q[2], q[1]) * 180 / Math.PI; }
+      loai = cao < 3 ? 'sau_giong' : cao >= 11.5 && tan >= 8.5 ? (gD === undefined && r * 29 % 1 < .6 ? 'sau_co' : 'sau_vom') : cao < 5 || r * 29 % 1 < .1 ? 'sau_non' : gD === undefined ? 'sau_san' : 'sau'; }
     const L = LOAI[loai]; if (!L) return; const dg = e.d ?? Math.floor(r * 97); let id = 0; const m = lay(loai, dg), sy = cao / m.cao, sx = (L.khung ? sy * Math.min(1.18, Math.max(.9, tan / m.tan / sy)) : L.dang[0].H ? sy : Math.min(sy * 1.7, Math.max(sy * .5, tan / m.tan))) * (.95 + .1 * (r * 13 % 1)), sz0 = sx * (.86 + .3 * (r * 31 % 1)) * (r * 7 % 1 < .5 ? -1 : 1), n = e.n ? [...e.n] : [(r * 17 % 1 - .5) * .09, (r * 23 % 1 - .5) * .09];
     let g = (gD !== undefined ? gD + (r - .5) * 46 : r * 360) * Math.PI / 180, sz = sz0; id = m.id;
     // cây sát nhà : quay lưng vào tường, tán cắt bằng mặt nhà ; gốc nằm trong nhà thì bỏ ; nhà thứ hai bên hông thì bóp ngang
     const gan = nhaGan(x, y, cao, Math.max(m.sau * sx, m.ben * Math.abs(sz0)) * M); if (gan.length) {
       const [d0, nx, ny] = gan[0]; if (d0 < 0) { dem.trongNha++; return; }
-      const cho = (d0 / M - .4) / sx; if (cho < m.sau) { const k = MUC_CAT.findLast(q => q <= cho) ?? MUC_CAT[0]; id = lay(loai, dg % L.dang.length % 2, k).id; g = Math.atan2(ny, nx) + (r - .5) * .1; dem.cat++; const v = n[0] * nx + n[1] * ny; if (v < 0) { n[0] -= v * nx; n[1] -= v * ny; } }
+      const cho = (d0 / M - .4) / sx; if (cho < m.sau) { const day = L.cum, k = (day ? [.4, 1.7] : MUC_CAT).findLast(q => q <= cho) ?? MUC_CAT[0]; id = lay(loai, day && m.cao > 11 ? 0 : dg % L.dang.length % 2, k).id; g = Math.atan2(ny, nx) + (r - .5) * .1; dem.cat++; const v = n[0] * nx + n[1] * ny; if (v < 0) { n[0] -= v * nx; n[1] -= v * ny; } }
       const b = gan.find(q => Math.abs(q[1] * Math.cos(g) + q[2] * Math.sin(g)) < .6); if (b) { const w = Math.max(.45, (b[0] / M - .1) / (m.ben * Math.abs(sz))); if (w < 1) { sz *= w; dem.bop++; } }
     }
     const c = Math.cos(g), s = Math.sin(g);
     // trục x mẫu → (c, s) trên bản đồ (z = -y) ; nghiêng : đẩy ngang theo chiều cao
     m4.set(c * sx, n[0] * sy, s * sz, x, 0, sy, 0, HE - 2, -s * sx, -n[1] * sy, c * sz, -y, 0, 0, 0, 1);
-    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14, q = SAC[loai] || [1, 1, 1]; ds.push({ x, y, k: loai, h: cao * M, m: m4.clone(), id, c: [f * (1 + v) * q[0], f * q[1], f * (1 - v * .9) * q[2]], thua: day < 1 ? 1 : 0, nhe: e.nhe || 0 });
+    const f = .9 + (r * 41 % 1) * .2, v = (r * 53 % 1 - .5) * .14, q = SAC[loai] || [1, 1, 1]; ds.push({ x, y, k: loai, h: cao * M, m: m4.clone(), id, c: [f * (1 + v) * q[0], f * q[1], f * (1 - v * .9) * q[2]], thua: day < 1 ? 1 : 0, nhe: e.nhe || 0, lon: L.cum ? 1.7 : 1 });
   };
   const ng = (x, y, k) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k) * 43758.5453; return v - Math.floor(v); };
   for (const [x, y, k, cao, tan, day, , e] of V.that || []) trong(x, y, k, cao, tan, day, e || {}, ng(x, y, 1));
@@ -259,7 +261,8 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     for (let i = Math.floor((x - XA) / O); i <= Math.floor((x + XA) / O); i++) for (let j = Math.floor((y - XA) / O); j <= Math.floor((y + XA) / O); j++) for (const e of o.get(i + ',' + j) || []) { if (an && an(e.oc)) continue; const d = Math.hypot(e.x - x, e.y - y, z); if (d < XA) { e.k = d * (e.h > 420 ? .8 : 1); if (e.nhe) e.k *= 2.2; L.push(e); } }
     if (L.length > MAX) L.sort((a, b) => a.k - b.k).length = MAX;
     const moi = new Set(L); for (const e of dung) if (!moi.has(e)) { B.setVisibleAt(e.cho, false); TRONG.push(e.cho); e.cho = -1; e.g = -1; }
-    for (const e of L) { const k = e.k < NG[0] ? 0 : e.k < NG[1] ? 1 : e.k < NG[2] ? 2 : 3, g = GID[e.id[Math.min(3, k)]]; if (!(e.cho >= 0)) { e.cho = TRONG.pop(); B.setMatrixAt(e.cho, e.m); B.setColorAt(e.cho, mau.setRGB(...e.c)); B.setVisibleAt(e.cho, true); e.g = -1; } if (e.g !== g) { B.setGeometryIdAt(e.cho, g); e.g = g; } } dung = moi;
+    for (const e of L) { const q = e.k * e.lon, k = q < NG[0] ? 0 : q < NG[1] ? 1 : q < NG[2] ? 2 : 3,   // lon : cây vẽ từng cụm lá nặng hơn, đổi sang bản nhẹ sớm hơn ; vẫn theo thanh kéo
+      g = GID[e.id[Math.min(3, k)]]; if (!(e.cho >= 0)) { e.cho = TRONG.pop(); B.setMatrixAt(e.cho, e.m); B.setColorAt(e.cho, mau.setRGB(...e.c)); B.setVisibleAt(e.cho, true); e.g = -1; } if (e.g !== g) { B.setGeometryIdAt(e.cho, g); e.g = g; } } dung = moi;
   };
   const goc = B.onBeforeRender, q = new THREE.Vector3(); B.onBeforeRender = function (r, sc, cam, ...a) { GIO.value = window.__gio ?? performance.now() / 1000 % 3600; if (cam.isPerspectiveCamera) this.chon(q.setFromMatrixPosition(cam.matrixWorld)); goc.call(this, r, sc, cam, ...a); };
   B.userData.so = { cay: ds.length, dang: kho.size, dinh: nv, tamgiac: ni / 3, ...dem }; V.khoiNha = null;
