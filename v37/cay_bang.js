@@ -3,11 +3,12 @@
 // khungBang() : chọn chỗ các hoa thị trên từng tầng tán, rồi nối chúng về thân bằng cây ngắn nhất có phạt đường dài (chẻ nhánh như thật) ; cỡ cành theo số ngọn nuôi. veCum() : vẽ từng lá của từng hoa thị.
 // Hình lá : ô bang_la của tp/cay_la2.webp (outils/thanh_pho/cay/la_bang.py), mỗi ô hai lá : 0 xanh, 1 xanh tươi, 2 non vàng, 3 cam đỏ, 4 xanh có đốm, 5 đỏ.
 import * as THREE from 'three';
+// dai : phiến lá dài nhất (m). LE : lá bàng thật dài 20 đến 30 cm (mẫu 18–27, cây trong phố phóng to thêm khoảng 1,06 lần) ; lá non giữa hoa thị ngắn hơn
 export const BANG = { la: 't_bang', vo: 0, r: .135, cum: 1, moi: 1, n: 1, co: .5 };
-const G = { the: .42, rx: 3.5, tangs: 3, tren: .93, duoi: .53, n: 760, cong: .1, nghieng: .0, lech: .14, ep: .84, nh: 7, dai: .285, cum: [6, 9], vuot: [9, 13] };
+const G = { the: .42, rx: 3.5, tangs: 3, tren: .93, duoi: .53, n: 760, cong: .1, nghieng: .0, lech: .14, ep: .84, nh: 7, dai: .27, cum: [6, 9], vuot: [9, 13] };
 BANG.dang = [{}, { the: .46, tangs: 3, duoi: .58, nghieng: .16, cong: .16, lech: .26, n: 720 }, { the: .38, tangs: 4, duoi: .5, rx: 3.3, n: 780 }, { the: .5, tangs: 2, duoi: .64, rx: 3.9, nghieng: .1, cong: .22, n: 720 }];
 // cây mùa lá đỏ : thưa, thấy rõ cành
-const DO = { do: 1, n: 330, nh: 6, cum: [2, 5], dai: .31, rx: 3.7, vuot: [7, 10] };
+const DO = { do: 1, n: 330, nh: 6, cum: [2, 5], rx: 3.7, vuot: [7, 10] };
 export const BANG_DO = { ...BANG, dang: [{ ...DO, nghieng: .14, cong: .24 }, { ...DO, the: .36, tangs: 4, duoi: .44 }, { ...DO, the: .46, tangs: 2, duoi: .54, cong: .3, nghieng: .2, lech: .3, n: 260 }] };
 
 export function khungBang(L, D0, R, V, que, H = 8) {
@@ -58,7 +59,7 @@ export function veCum({ iv, ngon, D0, o, u8, dinh, I, Q, V }) {
     const e = [at(.01, 0, 0, k * .66), at(.55, -1, .075 + c * .32, k2), at(.52, 0, -.005 + c * .2, k * .97), at(.55, 1, .075 + c * .32, k), at(.99, 0, c, k * 1.06)]; I.push(e[0], e[1], e[2], e[0], e[2], e[3], e[2], e[1], e[4], e[2], e[4], e[3]); };
   const buoc = [1, 1, D.do ? 2 : 3, D.do ? 4 : 10][iv], to = [1, D.do ? 1.26 : 1.38, D.do ? 1.8 : 2.35, D.do ? 3.1 : 4][iv];
   for (let i = 0; i < ngon.length; i += buoc) { const [p, tr, sg, sac] = ngon[i], X = tr.clone().cross(Math.abs(tr.y) < .99 ? Y : V(1, 0, 0)).normalize(), Z = X.clone().cross(tr), so = [D.cum[0] + Math.floor(Q() * (D.cum[1] - D.cum[0] + 1)), 3, D.do ? 2 : 3, 2][iv], a0 = Q() * 6.3;
-    for (let j = 0; j < so; j++) { const u = so > 1 ? j / (so - 1) : .4, a = a0 + j * 2.4 + (Q() - .5) * .35, non = iv ? .5 * u : u, phi = (D.do ? 1.9 : 1.62) - (D.do ? 1.1 : 1.12) * non + (Q() - .5) * .3, l = D.dai * to * (1 - .34 * non) * (.76 + Q() * .42), c = Math.cos(a), s = Math.sin(a), r = X.clone().multiplyScalar(c).addScaledVector(Z, s), h = r.clone().multiplyScalar(Math.sin(phi)).addScaledVector(tr, Math.cos(phi)).normalize(), n = tr.clone().multiplyScalar(Math.sin(phi)).addScaledVector(r, -Math.cos(phi)).normalize();
+    for (let j = 0; j < so; j++) { const u = so > 1 ? j / (so - 1) : .4, a = a0 + j * 2.4 + (Q() - .5) * .35, non = iv ? .5 * u : u, phi = (D.do ? 1.9 : 1.62) - (D.do ? 1.1 : 1.12) * non + (Q() - .5) * .3, l = D.dai * to * (1 - .17 * non) * (.86 + Q() * .14), c = Math.cos(a), s = Math.sin(a), r = X.clone().multiplyScalar(c).addScaledVector(Z, s), h = r.clone().multiplyScalar(Math.sin(phi)).addScaledVector(tr, Math.cos(phi)).normalize(), n = tr.clone().multiplyScalar(Math.sin(phi)).addScaledVector(r, -Math.cos(phi)).normalize();
       // sáng : hoa thị ngoài, trên thì sáng ; lá non dựng ở giữa ăn nắng, lá già dưới nằm trong bóng
       const f = (.43 + .78 * sg) * (.62 + .44 * u) * (.9 + .1 * n.y) * (.88 + Q() * .24), k = D.do ? .3 + .7 * f : f; let loai = chon(); if (!D.do && u > .55 && sg > .45 && Q() < .7) loai = 2; la(p.clone().addScaledVector(tr, .05 * u), h, n, l, k, k * (.8 + Q() * .12), loai, .5 + Q() * .9 - u * .5, sac, sg < .8 || D.do && sg < .4); } }
 }

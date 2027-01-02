@@ -416,6 +416,7 @@ LE : « xem lá mọc như thế nào so với cành rồi làm từng cụm lá
 - Hai loài : `bang` (xanh, dày) và `bang_do` (mùa lá đỏ, thưa). Trong phố, ba phần mười số `bang` tự thành `bang_do` ; muốn giữ xanh thì thêm `{ xanh: 1 }` ở ô thứ 8 của cây.
 - Tam giác mỗi mức : xanh khoảng 23 000 / 5 800 / 1 700 / 340, đỏ khoảng 7 800 / 3 000 / 800 / 380. So với ảnh nhìn từ dưới lên của LE : lá nhỏ, dày, cành mảnh, thân có khuỷu và mấu cành cưa (`khuy`, `kg`, `kd`).
 - Lá : `outils/thanh_pho/cay/la_bang.py` chỉ vẽ đè năm ô của `cay_la2.webp` (7, 8, 9, 51, 52) ; `la_cay.py` tự gọi nó ở cuối.
+- Lá dài 20 đến 30 cm (LE) : `dai` là phiến lá dài nhất trong mẫu (m), cây trong phố phóng thêm khoảng 0,9 đến 1,25 lần. Mức xa (từ khoảng 50 m) cố ý vẽ ít lá mà to hơn.
 - GLB riêng vài loài : `xuat_glb.py <json> <thư mục> bang,bang_do`.
 
 ## Gốc cây trên vỉa hè (30/12/2026)
