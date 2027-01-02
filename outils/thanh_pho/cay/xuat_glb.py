@@ -4,7 +4,7 @@ import json,sys,os,io,struct,math,numpy as np
 from PIL import Image
 G=os.path.abspath(os.path.dirname(__file__)+'/../../..');C=json.load(open(sys.argv[1]));RA=sys.argv[2];TO=np.array(Image.open(G+'/v37/tp/cay_la2.webp').convert('RGBA'))
 # tên tệp, cao, tán (m) : trung vị đang dùng trong thành phố
-TEN={'sau':('cay_sau',8.8,7),'xoai':('cay_xoai',7.6,6.7),'nhan':('cay_nhan',7.2,6.1),'bang':('cay_bang',9.4,8.8),'bang_lang':('cay_bang_lang',7.85,6),'bang_lang_hoa':('cay_bang_lang_co_hoa',7.9,6.3),'hoa_sua':('cay_hoa_sua',7.8,7),'sao_den':('cay_sao_den',9.8,5.4),'long_nao':('cay_long_nao',7.9,6.9),'xa_cu':('cay_xa_cu',11,9),'phuong':('cay_phuong',7.45,8),'muong_hoa':('cay_muong_hoa_vang',8.4,7),'da_si':('cay_da_si',9,9),'loc_vung':('cay_loc_vung',7.8,6.9),'hoang_nam':('cay_hoang_nam',11,2.6),'cau_vua':('cay_cau_vua',9.55,5),'bang_dai_loan':('cay_bang_dai_loan',9.5,5),'cay_non':('cay_non_co_coc',4.8,3.2)}
+TEN={'sau':('cay_sau',8.8,7),'xoai':('cay_xoai',7.6,6.7),'nhan':('cay_nhan',7.2,6.1),'bang':('cay_bang',9.4,8.8),'bang_do':('cay_bang_la_do',9.4,8.8),'bang_lang':('cay_bang_lang',7.85,6),'bang_lang_hoa':('cay_bang_lang_co_hoa',7.9,6.3),'hoa_sua':('cay_hoa_sua',7.8,7),'sao_den':('cay_sao_den',9.8,5.4),'long_nao':('cay_long_nao',7.9,6.9),'xa_cu':('cay_xa_cu',11,9),'phuong':('cay_phuong',7.45,8),'muong_hoa':('cay_muong_hoa_vang',8.4,7),'da_si':('cay_da_si',9,9),'loc_vung':('cay_loc_vung',7.8,6.9),'hoang_nam':('cay_hoang_nam',11,2.6),'cau_vua':('cay_cau_vua',9.55,5),'bang_dai_loan':('cay_bang_dai_loan',9.5,5),'cay_non':('cay_non_co_coc',4.8,3.2)}
 lin=lambda v:np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4); sr=lambda v:np.where(v<=.0031308,v*12.92,1.055*np.clip(v,0,None)**(1/2.4)-.055)
 def anh(o,sac,nho):
     n=2 if len(o)<=4 else 4; A=np.zeros((n*256,n*256,4),np.uint8)
@@ -25,6 +25,7 @@ def ghi(f,ten,P,N,U,K,I,png):
     J['bufferViews'].append({'buffer':0,'byteOffset':len(B),'byteLength':len(png)}); B+=png+b'\0'*(-len(png)%4); J['buffers']=[{'byteLength':len(B)}]
     j=json.dumps(J,separators=(',',':')).encode(); j+=b' '*(-len(j)%4); open(f,'wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(B),len(j),0x4E4F534A)+j+struct.pack('<II',len(B),0x004E4942)+B)
 for k,(ten,cao,tan) in TEN.items():
+    if len(sys.argv)>3 and k not in sys.argv[3].split(','): continue   # chỉ vài loài : thêm tên cách nhau dấu phẩy
     m=C[k]; 
     for muc,thu in ((0,'nang'),(1,'nhe')):
         g=m['muc'][muc]; P=np.array(g['P'],float).reshape(-1,3)/39.37; U=np.array(g['U'],float).reshape(-1,2); K=np.array(g['C'],float).reshape(-1,3); I=np.array(g['I'],int).reshape(-1,3)

@@ -410,6 +410,14 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 
 **Chỗ đứng của cây (30/12/2026, `v37/cay_cho.js`)** : LE không muốn cây nào mọc giữa lòng đường hay chắn cổng. Lúc tải trang, sau khi mọi file cong_trinh đã thêm cây, `xepCay` soát từng cây : gốc trên mặt nhựa mà không trên hè thì dời tới hè gần nhất trong 3 m, xa hơn thì bỏ ; gốc đứng trước cổng (giữa hai trụ to cách nhau 2,4 đến 11 m, hoặc trước lối xe dốc `V.doc`, trong 6 m) thì bỏ. Kết quả ở `V.soatCay`. Giữ một cây đúng chỗ : `{ giu: 1 }` ở ô thứ 8, hoặc danh sách `GIU`. Cổng của map trường không có trong danh sách trụ, nên cây trong `quanh_truong.py` phải tự chừa (cổng tây : x = -2060, y 250 đến 440).
 
+## Cây bàng từng cụm lá (02/01/2027)
+LE : « xem lá mọc như thế nào so với cành rồi làm từng cụm lá một ».
+- `v37/cay_bang.js` : `khungBang()` đặt chỗ các hoa thị trên từng tầng tán rồi nối về thân (đường ngắn nhất, có phạt đường dài), đầu cành ngóc lên ; `veCum()` vẽ từng lá (2 tam giác, lá ngoài tán 4, gập theo gân giữa). `cay_ve.js` gọi khi loài có `cum: 1`.
+- Hai loài : `bang` (xanh, dày, có chùm quả) và `bang_do` (mùa lá đỏ, thưa). Trong phố, ba phần mười số `bang` tự thành `bang_do` ; muốn giữ xanh thì thêm `{ xanh: 1 }` ở ô thứ 8 của cây.
+- Tam giác mỗi mức : xanh khoảng 25 000 / 5 300 / 1 700 / 300, đỏ khoảng 8 300 / 2 800 / 670 / 300.
+- Lá : `outils/thanh_pho/cay/la_bang.py` chỉ vẽ đè năm ô của `cay_la2.webp` (7, 8, 9, 51, 52) ; `la_cay.py` tự gọi nó ở cuối.
+- GLB riêng vài loài : `xuat_glb.py <json> <thư mục> bang,bang_do`.
+
 ## Gốc cây trên vỉa hè (30/12/2026)
 LE : « gốc cây em xem trên map người ta vẽ vỉa hè như thế nào ». Xem khoảng 290 gốc cây trên ảnh phố, rồi vẽ 11 kiểu.
 - `v37/goc_cay.js` : `xepGoc()` chọn kiểu cho từng cây đứng trên vỉa hè (cây trên cỏ, dải phân cách, bãi đất thì bỏ qua) ; `dungGoc()` chỉ dựng trong 75 m quanh người chơi, hai lần vẽ (`goc_cay` sát mặt hè, `goc_cay_noi` cho bồn nổi và cỏ).
