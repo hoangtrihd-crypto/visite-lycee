@@ -416,7 +416,8 @@ LE : « xem lá mọc như thế nào so với cành rồi làm từng cụm lá
 - Hai loài : `bang` (xanh, dày) và `bang_do` (mùa lá đỏ, thưa). Trong phố, ba phần mười số `bang` tự thành `bang_do` ; muốn giữ xanh thì thêm `{ xanh: 1 }` ở ô thứ 8 của cây.
 - Tam giác mỗi mức : xanh khoảng 23 000 / 5 800 / 1 700 / 340, đỏ khoảng 7 800 / 3 000 / 800 / 380. So với ảnh nhìn từ dưới lên của LE : lá nhỏ, dày, cành mảnh, thân có khuỷu và mấu cành cưa (`khuy`, `kg`, `kd`).
 - Hai dáng (LE, 02/01) : trên vỉa hè `bang` / `bang_do` cao 10,5 đến 12 m, thân ngả ra lòng đường (+x, trường `h` của cây), lá từ 6 m trở lên, tán 6 đến 7 m ; phóng đều theo chiều cao, bỏ qua tán đo. Cây không có `h` và không sát nhà (sân, công viên, bờ hồ) tự thành `bang_rong` / `bang_do_rong`, xòe rộng.
-- Cây đo riêng theo ảnh LE : bảng `CAY_DO` trong `cay_ve.js` (`bang_to` cạnh Hiệu sách Nhân dân, 14,5 m ; `bang_goc` góc Quang Trung, Nguyễn Du, 10,5 m). LE muốn nhiều mẫu : thêm mẫu mới, không xóa mẫu cũ.
+- Cây đo riêng theo ảnh LE : bảng `CAY_DO` trong `cay_ve.js` (`bang_to` cạnh Hiệu sách Nhân dân, 14,5 m ; `bang_goc` góc Quang Trung, Nguyễn Du, 10,5 m ; `bang_xoe` góc Lê Thanh Nghị, Trường Chinh, 12 m, cành to, lẫn lá vàng). LE muốn nhiều mẫu : thêm mẫu mới, không xóa mẫu cũ.
+- Mẫu khác : `bang_co` cổ thụ 15 m, gốc 50 cm, cành cái to bẻ khuỷu (`co: 1`), dùng cho cây sân đo từ 11 m ; `bang_tang` tán xếp tầng (`tach: 1`), một nửa số bàng vỉa hè đứng cách nhà trên 4,5 m.
 - Lá : `outils/thanh_pho/cay/la_bang.py` chỉ vẽ đè năm ô của `cay_la2.webp` (7, 8, 9, 51, 52) ; `la_cay.py` tự gọi nó ở cuối.
 - Lá dài 20 đến 30 cm (LE) : `dai` là phiến lá dài nhất trong mẫu (m), cây trong phố phóng thêm khoảng 0,9 đến 1,25 lần. Mức xa (từ khoảng 50 m) cố ý vẽ ít lá mà to hơn.
 - GLB riêng vài loài : `xuat_glb.py <json> <thư mục> bang,bang_do`.
