@@ -1,8 +1,8 @@
 // Bảng thử ánh sáng ở Ngã Sáu (?khu=pho&vung=ngasau) : chọn bản nướng, hoặc nắng tính trực tiếp theo giờ, bật tắt sương, tia nắng, lóa (anh LE 1/1/2027)
-const NUONG = [[7, 0, '7 giờ, bây giờ', 'tường 40 cm 20 tia, đất 80 cm 24 tia'], [7, 1, '7 giờ, mức 1', '10 cm, 24 tia'], [7, 2, '7 giờ, mức 2', '40 cm, 64 tia'], [7, 3, '7 giờ, mức 3', '10 cm, 64 tia'], [7, 4, '7 giờ, Blender', '10 cm, 64 tia, nướng bằng Blender'], [7, 5, '7 giờ, Blender máy anh', 'như trên, nướng trên máy anh LE (34 giây)'], [9, 3, '9 giờ, mức 3', '10 cm, 64 tia']];
+const NUONG = [[9, 0, '9 giờ, bây giờ', 'Blender máy anh, 10 cm, 64 tia, cả thành phố'], [7, 1, '7 giờ, mức 1', '10 cm, 24 tia'], [7, 2, '7 giờ, mức 2', '40 cm, 64 tia'], [7, 3, '7 giờ, mức 3', '10 cm, 64 tia'], [7, 4, '7 giờ, Blender', '10 cm, 64 tia, nướng bằng Blender'], [7, 5, '7 giờ, Blender máy anh', 'như trên, nướng trên máy anh LE (34 giây)'], [9, 3, '9 giờ, mức 3', '10 cm, 64 tia']];
 export function bangThu() {
   if (document.getElementById('bang-thu')) return;
-  const q = new URLSearchParams(location.search), th = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], nang = q.get('nang'), g = th ? th[0] : +q.get('g') || 7, m = th ? th[1] : +q.get('m') || 0;
+  const q = new URLSearchParams(location.search), th = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], nang = q.get('nang'), g = th ? th[0] : +q.get('g') || 9, m = th ? th[1] : +q.get('m') || 0;
   const d = document.createElement('div'); d.id = 'bang-thu';
   const nho = innerWidth < 700; d.style.cssText = `position:fixed;top:${nho ? 56 : 8}px;right:8px;z-index:50;background:rgba(20,24,30,.86);color:#fff;font:${nho ? 11 : 14}px system-ui,sans-serif;padding:${nho ? '6px 8px' : '10px 12px'};border-radius:10px;max-width:${nho ? 220 : 320}px;line-height:1.35`;
   const mau = (b, on) => { b.style.background = on ? '#f0b429' : '#3a4350'; b.style.color = on ? '#000' : '#fff'; };
@@ -13,7 +13,7 @@ export function bangThu() {
   let gg = g, mm = m; const NB = [];
   const a = dong('Ánh sáng nướng sẵn (cùng giờ thì đổi ngay)'); for (const [h, k, t, s] of NUONG) { const b = nut(t, !nang && h === g && k === m, () => {
       if (nang || h !== gg || !globalThis.__du?.doiBan) return di({ g: h, m: k });   // khác giờ : mặt trời khác, phải tải lại
-      globalThis.__du.doiBan(h === 7 && k === 0 ? '' : `g${h}m${k}/`); mm = k; NB.forEach(([x, k2]) => mau(x, k2 === k && h === gg)); const u = new URL(location.href); u.searchParams.set('g', h); u.searchParams.set('m', k); history.replaceState(null, '', u); });
+      globalThis.__du.doiBan(h === 9 && k === 0 ? '' : `g${h}m${k}/`); mm = k; NB.forEach(([x, k2]) => mau(x, k2 === k && h === gg)); const u = new URL(location.href); u.searchParams.set('g', h); u.searchParams.set('m', k); history.replaceState(null, '', u); });
     b.title = s; a.append(b); NB.push([b, k]); }
   if (!nang) for (const sub of g === 7 ? ['g7m1/', 'g7m2/', 'g7m3/', 'g7m4/', 'g7m5/'] : []) fetch('../v37/tp/nuong/' + sub + 'muc.json').then(r => r.json()).then(j => { for (const k in j.o) { fetch(`../v37/tp/nuong/${sub}o_${k}.json`); fetch(`../v37/tp/nuong/${sub}d_${k}.webp`); for (let n = 0; n < j.o[k][0]; n++) fetch(`../v37/tp/nuong/${sub}t_${k}_${n}.webp`); } }).catch(() => {});   // tải sẵn các mức để đổi cho nhanh
   const U = globalThis.__du?.UN?.uTone?.value;
