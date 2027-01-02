@@ -1,4 +1,4 @@
-// Ánh sáng nướng sẵn của thành phố (cách 2) : nắng, bóng đổ, ánh sáng dội tính trước cho 7 giờ, cùng giờ với trường. Tắt : Cài đặt → Hiệu năng, hoặc ?nuong=0.
+// Ánh sáng nướng sẵn của thành phố (cách 2) : nắng, bóng đổ, ánh sáng dội tính trước cho 9 giờ (anh LE chọn 2/1/2027 ; Blender trên máy anh, 10 cm 64 tia, outils/thanh_pho/nuong/blender/). Tắt : Cài đặt → Hiệu năng, hoặc ?nuong=0.
 // Chia ô 102,4 m cố định trên bản đồ, tên tệp lấy theo vị trí ô (tp/nuong/) :
 //  - o_<i>_<j>.json  lưới nào nằm trong ô, chỗ bắt đầu [trang, hàng] của nó ; t_<i>_<j>_<n>.webp  trang ánh sáng 1024² của tường, mái, ban công (10 cm một điểm) ;
 //  - b38/ : các ô quanh trường nướng lại theo hình của v38 (đường đôi, hàng cây mới) ; v38 lấy ô trong b38/muc.json từ đó.
@@ -11,8 +11,8 @@ let bat = !DD; try { bat = JSON.parse(localStorage.getItem('lycee-hieunang') || 
 export const DU = Q.has('nuong') ? Q.get('nuong') !== '0' : (bat || Q.get('vung') === 'ngasau') && !Q.has('nang');   // trang thử Ngã Sáu : bật cả trên điện thoại
 let DB = {}; try { DB = JSON.parse(localStorage.getItem('nuong-db') || '{}'); } catch {}   // chỉ để thử số
 { const q = new URLSearchParams(location.search), c = { thu1: [7, 1], thu2: [7, 2], thu3: [7, 3], thu9: [9, 3] }[q.get('thu')], g = c ? c[0] : +q.get('g'), m = c ? c[1] : +q.get('m');   // bản thử Ngã Sáu (1/1/2027) : ?g=giờ&m=mức ; m=4 : nướng bằng Blender Cycles (cloud), m=5 : cùng cách, nướng trên máy anh LE (outils/thanh_pho/nuong/blender/nuong_bl.py)
-  if ([7, 8, 9, 10].includes(g) && m >= 0 && m <= 5 && !(g === 7 && m === 0)) { DB.t = `g${g}m${m}/`; DB.h = g; } }
-export const GIO_NUONG = +(DB.h || 7);   // giờ đã nướng (thử : DB.h = 9 cùng DB.t = 'thu9/')
+  if ([7, 8, 9, 10].includes(g) && m >= 1 && m <= 5) { DB.t = `g${g}m${m}/`; DB.h = g; } }
+export const GIO_NUONG = +(DB.h || 9);   // giờ đã nướng (thử : DB.h = 9 cùng DB.t = 'thu9/')
 const so = (k, v) => (+(DB[k] ?? v)).toFixed(3);
 const G9 = GIO_NUONG >= 9, NANG_MANH = so('d', G9 ? 3.3 : 1), GIAN = so('i', 1), RAM = so('r', G9 ? 1.1 : 0), PHOI = so('e', 1),   // 9 giờ : số anh LE chọn trên bảng thử (1/1/2027 21:25)   // cùng công thức với trường (anh LE 1/1/2027 17:04 : bản trước cháy sáng) : màu × ánh sáng, không nâng, không phơi thêm
     CONG = +(DB.a ?? 1);   // đường cong màu : 1 ACES, đúng như trường (vật liệu thành phố toneMapped = false nên tự áp ở đây) ; 3 AgX (như Blender, thử) ; 2 gập chỗ sáng ; 0 không
