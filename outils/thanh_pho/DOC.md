@@ -731,3 +731,9 @@ Cùng cách với cây bàng. `v37/cay_sau.js` : `SAU` (6 dáng phố, tán 6–
 - Dáng chọn theo ảnh phố trong kho khảo sát (/mnt/project-files, không đưa lên kho mã).
 - `khungBang()` thêm `hinh` (cau, trung, non : xếp khối theo chiều cao), `det` (độ dẹt của khối, phượng .27), `doc` (độ chếch cành vượt).
 - Các ô lá cũ 3 đến 6, 10 đến 19, 26, 27 nay là lá mới ; loài cũ dùng ô `t_*`.
+
+## Dáng từng cây thật trên phố (02/01/2027)
+- Đã xem ảnh của 1.895 cây (kho ảnh khảo sát), ghi loài và dáng của 1.689 gốc cây khác nhau vào `v37/cay_soat.js` : loài → [x, y, …] đúng gốc cây trong `tp/via.json`. `trong()` của `cay_ve.js` đọc bảng này trước ; sau đó `CAY_DO` (cây đo riêng) thắng. Cây bị `cay_cho.js` dời khỏi lòng đường giữ gốc cũ trong `e.cu` để vẫn tra được. Cây mờ hoặc chưa có ảnh giữ loài cũ.
+- Dáng mới : `v37/cay_them.js` (sao đen thon / rộng / trụi, muồng hoàng yến xanh / hoa, muồng tán dù, xà cừ, xà cừ tỉa, long não, cây cắt cụt, si, bàng Đài Loan, hoàng nam, hoa sữa, bách tán, lộc vừng, cây mới trồng) và `SAU_TRON`, `SAU_DAY`, `SAU_TRUNG` trong `cay_sau.js` ; `cha_la` dùng khung cau. Mẫu cũ còn đủ, tên `_cu`.
+- Ô 23 của `cay_la2.webp` : hai chùm hoa muồng buông thõng (`hoa_muong` trong `cay/la_loai.py`), hoa có `xuong: 1` thì treo xuống.
+- Bóng cây nướng sẵn (9 giờ) vẫn theo dáng cũ tới lần nướng sau.
