@@ -141,6 +141,8 @@ def tach_bien(ma,H,I,GOC,BD):   # biển, bạt vẽ trên ảnh : cắt ra thà
   if BB: BB['bw']=H['rong']
   return I,BB
 from khoi_noi.noi_pnl import NOI
+for H in NHA.values():
+  if 'rong' in H and H['rong']*H.get('dpm',DPM)>4000: H['dpm']=int(4000/H['rong'])   # nhà rất rộng : một tờ chỉ rộng 4096 điểm
 from khoi_noi import phan_tram as PT; PT.ap(NHA,NOI,KHO)   # Trần Phú, Thanh Niên bắc, Tuệ Tĩnh : lồi lõm, mái che, ban công, cửa 2,2 đến 3 m
 from khoi_noi import dinh_that; dinh_that.ap(NHA,mo)   # bỏ tường thừa trên đỉnh, dựng đỉnh theo đúng hình
 def noi(ma,H,I,GOC,BD):   # độ nổi của mặt tiền (khoi_noi/noi_pnl.py) : ô điểm ảnh -> [s0, s1 (phần bề ngang), z0, z1 (m), sâu, màu thành, màu tường quanh, kiểu, chỗ gắn] cho noiTang trong nha.js
