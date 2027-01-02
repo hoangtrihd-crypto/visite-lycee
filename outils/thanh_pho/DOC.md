@@ -410,6 +410,18 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 
 **Chỗ đứng của cây (30/12/2026, `v37/cay_cho.js`)** : LE không muốn cây nào mọc giữa lòng đường hay chắn cổng. Lúc tải trang, sau khi mọi file cong_trinh đã thêm cây, `xepCay` soát từng cây : gốc trên mặt nhựa mà không trên hè thì dời tới hè gần nhất trong 3 m, xa hơn thì bỏ ; gốc đứng trước cổng (giữa hai trụ to cách nhau 2,4 đến 11 m, hoặc trước lối xe dốc `V.doc`, trong 6 m) thì bỏ. Kết quả ở `V.soatCay`. Giữ một cây đúng chỗ : `{ giu: 1 }` ở ô thứ 8, hoặc danh sách `GIU`. Cổng của map trường không có trong danh sách trụ, nên cây trong `quanh_truong.py` phải tự chừa (cổng tây : x = -2060, y 250 đến 440).
 
+## Cây bàng từng cụm lá (02/01/2027)
+LE : « xem lá mọc như thế nào so với cành rồi làm từng cụm lá một ».
+- `v37/cay_bang.js` : `khungBang()` đặt chỗ các hoa thị trên từng tầng tán rồi nối về thân (đường ngắn nhất, có phạt đường dài), đầu cành ngóc lên ; vài « cành vượt » (`vuot`) dài hơn, ló hẳn ra khỏi khối tán ; `veCum()` vẽ từng lá (2 tam giác, lá ngoài tán 4, gập theo gân giữa). `cay_ve.js` gọi khi loài có `cum: 1`.
+- Hai loài : `bang` (xanh, dày) và `bang_do` (mùa lá đỏ, thưa). Trong phố, ba phần mười số `bang` tự thành `bang_do` ; muốn giữ xanh thì thêm `{ xanh: 1 }` ở ô thứ 8 của cây.
+- Tam giác mỗi mức : xanh khoảng 23 000 / 5 800 / 1 700 / 340, đỏ khoảng 7 800 / 3 000 / 800 / 380. So với ảnh nhìn từ dưới lên của LE : lá nhỏ, dày, cành mảnh, thân có khuỷu và mấu cành cưa (`khuy`, `kg`, `kd`).
+- Hai dáng (LE, 02/01) : trên vỉa hè `bang` / `bang_do` cao 10,5 đến 12 m, thân ngả ra lòng đường (+x, trường `h` của cây), lá từ 6 m trở lên, tán 6 đến 7 m ; phóng đều theo chiều cao, bỏ qua tán đo. Cây không có `h` và không sát nhà (sân, công viên, bờ hồ) tự thành `bang_rong` / `bang_do_rong`, xòe rộng.
+- Cây đo riêng theo ảnh LE : bảng `CAY_DO` trong `cay_ve.js` (`bang_to` cạnh Hiệu sách Nhân dân, 14,5 m ; `bang_goc` góc Quang Trung, Nguyễn Du, 10,5 m ; `bang_xoe` góc Lê Thanh Nghị, Trường Chinh, 12 m, cành to, lẫn lá vàng). LE muốn nhiều mẫu : thêm mẫu mới, không xóa mẫu cũ.
+- Mẫu khác : `bang_co` cổ thụ 15 m, gốc 50 cm, cành cái to bẻ khuỷu (`co: 1`), dùng cho cây sân đo từ 11 m ; `bang_tang` tán xếp tầng (`tach: 1`), một nửa số bàng vỉa hè đứng cách nhà trên 4,5 m.
+- Lá : `outils/thanh_pho/cay/la_bang.py` chỉ vẽ đè năm ô của `cay_la2.webp` (7, 8, 9, 51, 52) ; `la_cay.py` tự gọi nó ở cuối.
+- Lá dài 20 đến 30 cm (LE) : `dai` là phiến lá dài nhất trong mẫu (m), cây trong phố phóng thêm khoảng 0,9 đến 1,25 lần. Mức xa (từ khoảng 50 m) cố ý vẽ ít lá mà to hơn.
+- GLB riêng vài loài : `xuat_glb.py <json> <thư mục> bang,bang_do`.
+
 ## Gốc cây trên vỉa hè (30/12/2026)
 LE : « gốc cây em xem trên map người ta vẽ vỉa hè như thế nào ». Xem khoảng 290 gốc cây trên ảnh phố, rồi vẽ 11 kiểu.
 - `v37/goc_cay.js` : `xepGoc()` chọn kiểu cho từng cây đứng trên vỉa hè (cây trên cỏ, dải phân cách, bãi đất thì bỏ qua) ; `dungGoc()` chỉ dựng trong 75 m quanh người chơi, hai lần vẽ (`goc_cay` sát mặt hè, `goc_cay_noi` cho bồn nổi và cỏ).
@@ -700,3 +712,14 @@ Hệ trục (d, o, z) của mô-đun này là hệ THUẬN : mặt nhìn từ ng
 
 ## Đỉnh nhà theo đúng hình (1/1/2027)
 `khoi_noi/dinh_that.py` (gọi trong chatgpt.py) đọc viền trong suốt phía trên của từng ảnh mặt tiền : dời chân đỉnh khi ảnh khuyết vào tầng trên cùng, hạ tường chắn mái xuống dưới mép ảnh, ghi `mai.anh.bo` (đường viền) để `veBo` trong nha.js dựng khối tam giác, vòm, giật cấp thay tấm tường chữ nhật ; tầng trên hẹp hơn tầng dưới thì gộp vào đỉnh, khối sâu `sau` mét. `khoi_noi/tho.txt` : trán mái thò ra (mã, nhô ra m, phần dưới chân đỉnh m), chỉ ghi nhà đã xem ảnh, ưu tiên phố rộng. Cũng ở đó : tường hông không lấy màu biển hiệu nữa.
+
+## Cây sấu từng lá kép (02/01/2027)
+
+Cùng cách với cây bàng. `v37/cay_sau.js` : `SAU` (6 dáng phố, tán 6–8 m, cao 9,5–10 m), `SAU_NON` (2 dáng, thưa), `SAU_CO` (2 dáng, tán rộng gần 10 m). Mẫu cũ còn nguyên, tên `sau_cu`.
+- Khung : `khungBang()` với `mu` = số khối tròn của tán (thay cho tầng), `ro` = cỡ khối. Cành chẻ chữ V từ đầu thân, gốc cành loe ra cho liền thân. `vuot` : cành đâm ra khỏi khối.
+- Lá : `veSau()`, mỗi đầu cành 6 đến 9 lá kép dài 30–46 cm ; lá gần 4 tam giác (cong rủ), lá khuất và lá xa 2 tam giác.
+- Ảnh lá : `cay/la_sau.py` vẽ ô 0, 1, 2 của `cay_la2.webp`, hai lá mỗi ô ; `la_cay.py` tự gọi ở cuối.
+- Nét riêng (LE) : lá chét RỦ XUỐNG hai bên sống lá như răng lược. Lá ngoài nhìn gần gập chữ V (9 đỉnh, 8 tam giác), sống sáng, mép tối.
+- Thêm theo ảnh LE : `sau_san` (sân trường, tán tròn thấp), `sau_vom` (cổ thụ thành vòm trên đường), `sau_nga` (trước Ắc quy Hiền Nam), `sau_lech` (trước Xuân Bắc cà phê), `sau_giong` (cây giống). Hai cây sau cùng đặt đúng chỗ trong `CAY_DO`.
+- `trong()` chọn : trên hè `sau`, cao ≥ 11,5 m là `sau_vom` ; sân, công viên `sau_san` hoặc `sau_co` ; cao < 5 m hoặc một phần mười số cây là `sau_non` ; cao < 3 m là `sau_giong`.
+- Nhẹ máy : cây vẽ từng cụm lá đổi sang bản nhẹ sớm hơn 1,7 lần (`lon` trong `B.chon`, vẫn theo thanh kéo), chỉ hai mức cắt sát nhà, điện thoại không dựng bản nặng nhất. Đo ở ba góc phố : 430 đến 750 nghìn tam giác cho toàn bộ cây trong tầm nhìn (trước khi vẽ lại : 130 đến 150 nghìn).
