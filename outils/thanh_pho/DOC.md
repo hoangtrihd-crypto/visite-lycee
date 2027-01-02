@@ -723,3 +723,11 @@ Cùng cách với cây bàng. `v37/cay_sau.js` : `SAU` (6 dáng phố, tán 6–
 - Thêm theo ảnh LE : `sau_san` (sân trường, tán tròn thấp), `sau_vom` (cổ thụ thành vòm trên đường), `sau_nga` (trước Ắc quy Hiền Nam), `sau_lech` (trước Xuân Bắc cà phê), `sau_giong` (cây giống). Hai cây sau cùng đặt đúng chỗ trong `CAY_DO`.
 - `trong()` chọn : trên hè `sau`, cao ≥ 11,5 m là `sau_vom` ; sân, công viên `sau_san` hoặc `sau_co` ; cao < 5 m hoặc một phần mười số cây là `sau_non` ; cao < 3 m là `sau_giong`.
 - Nhẹ máy : cây vẽ từng cụm lá đổi sang bản nhẹ sớm hơn 1,7 lần (`lon` trong `B.chon`, vẫn theo thanh kéo), chỉ hai mức cắt sát nhà, điện thoại không dựng bản nặng nhất. Đo ở ba góc phố : 430 đến 750 nghìn tam giác cho toàn bộ cây trong tầm nhìn (trước khi vẽ lại : 130 đến 150 nghìn).
+
+## Phượng, bằng lăng, nhãn, xoài, hoa giấy từng lá (02/01/2027)
+
+`v37/cay_cum.js` : mỗi loài một bảng lá (`la`), hoa (`hoa`) và nhiều dáng ; `veLa()` vẽ chung. Lá, hoa : `cay/la_loai.py` (`la_cay.py` tự gọi). Mẫu cũ còn nguyên, tên `_cu`.
+- Loài : `phuong` 4 dáng, `phuong_hoa` 3, `phuong_thua` 2, `bang_lang` 4, `bang_lang_hoa` 4, `nhan` 5, `xoai` 5, `xoai_dot` 2, `giay_hong|cam|trang|do|phan` 4 dáng mỗi màu.
+- Dáng chọn theo ảnh phố trong kho khảo sát (/mnt/project-files, không đưa lên kho mã).
+- `khungBang()` thêm `hinh` (cau, trung, non : xếp khối theo chiều cao), `det` (độ dẹt của khối, phượng .27), `doc` (độ chếch cành vượt).
+- Các ô lá cũ 3 đến 6, 10 đến 19, 26, 27 nay là lá mới ; loài cũ dùng ô `t_*`.

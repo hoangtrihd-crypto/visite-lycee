@@ -260,3 +260,4 @@ b=Image.new('RGBA',TO.size,(205,205,215,255)); b.alpha_composite(TO); b.convert(
 import subprocess,os; subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/la_bang.py',O],check=True)   # lá bàng vẽ riêng (cay_bang.js)
 
 subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/la_sau.py',O],check=True)   # lá sấu (cay_sau.js)
+subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/la_loai.py',O],check=True)   # phượng, bằng lăng, nhãn, xoài, hoa giấy (cay_cum.js)
