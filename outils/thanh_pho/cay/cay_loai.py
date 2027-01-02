@@ -1,3 +1,4 @@
+import re
 """Loài, dáng, độ nghiêng riêng cho từng cây thật : chạy SAU via.py (và chạy lại được).
 python3 cay_loai.py <v37/tp/> <thư mục bảng>  →  via.json (that : 8 cột, xem v37/cay_ve.js), cay/bang_dang.csv
 Đọc ảnh : doc_anh.py ; ghi chú và loài của cay_pho.py, vong*_so_do.json, pham_hong_thai_do.json. Cây « tán rậm » không rõ loài : loài đoán theo tỉ lệ thấy trên các phố đã đọc."""
@@ -56,7 +57,11 @@ for ten,ben,L in doc_anh.BANG:
 DANG=dict(thang=lambda D:[i for i,d in enumerate(D) if d.get('cong',.1)<=.1],cong=lambda D:[i for i,d in enumerate(D) if d.get('cong',.1)>=.14],lech=lambda D:[i for i,d in enumerate(D) if d.get('lech',.12)>=.2],che2=lambda D:[i for i,d in enumerate(D) if d.get('nh')==2] or [i for i,d in enumerate(D) if d.get('nh',4)<=3],che3=lambda D:[i for i,d in enumerate(D) if d.get('nh') in(3,5)],tron=lambda D:[i for i,d in enumerate(D) if not d.get('kieu') and not d.get('tia') and d.get('lech',.12)<.2],cao=lambda D:[i for i,d in enumerate(D) if d.get('kieu')=='cot' or d.get('len',.55)>=.7],tia=lambda D:[i for i,d in enumerate(D) if d.get('tia')],tan=lambda D:[i for i,d in enumerate(D) if d.get('nga',38)>=56])
 # số dáng của từng loài, chép từ cay_ve.js
 import subprocess
-js=open(H_+'/../../../v37/cay_ve.js',encoding='utf-8').read(); a=js.index('const LOAI = {'); b=js.index('export const LOAI_CAY'); LO=json.loads(subprocess.run(['node','-e',js[a:b]+';console.log(JSON.stringify(LOAI))'],capture_output=True,text=True,check=True).stdout)
+js=open(H_+'/../../../v37/cay_ve.js',encoding='utf-8').read(); a=js.index('const LOAI = {'); b=js.index('export const LOAI_CAY')
+def mo_dun(m):   # cây bàng, cây sấu khai báo ở tệp riêng : nạp phần khai báo, bỏ three
+  t,ten=open(H_+'/../../../v37/'+m[1],encoding='utf-8').read(),m[0]; t=re.sub(r'(?m)^import .*$','',t).replace('export default ','').replace('export ',''); return f"const {{{ten}}}=(()=>{{{t}\nreturn {{{ten}}}}})();\n"
+DAU="const THREE=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:THREE,construct:()=>THREE,apply:()=>THREE});\n"+''.join(mo_dun(m) for m in re.findall(r"(?m)^import \{ ([^}]*?) \} from './(cay_\w+\.js)'",js))
+LO=json.loads(subprocess.run(['node','-e',DAU+js[a:b]+';console.log(JSON.stringify(LOAI))'],capture_output=True,text=True,check=True).stdout)
 R=[]; ra=[]; xy=[]; doiCot=doiNha=0
 for i,t in enumerate(that):
   x,y,m,cao,tan,day=t; r=rnd(x,y,'cay'); gc=''; pho=''; ch='đoán'; nghieng=None; dang=None; g=None; hoa=''; ma=''
