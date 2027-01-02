@@ -11,26 +11,37 @@ BANG.dang = [{}, { the: .46, tangs: 3, duoi: .58, nghieng: .16, cong: .16, lech:
 const DO = { do: 1, n: 330, nh: 6, cum: [2, 5], rx: 3.7, vuot: [7, 10] };
 export const BANG_DO = { ...BANG, dang: [{ ...DO, nghieng: .14, cong: .24 }, { ...DO, the: .36, tangs: 4, duoi: .44 }, { ...DO, the: .46, tangs: 2, duoi: .54, cong: .3, nghieng: .2, lech: .3, n: 260 }] };
 
-export function khungBang(L, D0, R, V, que, H = 8) {
-  const D = { ...G, ...D0 }, hc = H * D.the, r0 = L.r, N = [], nut = (p, cha, goc) => N.push({ p, cha, d: cha < 0 ? 0 : N[cha].d + N[cha].p.distanceTo(p), goc }) - 1, c0 = R() * 6.3, nr = D.ngaRa || 0;
+// cây trên vỉa hè (LE) : người ta tỉa cho mọc cao khỏi vướng đường và che mặt tiền ; gốc ở mép hè, thân ngả ra lòng đường (+x), chẻ ở chừng 5 m, tán gọn 6 đến 7 m nằm trên 6 m. Cây sân, công viên, bờ hồ giữ dáng xòe rộng (BANG_RONG, BANG_DO_RONG).
+export const BANG_RONG = { ...BANG }, BANG_DO_RONG = { ...BANG_DO };
+const P = { H: 10, the: .5, duoi: .65, rx: 2.75, n: 560, nh: 5, ep: .9, lech: .1, nghieng: .42, nga: 1, cong: .1, vuot: [7, 10] };
+BANG.dang = [P, { ...P, the: .54, tangs: 2, duoi: .69, nghieng: .5, n: 500 }, { ...P, the: .46, tangs: 4, duoi: .6, rx: 2.65, nghieng: .28, cong: .2, n: 600 }, { ...P, the: .52, duoi: .67, rx: 2.9, nghieng: .46, lech: .2 }];
+BANG_DO.dang = BANG.dang.slice(0, 3).map(d => ({ ...DO, ...d, n: 250, nh: 6, vuot: [6, 9] }));
+
+// cây to, tán rộng vẫn ngả ra lòng đường : cạnh Hiệu sách Nhân dân (ảnh LE)
+export const BANG_TO = { ...BANG, r: .19, dang: [{ ...P, H: 13.2, the: .4, tangs: 4, duoi: .43, rx: 5, n: 2100, nh: 6, vuot: [12, 15], nghieng: .55, lech: .05, ep: .95 }] };
+// cây góc ngã tư Quang Trung, Nguyễn Du (ba góc ảnh LE) : thân thấp ngả mạnh ra ngã tư, tán dù rộng, đỉnh vồng, mép rủ
+export const BANG_GOC = { ...BANG, r: .19, dang: [{ ...P, H: 9.8, the: .37, tangs: 4, duoi: .44, tren: 1, rx: 4.7, n: 1600, nh: 6, vom: .3, vuot: [13, 16], nghieng: .68, lech: .16, ep: .95 }] };
+
+export function khungBang(L, D0, R, V, que, H0 = 8) {
+  const D = { ...G, ...D0 }, H = D.H || H0, hc = H * D.the, r0 = L.r, N = [], nut = (p, cha, goc) => N.push({ p, cha, d: cha < 0 ? 0 : N[cha].d + N[cha].p.distanceTo(p), goc }) - 1, c0 = R() * 6.3, nr = D.ngaRa || 0;
   // thân : ngả và lượn
-  const khuy = .5 + R() * .22, kg = R() * 6.3, kd = .07 + R() * .1; let cu = -1; const nx = D.nghieng + nr * .9, nz = (R() - .5) * D.nghieng; for (let i = 0; i <= 8; i++) { const t = i / 8, s = Math.sin(t * 4.2) * hc * D.cong * .3; cu = nut(V(nx * hc * t ** 1.25 + Math.cos(c0) * s + Math.cos(kg) * kd * Math.exp(-(((t - khuy) / .17) ** 2)), -.08 + t * (hc + .08), nz * hc * t + Math.sin(c0) * s + Math.sin(kg) * kd * Math.exp(-(((t - khuy) / .17) ** 2))), cu, 1); } const goc = cu, g = N[goc].p;
+  const khuy = .5 + R() * .22, kg = R() * 6.3, kd = .07 + R() * .1; let cu = -1; const nx = D.nghieng + nr * .9, nz = (R() - .5) * (D.nga ? .2 : D.nghieng); for (let i = 0; i <= 8; i++) { const t = i / 8, s = Math.sin(t * 4.2) * hc * D.cong * .3; cu = nut(V(nx * hc * (D.nga ? t * (1.3 - .3 * t * t) * .95 : t ** 1.25) + Math.cos(c0) * s + Math.cos(kg) * kd * Math.exp(-(((t - khuy) / .17) ** 2)), -.08 + t * (hc + .08), nz * hc * t + Math.sin(c0) * s + Math.sin(kg) * kd * Math.exp(-(((t - khuy) / .17) ** 2))), cu, 1); } const goc = cu, g = N[goc].p;
   // tầm với của tán : không tròn đều
   const c1 = R() * 6.3, bk = t => { const a = Math.cos(t); return D.rx * (a < 0 ? 1 + (1 - D.ep) * a : 1 + D.lech * a) * (1 + .13 * Math.sin(t + c1) * (D.chat ? .4 : 1) + .08 * Math.sin(t * 3 + c0) + .05 * Math.sin(t * 5 + c1 * 2)); };
   // chỗ các hoa thị : mỗi tầng một mặt nấm hơi vồng, mép lượn ; tầng dưới rỗng ruột
-  const y0 = H * D.duoi, y1 = H * D.tren, K = [], T = D.tangs; for (let j = 0; j < T; j++) { const u = T > 1 ? j / (T - 1) : 1; K.push({ y: y0 + (y1 - y0) * (u * .74), r: 1 - .17 * u ** 1.8, vong: .3 + .55 * u, ruot: u > .99 ? 0 : .42 - .1 * u, p: R() * 6.3 }); }
+  const y0 = H * D.duoi, y1 = H * D.tren, K = [], T = D.tangs; for (let j = 0; j < T; j++) { const u = T > 1 ? j / (T - 1) : 1; K.push({ y: y0 + (y1 - y0) * (u * .74), r: 1 - (D.vom || .17) * u ** 1.8, vong: .3 + .55 * u, ruot: u > .99 ? 0 : .42 - .1 * u, p: R() * 6.3 }); }
   const dt = K.reduce((s, k) => s + k.r ** 2 * (1 - k.ruot ** 2), 0), C = [], o = new Map(), key = (a, b, c) => a * 10007 + b * 101 + c, O = .5, them = p => { const k = key(Math.floor(p.x / O), Math.floor(p.y / O), Math.floor(p.z / O)); (o.get(k) || o.set(k, []).get(k)).push(p); };
   const gan = p => { let m = 1; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const q of o.get(key(Math.floor(p.x / O) + a, Math.floor(p.y / O) + b, Math.floor(p.z / O) + c)) || []) m = Math.min(m, q.distanceTo(p)); return m; };
   K.forEach((k, j) => { const m = Math.round(D.n * k.r ** 2 * (1 - k.ruot ** 2) / dt); for (let i = 0; i < m; i++) { let tot = null, xa = -1; for (let l = 0; l < 7; l++) {
     const t = R() * 6.283, f = Math.sqrt(k.ruot ** 2 + (1 - k.ruot ** 2) * R()), d = bk(t) * k.r * f, p = V(g.x + Math.cos(t) * d, k.y + k.vong * (1 - f * f) * H * .17 + .2 * Math.sin(t * 2 + k.p + f * 3) + .14 * Math.sin(t * 5 + k.p * 2) + (R() - .5) * .34 + (f > .9 ? -.12 * R() : 0), g.z + Math.sin(t) * d), e = gan(p); if (e > xa) { xa = e; tot = p; tot.f = f; tot.t = t; tot.j = j; } } C.push(tot); them(tot); } });
   // cành cái : vươn lên rồi ngả ngang, lượn
-  const t0 = R() * 6.3, trucY = y1 - .5; let truc = goc; for (let i = 1; i <= 5; i++) truc = nut(V(g.x + (Math.cos(c0 + 2) * .3 + nx * .6) * i / 5 + (R() - .5) * .12, g.y + (trucY - g.y) * i / 5 * .86, g.z + Math.sin(c0 + 2) * .3 * i / 5 + (R() - .5) * .12), truc);
+  const t0 = R() * 6.3, trucY = y1 - .5; let truc = goc; for (let i = 1; i <= 5; i++) truc = nut(V(g.x + (Math.cos(c0 + 2) * .3 + (D.nga ? .15 : nx * .6)) * i / 5 + (R() - .5) * .12, g.y + (trucY - g.y) * i / 5 * .86, g.z + Math.sin(c0 + 2) * .3 * i / 5 + (R() - .5) * .12), truc);
   for (let j = 0; j < T; j++) for (let i = 0, m = Math.max(3, D.nh - j); i < m; i++) { const t = t0 + j * 1.2 + (i + (R() - .5) * .6) / m * 6.283, l = bk(t) * K[j].r * (.5 + R() * .18), b = V(g.x + Math.cos(t) * l, K[j].y - .28 + K[j].vong * .5, g.z + Math.sin(t) * l); let a = goc; if (j) { let h = 1e9; for (let q = goc; q <= goc + 5; q++) { const e = Math.abs(N[q].p.y - (b.y - l * .42)); if (e < h) { h = e; a = q; } } } else a = goc - (i % 3 === 2 ? 1 : 0);
     const A = N[a].p, d = A.distanceTo(b), q = V(A.x + (b.x - A.x) * .42, A.y + (b.y - A.y) * .78, A.z + (b.z - A.z) * .42), n = Math.max(4, Math.round(d / .42)), s1 = R() * 6.3; let c = a; for (let e = 1; e <= n; e++) { const u = e / n, p = A.clone().multiplyScalar((1 - u) ** 2).addScaledVector(q, 2 * u * (1 - u)).addScaledVector(b, u * u), w = Math.sin(u * 7 + s1) * d * .022; p.add(V(-Math.sin(t) * w + (R() - .5) * .07, (R() - .5) * .08, Math.cos(t) * w + (R() - .5) * .07)); c = nut(p, c); } }
   // cành vượt : vài cành dài ló hẳn ra ngoài khối tán (LE), dài ngắn khác nhau, có chỗ hai cành gần nhau, chỗ trống ; mỗi cành mang một dải hoa thị riêng
   const nv = D.vuot[0] + Math.floor(R() * (D.vuot[1] - D.vuot[0] + 1)), tv = R() * 6.3; for (let i = 0; i < nv; i++) {
     const t = tv + i * 2.4 + (R() - .5) * 1.1, x = Math.cos(t), z = Math.sin(t); if (D.chat && x < .25) continue;
-    const ngon = i % 4 === 3, j = ngon ? T - 1 : Math.floor(R() * T), k = K[j], l = (.55 + .85 * R() ** 1.3) * (ngon ? .7 : 1), r1 = bk(t) * k.r * (ngon ? .5 : .86), doc = ngon ? .7 + R() * .4 : j === 0 ? -.1 - R() * .45 : (R() - .32) * .5, lech = (R() - .5) * .9;
+    const ngon = i % 4 === 3, j = ngon ? T - 1 : Math.floor(R() * T), k = K[j], l = (.55 + .85 * R() ** 1.3) * (ngon ? .7 : 1) * (D.H ? .8 : 1), r1 = bk(t) * k.r * (ngon ? .5 : .86), doc = ngon ? .7 + R() * .4 : j === 0 ? -.1 - R() * .45 : (R() - .32) * .5, lech = (R() - .5) * .9;
     const a = V(g.x + x * r1, k.y + (ngon ? k.vong * H * .1 : 0) + (R() - .5) * .3, g.z + z * r1), h = V(Math.cos(t + lech) * Math.cos(doc), Math.sin(doc), Math.sin(t + lech) * Math.cos(doc)), dai = l + bk(t) * k.r * .14, be = V(-h.z, 0, h.x).normalize();
     let tot = goc, m = 1e9; for (let q = goc; q < N.length; q++) { const e = N[q].p.distanceTo(a) + Math.max(0, N[q].p.y - a.y) + .15 * N[q].d; if (e < m) { m = e; tot = q; } }
     const A = N[tot].p, n0 = Math.max(1, Math.round(A.distanceTo(a) / .4)); let c = tot; for (let q = 1; q <= n0; q++) c = nut(A.clone().lerp(a, q / n0).add(V((R() - .5) * .08, -Math.sin(q / n0 * 3.14) * .08, (R() - .5) * .08)), c);
