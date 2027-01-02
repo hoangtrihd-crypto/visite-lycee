@@ -1,10 +1,11 @@
 // Phượng, bằng lăng, nhãn, xoài, hoa giấy vẽ từng lá, cùng cách với cây bàng và cây sấu. Khung : khungBang() (cay_bang.js) với mu khối tán ; lá, hoa : veLa() dưới đây.
 // Dáng chọn theo ảnh phố Hải Dương (kho ảnh khảo sát) và ảnh LE gửi 02/01/2027. Ô lá : outils/thanh_pho/cay/la_loai.py, mỗi ô hai lá (hoặc hai nhành, hai chùm hoa).
 // D.la : o tên ô, bo [[lá, phần]] , dai dài nhất (m), b nửa bề ngang / dài, cum [ít, nhiều] lá mỗi đầu cành, phi [lá ngoài, lá giữa] góc với trục cành, ru độ rủ, gap góc gập hai bên sống lá (0 : phẳng), non phần lá non ở ngọn sáng và số lá non
-// D.hoa : o, bo, ti phần đầu cành có hoa, tren chỉ từ độ cao này của tán, dai cỡ chùm, ru 1 : chùm ngả theo cành (hoa giấy), 0 : đứng thẳng
+// D.hoa : o, bo, ti phần đầu cành có hoa, tren chỉ từ độ cao này của tán, dai cỡ chùm, ru 1 : chùm ngả theo cành (hoa giấy), 0 : đứng thẳng ; xuong 1 : buông thõng xuống
 import * as THREE from 'three';
 import { khungBang } from './cay_bang.js';
-const Y = new THREE.Vector3(0, 1, 0), C = (vo, r, chung, dang) => ({ la: 'xoai_la', vo, r, cum: 1, moi: 1, n: 1, co: .5, khung: khungBang, ve: veLa, dang: dang.map(d => ({ tangs: 3, tren: 1, lech: .12, ep: .9, cong: .1, nghieng: .12, vuot: [5, 8], ...chung, ...d })) });
+const Y = new THREE.Vector3(0, 1, 0);
+export const C = (vo, r, chung, dang) => ({ la: 'xoai_la', vo, r, cum: 1, moi: 1, n: 1, co: .5, khung: khungBang, ve: veLa, dang: dang.map(d => ({ tangs: 3, tren: 1, lech: .12, ep: .9, cong: .1, nghieng: .12, vuot: [5, 8], ...chung, ...d })) });
 function veLa({ iv, ngon, D0: D, o, u8, dinh, I, Q, V }) {
   const F = D.la, H = D.hoa, tong = B => B.reduce((s, b) => s + b[1], 0), chon = (B, T) => { let t = Q() * T; for (const b of B) if ((t -= b[1]) < 0) return b[0]; return B[0][0]; }, T1 = tong(F.bo), T2 = H ? tong(H.bo) : 0;
   const o2 = (O, k) => { const [x, y, w] = u8(O[k >> 1], 1); return [x + (k & 1 ? w / 2 : 0), y, w]; };
@@ -18,7 +19,7 @@ function veLa({ iv, ngon, D0: D, o, u8, dinh, I, Q, V }) {
       const k = (.36 + .82 * sg) * (.68 + .38 * u) * (.9 + Q() * .2) * sang, gan = !iv && sg > .35; tam(p.clone().addScaledVector(tr, .06 * u - .02), h, b, l, l * F.b, F.ru * (.7 + Q() * .6), k * .78, k * 1.06, o2(o[F.o], non && u > .45 ? F.non ?? F.bo[0][0] : chon(F.bo, T1)), sac, gan ? F.gap || 0 : 0, gan); } }
   // hoa : hai tấm đứng chéo nhau, nhìn gần thêm tấm thứ ba ; ở mức xa gộp thành chùm to hơn cho còn thấy màu
   if (H) { const ys = ngon.map(e => e[0].y), y0 = Math.min(...ys), y1 = Math.max(...ys), L = ngon.filter(e => e[0].y > y0 + (y1 - y0) * (H.tren || 0) && e[2] > (H.sang ?? .3)).map(e => [Math.sin(e[3] * 997) * .5 + .5, e]).sort((a, b) => a[0] - b[0]).slice(0, Math.round(ngon.length * H.ti)).map(e => e[1]), bh = [1, 1, 2, 4][iv], th = [1, 1.1, 1.5, 2.1][iv];
-    for (let i = 0; i < L.length; i += bh) { const [p, tr, sg, sac] = L[i], h = (H.ru ? tr.clone().add(V((Q() - .5) * .7, -.1 + Q() * .4, (Q() - .5) * .7)) : V((Q() - .5) * .5, 1, (Q() - .5) * .5).addScaledVector(tr, .5)).normalize(), l = H.dai * th * (.75 + Q() * .4), a0 = Q() * 3.14, X = h.clone().cross(Math.abs(h.y) < .9 ? Y : V(1, 0, 0)).normalize(), Z = X.clone().cross(h), k = (.72 + .36 * sg) * (H.k || 1), ô = o2(o[H.o], chon(H.bo, T2));
+    for (let i = 0; i < L.length; i += bh) { const [p, tr, sg, sac] = L[i], h = (H.xuong ? V((Q() - .5) * .3, -1, (Q() - .5) * .3) : H.ru ? tr.clone().add(V((Q() - .5) * .7, -.1 + Q() * .4, (Q() - .5) * .7)) : V((Q() - .5) * .5, 1, (Q() - .5) * .5).addScaledVector(tr, .5)).normalize(), l = H.dai * th * (.75 + Q() * .4), a0 = Q() * 3.14, X = h.clone().cross(Math.abs(h.y) < .9 ? Y : V(1, 0, 0)).normalize(), Z = X.clone().cross(h), k = (.72 + .36 * sg) * (H.k || 1), ô = o2(o[H.o], chon(H.bo, T2));
       for (let j = 0, m = iv ? 2 : 3; j < m; j++) { const a = a0 + j * 3.14159 / m; tam(p.clone().addScaledVector(h, H.len ?? .04), h, X.clone().multiplyScalar(Math.cos(a)).addScaledVector(Z, Math.sin(a)), l, l * (H.b || .25), H.ru ? .5 : 0, k, k * 1.06, ô, .5, 0, H.ru && !iv); } } }
 }
 

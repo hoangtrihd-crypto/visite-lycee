@@ -58,10 +58,22 @@ DANG=dict(thang=lambda D:[i for i,d in enumerate(D) if d.get('cong',.1)<=.1],con
 # số dáng của từng loài, chép từ cay_ve.js
 import subprocess
 js=open(H_+'/../../../v37/cay_ve.js',encoding='utf-8').read(); a=js.index('const LOAI = {'); b=js.index('export const LOAI_CAY')
-def mo_dun(m):   # cây bàng, cây sấu khai báo ở tệp riêng : nạp phần khai báo, bỏ three
-  t,ten=open(H_+'/../../../v37/'+m[1],encoding='utf-8').read(),m[0]; t=re.sub(r'(?m)^import .*$','',t).replace('export default ','').replace('export ',''); return f"const {{{ten}}}=(()=>{{{t}\nreturn {{{ten}}}}})();\n"
-DAU="const THREE=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:THREE,construct:()=>THREE,apply:()=>THREE});\n"+''.join(mo_dun(m) for m in re.findall(r"(?m)^import \{ ([^}]*?) \} from './(cay_\w+\.js)'",js))
-LO=json.loads(subprocess.run(['node','-e',DAU+js[a:b]+';console.log(JSON.stringify(LOAI))'],capture_output=True,text=True,check=True).stdout)
+# nạp cay_ve.js và các tệp cây nó gọi tới (bàng, sấu, cụm, thêm...) như mô-đun thật : chép sang .mjs, thay three bằng vật giả
+import tempfile
+with tempfile.TemporaryDirectory() as tam:
+  open(tam+'/three.mjs','w').write("const THREE=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:THREE,construct:()=>THREE,apply:()=>THREE});\nexport default THREE;\n")
+  da_=set()
+  def nhap(t):   # import của một tệp : three -> giả, ./x.js -> ./x.mjs ; trả các dòng import
+    r=[]
+    for cai,tep in re.findall(r"(?:^|(?<=; ))import (.+?) from '([^']+)';",t,re.M):
+      if tep=='three': r.append("import THREE from './three.mjs';")
+      elif re.match(r'\./cay_\w+\.js$',tep): chep(tep[2:]); r.append(f"import {cai} from '{tep[:-3]}.mjs';")
+    return '\n'.join(r)+'\n'
+  def chep(m):
+    if m in da_: return
+    da_.add(m); t=open(H_+'/../../../v37/'+m,encoding='utf-8').read(); dau=nhap(t); open(f'{tam}/{m[:-3]}.mjs','w',encoding='utf-8').write(dau+re.sub(r"(?m)^import .*$",'',t))
+  open(tam+'/chay.mjs','w',encoding='utf-8').write(nhap(js[:a])+js[a:b]+';console.log(JSON.stringify(LOAI))')
+  LO=json.loads(subprocess.run(['node',tam+'/chay.mjs'],capture_output=True,text=True,check=True).stdout)
 R=[]; ra=[]; xy=[]; doiCot=doiNha=0
 for i,t in enumerate(that):
   x,y,m,cao,tan,day=t; r=rnd(x,y,'cay'); gc=''; pho=''; ch='đoán'; nghieng=None; dang=None; g=None; hoa=''; ma=''

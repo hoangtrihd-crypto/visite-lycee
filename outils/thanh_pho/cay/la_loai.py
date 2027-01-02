@@ -82,8 +82,19 @@ def hoa_giay(m,m2,day=46):
         for j in range(3): phien(d,p,a0+j*2.09+rg.normal(0,.15),W*.125*rg.uniform(.85,1.1),W*.058,pha(m,m2,q)*rg.uniform(.85,1.1),nhon=.6,gan=3,day=4,song=tuple(pha(m,(255,240,240),.3)))
         d.ellipse([p[0]-7,p[1]-7,p[0]+7,p[1]+7],fill=(250,244,206,255))
     return xong(im)
+# muồng hoàng yến : chùm hoa vàng buông thõng (gốc ở cạnh dưới ô, lúc vẽ cây thì lật xuống), hoa năm cánh thưa dần về ngọn, cuối chùm là nụ
+def hoa_muong(n=46):
+    im,d=moi(); f,h=truc(rg.choice([-1,1])*.05); d.line([f(t) for t in np.linspace(0,.97,24)],fill=(140,160,60,255),width=9)
+    for t in sorted(rg.uniform(.08,.97,n)):
+        b=rg.choice([-1,1]); x0,y0=f(t); R=W*.34*(1-.75*t)*rg.uniform(.3,1); p=(x0+b*R,y0+rg.normal(0,20)); d.line([(x0,y0),p],fill=(150,165,70,255),width=5)
+        if t>.82: r=W*.032; d.ellipse([p[0]-r,p[1]-r,p[0]+r,p[1]+r],fill=tr(A((176,186,60))*rg.uniform(.9,1.1))); continue
+        a0=rg.uniform(0,6.3); l=W*.145*(1-.35*t)
+        for j in range(5): phien(d,p,a0+j*1.257,l,l*.36,pha((236,184,20),(252,220,70),rg.uniform(0,1))*rg.uniform(.9,1.06),nhon=.9,gan=2,day=4,song=(250,220,90))
+        for j in range(4): a=rg.uniform(0,6.3); d.line([p,(p[0]+l*.5*np.cos(a),p[1]+l*.5*np.sin(a))],fill=(196,130,24,255),width=4)
+    return xong(im)
 loang=lambda im:(lambda a:(lambda i:Image.fromarray(np.dstack([a[...,:3][i[0],i[1]],a[...,3]])))(distance_transform_edt(a[...,3]<60,return_distances=False,return_indices=True)))(np.asarray(im).copy())
-BO={'phuong_la':((18,19),[la_phuong((66,136,50),(104,172,62)),la_phuong((92,164,56),(138,196,74)),la_phuong((54,114,48),(84,150,56)),la_phuong((132,160,58),(178,172,70))]),
+BO={'muong_bong':((23,),[hoa_muong(),hoa_muong(36)]),
+ 'phuong_la':((18,19),[la_phuong((66,136,50),(104,172,62)),la_phuong((92,164,56),(138,196,74)),la_phuong((54,114,48),(84,150,56)),la_phuong((132,160,58),(178,172,70))]),
  'phuong_bong':((14,15),[hoa_phuong(),hoa_phuong(13),hoa_phuong(9),hoa_phuong(12)]),
  'bang_lang_la':((10,11),[nhanh((48,98,42),(76,130,52),9,.42,.115),nhanh((70,126,50),(112,160,62),8,.43,.12),nhanh((52,104,44),(96,142,54),9,.4,.115,62),nhanh((98,120,44),(186,112,48),8,.42,.118,q0=.5)]),
  'bang_lang_bong':((12,13),[hoa_bang_lang((150,66,176),(190,120,208)),hoa_bang_lang((168,84,186),(212,160,220)),hoa_bang_lang((136,58,168),(176,104,200)),hoa_bang_lang((178,108,190),(222,184,226))]),

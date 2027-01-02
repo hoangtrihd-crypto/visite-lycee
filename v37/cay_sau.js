@@ -20,6 +20,13 @@ export const SAU_NGA = C([{ ...P, H: 7.6, the: .28, duoi: .36, tren: 1, rx: 3.7,
 export const SAU_LECH = C([{ ...P, H: 10, the: .36, duoi: .44, tren: 1, rx: 3.1, n: 880, nh: 3, mu: 17, ro: .4, nghieng: .3, nga: 1, lech: .32, ep: .72, cong: .14, vuot: [10, 14], dai: .4 }], .15);
 // cây cổ thụ hai bên đường : thân to ngả, chẻ thấp, cành vươn dài đan nhau thành vòm trên lòng đường
 export const SAU_VOM = C([{ ...P, co: 1, H: 13.5, the: .26, duoi: .46, tren: 1, rx: 5, n: 1300, nh: 3, mu: 17, ro: .34, cong: .1, nghieng: .2, nga: 1, lech: .28, ep: .8, vuot: [12, 16] }, { ...P, co: 1, H: 14, the: .32, duoi: .5, tren: 1, rx: 4.8, n: 1250, nh: 4, mu: 16, ro: .35, cong: .14, nghieng: .3, nga: 1, lech: .3, ep: .75, vuot: [12, 16] }], .23);
+// ba dáng lấy từ ảnh khảo sát phố (02/01/2027)
+// tán tròn như cây kẹo trên thân mảnh (Cựu Khê, Hồng Quang, Bạch Đằng)
+export const SAU_TRON = C([{ ...P, H: 6.9, the: .46, duoi: .48, tren: 1, rx: 2.1, n: 420, nh: 4, mu: 11, ro: .46, hinh: 'cau', cong: .04, nghieng: .04, vuot: [4, 7], dai: .36 }, { ...P, H: 6.4, the: .44, duoi: .5, tren: 1, rx: 2.4, n: 380, mu: 10, hinh: undefined, det: .6, cong: .1, nghieng: .1, vuot: [5, 8], dai: .36 }, { ...P, H: 7.4, the: .42, duoi: .45, rx: 2.1, n: 430, mu: 12, ro: .44, hinh: 'trung', nghieng: .14, nga: 1, lech: .16, vuot: [5, 8], dai: .36, sang: 1 }], .09);
+// tán tròn dày, chẻ thấp nhiều thân, mép tán rủ gần đầu người (ven hồ, vỉa hè Canh Nông, Thanh Niên)
+export const SAU_DAY = C([{ ...P, H: 7.6, the: .22, duoi: .32, tren: 1, rx: 3.2, n: 820, nh: 5, mu: 18, ro: .42, hinh: 'cau', cong: .1, vuot: [5, 8], dai: .38 }, { ...P, H: 8, the: .28, duoi: .36, tren: 1, rx: 3, n: 760, nh: 4, mu: 16, ro: .42, hinh: 'trung', cong: .08, vuot: [5, 9], dai: .38 }, { ...P, H: 7.2, the: .2, duoi: .34, tren: 1, rx: 3.5, n: 780, nh: 5, mu: 17, ro: .38, co: 1, cong: .12, vuot: [6, 9], dai: .38, sang: 1 }], .14);
+// cây lớn tán trứng cao, nhánh chĩa lên, lá từng cụm rời (Trần Hưng Đạo phía đông)
+export const SAU_TRUNG = C([{ ...P, H: 11.4, the: .34, duoi: .42, tren: 1, rx: 3.1, n: 780, nh: 4, mu: 17, ro: .36, hinh: 'trung', cong: .06, vuot: [9, 13], dai: .42 }, { ...P, H: 11, the: .3, duoi: .46, tren: 1, rx: 3.4, n: 740, nh: 3, mu: 15, ro: .36, cong: .1, co: 1, nghieng: .16, vuot: [10, 14], dai: .42 }, { ...P, H: 12, the: .4, duoi: .44, tren: 1, rx: 2.8, n: 740, mu: 16, ro: .38, hinh: 'trung', nghieng: .22, nga: 1, lech: .2, vuot: [9, 12], dai: .42 }], .17);
 // cây giống mới trồng : một đọt, vài lá to
 export const SAU_GIONG = C([{ ...P, H: 2, the: .22, duoi: .3, tren: 1, rx: .5, n: 11, nh: 2, mu: 4, ro: .6, cong: 0, sang: 1, vuot: [0, 0], dai: .58, cum: [6, 8] }], .018);
 
