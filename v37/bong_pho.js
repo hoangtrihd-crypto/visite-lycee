@@ -10,6 +10,7 @@ const RONG = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); RONG.compareFu
 let fx0 = {}; try { fx0 = JSON.parse(localStorage.getItem('lycee-fx') || '{}'); } catch {}
 export const FX_PHO = new THREE.Vector3(fx0.direct ?? 1, fx0.indirect ?? 1, fx0.bright ?? 1); globalThis.__fxPho = FX_PHO;
 const U = { uFx: { value: FX_PHO }, uBong: { value: RONG }, uBongM: { value: new THREE.Matrix4() }, uBongS: { value: new THREE.Vector3(0, 1, 0) }, uBongK: { value: 0 }, uBongP: { value: new THREE.Vector2(1e-4, 1e-3) } };
+globalThis.__bongU = U;   // xe.js : bóng xe không đổ vào chỗ đã râm
 export function ganBong(m) {   // vật liệu của thành phố : chỗ khuất nắng mất phần nắng trực tiếp, phần còn lại ngả xanh trời (cùng hai số nen, nang của thanh_pho.js)
   const cu = m.onBeforeCompile, k = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => { cu?.call(m, sh, r); Object.assign(sh.uniforms, U);

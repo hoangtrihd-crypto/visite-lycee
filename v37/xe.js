@@ -87,12 +87,14 @@ const NAC = 72, CO = 128, KHO = new Map();
 const matBong = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: false, toneMapped: false });
 const canhBong = new THREE.Scene(); canhBong.overrideMaterial = matBong;
 const mayBong = new THREE.OrthographicCamera(-1, 1, 1, -1, -20, 20); mayBong.matrixAutoUpdate = false;
+const lopTam = () => { const m = LOP_TAM.clone(), U = globalThis.__bongU; if (U) for (const k of ['uBong', 'uBongM', 'uBongK', 'uBongP']) m.uniforms[k] = U[k]; return m; };   // dùng chung tấm bóng nhà, cây của bong_pho.js
 const LOP_TAM = new THREE.ShaderMaterial({
-  uniforms: { tB: { value: null }, uMo: { value: 1 }, uHe: { value: new THREE.Vector4(0, 0, 0, -1) } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
-  vertexShader: 'varying vec2 vU, vW; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform sampler2D tB; uniform float uMo; uniform vec4 uHe; varying vec2 vU, vW;
+  uniforms: { tB: { value: null }, uMo: { value: 1 }, uHe: { value: new THREE.Vector4(0, 0, 0, -1) }, uBong: { value: (() => { const t = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); t.compareFunction = THREE.LessEqualCompare; t.needsUpdate = true; return t; })() }, uBongM: { value: new THREE.Matrix4() }, uBongK: { value: 0 }, uBongP: { value: new THREE.Vector2(1e-4, 1e-3) } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+  vertexShader: 'uniform mat4 uBongM; varying vec2 vU, vW; varying vec3 vBg; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; vBg = (uBongM * w).xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform sampler2D tB; uniform float uMo; uniform vec4 uHe; uniform highp sampler2DShadow uBong; uniform float uBongK; uniform vec2 uBongP; varying vec2 vU, vW; varying vec3 vBg;
     void main() { if (uHe.w > 0.0 && abs(dot(vW, uHe.xy) - uHe.z) < uHe.w) discard;   // tấm trên vỉa hè : chỉ vẽ ngoài lòng đường
-      float a = 0.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += texture2D(tB, vU + vec2(i, j) / ${CO}.0).r; gl_FragColor = vec4(.01, .012, .02, a / 9.0 * uMo); }`,
+      float a = 0.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += texture2D(tB, vU + vec2(i, j) / ${CO}.0).r; float n = 1.0; if (uBongK > 0.0 && all(greaterThan(vBg, vec3(0.0))) && all(lessThan(vBg, vec3(1.0)))) n = mix(1.0, texture(uBong, vec3(vBg.xy, vBg.z - uBongP.x * 3.0)), uBongK);   // chỗ nhà, cây đã che nắng thì xe không đổ bóng nữa (anh LE 2/1/2027)
+      gl_FragColor = vec4(.01, .012, .02, a / 9.0 * uMo * n); }`,
 });
 function bongNang(L, nac) {   // → { tex, w, d, cx, cz } : ảnh bóng trên mặt đất (mét) quanh gốc xe, xe quay góc nac × 5°
   const k = L.f + nac; let b = KHO.get(k); if (b) return b;
@@ -113,7 +115,8 @@ const NANG = await (async () => {
   const im = new Image(); im.src = '../v29/cua/nang_duong.png'; await im.decode();
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data, o = (i, j) => d[(Math.min(c.height - 1, Math.max(0, j)) * c.width + Math.min(c.width - 1, Math.max(0, i))) * 4] / 255;
-  return (x, y) => { if (x < -2900) [x, y] = DOI.ve(x, y); const u = (x + 14200) / 32, v = (y + 4900) / 32, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (o(i, j) * (1 - a) + o(i + 1, j) * a) * (1 - b) + (o(i, j + 1) * (1 - a) + o(i + 1, j + 1) * a) * b; };
+  return (x, y) => { if (x < -2900) [x, y] = DOI.ve(x, y); const u = (x + 14200) / 32, v = (y + 4900) / 32; if (u < 0 || v < 0 || u > c.width - 1 || v > c.height - 1) return 1;   // ngoài bản đồ trường : để tấm bóng nhà, cây quyết định
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (o(i, j) * (1 - a) + o(i + 1, j) * a) * (1 - b) + (o(i, j + 1) * (1 - a) + o(i + 1, j + 1) * a) * b; };
 })().catch(() => () => 1);
 function datBongNang(x, dt) {
   const t = x.bongNang, h = matTroi; let muon = 0;
@@ -154,8 +157,8 @@ function taoXe(L) {
   const [w, l] = KICH[L.kieu];
   const b = new THREE.Mesh(bongGeo, bongMat); b.scale.set(w * 1.3 * M, 1, l * 1.1 * M); b.position.y = 0.6; b.renderOrder = 1;
   g.add(b); g.visible = false; groupe.add(g);
-  const bn = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bn.renderOrder = 1; bn.visible = false; groupe.add(bn);
-  const bh = new THREE.Mesh(bongGeo, LOP_TAM.clone()); bh.renderOrder = 1; bn.add(bh);
+  const bn = new THREE.Mesh(bongGeo, lopTam()); bn.renderOrder = 1; bn.visible = false; groupe.add(bn);
+  const bh = new THREE.Mesh(bongGeo, lopTam()); bh.renderOrder = 1; bn.add(bh);
   const x = { id: idSeq++, L, g, o, banh, zSau, zS: zSau, zT: zTruoc, lai: 0, than: 0, kThan: 0, tru: null, kieu: L.kieu, oto: L.kieu === 'oto', rong: w, dai: l, ke: Math.random(),
     vmax: (L.v[0] + Math.random() * (L.v[1] - L.v[0])) * M, v: 0, a: 0, w: 0, tCoi: 0, tChu: 0, pos: v2(0, 0), yaw: 0, nghieng: 0, cho: 0, song: false, bongNang: bn, nang: 0 };
   if (L.dap) { x.mix = new THREE.AnimationMixer(o); x.dap = x.mix.clipAction(L.dap); x.dap.play(); }
