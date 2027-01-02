@@ -712,3 +712,11 @@ Hệ trục (d, o, z) của mô-đun này là hệ THUẬN : mặt nhìn từ ng
 
 ## Đỉnh nhà theo đúng hình (1/1/2027)
 `khoi_noi/dinh_that.py` (gọi trong chatgpt.py) đọc viền trong suốt phía trên của từng ảnh mặt tiền : dời chân đỉnh khi ảnh khuyết vào tầng trên cùng, hạ tường chắn mái xuống dưới mép ảnh, ghi `mai.anh.bo` (đường viền) để `veBo` trong nha.js dựng khối tam giác, vòm, giật cấp thay tấm tường chữ nhật ; tầng trên hẹp hơn tầng dưới thì gộp vào đỉnh, khối sâu `sau` mét. `khoi_noi/tho.txt` : trán mái thò ra (mã, nhô ra m, phần dưới chân đỉnh m), chỉ ghi nhà đã xem ảnh, ưu tiên phố rộng. Cũng ở đó : tường hông không lấy màu biển hiệu nữa.
+
+## Cây sấu từng lá kép (02/01/2027)
+
+Cùng cách với cây bàng. `v37/cay_sau.js` : `SAU` (6 dáng phố, tán 6–8 m, cao 9,5–10 m), `SAU_NON` (2 dáng, thưa), `SAU_CO` (2 dáng, tán rộng gần 10 m). Mẫu cũ còn nguyên, tên `sau_cu`.
+- Khung : `khungBang()` với `mu` = số khối tròn của tán (thay cho tầng), `ro` = cỡ khối. Cành chẻ chữ V từ đầu thân, gốc cành loe ra cho liền thân. `vuot` : cành đâm ra khỏi khối.
+- Lá : `veSau()`, mỗi đầu cành 6 đến 9 lá kép dài 30–46 cm ; lá gần 4 tam giác (cong rủ), lá khuất và lá xa 2 tam giác.
+- Ảnh lá : `cay/la_sau.py` vẽ ô 0, 1, 2 của `cay_la2.webp`, hai lá mỗi ô ; `la_cay.py` tự gọi ở cuối.
+- `trong()` chọn : cao ≥ 11,5 m và tán ≥ 9 m là `sau_co` ; cao < 5,5 m hoặc một phần mười số cây là `sau_non`.
