@@ -414,7 +414,7 @@ Lòng đường rộng gần 11 m, dải phân cách trồng cây (nan_pho.py, H
 LE : « xem lá mọc như thế nào so với cành rồi làm từng cụm lá một ».
 - `v37/cay_bang.js` : `khungBang()` đặt chỗ các hoa thị trên từng tầng tán rồi nối về thân (đường ngắn nhất, có phạt đường dài), đầu cành ngóc lên ; vài « cành vượt » (`vuot`) dài hơn, ló hẳn ra khỏi khối tán ; `veCum()` vẽ từng lá (2 tam giác, lá ngoài tán 4, gập theo gân giữa). `cay_ve.js` gọi khi loài có `cum: 1`.
 - Hai loài : `bang` (xanh, dày) và `bang_do` (mùa lá đỏ, thưa). Trong phố, ba phần mười số `bang` tự thành `bang_do` ; muốn giữ xanh thì thêm `{ xanh: 1 }` ở ô thứ 8 của cây.
-- Tam giác mỗi mức : xanh khoảng 25 000 / 6 200 / 2 000 / 370, đỏ khoảng 9 000 / 3 000 / 700 / 320.
+- Tam giác mỗi mức : xanh khoảng 23 000 / 5 800 / 1 700 / 340, đỏ khoảng 7 800 / 3 000 / 800 / 380. So với ảnh nhìn từ dưới lên của LE : lá nhỏ, dày, cành mảnh, thân có khuỷu và mấu cành cưa (`khuy`, `kg`, `kd`).
 - Lá : `outils/thanh_pho/cay/la_bang.py` chỉ vẽ đè năm ô của `cay_la2.webp` (7, 8, 9, 51, 52) ; `la_cay.py` tự gọi nó ở cuối.
 - GLB riêng vài loài : `xuat_glb.py <json> <thư mục> bang,bang_do`.
 
