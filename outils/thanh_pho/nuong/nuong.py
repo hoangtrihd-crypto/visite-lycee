@@ -165,10 +165,10 @@ def viecO(k):
     for n in range(e['n']): ghi(f't_{t}_{n}.webp',AT[n],78)
     t1=time.time();ghi(f'd_{t}.webp',dat(k),80);TK['dat']=time.time()-t1;TK['m2_dat']=(CE/39.37)**2;print('THONGKE',t,json.dumps({a:round(b,1) for a,b in TK.items()}),flush=True);json.dump(e['muc'],open(RA+f'o_{t}.json','w'),separators=(',',':'));return k,c[-1] if len(c) else 0,t1-t0,time.time()-t1
 if __name__=='__main__':
-    t=time.time();dung();print('mặt trời',SUN,'tam giác',len(P)/1e6,'dựng',round(time.time()-t),'s',flush=True);import multiprocessing as mp_;C=get_context('fork' if 'fork' in mp_.get_all_start_methods() else 'spawn');NP=int(os.environ.get('NP',4));DS=[k for k in range(len(OI)) if trong(k)]
+    t=time.time();dung();print('mặt trời',SUN,'tam giác',len(P)/1e6,'dựng',round(time.time()-t),'s',flush=True);import multiprocessing as mp_;C=get_context('fork' if 'fork' in mp_.get_all_start_methods() else 'spawn');NPR=int(os.environ.get('NP',4));DS=[k for k in range(len(OI)) if trong(k)]
     if VIEC=='co':
         R={};dem=np.zeros(4,int)
-        with C.Pool(NP,initializer=khoi) as p:
+        with C.Pool(NPR,initializer=khoi) as p:
             for k,F in p.imap_unordered(viecCo,[k for k in DS if J[OI[k]]['q1']]):
                 dem+=np.bincount(F,minlength=4);e=J[OI[k]];r=R[OI[k]]={}
                 for m,(a,c) in e['muc'].items():
@@ -178,7 +178,7 @@ if __name__=='__main__':
     if VIEC=='luoi':
         for K in [int(v) for v in os.environ.get('KL','12,24').split(',')]:
             X=(LU0() if os.environ.get('LU0') else np.full((len(OI),VN,VT,VN,4),.3,np.float32)) if LU is None else LU.copy()
-            with C.Pool(NP,initializer=khoi) as p:
+            with C.Pool(NPR,initializer=khoi) as p:
                 for s,(k,T) in enumerate(p.imap_unordered(viecLuoi,[(k,K) for k in DS])):
                     X[k]=T
                     if s%50==0: print(K,s,len(DS),round(time.time()-t),flush=True)
@@ -195,7 +195,7 @@ if __name__=='__main__':
     else:
         LU=tai_luoi(os.environ.get('LUOI',DU+'luoi.npy'));DS=[k for k in DS if OI[k] in CO_DAT];DS.sort(key=lambda k:-J[OI[k]]['q1']+J[OI[k]]['q0']);tx=0
         if '--tiep' in sys.argv: DS=[k for k in DS if not os.path.exists(RA+f'o_{OI[k]}.json')]
-        with C.Pool(NP,initializer=khoi) as p:
+        with C.Pool(NPR,initializer=khoi) as p:
             for s,(k,c,a,b) in enumerate(p.imap_unordered(viecO,DS)):
                 tx+=c
                 if s%25==0 or KH: print(s,len(DS),OI[k],round(c/1e6,2),round(a),round(b),'tổng',round(tx/1e6),round(time.time()-t),flush=True)

@@ -17,7 +17,9 @@ def mattroi(h):
 SUN=mattroi(GIO)
 M=json.load(open(DU+'meta.json'));J=json.load(open(DU+'o.json'))
 g=lambda t,d,s:np.concatenate([np.fromfile(DU+f'{t}{k:03d}.{"i32" if d==np.int32 else "f32"}',d) for k in range(M['phan'])]).reshape(s)
-P=g('p',np.float32,(-1,3,3));AL=g('al',np.float32,(-1,3));LOAI=g('tx',np.int32,(-1,2))[:,1].astype(np.int8)
+if os.path.exists(DU+'p.f32'):   # gói gọn cho máy anh LE (goi_tp.py) : một tệp mỗi thứ, AL nửa độ chính xác, chỉ giữ loại mặt
+    P=np.fromfile(DU+'p.f32',np.float32).reshape(-1,3,3);AL=np.fromfile(DU+'al.f16',np.float16).reshape(-1,3).astype(np.float32);LOAI=np.fromfile(DU+'loai.u8',np.int8)
+else: P=g('p',np.float32,(-1,3,3));AL=g('al',np.float32,(-1,3));LOAI=g('tx',np.int32,(-1,2))[:,1].astype(np.int8)
 IJ=np.array([[int(v) for v in k.split('_')] for k in O]);x0,x1=IJ[:,0].min()*CE-8000,(IJ[:,0].max()+1)*CE+8000;z0,z1=IJ[:,1].min()*CE-8000,(IJ[:,1].max()+1)*CE+8000
 a=P[:,0];k=(a[:,0]>x0)&(a[:,0]<x1)&(a[:,2]>z0)&(a[:,2]<z1);P=P[k].copy();AL=AL[k];LOAI=LOAI[k]   # che nắng trong vòng 200 m quanh các ô
 n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
@@ -114,7 +116,7 @@ def doc_anh():
 def nuong_het(tt,gt,so):   # một lượt nướng cho mọi mặt : tt = ánh sáng thẳng, gt = ánh sáng dội (trời + nảy)
     b.use_pass_direct=tt;b.use_pass_indirect=gt;c.samples=so
     for luot in (0,1,2):   # 0 mặt trước, 1 mặt sau, 2 mặt đất (lấp chỗ trống dưới nhà bằng margin)
-        ob=[o for o,m in NUONG if m==luot]
+        ob=[o for o,m in NUONG if m==luot and len(o.data.polygons)]   # ô không có mặt đất, không có mặt sau : bỏ qua
         for o,m in NUONG: o.hide_render=(m!=luot)
         if not ob: continue
         bpy.ops.object.select_all(action='DESELECT')
