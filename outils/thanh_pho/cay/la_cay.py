@@ -257,3 +257,6 @@ print(dem,O_)
 A=np.asarray(TO).copy(); a=A[...,3]>30; ds=cKDTree(np.argwhere(a)); q=np.argwhere(~a); _,j=ds.query(q,workers=-1); p=np.argwhere(a)[j]; A[q[:,0],q[:,1],:3]=A[p[:,0],p[:,1],:3]
 Image.fromarray(A).save(O+'/cay_la2.webp',quality=80,exact=True); json.dump(O_,open(O+'/cay_la2.json','w'),separators=(',',':'))
 b=Image.new('RGBA',TO.size,(205,205,215,255)); b.alpha_composite(TO); b.convert('RGB').save('/tmp/atlas2.jpg',quality=88)
+import subprocess,os; subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/la_bang.py',O],check=True)   # lá bàng vẽ riêng (cay_bang.js)
+
+subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/la_sau.py',O],check=True)   # lá sấu (cay_sau.js)
