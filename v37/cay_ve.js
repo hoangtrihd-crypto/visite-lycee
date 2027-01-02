@@ -249,7 +249,8 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   // lưới gộp
   let nv = 0, ni = 0; for (const g of luoi) { nv += g.P.length / 3; ni += g.I.length; }
   const MAX = Math.min(ds.length, MOBILE ? 2200 : 4200), B = new THREE.BatchedMesh(MAX, nv, ni, vat); B.name = 'cay_pho'; B.sortObjects = true; B.frustumCulled = false;
-  const GID = luoi.map(({ P, U, C, I }) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(C), 3, true)); g.setIndex(I); return B.addGeometry(g); }); luoi.length = 0;
+  let uN = 0, uX = 1;
+  const GID = luoi.map(({ P, U, C, I }) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(Uint16Array.from(U, u => { if (u < 0) { uN = Math.min(uN, u); return 0; } if (u > 1) { uX = Math.max(uX, u); return 65535; } return Math.round(u * 65535); }), 2, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(C), 3, true)); g.setIndex(I); return B.addGeometry(g); }); luoi.length = 0; if (uN < -.001 || uX > 1.001) console.warn('cây phố : uv ngoài tờ', uN, uX);   // uv gói 16 bit cho nhẹ bộ nhớ
   const mau = new THREE.Color(); for (let i = 0; i < MAX; i++) { B.addInstance(GID[0]); B.setColorAt(i, mau.setRGB(1, 1, 1)); B.setVisibleAt(i, false); }
   // ô lưới để tìm cây gần
   const O = 3000, o = new Map(); for (const e of ds) { const k = Math.floor(e.x / O) + ',' + Math.floor(e.y / O); (o.get(k) || o.set(k, []).get(k)).push(e); }
