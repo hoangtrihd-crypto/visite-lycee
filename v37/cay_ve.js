@@ -4,8 +4,8 @@
 // Trong hình mẫu : trục x dương là phía LÒNG ĐƯỜNG (tán dài hơn), x âm là phía mặt nhà (tán bị ép mỏng). Đơn vị : mét ; cây mẫu cao cỡ 8 m rồi co theo số đo.
 import * as THREE from 'three';
 import { BANG, BANG_DO, BANG_RONG, BANG_DO_RONG, BANG_TO, BANG_GOC, BANG_CO, BANG_TANG, BANG_XOE, khungBang, veCum } from './cay_bang.js';   // cây bàng : từng cụm lá một
-import { SAU, SAU_NON, SAU_CO, SAU_SAN, SAU_VOM, SAU_GIONG, SAU_NGA, SAU_LECH } from './cay_sau.js';   // cây sấu : từng lá kép
-import * as CUM from './cay_cum.js';   // phượng, bằng lăng, nhãn, xoài, hoa giấy
+import { SAU, SAU_NON, SAU_CO, SAU_SAN, SAU_VOM, SAU_GIONG, SAU_TRON, SAU_DAY, SAU_TRUNG, SAU_NGA, SAU_LECH } from './cay_sau.js';   // cây sấu : từng lá kép
+import * as CUM from './cay_cum.js'; import * as THEM from './cay_them.js'; import { SOAT } from './cay_soat.js';   // phượng, bằng lăng, nhãn, xoài, hoa giấy
 const M = 39.37, T8 = 8;
 const hatR = h => { h = Math.abs(Math.round(h * 7919)) % 2147483600 + 1; const R = () => (h = h * 16807 % 2147483647) / 2147483647; R(); R(); R(); return R; };
 
@@ -59,8 +59,11 @@ LOAI.muong_hoa = { ...LOAI.muong, dang: LOAI.muong.dang.map(d => ({ ...d, it: 1.
 LOAI.bang_lang_hoa = { ...LOAI.bang_lang, hoa: 'bang_lang_hoa', cohoa: .8, it: 3 };
 for (const k of ['sau_cu', 'nhan', 'long_nao', 'bang_lang', 'hoa_sua']) LOAI[k].dang.push({ the: .4, nh: 4, nga: 34, dai: .26, tia: 1, cong: .14 });   // cây vừa tỉa : cành cụt, chùm lá ngắn quanh đầu cành
 for (const k of ['phuong', 'phuong_hoa', 'bang_lang', 'bang_lang_hoa', 'nhan', 'xoai']) LOAI[k + '_cu'] = LOAI[k]; for (const k in CUM) LOAI[k.toLowerCase()] = CUM[k];   // mẫu cũ giữ lại, tên _cu
+for (const K in THEM) if (K !== 'SAC_THEM') { const k = K.toLowerCase(); if (LOAI[k]) LOAI[k + '_cu'] = LOAI[k]; LOAI[k] = THEM[K]; } LOAI.sau_tron = SAU_TRON; LOAI.sau_day = SAU_DAY; LOAI.sau_trung = SAU_TRUNG;
+LOAI.cha_la = { ...LOAI.cau_vua, vo: 0, r: .24, dang: [{ tau: 24, cao: .46 }, { tau: 20, cao: .54 }] };
 // độ sáng, sắc lá riêng (nhân vào màu cả cây)
 export const SAC = { cau_vua: [1.25, 1.3, 1.15], sau: [1.12, 1.14, 1], long_nao: [1.12, 1.16, .92], hoa_sua: [1.2, 1.2, .9], sao_den: [1.2, 1.22, 1.05], hoang_nam: [2.1, 2.3, 1.5], loc_vung: [1.35, 1.35, .95], bang_lang: [1.1, 1.12, 1], bang: [1.08, 1.2, .9], bang_do: [1.15, 1.14, 1.05] }; SAC.bang_rong = SAC.bang_to = SAC.bang_goc = SAC.bang_co = SAC.bang_tang = SAC.bang_xoe = SAC.bang; SAC.bang_do_rong = SAC.bang_do; SAC.bang_lang_cu = SAC.bang_lang; delete SAC.bang_lang; SAC.sau_cu = SAC.sau_san = SAC.sau_vom = SAC.sau_giong = SAC.sau_nga = SAC.sau_lech = SAC.sau_non = SAC.sau_co = SAC.sau;
+SAC.cha_la = [1.2, 1.25, 1.1]; SAC.sau_tron = SAC.sau_day = SAC.sau_trung = SAC.sau; for (const k in THEM.SAC_THEM) { if (SAC[k]) SAC[k + '_cu'] = SAC[k]; SAC[k] = THEM.SAC_THEM[k]; }   // cây vẽ từng lá : sắc riêng
 export const LOAI_CAY = LOAI;
 
 // ---- khung cành và chùm lá của tán mới : que (ống), chum [tâm, bán kính, hướng ra ngoài]
@@ -201,12 +204,13 @@ function ganGio(m) {
 }
 
 // bụi rậm ven đường ray, bờ sông : lá sát đất, tán tròn thấp (cao 1 đến 3 m)
-LOAI.cay_bui = { ...LOAI.long_nao, co: 1.7, n: 190, r: .05, vo: 0, dang: [{ the: .1, nh: 5, rx: 4.4, day: .06, c: 17, rc: 1.35, hinh: 'cau' }, { the: .08, nh: 6, rx: 5, day: .04, c: 19, rc: 1.3, hinh: 'cau', lech: .2 }, { the: .14, nh: 4, rx: 3.8, day: .06, c: 15, rc: 1.35, hinh: 'trung', cong: .1 }] };
+LOAI.cay_bui = { ...LOAI.long_nao_cu, co: 1.7, n: 190, r: .05, vo: 0, dang: [{ the: .1, nh: 5, rx: 4.4, day: .06, c: 17, rc: 1.35, hinh: 'cau' }, { the: .08, nh: 6, rx: 5, day: .04, c: 19, rc: 1.3, hinh: 'cau', lech: .2 }, { the: .14, nh: 4, rx: 3.8, day: .06, c: 15, rc: 1.35, hinh: 'trung', cong: .1 }] };
 // ---- loài khi chưa đọc được trên ảnh (cây tự rải ngoài vùng khảo sát) : theo kiểu cũ 0, 1, 2 của via.json
 const TU_RAI = [['sau', 'bang_dai_loan', 'hoa_sua', 'bang_lang', 'sao_den', 'xoai'], ['long_nao', 'sau', 'nhan', 'bang', 'xa_cu', 'bang_lang_hoa'], ['cay_non', 'bang_lang', 'xoai', 'nhan', 'cay_non']];
 // V.that : [x, y, loài, cao m, tán m, độ dày 0-2, _, { h hướng ra đường (độ, map), n [nghiêng đông, bắc] m trên m, d dáng, g hệ số thân, nhe 1 : rừng cây dày (công viên hồ), mọi ngưỡng đổi mức gần lại 2,2 lần }] ; phần cuối có thể thiếu (cây các file cong_trinh thêm vào)
 // cây đo riêng theo ảnh LE gửi : [loài, cao, tán] ; gốc ở chỗ đã khảo sát (via.json)
 const CAY_DO = { '-14899,-8851': ['bang_to', 14.5, 12], '-12397,-11077': ['bang_goc', 10.5, 10], '-56154,-49206': ['bang_xoe', 12, 12], '-64560,-21326': ['sau_nga', 7.6, 8], '-63526,-28728': ['sau_lech', 10, 8] };   // Lê Lợi, cạnh Hiệu sách Nhân dân : đo bằng cửa sổ của hiệu sách ; góc Quang Trung, Nguyễn Du ; góc Lê Thanh Nghị, Trường Chinh
+const DANG = new Map(); for (const k in SOAT) for (let i = 0; i < SOAT[k].length; i += 2) DANG.set(SOAT[k][i] + ',' + SOAT[k][i + 1], k);   // dáng từng cây thật đã xem ảnh
 export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   const { la2, o2: O_ } = V.mauThat; la2.flipY = false; la2.colorSpace = THREE.SRGBColorSpace; la2.anisotropy = Math.min(4, maxAniso); la2.needsUpdate = true; const cu0 = V.mauThat.la; cu0.flipY = false; cu0.colorSpace = THREE.SRGBColorSpace; cu0.anisotropy = la2.anisotropy; cu0.needsUpdate = true;   // tờ lá cũ : cây già nhà thờ, sân uỷ ban
   const vat = vl(new THREE.MeshBasicMaterial({ map: la2, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide }), 1.12), kho = new Map(), ds = [], luoi = [];
@@ -218,15 +222,17 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
   ganGio(vat);
   const m4 = new THREE.Matrix4();
   const trong = (x, y, loai, cao, tan, day, e, r) => {
+    const soat = DANG.get(e.cu || x + ',' + y); if (soat) { loai = soat; if (loai === 'giay_hong') { cao = 4.4; tan = 3.4; } else if (loai === 'cay_chau') { loai = 'nhan'; cao = 3.6; tan = 2.6; } else if (loai === 'cha_la') cao = Math.min(cao, 5.5); }
     if (CAY_DO[x + ',' + y]) [loai, cao, tan] = CAY_DO[x + ',' + y];
     if (loai === 'bang' && !e.xanh && r * 61 % 1 < .3) loai = 'bang_do';   // chừng ba phần mười số bàng đang mùa lá đỏ, tán thưa ; giữ một cây xanh : { xanh: 1 }
     // bàng trên vỉa hè : cao 10,5 đến 12 m, thân ngả ra lòng đường, tán gọn 6 đến 7 m (cây non giữ cỡ đo) ; bàng ở sân, công viên, bờ hồ : dáng xòe rộng
     let gD = e.h; if (loai === 'bang' || loai === 'bang_do') { if (gD === undefined) { const q = nhaGan(x, y, cao, 4 * M)[0]; if (q && q[0] > 0) gD = Math.atan2(q[2], q[1]) * 180 / Math.PI; } if (gD === undefined) loai = loai === 'bang' && cao >= 11 ? 'bang_co' : loai + '_rong';
-      else if (loai === 'bang' && cao >= 7.5 && r * 37 % 1 < .5 && !nhaGan(x, y, cao, 4.5 * M).length) { loai = 'bang_tang'; cao = 9.3 + r * 71 % 1; }   // hè rộng, xa nhà : một nửa là cây tán xếp tầng
+      else if (!soat && loai === 'bang' && cao >= 7.5 && r * 37 % 1 < .5 && !nhaGan(x, y, cao, 4.5 * M).length) { loai = 'bang_tang'; cao = 9.3 + r * 71 % 1; }   // hè rộng, xa nhà : một nửa là cây tán xếp tầng
       else if (cao >= 7.5) cao = Math.max(cao > 12 ? 12 : cao, 10.5 + (r * 71 % 1)); }
     // sấu : trên hè dáng phố ngả ra đường, cây cao tán rộng thành vòm ; ở sân, công viên tán tròn thấp, cây lớn thành cổ thụ ; nhỏ là cây non, cây giống
     if (loai === 'sau') { if (gD === undefined) { const q = nhaGan(x, y, cao, 4 * M)[0]; if (q && q[0] > 0) gD = Math.atan2(q[2], q[1]) * 180 / Math.PI; }
-      loai = cao < 3 ? 'sau_giong' : cao >= 11.5 && tan >= 8.5 ? (gD === undefined && r * 29 % 1 < .6 ? 'sau_co' : 'sau_vom') : cao < 5 || r * 29 % 1 < .1 ? 'sau_non' : gD === undefined ? 'sau_san' : 'sau'; }
+      loai = soat ? 'sau' : cao < 3 ? 'sau_giong' : cao >= 11.5 && tan >= 8.5 ? (gD === undefined && r * 29 % 1 < .6 ? 'sau_co' : 'sau_vom') : cao < 5 || r * 29 % 1 < .1 ? 'sau_non' : cao < 7.2 && r * 43 % 1 < .5 ? 'sau_tron' : gD === undefined ? (r * 43 % 1 < .4 ? 'sau_day' : 'sau_san') : 'sau'; }
+    if (!soat) { if (loai === 'sao_den' && cao > 8.5 && r * 43 % 1 < .5) loai = 'sao_rong'; else if (loai === 'xa_cu' && cao < 8.5) loai = 'xa_cu_tia'; }
     // phượng : phần nở rộ, phần thưa ; xoài : phần ra đọt non ; cây ngả thì ngả ra xa nhà gần nhất
     if (loai === 'phuong') loai = cao < 6.5 || r * 29 % 1 < .12 ? 'phuong_thua' : r * 29 % 1 < .42 ? 'phuong_hoa' : 'phuong'; else if (loai === 'xoai' && r * 29 % 1 < .2) loai = 'xoai_dot';
     if (gD === undefined && LOAI[loai]?.ve && !/^sau/.test(loai)) { const q = nhaGan(x, y, cao, 4 * M)[0]; if (q && q[0] > 0) gD = Math.atan2(q[2], q[1]) * 180 / Math.PI; }
@@ -235,7 +241,7 @@ export function trongCay(V, { vl, them, maxAniso, HE, MOBILE }) {
     // cây sát nhà : quay lưng vào tường, tán cắt bằng mặt nhà ; gốc nằm trong nhà thì bỏ ; nhà thứ hai bên hông thì bóp ngang
     const gan = nhaGan(x, y, cao, Math.max(m.sau * sx, m.ben * Math.abs(sz0)) * M); if (gan.length) {
       const [d0, nx, ny] = gan[0]; if (d0 < 0) { dem.trongNha++; return; }
-      const cho = (d0 / M - .4) / sx; if (cho < m.sau) { const day = L.cum, k = (day ? [.4, 1.7] : MUC_CAT).findLast(q => q <= cho) ?? MUC_CAT[0]; id = lay(loai, day && m.cao > 11 ? 0 : dg % L.dang.length % 2, k).id; g = Math.atan2(ny, nx) + (r - .5) * .1; dem.cat++; const v = n[0] * nx + n[1] * ny; if (v < 0) { n[0] -= v * nx; n[1] -= v * ny; } }
+      const cho = (d0 / M - .4) / sx; if (cho < m.sau) { const day = L.cum, k = (day ? [.4, 1.7] : MUC_CAT).findLast(q => q <= cho) ?? MUC_CAT[0]; id = lay(loai, day && (m.cao > 11 || L.ve && !/^(sau|bang)/.test(loai)) ? 0 : dg % L.dang.length % 2, k).id; g = Math.atan2(ny, nx) + (r - .5) * .1; dem.cat++; const v = n[0] * nx + n[1] * ny; if (v < 0) { n[0] -= v * nx; n[1] -= v * ny; } }
       const b = gan.find(q => Math.abs(q[1] * Math.cos(g) + q[2] * Math.sin(g)) < .6); if (b) { const w = Math.max(.45, (b[0] / M - .1) / (m.ben * Math.abs(sz))); if (w < 1) { sz *= w; dem.bop++; } }
     }
     const c = Math.cos(g), s = Math.sin(g);
