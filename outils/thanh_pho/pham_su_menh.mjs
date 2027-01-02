@@ -16,7 +16,7 @@ const NHA = [
   // ---- phía tây (số lẻ)
   ['W', 'PSM_TR1', 34, 41.3, .3, tuongRao('#e8eae8', 2.2)],   // tường trắng sau ngân hàng ; tiếp theo là ngõ bê tông 41,3 - 45,5
   ['W', '1', 45.5, 58.7, 26, { t: 3, cao: [3.7, 3.4, 3.4], mau: '#ecdfae', cu: .3, san: { lui: 11, k: 'sat', m: '#1f6a4a', r: 3.6, v: 'phai', rao: 'sat', mt: '#7a2028', op: 'gach_men' }, t1: { cua: { k: 'go_kinh', m: '#6b3a24', r: .6 }, bien: bien('TRƯỜNG MẦM NON', '#f4efe0', '#c0285a', { cao: 1 }) }, l: [bc('ngang', '#eceae2', 'go_kinh', '#6b3a24', { rem: { k: 'soc', m: '#3f6fb8', m2: '#e8ecf2' } }), bc('ngang', '#eceae2', 'go_kinh', '#6b3a24')], mai: bang, phan: deu(3) }],
-  ['W', '3', 59.4, 65, 14, { t: 3, cao: [4.1, 3.2, 3.2], mau: '#a3a5a4', cu: .35, lieu: 'be_tong', t1: { op: ['be_tong', '#a3a5a4'], cua: { k: 'cuon', m: '#8f9698', r: .5 } }, l: lap(2, () => tuong('cuaso', '#4a4e52', { cuaso: { n: 1, k: 'cuaso', m: '#4a4e52' } })), mai: bang }],
+  ['W', '3', 59.4, 65, 14, mau('cg_P3', 1)],
   ['W', '5', 65, 69.1, 15, mau('cg_P5', 1)],
   ['W', '5B', 69.1, 73.4, 15, mau('cg_P5B', 1)],
   ['W', '7', 73.4, 77.1, 14, mau('cg_P7', 1, { san: { lui: 1.8, k: 'sat', m: '#1f4f4a', r: 1.8, rao: 'sat', mt: '#e4d8c0' } })],
