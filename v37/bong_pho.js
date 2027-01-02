@@ -10,7 +10,22 @@ const RONG = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); RONG.compareFu
 let fx0 = {}; try { fx0 = JSON.parse(localStorage.getItem('lycee-fx') || '{}'); } catch {}
 export const FX_PHO = new THREE.Vector3(fx0.direct ?? 1, fx0.indirect ?? 1, fx0.bright ?? 1); globalThis.__fxPho = FX_PHO;
 const U = { uFx: { value: FX_PHO }, uBong: { value: RONG }, uBongM: { value: new THREE.Matrix4() }, uBongS: { value: new THREE.Vector3(0, 1, 0) }, uBongK: { value: 0 }, uBongP: { value: new THREE.Vector2(1e-4, 1e-3) } };
-globalThis.__bongU = U;   // xe.js : bóng xe không đổ vào chỗ đã râm
+globalThis.__bongU = U;
+// Vật có đèn thật (xe chạy, người lái : vật liệu Standard) : chỗ nhà, cây che nắng thì bỏ phần nắng trực tiếp, giữ ánh sáng trời (anh LE 2/1/2027 : người sáng rực dưới tán cây)
+export function ganSang(m) {
+  if (!m || m.userData.sang || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return m; m.userData.sang = 1;
+  const cu = m.onBeforeCompile, k = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { cu?.call(m, sh, r); for (const n of ['uBong', 'uBongM', 'uBongK', 'uBongP']) sh.uniforms[n] = U[n];
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uBongM; varying vec3 vBongS;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nw = batchingMatrix * w;\n#endif\n#ifdef USE_INSTANCING\nw = instanceMatrix * w;\n#endif\nvBongS = (uBongM * (modelMatrix * w)).xyz; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DShadow uBong; uniform float uBongK; uniform vec2 uBongP; varying vec3 vBongS;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      if (uBongK > 0. && all(greaterThan(vBongS, vec3(0.))) && all(lessThan(vBongS, vec3(1.)))) { float z = vBongS.z - uBongP.x * 4., s = 0.; vec2 d = uBongP.yy * 2.;
+        s += texture(uBong, vec3(vBongS.xy, z)) * 2.; s += texture(uBong, vec3(vBongS.xy + d * vec2(-.9, -.4), z)); s += texture(uBong, vec3(vBongS.xy + d * vec2(.9, .4), z)); s += texture(uBong, vec3(vBongS.xy + d * vec2(-.4, .9), z)); s += texture(uBong, vec3(vBongS.xy + d * vec2(.4, -.9), z));
+        s = mix(1., s / 6., uBongK); reflectedLight.directDiffuse *= s; reflectedLight.directSpecular *= s; }`); };
+  m.customProgramCacheKey = () => (k ? k.call(m) : '') + '_sang'; m.needsUpdate = true; return m;
+}
+   // xe.js : bóng xe không đổ vào chỗ đã râm
 export function ganBong(m) {   // vật liệu của thành phố : chỗ khuất nắng mất phần nắng trực tiếp, phần còn lại ngả xanh trời (cùng hai số nen, nang của thanh_pho.js)
   const cu = m.onBeforeCompile, k = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => { cu?.call(m, sh, r); Object.assign(sh.uniforms, U);

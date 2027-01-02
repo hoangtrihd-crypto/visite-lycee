@@ -5,6 +5,7 @@
 // cách lái, tránh người, giữ khoảng cách ở xe_lai.js. File này lo hình xe, bóng, còi, rải xe quanh người chơi.
 import { veTay, DAO_NHO } from './re_ve_tay.js';
 import * as THREE from 'three';
+import { ganSang } from './bong_pho.js';
 import { DEN } from './khan_gia.js';
 import { taiDoi, phepDoi } from './thanh_pho.js';
 import { dungMang, goRao, datDo, moDuong, O } from './lan_duong.js';
@@ -61,7 +62,7 @@ const taiXe = ds => Promise.all(ds.map(async L => {
   const g = await loader.loadAsync((L.d || '../v27/xe/') + L.f + '_chay.glb');
   L.scene = g.scene;
   L.dap = g.animations.find(a => a.name === 'dap') || null;   // xe đạp có chân đạp (xương hông, gối, cổ chân)
-  L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; });
+  L.scene.traverse(m => { if (m.isMesh && m.material.metalness > 0) m.material.metalness = 0; if (m.isMesh) [].concat(m.material).forEach(ganSang); });   // nắng bị nhà, cây che
 }));
 await taiXe(G.khu.pho ? LOAI : LOAI.filter(L => !L.d));   // chỉ thăm trường : bảy kiểu xe của v27, các kiểu khác tải cùng thành phố
 // xe chở lồng gà (ảnh 05) : anh LE muốn xe đứng yên, chân chống xuống đường, sát mép phố Thanh Niên
